@@ -3,7 +3,8 @@
 // Speelt een hoofdstukje van begin tot eind in een browser zonder scherm, als een kind: tikken, schrijven met een vinger, en roepen naar een nagedaan oor.
 //   gereedschap/spel/bouw.sh  &&  node gereedschap/spel/speel.mjs [map van een andere bouw, of het adres van de site] [opties]
 //     --maat 360x640     zo groot is het toestel, in css-pixels; 480x640 is een staande tablet; 360x780@3 = drie pixels per css-pixel (anders twee)
-//     --oor nep|geen     nep: het kind roept, en het nagedane oor hoort het. geen: er is geen microfoon
+//     --oor nep|geen|echt   nep: het kind roept, en het nagedane oor hoort het. geen: er is geen microfoon. echt: het kind roept met de opnames van het spel, en het
+//                        echte oor luistert (mond.mjs)      --stem <map>   daar staan andere opnames in: baa.wav, alif.wav, ...
 //     --zwijg            het kind zegt niets
 //     --mis              het kind doet steeds eerst iets anders: het tikt ergens anders, trekt een streep dwars door de letter, zet het puntje aan de verkeerde kant, en
 //                        roept iets dat het oor niet kent
@@ -18,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { open, opties, vel, maten, wacht } from './besturing.mjs';
+import { gehoord, mond } from './mond.mjs';
 
 const STIL_MS = 60000, KLEINST = 44, BLIJFT_MS = 180000;
 const midden = ([x, y, b, h]) => [x + b / 2, y + h / 2], ver = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), s1 = (ms) => (ms / 1000).toFixed(1);
@@ -121,6 +123,7 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
       const hoe = zwijg ? 'stil' : mis && !eerst.has(s.v.stap) ? 'stem' : 'goed';
       await wacht(500);
       if (oor === 'nep') await spel.page.evaluate((h) => window.BaabNepOor?.zeg(h), hoe);
+      if (oor === 'echt' && hoe !== 'stil') await spel.roep(hoe === 'stem' ? 'noen' : s.wat);
       if (await anders(3000)) eerst.add(s.v.stap);
     },
   };
@@ -135,16 +138,24 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
     else if (doe[s.soort]) await doe[s.soort](s);
     else await wacht(80);
   }
+  if (oor === 'echt' && !zwijg) {
+    const oren = await gehoord(spel.page), wat = oren.filter((b) => b.soort === 'oor.uitslag').map((b) => b.hoe), keer = new Set(stappen.filter((t) => t.soort === 'roep').map((t) => t.stap)).size;
+    zeg(`het echte oor vond: ${wat.join(', ') || 'niets'}`);
+    if (!keer) throw new Error('er werd nooit geluisterd: ' + JSON.stringify(oren.filter((b) => !/laadt/.test(b.naam)).slice(0, 6)));
+    if (wat.filter((h) => h === 'goed').length < keer) throw new Error(`het kind riep in ${keer} stappen het goede; het oor vond: ${wat.join(', ')}`);
+  }
   return { stappen, zinnen, fotos };
 }
 
 async function begin() {
-  const o = opties(['maat', 'oor', 'foto', 'traag', 'tot', 'adres'], ['zwijg', 'mis']), { _: [map], maat = '360x640', oor = 'nep', zwijg, mis, tot, traag = 1, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
+  const o = opties(['maat', 'oor', 'stem', 'foto', 'traag', 'tot', 'adres'], ['zwijg', 'mis']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
   if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
   let spel = null, uit = null, reden = '';
   try {
     const breed = maten(maat)[0], t0 = Date.now();
-    spel = await open(map, { maat, traag: +traag, vraag: { oor, ...Object.fromEntries(new URLSearchParams(adres)) } });
+    let roep;
+    spel = await open(map, { maat, traag: +traag, vraag: { ...(oor !== 'echt' && { oor }), ...Object.fromEntries(new URLSearchParams(adres)) }, voor: async (page) => { if (oor === 'echt') roep = await mond(page, stem); } });
+    spel.roep = roep;
     await spel.begonnen();
     console.log(`de titel staat er na ${s1(Date.now() - t0)} s`);
     uit = await speel(spel, { oor, zwijg, mis, tot, foto, breed, zeg: console.log });

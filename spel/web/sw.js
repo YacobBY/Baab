@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// De service worker van Baab.  (Naar Leesspel.)  Hij doet drie dingen:
-//  1. de twee koppen (COOP/COEP) op de pagina en op werkers: GitHub Pages kan ze niet zetten, en het oor heeft ze nodig om met meer draden te rekenen;
-//  2. de kleine bestanden bewaren, zodat het spel zonder internet start;
-//  3. een nieuwe versie klaarzetten, helemaal: ook de grote bestanden. Pas als alles er is gaat hij in, bij het openen van het spel ('wissel' van waker.js).
+// De service worker van Baab.  (Naar Leesspel.)  Hij doet twee dingen:
+//  1. de kleine bestanden bewaren, zodat het spel zonder internet start;
+//  2. een nieuwe versie klaarzetten, helemaal: ook de grote bestanden. Pas als alles er is gaat hij in, bij het openen van het spel ('wissel' van waker.js).
 //     Valt de lijn intussen weg, dan blijft de oude versie werken, ook zonder internet.
+// De koppen COOP en COEP van Leesspel zitten hier met opzet niet in: ons oor rekent met een draad en heeft ze niet nodig, en Safari weigert er een werker om.
 // De allereerste keer haalt de pagina de grote bestanden zelf (waker.js), met de voortgang in beeld. Wat groot is en van het oor, bewaart het oor.
 // gereedschap/spel/pagina.sh vult de lijsten in. Verandert er een bestand, dan verandert dit bestand mee, en ziet de browser een nieuwe versie.
 const KLEIN = /*KLEIN*/{};
@@ -36,22 +36,12 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-self.addEventListener('message', (e) => {
-  if (e.data === 'wissel') self.skipWaiting();
-  if (e.data === 'claim') e.waitUntil(self.clients.claim());
-});
-
-function metKoppen(a) {
-  const koppen = new Headers(a.headers);
-  koppen.set('Cross-Origin-Opener-Policy', 'same-origin');
-  koppen.set('Cross-Origin-Embedder-Policy', 'require-corp');
-  return new Response(a.body, { status: a.status, statusText: a.statusText, headers: koppen });
-}
+self.addEventListener('message', (e) => { if (e.data === 'wissel') self.skipWaiting(); });
 
 self.addEventListener('fetch', (e) => {
   const v = e.request, u = new URL(v.url);
   if (v.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(MAP)) return;
   const naam = u.pathname.slice(MAP.length) || 'index.html';
   if (!(naam in KLEIN)) return;                                      // groot of onbekend: rechtstreeks van het net
-  e.respondWith((async () => metKoppen(await (await caches.open(KAS)).match(url(naam, KLEIN[naam])) || await fetch(v)))());
+  e.respondWith((async () => await (await caches.open(KAS)).match(url(naam, KLEIN[naam])) || fetch(v))());
 });

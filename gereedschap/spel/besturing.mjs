@@ -34,12 +34,12 @@ export const maten = (maat) => { const m = /^(\d+)x(\d+)(?:@([\d.]+))?$/.exec(ma
 
 /**
  * maat    in css-pixels; vraag = wat er achter het vraagteken staat; traag = zoveel keer trager is de processor
- * koppen  false = een server als GitHub Pages: dan moet de service worker het doen; profiel = een map: dan onthoudt de browser wat er bewaard is
+ * profiel een map: dan onthoudt de browser wat er bewaard is; voor = een functie die met de pagina iets doet voor het spel begint
  */
-export async function open(map, { maat = '360x640', vraag = {}, traag = 1, koppen = true, profiel = '' } = {}) {
+export async function open(map, { maat = '360x640', vraag = {}, traag = 1, profiel = '', voor = null } = {}) {
   const site = /^https?:/.test(map);                         // geen map maar een adres: dan de echte site
   if (!site && !fs.existsSync(path.join(map, 'index.wasm'))) throw new Error(`in ${map} staat geen bouw; maak hem met gereedschap/spel/bouw.sh`);
-  const [breed, hoog, dpr] = maten(maat), { srv, url } = site ? { srv: null, url: map.replace(/\/*$/, '/') } : await serveer({ map, koppen });
+  const [breed, hoog, dpr] = maten(maat), { srv, url } = site ? { srv: null, url: map.replace(/\/*$/, '/') } : await serveer({ map });
   const ctx = await chromium.launchPersistentContext(profiel, { headless: true, args: TEKENT, viewport: { width: breed, height: hoog }, screen: { width: breed, height: hoog }, deviceScaleFactor: dpr, hasTouch: true, isMobile: true });
   const page = ctx.pages()[0], cdp = await ctx.newCDPSession(page), fouten = [], regels = [];
   if (traag > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: traag });
@@ -47,6 +47,7 @@ export async function open(map, { maat = '360x640', vraag = {}, traag = 1, koppe
   page.on('pageerror', (e) => fouten.push(String(e)));
   page.on('crash', () => fouten.push('de pagina is omgevallen'));
   ctx.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) fouten.push('er gaat iets naar buiten: ' + r.url()); });      // het spel praat met niemand
+  await voor?.(page);
   await page.goto(url + '?' + new URLSearchParams(vraag), { waitUntil: 'commit' });
 
   let plek = [0, 0];

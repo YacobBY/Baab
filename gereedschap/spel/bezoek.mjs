@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Komt het spel terug zonder internet, en komt een nieuwe versie vanzelf? Op een server als GitHub Pages, die de koppen voor het oor niet kan zetten.
+// Komt het spel terug zonder internet, en komt een nieuwe versie vanzelf?
 //   node gereedschap/spel/bezoek.mjs [map van een bouw] [map met een nieuwere bouw]
 // 1. het eerste bezoek; 2. nog eens, met de server uit; en met een tweede map: 3. de server is terug met de nieuwe versie; 4. die nog eens, met de server uit.
 // Laatste regel: BEZOEK GOED, of BEZOEK FOUT: <waarom>.
@@ -15,14 +15,13 @@ const versie = (m) => /"index\.pck": "(\w+)"/.exec(fs.readFileSync(path.join(m, 
 let spel, reden = '';
 const moet = (goed, wat) => { if (!goed) throw new Error(wat); };
 const uit = async (srv) => { srv.closeAllConnections(); await new Promise((ok) => { srv.close(ok); }); };
-/** Het spel staat er. Welke versie is het, waar kwam hij vandaan, en mag het oor met meer draden rekenen? */
+/** Het spel staat er. Welke versie is het, en waar kwam hij vandaan? */
 async function bekijk(naam, m) {
   const t0 = Date.now(); await spel.begonnen();
-  const [is, draden] = await spel.page.evaluate(async () => [(await import('./bestanden.js')).GROOT['index.pck'], self.crossOriginIsolated]);
+  const is = await spel.page.evaluate(async () => (await import('./bestanden.js')).GROOT['index.pck']);
   const groot = spel.regels.splice(0).filter((r) => r.includes('[proef] groot')).slice(-2).map((r) => r.split(' ').slice(2).join(' ')).join(', ');
   console.log(`${naam}: de titel na ${((Date.now() - t0) / 1000).toFixed(1)} s; ${groot}`);
   moet(is === versie(m), `${naam}: er draait een andere versie`);
-  moet(draden, `${naam}: de pagina is niet geisoleerd, het oor moet het met een draad doen`);
   return groot;
 }
 const zonderNet = async (naam, m) => {
@@ -31,14 +30,16 @@ const zonderNet = async (naam, m) => {
   spel.fouten.splice(0);                       // de browser meldt zelf dat hij geen nieuwe sw.js kon halen
 };
 try {
-  spel = await open(map, { koppen: false, profiel, vraag: { oor: 'geen' } });
+  spel = await open(map, { profiel, vraag: { oor: 'geen' } });
   await bekijk('eerste bezoek', map);
-  for (let i = 0; i < 100 && await spel.page.evaluate(async () => (await (await caches.open('baab-bestanden')).keys()).filter((k) => /index\.(wasm|pck)/.test(k.url)).length) < 2; i++) await wacht(200);
+  // sw.js zet alles klaar terwijl het spel al loopt
+  const klaar = () => spel.page.evaluate(async () => !!navigator.serviceWorker.controller && (await (await caches.open('baab-bestanden')).keys()).filter((k) => /index\.(wasm|pck)/.test(k.url)).length === 2);
+  for (let i = 0; !(await klaar()); i++) { moet(i < 150, 'na een halve minuut is nog niet alles bewaard'); await wacht(200); }
   const { port } = spel.srv.address();
   await uit(spel.srv);
   await zonderNet('zonder internet', map);
   if (nieuw) {
-    const { srv } = await serveer({ map: nieuw, poort: port, koppen: false });
+    const { srv } = await serveer({ map: nieuw, poort: port });
     await spel.page.reload({ waitUntil: 'commit' });
     await bekijk('nieuwe versie', nieuw);
     await uit(srv);

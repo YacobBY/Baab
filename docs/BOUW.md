@@ -175,5 +175,6 @@ De letters op een bord in de plek: `Opschrift.maak(woord, {...})`, met `brom()`,
 `gereedschap/spel/test.sh` draait alles in `spel/tests/`, zonder scherm. `test.sh h1` draait alleen wat h1 in zijn naam heeft.
 - `test_h1_stil.gd`, `test_h1_met_stem.gd` en hun broertjes spelen het hele hoofdstukje in de rust-stand: met een stem, stil, zonder microfoon. Dat gaat snel, maar daar valt niet op wat er tussen twee stappen misgaat.
 - `test_h1_echt.gd` speelt het in echte tijd, tien keer zo snel, met de stemmen, de film en het wachten: van begin tot eind, overal op tikken terwijl Stip praat, en weggaan en terugkomen. Een nieuw hoofdstukje krijgt allebei.
-- `node gereedschap/spel/speel.mjs` speelt een bouw, of de echte site, in een browser zonder scherm, met een vinger. `--oor geen`, `--zwijg` en `--mis` zijn andere kinderen; `--foto <map>` maakt van elke stap een foto. Bekijk die ook echt.
+- `node gereedschap/spel/speel.mjs` speelt een bouw, of de echte site, in een browser zonder scherm, met een vinger. `--oor geen`, `--zwijg` en `--mis` zijn andere kinderen; `--foto <map>` maakt van elke stap een foto. Bekijk die ook echt. Met `--oor echt` roept het kind hoorbaar (`mond.mjs`) en luistert het echte oor.
+- `andere-browser.mjs --in firefox` of `--in webkit` speelt hetzelfde in een andere browser. WebKit is de motor van Safari, dus van elke iPhone en iPad: doe dat voor elke uitgave, met `--oor echt`.
 - `maten.mjs` zet een scherm op alle maten naast elkaar, en `bezoek.mjs` kijkt of het spel terugkomt zonder internet.

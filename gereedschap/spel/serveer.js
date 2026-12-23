@@ -13,16 +13,15 @@ const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const UIT = path.join(__dirname, '../../tmp/uit');                     // waar bouw.sh zijn bouw neerzet als je niets zegt
 const PAKT_IN = ['.html', '.js', '.mjs', '.json', '.txt', '.wasm', '.pck', '.ttf'];
 
-/** Geeft { srv, url }. koppen = de twee waarmee het oor met meer draden mag rekenen; GitHub Pages zet ze niet, daar doet sw.js het. */
-function serveer({ map, poort = 0, gast = '127.0.0.1', koppen = true, slot = null }) {
+/** Geeft { srv, url }. Zonder bijzondere koppen, net als GitHub Pages. */
+function serveer({ map, poort = 0, gast = '127.0.0.1', slot = null }) {
   const ingepakt = new Map();
   const antwoord = (vraag, uit) => {
     let naam; try { naam = decodeURIComponent(vraag.url.split('?')[0]); } catch { uit.writeHead(400).end(); return; }
     const wortel = path.resolve(srv.map), pad = path.join(wortel, path.normalize(naam.endsWith('/') ? naam + 'index.html' : naam)), ext = path.extname(pad);
     if (!pad.startsWith(wortel + path.sep) || !fs.existsSync(pad) || !fs.statSync(pad).isFile()) { uit.writeHead(404).end('niet gevonden'); return; }
     const { size, mtimeMs } = fs.statSync(pad), merk = `"${size}-${mtimeMs}"`;
-    const kop = { 'Content-Type': SOORT[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: merk,
-      ...(koppen && { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' }) };
+    const kop = { 'Content-Type': SOORT[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: merk };
     if (vraag.headers['if-none-match'] === merk) { uit.writeHead(304, kop).end(); return; }
     let data = fs.readFileSync(pad);
     if (PAKT_IN.includes(ext) && /gzip/.test(vraag.headers['accept-encoding'])) {

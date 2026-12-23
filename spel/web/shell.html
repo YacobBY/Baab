@@ -166,7 +166,7 @@ import './toestel.js';
 
 const schil = window.baabSchil, wachtvel = document.getElementById('wacht'), lichtjes = [...document.querySelectorAll('.licht')];
 const klaar = (naam) => console.log(`[proef] ${naam} ms=${Math.round(performance.now())}`);
-await waker();                             // kan de pagina een keer herladen (koppen, nieuwe versie)
+await waker();                             // kan de pagina een keer herladen (een nieuwe versie)
 klaar('waker');
 grootUitKas();
 const mist = window.Engine ? Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED }) : ['Engine'];

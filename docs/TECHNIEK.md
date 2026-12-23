@@ -2,10 +2,10 @@
 
 Per onderwerp staat eerst wat er **nu in het spel** zit. Daaronder staat kort wat de **proef** uitwees: die proefjes zijn van 23 december 2026, van voor er iets gebouwd was, en staan in `klad/`. Wat gemeten is staat er met een getal bij; de rest is een advies. Hoe de stukken op elkaar passen staat in `BOUW.md`.
 
-**Nog niet nagekeken:** Firefox, Safari, en een echte telefoon of tablet. Er heeft ook nog geen kind mee gespeeld.
+**In welke browsers:** het hele hoofdstukje is op 23 december 2026 gespeeld in Chromium 148, Firefox 150 en WebKit 27 (waar Safari op draait; op een Mac, met een echte grafische kaart), met een nagedaan kind dat tikt, schrijft en roept, en met het echte oor (`gereedschap/spel/andere-browser.mjs`). **Nog niet nagekeken:** een echte telefoon of tablet. Er heeft ook nog geen kind mee gespeeld.
 
 ## Motor
-**In het spel.** Godot 4.7.2 in de browser, met de eigen kleine bouw van Leesspel (`gereedschap/godot/`): 18 MB, 4,8 MB over de lijn. Die houdt de uitgebreide tekstserver aan boord, en die is hier onmisbaar: letters aan elkaar, de vier vormen, lam-alif (لا), klinkertekens op hun plek, van rechts naar links. Nagekeken in Chromium.
+**In het spel.** Godot 4.7.2 in de browser, met de eigen kleine bouw van Leesspel (`gereedschap/godot/`): 18 MB, 4,8 MB over de lijn. Die houdt de uitgebreide tekstserver aan boord, en die is hier onmisbaar: letters aan elkaar, de vier vormen, lam-alif (لا), klinkertekens op hun plek, van rechts naar links.
 - **Elke letter licht los op terwijl het woord aan elkaar blijft.** `spel/kern/schrift.gd` vormt het hele woord een keer, en tekent daarna elke letter apart in kunstpixels, met zijn eigen kleur en zijn eigen stand. Klinkertekens horen bij de letter ervoor (Unicode 064B tot en met 0652).
 - لا is een teken voor twee letters: die lichten samen op.
 - Een gewone knop of ballon kan ook Arabisch laten zien (`hoofd.gd` zet de letter van de borden achter de drie andere). Waar je dan op let staat in `LENEN.md`, hoofdstuk 2.
