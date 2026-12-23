@@ -23,7 +23,7 @@ Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinn
 
 ## Arabisch
 - Fouten hier leert een kind verkeerd aan. Elk leeswoord staat in `gereedschap/woorden/woorden.tsv`, een naam in `namen.tsv`, een groet in `GROETEN.md`. Staat het er niet, zoek het dan eerst op en zet het erbij, met bron.
-- Elk leeswoord heeft alle klinkertekens, en alleen letters en tekens die al aan de beurt zijn geweest. `volgorde.py` weet welke letters; welke tekens al geweest zijn moet er nog bij.
+- Elk leeswoord heeft alle klinkertekens, en alleen letters en tekens die al aan de beurt zijn geweest. `volgorde.py` weet welke letters, en `spel.py` stopt ook bij een teken dat nog niet aan de beurt is.
 - De Latijnse regel komt altijd uit `arabisch.py`, nooit uit het hoofd.
 - Kiest een kind zelf de puntjes, dan mag elke uitkomst gezien worden: `puntjes.py --gevaar` en `--uit`. `grof.txt` en `WEGGELATEN.md` zijn er voor de toets en komen nooit in het spel zelf.
 - Online, of naar kinderen buiten de eigen kring van de eigenaar, gaat er niets voor iemand die van huis uit Arabisch spreekt de letters, de woorden en de stemmen heeft nagelopen.

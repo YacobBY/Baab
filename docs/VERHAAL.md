@@ -54,7 +54,7 @@ Staat er een woord klaar, dan hupt Stip onder het bord, bij de groene pijl. De h
 - **Voorgedaan**, bij het allereerste woord (de poort) en bij het eerste bord dat het kind helemaal zelf schreef (het fornuis): elke letter zegt zijn naam terwijl hij oplicht. Dan lichten de stukjes op en zeggen wat ze samen zeggen. Dan is het kind. Blijft het stil, dan gaat het verder zoals hieronder bij *zelf*: na zes tellen de stukjes nog eens, en na nog eens zes het schrijven.
 - **Zelf**, bij alle andere woorden: de letters lichten een voor een op zonder geluid, en het oor is meteen open. Zes tellen niets: de letters zeggen hun naam. Nog eens zes: de stukjes. Nog eens zes: **Stip:** «Schrijf de eerste letter maar.» Die letter stapt uit het woord en blijft daar staan in zijn losse vorm, zoals het kind hem leerde. Het kind schrijft hem zo; dan springt hij terug en maakt zich weer smal, en het bord zegt het woord zelf.
 
-Leest het kind, dan zegt het bord het hard na en verschijnt boven het bord het plaatje van licht. Zolang het bord het woord zegt, staat het hele woord (baab) in de ballon van Stip, in de kleur van de hokjes. In een ballon lees je zoals op school; onder een bord ga je met het Arabisch mee.
+Leest het kind, dan zegt het bord het hard na en verschijnt boven het bord het plaatje van licht. Wat het bord zegt staat zolang in de ballon van Stip, in de kleur van de hokjes: de naam van elke letter, de stukjes, en dan het hele woord (baab). Zo ook als een letter ergens anders zijn naam of zijn klank zegt. In een ballon lees je zoals op school; onder een bord ga je met het Arabisch mee.
 
 ### Zo gaat een heel bord schrijven
 
@@ -78,7 +78,7 @@ Het spel kijkt eerst naar de romp en telt dan de puntjes. Een ander aantal is no
 
 ### Hints, en als het stil blijft
 
-Een tik op Stip geeft een hint, in drie treden. De eerste zegt op welke plek, de tweede bij wie of wat, en bij de derde hupt Stip ernaartoe en wijst. Doet het kind tien tellen niets terwijl het spel op een tik wacht, dan zegt Stip trede 1 vanzelf, na nog eens tien trede 2, en dan hupt ze. In het tekenvlak doet het vuurvliegje van Leesspel de streek voor. De hints staan per hoofdstukje in een tabel.
+Een tik op Stip geeft een hint, in drie treden. De eerste zegt op welke plek, de tweede bij wie of wat, en bij de derde hupt Stip ernaartoe en wijst. Bij de derde vraagt ze het ook nog een keer. Doet het kind tien tellen niets terwijl het spel op een tik wacht, dan zegt Stip trede 1 vanzelf, na nog eens tien trede 2, en dan hupt ze. De allereerste keer dat het stil blijft zegt ze eerst: «Weet je het niet? Tik op mij.» In het tekenvlak doet het vuurvliegje van Leesspel de streek voor. De hints staan per hoofdstukje in een tabel.
 
 ---
 
@@ -101,8 +101,11 @@ Je komt rechts binnen en de poort is links: je loopt met de letters mee.
 
 ### Waar je op kunt tikken
 
+Staat er een letter met ogen, een tekenvlak of een bord in beeld, dan speelt een tik alleen zijn grapje: Stip zegt er niets bij, want dat is de les. En ze zegt hoogstens twee opmerkingen achter elkaar.
+
 | ding | wat er gebeurt |
 |---|---|
+| een letter met ogen, een zeil met een lichtje, een speldje op de tas | hij beweegt, en zegt zijn naam en zijn klank |
 | de sloep | ze deint. Vanaf 1:30: Baa licht op en zegt zijn naam en zijn klank |
 | de meeuw | ze roept "aaa!", vliegt een rondje en landt weer |
 | de krab | loopt zijwaarts de kist uit, en er weer in |
@@ -116,16 +119,16 @@ Je komt rechts binnen en de poort is links: je loopt met de letters mee.
 | tijd | wat het kind ziet en hoort | wat het kind doet |
 |---|---|---|
 | 0:00 | **Het beginscherm.** Een dichte deur met بَاب erop, die zacht gloeit. Ervoor staan jij en Stip. Een browser geeft pas geluid na een tik, dus tot dan is het stil. Na de tik: **Stip:** «Hoi! Ik ben Stip.» «Mag ik naar je luisteren?» «Haal even een groot mens.» «Die leest de vraag voor.» In beeld: een groot mens en een kind bij een scherm. Dan vraagt het toestel om de microfoon. Mag het: **Stip:** «Zeg eens hoi!» Klinkt er een stem, dan gaan haar oren omhoog: «Ik hoor je!» Komt er acht tellen geen antwoord, zegt het toestel nee, of tikt het kind op Stip, dan gaat het verhaal door zonder microfoon. De deur gaat open | **[tik]** de deur. Zegt iets |
-| 0:30 | Een film zonder woorden, op de kade zelf. Nacht: alle borden van de stad geven licht, op elke letter zitten lichtjes. De lamp van de toren knippert en gaat uit. De lichtjes schrikken, stijgen op als een zwerm en blijven om de top van de toren hangen. De borden zijn donker. Dan ochtend: een sloep vaart de haven in | kijkt |
-| 1:00 | **Stip:** «Kijk. De poort is dicht.» «Vannacht vlogen alle lichtjes weg.» «Naar de toren. Daar!» De drie doffe vormen op het bord brommen door elkaar. **Stip:** «Nu weten de letters niet wie ze zijn.» «Weet je het niet? Tik op mij.» | mag rondtikken |
+| 0:30 | Een film zonder woorden, op de kade zelf. Nacht: alle borden van de stad geven licht, op elke letter zitten lichtjes. De lamp van de toren knippert en gaat uit. De lichtjes schrikken, stijgen op als een zwerm en blijven om de top van de toren hangen. De borden zijn donker. Dan ochtend: een sloep vaart de haven in, met jou en Stip erin, en jullie springen aan wal. Een tik geeft een sterretje en een klokje | kijkt |
+| 1:00 | **Stip:** «Kijk. De poort is dicht.» «Vannacht vlogen alle lichtjes weg.» «Naar de toren. Daar!» De drie doffe vormen op het bord brommen door elkaar. **Stip:** «Nu weten de letters niet wie ze zijn.» | mag rondtikken |
 | 1:30 | **Stip:** «Maar jij bent nieuw.» «Lichtjes zijn dol op nieuw.» «Zie je die blauwe boot? Tik erop!» De sloep gloeit zacht. Na de tik wordt ze de letter ب, die boven de sloep zweeft en ogen krijgt. **Stip:** «Hij heet Baa.» «Hij zegt: b.» *Arabisch,* Baa: "b." **Stip:** «Roep zijn naam!» Baa stuitert | **[tik]** de sloep. **[nazeggen]** "baa" |
 | 2:00 | Het tekenvlak komt in beeld, met Baa in de gleuf. **Stip:** «Giet hem vol met licht.» «Begin bij de groene pijl.» Dan: «En zijn lichtje?» «Eén. Onder.» Van de toren schiet één lichtje door de lucht en landt in het puntje. **Stip:** «Stip!» Baa wordt goud. **Stip:** «Baa is thuis.» «Klein is niet niks.» | **[schrijven]** Baa, los, *gleuf*: eerst de romp, dan het puntje eronder |
 | 2:30 | Het beeld zoomt in op de zee. **Stip:** «Kijk, op zee! Een zeilbootje.» Op het zeil staat ب, nu met zijn lichtje. **Stip:** «Het wacht tot iemand zijn letter roept.» De letter op het zeil roept terug, het bootje vaart binnen en legt aan. Onder een doek: potten verf. **Stip:** «Verf! Die is voor Baba.» De verf gaat in de tas | **[roepen na schrijven]** "baa" |
 | 3:00 | **Stip:** «Zie je die lange paal? Tik erop!» De meerpaal gloeit. Na de tik roept de meeuw "aaa!" en vliegt op; de paal wordt de letter ا, met ogen. **Stip:** «Hij heet Alif.» «Hij zegt: aa.» *Arabisch,* Alif: "aa." **Stip:** «Roep zijn naam!» Alif rekt zich nog langer. De meeuw wil op hem landen en glijdt eraf | **[tik]** de paal. **[nazeggen]** "alif" |
 | 3:30 | Het tekenvlak. **Stip:** «Eén streep. Van boven naar beneden.» Alif wordt goud. **Stip:** «Alif heeft geen lichtje.» Dan, wijzend naar zee: «Daar wacht er nog een!» Het tweede bootje, met ا op het zeil, vaart binnen. Onder het doek: een kist thee. **Stip:** «Thee! Baba drinkt de hele dag thee.» De thee gaat in de tas | **[schrijven]** Alif, los, *gleuf*. **[roepen na schrijven]** "alif" |
 | 4:00 | Stip hupt naar de poort en gaat onder het bord staan, bij de groene pijl. Het beeld zoomt in op het bord. **Stip:** «Nu het bord van de poort.» «Begin hier, bij mij.» De gouden Baa springt op de eerste plek, trekt zijn staart in en steekt een arm uit. Zijn a-streepje springt mee. **Stip:** «De eerste maakt zich smal.» «Dan komt Alif. Schrijf jij hem?» Alif springt ernaast, en Baa pakt zijn hand. In zijn andere hand heeft Alif een glas thee. **Stip:** «Het bord wil nog een Baa.» De nieuwe Baa landt achteraan, heel, met staart. Elke letter zegt zijn klank als hij landt | **[schrijven]** Alif, los, *pijlen*. **[schrijven]** Baa, los, *pijlen* |
-| 4:30 | *Zo gaat lezen, voorgedaan.* De letters: "baa… alif… baa." Dan de stukjes, met de hokjes `baa` en `b`: "baa… b." **Stip:** «Hieronder staat hoe je het zegt.» «Nu jij.» *Arabisch,* het bord: "baab!" Boven het bord een deur van licht. De poort zwaait open. **Stip:** «Baab. Dat is een deur.» En als het kind het echt riep: «Hij hoorde je!» | **[lezen]** "baab" |
-| 5:00 | Door de open poort zie je een plein, en een grote grijze rug tegen een deur. **Stip:** «Hé. Wie staat daar?» De twee bootjes blijven aan de kade liggen. Op je tas zitten nu twee speldjes: Baa, met zijn lichtje, en Alif. Het spel bewaart | kan hier stoppen |
+| 4:30 | *Zo gaat lezen, voorgedaan.* De letters: "baa… alif… baa." Dan de stukjes, met de hokjes `baa` en `b`: "baa… b." **Stip:** «Hieronder staat hoe je het zegt.» «Nu jij.» *Arabisch,* het bord: "baab!" Boven het bord een deur van licht. **Stip:** «Baab. Dat is een deur.» Het grote bord gaat weg, de letters op het bordje boven de poort worden goud, en de poort zwaait open: eerst op een kier. En als het kind het echt riep: «Hij hoorde je!» | **[lezen]** "baab" |
+| 5:00 | Door de open poort zie je een plein, en een grote grijze rug tegen een deur. **Stip:** «Hé. Wie staat daar?» De twee bootjes blijven aan de kade liggen. Op je tas zitten nu twee speldjes: Baa, met zijn lichtje, en Alif. De letters zwaaien; een tik en ze zeggen wie ze zijn. Zolang hoofdstukje 2 er niet is: «Die komt later.» Het spel bewaart. Dat doet het ook als Baa thuis is, en als Alif thuis is: wie dan weggaat, gaat daar verder | kan hier stoppen |
 
 De tweede keer staan er op het beginscherm vijf raampjes boven de deur, één per hoofdstukje, en klein in de hoek "Voor grote mensen". Is het oor bij het eerste roepen nog niet geladen, dan telt tot die tijd elke stem (de microfoon meet alleen hoe hard het is). Het verhaal wacht nooit op laden.
 
@@ -380,7 +383,7 @@ Dezelfde plek, nacht. De hele bovenste helft van het scherm is de lucht: dat is 
    De streken blijven staan zoals het kind ze zette, in zijn kleur. *Zo gaat lezen, zelf.* **[lezen]** "naab". Het bord: "naab!"
 9. Nabil pakt het bord heel voorzichtig aan met zijn slurf. **Nabil:** «Naab. Dat ben ik.» *Arabisch,* Nabil: شُكْرًا, "sjoekran." **Stip:** «Dank je, zegt hij.» «Dat hangen we boven zijn kruk.»
 10. Uit de toren dwarrelt een papiertje naar beneden. Het landt op het theeblad. Er staan drie doffe vormen op. **Stip:** «Een briefje! Uit de toren!» **Baba:** «Ik kan het niet lezen.» «Er mist te veel.» **Stip:** «Wie woont daar eigenlijk?» In het raam van de toren trekt een klein figuurtje zich terug. Het briefje gaat in de tas.
-11. Het beeld zakt naar de kade. Het bord boven de poort geeft licht. De hokjes eronder zijn kleine rondjes, behalve bij een letter die het kind nog niet zonder hulp schreef. **Stip:** «Lees jij hem nog één keer?» *Zo gaat lezen, zelf.* **[lezen]** "baab". Het bord: "baab." De poort gaat zacht dicht, voor de nacht.
+11. Het beeld zakt naar de kade. Het bord boven de poort geeft licht. De hokjes eronder zijn klein en leeg, behalve bij een letter die het kind nog niet zonder hulp schreef. **Stip:** «Lees jij hem nog één keer?» *Zo gaat lezen, zelf.* **[lezen]** "baab". Het bord: "baab." De poort gaat zacht dicht, voor de nacht.
 12. **Baba:** «Morgen komen Rana's zusjes.» «Die willen ook een bord.» «Eerst slapen.» Het laatste beeld: de kade bij nacht, vier bootjes met licht, en boven de kruk van Nabil het bord in jouw kleur. Ver weg, op de heuvel, glimt een tweede deur.
 
 ### Hints
@@ -439,7 +442,7 @@ Wat daarvan in de eerste speelbare versie zit staat in `ONTWERP.md`, hoofdstuk 1
 | de werkplaats | binnen | de wand met acht borden; de trapleuning |
 | het dak | namiddag; en nacht | de lucht is 's nachts het tekenvlak; de stad als donkere daken met lichtjes |
 
-Schermen: het beginscherm met de dichte deur, "Voor grote mensen", en het einde van een hoofdstukje. En de film van een halve minuut; in de eerste versie zijn dat drie stilstaande beelden.
+Schermen: het beginscherm met de dichte deur, "Voor grote mensen", en het einde van een hoofdstukje. En de film van een halve minuut.
 
 Maak eerst een schets van de kade op ware grootte, met de plekken waar je op tikt (minstens 48 bij 48), voor er iets getekend wordt. Het is de volste plek.
 
