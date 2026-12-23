@@ -124,7 +124,7 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
       await wacht(500);
       if (oor === 'nep') await spel.page.evaluate((h) => window.BaabNepOor?.zeg(h), hoe);
       if (oor === 'echt' && hoe !== 'stil') await spel.roep(hoe === 'stem' ? 'noen' : s.wat);
-      if (await anders(3000)) eerst.add(s.v.stap);
+      if (await anders(oor === 'echt' ? 1800 : 3000)) eerst.add(s.v.stap);      // niet gehoord? Dan roept een kind het gewoon nog eens
     },
   };
 
