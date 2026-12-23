@@ -1,0 +1,76 @@
+{
+ "uitleg": "Alles wat er in het Nederlands gezegd wordt. tekst = wat er in de ballon staat (letterlijk uit docs/VERHAAL.md). zeg = wat de stem uitspreekt, als dat anders is. voor / na = een Arabische opname (spel/stem/ar) die ervoor of erna klinkt: een Nederlandse stem zegt 'bee' en 'baap', dus de klanken en leeswoorden zegt het Arabisch zelf. stem: false = geen opname nodig.",
+ "zinnen": {
+  "hoi_ik_ben_stip": {"wie": "stip", "tekst": "Hoi! Ik ben Stip.", "gevoel": "blij"},
+  "mag_ik_luisteren": {"wie": "stip", "tekst": "Mag ik naar je luisteren?", "gevoel": "vraag"},
+  "haal_een_groot_mens": {"wie": "stip", "tekst": "Haal even een groot mens."},
+  "die_leest_de_vraag": {"wie": "stip", "tekst": "Die leest de vraag voor."},
+  "zeg_eens_hoi": {"wie": "stip", "tekst": "Zeg eens hoi!", "gevoel": "blij"},
+  "ik_hoor_je": {"wie": "stip", "tekst": "Ik hoor je!", "gevoel": "blij"},
+  "ik_hoor_je_niet": {"wie": "stip", "tekst": "Ik hoor je niet."},
+  "vraag_een_groot_mens": {"wie": "stip", "tekst": "Vraag een groot mens."},
+
+  "poort_is_dicht": {"wie": "stip", "tekst": "Kijk. De poort is dicht."},
+  "lichtjes_weg": {"wie": "stip", "tekst": "Vannacht vlogen alle lichtjes weg.", "gevoel": "sip"},
+  "naar_de_toren": {"wie": "stip", "tekst": "Naar de toren. Daar!"},
+  "letters_weten_niet": {"wie": "stip", "tekst": "Nu weten de letters niet wie ze zijn."},
+  "tik_op_mij": {"wie": "stip", "tekst": "Weet je het niet? Tik op mij."},
+
+  "jij_bent_nieuw": {"wie": "stip", "tekst": "Maar jij bent nieuw.", "gevoel": "blij"},
+  "dol_op_nieuw": {"wie": "stip", "tekst": "Lichtjes zijn dol op nieuw.", "gevoel": "blij"},
+  "zie_je_die_boot": {"wie": "stip", "tekst": "Zie je die boot? Tik erop!"},
+  "hij_heet_baa": {"wie": "stip", "tekst": "Hij heet Baa.", "gevoel": "blij"},
+  "hij_zegt_b": {"wie": "stip", "tekst": "Hij zegt: b.", "zeg": "Hij zegt...", "na": "klank_baa"},
+  "roep_zijn_naam": {"wie": "stip", "tekst": "Roep zijn naam!", "gevoel": "blij"},
+
+  "giet_hem_vol": {"wie": "stip", "tekst": "Giet hem vol met licht."},
+  "begin_groene_pijl": {"wie": "stip", "tekst": "Begin bij de groene pijl."},
+  "en_zijn_lichtje": {"wie": "stip", "tekst": "En zijn lichtje?", "gevoel": "vraag"},
+  "een_onder": {"wie": "stip", "tekst": "Eén. Onder."},
+  "stip": {"wie": "stip", "tekst": "Stip!", "gevoel": "blij"},
+  "baa_is_thuis": {"wie": "stip", "tekst": "Baa is thuis.", "gevoel": "blij"},
+  "klein_is_niet_niks": {"wie": "stip", "tekst": "Klein is niet niks.", "gevoel": "blij"},
+
+  "kijk_op_zee": {"wie": "stip", "tekst": "Kijk, op zee! Een zeilbootje."},
+  "het_wacht_tot": {"wie": "stip", "tekst": "Het wacht tot iemand zijn letter roept."},
+  "verf_voor_baba": {"wie": "stip", "tekst": "Verf! Die is voor Baba.", "gevoel": "blij"},
+
+  "zie_je_die_paal": {"wie": "stip", "tekst": "Zie je die lange paal? Tik erop!"},
+  "hij_heet_alif": {"wie": "stip", "tekst": "Hij heet Alif.", "gevoel": "blij"},
+  "hij_zegt_aa": {"wie": "stip", "tekst": "Hij zegt: aa.", "zeg": "Hij zegt...", "na": "klank_alif"},
+  "een_streep": {"wie": "stip", "tekst": "Eén streep. Van boven naar beneden."},
+  "alif_geen_lichtje": {"wie": "stip", "tekst": "Alif heeft geen lichtje."},
+  "daar_wacht_er_nog_een": {"wie": "stip", "tekst": "Daar wacht er nog een!", "gevoel": "blij"},
+  "thee_baba": {"wie": "stip", "tekst": "Thee! Baba drinkt de hele dag thee.", "gevoel": "blij"},
+
+  "nu_het_bord": {"wie": "stip", "tekst": "Nu het bord van de poort."},
+  "begin_hier": {"wie": "stip", "tekst": "Begin hier, bij mij."},
+  "eerste_maakt_zich_smal": {"wie": "stip", "tekst": "De eerste maakt zich smal."},
+  "bord_wil_nog_een_baa": {"wie": "stip", "tekst": "Het bord wil nog een Baa."},
+  "hieronder_staat": {"wie": "stip", "tekst": "Hieronder staat hoe je het zegt."},
+  "nu_jij": {"wie": "stip", "tekst": "Nu jij.", "gevoel": "blij"},
+  "baab_dat_is_een_deur": {"wie": "stip", "tekst": "Baab. Dat is een deur.", "zeg": "Dat is een deur.", "voor": "woord_baab", "gevoel": "blij"},
+  "hij_hoorde_je": {"wie": "stip", "tekst": "Hij hoorde je!", "gevoel": "blij"},
+  "wie_staat_daar": {"wie": "stip", "tekst": "Hé. Wie staat daar?", "gevoel": "vraag"},
+
+  "schrijf_in_de_lucht": {"wie": "stip", "tekst": "Schrijf hem maar in de lucht."},
+  "schrijf_de_eerste": {"wie": "stip", "tekst": "Schrijf de eerste letter maar."},
+  "die_komt_later": {"wie": "stip", "tekst": "Die komt later."},
+  "lichtje_zoekt": {"wie": "stip", "tekst": "Dat lichtje zoekt nog een plekje."},
+  "hoi_alif_kijken": {"wie": "stip", "tekst": "Hoi Alif! Kom je kijken?", "gevoel": "blij"},
+  "hoi_baa_kijken": {"wie": "stip", "tekst": "Hoi Baa! Kom je kijken?", "gevoel": "blij"},
+  "bord_wacht_op_baa": {"wie": "stip", "tekst": "Dit bord wacht nog op Baa."},
+
+  "kruk_van_nabil": {"wie": "stip", "tekst": "De kruk van Nabil. Leeg."},
+  "he_zijn_pet": {"wie": "stip", "tekst": "Hé, zijn pet!", "gevoel": "blij"},
+  "zo_heet_de_stad": {"wie": "stip", "tekst": "Zo heet de stad."},
+  "lees_jij_later_voor": {"wie": "stip", "tekst": "Dat lees jij later voor."},
+  "de_lamp_is_uit": {"wie": "stip", "tekst": "De lamp is uit.", "gevoel": "sip"},
+  "dicht_eerst_het_bord": {"wie": "stip", "tekst": "Dicht. Eerst het bord."},
+
+  "hint_water": {"wie": "stip", "tekst": "Kijk eens bij het water."},
+  "hint_blauwe_boot": {"wie": "stip", "tekst": "Bij de blauwe boot."},
+  "hint_midden_kade": {"wie": "stip", "tekst": "Kijk eens midden op de kade."},
+  "hint_meeuw": {"wie": "stip", "tekst": "Bij de meeuw."}
+ }
+}

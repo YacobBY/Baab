@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+class_name Proef
+extends RefCounted
+## De basis van een proef. Een bestand tests/test_<iets>.gd met `extends Proef` en methoden test_<iets>() draait vanzelf mee.
+## `await hoofd()` geeft het echte spel op 360 x 640, zonder overgangen; `ruim_op()` haalt het weg.  (Naar Leesspel.)
+var meldingen: Array[String] = []
+var verwachte_fouten := 0
+var _vp: SubViewport
+
+func gelijk(kreeg, verwacht, wat := "") -> void:
+	if str(kreeg) != str(verwacht): fout("%s: kreeg %s, verwacht %s" % [wat, str(kreeg), str(verwacht)])
+func waar(v: bool, wat := "") -> void: if not v: fout("%s: niet waar" % wat)
+func fout(melding: String) -> void: meldingen.append(melding)
+## Deze proef laat de motor met opzet n keer een ERROR loggen: precies n, niet hoogstens.
+func verwacht_fout(n := 1) -> void: verwachte_fouten += n
+func boom() -> SceneTree: return Engine.get_main_loop()
+func beelden(n := 1) -> void: for i in n: await boom().process_frame
+
+func hoofd(maat := Vector2i(360, 640)) -> Hoofd:
+	Hoofd.rust = true
+	Staat.bewaart = false
+	Staat.begin_opnieuw()
+	_vp = SubViewport.new()
+	_vp.size = maat
+	boom().root.add_child(_vp)
+	var h: Hoofd = load("res://hoofd.tscn").instantiate()
+	_vp.add_child(h)
+	await beelden(3)
+	return h
+
+func ruim_op() -> void:
+	_vp.free()
+	Hoofd.rust = false
+
+## Alles wat zichtbaar is en tekst of een knop heeft, moet binnen het scherm liggen.
+func past(h: Hoofd, wat: String) -> void:
+	var alles := Rect2(Vector2.ZERO, h.size).grow(0.5)
+	for c: Control in h.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree() and (c is Label or c is BaseButton) and not alles.encloses(c.get_global_rect()): fout("%s: '%s' valt buiten beeld: %s" % [wat, c.get("text"), c.get_global_rect()])

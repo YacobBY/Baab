@@ -1,0 +1,17 @@
+{
+ "plekken": {
+  "kade": {
+   "naam": "De kade",
+   "gebied": "water",
+   "binnen": false,
+   "maat": [
+    270,
+    360
+   ],
+   "uitgangen": [],
+   "avond": false,
+   "voor": false,
+   "dingen": true
+  }
+ }
+}

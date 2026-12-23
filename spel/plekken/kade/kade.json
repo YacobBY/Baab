@@ -1,0 +1,86 @@
+{
+ "uitleg": "Kunstpixels van het beeld van de plek. midden = het midden van wat er staat; helling = hoeveel omhoog per pixel naar rechts (het bord ligt op de muur).",
+ "toren": {
+  "top": [
+   38,
+   24
+  ],
+  "raam": [
+   38,
+   46
+  ]
+ },
+ "borden": {
+  "poort": {
+   "midden": [
+    62,
+    118
+   ],
+   "breed": 40,
+   "hoog": 14,
+   "helling": -0.5
+  },
+  "stad": {
+   "midden": [
+    22,
+    162
+   ],
+   "breed": 32,
+   "hoog": 18,
+   "helling": -0.5
+  }
+ },
+ "boot": {
+  "zeil": [
+   2,
+   -32
+  ],
+  "zeil_hoog": 20,
+  "doek": [
+   0,
+   -6
+  ],
+  "wacht": [
+   [
+    176,
+    126
+   ],
+   [
+    238,
+    136
+   ]
+  ],
+  "lig": [
+   [
+    174,
+    196
+   ],
+   [
+    120,
+    176
+   ]
+  ]
+ },
+ "sloep": {
+  "letter": [
+   222,
+   166
+  ]
+ },
+ "paal": {
+  "letter": [
+   140,
+   104
+  ]
+ },
+ "zoom": {
+  "zee": [
+   205,
+   2.0
+  ],
+  "bord": [
+   62,
+   2.0
+  ]
+ }
+}

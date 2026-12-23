@@ -1,0 +1,13 @@
+{
+ "letters": {
+  "alif": {"ar": "ا", "naam": "alif", "hokje": "aa", "puntjes": 0, "waar": ""},
+  "baa": {"ar": "ب", "naam": "baa", "hokje": "b", "puntjes": 1, "waar": "onder"},
+  "taa": {"ar": "ت", "naam": "taa", "hokje": "t", "puntjes": 2, "waar": "boven"},
+  "thaa": {"ar": "ث", "naam": "thaa", "hokje": "th", "puntjes": 3, "waar": "boven"}
+ },
+ "woorden": {
+  "baab": {"ar": "بَاب", "teken": "بَـاب", "latijn": "baab", "nl": "deur", "leesbaar": true,
+   "letters": [{"wie": "baa", "vorm": "begin", "van": 0, "tot": 2}, {"wie": "alif", "vorm": "eind", "van": 3, "tot": 3}, {"wie": "baa", "vorm": "los", "van": 4, "tot": 4}],
+   "hokjes": [{"tekst": "baa", "letters": [0, 1], "klank": "stuk_baa", "dik": false}, {"tekst": "b", "letters": [2], "klank": "klank_baa", "dik": false}]}
+ }
+}
