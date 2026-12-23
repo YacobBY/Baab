@@ -50,7 +50,18 @@ func _draw() -> void:
 	var op := 0.0 if Hoofd.rust else roundf(sin(_t * 1.7) * 1.0)
 	if q != null: draw_texture_rect(q.tex, Rect2(q.schuif + Vector2(0, op), q.maat()), false)
 	var t := TekenVlak.plaat(letter + "_los", float(gegevens.get("zeil_hoog", 20)) * (0.72 if letter == "alif" else 1.0) * PixelVak.PX, wakker)
-	draw_texture(t, (_punt("zeil", Vector2(0, -30)) + Vector2(0, op) - t.get_size() * 0.5).round(), Color.WHITE if wakker else Color(0.55, 0.5, 0.62))
+	draw_texture(t if wakker else _dof(t), (_punt("zeil", Vector2(0, -30)) + Vector2(0, op) - t.get_size() * 0.5).round())
+
+static var _doffe := {}
+## Dezelfde letter, slapend: grijspaars in plaats van goud.
+static func _dof(t: Texture2D) -> Texture2D:
+	if not _doffe.has(t):
+		var img := t.get_image()
+		for y in img.get_height(): for x in img.get_width():
+			var k := img.get_pixel(x, y)
+			if k.a > 0.0: img.set_pixel(x, y, Color("8f8aa6").lerp(Color("6d6785"), 1.0 - k.get_luminance()))
+		_doffe[t] = ImageTexture.create_from_image(img)
+	return _doffe[t]
 
 ## Vaart langs deze punten (kunstpixels), rustig aan aan het begin en het eind.
 func vaar(weg: Array, s: float) -> void:

@@ -19,7 +19,7 @@ func begin(g: Dictionary) -> void:
 
 func _leg() -> void:
 	_f = size.x / 270.0
-	var h := maxf(Paneel.HOOG + Hoofd.randen[3], size.y - 360.0 * _f)
+	var h := maxf(Paneel.hoog(size.x) + Hoofd.randen[3], size.y - 360.0 * _f)
 	_paneel.position = Vector2(0.0, size.y - h)
 	_paneel.size = Vector2(size.x, h)
 	_y = minf(0.0, (size.y - h - 360.0 * _f) * 0.5)

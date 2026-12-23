@@ -438,6 +438,7 @@ func _zak_doel() -> float:
 	var rij := maxf(_zak_rand.x, _zak_rand.y - vrij)
 	var l := _leider()
 	if l != null and l.loopt(): _zak_hand = -1.0
+	if plek.get("boven", false): rij = maxf(0.0, l.voet().y + 8.0 - vrij) if l != null else 0.0      # hier is het bovenin te doen (de lichtjes om de toren): alleen omhoog als je dier anders weg is
 	if _zak_hand >= 0.0: rij = _zak_hand
 	elif l != null: rij = minf(maxf(rij, l.voet().y + 8.0 - vrij), l.voet().y - 52.0)
 	rij = clampf(rij, 0.0, maxf(0.0, HOOG - vrij))

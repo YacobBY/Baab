@@ -86,7 +86,7 @@ func begin(plek: String, gegevens: Dictionary) -> void:
 
 func _leg() -> void:
 	if paneel == null or not is_instance_valid(paneel): return
-	var h := maxf(Paneel.HOOG + Hoofd.randen[3], wereld.size.y - 360.0 * wereld.size.x / 270.0)
+	var h := maxf(Paneel.hoog(wereld.size.x) + Hoofd.randen[3], wereld.size.y - 360.0 * wereld.size.x / 270.0)
 	paneel.position = Vector2(0.0, wereld.size.y - h)
 	paneel.size = Vector2(wereld.size.x, h)
 	wereld.zet_vrij(wereld.size.y - h)

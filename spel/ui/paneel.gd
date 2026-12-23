@@ -10,6 +10,7 @@ extends Control
 signal getikt(wat: String)             ## "ballon", "oor", "deur" of "speldje:<letter>"
 
 const HOOG := 160.0                    ## minstens zo hoog: ballon en tas
+const HOOG_RUIM := 172.0               ## ... op een tablet
 const RIJ := 56.0                      ## de tas
 const HOOFD := Vector2(88, 88)
 const VAK := 46.0
@@ -20,6 +21,7 @@ var _tekst := Label.new()
 var _rij := HBoxContainer.new()
 var _oor := Knopje.maak("oor", "oor")
 var _deur := Knopje.maak("deur", "terug")
+var _maat := 22
 var _luister := 0.0                    ## 0 tot 1: hoe open het oor staat
 var luistert := false:
 	set(w):
@@ -53,11 +55,13 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	hoofd.zet("stip")
 	_ballon.links = true
-	_ballon.punt = 0.4
+	_ballon.punt = 0.45
+	_ballon.add_theme_stylebox_override("panel", PixelVak.maak(Stijl.PAPIER, Stijl.RAND, Vector2(12, 4), 2))
 	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tekst.theme_type_variation = "Dier"
 	_tekst.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tekst.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tekst.add_theme_constant_override("line_spacing", -7)            # Andika is ruim: twee regels moeten naast het hoofd passen
 	_tekst.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ballon.add_child(_tekst)
 	_rij.add_theme_constant_override("separation", 4)
@@ -75,6 +79,8 @@ func _ready() -> void:
 	_zet_oor()
 	_leg_uit()
 
+static func hoog(breed: float) -> float: return HOOG_RUIM if breed >= Scherm.TABLET else HOOG
+
 func _leg_uit() -> void:
 	var r := Hoofd.randen
 	var b := Rect2(r[0], 0.0, size.x - r[0] - r[2], size.y - r[3])
@@ -82,9 +88,13 @@ func _leg_uit() -> void:
 	hoofd.size = HOOFD
 	hoofd.position = Vector2(b.position.x + 2.0, maxf(2.0, (boven - HOOFD.y) * 0.5 + 2.0)).round()
 	var x := hoofd.position.x + HOOFD.x + 6.0
-	_ballon.position = Vector2(x, maxf(8.0, (boven - 80.0) * 0.5))
-	_ballon.size = Vector2(minf(b.end.x - x - 10.0, 440.0), minf(boven - 14.0, 88.0))
-	_ballon.custom_minimum_size = _ballon.size
+	var ruim := size.x >= Scherm.TABLET
+	_maat = 25 if ruim else 22
+	var h := clampf(boven - 14.0, 78.0, 96.0)
+	_ballon.custom_minimum_size = Vector2(minf(b.end.x - x - 10.0, 470.0), h)
+	_ballon.size = _ballon.custom_minimum_size
+	_ballon.position = Vector2(x, maxf(7.0, (boven - h) * 0.5)).round()
+	if not _tekst.has_theme_color_override("font_color"): _tekst.add_theme_font_size_override("font_size", _maat)
 	_rij.position = Vector2(b.position.x + 8.0, b.end.y - RIJ + 2.0)
 	_rij.size = Vector2(b.size.x - 116.0, VAK)
 	_oor.position = Vector2(b.end.x - 104.0, b.end.y - RIJ + 2.0)
@@ -97,7 +107,7 @@ func zeg(wie: String, gevoel: String, tekst: String) -> void:
 	hoofd.zet(wie, gevoel)
 	_tekst.text = tekst
 	_tekst.remove_theme_color_override("font_color")
-	_tekst.remove_theme_font_size_override("font_size")
+	_tekst.add_theme_font_size_override("font_size", _maat)
 	_tekst.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_ballon.show()
 
