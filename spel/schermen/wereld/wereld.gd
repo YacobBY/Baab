@@ -136,7 +136,7 @@ var _bezoek := ""                  ## een dier dat hier niet staat maar wel praa
 var _lokt := {}                    ## grapje -> [s tot de volgende wiebel, hoeveel er nog komen]
 var _vlug := true                   ## we komen net binnen: reken grof
 var _stap_ms := 0
-var _dekt := {}                    ## vel -> BitMap: waar het niet doorzichtig is
+static var _dekt := {}             ## waar een vel staat -> BitMap: waar het niet doorzichtig is
 var _vooruit := ""                  ## de plek waar we naartoe lopen: die wordt onderweg vast geladen
 var _wind := 0.0
 var _wind_over := 0.0
@@ -943,11 +943,19 @@ func _raakt_plaat(s: Sprite2D, px: Vector2) -> bool:
 	if s.texture == null: return false
 	var q := (px - s.position - s.offset).floor()
 	if not Rect2(Vector2.ZERO, s.texture.get_size()).has_point(q): return false
-	var vel := (s.texture as AtlasTexture).atlas
-	if not _dekt.has(vel):                                # pas als het nodig is: het beeld moet daarvoor even uit de grafische kaart
-		_dekt[vel] = BitMap.new()
-		_dekt[vel].create_from_image_alpha(vel.get_image(), 0.5)
-	return _dekt[vel].get_bitv(Vector2i((s.texture as AtlasTexture).region.position + q))
+	return _dekking((s.texture as AtlasTexture).atlas).get_bitv(Vector2i((s.texture as AtlasTexture).region.position + q))
+
+static func _dekking(vel: Texture2D) -> BitMap:
+	var k := vel.resource_path if vel.resource_path != "" else str(vel.get_instance_id())
+	if not _dekt.has(k):
+		_dekt[k] = BitMap.new()
+		_dekt[k].create_from_image_alpha(vel.get_image(), 0.5)
+	return _dekt[k]
+
+## Het beeld moet daarvoor even uit de grafische kaart, en dat duurt bij de eerste tik te lang: dan dus liever vooraf (Hoofd._laad_vooruit).
+func maak_tikbaar() -> void:
+	for d: Dictionary in _dingen.values(): if d["s"].texture is AtlasTexture: _dekking(d["s"].texture.atlas)
+	for n: Node2D in _dieren.values(): if n.lijf().texture is AtlasTexture: _dekking(n.lijf().texture.atlas)
 
 func _vlakbij(v: Dictionary, p: Vector2) -> String:
 	var beste := ""

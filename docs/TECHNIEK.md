@@ -11,6 +11,8 @@ Per onderwerp staat eerst wat er **nu in het spel** zit. Daaronder staat kort wa
 - **Elke letter licht los op terwijl het woord aan elkaar blijft.** `spel/kern/schrift.gd` vormt het hele woord een keer, en tekent daarna elke letter apart in kunstpixels, met zijn eigen kleur en zijn eigen stand. Klinkertekens horen bij de letter ervoor (Unicode 064B tot en met 0652).
 - لا is een teken voor twee letters: die lichten samen op.
 - Een gewone knop of ballon kan ook Arabisch laten zien (`hoofd.gd` zet de letter van de borden achter de drie andere). Waar je dan op let staat in `LENEN.md`, hoofdstuk 2.
+- **Lees een plaatje nooit terug uit de grafische kaart** (`ImageTexture.get_image()`) terwijl er gespeeld wordt. Op een computer kost dat niets, in de browser 0,3 tot 1 ms per keer, en voor een gouden letter gebeurde het honderden keren: 163 ms voor een letter, en 349 ms voor de twee bootjes. Er wordt nu gerekend met een `Image` in het geheugen (8 ms, en niet meer te meten).
+- **Wat er achter de deur ligt wordt al klaargezet terwijl het spel nog laadt** (`Hoofd._laad_vooruit`, en `vooruit()` van het hoofdstukje): de wereld, de bootjes, de film, het tekenvlak en het bord. Vroeger bleef het beeld na de tik op de deur 0,9 s stilstaan, en in een browser die vier keer zo traag is gezet 2,6 s; nu nergens meer langer dan 0,25 s. Het laden duurt er zelf iets langer door.
 
 **De proef** (`klad/woord.gd`) tekende een woord rechtstreeks uit het lettertype, elke letter in zijn eigen kleur. Zo bleek dat het kan.
 

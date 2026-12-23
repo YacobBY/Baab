@@ -56,7 +56,7 @@ static func _beeld(woord_: String, breed: int, hoog: int, helling: float, stand:
 		var recht := _met_de_hand(woord_, stand)
 		if recht == null:
 			var s := Schrift.woord(woord_)
-			recht = s.beeld(s.past(Vector2(breed, hoog)), Array(s.letters.map(func(_l: Dictionary) -> String: return stand))).get_image()
+			recht = s.teken(s.past(Vector2(breed, hoog)), s.letters.map(func(_l: Dictionary) -> String: return stand))
 		var b := recht.get_width()
 		var op := ceili(absf(helling) * b)
 		var uit := Image.create_empty(b, recht.get_height() + op, false, Image.FORMAT_RGBA8)

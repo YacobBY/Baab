@@ -262,3 +262,36 @@ func _poort_open() -> void:
 	if r.gestopt: return
 	r.stop()                                             # het verhaal is uit; wat er nog wachtte zegt niets meer
 	Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar", "straks": "" if ResourceLoader.exists("res://verhaal/hoofdstuk2.gd") else "die_komt_later"})
+
+# ------------------------------------------------------------------ voor de deur opengaat
+
+## Wat er in dit hoofdstukje in beeld komt, in stukjes: Hoofd zet ze een voor een klaar terwijl het spel nog laadt, `bij` hangt zolang onder de titel. Wat hier niet
+## staat wordt pas gemaakt als het nodig is, en op een gewone telefoon blijft het beeld daar dan even op hangen.
+static func vooruit() -> Array[Callable]:
+	var kade: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://plekken/kade/kade.json"))
+	var uit: Array[Callable] = [
+		func(bij: Control) -> void:
+			var w := _erbij(bij, Hoofd._maak("wereld"))
+			w.begin({"plek": "kade", "avond": true, "speler": "konijn", "maatje": "muis"}),
+		func(bij: Control) -> void: bij.get_child(0).zet_tijd({"licht": "dag"}),
+		func(bij: Control) -> void: bij.get_child(0).maak_tikbaar(),
+		func(bij: Control) -> void:
+			for q: Array in [["baab", "poort"], ["manaara", "stad"]]: bij.add_child(Opschrift.maak(q[0], kade["borden"][q[1]]))
+			for l: String in [BAA, ALIF]: for wakker: bool in [true, false]:
+				var b := Bootje.maak(l, kade["boot"])
+				b.wakker = wakker
+				bij.add_child(b),
+		func(bij: Control) -> void: bij.add_child(Film._passagiers()),
+		func(_bij: Control) -> void: Geluid.haal_vast(["deur_titel", "film_nacht", "film_uit"]),
+		func(_bij: Control) -> void: Geluid.haal_vast(["film_vlucht", "film_ochtend"]),
+		func(bij: Control) -> void: _erbij(bij, Paneel.new(), Paneel.HOOG)]
+	for l: String in [BAA, ALIF]:
+		uit.append(func(bij: Control) -> void: (_erbij(bij, TekenVlak.new(), 352.0) as TekenVlak).vraag(l, "los", "gleuf"))
+		uit.append(func(_bij: Control) -> void: for hoog: float in [110.0, 34.0, 17.0, 14.0]: TekenVlak.plaat(l + "_los", hoog))
+	for stand: String in ["dof", "gat", "goud"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), 221.0) as Bord).zet("baab", [stand, stand, stand]))
+	return uit
+
+static func _erbij(bij: Control, c: Control, hoog := bij.size.y) -> Control:
+	c.size = Vector2(bij.size.x, hoog)
+	bij.add_child(c)
+	return c

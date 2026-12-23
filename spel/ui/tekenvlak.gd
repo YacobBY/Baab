@@ -844,7 +844,7 @@ func _teken_druppel() -> void:
 	if not _pen: return
 	for laag in 4: for i in range(6, -1, -1):
 		var r := roundi((_dik * 0.72 - i * 1.8) * [1.0, 0.84, 0.64, 0.36][laag] / PX)
-		if r > 0: TekenLicht.plak(_druppel, TekenLicht.schijf(r, TekenLicht.LICHT[laag]), _terug(_lijnen[-1], i * 6.0 * _vaart))
+		if r > 0: TekenLicht.plak(_druppel, Schrift.rondje(r, TekenLicht.LICHT[laag]), _terug(_lijnen[-1], i * 6.0 * _vaart))
 
 ## Het punt dat zo ver voor het eind van de lijn ligt.
 static func _terug(l: PackedVector2Array, ver: float) -> Vector2:

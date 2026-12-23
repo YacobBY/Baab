@@ -259,10 +259,11 @@ func plaat(i: int, maat: int, stijl: String) -> Dictionary:
 func beeld(maat: int, standen: Variant) -> ImageTexture:
 	if standen is String: standen = letters.map(func(_l: Dictionary) -> String: return standen)
 	var sleutel := [maat, " ".join(standen)]
-	if not _platen.has(sleutel): _platen[sleutel] = ImageTexture.create_from_image(_beeld(maat, standen))
+	if not _platen.has(sleutel): _platen[sleutel] = ImageTexture.create_from_image(teken(maat, standen))
 	return _platen[sleutel]
 
-func _beeld(maat: int, standen: Array) -> Image:
+## Hetzelfde, als beeld in het geheugen: om er nog iets mee te doen.
+func teken(maat: int, standen: Array) -> Image:
 	var k := kader()
 	var om := Rect2i(Rect2(k.position * maat, k.size * maat).grow(2.0))
 	var uit := _leeg(om.size, STIJL["goud"]["rand"])

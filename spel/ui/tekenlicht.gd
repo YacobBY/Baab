@@ -15,10 +15,15 @@ const GROEN := [Color("23482a"), Color("6cc05a"), Color("a9e88c")]
 
 # ------------------------------------------------------------------ plaatjes, elk een keer gemaakt
 
+# Er wordt gerekend met beelden in het geheugen, en pas wat klaar is gaat naar de grafische kaart. Een beeld daar weer uit teruglezen kost in de browser zoveel tijd dat het
+# spel er steeds even van stilstond: dat gebeurt hier dus niet meer.
 static var _goud := {}
 static func goud(teken: String, hoog := 40.0, lichtjes := true) -> ImageTexture:
 	var sleutel := "%s %d %s" % [teken, hoog, lichtjes]
-	if _goud.has(sleutel): return _goud[sleutel]
+	if not _goud.has(sleutel): _goud[sleutel] = ImageTexture.create_from_image(goud_beeld(teken, hoog, lichtjes))
+	return _goud[sleutel]
+
+static func goud_beeld(teken: String, hoog := 40.0, lichtjes := true) -> Image:
 	var s := hoog / 100.0 / PX
 	var gaten := Schrijver.puntjes(teken)
 	var r := maxi(2, roundi(DIK * s))
@@ -45,8 +50,7 @@ static func goud(teken: String, hoog := 40.0, lichtjes := true) -> ImageTexture:
 		if lot.randf() < (0.25 if r > 5 else 0.05) and beeld.get_pixelv(q).a > 0.0: beeld.set_pixelv(q, GOUD["glans"])
 	if lichtjes and om == 1: for g in gaten: _stempel(beeld, rond + 1, GOUD["rand"], Vector2i((g - k.position) * s))
 	if lichtjes: for g in gaten: _stempel_licht(beeld, rond, [1.0, 0.8, 0.55, 0.2], Vector2i((g - k.position) * s))      # niet te wit: het komt ook op een licht vlak
-	_goud[sleutel] = ImageTexture.create_from_image(beeld)
-	return _goud[sleutel]
+	return beeld
 
 static func dichtst(p: Vector2, l: PackedVector2Array) -> Vector2:
 	var best := l[0]
@@ -54,19 +58,11 @@ static func dichtst(p: Vector2, l: PackedVector2Array) -> Vector2:
 	return best
 
 static var _schijven := {}
-static func schijf(r: int, kleur: Color) -> ImageTexture:
-	var sleutel := [r, kleur]
-	if not _schijven.has(sleutel):
-		var d := Image.create_empty(r * 2 + 1, r * 2 + 1, false, Image.FORMAT_RGBA8)
-		for y in r * 2 + 1:
-			var half := int(sqrt((r + 0.35) * (r + 0.35) - (y - r) * (y - r)))
-			d.fill_rect(Rect2i(r - half, y, half * 2 + 1, 1), kleur)
-		_schijven[sleutel] = ImageTexture.create_from_image(d)
-	return _schijven[sleutel]
-
 static func _stempel(op: Image, r: int, kleur: Color, p: Vector2i) -> void:
 	r = maxi(r, 1)
-	op.blend_rect(schijf(r, kleur).get_image(), Rect2i(0, 0, r * 2 + 1, r * 2 + 1), p - Vector2i(r, r))
+	var sleutel := [r, kleur]
+	if not _schijven.has(sleutel): _schijven[sleutel] = Schrift.schijf(r, kleur)
+	op.blend_rect(_schijven[sleutel], Rect2i(0, 0, r * 2 + 1, r * 2 + 1), p - Vector2i(r, r))
 
 static func _stempel_licht(op: Image, r: int, delen: Array, p: Vector2i) -> void: for i in 4: if r * delen[i] >= 0.8: _stempel(op, roundi(r * delen[i]), LICHT[i], p)
 

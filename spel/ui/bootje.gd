@@ -41,25 +41,26 @@ func _draw() -> void:
 	var t := _letter(letter, wakker, int(gegevens["zeil_breed"]) - 4, int(gegevens["zeil_hoog"]) - 2)
 	draw_texture(t, (_punt("zeil") + Vector2(0, gegevens["deint"][_beeldje()]) - t.get_size() * 0.5).round())
 
-## De grootste letter die op het zeil past.
+static var _letters := {}
+## De grootste letter die op het zeil past. Slaapt hij, dan is hij grijspaars in plaats van goud, en is zijn lichtje weg.
 static func _letter(l: String, wakker_: bool, breed: int, hoog: int) -> Texture2D:
-	var h := 30.0
-	var t := TekenVlak.plaat(l + "_los", h)
-	while (t.get_width() > breed or t.get_height() > hoog) and h > 8.0:
-		h -= 1.0
-		t = TekenVlak.plaat(l + "_los", h)
-	return t if wakker_ else _dof(TekenVlak.plaat(l + "_los", h, false))      # slaapt hij, dan is zijn lichtje weg
+	var sleutel := [l, wakker_, breed, hoog]
+	if not _letters.has(sleutel):
+		var h := 30.0
+		var b := TekenLicht.goud_beeld(l + "_los", h)
+		if b.get_width() > breed or b.get_height() > hoog: h = minf(h, ceilf(h * minf(float(breed) / b.get_width(), float(hoog) / b.get_height())) + 2.0)      # vast een eind in de goede richting
+		while h > 8.0:
+			b = TekenLicht.goud_beeld(l + "_los", h)
+			if b.get_width() <= breed and b.get_height() <= hoog: break
+			h -= 1.0
+		_letters[sleutel] = ImageTexture.create_from_image(b if wakker_ else _dof(TekenLicht.goud_beeld(l + "_los", h, false)))
+	return _letters[sleutel]
 
-static var _doffe := {}
-## Dezelfde letter, slapend: grijspaars in plaats van goud.
-static func _dof(t: Texture2D) -> Texture2D:
-	if not _doffe.has(t):
-		var img := t.get_image()
-		for y in img.get_height(): for x in img.get_width():
-			var k := img.get_pixel(x, y)
-			if k.a > 0.0: img.set_pixel(x, y, Color("8f8aa6").lerp(Color("6d6785"), 1.0 - k.get_luminance()))
-		_doffe[t] = ImageTexture.create_from_image(img)
-	return _doffe[t]
+static func _dof(b: Image) -> Image:
+	for y in b.get_height(): for x in b.get_width():
+		var k := b.get_pixel(x, y)
+		if k.a > 0.0: b.set_pixel(x, y, Color("8f8aa6").lerp(Color("6d6785"), 1.0 - k.get_luminance()))
+	return b
 
 ## Vaart langs deze punten (kunstpixels), rustig aan aan het begin en het eind.
 func vaar(weg: Array, s: float) -> void:

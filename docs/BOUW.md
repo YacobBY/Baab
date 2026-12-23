@@ -40,13 +40,15 @@ await r.verschijn("baa", "sloep")          het ding wordt de letter met ogen (r.
 await r.nazeggen("baa")   meeroepen("baa") het kind hoorde hem net, of schreef hem net: elke stem telt, en er komt nooit een tekenvlak
 await r.klank("naam_baa") -> bool          een letter zegt iets, en het staat zolang in de ballon; false = er kwam iets tussen   naam_en_klank("baa") = "baa. b."
 await r.schrijf("baa", "los", "gleuf", [zinnen])      het tekenvlak, tot de letter er staat. Daarna thuis("baa") (een speldje op de tas) of spring_in_het_bord(i)
-await r.lees("baab", voorgedaan) -> String "stem" of "hand". Het bord komt met toon_bord(woord, standen), en gaat met sluit_bord()
+await r.lees("baab", voorgedaan) -> String "goed" (het oor hoorde het woord), "stem" (het hoorde iets) of "hand". Het bord komt met toon_bord(woord, standen), en gaat met sluit_bord()
 r.les() -> bool                            er staat een letter met ogen, een tekenvlak of een bord in beeld: Stip zegt dan niets bij een tik ergens anders
 r.grapjes = {"kruk": [zinnen]}             en dit zegt ze anders bij een tik (of een Callable)
 r.af("baa")   r.gebleven() -> String       dit stuk is af: wie nu weggaat gaat straks hier verder. "" = van voren af aan
 r.hoor("plons")                            een geluidje bij het verhaal; is het gestopt, dan niets meer
 r.klaar()                                  het hoofdstukje is uit, en bewaard. Daarna r.stop(), en ga("kijkje", {"zin": "<wat Stip aan het eind zegt>"})
 ```
+Daarnaast heeft het `static func vooruit() -> Array[Callable]`: wat er straks in beeld komt, in stukjes van een beeld. `Hoofd` zet die klaar terwijl het spel nog laadt, onder de titel, zodat het beeld er later niet op blijft hangen. Een stuk krijgt de `Control` waar het zolang in hangt, en verandert niets aan wat het spel onthoudt.
+
 Gaat het kind weg, dan is `r.gestopt` waar en houdt elke `await r. ...` meteen op. Raak je daarna zelf nog iets aan (een bootje, het bord), kijk er dan eerst naar.
 
 - **Een nieuw hoofdstukje** vraagt: het script (dan gaat zijn raampje op het beginscherm vanzelf open), zijn borden in de tabel bovenin `gereedschap/woorden/spel.py`, zijn zinnen, wie er praat in `figuren` in `ui/portret.gd`, de proeven onderaan, en een plek met `<plek>.json`. Zet in `gereedschap/kunst/plekken/<plek>/plek.gd` bij `staan` voor elk ding dat Stip aanwijst een plekje `stip_<ding>`, waar ze niets bedekt, en bak de plek opnieuw; `plek.json` zelf verander je nooit met de hand.

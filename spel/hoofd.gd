@@ -54,6 +54,7 @@ func _ready() -> void:
 	rust = rust or Brug.uit_adres("rust") == "1"
 	proef = proef or Brug.uit_adres("proef") == "1"
 	await ga("titel")
+	await _laad_vooruit()
 	print("[proef] spel staat versie=%s ms=%d" % [ProjectSettings.get_setting("application/config/version"), Time.get_ticks_msec()])
 	Brug.stuur("staat")          # de pagina haalt haar wachtvel weg
 	Oor.laad()
@@ -62,6 +63,26 @@ func _exit_tree() -> void:
 	if nu == self:
 		nu = null
 		Brug.stand_van = Callable()
+
+# ------------------------------------------------------------------ alvast laden
+
+## Zet klaar wat er achter de deur ligt, terwijl het wachtvel van de pagina er nog voor hangt. Elk stuk staat een beeld lang onder de titel: dan is het ingelezen,
+## uitgerekend en door de grafische kaart klaargezet, en blijft het spel er straks niet op hangen. Wat dat is weet het hoofdstukje zelf: `vooruit()`.
+## Alleen in de browser; op een computer is alles er meteen.
+func _laad_vooruit() -> void:
+	var h := "res://verhaal/hoofdstuk%d.gd" % int(Staat.gegevens["hoofdstuk"])
+	if rust or not Brug.aan() or not ResourceLoader.exists(h): return
+	var onder := Control.new()
+	onder.size = _onder.size
+	_onder.add_child(onder)
+	_onder.move_child(onder, 0)
+	for stuk: Callable in load(h).vooruit():
+		var t := Time.get_ticks_usec()
+		stuk.call(onder)
+		var t2 := Time.get_ticks_usec()
+		await get_tree().process_frame
+		if proef: print("[proef] vooruit %d + %d ms" % [(t2 - t) / 1000, (Time.get_ticks_usec() - t2) / 1000])
+	onder.queue_free()
 
 # ------------------------------------------------------------------ schermen
 

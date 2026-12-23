@@ -219,6 +219,12 @@ func _geluid(naam: String) -> AudioStream:
 	if not _kas.has(echt): _kas[echt] = load(MAP + echt + ".ogg")
 	return _kas[echt]
 
+## Pakt een geluid alvast uit, zodat het straks meteen klinkt. In de browser gebeurt dat anders pas bij de eerste keer, en dan staat het beeld even stil.
+func haal_vast(namen: Array) -> void:
+	for naam: String in namen:
+		var s := _geluid(naam)
+		if s != null and OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(s): AudioServer.register_stream_as_sample(s)
+
 func _mist(naam: String) -> void:
 	if naam in mist: return
 	mist.append(naam)

@@ -119,7 +119,16 @@ func _sloep_komt() -> void:
 
 const RUIM := 40                       ## zoveel steken ze hoogstens boven en naast de sloep uit
 ## Het konijn en de muis zoals ze in de sloep zitten: wat onder de rand valt zie je niet. De rand is waar het bruin van de binnenkant ophoudt.
-func _passagiers(muis := Vector2i(50, 22), konijn := Vector2i(22, 30)) -> Sprite2D:
+static var _mee_beeld: Texture2D
+static func _passagiers(muis := Vector2i(50, 22), konijn := Vector2i(22, 30)) -> Sprite2D:
+	var klaar := Sprite2D.new()
+	klaar.centered = false
+	klaar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _mee_beeld == null: _mee_beeld = _teken_passagiers(muis, konijn)
+	klaar.texture = _mee_beeld
+	return klaar
+
+static func _teken_passagiers(muis: Vector2i, konijn: Vector2i) -> Texture2D:
 	var boot := Platen.ding("kade", "sloep#0").tex.get_image()
 	var b := boot.get_width()
 	var uit := Image.create_empty(b + 2 * RUIM, boot.get_height() + RUIM, false, Image.FORMAT_RGBA8)
@@ -139,11 +148,7 @@ func _passagiers(muis := Vector2i(50, 22), konijn := Vector2i(22, 30)) -> Sprite
 	for x in uit.get_width():
 		var laag := rand[clampi(x - RUIM, binnen[0], binnen[-1])]
 		for y in range(maxi(0, laag + RUIM + 1), uit.get_height()): uit.set_pixel(x, y, Color(0, 0, 0, 0))
-	var s := Sprite2D.new()
-	s.centered = false
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	s.texture = ImageTexture.create_from_image(uit)
-	return s
+	return ImageTexture.create_from_image(uit)
 
 ## Alles klaar voor het verhaal: konijn en Stip springen aan wal, en de balk schuift in beeld.
 func _af() -> void:
