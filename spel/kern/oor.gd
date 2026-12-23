@@ -39,6 +39,7 @@ var _over := 0.0
 var _praat := false                   # wat de pagina weet: zegt het spel nu iets
 var _antwoord := ""                   # op de vraag om de microfoon
 var _mis := 0                         # zoveel beurten achter elkaar ging de microfoon niet open
+var _was := ["uit", false]            # wat `toestand` het laatst meldde: nu en kan()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -144,7 +145,6 @@ func _rond(soort: String, wie := "") -> void:
 	_zet()
 	_af.emit(was, {"soort": soort, "wie": wie})
 
-var _was := ["uit", false]
 func _zet() -> void:
 	nu = "luistert" if _nr != 0 else "geen" if _geen else _model
 	if _was == [nu, kan()]: return

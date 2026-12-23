@@ -9,11 +9,13 @@
 const VOOR = 6400, NA = 4800;
 
 export class Herkenner {
-  /** @param {BufferSource} wasm lib/tinyasr.wasm  @param {Uint8Array} model het uitgepakte .tzf-bestand */
-  static async maak(wasm, model) {
+  /** @param {BufferSource} wasm lib/tinyasr.wasm  @param {Uint8Array} model het uitgepakte .tzf-bestand  @param {() => void} over het model is overgenomen en mag weg:
+   *  het is 48 MB, en op een telefoon staat het liever geen twee keer in het geheugen */
+  static async maak(wasm, model, over = () => {}) {
     const h = new Herkenner();
     h._x = (await WebAssembly.instantiate(await WebAssembly.compile(wasm), {})).exports;
     const m = h._zet(model), t = h._zet(new TextEncoder().encode('ar'));
+    over();
     h._oor = h._x.oor_laad(...m, ...t);
     h._vrij(m); h._vrij(t);
     if (!h._oor) throw new Error('het model past niet bij de rekenkern');

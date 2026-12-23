@@ -19,8 +19,8 @@ const blokken = (s) => Math.max(1, Math.round(s / BLOK_S));
 export const AAN = 0.25, UIT = 0.15;
 /** Zo lang duurt een "baa" op zijn minst (gemeten: een op de twintig kinderen is na 0,13 s klaar). Korter is een tik of een smak. */
 export const KORT_S = 0.1;
-/** Leek het nergens op, of is de herkenner er nog niet, dan is het alleen een stem als het een keer zo zeker was, en zo lang duurde. Anders klonk er niets. */
-export const ZEKER = 0.5, ECHT_S = 0.16;
+/** Leek het nergens op, of is de herkenner er nog niet, dan is het alleen een stem als het een keer zo zeker was, en zo lang bijna zo zeker. Anders klonk er niets. */
+export const ZEKER = 0.5, BIJNA = 0.35, ECHT_S = 0.16;
 /** Een kind dat vlak bij de microfoon schreeuwt klinkt zo vervormd dat de stemdetectie er geen stem meer in hoort. Zo hard (-24 dB), en zoveel keer harder dan de
  *  kamer, gaat daarom ook naar de herkenner; hoort die er woorden in, dan was het een stem. */
 const LUID = 0.063, LUIDER = 12;
@@ -34,7 +34,7 @@ export const EVEN_S = 0.064;
 export const EIND_S = 0.26;
 /** Zoveel geluid van voor de stem gaat mee naar de herkenner. */
 export const VOOR_S = 0.2;
-/** Wie zo lang doorroept krijgt alvast antwoord, en wie nog langer doorgaat is niet meer aan het roepen. */
+/** Wie zo lang doorroept krijgt alvast antwoord, en wat nog langer doorgaat is geen roepen meer. */
 export const LANG_S = 1.5, MAX_S = 3.5;
 /** Was het niets bekends, dan mag het kind nog even: "eh... baa". Pas zo lang na zijn stem is het klaar. */
 export const NOG_S = 0.6;
@@ -107,16 +107,17 @@ export class Luister {
     this._geluid.push({ pcm, kracht, stem });
     if (this._geluid.length > blokken(LANG_S + 2)) this._geluid.shift();
     if (stem) {
-      if (s) { s.laatst = this.n; s.blokken++; s.top = Math.max(s.top, kans ?? 1); } else this._stem = this._nieuw(kans ?? 1);
+      if (!s) this._stem = this._nieuw(kans ?? 1);
+      else { s.laatst = this.n; s.blokken++; s.zeker += (kans ?? 1) >= BIJNA; s.top = Math.max(s.top, kans ?? 1); }
     } else if (s && this.n - s.laatst >= blokken(EIND_S)) { s.uit = true; this._stem = null; }
     this._kijk();
   }
 
-  /** van, laatst = nummers van blokken; blokken = zoveel met stem; top = de grootste kans; uit = het is stil geworden; gevraagd = bij welk blok; heel = met het
-   *  eind van het woord erbij */
-  _nieuw(top = 0) { return { van: this.n, laatst: this.n, blokken: 1, top, uit: false, gevraagd: 0, heel: false }; }
-  /** Was het een stem, ook als het nergens op leek? */
-  _echt(s, uit = null) { return s.blokken >= blokken(ECHT_S) && (s.top >= ZEKER || !!uit && gezegd(this.kaartjes, uit)); }
+  /** van, laatst = nummers van blokken; blokken, zeker = zoveel met stem, en zoveel waar dat bijna zeker was; top = de grootste kans; uit = het is stil geworden;
+   *  gevraagd = bij welk blok; heel = met het eind van het woord erbij */
+  _nieuw(kans = 0) { return { van: this.n, laatst: this.n, blokken: 1, zeker: +(kans >= BIJNA), top: kans, uit: false, gevraagd: 0, heel: false }; }
+  /** Was het een stem, ook als het nergens op leek? Een schreeuw die de stemdetectie niet kent is er een als de herkenner er zeker woorden in hoort. */
+  _echt(s, uit = null) { return s.top >= ZEKER && s.zeker >= blokken(ECHT_S) || !!uit && s.blokken >= blokken(ECHT_S) && gezegd(this.kaartjes, uit); }
 
   _kijk() {
     const b = this.beurt;
@@ -150,7 +151,11 @@ export class Luister {
     if (this._bezig) return;
     if (s.uit) this._vraag(b, s, true);
     else if (stil >= blokken(EVEN_S)) { if (s.gevraagd < s.laatst) this._vraag(b, s, false); }
-    else if (duur >= blokken(MAX_S)) this._klaar('stem', '', s);
+    else if (duur >= blokken(MAX_S)) {
+      if (this._echt(s)) { this._klaar('stem', '', s); return; }
+      this._weg(b, s); this._stem = null;          // zo lang, en geen stem: een stofzuiger, de wind. Dat hoort voortaan bij de kamer
+      this._ruis = Math.min(...this._geluid.map((x) => x.kracht));
+    }
     else if (duur >= blokken(LANG_S) && this.n - s.gevraagd >= blokken(LANG_S / 2)) this._vraag(b, s, false);
   }
 

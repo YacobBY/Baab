@@ -21,8 +21,7 @@ async function laadTaal() {
   let binnen = 0, vorig = 0;
   const erbij = (n) => { binnen += n; if (binnen - vorig > totaal / 100 || binnen < vorig) postMessage({ soort: 'voortgang', binnen: vorig = binnen, totaal }); };
   const [code, model] = await Promise.all([haal(hier('lib/'), kern, erbij), haal(hier('modellen/'), BESTANDEN.model, erbij)]);
-  taal = await Herkenner.maak(code, model);
-  laatLos(model);
+  taal = await Herkenner.maak(code, model, () => laatLos(model));
 }
 
 function hoor({ nr, pcm, woorden }) {
