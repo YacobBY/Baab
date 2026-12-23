@@ -65,9 +65,9 @@ const NAAST := 34.0                ## kunstpixels: zo ver opzij staat het maatje
 const SCHIK := 0.35                ## s nadat iedereen stilstaat kijkt de wereld of je dier en het maatje goed te zien zijn
 ## Wat er gebeurt als je iets aantikt dat alleen maar mooi is: [geluid, deeltjes, wiebelt]. Op het begin van de naam van zijn plaat.
 const LOS := {
-	"loofboom": ["ritsel", "blad", true], "struik": ["ritsel", "blad", true], "riet": ["ritsel", "blad", true], "lavendel": ["ritsel", "blad", true],
-	"bloempol": ["ritsel", "blad", true], "varen": ["ritsel", "blad", true], "hei": ["ritsel", "blad", true], "bonentent": ["ritsel", "blad", true],
-	"wilg": ["ritsel", "blad", false], "eikelmand": ["ritsel", "blad", true], "paddo": ["plop", "ster", true], "boei": ["plonsje", "druppel", true],
+	"loofboom": ["blaadjes", "blad", true], "struik": ["blaadjes", "blad", true], "riet": ["blaadjes", "blad", true], "lavendel": ["blaadjes", "blad", true],
+	"bloempol": ["blaadjes", "blad", true], "varen": ["blaadjes", "blad", true], "hei": ["blaadjes", "blad", true], "bonentent": ["blaadjes", "blad", true],
+	"wilg": ["blaadjes", "blad", false], "eikelmand": ["blaadjes", "blad", true], "paddo": ["plop", "ster", true], "boei": ["plonsje", "druppel", true],
 	"lantaarn": ["tinkel", "ster", true], "lampje": ["tinkel", "ster", true], "loketlamp": ["tinkel", "ster", true], "lens": ["tinkel", "ster", false],
 	"helm": ["tring", "ster", true], "zak": ["poef", "stof", true], "meelzakken": ["poef", "stof", true], "suiker": ["poef", "stof", true],
 	"kei": ["steen", "stof", true], "stapelmuur": ["steen", "stof", false], "zuil": ["steen", "stof", false], "wegwijzer": ["klop", "stof", true],

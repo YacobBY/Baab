@@ -4,7 +4,7 @@ extends Scherm
 
 const ONDER := 74.0                    ## hier staat de knop terug
 var _lijst := VBoxContainer.new()
-var _zeker := false
+var _zeker := 0                        ## wanneer er gevraagd is of het echt zo moet, in ms; 0 = nog niet
 
 func begin(_g: Dictionary) -> void:
 	var fond := ColorRect.new()
@@ -52,11 +52,12 @@ func _vul() -> void:
 	_kopje("Geluid van de zee")
 	_keus("achtergrond", true, [[true, "Aan"], [false, "Uit"]])
 	_kopje("Opnieuw beginnen")
-	_knop("opnieuw", "Zeker weten? Tik nog eens" if _zeker else "Begin helemaal opnieuw", func() -> void:
-		if not _zeker:
-			_zeker = true
+	_knop("opnieuw", "Zeker weten? Tik nog eens" if _zeker > 0 else "Begin helemaal opnieuw", func() -> void:
+		if _zeker == 0:
+			_zeker = maxi(1, Time.get_ticks_msec())
 			_vul()
 			return
+		if not Hoofd.rust and Time.get_ticks_msec() - _zeker < 1200: return      # twee gauwe tikken is niet zeker weten
 		Staat.begin_opnieuw()
 		klaar.emit({})
 		Hoofd.nu.ga("titel"))

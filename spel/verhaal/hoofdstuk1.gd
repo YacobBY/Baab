@@ -72,11 +72,12 @@ func _bootje(letter: String, lading: String, nr: int) -> Bootje:
 	return b
 
 ## De pet ligt op de kruk; wie hem ziet neemt hem mee.
+var _pet_gezien := false
 func _kruk() -> void:
-	if r.les(): return
-	if Staat.heeft("pet"):
+	if Staat.heeft("pet") or _pet_gezien:
 		r.tussendoor(["kruk_van_nabil"])
 		return
+	_pet_gezien = true
 	r.tussendoor(["kruk_van_nabil", "he_zijn_pet"])
 	var van: Vector2 = r.wereld.ding_vlak("pet").get_center()
 	await r.pauze(1.2)

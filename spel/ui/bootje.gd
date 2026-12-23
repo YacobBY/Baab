@@ -74,7 +74,10 @@ func vaar(weg: Array, s: float) -> void:
 		await t.finished
 	position = eind
 
+var _hop: Tween
+## Een sprongetje, en weer op dezelfde waterlijn, hoe vaak je ook tikt.
 func hop() -> void:
 	if Hoofd.rust: return
-	var t := create_tween()
-	for h: float in [-3.0, 0.0, -1.5, 0.0]: t.tween_property(self, "position:y", position.y + h, 0.09)
+	if _hop != null and _hop.is_running(): return
+	_hop = create_tween()
+	for h: float in [-3.0, 0.0, -1.5, 0.0]: _hop.tween_property(self, "position:y", position.y + h, 0.09)

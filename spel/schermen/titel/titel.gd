@@ -188,6 +188,13 @@ func _kennismaken() -> void:
 		_stip.doe("juich", 1.2)
 		await _zeg(["ik_hoor_je"])
 
+## Terwijl Stip op een antwoord wacht: een tik op haar en het verhaal gaat gewoon door, zonder microfoon.
+func _gui_input(e: InputEvent) -> void:
+	if not is_tik(e) or not Rect2(_stip.position - Vector2(34, 60), Vector2(68, 72)).has_point(e.position): return
+	_stip.doe("blij", 0.6)
+	Oor.laat_maar()
+	Oor.stop()
+
 func _naar_binnen(nr: int) -> void:
 	_bezig = true
 	Geluid.speel("deur_titel")

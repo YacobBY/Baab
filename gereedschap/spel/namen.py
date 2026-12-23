@@ -14,6 +14,10 @@ for p, t in code.items():
     for n in re.findall(r'(?:Geluid\.(?:speel|toon)|\bhoor(?:\.bind)?)\("([a-z_0-9]+)"(?!\s*\+)', t) + re.findall(r'"geluid": "([a-z_0-9]+)"', t): geluid.setdefault(n, p.name)
 for p in S.glob("plekken/*/plek.json"):
     for n in re.findall(r'"geluid":\s*"([a-z_0-9]+)"', p.read_text()): geluid.setdefault(n, p.parent.name)
+# dingen die alleen mooi zijn: hun geluid staat in de tabel LOS van de wereld, op het begin van de naam van hun plaat
+platen = {str(d.get("plaat", "")) for p in (S / "plekken").glob("*/plek.json") for d in json.loads(p.read_text())["dingen"]}
+for begin, n in re.findall(r'"([a-z_]+)": \["([a-z_]+)", "[a-z]+", (?:true|false)\]', (S / "schermen/wereld/wereld.gd").read_text()):
+    if any(q.startswith(begin) for q in platen): geluid.setdefault(n, "LOS in wereld.gd")
 if lijst:
     er = set(lijst["geluiden"]) | set(lijst.get("ook", {})) | {p.stem for p in (S / "geluid").rglob("*.ogg")}
     fout += [f"geluid '{n}' ({w}) bestaat niet" for n, w in sorted(geluid.items()) if n not in er]

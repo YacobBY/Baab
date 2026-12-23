@@ -12,6 +12,7 @@ func laad() -> void: pass
 func kan() -> bool: return true
 func vraag_microfoon() -> bool: return true
 func stop() -> void: pass
+func laat_maar() -> void: pass
 func beurt(verwacht: PackedStringArray, _seconden: float) -> Dictionary:
 	gevraagd.append(Array(verwacht))
 	nu = "luistert"

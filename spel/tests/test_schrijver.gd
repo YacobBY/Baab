@@ -230,6 +230,36 @@ func test_gleuf_van_de_pijl_af() -> void:
 		v.free()
 	ruim_op()
 
+## Eerst krabbelen en dan netjes volmaken is goed: een haal zonder licht telt niet mee. En een hand die in het vlak ligt en wat schuift houdt de vinger niet tegen.
+func test_gleuf_na_gekrabbel_en_met_een_hand() -> void:
+	await hoofd()
+	var v := _vlak("baa", "los", "gleuf")
+	var kras := PackedVector2Array()
+	for i in 90: kras.append(Vector2(60, -110) + Vector2.from_angle(i * 0.5) * 28.0)
+	for keer in 3: _schrijf(v, [kras])
+	gelijk([v._lijnen.size(), v.stand()["keer"]], [0, 1], "gekrabbel ernaast blijft niet hangen")
+	_schrijf(v, Schrijver.romp("baa_los"))
+	gelijk(_zei, ["romp"], "en daarna staat de letter er gewoon")
+	v.free()
+	v = _vlak("baa", "los", "gleuf")
+	var raak := func(nr: int, p: Vector2, neer: bool) -> void:
+		var e := InputEventScreenTouch.new()
+		e.index = nr
+		e.position = p
+		e.pressed = neer
+		if neer: v._gui_input(e)
+		else: v._input(e)
+	raak.call(0, Vector2(250, 330), true)
+	for x in 6: v._sleep(Vector2(250 + x * 6, 330))                       # de hand schuift, en er loopt geen licht mee
+	var l := Schrijver.romp("baa_los")[0]
+	raak.call(1, v._op_vlak() * l[0], true)
+	gelijk(v._vinger, 1, "de vinger neemt het over")
+	for p in l: v._sleep(v._op_vlak() * p)
+	raak.call(1, v._op_vlak() * l[-1], false)
+	gelijk(_zei, ["romp"], "en schrijft de letter")
+	v.free()
+	ruim_op()
+
 func test_gleuf_puntje_op_een_andere_plek() -> void:
 	await hoofd()
 	var v := _vlak("baa", "los", "gleuf")

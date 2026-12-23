@@ -284,8 +284,8 @@ func _input(e: InputEvent) -> void:
 
 func _neer(p: Vector2, vinger: int) -> void:
 	if _fase != "schrijft": return
-	if _pen:
-		if Schrijver.lengte(_lijnen[-1]) > 14.0: return
+	if _pen:                                             # er lag al een hand: de vinger die erna komt schrijft, tenzij de eerste al echt bezig was
+		if _liep if hulp == "gleuf" else Schrijver.lengte(_lijnen[-1]) > 14.0: return
 		_lijnen.pop_back()
 		if hulp != "gleuf": _inkt.teken(_lijnen)
 	_pen = true
@@ -328,6 +328,7 @@ func _op() -> void:
 		if _geklad(): _mislukt()
 		else: _romp_klaar(_gaten)
 	elif hulp == "gleuf" and not _liep:                                   # dan doet het vuurvliegje meteen voor waar je begint
+		_lijnen.pop_back()                                                  # en deze haal telt niet: wie eerst krabbelt mag hem daarna gewoon volmaken
 		doe_voor()
 		niets.emit()
 
@@ -366,6 +367,7 @@ func _raken(a: Vector2, b: Vector2) -> void:
 			verder = gleuf
 			_vul(i)
 	if not nieuw: return
+	if gleuf and not _liep: _lijnen[-1] = PackedVector2Array([a, b])      # wat de vinger deed voor er licht liep telt niet mee
 	_liep = true
 	if gleuf and _toon < roundi(_raak.count(1) * (TOON.size() - 1.0) / _punt.size()): _klim(-13.0)
 	for nr in _streek[-1] + 1: if _open(nr).x < 0: for i in _punt.size(): if _streek[i] == nr and _raak[i] == 0: _vul(i)

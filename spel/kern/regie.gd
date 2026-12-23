@@ -340,10 +340,13 @@ func naar_de_deur() -> void:
 
 ## Dingen waar Stip iets bij zegt; het hoofdstukje vult dit in: {ding: [zinnen] of Callable}.
 var grapjes := {}
+const ZEI_NET := 25.0                  ## s: zo lang na haar opmerking speelt een ding alleen nog zijn grapje; anders hoort wie doortikt steeds dezelfde zin
+var _zei_bij := {}
 func _op_tik(id: String) -> void:
 	_stil = 0.0
 	if _wacht["soort"] == "tik" and id == _wacht["wat"] or not grapjes.has(id): return
-	if les(): return
+	if les() or Time.get_ticks_msec() / 1000.0 - float(_zei_bij.get(id, -INF)) < ZEI_NET: return
+	_zei_bij[id] = Time.get_ticks_msec() / 1000.0
 	if grapjes[id] is Callable: grapjes[id].call()
 	else: tussendoor(grapjes[id])
 

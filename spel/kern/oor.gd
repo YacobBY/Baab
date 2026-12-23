@@ -68,6 +68,9 @@ func vraag_microfoon() -> bool:
 	while _antwoord == "" and Time.get_ticks_msec() < tot: await get_tree().process_frame
 	return kan()
 
+## Het kind wil verder: niet langer wachten op antwoord. Komt er later toch een ja, dan wordt kan() alsnog waar.
+func laat_maar() -> void: if _antwoord == "": _antwoord = "later"
+
 func beurt(verwacht: PackedStringArray, seconden: float) -> Dictionary:
 	stop()
 	if not kan(): return {"soort": "geen", "wie": ""}
