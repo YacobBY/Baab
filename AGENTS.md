@@ -7,7 +7,9 @@
 4. `docs/BOUW.md`: hoe het spel in elkaar zit, en wat de stukken van elkaar mogen verwachten.
 5. `docs/TECHNIEK.md`: wat er al uitgeprobeerd en gemeten is. `docs/LENEN.md`: wat je uit Leesspel meeneemt en wat niet.
 
-Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinnen en volgorde gaat, en het ontwerp voor waar het om regels gaat. Maak ze daarna weer gelijk.
+Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinnen en volgorde gaat, en het ontwerp voor waar het om regels gaat. Hoe het spel nu werkt zegt de code. Maak ze daarna weer gelijk.
+
+**Voor je iets vastlegt:** `gereedschap/spel/test.sh`. Kwam je aan `VERHAAL.md`, dan ook `gereedschap/verhaal/tel.py`: op wat die telt rusten getallen in `VERHAAL.md` en `ONTWERP.md`.
 
 ## Wat vaststaat
 - Voor kinderen in groep 3 (6 en 7 jaar) in Nederland voor wie alles nieuw is: geen letter, en ook geen Arabisch thuis. Een kind speelt alleen en kan geen uitleg lezen: die wordt gezegd of getoond.
@@ -17,7 +19,7 @@ Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinn
 - Tik je op een woord, dan lichten eerst de letters een voor een op en hoor je hun naam. Dan de stukjes, dan het hele woord.
 - Nooit straffen, nooit een kruis, nooit zeggen of tonen dat iets fout was. Geen klok, levens of punten. Vergevend, en nooit vastzitten.
 - Mist er iets in een verhaal, dan is het in dat verhaal te vinden. Een hint zegt waar, of bij wie. Niet wat.
-- Staande telefoon en tablet eerst. Rustige beelden: hoogstens twee dieren naast jou en Stip, slank en niet te groot. Geen varkens.
+- Staande telefoon en tablet eerst. Rustige beelden: hoogstens twee dieren naast jou en Stip, slank en niet te groot. Klein leven zonder stem (meeuw, krab, schildpad) telt niet mee. Geen varkens.
 - Werkt zonder internet, zonder account, en geen opname van een kind verlaat het toestel.
 - Warm en van nu, voor elk kind dat Arabisch wil leren. Geen clichés, geen heilige teksten in een spelletje, letters liggen niet op de grond om op te trappen, en niets heet toveren of een spreuk.
 
@@ -29,6 +31,6 @@ Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinn
 - De eigenaar wilde de probeerversie van hoofdstukje 1 online, en wist dat het Arabisch nog niet is nagekeken. Dat staat er overal bij, en het blijft er staan tot iemand die van huis uit Arabisch spreekt de letters, de woorden en de stemmen heeft nagelopen. Tot die tijd: niet aankondigen, en niet naar scholen of kinderen buiten zijn eigen kring.
 
 ## Veilig
-- Geen namen van mensen, mailadressen, paden of machinenamen in code, teksten of verzoeken naar buiten.
+- Geen namen van mensen, mailadressen, paden of machinenamen in code, teksten of verzoeken naar buiten. De makers van de opnames, letters en programma's in het spel staan er wel bij: in `HERKOMST.md` en bij "Voor grote mensen".
 - Opnames van kinderen komen nooit in git en gaan nergens heen.
 - Er wordt niets openbaar gezet voor de eigenaar daar ja op zei. Op 23 december 2026 zei hij ja tegen dit project en de probeerversie op GitHub. Een nieuwe uitgave daarvan mag, als de proeven goed zijn (`gereedschap/spel/zet-online.sh`). Iets anders (opnames, oefenstemmen, een aankondiging) vraag je opnieuw.

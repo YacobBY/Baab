@@ -16,14 +16,16 @@ In een havenstadje hangt op alles een bord, en de puntjes op de letters zijn kle
 
 ![letters zonder hun lichtjes, en met](docs/beeld/lichtjes.png)
 
-## Spelen
+## Zelf bouwen
 
 ```
-gereedschap/spel/bouw.sh              # maakt de webversie (Godot 4.7.2)
+gereedschap/spel/bouw.sh              # maakt de webversie
 node gereedschap/spel/serveer.js      # en zet hem op http://localhost:8655/
 ```
 
-Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde huis erbij, met een QR-code. De proeven draaien met `gereedschap/spel/test.sh`, en `node gereedschap/spel/speel.mjs` speelt het hele hoofdstukje in een browser zonder scherm.
+Nodig: Godot 4.7.2, node, Python 3 en curl. De eerste keer haalt het bouwen het model op waarmee het spel luistert, 31 MB.
+
+Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde huis erbij, met een QR-code. De proeven draaien met `gereedschap/spel/test.sh`, en `node gereedschap/spel/speel.mjs` speelt het hele hoofdstukje in een browser zonder scherm (met Playwright).
 
 ## Wat er al is
 
@@ -36,10 +38,10 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 | `docs/ONTWERP.md` | wat een kind leert en hoe |
 | `docs/VERHAAL.md` | het eerste verhaal, helemaal uitgeschreven |
 | `docs/SEIZOEN.md` | de zes verhalen daarna |
-| `docs/TECHNIEK.md` | wat er uitgeprobeerd en gemeten is |
-| `docs/LENEN.md` | wat er uit Leesspel mee kan, en hoe je klein begint |
+| `docs/TECHNIEK.md` | wat er in het spel zit, en wat er gemeten en uitgeprobeerd is |
+| `docs/LENEN.md` | wat er van Leesspel geleend is, en wat er nog te halen valt |
 | `gereedschap/woorden/` | daarin: de woordenbank (404 woorden, elk met bron), namen en groeten, en de scripts voor letters, ondertitels, puntjes en volgorde |
-| `gereedschap/verhaal/` | telt in het verhaal hoe vaak een kind elke letter roept en schrijft |
+| `gereedschap/verhaal/` | telt in het verhaal hoe vaak een kind elke letter roept en schrijft, en kijkt de zinnen na |
 | `klad/` | proefjes van voor de bouw |
 
 ## Keuzes tot nu toe
@@ -51,7 +53,7 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 - **Je komt niet verder door te tikken.** Wel door te schrijven en te roepen.
 - **Nooit fout.** Een puntje te veel is een andere letter, en die komt even hallo zeggen.
 - **Voor een kind voor wie alles nieuw is:** geen letter, en ook geen Arabisch thuis.
-- **Echte stemmen waar het kan.** De Arabische letters en woorden zijn opnames van mensen, met een open licentie. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
+- **Echte stemmen waar het kan.** De Arabische letters en woorden zijn opnames van mensen, met een open licentie. Stip praat met een computerstem. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
 - **Een eigen project, met een eigen verhaal.** Er is veel geleend van Leesspel, maar het is geen vertaling.
 
 ## Licentie
