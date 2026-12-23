@@ -9,7 +9,7 @@ const Teken := preload("res://kern/teken.gd")
 const MAAT := 90
 const ALLE := {
 	"deur": [[9, 24, 4], [80, 16, 5], [83, 45, 3], [7, 52, 5], [18, 8, 3], [70, 5, 2], [80, 66, 4], [11, 71, 2]],
-	"slagtand": [[14, 62, 5], [31, 78, 3], [62, 22, 4], [80, 74, 3], [54, 7, 2], [8, 34, 3], [82, 38, 4], [56, 81, 4]],
+	"slagtand": [[8, 74, 4], [10, 24, 5], [22, 8, 3], [58, 5, 2], [80, 74, 5], [52, 78, 4], [5, 38, 2], [66, 84, 2]],
 	"vlam": [[14, 30, 4], [78, 24, 5], [80, 58, 3], [10, 60, 5], [26, 10, 3], [68, 6, 2], [72, 80, 4], [18, 82, 2]],
 }          ## de sterretjes erbij: x, y, grootte
 const KERN: Array = [Color("#FFFEEE"), Color("#FFF0A8"), Color("#FFD55E"), Color("#EFA53A")]
@@ -35,9 +35,14 @@ static func deur() -> Array:
 	for v: Array in [[45, 58], [65, 74]]: uit.append([Vector2(33, v[0]), Vector2(51, v[0]), Vector2(51, v[1]), Vector2(33, v[1]), Vector2(33, v[0])])
 	return uit
 
+## De kop van een olifant van opzij, met een slagtand die helemaal van licht is. Alleen een kromme tand zou net een maan zijn.
 static func slagtand() -> Array:
-	return [_krom([Vector2(82, 58), Vector2(62, 65), Vector2(42, 58), Vector2(27, 41), Vector2(20, 22), Vector2(25, 11), Vector2(36, 11), Vector2(42, 27), Vector2(52, 42), Vector2(66, 52), Vector2(82, 58)]),
-		_krom([Vector2(25, 33), Vector2(33, 33), Vector2(40, 28)]), _krom([Vector2(31, 45), Vector2(39, 44), Vector2(46, 38)])]
+	return [_krom([Vector2(56, 17), Vector2(43, 12), Vector2(31, 17), Vector2(25, 30), Vector2(21, 46), Vector2(18, 62), Vector2(21, 75), Vector2(30, 80), Vector2(37, 75)]),
+		_krom([Vector2(37, 75), Vector2(30, 72), Vector2(28, 62), Vector2(32, 50)]), _krom([Vector2(40, 53), Vector2(47, 60), Vector2(58, 63)]),
+		_krom([Vector2(53, 20), Vector2(66, 13), Vector2(79, 21), Vector2(83, 38), Vector2(77, 55), Vector2(66, 65), Vector2(57, 56), Vector2(52, 40), Vector2(53, 20)])]
+
+static func slagtand_vol() -> PackedVector2Array:
+	return PackedVector2Array(_krom([Vector2(35, 42), Vector2(27, 50), Vector2(16, 53), Vector2(5, 48)]) + _krom([Vector2(5, 48), Vector2(13, 60), Vector2(27, 63), Vector2(40, 57), Vector2(43, 49)]))
 
 static func vlam() -> Array:
 	return [_krom([Vector2(45, 6), Vector2(50, 22), Vector2(62, 36), Vector2(68, 54), Vector2(61, 72), Vector2(45, 80), Vector2(29, 72), Vector2(22, 55), Vector2(28, 40), Vector2(34, 46), Vector2(38, 30), Vector2(45, 6)]),
@@ -55,6 +60,8 @@ static func maak(naam: String) -> Image:
 				var p := Vector2(x + 0.5, y + 0.5)
 				af[y * MAAT + x] = minf(af[y * MAAT + x], p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) + dun)
 	for l: Array in lijnen: for i in l.size() - 1: raak.call(l[i] + Vector2(0.5, 0.5), l[i + 1] + Vector2(0.5, 0.5), 0.0)
+	var vol := slagtand_vol() if naam == "slagtand" else PackedVector2Array()
+	if naam == "slagtand": raak.call(Vector2(38.5, 29.5), Vector2(38.5, 29.5), -1.6)      # het oog
 	if naam == "deur": raak.call(Vector2(58, 61.5), Vector2(58, 61.5), -1.9)             # de knop
 	for s: Array in ALLE[naam]:
 		var m := Vector2(s[0] + 0.5, s[1] + 0.5)
@@ -64,6 +71,13 @@ static func maak(naam: String) -> Image:
 	for y in MAAT:
 		for x in MAAT:
 			var a := af[y * MAAT + x]
+			if not vol.is_empty():
+				var p := Vector2(x + 0.5, y + 0.5)
+				var rand := 99.0
+				for i in vol.size(): rand = minf(rand, p.distance_to(Geometry2D.get_closest_point_to_segment(p, vol[i], vol[(i + 1) % vol.size()])))
+				if Geometry2D.is_point_in_polygon(p, vol): a = 0.0 if rand > 1.0 else 1.5
+				elif rand < 1.3: a = 2.0
+				elif rand < 5.0: a = minf(a, 2.5 + rand * 0.5)
 			var k := Color.TRANSPARENT
 			if a < 0.75: k = KERN[0]
 			elif a < 1.25: k = KERN[1]
