@@ -95,30 +95,33 @@ Letters met een puntje of een dikke broer krijgen ook de Nederlandse klank erbij
 
 ## Gemeten (23 december 2026)
 
-Hele beurten, met dezelfde code en kaartjes als in het spel. De kaartjes zijn bepaald op andere sprekers dan waar hier mee gemeten is. "Alles" = elke opname van een kind, ook de zachte, afgeknipte en onduidelijke (alleen de helemaal stille zijn er niet meer). "Nagekeken" = alleen waar een ander luisterprogramma het woord ook in hoorde. De kinderen spreken thuis Arabisch; de juffen en meesters zeggen de naam netjes, lang en open. **Oud > nieuw**: met alleen een grens, en met wat ernaast staat erbij, op dezelfde opnames.
+Hele beurten, met dezelfde code en kaartjes als in het spel. De kaartjes zijn bepaald op andere sprekers dan waar hier mee gemeten is. "Alles" = elke opname van een kind, ook de zachte, afgeknipte en onduidelijke (alleen de helemaal stille zijn er niet meer). De twee kolommen "kinderen, alles" en "juffen en meesters", en de tabel eronder, zijn van een tweede keurder, die de hele keuring nog eens draaide met een eigen programma. "Nagekeken" = alleen waar een ander luisterprogramma het woord ook in hoorde. De kinderen spreken thuis Arabisch; de juffen en meesters zeggen de naam netjes, lang en open. **Oud > nieuw**: met alleen een grens, en met wat ernaast staat erbij, op dezelfde opnames.
 
 | de eerste keer goed, in % | kinderen, alles | kinderen, nagekeken | juffen en meesters | Nederlandse computerstem |
 |---|---|---|---|---|
-| Alif | 91 > 89 (66) | 98 > 98 (54) | 100 > 100 (50) | 100 > 100 (18) |
-| Baa | 89 > 89 (44) | 100 > 97 (30) | 100 > 100 (82) | 100 > 94 (18) |
+| Alif | 91 > 91 (66) | 98 > 98 (54) | 100 > 100 (50) | 100 > 100 (18) |
+| Baa | 89 > 91 (44) | 100 > 100 (30) | 99 > 100 (152) | 100 > 94 (18) |
 | Noen | 86 > 86 (50) | 100 > 100 (37) | 95 > 97 (39) | 100 > 100 (18) |
-| Raa | 95 > 93 (55) | 100 > 100 (33) | 100 > 100 (51) | 100 > 100 (18) |
-| baab | 95 > 95 (66) | 100 > 100 (61) | een opname | 100 > 100 (18) |
+| Raa | 93 > 91 (55) | 100 > 100 (33) | 100 > 100 (93) | 100 > 100 (18) |
+| baab | 97 > 95 (66) | 100 > 100 (61) | een opname | 100 > 100 (18) |
 | naab, naar, ranaa, baabaa | geen opnames | geen opnames | geen opnames | 99 > 100 (72); hierop zijn ze ook afgesteld |
-| **alle 28 letters** | **92,8 > 92,5** (1354) | 99,6 > 99,3 (1033) | 98,9 > 99,4 (522) | |
+| **alle 28 letters** | **90,6 > 90,5** (1532) | 99,6 > 99,3 (1033) | 99,0 > 99,4 (1407) | |
 
 | iets anders gezegd, en toch goed, in % | kinderen en leerlingen | juffen en meesters |
 |---|---|---|
-| Alif gevraagd | 10 > 2 (250) | 20 > 7 (60) |
-| Baa gevraagd | 21 > 9 (250) | 22 > 13 (60) |
-| Noen gevraagd | 14 > 6 (250) | 23 > 0 (60) |
-| Raa gevraagd | 33 > 15 (250) | 43 > 13 (60) |
-| baab gevraagd | 17 > 11 (250) | 30 > 12 (60) |
-| de andere 23 letters | 21 > 13 (470) | 31 > 12 (180) |
+| Alif gevraagd | 13 > 3 | 17 > 3 |
+| Baa gevraagd | 23 > 11 | 25 > 14 |
+| Noen gevraagd | 14 > 6 | 24 > 3 |
+| Raa gevraagd | 30 > 12 | 52 > 26 |
+| baab gevraagd | 21 > 12 | 23 > 10 |
+| **die vijf samen** (10.375 beurten) | **20 > 9** | **28 > 11** |
+| de andere 23 letters (1320 beurten) | 21 > 14 | 37 > 19 |
 
-"Taa" telde bij Baa 8 van de 9 keer, en nu 1 van de 9. "Baab" bij Baa: 7 van de 7, nu geen. "Baa" bij baab: 17 van de 17, nu 9; de laatste b van een kind is vaak bijna niet te horen, dus strenger kan niet. Wat bij Baa overblijft is vooral faa, daad en zaa.
+"Taa" telde bij Baa 37 van de 47 keer, en nu 4. "Baab" bij Baa: 60 van de 61, nu 16. "Baa" bij baab: 72 van de 72, nu 33; de laatste b van een kind is vaak bijna niet te horen, dus strenger kan niet. Wat bij Baa overblijft is vooral faa, daad en zaa.
 
 **Hoe eerlijk is dit?** De keuring is vier keer gedraaid, niet een keer. De eerste keer stonden de getallen in `naast` te krap: bij de andere 23 letters gingen er goede roepen verloren. Daarna is alles ruimer gezet (op het afsteldeel), is een fout in de meting hersteld (een van de woorden ernaast was bij veel opnames niet meegemeten), en gaan kuchen en lachen minder vlug voor Alif door. De cijfers zijn van de laatste keer. Van de vijf uit verhaal 1 telden er bij de kinderen 3 roepen meer en 5 minder, van de 281.
+
+**Wat er na de keuring nog veranderde.** Bij Baa staat nu را in plaats van بابا. Daardoor telt "baa-baa!" in een adem weer (9 van de 10; het was 1 van de 10 geworden), en "raa" niet meer als Baa. Bij Alif is سين weg: dat deed niets.
 
 **Klassiek uitgesproken.** Alle namen en woorden in `spel/stem/ar/` tellen bij hun eigen kaartje. Heel lang aangehouden (kunstmatig uitgerekt, 1 tot 4,5 s) telt "baaaa'" 120 van de 120 keer en "raaaa" 110 van de 110. Bij Alif gaat het bij kinderen tot ruim twee tellen goed (35 van de 36), en daarna in 19 van de 24. Juffen en meesters: 30 van de 36, en 11 van de 24; dat was 33 en 14.
 
@@ -138,9 +141,11 @@ Hoe kort "baa" van een kind is: midden 0,35 s stem, een op de twintig korter dan
 
 **Snelheid**, in Chromium, vanaf het echte eind van het woord tot de uitslag op de pagina: 0,2 tot 0,4 s op een snelle bureaucomputer; op een vier keer zo traag toestel 0,5 tot 0,7 s; acht keer zo traag ongeveer 1 s. Rekenen kost 0,1 s per vraag, met een draad. Voor de vijf kaartjes van verhaal 1 gaan er nu gemiddeld zes woorden mee in plaats van vijf; dat kost 3 tot 16 duizendsten meer. 95 van de 100 keer is de eerste vraag (0,06 s na de stem) al genoeg. Het laden duurt 0,4 s uit de opslag; de herkenner neemt 112 MB geheugen.
 
-Hoofdstukje 1 is een keer helemaal gespeeld met dit oor (nog met de oude kaartjes), in Chromium, met een computerstem die om de twee tellen "baa", "alif" of "baab" roept: het liep door tot het eind.
+Hoofdstukje 1 is met dit oor vele keren helemaal gespeeld, in Chromium, Firefox en WebKit, en liep altijd door tot het eind: met Stips eigen Arabisch (elke roep meteen goed), met een stem die eerst iets anders zegt, met een die alleen "nee" roept, en met een kind dat fluistert. In hoofdstukje 1 merk je het strengere oor op alle vijf de roepmomenten: herkent het een letter niet, dan komt er een tweede beurt, en die telt altijd.
 
-**Niet gemeten:** een echte telefoon, een kind dat thuis Nederlands spreekt, en Firefox en Safari.
+**Zwak:** wie de letter groet. "Hoi Baa" telt 7 van de 10 keer meteen, "hallo Baa" 2 van de 10; de tweede keer telt altijd.
+
+**Niet gemeten:** een echte telefoon, en een kind dat thuis Nederlands spreekt.
 
 Ter vergelijking: met de vergelijking op letters (`docs/TECHNIEK.md`) was het 69 % van de letternamen en 79 % van de woorden, uit drie kaartjes die op elkaar lijken.
 
@@ -152,7 +157,7 @@ Er zijn kleine modellen die op voordracht van de Koran geleerd zijn en klanken o
 |---|---|---|---|---|
 | tinyasr, zoals hier | GPL-3.0-or-later | 31 MB | 89 / 85 % | 2 % |
 | `Hisnlabs/tajweed-v2` | Apache-2.0 | 23 MB | 51 / 57 % | 28 % |
-| `ridloabelian/quran-recitation-align` | Apache-2.0 | 26 MB | 49 / 58 % | 35 % |
+| `ridloabelian/quran-recitation-align-onnx` | Apache-2.0 | 26 MB | 49 / 58 % | 35 % |
 | `sysofwan/hifzguide-muaalem-mini` (int4) | AGPL-3.0, geleerd op geluid dat niet-commercieel moet blijven | 133 MB | 34 / 41 % | 48 % |
 
 Overstappen heeft dus geen zin. Ze zijn geleerd op volwassen mannen die hele verzen zeggen, en een losse letter van een kind kennen ze niet. (`fryad-yaseen/quran-phoneme-ctc-tiny-v2` heeft geen licentie en is niet geprobeerd.) Wel schrijven ze op of een aa kort of lang is, en dat kan tinyasr niet.
