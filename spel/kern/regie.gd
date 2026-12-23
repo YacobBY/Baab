@@ -246,10 +246,11 @@ func _op_dier(id: String) -> void:
 
 func _op_stip() -> void:
 	if _spreekt != "": return
-	if _wacht["soort"] == "tik": _hint()
-	elif _wacht["soort"] in ["roep", "schrijf"] and _laatste != "" and _wacht["soort"] != "roep": tussendoor([_laatste])
-	elif _wacht["soort"] == "": pass
-	elif _laatste != "": herhaal()
+	match str(_wacht["soort"]):
+		"tik": _hint()
+		"schrijf":                                       # ze zegt het nog eens, en het vuurvliegje doet het voor
+			if vlak != null and is_instance_valid(vlak): vlak.doe_voor()
+			herhaal()
 
 ## Stip zegt haar laatste zin nog eens. Staat het oor open, dan gaat het zolang dicht.
 func herhaal() -> void: if _laatste != "" and not Oor.nu == "luistert": tussendoor([_laatste])
@@ -343,7 +344,7 @@ func verschijn(letter: String, ding: String, lichtjes := false, erop := false) -
 	doel.x = clampf(doel.x, half, 270.0 - half)          # helemaal in beeld
 	_weg_ding = ding if erop else ""
 	if erop: wereld.toon_ding(ding, false)
-	Geluid.speel("tover")
+	Geluid.speel("glinster")
 	wereld.deeltjes().strooi("ster", vak.get_center(), 12, vak.size.x * 0.4)
 	figuur.position = vak.get_center() if not Hoofd.rust else doel
 	figuur.scale = Vector2.ONE * (past if not Hoofd.rust else s)
@@ -387,7 +388,11 @@ func schrijf(letter: String, vorm: String, hulp: String, erbij: Array = [], eers
 	var v := vlak
 	var klaar := [{}]
 	v.romp_af.connect(func() -> void: zeg_nu(["en_zijn_lichtje"] + (["een_onder"] if eerste else [])))
-	v.lichtje_geland.connect(func(_nr: int) -> void: zeg_nu("stip"))
+	var stip_gezegd := [false]
+	v.lichtje_geland.connect(func(_nr: int) -> void:
+		if stip_gezegd[0] or not v.klopt(): return
+		stip_gezegd[0] = true
+		zeg_nu("stip"))
 	v.andere.connect(_andere)
 	v.klaar.connect(func(u: Dictionary) -> void: klaar[0] = u, CONNECT_ONE_SHOT)
 	_zet_wacht("schrijf", letter)

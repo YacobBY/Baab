@@ -29,6 +29,7 @@ const GROOTST := 4.0                   ## eenheden per letterhonderdste
 const MARGE := 20.0
 const KIJK_NA := 0.4                   ## s na de laatste streek: staat de romp er?
 const ZEG_NA := 1.8                    ## s zonder vinger: nu mag er een stuk gaan gloeien, of waait de lijn weg
+const WENK_NA := 9.0                   ## s dat er een stuk gloeit en er niets gebeurt: dan mag het opnieuw
 const TEL_NA := 1.2                    ## s na het laatste lichtje: komt er nog een bij? Zo niet, dan tellen
 const LIGT_NA := 0.4                   ## s dat een lichtje in de gleuf even ligt voor er iets gebeurt
 const GIDS_NA := {"gleuf": 2.0, "pijlen": 5.0, "hoofd": INF}         ## s stil: het vuurvliegje doet de streek voor
@@ -399,7 +400,10 @@ func _process(delta: float) -> void:
 	if _romp: _wacht_op_lichtjes()
 	elif _lijnen.is_empty():
 		if hulp == "hoofd" and _stil > PIJLEN_NA: _help()
-	elif hulp != "gleuf" and _stap < 2 and _stil > [KIJK_NA, ZEG_NA][_stap]:
+	elif hulp == "gleuf": pass
+	elif _stap == 2:
+		if _stil > WENK_NA: _mislukt()
+	elif _stil > [KIJK_NA, ZEG_NA][_stap]:
 		_stap += 1
 		if _stap == 1: _kijk()
 		else: _zeg()
@@ -486,15 +490,20 @@ func _roep(p: Vector2) -> void:
 	l.position = get_global_transform().affine_inverse() * vandaan if vandaan != Vector2.INF else Vector2(-20.0, -120.0)
 	_groep.add_child(l)
 	_lichtjes.append(l)
-	Geluid.speel("zwiep", -8.0)
+	Geluid.speel("lichtje_vlieg")
 	l.vlieg(p, VLUCHT, _geland)
 
 func _geland(l: TekenLicht.Lichtje) -> void:
 	_stil = 0.0
 	if hulp != "gleuf": _inkt.teken(_romp_lijnen())
-	Geluid.speel("ster", -6.0)
-	Geluid.toon("tinkel", TOON[mini(_lichtjes.find(l) * 2, TOON.size() - 1)], -4.0)
+	Geluid.toon("lichtje_land", TOON[mini(_lichtjes.find(l), TOON.size() - 1)], 0.0)
 	lichtje_geland.emit(_lichtjes.find(l))
+
+## Liggen de lichtjes die er zijn aan de goede kant, en zijn het er niet te veel?
+func klopt() -> bool:
+	var telt := func(l: Variant) -> int: return Array(l).filter(_boven).size()
+	var ligt := _lichtjes.map(func(l: TekenLicht.Lichtje) -> Vector2: return l.naar)
+	return telt.call(ligt) <= telt.call(_gaten) and ligt.size() - telt.call(ligt) <= _gaten.size() - telt.call(_gaten)
 
 func _alles_ligt() -> bool: return _lichtjes.all(func(l: TekenLicht.Lichtje) -> bool: return l.ligt())
 
@@ -628,7 +637,7 @@ func _word_goud(lijnen: Array) -> bool:
 			if nr != _nr: return false
 			_zet(_inkt, {"helder": 1.0 - smoothstep(0.1, 0.65, klok)})
 			for i in clampi(int((klok - 0.25) / 0.55 * _punt.size()), 0, _punt.size()): if _raak[i] == 0: _vul(i)
-	Geluid.speel("tover", -3.0)
+	Geluid.speel("glinster", -3.0)
 	var m := _midden()
 	for i in range(0, _punt.size(), maxi(1, _punt.size() / 40)): _sterren.spat(_punt[i], m)
 	_zet(_letter, {"goud": 0.0})

@@ -30,7 +30,7 @@ const ZIN_S := [0.8, 0.25]
 ## Soorten waarvan de toon moet kloppen; al het andere klinkt elke keer een tikje hoger of lager.
 const ZUIVER: Array[String] = ["knop", "licht", "deun", "film"]
 ## Andere namen voor hetzelfde geluid.
-const OOK := {"glans": "tover", "stof": "poef", "trippel": "hoeven"}
+const OOK := {"glans": "glinster", "stof": "poef", "trippel": "hoeven"}
 
 ## Een laag die eindeloos doorgaat: elke ronde een nieuwe start, terwijl de vorige nog uitklinkt.
 class Band extends Node:

@@ -36,7 +36,7 @@ func test_alles_is_er() -> void:
 		waar(s != null and s.get_length() > 0.05 and s.get_length() < 11.0, naam)
 	for f in DirAccess.get_files_at("res://geluid"): if f.ends_with(".ogg"): waar(bestanden.has(f.get_basename()), f + " staat in de lijst")
 	for naam: String in Geluid.OOK: waar(Geluid.bestaat(naam), "andere naam " + naam)
-	var gevraagd := "tik tinkel plop zwiep tover ster blaadjes hint vondst tas_in plons plonsje meeuw klop krak deur trippel hoeven stap_steen stap_hout touw blad glans stof poef giechel brom letter_alif letter_baa letter_noen letter_raa lichtje_vlieg lichtje_land lichtje_op poort_open poort_dicht bootje_vaart bootje_aan doek deur_titel film_nacht film_uit film_vlucht film_ochtend einde"
+	var gevraagd := "tik tinkel plop zwiep glinster ster blaadjes hint vondst tas_in plons plonsje meeuw klop krak deur trippel hoeven stap_steen stap_hout touw blad glans stof poef giechel brom letter_alif letter_baa letter_noen letter_raa lichtje_vlieg lichtje_land lichtje_op poort_open poort_dicht bootje_vaart bootje_aan doek deur_titel film_nacht film_uit film_vlucht film_ochtend einde"
 	for naam in gevraagd.split(" "): waar(Geluid.bestaat(naam), naam)
 	for id: String in Platen.plekken():
 		var p := Platen.plek(id)

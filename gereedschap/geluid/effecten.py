@@ -80,7 +80,7 @@ def _(r): return ruisglij(0.28, r, glij(0.28, 500, 2600, 900), 0.45) * bol(0.28,
 def _(r): return rij(0.42, (ruis(0.4, r, 120, 1500, -3) * omhul(0.4, 0.012, 0.5), 0, 1.0), (toon(glij(0.12, 170, 70)) * omhul(0.12, 0.004), 0, 0.5))
 @klank("plof", "grap", "iets zachts valt neer")
 def _(r): return rij(0.3, (toon(glij(0.22, 160, 62), (1, 0.3, 0.1)) * omhul(0.22, 0.003, 0.26), 0, 1.1), (ruis(0.14, r, 250, 2600) * omhul(0.14, 0.002), 0, 1.6))
-@klank("tover", "grap", "glinsters: iets bijzonders gebeurt")
+@klank("glinster", "grap", "glinsters: iets bijzonders gebeurt")
 def _(r):
     uit = np.zeros(n_(1.3)); trap = [784, 880, 988, 1175, 1319, 1568, 1760, 1976, 2349]
     for i in range(16): leg(uit, bel_(trap[min(8, max(0, i // 2 + int(r.integers(-1, 2))))], 0.35), 0.05 * i + r.uniform(0, 0.012), 0.35 + 0.65 * r.random())
