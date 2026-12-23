@@ -7,6 +7,8 @@ set -uo pipefail
 WORTEL="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; NAAM="foto_$$.gd"; WERK="$(mktemp -d)"
 trap 'rm -rf "$WERK" "$WORTEL/spel/tests/$NAAM" "$WORTEL/spel/tests/$NAAM.uid"' EXIT
 cp "$1" "$WORTEL/spel/tests/$NAAM"
+mkdir -p "$WORTEL/tmp/test"; exec 9>"$WORTEL/tmp/test/slot"; flock 9                                              # nieuw beeld moet eerst ingelezen zijn
+XDG_DATA_HOME="$WERK" XDG_CONFIG_HOME="$WERK" timeout 120 godot --headless --import --path "$WORTEL/spel" > /dev/null 2>&1; flock -s 9
 XDG_DATA_HOME="$WERK" XDG_CONFIG_HOME="$WERK" timeout "${FOTO_TIJD:-60}" xvfb-run -a godot --path "$WORTEL/spel" --rendering-driver opengl3 --resolution "${2:-720x1280}" --script "res://tests/$NAAM" > "$WERK/log" 2>&1 &
 P=$!
 while kill -0 $P 2>/dev/null; do if grep -q "SCRIPT ERROR" "$WERK/log"; then sleep 0.5; kill $P 2>/dev/null; break; fi; sleep 0.2; done

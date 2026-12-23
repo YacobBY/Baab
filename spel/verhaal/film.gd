@@ -28,6 +28,7 @@ func speel(regie: Regie) -> void:
 	w.toon_ding("zwerm", false)
 	w.toon_ding("schildpad", false)
 	for b: String in ["poort", "stad"]: r.wakker(b)
+	for b: String in ["poortbord", "stadsbord"]: r.beeld(b, b + "#licht")
 	r.beeld("torenlamp", "torenlamp#aan")
 	_zwerm = Zwerm.new()
 	_zwerm.z_index = 3500
@@ -45,7 +46,7 @@ func speel(regie: Regie) -> void:
 	await _tel(0.9)
 	r.stap("film_vlucht")
 	Geluid.speel("film_vlucht")
-	r.dof_alles()
+	_borden_uit()
 	_zwerm.schrik()
 	await _tel(5.5)
 	if r.op_plek(): w.toon_ding("zwerm", true)
@@ -57,6 +58,10 @@ func speel(regie: Regie) -> void:
 	await _tel(1.4)
 	await _sloep_komt()
 	_af()
+
+func _borden_uit() -> void:
+	r.dof_alles()
+	for b: String in ["poortbord", "stadsbord"]: r.beeld(b, b)
 
 func _sloep_komt() -> void:
 	if not r.op_plek(): return
@@ -74,7 +79,7 @@ func _af() -> void:
 	w.toon_ding("schildpad", true)
 	w.toon_ding("zwerm", true)
 	r.beeld("torenlamp", "torenlamp#uit")
-	r.dof_alles()
+	_borden_uit()
 	if w.donkerte() != "dag": w.zet_tijd({"licht": "dag"})
 	for id: String in ["speler", "maatje"]:
 		var s: Vector2 = w.staplek(id)

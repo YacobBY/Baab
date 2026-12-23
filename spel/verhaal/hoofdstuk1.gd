@@ -67,14 +67,10 @@ func _kruk() -> void:
 ## Vanaf dat Baa er is zegt de sloep zijn naam en zijn klank.
 func _sloep() -> void:
 	if not Staat.is_thuis(BAA) or r.bezig(): return
-	await r.verschijn(BAA, _punt("sloep"), true)
+	await r.verschijn(BAA, "sloep", true)
 	await r.klank("naam_baa")
 	await r.klank("klank_baa")
 	r.weg_met_figuur()
-
-func _punt(ding: String) -> Vector2:
-	var p: Array = r.kade[ding]["letter"]
-	return Vector2(p[0], p[1])
 
 # ------------------------------------------------------------------ 1:00 en 1:30
 
@@ -91,7 +87,7 @@ func _baa() -> void:
 	await r.zeg(["jij_bent_nieuw", "dol_op_nieuw"])
 	r.zeg("zie_je_die_boot")
 	await r.tik("sloep", ["hint_water", "hint_blauwe_boot"])
-	await r.verschijn(BAA, _punt("sloep"))
+	await r.verschijn(BAA, "sloep")
 	await r.zeg(["hij_heet_baa", "hij_zegt_b", "roep_zijn_naam"])
 	await r.nazeggen(BAA)
 	# 2:00
@@ -140,12 +136,12 @@ func _alif() -> void:
 	r.zeg("zie_je_die_paal")
 	await r.tik(["paal", "meeuw"], ["hint_midden_kade", "hint_meeuw"])
 	if r.gestopt: return
-	r.grapje("meeuw")
-	await r.verschijn(ALIF, _punt("paal"))
+	_meeuw_vliegt_op()
+	await r.verschijn(ALIF, "paal", false, true)
 	await r.zeg(["hij_heet_alif", "hij_zegt_aa", "roep_zijn_naam"])
 	await r.nazeggen(ALIF)
-	if not r.gestopt and r.figuur != null: r.figuur.doe("rek")
-	await r.pauze(0.5)
+	if r.figuur != null: r.figuur.doe("rek")
+	await _meeuw_glijdt_eraf()
 	r.stap("alif_gieten")
 	await r.naar_het_vlak()
 	await r.schrijf(ALIF, "los", "gleuf", ["een_streep"])
@@ -154,6 +150,19 @@ func _alif() -> void:
 	await r.thuis(ALIF)
 	r.stap("bootje_alif")
 	await _bootje_binnen(boot_alif, ["daar_wacht_er_nog_een"], "thee_baba", 1)
+
+## De paal wordt een letter: ze roept, vliegt op en cirkelt boven zee.
+func _meeuw_vliegt_op() -> void:
+	Geluid.speel("meeuw")
+	r.toon("meeuw", [{"beeld": "meeuw#roept", "ms": 500}, {"geluid": "vleugels"}, {"beeld": "meeuw#vliegt0", "schuif": [-12, -20], "ms": 180}, {"beeld": "meeuw#vliegt1", "schuif": [-16, -14], "ms": 180},
+		{"beeld": "meeuw#vliegt0", "schuif": [-10, -6], "ms": 180}])
+	r.beeld("meeuw", "meeuw#vliegt", true)
+
+## Ze wil op Alif landen, maar hij is glad: ze glijdt eraf, en gaat dan maar op de paal zitten.
+func _meeuw_glijdt_eraf() -> void:
+	await r.toon("meeuw", [{"beeld": "meeuw#vliegt_r0", "schuif": [20, 14], "ms": 260}, {"beeld": "meeuw#vliegt_r1", "schuif": [18, 26], "ms": 260}, {"beeld": "meeuw#kijkt", "ms": 420},
+		{"geluid": "zwiep"}, {"beeld": "meeuw#glijdt", "schuif": [0, 34], "ms": 620}, {"geluid": "plof"}, {"beeld": "meeuw#kijkt", "ms": 500}, {"beeld": "meeuw#vliegt0", "schuif": [0, -34], "ms": 320}, {"terug": true}])
+	r.gewoon("meeuw")
 
 # ------------------------------------------------------------------ 4:00 en 4:30
 
@@ -187,6 +196,7 @@ func _bord() -> void:
 	r.wakker("poort")
 	Geluid.speel("poort_open")
 	r.beeld("poort", "poort#open")
+	r.geen_grapje("poort")
 	await r.zeg("baab_dat_is_een_deur")
 	if hoe == "stem": await r.zeg("hij_hoorde_je")
 	await r.pauze(0.4)

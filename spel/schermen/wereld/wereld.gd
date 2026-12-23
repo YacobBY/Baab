@@ -438,7 +438,6 @@ func _zak_doel() -> float:
 	var rij := maxf(_zak_rand.x, _zak_rand.y - vrij)
 	var l := _leider()
 	if l != null and l.loopt(): _zak_hand = -1.0
-	if plek.get("boven", false): rij = maxf(0.0, l.voet().y + 8.0 - vrij) if l != null else 0.0      # hier is het bovenin te doen (de lichtjes om de toren): alleen omhoog als je dier anders weg is
 	if _zak_hand >= 0.0: rij = _zak_hand
 	elif l != null: rij = minf(maxf(rij, l.voet().y + 8.0 - vrij), l.voet().y - 52.0)
 	rij = clampf(rij, 0.0, maxf(0.0, HOOG - vrij))
@@ -2050,7 +2049,14 @@ func van_scherm(p: Vector2) -> Vector2: return _naar_px(p)
 func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f, _zicht(), minf(HOOG - _zak / _f, size.y / _f))
 func kijk_op(x: float) -> void: _kijk_camera(x)
 ## Alles `keer` zo groot, met x in het midden. Hele getallen, anders worden de pixels scheef.
-func van_dichtbij(keer: float, x := 0.0) -> void: _zoom = Vector3(_zoom.x, x if keer > 1.0 else _zoom.y, keer)
+func van_dichtbij(keer: float, x := 0.0) -> void:
+	var naar := x if keer > 1.0 else _zoom.y
+	if keer > 1.0 and _zoom.z > 1.0 and naar != _zoom.y and not Hoofd.rust:      # al dichtbij: schuif erheen
+		create_tween().tween_method(func(q: float) -> void:
+			_zoom.y = q
+			_zet_camera(), _zoom.y, naar, 0.5).set_trans(Tween.TRANS_SINE)
+	else: _zoom.y = naar
+	_zoom.z = keer
 ## Alles trilt even, zo ver en zo lang (s).
 func beef(ver: Vector2, s: float) -> void: if not Hoofd.rust: _beeft = [ver, s, 0.0]
 

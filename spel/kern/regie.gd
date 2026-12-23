@@ -23,6 +23,7 @@ var vlak: TekenVlak
 var bord: Bord
 var stip: Stipje                       ## Stip van dichtbij, onder een bord
 var figuur: LetterFiguur               ## de letter die nu leeft
+var _weg_ding := ""                    ## het ding dat nu even een letter is
 var stil_geroepen := 0                 ## zo vaak bleef het kind stil in dit hoofdstukje
 var zinnen := {}
 
@@ -318,31 +319,42 @@ func _blij() -> void:
 
 # ------------------------------------------------------------------ een letter met ogen
 
-## Er komt een letter tevoorschijn op dit punt van de plek (kunstpixels). Hangt in het toneel, dus hij schuift en zoomt mee.
-func verschijn(letter: String, px: Vector2, lichtjes := false) -> void:
-	if gestopt: return
+## Het ding wordt de letter: hij licht precies op waar het ding zijn vorm heeft (`vak` in kade.json), krijgt ogen en komt los (`letter`). Hangt in het
+## toneel, dus hij schuift en zoomt mee. `erop`: het ding zelf is zolang weg.
+func verschijn(letter: String, ding: String, lichtjes := false, erop := false) -> void:
+	if not op_plek(): return
 	weg_met_figuur()
+	var s := 270.0 / wereld.size.x                       # eenheden -> kunstpixels
+	var v: Array = kade[ding]["vak"]
+	var vak := Rect2(v[0], v[1], v[2], v[3])
+	var doel := Vector2(kade[ding]["letter"][0], kade[ding]["letter"][1])
 	figuur = LetterFiguur.maak(letter, LETTER_HOOG)
 	figuur.lichtjes = lichtjes
 	figuur.goud = lichtjes
-	figuur.position = px
 	figuur.z_index = 4050
 	wereld.toneel().add_child(figuur)
-	var s := 270.0 / wereld.size.x
-	figuur.scale = Vector2.ONE * s
+	var past := vak.size.y / figuur.vlak().size.y        # zo groot als het ding
+	_weg_ding = ding if erop else ""
+	if erop: wereld.toon_ding(ding, false)
 	Geluid.speel("tover")
-	wereld.deeltjes().strooi("ster", px, 10, 16.0)
+	wereld.deeltjes().strooi("ster", vak.get_center(), 12, vak.size.x * 0.4)
+	figuur.position = vak.get_center() if not Hoofd.rust else doel
+	figuur.scale = Vector2.ONE * (past if not Hoofd.rust else s)
 	if Hoofd.rust: return
-	figuur.scale = Vector2.ONE * s * 0.1
+	figuur.modulate.a = 0.0
 	var t := create_tween()
-	t.tween_property(figuur, "scale", Vector2.ONE * s * 1.2, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.tween_property(figuur, "scale", Vector2.ONE * s, 0.16)
-	await tot(func() -> bool: return not t.is_running(), 1.0)
-	if not gestopt: figuur.doe("stuiter")
+	t.tween_property(figuur, "modulate:a", 1.0, 0.35)
+	t.tween_interval(0.5)
+	t.tween_property(figuur, "position", doel, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(figuur, "scale", Vector2.ONE * (s if not erop else maxf(s, past)), 0.45)
+	await tot(func() -> bool: return not t.is_running(), 2.0)
+	if op_plek() and figuur != null: figuur.doe("stuiter")
 
 func weg_met_figuur() -> void:
 	if figuur != null and is_instance_valid(figuur): figuur.queue_free()
 	figuur = null
+	if _weg_ding != "" and op_plek(): wereld.toon_ding(_weg_ding, true)
+	_weg_ding = ""
 
 # ------------------------------------------------------------------ schrijven
 
@@ -593,7 +605,8 @@ func zoom_uit_na(s: float) -> void:
 	await pauze(s)
 	zoom("")
 
-func beeld(ding: String, naam: String) -> void: if op_plek(): wereld.zet_beeld(ding, naam)
+func beeld(ding: String, naam: String, lus := false) -> void: if op_plek(): wereld.zet_beeld(ding, naam, lus)
+func gewoon(ding: String) -> void: if op_plek(): wereld.zet_gewoon(ding)
 func grapje(ding: String) -> void: if op_plek(): wereld.speel_grapje(ding)
 
 var _opschriften := {}
@@ -623,6 +636,10 @@ func naar_het_vlak() -> void:
 	Geluid.speel("zwiep")
 	await figuur.vlieg(doel, 0.35)
 	weg_met_figuur()
+
+## Het ding dat even een letter was staat er weer, en er zit een grapje aan.
+func toon(ding: String, stappen_: Array) -> void: if op_plek(): await wereld.toon(ding, stappen_)
+func geen_grapje(ding: String) -> void: if op_plek(): wereld.gegevens.get_or_add("zinnen", {})[ding] = {"uit": true}
 
 ## Een letter die het kind al kent springt van zijn speldje naar zijn plek op het bord.
 func spring_uit_de_tas(letter: String, i: int) -> void:
