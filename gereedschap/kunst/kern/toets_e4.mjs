@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Toetst of een zin past bij AVI E4 en zegt waarom niet. ES-module zonder afhankelijkheden; werkt in Node en in de browser.
-//   node toets_e4.js "De vos rent weg."            een zin (rol kind)
-//   node toets_e4.js --dier "..."                  een zin die het dier zegt
-//   node toets_e4.js --bestand zinnen.txt          een zin per regel; regels met # tellen niet mee
-//   node toets_e4.js --test                        de eigen tests
+//   node toets_e4.mjs "De vos rent weg."            een zin (rol kind)
+//   node toets_e4.mjs --dier "..."                  een zin die het dier zegt
+//   node toets_e4.mjs --bestand zinnen.txt          een zin per regel; regels met # tellen niet mee
+//   node toets_e4.mjs --test                        de eigen tests
 // `fout` = mag niet mee. `let op` = mag, maar kijk er nog eens naar.
 // Bron van de woordregels: Cito, Wetenschappelijke verantwoording LVS-toetsen AVI (2018), tabel 3.1.
-// De grenzen voor zinslengte en tekens zijn eigen keuzes; zie verkenning-lezen.md.
+// De grenzen voor zinslengte en tekens zijn eigen keuzes.
 
 export const GRENS = {
   kind: { minWoorden: 3, maxWoorden: 10, maxTekens: 50, maxRegels: 2, maxKommas: 1 },

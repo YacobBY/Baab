@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## De atlas spel/beeld/gemeen.png + .json: alles wat het spel zelf in een plek zet of in de tas toont.
+## In Baab niet te bakken: tas/afl6.gd wil de map kleren/ van Leesspel. Wat er in spel/beeld/ ligt is het vel van Leesspel (LEESMIJ.md).
 ##   <vondst>              zoals het in de wereld ligt (voorwerpen/vondst.gd), voetpunt op de grond
 ##   tas/<vondst>          32 x 32 voor de tas (tas/tas.gd); in gemeen.json staat onder "vondsten" het woord erbij: {"taart": {"woord": "de taart"}}
 ##   spoor/<soort>/<r>     sporen (tas/sporen.gd), spoor/kruimels/0..2

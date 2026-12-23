@@ -1,20 +1,28 @@
 # De eigen, kleine Godot voor het web
 
 Het spel draait in de browser op een zelfgebouwde Godot 4.7.2: dezelfde bron als de gewone, maar zonder wat het spel niet gebruikt, en met een
-kleine reparatie in het geluid. Dat scheelt de helft van het bestand en ruim 100 MB geheugen. In de editor en bij `test.sh` draait gewoon Godot.
+kleine reparatie in het geluid. Dat scheelt de helft van het bestand en veel geheugen. Hij is gebouwd voor Leesspel, en Baab gebruikt precies dezelfde.
+In de editor en bij `gereedschap/spel/test.sh` draait gewoon Godot.
 
-`sjabloon/` bevat het resultaat (twee keer 4,8 MB, hoort in git). `export.sh` gebruikt het vanzelf als het er is en als de versie klopt; anders de
-gewone sjablonen, en dan werkt alles ook. `LEES_SJABLOON=gewoon gereedschap/spel/export.sh` dwingt de gewone af (om te vergelijken).
+`sjabloon/` bevat het resultaat (twee keer 4,8 MB, hoort in git). `gereedschap/spel/bouw.sh` neemt altijd deze, en stopt als de Godot op je computer
+een andere versie heeft dan `sjabloon/versie.txt`.
 
-    gereedschap/godot/klassen.py       # profiel.json: welke losse klassen eruit blijven (stopt als het spel er een gebruikt)
+    python3 gereedschap/godot/klassen.py        # profiel.json: welke losse klassen eruit blijven (stopt als het spel er een gebruikt)
     WERK=<map> gereedschap/godot/bouw.sh        # haalt Godot en emscripten op en bouwt release en debug; 6 GB, 32 draden: 6 minuten
-    node gereedschap/godot/vergelijk.js         # wat mist deze Godot, en noemt het spel daar iets van? Schrijft weg.txt
+    node gereedschap/godot/vergelijk.js         # wat mist deze Godot, en noemt het spel daar iets van? Schrijft weg.txt; een kwart minuut
 
-## Zegt de export "deze klassen zitten niet in onze eigen Godot"?
+De laatste heeft ook de gewone sjablonen van Godot 4.7.2 nodig (die haalt de editor op), en Playwright met Chromium, net als `gereedschap/spel/speel.mjs`.
 
-Dan gebruikt het spel iets nieuws. Haal de klasse uit `WEG` in `klassen.py`, of zet het onderdeel (`MODULES`, `WEG`) in `bouw.sh` weer aan, draai de drie
-regels hierboven, en speel alle runs (`speler.js --runs alles`) op een **debug**-export: alleen die meldt fouten in GDScript. Een functie of eigenschap die
-weg is ziet de export niet; daarvoor is `vergelijk.js`. Zo viel `SubViewport.disable_3d` op (`titel/naambord.gd` gebruikt nu `set()`).
+## Zegt `gereedschap/spel/bouw.sh`: "dit zit niet in de kleine Godot"?
+
+Dan gebruikt het spel iets nieuws; erboven staat waar. Kan het ook zonder, dan is dat het beste. Anders: haal de klasse uit `WEG` in `klassen.py`, of zet
+het onderdeel (`MODULES`, `WEG`) in `bouw.sh` weer aan, draai de drie regels hierboven, en speel het hele hoofdstukje op een **debug**-bouw. Alleen die meldt fouten in GDScript:
+
+    gereedschap/spel/bouw.sh                    # debug, als je niets zegt
+    node gereedschap/spel/speel.mjs             # en nog eens met --oor geen, met --zwijg en met --mis
+
+Een functie of eigenschap die weg is ziet `bouw.sh` niet; daarvoor is `vergelijk.js`. Zegt die `LET OP`, kijk dan van wie het woord in het spel is.
+`RenderingServer.has_feature` is weg, maar het spel vraagt het aan `OS`, en daar is het er nog. Is het wel de klasse die erbij staat, gebruik dan `x.set("naam", ..)`.
 
 ## Wat eruit is
 
@@ -22,8 +30,8 @@ weg is ziet de export niet; daarvoor is `vergelijk.js`. Zo viel `SubViewport.dis
 - Alle modules behalve `freetype gdscript ogg text_server_adv vorbis webp`. Dus ook geen RegEx, svg, jpg, mp3, video, websocket, multiplayer, mbedtls (https
   doet de browser zelf), ruis, basis_universal.
 - Losse klassen: animatiespelers, deeltjes, tegelkaarten, visual shader, skeletten, licht, geluidseffecten ... (`profiel.json`).
-- De uitgebreide tekstserver BLIJFT: onze letters hebben hun spatiering alleen in GPOS, en dat kan de eenvoudige tekstserver niet. Zonder zou
-  elke regel anders lopen. Ook OpenSans (de noodletter van Godot) blijft.
+- De uitgebreide tekstserver BLIJFT: alleen die zet Arabische letters aan elkaar, van rechts naar links, met de klinkertekens op hun plek (`docs/TECHNIEK.md`).
+  En de gewone letters hebben hun spatiering alleen in GPOS; ook dat kan de eenvoudige tekstserver niet. Ook OpenSans (de noodletter van Godot) blijft.
 
 ## `patches/geluid.patch`
 
@@ -34,26 +42,21 @@ Godot zet in de browser elk geluid uitgepakt klaar. Dat ging zuiniger, met bit v
 3. Elke keer afspelen maakte een kopie van het hele geluid; een buffer mag gewoon door meer spelers gebruikt worden.
 4. Het uitpakken gaat in stukjes, zodat het geheugen van Godot (dat nooit krimpt) minder ver groeit.
 
-## Gemeten (22 december 2026, `meet.js`, debug-export, hoogste stand in MB)
+## Hoeveel het scheelt
 
-| | gewone Godot, oud oor | eigen Godot, nieuw oor |
+| | gewone Godot | eigen Godot |
 |---|---|---|
-| index.wasm (release), en ingepakt | 39,5 en 10,1 | 18,2 en 4,8 |
-| pc, Chromium, zonder oor | 774 | 626 (na 120 plekwissels 611) |
-| pc, Chromium, met oor | 1147 | 868 |
-| MacBook, Chromium, zonder oor | 644 | 559 |
-| MacBook, Chromium, met oor | 835 | 735 |
-| MacBook, WebKit, zonder oor | 777 | 475 |
+| `index.wasm` (release), en ingepakt | 39,5 en 10,1 MB | 18,2 en 4,8 MB |
+| geheugen van Leesspel op een pc, Chromium | 774 MB | 626 MB |
+| geheugen van Leesspel op een MacBook, Chromium | 644 MB | 559 MB |
+| geheugen van Leesspel op een MacBook, WebKit | 777 MB | 475 MB |
 
-- `meet.js` telt de hele browser mee, op deze pc 210 MB zonder dat er iets open is. De kas van het spel (wasm, pck, model) zit bij het meten ook in het
-  geheugen, omdat Playwright zonder profiel op schijf werkt; in een gewone browser staat die op schijf (25 MB zonder oor, 65 MB met oor).
-- Het oor hield na het laden het ingepakte en het uitgepakte model vast tot de browser ging opruimen (ruim 100 MB); dat is in `oor/tinyasr-werker.js` weg.
-- "Groei door plekwissels" komt soms boven de grens van 30 MB (34 tot 41): het begin ligt nu lager en de browser ruimt later op. Het is geen lek: na 120 wissels
-  is de groei 20 MB.
-- Niet gemeten: een echte telefoon.
+Het geheugen is op 22 december 2026 in Leesspel gemeten, zonder het oor, op zijn hoogst, en met de hele browser erbij (op die pc 210 MB voor er iets open is).
+Van Baab is het nog niet gemeten, en op een echte telefoon ook niet.
 
 ## Licentie en herkomst
 
-Godot 4.7.2-stable, commit `ed1daf0bf001b61586d9930840f2f1394092c079`, MIT (`LICENTIE-Godot.txt`, gaat mee in de export). Wat Godot zelf meebrengt (FreeType,
-HarfBuzz, ICU, libvorbis ...) staat met licenties in `LICENTIES-in-Godot.txt`, uit de motor zelf gehaald, en gaat ook mee. Gebouwd met emscripten 4.0.20, dezelfde als de officiele sjablonen (Godot meldt
-hem in de console), zonder draden, `optimize=size`, volledige lto. De patch en de scripts hier zijn GPL-3.0-or-later. In de console heet deze Godot `4.7.2.stable.leesspel`.
+Godot 4.7.2-stable, commit `ed1daf0bf001b61586d9930840f2f1394092c079`, MIT (`LICENTIE-Godot.txt`). Wat Godot zelf meebrengt (FreeType, HarfBuzz, ICU,
+libvorbis ...) staat met licenties in `LICENTIES-in-Godot.txt`, uit de motor zelf gehaald. Allebei gaan ze mee in elke bouw, in de map `licenties/`
+(`gereedschap/spel/pagina.sh`). Gebouwd met emscripten 4.0.20, dezelfde als de officiele sjablonen (Godot meldt hem in de console), zonder draden,
+`optimize=size`, volledige lto. De patch en de scripts hier zijn GPL-3.0-or-later. In de console heet deze Godot `4.7.2.stable.leesspel`.

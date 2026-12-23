@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## Wat op de kade een letter wordt, plat van opzij getekend: de sloep is Baa, de meerpaal is Alif. De lijnen van de romp komen uit
-## spel/letters/ScheherazadeNew-Regular.ttf, omgerekend naar 60 kunstpixels breed; de boei ligt waar het puntje hoort.
+## Scheherazade New Regular (de letter op de borden is zijn vette broer), omgerekend naar 60 kunstpixels breed; de boei ligt waar het puntje hoort.
 const Art := preload("res://kern/art.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")

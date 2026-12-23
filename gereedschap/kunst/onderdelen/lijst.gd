@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## LIJST.md en de vellen lijst/texturen.png, lijst/voorwerpen-<groep>.png: alles wat gedeeld is, met naam en plaatje.
+## LIJST.md en de vellen lijst/texturen.png, lijst/stempels.png, lijst/voorwerpen-<groep>.png: alles wat gedeeld is, met naam en plaatje.
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 const Bouw := preload("res://kern/plekbouw.gd")
@@ -8,7 +8,7 @@ const PAPIER := Color("#FFF7EC")
 
 static func bak(uit: String) -> void:
 	DirAccess.make_dir_recursive_absolute(uit + "/lijst")
-	var md := "# Gedeelde texturen en voorwerpen\n\nGemaakt door `bak.sh lijst`; niet met de hand bijwerken. Plaatjes staan in `lijst/`.\n\n## Texturen\n\nVel: `lijst/texturen.png`. Schrijf `naam` of `naam/soort`.\n\n"
+	var md := "# Gedeelde texturen en voorwerpen\n\nGemaakt door `bak.sh lijst`; niet met de hand bijwerken. Dat maakt ook de plaatjes, in `lijst/`; die zitten niet in git.\n\n## Texturen\n\nVel: `lijst/texturen.png`. Schrijf `naam` of `naam/soort`.\n\n"
 	var vakken: Array = []
 	for f in _namen("res://texturen"):
 		if f == "stempels": continue
@@ -40,15 +40,6 @@ static func bak(uit: String) -> void:
 			vakken.append([n, Art.bak(v).img])
 		md += ", ".join(r) + "\n"
 		_vel(vakken, uit + "/lijst/voorwerpen-%s.png" % groep, 1)
-	vakken = []
-	md += "\n## Vondsten: wat je kunt oppakken\n\nVel: `lijst/tas.png` (het tasplaatje; in de wereld ligt het model met dezelfde naam uit de groep vondst). Zie LEESMIJ.md.\n\n"
-	var tas = load("res://tas/tas.gd")
-	var w := PackedStringArray()
-	for n: String in tas.VONDSTEN:
-		w.append("`%s` %s" % [n, tas.VONDSTEN[n]])
-		vakken.append([n, tas.beeld(n)])
-	md += ", ".join(w) + "\n"
-	_vel(vakken, uit + "/lijst/tas.png", 1)
 	var f := FileAccess.open(uit + "/LIJST.md", FileAccess.WRITE)
 	f.store_string(md)
 	f.close()

@@ -3,21 +3,18 @@
 #   bak.sh <plek>            bakt plekken/<plek>/ naar spel/plekken/<plek>/ en werkt spel/plekken/index.json bij
 #   bak.sh dier <id>         bakt kern/dieren/<id>.gd naar spel/beeld/dieren/<id>.png + .json (alleen dat dier)
 #   bak.sh portret <id>      bakt kern/dieren/<id>_portret.gd naar spel/beeld/portretten/<id>.png + .json
-#   bak.sh <onderdeel>       bakt onderdelen/<onderdeel>.gd naar spel/beeld/ (bv. dieren, gemeen)
+#   bak.sh <onderdeel>       bakt onderdelen/<onderdeel>.gd naar spel/beeld/ (bootjes, kijkje, licht, spul, titel)
 #   bak.sh sjabloon          proef: bakt het sjabloon naar tmp/kunst/sjabloon/ (niet in het spel)
-#   bak.sh jaar <plek>       herfst, winter en lente van een plek -> spel/jaargetijden/<jaargetijde>/<plek>/ (alleen wat van de zomer verschilt)
-#   bak.sh jaar alles        van alle plekken, de titel en de kaart
-#   bak.sh jaar sjabloon     proef: naar tmp/kunst/jaargetijden/ (niet in het spel)
-#   bak.sh alles             alles naast elkaar (BAK_TEGELIJK=8)
 #   bak.sh index | lijst     alleen de index | LIJST.md en lijst/*.png van alle gedeelde texturen en voorwerpen
-# BAK_UIT=<map> schrijft ergens anders heen. BAK_TIJD=60 is de tijdslimiet in seconden (dieren: 1500).
+# BAK_UIT=<map> schrijft ergens anders heen. BAK_TIJD=60 is de tijdslimiet in seconden.
+# Van Leesspel, en hier niet in gebruik: `jaar <plek>` (herfst, winter en lente) en `alles`: dat zet ook alle dieren van Leesspel in het spel.
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
 PLEKKEN="$WORTEL/spel/plekken"
 KLAD="$WORTEL/tmp/kunst"
 GODOT="${GODOT:-godot}"
-[ $# -ge 1 ] || { sed -n '2,13p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,10p' "$0"; exit 2; }
 WAT="$1"
 mkdir -p "$KLAD" "$PLEKKEN" "$WORTEL/spel/beeld"
 

@@ -132,8 +132,8 @@ static func poster_boom(_p := {}) -> Array:
 	ArtVorm.verf(v, -5, 4, 1, 1, 1, 1, MINT)           # the grass line
 	return v
 
-## The hotel's front door, for the back wall z = 0 (world.md §1.2, the
-## receptie's `ingang`): 14 wide and 28 tall in a white frame three deep,
+## The hotel's front door, for the back wall z = 0 (the receptie's
+## `ingang`): 14 wide and 28 tall in a white frame three deep,
 ## round an opening of 12 x 26 — the size of every door in a wall
 ## (`Rooms.deur_hoog`).  Over the leaf a fanlight with a white sunburst.
 ##   closed (`params.open` 0): a mint leaf with a big pane — the sky, a hedge

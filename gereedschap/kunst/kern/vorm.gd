@@ -2,10 +2,10 @@
 # Hier onder GPL-3.0-or-later, zie LICENSE in de projectwortel.
 extends RefCounted
 const JsGetal := preload("res://kern/jsgetal.gd")
-## The build primitives of `demos/dierenhotel/art.js` (art-sound-rules.md §4.1),
-## ported one to one.  Every model — a guest, a bowl, a chest, a game's own
-## clock — is made of these five shapes and nothing else, so one light model
-## and one bake path serve the whole world.
+## The build primitives of `demos/dierenhotel/art.js`, ported one to one.
+## Every model — a guest, a bowl, a chest, a game's own clock — is made of these
+## five shapes and nothing else, so one light model and one bake path serve the
+## whole world.
 ##
 ## A voxel is `{x: int, y: int, z: int, k: Color}` plus an optional
 ## `voor: 1` flag (the front wall of the feeding bowl, drawn after the guest).

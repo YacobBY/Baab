@@ -8,6 +8,8 @@ gereedschap/woorden/cache_wiktionary/
 # maakt Godot zelf
 *.import
 *.uid
+# de plaatjes bij LIJST.md; gereedschap/kunst/bak.sh lijst maakt ze
+gereedschap/kunst/lijst/
 # het model van het oor (31 MB); oor/haal-modellen.sh haalt het op
 oor/modellen/
 .claude/

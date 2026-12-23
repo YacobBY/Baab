@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Wat mist de eigen Godot? Zet een leeg project met de gewone en met de eigen sjabloon in de browser, vraagt aan allebei wat er in zit, en vergelijkt.
-//   node gereedschap/godot/vergelijk.js        na elke bouw. Schrijft weg.txt (de klassen die er niet zijn); export.sh kijkt daarin
+//   node gereedschap/godot/vergelijk.js        na elke bouw. Schrijft weg.txt (de klassen die er niet zijn); gereedschap/spel/bouw.sh kijkt daarin
 // Noemt het spel iets dat weg is, dan staat dat er als LET OP. Een klasse is dan fout. Een lid (functie, eigenschap) kan ook van een andere klasse zijn:
 // kijk na, en gebruik zo nodig `x.set("naam", ..)`.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
-const { start, wacht } = require('../spel/besturing.js');
 const HIER = __dirname, SPEL = path.join(HIER, '../../spel'), VERSIE = fs.readFileSync(path.join(HIER, 'sjabloon/versie.txt'), 'utf8').trim();
 const VRAAG = `extends Node
 func _ready() -> void:
@@ -21,6 +20,7 @@ func _ready() -> void:
 	JavaScriptBridge.eval("window.LIJST=" + JSON.stringify(u), true)
 `;
 (async () => {
+  const { open } = await import('../spel/besturing.mjs');
   const werk = fs.mkdtempSync(path.join(os.tmpdir(), 'godot-vergelijk-')), proj = path.join(werk, 'proj');
   const lijst = {};
   try {
@@ -37,11 +37,10 @@ func _ready() -> void:
     for (const [naam, env] of [['gewoon', {}], ['eigen', { XDG_DATA_HOME: path.join(werk, 'data') }]]) {
       const map = path.join(werk, naam); fs.mkdirSync(map);
       godot(['--export-debug', 'Web', path.join(map, 'index.html')], env);
-      const s = await start({ map, oor: 'geen', sw: false, gl: 'soft' });
-      await s.page.goto(s.url);
+      const s = await open(map);
       await s.page.waitForFunction(() => window.LIJST, null, { timeout: 60000 });
       lijst[naam] = await s.page.evaluate(() => window.LIJST);
-      await Promise.race([s.sluit(), wacht(3000)]);
+      await s.sluit();
     }
   } finally { fs.rmSync(werk, { recursive: true, force: true }); }
   const { gewoon, eigen } = lijst, weg = Object.keys(gewoon).filter((k) => !eigen[k]).sort(), woorden = new Map();

@@ -594,7 +594,7 @@ Voor wie het naloopt. Er heeft nog geen moedertaalspreker gekeken.
 - **De laatste letter zonder teken:** zo zeg je een los woord. Schoolboeken zetten er vaak het teken voor "-oen" op (بَابٌ).
 - **ج** is hier dj; in Egypte is het een g, in de Levant vaak zj. **ظ** is deftig een dikke dh, maar veel sprekers zeggen een dikke z; het script kiest de z.
 - **مَنَارَة** kan ook de toren van een moskee zijn. Met een vuurtoren aan zee in beeld is dat geen misverstand; فَنَار betekent alleen vuurtoren en staat ook in de woordenbank.
-- **De streken:** volgorde en richting van elke letter, en of de Alif achteraan van onder naar boven gaat.
+- **De streken:** volgorde en richting van elke letter. Dat de Alif achteraan van onder naar boven gaat klopt met twee bronnen (`gereedschap/streken/LEESMIJ.md`).
 - **De kaartjes voor het oor:** in `oor/kaartjes.json` staat hoe het oor "baa", "noen" en "raa" zelf opschrijft. Dat is gemeten, en niet door een mens nagekeken.
 - Wat al bekend is over grove woorden en streektalen staat in `gereedschap/woorden/WEGGELATEN.md` en `NAGEKEKEN.md`; wat met andere puntjes naar wordt in `grof.txt`.
 

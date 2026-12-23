@@ -8,7 +8,7 @@ extends RefCounted
 ##   stof()    hoe een textuur zich gedraagt (gras wordt sneeuw, een plein raakt half bedekt, een beek krijgt ijsranden)
 ##   stempel() wat er gestrooid wordt: klaprozen worden blad, paddenstoelen, tulpen of niets
 ## Modellen (blad, bloesem, sneeuw, ijspegels) doet kern/jaarmodel.gd, met de kleuren van hier.
-## Wat per plek anders moet staat in plekken/<id>/jaargetijden.gd (mag ontbreken), zie LEESMIJ.md.
+## Wat per plek anders moet staat in plekken/<id>/jaargetijden.gd (mag ontbreken): zie LEESMIJ.md van Leesspel. Baab gebruikt geen jaargetijden.
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Gras := preload("res://texturen/gras.gd")

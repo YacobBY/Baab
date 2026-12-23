@@ -53,7 +53,7 @@ Voor de verhalen in `SEIZOEN.md` zijn er dus al een das, een leeuw, een beer, ee
 ### Een nieuwe plek, een nieuw dier
 Het gereedschap zit in Baab zelf, in `gereedschap/kunst/`. Lees daar eerst `LEESMIJ.md`, en kijk in `LIJST.md` wat er al is.
 - **Een plek:** `cp -r sjabloon plekken/<naam>`, verander `plek.gd`, dan `./keur.sh <naam>`. Er komt een kijkvel in `tmp/keur/`, en de plek ligt in `spel/plekken/`. Bekijk het vel echt. Tekst komt nooit in het beeld: het Arabisch op een bord tekent het spel zelf (`spel/ui/opschrift.gd`), dus laat het hout daar leeg en van één kleur.
-- **Een dier:** kopieer `kern/dieren/_sjabloon.gd` en `kern/dieren/_sjabloon_portret.gd`, dan `./keur.sh dier <naam>`. Zet bij `"plek"` een plek die er is: het sjabloon zegt `markt`, en zonder die plek valt het kijkvel om.
+- **Een dier:** kopieer `kern/dieren/_sjabloon.gd` en `kern/dieren/_sjabloon_portret.gd`, dan `./keur.sh dier <naam>`. Bij `"plek"` zet je waar hij op het kijkvel staat.
 
 [Zo zien het sjabloon van een kamer en dat van een dier eruit](beeld/start-nieuw.png), voor er iets aan veranderd is.
 

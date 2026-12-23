@@ -9,7 +9,7 @@ func gegevens() -> Dictionary:
 		"kleuren": {"b": Color("#C9A27C"), "d": Color("#A67F5E"), "e": Color("#F2B9A6"), "l": Color("#FBE9D2")},
 		"loop": [1.2, 0.42, 2.0],
 		"kleding": [["sjaal", {"kl": Color("#6FC2AE"), "streep": Color("#F6EAD2")}]],
-		"plek": "markt",
+		"plek": "kade",
 		# het eigen grapje: hij schudt zijn vacht uit. In het spel: doe("schud")
 		"eigen": {"schudA": {"hx": -1, "oor": "l", "staart": "l", "oog": 1}, "schudB": {"hx": -1, "hy": -1, "oor": "r", "staart": "r", "oog": 1}},
 	}

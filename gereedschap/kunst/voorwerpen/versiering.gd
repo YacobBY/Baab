@@ -10,7 +10,7 @@ const ArtDecor := preload("res://voorwerpen/basis.gd")
 ## zes meubels uit `Sommen.Meubels.WINKEL`: een kussen, bloemen, een
 ## ballonslinger, een bankje, een lamp, een schilderij, een klokkastje, een
 ## speelkist en een aquarium.  Zelfde bouwstenen en palet als de rest van het
-## hotel (art-sound-rules.md §8, docs/ART-STIJL.md).
+## hotel.
 ##
 ## Acht staan op de vloer, verankerd op (0, 0, 0), y omhoog.  Het SCHILDERIJ
 ## hangt aan de muur: het is gebouwd zoals de wandstukken van

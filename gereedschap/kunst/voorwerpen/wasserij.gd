@@ -12,10 +12,10 @@ const ArtDecor := preload("res://voorwerpen/basis.gd")
 ## These five models furnish it: two front loaders with a soap shelf over them
 ## along the back wall, an ironing board on the narrow strip right of the door,
 ## a drying rack against the left wall and a laundry basket next to the tub.
-## Everything stays out of the strip the `was` game draws in (games-b.md §4.4:
-## the crates on the diagonal x + z = 66, the pile at (60, 54), the card at
-## (88, 84)).  `droogrekz` and `strijkplankz` are the same pieces a quarter
-## turn round, for whichever of the two walls they end up against.
+## Everything stays out of the strip the `was` game draws in (the crates on the
+## diagonal x + z = 66, the pile at (60, 54), the card at (88, 84)).
+## `droogrekz` and `strijkplankz` are the same pieces a quarter turn round, for
+## whichever of the two walls they end up against.
 ##
 ## The visible faces are +y (top), +x (screen right-down) and +z (screen
 ## left-down), so a piece against the back wall z = 0 shows its +z face to the

@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
 # Bakt en keurt een plek en maakt een kijkvel. Mag met tientallen tegelijk draaien.
 #   keur.sh <plek>       fouten en waarschuwingen, en tmp/keur/<plek>.png (vel) en <plek>-telefoon.png (toneel op ware grootte)
-#   keur.sh dier <hond|poes|konijn|gans|vos|muis>[@rol] [houding ...]    snel kijken (rond 15 s): tmp/keur/dier-<id>.png (portretten, telefoonmaat, 1x),
+#   keur.sh dier <hond|poes|konijn|gans|vos|muis>[@rol] [houding ...]    snel kijken (een tel of tien): tmp/keur/dier-<id>.png (portretten, telefoonmaat, 1x),
 #                        -3x-<n>.png (alle houdingen, vier richtingen) en -rollen.png (in alle kostuums). Het spel blijft zoals het is.
 #   keur.sh dier <id>    bakt een nieuw dier en zijn portret, en maakt tmp/keur/dier-<id>.png
-#   keur.sh jaar <plek|alles>   herfst, winter en lente: tmp/keur/jaargetijden/<plek>.png (vier naast elkaar op telefoonmaat), -avond.png en -klein.png
-#   keur.sh sjabloon     hetzelfde voor het sjabloon
+#   keur.sh sjabloon     hetzelfde als een plek, voor het sjabloon
 #   keur.sh alles        alle plekken (KEUR_TEGELIJK=8)
-# KEUR_BAK=nee slaat het bakken over.
+# KEUR_BAK=nee slaat het bakken over. `jaar <plek>` (herfst, winter en lente) is van Leesspel en hier niet in gebruik.
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
-[ $# -ge 1 ] || { sed -n '2,11p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,9p' "$0"; exit 2; }
 WAT="$1"
 if [ "$WAT" = dier ] && ls "$HIER/kern/gast/" | grep -qx "$(echo "${2:-}" | sed 's/@.*//').gd"; then export KUNST_HIER=ja; fi      # dat duurt maar even
 if [ "$WAT" = alles ]; then

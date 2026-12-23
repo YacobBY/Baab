@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Maakt profiel.json: welke klassen van Godot niet in de eigen sjabloon komen.
 
-  gereedschap/godot/klassen.py          (nodig: godot, de gewone editor)
+  python3 gereedschap/godot/klassen.py          (nodig: godot, de gewone editor)
 
 WEG noemt de takken die het spel niet nodig heeft; alles wat ervan afstamt gaat mee. Noemt het spel zo'n klasse toch (in een .gd, .tscn of
 project.godot), dan stopt het hier met een fout: haal haar dan uit WEG en bouw opnieuw (bouw.sh)."""

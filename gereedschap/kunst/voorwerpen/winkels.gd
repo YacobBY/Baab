@@ -14,7 +14,7 @@ const ArtDecor := preload("res://voorwerpen/basis.gd")
 ## gouden pui en een glazen vitrine langs de linkerwand, en een paskamer met een
 ## grote spiegel.  Eigen namen en een eigen tabel, aangemeld bij
 ## `ArtDecor._extra()`; zelfde bouwstenen, palet en bakweg als de rest van het
-## hotel (art-sound-rules.md §8).
+## hotel.
 ##
 ## Wandstukken (`luxepui`, `spiegel`, `winkelbord`) zijn gebouwd tegen de wand
 ## z = 0 (z van 0 naar voren) en hebben een `…z`-tweeling, over de diagonaal
@@ -23,7 +23,7 @@ const ArtDecor := preload("res://voorwerpen/basis.gd")
 ## DE KOOPWAAR.  Elk kledingstuk uit `ArtGasten.KLEDING` heeft hier ook een
 ## uitstalmodel, `waar_<naam>`: een hoed op een houten hoofdje, een opgevouwen
 ## sjaal, een paar schoentjes, een kroon op een kussen.  De winkelspellen zetten
-## ze op hun toonbank, met het prijskaartje erboven (HOTEL.md §9: getallen op de
+## ze op hun toonbank, met het prijskaartje erboven (getallen op de
 ## dingen).  De hoeden zijn met dezelfde functies getekend als op het dier, dus
 ## wat je koopt is precies wat het dier straks draagt.
 

@@ -3,10 +3,10 @@
 extends RefCounted
 const ArtVorm := preload("res://kern/vorm.gd")
 
-## Het dakterras (U3, 2026-10-07; eigenaar: "Verzin nog vier kamers met
+## Het dakterras (2026-10-07; eigenaar: "Verzin nog vier kamers met
 ## activiteiten"): de modellen van het spel Sterren tellen (`games/sterren`).
 ##
-## Aangemeld bij `ArtDecor._extra()` (integratie I1a, 2026-10-07): `Art` kent
+## Aangemeld bij `ArtDecor._extra()` (integratie, 2026-10-07): `Art` kent
 ## `telescoop` en `ligstoel` als wereldmodellen, met hun pixel-goudplaten, maar
 ## geen kamer zet ze als vast decor.  Het spel meldt de telescoop zelf nog eens
 ## aan via `definitie().modellen` als `sterren_telescoop`
@@ -14,7 +14,7 @@ const ArtVorm := preload("res://kern/vorm.gd")
 ## ezel; die staat als RUSTSPUL op het dak (`definitie().rust`), dus de knop van
 ## het spel hangt aan de telescoop.  De reling, het lifthuis en de lampjes
 ## zijn geen modellen: die tekent de vloer (`scenes/vloer.gd`, `Kamer.nacht`;
-## integratie I1b: `reling`, `lampjes` en `PLAATSING` zijn weg).
+## `reling`, `lampjes` en `PLAATSING` zijn weg).
 ##
 ## Voxels zijn `{x, y, z, k}` (`ArtVorm`), het anker midden onder de voet.
 

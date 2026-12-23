@@ -4,11 +4,11 @@ extends RefCounted
 const ArtVorm := preload("res://kern/vorm.gd")
 const ArtDecor := preload("res://voorwerpen/basis.gd")
 
-## De Kas 🪴 (PLAN.md R3): de glazen kas achter het hotel, met moesbakken, een
+## De Kas 🪴: de glazen kas achter het hotel, met moesbakken, een
 ## aardbeienbak, een potkast, zonnebloemen en een pompoenveldje.  Eigen namen en
 ## een eigen tabel, aangemeld bij `ArtDecor._extra()`; de basis-NAMEN van
 ## ArtDecor blijven ongemoeid (test_art telt ze).  Zelfde bouwstenen, palet en
-## bakweg als de rest van het hotel (art-sound-rules.md §8).
+## bakweg als de rest van het hotel.
 ##
 ## Wandstukken (`hangplant`, `kasluifel`) zijn gebouwd tegen de wand z = 0 (z van
 ## 0 naar voren) en hebben een `…z`-tweeling, over de diagonaal gespiegeld, voor
@@ -55,8 +55,8 @@ const NAMEN: Array[String] = ["moesbak", "moesbakz", "moesinhoud", "aardbeienbak
 
 ## Een moesbak: een verhoogde bak van planken, 30 lang langs x en 12 diep, vol
 ## potgrond met twee voren, en daarin wat er vandaag groeit — `params.groei`
-## 0 kale aarde, 1 kiempjes, 2 blaadjes, 3 rijtjes sla (R3; de dagdressing van
-## R6 laat het met het seizoen meelopen).
+## 0 kale aarde, 1 kiempjes, 2 blaadjes, 3 rijtjes sla (de dagdressing laat het
+## met het seizoen meelopen).
 static func moesbak(p := {}) -> Array:
 	var v: Array = []
 	ArtVorm.bx(v, -15, 0, -6, 30, 5, 12, HOUT_D)
@@ -71,8 +71,8 @@ static func moesbak(p := {}) -> Array:
 	_inhoud(v, clampi(int(p.get("groei", 3)), 0, 3), 6)
 	return v
 
-## Alleen wat er in een moesbak groeit, zonder de bak (voor de dagdressing van
-## R6: los decor op een bak die er al staat, `hoog` 0).
+## Alleen wat er in een moesbak groeit, zonder de bak (voor de dagdressing: los
+## decor op een bak die er al staat, `hoog` 0).
 static func moesinhoud(p := {}) -> Array:
 	var v: Array = []
 	_inhoud(v, clampi(int(p.get("groei", 3)), 0, 3), 6)
@@ -148,7 +148,7 @@ static func potkast(_p := {}) -> Array:
 	return v
 
 ## De zaadkist: een houten kist met het deksel open tegen de achterkant, vol
-## gekleurde zakjes zaad (R3: het toekomstige ingangsvoorwerp van het zaaien).
+## gekleurde zakjes zaad (het toekomstige ingangsvoorwerp van het zaaien).
 static func zaadkist(_p := {}) -> Array:
 	var v: Array = []
 	ArtVorm.bx(v, -6, 0, -4, 12, 7, 8, HOUT_D)

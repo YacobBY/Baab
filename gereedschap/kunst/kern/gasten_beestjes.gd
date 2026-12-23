@@ -4,7 +4,7 @@ extends RefCounted
 ## <beest>[@<kleur>]/<houding>/<richting>. Richtingen zoals bij de dieren; de vliegers hebben er maar twee (rechts en links),
 ## dan wijst 1 naar dezelfde plaat als 0, en 2 naar die van 3. Voetpunt: midden onder; bij vliegers het midden van het lijfje.
 ## In een plek te gebruiken als eigen model:  const Beestjes := preload("res://kern/gasten_beestjes.gd")
-##   tabel: {"kikker": func(p := {}): return Beestjes.plaat("kikker", ["rust", "sprongA"][p.get("beeld", 0)], 3)}
+##   tabel: {"kikker": func(p := {}): return Beestjes.plaat("kikker", ["rust", "sprong"][p.get("beeld", 0)], 3)}
 ## De beestjes met een lijf staan in kern/klein/beestjes.gd (gladde vormen, net als de grote dieren); wat te klein is voor een lijf is met de hand in
 ## pixels getekend in kern/klein/plat.gd.
 const Art := preload("res://kern/art.gd")

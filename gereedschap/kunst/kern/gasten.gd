@@ -12,8 +12,8 @@ const Kang := preload("res://kern/gasten_kangoeroe.gd")
 const Maat := preload("res://kern/gasten_maat.gd")   ## hoe groot ze in de wereld zijn: Maat.MAAT
 const Art := preload("res://kern/art.gd")
 ## The four guests, their fifteen poses, the three accessories and the feeding
-## bowl — a one-to-one port of `demos/dierenhotel/art.js` (art-sound-rules.md
-## §4, §5, §6, §7).  Pure: same arguments, same voxel list, always.
+## bowl — a one-to-one port of `demos/dierenhotel/art.js`.  Pure: same
+## arguments, same voxel list, always.
 ##
 ## Grid: x = length (0 = tail, ~29 = nose), y = height (0 = ground), z = depth
 ## 0..15 with the heart at 7.5.  The feeding bowl sits at x 26..33.
@@ -160,8 +160,7 @@ static func poten_van(kind: String) -> int:
 static func slot_van(naam: String) -> String:
 	return str((KLEDING.get(naam, {}) as Dictionary).get("slot", ""))
 
-## The fifteen poses (art-sound-rules.md §5).  All frame poses: real geometry,
-## never a transform.
+## The fifteen poses.  All frame poses: real geometry, never a transform.
 const POSE := {
 	"rust":   {"hx": 0, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0},
 	"tril":   {"hx": 0, "hy": 0, "oor": "perk", "staart": "r", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0},
@@ -183,8 +182,8 @@ const POSE := {
 const POSE_NAMEN := ["rust", "tril", "hap1", "hap2", "blijA", "blijB", "sip", "snuif", "loopA"]
 
 ## The frames of the arrival through the front door (owner, 2026-09-23: "een
-## leuke animatie wanneer ze binnenkomen dat per dier anders is";
-## art-sound-rules.md §5.2).  The cat slinks in low and stretches at the desk,
+## leuke animatie wanneer ze binnenkomen dat per dier anders is").
+## The cat slinks in low and stretches at the desk,
 ## the goose waddles in flapping its wings.  They are NOT in `POSE`: the
 ## fifteen there are the HTML's, each held against its golden plate, and these
 ## have no HTML original.  Same keys, plus two that only they use:

@@ -30,6 +30,7 @@ python3 puntjes.py --gevaar                              (wat wordt met andere p
 python3 puntjes.py --uit بَيْت --ken "ا ب ن ر ت ي د و"     (alles wat op die romp kan ontstaan, met de letters die het kind kent)
 ```
 Een woord erbij: regel in `kandidaten.tsv`, dan `zoekop.py kandidaten.tsv`, `maak.py`, `puntjes.py`. `maak.py` stopt als er een klinkerteken mist, een woord te lang is of dubbel staat.
+`maak.py` kijkt elk woord na in de bladzijden die `zoekop.py` ophaalde (`cache_wiktionary/`, niet in git). Heb je die niet, draai dan altijd eerst `zoekop.py kandidaten.tsv` (een paar minuten): anders staat straks achter alle woorden *twijfel*.
 Een klank anders schrijven: de tabel in `arabisch.py`, dan `maak.py`, `puntjes.py` en `spel.py`. Tests: `arabisch_proef.py`; die zegt het ook als `woorden.json` niet meer klopt.
 
 ## Afspraken

@@ -4,7 +4,7 @@ extends RefCounted
 ## gasten.gd (hond 66 x 62 kunstpixels) en daarna opnieuw opgebouwd op deze maat. Het plaatje wordt niet verkleind: een pixel blijft
 ## even groot als die van het decor. Ook de kleine beestjes met een lijf (gasten_beestjes.gd) gaan
 ## mee; wat in pixels getekend is (vlinder, bij, vis) en de portretten niet.
-## Na een andere maat: `bak.sh dieren`, en kijk ook naar de ogen (gasten_oog.gd), want die zijn in pixels getekend.
+## Na een andere maat: alle dieren opnieuw bakken, en kijk ook naar de ogen (gasten_oog.gd), want die zijn in pixels getekend.
 const MAAT := 0.75
 
 ## Zo werkt het: elke voxel van gasten.gd is 3 x 3 x 3 fijne blokjes; ronde vormen (ell, hals) laten daarvan de hoekjes weg (`m`, zie

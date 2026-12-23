@@ -95,8 +95,8 @@ static func speelgoedkist(_p := {}) -> Array:
 	ArtVorm.verf(v, 3, 5, 10, 11, 3, 3, PAPIER)
 	return v
 
-## The blanket chest the `bedden` game takes its little beds out of (games-a.md
-## §3), with a folded blanket and a pillow on its lid, so it reads as bedding and
+## The blanket chest the `bedden` game takes its little beds out of, with a
+## folded blanket and a pillow on its lid, so it reads as bedding and
 ## not as one more toy box (owner, 2026-09-23: "Bedden" hung on the play basket,
 ## next to that basket's own "Speelmand").  Footprint 13 x 9, 14 tall.
 static func dekenkist(_p := {}) -> Array:

@@ -5,18 +5,17 @@ const ArtVorm := preload("res://kern/vorm.gd")
 const ArtDecor := preload("res://voorwerpen/basis.gd")
 
 ## De bakkerij 🍪 (eigenaar, 2026-10-07: "Verzin nog vier kamers met
-## activiteiten"; ontwerp .fanout/scratch/uitbreiding/U1-bakkerij.md).  Eigen
-## namen en een eigen tabel, zelfde bouwstenen en bakweg als de rest van het
-## hotel (art-sound-rules.md §8).
+## activiteiten").  Eigen namen en een eigen tabel, zelfde bouwstenen en bakweg
+## als de rest van het hotel.
 ##
-## Aangemeld bij `ArtDecor._extra()` zoals `ArtDecorWinkels` (integratie I1a,
+## Aangemeld bij `ArtDecor._extra()` zoals `ArtDecorWinkels` (integratie,
 ## 2026-10-07): `Art` kent de vijf namen als wereldmodellen, met hun
 ## pixel-goudplaten.  Geen kamer zet ze als vast decor: de oven en de werkbank
 ## zijn de spullen van het spel `koekjes`.  Het spel meldt ze zelf nog eens aan
 ## (`definitie().modellen`, als `koekjes_oven` en `koekjes_bank`), zet ze als
 ## RUSTSPUL in de bakkerij zolang er niet gespeeld wordt (`Games._zet_rust`) en
 ## tijdens een beurt als zijn eigen decor — zo staat er altijd precies één oven
-## en één bakkerstafel (integratie I1b: de vaste `bakoven` van I1a is weg).
+## en één bakkerstafel (de vaste `bakoven` is weg).
 ##
 ##   bakoven     stenen oven met een mond naar voren (+z) en een schoorsteen
 ##               links achter; `bakt` laat de mond gloeien met een bakplaat erin,

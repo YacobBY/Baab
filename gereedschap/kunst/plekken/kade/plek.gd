@@ -27,9 +27,10 @@ func gegevens() -> Dictionary:
 		"vloer": [[5, 6], [72, 6], [129, 63], [71, 120], [5, 54]],
 		# Niemand staat lager dan rij 262: op een tablet ligt daar de balk met Stip en de tas, en zo blijft bovenin de toren te zien.
 		"staan": {"speler": [66, 28, 3], "maatje": [48, 40, 0], "midden": [50, 53, 3], "paal": [48, 32, 0], "sloep": [70, 26, 1],
-			"poort": [24, 49, 1], "stip_poort": [27, 29, 3]},
-		# hier staat nooit een ander dier tegelijk ("midden", "sloep", "paal"), of alleen Stip ("stip_poort", naast wie er op "poort" staat): dichterbij mag
-		"eigen_zit": ["stip_poort", "midden", "sloep", "paal"],
+			"stip_sloep": [48, 30, 0], "poort": [24, 49, 1], "stip_poort": [27, 29, 3]},
+		# hier staat nooit een ander dier tegelijk ("midden", "sloep", "paal"), of alleen Stip ("stip_poort", naast wie er op "poort" staat, en "stip_sloep",
+		# waar ze de sloep aanwijst en niets bedekt): dichterbij mag
+		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal"],
 		# De poort zelf is het grapje; de uitgang is er voor wie door de poort komt of gaat. Zonder "naar" krijgt hij geen pijl.
 		"uitgangen": [{"id": "plein", "naar": "", "vlak": [58, 128, 50, 66], "loop": [7, 19], "richting": "deur"}],
 		"grapjes": [

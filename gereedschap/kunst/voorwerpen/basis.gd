@@ -4,10 +4,9 @@ extends RefCounted
 const ArtVorm := preload("res://kern/vorm.gd")
 const JsGetal := preload("res://kern/jsgetal.gd")
 const Sommen := preload("res://kern/sommen.gd")
-## The 33 built-in decor models of `demos/dierenhotel/rooms.js`
-## (art-sound-rules.md §8), built from the same primitives, the same light and
-## the same bake path as the guests.  Every model is anchored at (0,0,0) on the
-## floor, y upward.
+## The 33 built-in decor models of `demos/dierenhotel/rooms.js`, built from the
+## same primitives, the same light and the same bake path as the guests.  Every
+## model is anchored at (0,0,0) on the floor, y upward.
 ##
 
 const HOUT := Color("#D0A87A")

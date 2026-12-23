@@ -4,7 +4,7 @@ extends RefCounted
 const ArtVorm := preload("res://kern/vorm.gd")
 const ArtDecor := preload("res://voorwerpen/basis.gd")
 
-## De postkamer 💌 (U4, 2026-10-07; owner: "Verzin nog vier kamers met
+## De postkamer 💌 (2026-10-07; owner: "Verzin nog vier kamers met
 ## activiteiten").  Een klein kamertje achter de lobby: de VAKKENKAST met vier
 ## vakjes langs de achterwand (z = 0) — de getallenlijn van `games/post` —,
 ## de POSTKAR met de stapel brieven van de dag midden in de kamer, en langs de
@@ -18,14 +18,14 @@ const ArtDecor := preload("res://voorwerpen/basis.gd")
 ## +x), the cart's under its middle.  The letters are part of the shelf's and
 ## the cart's own model, never loose decor of their own: loose decor sorts on
 ## its floor point, so a letter on the back half of the cart would be drawn
-## before the cart and vanish under its rim (the oogst punnets, games-c.md §2.4).
+## before the cart and vanish under its rim (the oogst punnets).
 ##
 ## Registered by the game as `post_kast`, `post_kar` and `post_balie`
 ## (`definitie().modellen` = `spel_tabel()`, `Games._meld_modellen`), so the
 ## resting props stand in the room before the game ever ran.  Also hooked into
-## `ArtDecor._extra()` (integration I1a, 2026-10-07): `NAMEN` and `tabel()` make
+## `ArtDecor._extra()` (integration, 2026-10-07): `NAMEN` and `tabel()` make
 ## the four pieces world models under their own names, with their pixel
-## goldens; no room places them as fixed decor (integration I1b: the
+## goldens; no room places them as fixed decor (the
 ## postkamer's shelf, counter and cart are the game's resting props only).
 
 const HOUT := ArtDecor.HOUT

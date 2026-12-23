@@ -34,7 +34,8 @@ func _maak(id_: String, uit: String) -> void:
 	var at := _atlas("%s/dieren/%s" % [a[2], id])
 	var po := _atlas("%s/portretten/%s" % [a[2], id])
 	for r in 4: dieren["%s/rust/%d" % [id, r]] = _uit(at, "%s/rust/%d" % [id, r])
-	var map := "%s/%s" % [a[3], d.geg.get("plek", "markt")]
+	var map := "%s/%s" % [a[3], d.geg.get("plek", "kade")]
+	if not FileAccess.file_exists(map + "/plek.json"): map = a[3] + "/kade"          # de dieren uit Leesspel noemen een plek die hier niet is
 	j = JSON.parse_string(FileAccess.get_file_as_string(map + "/plek.json"))
 	vel = _laad(map + "/dingen.png")
 	if vel != null: platen = JSON.parse_string(FileAccess.get_file_as_string(map + "/dingen.json")).platen

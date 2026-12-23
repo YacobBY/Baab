@@ -8,11 +8,11 @@ const ArtDecor := preload("res://voorwerpen/basis.gd")
 ## activiteiten").  De instrumenten van De dierenband (`games/band`): een grote
 ## rode trommel met twee stokjes, een xylofoon met acht regenboogtoetsen, een
 ## staande piano tegen de achterwand en een muziekstandaard.  Zelfde bouwstenen,
-## palet en bakweg als de rest van het hotel (art-sound-rules.md §8).
+## palet en bakweg als de rest van het hotel.
 ##
 ## De namen dragen het voorvoegsel `band_`: het SPEL zet ze neer als
 ## rustrekwisieten (`definitie().rust`, zoals spiegel's ezel).  Sinds de
-## integratie (I1a, 2026-10-07) staat `ArtDecorMuziek` ook in
+## integratie (2026-10-07) staat `ArtDecorMuziek` ook in
 ## `art/decor.gd::_extra()`, dus `Art` kent ze bij het opstarten als
 ## beschermde wereldmodellen; `Games._meld_modellen` slaat een naam over die
 ## er al is, dus `definitie().modellen` doet dan niets meer.
