@@ -44,7 +44,7 @@ func _icoon(lettertype: String) -> Image:
 				else: d.kleur(x, y, Voordeur.GLAS[clampi(int(z.length() / 3.4), 0, 5)])
 	var letter := _letter(lettertype, 39.0, Vector2(MIDDEN, 39.8))
 	var vol: Dictionary = letter[0]
-	var puntje: Vector2 = letter[1]
+	var puntje: Vector2 = letter[1].floor() + Vector2(0.5, 0.5)          # op een hele pixel, dan is het rondje rond
 	for ring: int in [2, 1]:                                                        # een donkere rand, dan houdt de letter het ook klein uit
 		for q: Vector2i in vol:
 			for i in range(-ring, ring + 1): for j in range(-ring, ring + 1):
