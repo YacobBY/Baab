@@ -11,7 +11,7 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 |---|---|
 | `klank.py` | de bouwstenen: toon, geruis, stem, snaar, galm, luidheid, wegschrijven. Van Leesspel |
 | `effecten.py` | de korte geluidjes die Baab van Leesspel leent, met dezelfde recepten |
-| `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de lichtjes, de poort, de bootjes, de film, het slot |
+| `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de meeuw, de lichtjes, de poort, de bootjes, de film, het slot |
 | `sfeer.py` | de laag die rondloopt: de zee |
 
 **Een geluid erbij:** een recept in `stad.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
@@ -31,7 +31,7 @@ Vier stukken die over elkaar heen beginnen. In het stuk zelf telt de tijd vanaf 
 | 0,0 s | `film_nacht` | 9,8 s | de zee; vanaf 0,6 s het liedje als speeldoos, de laatste noot op 8,0 s |
 | 9,2 s | `film_uit` | 4,2 s | de lamp flakkert op 0,35, 0,75, 1,0 en 1,45 s; vanaf 1,75 s loopt het liedje leeg; uit op 3,0 s |
 | 12,8 s | `film_vlucht` | 6,7 s | schrik op 0; de zwerm stijgt tot 3,7 s en blijft dan hangen |
-| 19,0 s | `film_ochtend` | 9,5 s | het wordt licht; meeuw op 2,4 s; het liedje van 4,0 tot 7,5 s; de sloep tegen de kade op 8,1 s |
+| 19,0 s | `film_ochtend` | 9,6 s | het wordt licht; meeuw op 2,4 s; het liedje van 4,0 tot 7,5 s; de sloep tegen de kade op 8,1 s |
 
 Slaat een kind de film over: `Geluid.demp(true)`, een kwart tel wachten, `Geluid.demp(false)`. Dan is alles wat nog klonk zacht weg.
 
@@ -54,4 +54,4 @@ Er kon bij het maken niemand luisteren. Daarom luisterden er twee modellen mee d
 | een plank, de poort | een trommel: zuivere tonen die naklinken | kloppen op hout: tonen die niet bij elkaar passen, kort, en veel doffe klap |
 | water | geruis: ruis met een golf erin | stromend water: honderden kleine belletjes per tel, elk met een eigen toon |
 | een lichtje dat vliegt | een kat: een toon die op en neer glijdt | glinsteren: een rijtje kleine klokjes |
-| de meeuw op de paal | gekrijs: te schor en te schel | een meeuw die "aaa!" roept |
+| de meeuw | gekrijs, en van ver een kraai | een meeuw die "aaa!" roept, vlakbij (`krijs`) en ver weg (`meeuw`) dezelfde |

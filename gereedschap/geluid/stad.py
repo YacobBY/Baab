@@ -85,11 +85,17 @@ BROM = [[[(0.3, 0.55, A3), (1.0, 0.3, G3), (1.4, 0.75, G3)], [(0.0, 0.28, B3), (
 @klank("brom", "slaap", "slapende letters: drie die door elkaar neurien, en niet weten wie ze zijn", keer=3)
 def _(r, i): return galm(sum(s * hm_(r, 2.35, groep, mond, vals, tril) for groep, s, mond, vals, tril in zip(BROM[i], (1, 0.85, 0.7), ((300, 900, 2100), (330, 1000, 2300), (360, 1150, 2600)), (0.0, 0.15, -0.12), (0.004, 0.006, 0.009))), 0.12, 0.5)
 
+def roep_(r, *keren):
+    """De meeuw roept: aaa! keren = (duur, sterkte), ..."""
+    uit = np.zeros(n_(sum(d + 0.07 for d, _ in keren))); t = 0.0
+    for d, s in keren:
+        h = 940 * r.uniform(0.96, 1.05); x = stem(glij(d, (0, h * 0.8), (0.22, h * 1.15), (0.6, h), (1, h * 0.78)), [(0, (1287, 1832, 2794)), (1, (1210, 1722, 2626))], schor=0.02, r=r, tril=0.025, hz=9, val=-4.4, breed=0.9) * bol(d, 0.12, 0.4)
+        leg(uit, x / np.abs(x).max(), t, s); t += d + 0.07
+    return uit
 @klank("krijs", "dier", "de meeuw op de paal, vlakbij: aaa! aa! aa!")
-def _(r):
-    uit = np.zeros(n_(1.2)); t = 0.0
-    for d, s in ((0.45, 1), (0.25, 0.88), (0.22, 0.76)): h = 940 * r.uniform(0.96, 1.05); x = stem(glij(d, (0, h * 0.8), (0.22, h * 1.15), (0.6, h), (1, h * 0.78)), [(0, (1287, 1832, 2794)), (1, (1210, 1722, 2626))], schor=0.02, r=r, tril=0.025, hz=9, val=-4.4, breed=0.9) * bol(d, 0.12, 0.4); leg(uit, x / np.abs(x).max(), t, s); t += d + 0.07
-    return galm(uit, 0.2, 0.7)
+def _(r): return galm(roep_(r, (0.45, 1), (0.25, 0.88), (0.22, 0.76)), 0.2, 0.7)
+@klank("meeuw", "ver", "dezelfde meeuw, ver weg boven zee", keer=2)
+def _(r, i): return filter_(galm(roep_(r, *(((0.45, 1), (0.25, 0.88), (0.22, 0.76)), ((0.3, 0.8), (0.3, 1), (0.28, 0.9), (0.24, 0.7)))[i]), 0.5, 1.0, 2500), 'low', 3500, 1)
 
 # ================================================================== de lichtjes: kleine klokjes, en wat lucht
 @klank("lichtje_vlieg", "licht", "een lichtje schiet van de toren door de lucht")
@@ -195,7 +201,7 @@ def _(r):
 def _(r):
     d = 9.8; uit = 0.2 * zee_(r, d, (0.2, 4.6, 0.8), (4.6, 4.8, 0.9)) * bol(d, 0.15, 0.2); leg(uit, romp_(r, 6.4) * bol(6.4, 0.4, 0.3), 2.2, 0.3)
     leg_deken(uit, r, 0.17, *[(0.1 + 0.35 * i, 5.2 - 0.35 * i, (m,)) for i, m in enumerate((G3, D4, G4, B4))])                        # de zon komt op
-    for t, s in ((2.4, 0.42), (7.0, 0.25)): leg(uit, F.LIJST["meeuw"][3](r), t, s)
+    for t, s, keren in ((2.4, 0.8, ((0.45, 1), (0.25, 0.88), (0.22, 0.76))), (7.0, 0.45, ((0.3, 0.8), (0.3, 1), (0.28, 0.9)))): leg(uit, galm(roep_(r, *keren), 0.2, 0.7), t, s)
     wijs(uit, ocarina, 0.34, r, *WIJS['film_ochtend'])
     for t, noten in ((4.0, (G3, B3, D4)), (5.0, (C4, E4, G4)), (5.75, (D3, A3, FIS4)), (6.0, (G3, B3, D4, G4))): tokkel(uit, r, t, noten, 0.3)
     leg(uit, F.LIJST["bootje_aan"][3](r), 8.1, 0.45); return galm(uit, 0.24, 1.0)
