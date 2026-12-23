@@ -334,6 +334,8 @@ func verschijn(letter: String, ding: String, lichtjes := false, erop := false) -
 	figuur.z_index = 4050
 	wereld.toneel().add_child(figuur)
 	var past := vak.size.y / figuur.vlak().size.y        # zo groot als het ding
+	var half := figuur.vlak().size.x * s * 0.5 + 4.0
+	doel.x = clampf(doel.x, half, 270.0 - half)          # helemaal in beeld
 	_weg_ding = ding if erop else ""
 	if erop: wereld.toon_ding(ding, false)
 	Geluid.speel("tover")
