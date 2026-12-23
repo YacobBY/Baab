@@ -102,14 +102,18 @@ func stap(naam: String) -> void:
 
 func _zet_wacht(soort: String, wat := "") -> void: _wacht = {"soort": soort, "wat": wat}
 
-## Wacht tot `klaar` waar is, of zoveel tellen. false = te lang, of het verhaal stopte.
+## Wacht tot `klaar` waar is, of zoveel tellen. false = te lang, of het verhaal stopte. Telt op de klok: op een traag toestel loopt de tijd van de motor achter,
+## en dan zou het verhaal achter de stem aan lopen. Was de app even weg, dan telt die tijd niet mee.
 func tot(klaar: Callable, seconden := INF) -> bool:
 	var t := 0.0
+	var was := Time.get_ticks_usec()
 	while not klaar.call():
 		if gestopt or t >= seconden: return false
 		await get_tree().process_frame
 		if gestopt: return false
-		t += get_process_delta_time() if not Hoofd.rust else 0.25
+		var nu := Time.get_ticks_usec()
+		t += minf((nu - was) / 1000000.0 * Engine.time_scale, 0.5) if not Hoofd.rust else 0.25
+		was = nu
 	return true
 
 func pauze(s: float) -> void: await tot(func() -> bool: return false, s)
