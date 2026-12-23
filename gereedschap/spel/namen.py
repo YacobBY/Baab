@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Klopt elke naam die in de code staat?  python3 namen.py
-Geluiden (Geluid.speel, toon, en "geluid" in een plek), zinnen (elke zin die het verhaal noemt bestaat, en elke zin wordt ergens gebruikt) en opnames."""
+Geluiden (Geluid.speel, toon, hoor van de regie, en "geluid" in een plek), zinnen (elke zin die het verhaal noemt bestaat, en elke zin wordt ergens gebruikt) en opnames."""
 import json, re, sys
 from pathlib import Path
 S = Path(__file__).resolve().parents[2] / "spel"
@@ -11,7 +11,7 @@ lijst = json.loads((S / "geluid/lijst.json").read_text()) if (S / "geluid/lijst.
 geluid = {}
 for p, t in code.items():
     if "wereld" in p.parts or p.name == "geluid.gd": continue
-    for n in re.findall(r'Geluid\.(?:speel|toon)\("([a-z_0-9]+)"(?!\s*\+)', t) + re.findall(r'"geluid": "([a-z_0-9]+)"', t): geluid.setdefault(n, p.name)
+    for n in re.findall(r'(?:Geluid\.(?:speel|toon)|\bhoor(?:\.bind)?)\("([a-z_0-9]+)"(?!\s*\+)', t) + re.findall(r'"geluid": "([a-z_0-9]+)"', t): geluid.setdefault(n, p.name)
 for p in S.glob("plekken/*/plek.json"):
     for n in re.findall(r'"geluid":\s*"([a-z_0-9]+)"', p.read_text()): geluid.setdefault(n, p.parent.name)
 if lijst:
@@ -22,7 +22,7 @@ alles = "\n".join(t for p, t in code.items())
 woorden = set(re.findall(r'"([a-z0-9_]+)"', alles))
 fout += [f"zin '{i}' wordt nergens gebruikt" for i, z in zinnen.items() if "vanaf" not in z and i not in woorden and not re.fullmatch(r"hoi_\w+_kijken", i)]
 for p in (S / "verhaal").glob("*.gd"):
-    for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor)\(([^)]*)\)", p.read_text()): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
+    for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor|tik)\(([^)]*)\)", p.read_text()): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
 for i, z in zinnen.items():
     for k in ("voor", "na"):
         if k in z and not (S / f"stem/ar/{z[k]}.ogg").exists(): fout.append(f"opname ar/{z[k]} (bij '{i}') is er nog niet")
