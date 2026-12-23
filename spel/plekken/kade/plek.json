@@ -38,7 +38,7 @@
   {"id":"kruk","ding":"pet","vlak":[11,224,46,56],"geluid":"klop","doet":[{"hop":6},{"hop":3}]},
   {"id":"stadsbord","ding":"stadsbord","vlak":[2,140,51,60],"geluid":"klop","doet":[{"schud":1},{"deeltjes":"stof"}]},
   {"id":"toren","ding":"schildpad","vlak":[2,-88,48,196],"geluid":"plop","doet":[{"beeld":"schildpad#1","ms":260},{"beeld":"schildpad#2","ms":130},{"beeld":"schildpad#3","ms":1300},{"beeld":"schildpad#2","ms":260},{"beeld":"schildpad#0","ms":100}]},
-  {"id":"poort","ding":"poort","vlak":[58,128,50,66],"geluid":"klop","doet":[{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":90},{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":200},{"geluid":"klop"},{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":100}]}
+  {"id":"poort","ding":"poort","vlak":[58,128,50,66],"geluid":"poort_dicht","doet":[{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":90},{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":200},{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":100}]}
  ],
  "verstop":[
   {"id":"bij_kruk","x":46,"z":78,"y":0,"achter":""},

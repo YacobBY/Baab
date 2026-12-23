@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Film
 extends RefCounted
-## De film aan het begin, een halve minuut en zonder woorden, op de kade zelf (docs/VERHAAL.md, 0:30).
+## De film aan het begin, een halve minuut en zonder woorden, op de kade zelf (docs/VERHAAL.md, 0:30). De tijden zijn die van de vier filmgeluiden.
 ## Nacht: alle borden geven licht en de grote lamp brandt. De lamp knippert en gaat uit; de lichtjes schrikken en vliegen als een zwerm naar de toren.
 ## Dan ochtend: een sloep vaart de haven in, met een konijn en een springmuis erin.
 ## Wie hem al eens zag mag hem met een tik overslaan.
@@ -42,28 +42,27 @@ func speel(regie: Regie, bootjes: Array) -> void:
 	_zwerm.begin(_plekken(), top)
 	r.stap("film_nacht")
 	Geluid.speel("film_nacht")
-	await _tel(6.0)
+	await _tel(9.3)
 	r.stap("film_uit")
 	Geluid.speel("film_uit")
-	for q: Array in [["uit", 0.12], ["aan", 0.5], ["uit", 0.16], ["aan", 0.22], ["uit", 0.0]]:
+	for q: Array in [["aan", 0.35], ["uit", 0.15], ["aan", 0.25], ["uit", 0.1], ["aan", 0.13], ["uit", 0.24], ["aan", 0.23], ["uit", 0.1], ["aan", 0.3], ["uit", 2.0]]:      # samen met het geknetter
 		r.beeld("torenlamp", "torenlamp#" + str(q[0]))
 		await _tel(q[1])
-	await _tel(0.9)
 	r.stap("film_vlucht")
 	Geluid.speel("film_vlucht")
 	_borden_uit()
 	for b: Variant in bootjes: if is_instance_valid(b): b.wakker = false
 	_zwerm.schrik()
-	await _tel(5.5)
+	await _tel(5.4)
 	if r.op_plek(): w.toon_ding("zwerm", true)
 	_zwerm.weg()
-	await _tel(1.6)
+	await _tel(1.0)
 	r.stap("film_ochtend")
 	Geluid.speel("film_ochtend")
 	if r.op_plek():
 		w.zet_tijd({"licht": "dag"}, "zacht")
 		for b: Variant in bootjes: if is_instance_valid(b): w.create_tween().tween_property(b, "modulate", Color.WHITE, 1.2)
-	await _tel(1.4)
+	await _tel(2.2)
 	await _sloep_komt()
 	for b: Variant in bootjes: if is_instance_valid(b):
 		b.modulate = Color.WHITE
@@ -79,8 +78,8 @@ func _sloep_komt() -> void:
 	r.wereld.toon_ding("sloep", true)
 	r.wereld.toon_ding("schildpad", true)
 	if _sla_over: return
-	r.wereld.toon("sloep", [{"schuif": [90, -14], "ms": 1}, {"schuif": [-90, 14], "ms": 3400}])
-	await _tel(3.5)
+	r.wereld.toon("sloep", [{"schuif": [96, -16], "ms": 1}, {"schuif": [-96, 16], "ms": 5800}])
+	await _tel(6.4)
 
 ## Alles klaar voor het verhaal: konijn en Stip stappen aan wal.
 func _af() -> void:
@@ -146,7 +145,7 @@ class Zwerm extends Node2D:
 	func _draw() -> void:
 		for i in _van.size():
 			var p := _van[i]
-			var t := clampf((_t - 0.5 - _na[i]) / 2.6, 0.0, 1.0) if _t >= 0.0 else 0.0
+			var t := clampf((_t - 0.15 - _na[i]) / 2.4, 0.0, 1.0) if _t >= 0.0 else 0.0
 			if i >= _van.size() / 3 and t <= 0.0: continue                       # de meeste komen pas te voorschijn als ze opvliegen
 			if _t >= 0.0 and t <= 0.0: p += Vector2(sin(_klok * 40.0 + i) * 1.2, -absf(sin(_t * 14.0)) * 3.0)      # ze schrikken
 			if t > 0.0:

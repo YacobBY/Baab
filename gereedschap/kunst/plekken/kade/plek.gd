@@ -53,8 +53,8 @@ func gegevens() -> Dictionary:
 			# het vlak begint boven het beeld: het toneel schuift op een tablet omhoog tot het midden van het hoogste vlak, en dan blijft de top te zien
 			{"id": "toren", "ding": "schildpad", "vlak": [2, -88, 48, 196], "geluid": "plop",
 				"doet": [{"beeld": "schildpad#1", "ms": 260}, {"beeld": "schildpad#2", "ms": 130}, {"beeld": "schildpad#3", "ms": 1300}, {"beeld": "schildpad#2", "ms": 260}, {"beeld": "schildpad#0", "ms": 100}]},
-			{"id": "poort", "ding": "poort", "vlak": [58, 128, 50, 66], "geluid": "klop",
-				"doet": [{"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 90}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 200}, {"geluid": "klop"}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 100}]}],
+			{"id": "poort", "ding": "poort", "vlak": [58, 128, 50, 66], "geluid": "poort_dicht",
+				"doet": [{"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 90}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 200}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 100}]}],
 		"verstop": [
 			{"id": "bij_kruk", "x": 46, "z": 78, "y": 0, "achter": ""},
 			{"id": "bij_paal", "x": 40, "z": 16, "y": 0, "achter": ""},
