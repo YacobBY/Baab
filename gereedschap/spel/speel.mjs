@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Speelt een hoofdstukje van begin tot eind in een browser zonder scherm, als een kind: tikken, schrijven met een vinger, en roepen naar een nagedaan oor.
-//   gereedschap/spel/bouw.sh  &&  node gereedschap/spel/speel.mjs [map van een andere bouw] [opties]
+//   gereedschap/spel/bouw.sh  &&  node gereedschap/spel/speel.mjs [map van een andere bouw, of het adres van de site] [opties]
 //     --maat 360x640     zo groot is het toestel, in css-pixels; 480x640 is een staande tablet; 360x780@3 = drie pixels per css-pixel (anders twee)
 //     --oor nep|geen     nep: het kind roept, en het nagedane oor hoort het. geen: er is geen microfoon
 //     --zwijg            het kind zegt niets

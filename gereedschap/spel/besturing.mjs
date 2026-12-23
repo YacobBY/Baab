@@ -37,8 +37,9 @@ export const maten = (maat) => { const m = /^(\d+)x(\d+)(?:@([\d.]+))?$/.exec(ma
  * koppen  false = een server als GitHub Pages: dan moet de service worker het doen; profiel = een map: dan onthoudt de browser wat er bewaard is
  */
 export async function open(map, { maat = '360x640', vraag = {}, traag = 1, koppen = true, profiel = '' } = {}) {
-  if (!fs.existsSync(path.join(map, 'index.wasm'))) throw new Error(`in ${map} staat geen bouw; maak hem met gereedschap/spel/bouw.sh`);
-  const [breed, hoog, dpr] = maten(maat), { srv, url } = await serveer({ map, koppen });
+  const site = /^https?:/.test(map);                         // geen map maar een adres: dan de echte site
+  if (!site && !fs.existsSync(path.join(map, 'index.wasm'))) throw new Error(`in ${map} staat geen bouw; maak hem met gereedschap/spel/bouw.sh`);
+  const [breed, hoog, dpr] = maten(maat), { srv, url } = site ? { srv: null, url: map.replace(/\/*$/, '/') } : await serveer({ map, koppen });
   const ctx = await chromium.launchPersistentContext(profiel, { headless: true, args: TEKENT, viewport: { width: breed, height: hoog }, screen: { width: breed, height: hoog }, deviceScaleFactor: dpr, hasTouch: true, isMobile: true });
   const page = ctx.pages()[0], cdp = await ctx.newCDPSession(page), fouten = [], regels = [];
   if (traag > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: traag });
@@ -75,7 +76,7 @@ export async function open(map, { maat = '360x640', vraag = {}, traag = 1, koppe
     op: () => raak('touchEnd'),
     async tik(p) { await spel.neer(p); await wacht(70); await spel.op(); },
     foto: (pad) => page.screenshot({ path: pad }),
-    async sluit() { await Promise.race([ctx.close(), wacht(5000)]); srv.closeAllConnections(); srv.close(); },
+    async sluit() { await Promise.race([ctx.close(), wacht(5000)]); srv?.closeAllConnections(); srv?.close(); },
   };
   return spel;
 }
