@@ -93,7 +93,8 @@ func _init() -> void:
 
 func _ready() -> void: Geluid.stem_klaar.connect(_op_klaar)
 
-func _op_klaar(id: String) -> void: if id == "ar/" + _klinkt: _klinkt = ""
+## Klinkt er nu al iets anders, dan was dit de vorige, die net werd afgebroken (soms met dezelfde naam).
+func _op_klaar(id: String) -> void: if id == "ar/" + _klinkt and not Geluid.praat(): _klinkt = ""
 
 func _exit_tree() -> void: stop_voorlezen()
 
@@ -259,7 +260,7 @@ func _af(nr: int) -> bool:
 	return true
 
 func _lees(rondes: PackedStringArray, buiten: bool) -> bool:
-	if not _w.get("leesbaar", false): return false
+	if rondes.is_empty() or not _w.get("leesbaar", false): return false
 	var nr := _begin(buiten)
 	if rondes[0] != "woord":                                 # Stip hupt eerst naar de pijl
 		wijs_pijl()
@@ -444,6 +445,7 @@ func _teken_hout() -> void:
 			stuk.call(Rect2(Vector2(rand, rand) + hoek * (b - d[0] - Vector2(rand, rand) * 2.0), d[0]), d[1])
 
 func _teken_letters() -> void:
+	if _s == null: return
 	var n: Node2D = _lagen["letters"]
 	var fel := 0.0                                           ## hoe hard er iets oplicht: de rest wordt dan wat stiller
 	for q in _letters: fel = maxf(fel, q.aan)
@@ -512,8 +514,8 @@ func _teken_hokjes() -> void:
 	var n: Node2D = _lagen["hokjes"]
 	n.modulate.a = 1.0 - _los_ver
 	if ondertitel == "regel":
-		var aan := 0.0
-		for q in _letters: aan += q.aan / _letters.size()
+		var aan := 1.0                                       # de regel licht pas op als het hele woord klinkt
+		for q in _letters: aan = minf(aan, q.aan)
 		if _hangt(0): for r in _vakken: _teken_hokje(n, r, _w["latijn"], false, 1.0, aan)
 	elif ondertitel == "hokjes": for k in _vakken.size(): if _hangt(k): _teken_hokje(n, _vakken[k], _w["hokjes"][k]["tekst"], _w["hokjes"][k]["dik"], _hokjes[k].te_zien, _hokjes[k].aan)
 

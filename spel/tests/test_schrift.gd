@@ -204,6 +204,14 @@ func test_een_tweede_tik_wacht_niet() -> void:
 	gelijk(_seinen.count("praat"), 1, "het oor blijft al die tijd dicht")
 	_bord_weg()
 
+func test_een_afgebroken_stem_telt_niet() -> void:
+	_bord("baab", ["goud", "goud", "goud"])
+	_tik(_b.vak(0).get_center() - _b.position)
+	await beelden(2)
+	Geluid.stem_klaar.emit("ar/naam_baa")      # de vorige, met dezelfde naam, terwijl de nieuwe al klinkt
+	gelijk(_b._klinkt, "naam_baa", "het bord wacht op de nieuwe")
+	_bord_weg()
+
 func test_vasthouden_laat_de_letter_uitstappen() -> void:
 	Engine.time_scale = 6.0
 	_bord("baab", ["goud", "goud", "goud"])
