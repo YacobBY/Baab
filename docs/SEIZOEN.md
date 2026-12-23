@@ -6,10 +6,10 @@ Verhaal 1 staat helemaal uitgeschreven in `VERHAAL.md`. Hier staan de zes die vo
 - Het draait om één **deur** met één woord erop. Dat woord is de naam van het verhaal. Het kind leest het aan het eind van het eerste hoofdstukje, met de eerste nieuwe letters, en dan gaat de deur open. Alleen in verhaal 7 is het de laatste deur.
 - Het heeft **vijf hoofdstukjes** van ongeveer vijf minuten. De vier nieuwe letters komen verspreid, nooit meer dan twee in één hoofdstukje; het vijfde is de nacht.
 - Elk hoofdstukje begint met **wat er al is**: de bootjes van alle letters tot dan toe wachten op zee, en het kind roept er een paar binnen. Ze brengen mee wat het hoofdstukje nodig heeft, of iets geks.
-- Het heeft **één bord waar de puntjes verkeerd zitten**, en de stad doet wat er staat.
+- Het heeft **een of twee borden waar de puntjes verkeerd zitten**, en de stad doet wat er staat.
 - Het eindigt **'s nachts**: het kind schrijft de vier nieuwe letters groot in de lucht, uit het hoofd. Vier bootjes vinden de haven. Het kind schildert **één eigen bord**, dat blijft hangen.
 - In de toren zit **de schildpad** een raam lager.
-- In elk verhaal zijn er hoogstens twee nieuwe stemmen, en in beeld nooit meer dan twee dieren naast Stip en jou. Stip is er altijd; Baba, Rana en Nabil komen langs.
+- In elk verhaal zijn er hoogstens twee nieuwe stemmen, en in beeld nooit meer dan twee dieren naast Stip en jou. Klein leven zonder stem telt niet mee. Stip is er altijd; Baba, Rana en Nabil komen langs.
 
 ## Verhaal 2: تُوت (toet), de moerbeituin
 
