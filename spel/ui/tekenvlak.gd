@@ -741,8 +741,9 @@ func vlakken(van: Control = null) -> Dictionary:
 	var b := Vector2.INF
 	if o.x >= 0:
 		a = _punt[o.x]
-		if o.x > 0 and _streek[o.x - 1] == _streek[o.x] and _lijnen[-1][-1].distance_to(a) < 2.0 * RUIM * _dik: a = _lijnen[-1][-1]      # verder waar de vorige haal ophield
+		if o.x > 0 and _streek[o.x - 1] == _streek[o.x] and _lijnen[-1][-1].distance_to(a) < (0.6 if hulp == "gleuf" else 2.0 * RUIM) * _dik: a = _lijnen[-1][-1]      # verder waar de vorige haal ophield
 		var tot := o.x
+		while tot < o.y and a.distance_to(_punt[tot]) < 2.2 * SCHUIF: tot += 1      # lang genoeg om schrijven te zijn
 		while tot < o.y and range(o.x, tot + 1).all(func(i: int) -> bool: return Geometry2D.get_closest_point_to_segment(_punt[i], a, _punt[tot + 1]).distance_to(_punt[i]) < 6.0): tot += 1      # zo ver als een rechte haal nog langs de letter gaat
 		b = _punt[tot]
 	elif _romp and _lichtjes.size() < _gaten.size():

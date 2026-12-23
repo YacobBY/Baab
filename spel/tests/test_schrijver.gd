@@ -422,8 +422,13 @@ func test_een_hand_op_het_glas() -> void:
 ## Zo speelt de proefspeler mee: met zet() en vlakken(), ook voor de puntjes.
 func test_zet_schrijft_elke_letter() -> void:
 	await hoofd()
-	for t: String in LETTERS: for hulp: String in ["gleuf", "pijlen", "hoofd"]:
-		var v := _vlak(Schrijver.letter(t), Schrijver.vorm(t), hulp)
+	for t: String in LETTERS: for hulp: String in ["gleuf", "pijlen", "hoofd", "gleuf dwars"]:
+		var v := _vlak(Schrijver.letter(t), Schrijver.vorm(t), hulp.get_slice(" ", 0))
+		if hulp == "gleuf dwars":                                          # eerst een streep dwars door het begin
+			hulp = "gleuf"
+			var r := Schrijver.romp(t)[0]
+			var dwars := (r[2] - r[0]).normalized().orthogonal() * 24.0
+			_schrijf(v, [PackedVector2Array([r[1] - dwars, r[1] + dwars])])
 		var n := 0
 		while v.stand()["fase"] != "af" and n < 40:
 			n += 1
