@@ -19,7 +19,7 @@
   "jij_bent_nieuw": {"wie": "stip", "tekst": "Maar jij bent nieuw.", "gevoel": "blij"},
   "dol_op_nieuw": {"wie": "stip", "tekst": "Lichtjes zijn dol op nieuw.", "gevoel": "blij"},
   "zie_je_die_boot": {"wie": "stip", "tekst": "Zie je die boot? Tik erop!"},
-  "hij_heet_baa": {"wie": "stip", "tekst": "Hij heet Baa.", "gevoel": "blij"},
+  "hij_heet_baa": {"wie": "stip", "tekst": "Hij heet Baa.", "gevoel": "blij", "na": "naam_baa"},
   "hij_zegt_b": {"wie": "stip", "tekst": "Hij zegt: b.", "zeg": "Hij zegt...", "na": "klank_baa"},
   "roep_zijn_naam": {"wie": "stip", "tekst": "Roep zijn naam!", "gevoel": "blij"},
 
@@ -36,7 +36,7 @@
   "verf_voor_baba": {"wie": "stip", "tekst": "Verf! Die is voor Baba.", "gevoel": "blij"},
 
   "zie_je_die_paal": {"wie": "stip", "tekst": "Zie je die lange paal? Tik erop!"},
-  "hij_heet_alif": {"wie": "stip", "tekst": "Hij heet Alif.", "gevoel": "blij"},
+  "hij_heet_alif": {"wie": "stip", "tekst": "Hij heet Alif.", "gevoel": "blij", "na": "naam_alif"},
   "hij_zegt_aa": {"wie": "stip", "tekst": "Hij zegt: aa.", "zeg": "Hij zegt...", "na": "klank_alif"},
   "een_streep": {"wie": "stip", "tekst": "Eén streep. Van boven naar beneden."},
   "alif_geen_lichtje": {"wie": "stip", "tekst": "Alif heeft geen lichtje."},

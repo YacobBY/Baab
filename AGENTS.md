@@ -1,17 +1,16 @@
 # Werken aan Baab
 
-**Er wordt nog niets gebouwd.** De eigenaar geeft zelf het startsignaal, in de thread waarin het gebeurt. Heeft hij dat in jouw thread nog niet duidelijk gedaan, wacht dan. (Haal deze alinea weg zodra het begonnen is.)
-
 ## Lees, in deze volgorde
 1. `OVERDRACHT.md` (staat niet in git): waar je begint, wat er klaarligt, en hoe de eigenaar graag werkt.
 2. `docs/VERHAAL.md`: het eerste verhaal, helemaal uitgeschreven. Begin hier als je wilt weten hoe het spel voelt.
 3. `docs/ONTWERP.md`: wat een kind leert, en alle regels. `docs/SEIZOEN.md`: waar het heen gaat.
-4. `docs/TECHNIEK.md`: wat er al uitgeprobeerd en gemeten is. `docs/LENEN.md`: wat je uit Leesspel meeneemt en wat niet.
+4. `docs/BOUW.md`: hoe het spel in elkaar zit, en wat de stukken van elkaar mogen verwachten.
+5. `docs/TECHNIEK.md`: wat er al uitgeprobeerd en gemeten is. `docs/LENEN.md`: wat je uit Leesspel meeneemt en wat niet.
 
 Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinnen en volgorde gaat, en het ontwerp voor waar het om regels gaat. Maak ze daarna weer gelijk.
 
 ## Wat vaststaat
-- Voor kinderen in groep 3 (6 en 7 jaar) in Nederland die nog geen Arabische letter kennen. Een kind speelt alleen en kan geen uitleg lezen: die wordt gezegd of getoond.
+- Voor kinderen in groep 3 (6 en 7 jaar) in Nederland voor wie alles nieuw is: geen letter, en ook geen Arabisch thuis. Een kind speelt alleen en kan geen uitleg lezen: die wordt gezegd of getoond.
 - Letters eerst: herkennen, zeggen en schrijven. Daarna korte woorden. Schrijven met je vinger is het hart van het spel.
 - Onder het Arabisch staat in Latijnse letters hoe je het zegt.
 - Verder komen gaat door te schrijven en hardop te lezen. **Nooit door het goede antwoord aan te tikken.** Tikken is voor rondlopen, pakken en hulp.
