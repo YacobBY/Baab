@@ -10,8 +10,16 @@
            "geluid": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Ar-%D9%86%D8%A7%D8%B1.ogg", "wie": "dezelfde man"},
   "ranaa": {"titel": "LL-Q13955 (ara)-Raghda (Akbarali)-رنا.wav", "maker": "Raghda (stem), Akbarali (opname), Lingua Libre", "licentie": "CC BY-SA 4.0", "licentie_adres": "https://creativecommons.org/licenses/by-sa/4.0/",
             "adres": "https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Raghda_(Akbarali)-رنا.wav", "geluid": "https://upload.wikimedia.org/wikipedia/commons/8/8a/LL-Q13955_%28ara%29-Raghda_%28Akbarali%29-%D8%B1%D9%86%D8%A7.wav", "wie": "vrouw"},
-  "thaa": {"titel": "LL-Q13955 (ara)-AlNatiq-ث.wav", "maker": "AlNatiq, Lingua Libre", "licentie": "CC0 1.0", "licentie_adres": "https://creativecommons.org/publicdomain/zero/1.0/",
-           "adres": "https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-ث.wav", "geluid": "https://upload.wikimedia.org/wikipedia/commons/b/b0/LL-Q13955_%28ara%29-AlNatiq-%D8%AB.wav", "wie": "man; nog niet in het spel, een tweede keus voor thaa"}
+  "n_thaa": {"titel": "LL-Q13955 (ara)-AlNatiq-ث.wav", "maker": "AlNatiq, Lingua Libre", "licentie": "CC0 1.0", "licentie_adres": "https://creativecommons.org/publicdomain/zero/1.0/", "adres": "https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-ث.wav",
+              "geluid": "https://upload.wikimedia.org/wikipedia/commons/b/b0/LL-Q13955_%28ara%29-AlNatiq-%D8%AB.wav", "wie": "man; nog niet in het spel"},
+  "n_haa_dik": {"titel": "LL-Q13955 (ara)-AlNatiq-ح.wav", "maker": "AlNatiq, Lingua Libre", "licentie": "CC0 1.0", "licentie_adres": "https://creativecommons.org/publicdomain/zero/1.0/", "adres": "https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-ح.wav",
+              "geluid": "https://upload.wikimedia.org/wikipedia/commons/6/6d/LL-Q13955_%28ara%29-AlNatiq-%D8%AD.wav", "wie": "man; nog niet in het spel"},
+  "n_haa": {"titel": "LL-Q13955 (ara)-AlNatiq-ه.wav", "maker": "AlNatiq, Lingua Libre", "licentie": "CC0 1.0", "licentie_adres": "https://creativecommons.org/publicdomain/zero/1.0/", "adres": "https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-ه.wav",
+              "geluid": "https://upload.wikimedia.org/wikipedia/commons/0/09/LL-Q13955_%28ara%29-AlNatiq-%D9%87.wav", "wie": "man; nog niet in het spel"},
+  "n_faa": {"titel": "LL-Q13955 (ara)-AlNatiq-ف.wav", "maker": "AlNatiq, Lingua Libre", "licentie": "CC0 1.0", "licentie_adres": "https://creativecommons.org/publicdomain/zero/1.0/", "adres": "https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-ف.wav",
+              "geluid": "https://upload.wikimedia.org/wikipedia/commons/e/e2/LL-Q13955_%28ara%29-AlNatiq-%D9%81.wav", "wie": "man; nog niet in het spel"},
+  "n_taa_dik": {"titel": "LL-Q13955 (ara)-AlNatiq-ط.wav", "maker": "AlNatiq, Lingua Libre", "licentie": "CC0 1.0", "licentie_adres": "https://creativecommons.org/publicdomain/zero/1.0/", "adres": "https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-ط.wav",
+              "geluid": "https://upload.wikimedia.org/wikipedia/commons/f/fb/LL-Q13955_%28ara%29-AlNatiq-%D8%B7.wav", "wie": "man; nog niet in het spel"}
  },
  "klanken": {
   "naam_alif":  {"bron": "alfabet", "van": 26.07, "tot": 26.68, "uit": 0.04},
@@ -47,12 +55,13 @@
   "woord_ranaa": {"bron": "ranaa", "van": 0.22, "tot": 0.72, "uit": 0.03}
  },
  "later": {
-  "haa*":  {"bron": "alfabet", "van": 210.59, "tot": 211.34, "uit": 0.03},
+  "haa*":  {"bron": "n_haa_dik", "van": 0.11, "tot": 0.638, "uit": 0.02},
+  "taa*":  {"bron": "n_taa_dik", "van": 0.225, "tot": 0.70, "uit": 0.03},
+  "faa":   {"bron": "n_faa", "van": 0.09, "tot": 0.70, "uit": 0.03},
+  "haa":   {"bron": "n_haa", "van": 0.15, "tot": 0.72, "uit": 0.03},
   "saad*": {"bron": "alfabet", "van": 120.77, "tot": 121.69, "uit": 0.03},
   "daad*": {"bron": "alfabet", "van": 122.16, "tot": 122.96, "uit": 0.03},
   "ajn*":  {"bron": "alfabet", "van": 132.39, "tot": 133.18, "uit": 0.03},
-  "haa":   {"bron": "alfabet", "van": 267.91, "tot": 268.60, "uit": 0.03},
-  "faa":   {"bron": "alfabet", "van": 249.20, "tot": 249.5725, "uit": 0.02, "erna": {"bron": "alfabet", "van": 213.9175, "tot": 214.20}},
-  "thaa":  {"bron": "thaa", "van": 0.10, "tot": 0.68, "uit": 0.03}
+  "thaa":  {"bron": "n_thaa", "van": 0.10, "tot": 0.68, "uit": 0.03}
  }
 }

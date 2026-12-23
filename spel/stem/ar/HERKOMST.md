@@ -50,7 +50,7 @@ Alles is mono gemaakt, 24 kHz Ogg Vorbis, -20 LUFS, met een in- en uitloop van e
 ## Wat je moet weten
 
 - **Het hikje.** De naam van een letter klinkt in het spel kort, met een hikje aan het eind (baa'), en het stukje open en lang (baaa). Allebei komen echt voor: van 40 Arabisch sprekende kinderen in een vrije verzameling (Abjad-Kids) zeiden er 27 minstens een keer "baa'" met een hikje; juffen en meesters zeggen het meestal lang en open. Rima zegt "baa", "taa" en "thaa" zonder duidelijk hikje; bij "raa'", "chaa'" en "jaa'" doet ze het wel. Bij `naam_baa`, `naam_taa` en `naam_thaa` komt het eind daarom uit haar eigen "chaa'", overgegaan midden in de aa, op een plek waar klank en toonhoogte gelijk zijn. Zo heeft ze het dus nooit in een keer gezegd. Een andere spreker (AlNatiq) zegt "taa'" en "thaa'" uit zichzelf precies zo, even kort en met hetzelfde hikje. Vraag degene die het Arabisch naloopt toch of het natuurlijk klinkt.
-- **thaa** is een zachte klank: bij Rima is de th 12 tot 14 dB zachter dan haar s, en vlak van klank zoals het hoort. Toch schreven twee van de vier luisterprogramma's "saa" op. In het recept staat onder `later` een tweede keus, van AlNatiq (een man, CC0), waar ze alle vier een th hoorden.
+- **thaa** is een zachte klank: bij Rima is de th 12 tot 14 dB zachter dan haar s, en vlak van klank zoals het hoort. Toch schreven twee van de vier luisterprogramma's "saa" op. In het recept staat onder `later` een tweede keus, van AlNatiq, waar ze alle vier een th hoorden.
 - **Wie de licentie koos.** Op de pagina's van Rima Bitar staat haar naam als maker en CC0 als licentie, maar ze zijn geplaatst door een ander account, van een school. Of zij dat zelf zo wilde is daar niet te zien.
 - **Is het hun moedertaal?** Naam, land en uitspraak wijzen erop, maar het staat nergens zwart op wit.
 - **Nog door geen moedertaalspreker nageluisterd.** Vier luisterprogramma's hebben opgeschreven wat ze in elke opname hoorden, en er is gemeten (duur, ruis, toonhoogte, hoe hard een th of een s is). Dat is niet hetzelfde als een mens. Voor het spel online gaat moet dat nog.
@@ -65,9 +65,9 @@ Daar neemt de computerstem het over.
 | `klank_raa` | een losse r van Rima rolt niet duidelijk |
 | `woord_baabaa` | de enige vrije opname heeft een te korte eerste aa |
 | `woord_naab` | de enige vrije opname zegt "naaba", een werkwoord |
-| de namen van ط en ظ | Rima zegt "tah" en "zah", zoals thuis, niet zoals op school |
-| de naam van ف | drie van de vier luisterprogramma's horen "saa"; staat klaar in het recept (`later`) |
-| de namen van ح ص ض ع en ه | klaar in het recept (`later`), maar hun naam heeft een sterretje of is nog niet gekozen als bestandsnaam |
+| de naam van ظ | Rima zegt "zah", zoals thuis; een andere spreker zegt "daa'" |
+
+**Klaar voor later.** In `recept.json` staan onder `later` ook de namen van ط ح ص ض ع ف en ه. Ze zitten nog niet in het spel, want hun naam in `arabisch.py` heeft een sterretje, of geen verhaal vraagt er al om. Van ط ح ف ه komt de opname van AlNatiq (een man, CC0), die ze duidelijker zegt dan Rima. Zo zijn er 26 van de 28 letternamen; alleen ز en ظ ontbreken.
 
 ## Opnieuw maken
 
