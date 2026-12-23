@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Proef van het oor</title>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Bestuurd door proef.mjs; zelf proberen: node oor/proef/proef.mjs --open -->
+<style>
+body { font: 20px/1.5 system-ui, sans-serif; margin: 1em; max-width: 30em } button { font: inherit; padding: .4em .8em; margin: .15em 0 }
+#uit { font-size: 2em; min-height: 1.5em } #hard { height: 12px; background: #dde; border-radius: 6px } #hard i { display: block; height: 100%; width: 0; background: #37a; border-radius: 6px } pre { font-size: 13px; white-space: pre-wrap }
+</style>
+<p id="stand">nog niet geladen</p>
+<p><button data-b='["naam_baa"]'>baa</button> <button data-b='["naam_alif"]'>alif</button> <button data-b='["naam_noen"]'>noen</button> <button data-b='["naam_raa"]'>raa</button>
+<button data-b='["woord_baab"]'>baab</button> <button data-b='["woord_naab"]'>naab</button> <button data-b='["woord_naar"]'>naar</button> <button data-b='["woord_ranaa"]'>ranaa</button> <button data-b='["woord_baabaa"]'>baabaa</button>
+<button data-b='["naam_baa","naam_alif","naam_noen"]'>bootjes: baa, alif of noen</button> <button data-b='[]'>zeg eens hoi</button></p>
+<div id="hard"><i></i></div>
+<p id="uit"></p>
+<pre id="log"></pre>
+<script type="module">
+import { ontvang, binnenin } from '../oor.js';
+const $ = (id) => document.getElementById(id), wacht = [];
+/** Alles wat het oor meldt, met de tijd erbij. */
+window.log = [];
+const meld = (soort, g = {}) => {
+  const m = { soort: soort.slice(4), t: Math.round(performance.now()), ...g };
+  if (m.soort === 'sterkte') $('hard').firstChild.style.width = 100 * m.hard + '%'; else { log.push(m); $('log').textContent = log.slice(-14).map((x) => JSON.stringify(x)).join('\n'); }
+  if (m.soort === 'toestand') $('stand').textContent = m.naam + (m.naam === 'laadt' ? ' ' + Math.round(100 * m.deel) + ' %' : '');
+  for (const w of wacht.splice(0)) if (w.test(m)) w.ok(m); else wacht.push(w);
+};
+window.zeg = (soort, g = {}) => ontvang({ ...g, soort: 'oor.' + soort }, meld);
+/** Het eerstvolgende bericht van dit soort, of een fout na zoveel ms. */
+window.tot = (soort, ms = 10000, test = () => true) => new Promise((ok, mis) => { const w = { test: (m) => m.soort === soort && test(m), ok }; wacht.push(w); setTimeout(() => mis(new Error(`na ${ms} ms nog geen ${soort}; wel: ${JSON.stringify(log.slice(-4))}`)), ms); });
+let nr = 0;
+window.beurt = (verwacht, seconden = 6) => { const mijn = ++nr, uit = tot('uitslag', 40000, (m) => m.nr === mijn); zeg('beurt', { nr: mijn, verwacht, seconden }); return uit; };
+window.binnenin = binnenin;
+for (const b of document.querySelectorAll('[data-b]')) b.onclick = async () => {
+  $('uit').textContent = '...'; const u = await beurt(JSON.parse(b.dataset.b)), l = binnenin().laatste;
+  $('uit').textContent = `${u.hoe} ${u.wie}`; $('log').textContent = `na ${u.na} s\n` + (l ? `niets gezegd: ${l.leeg.toFixed(1)}\n` + Object.entries(l.past).sort((a, c) => c[1] - a[1]).map(([w, g]) => `${g.toFixed(1)}  ${w}`).join('\n') : '');
+};
+if (new URLSearchParams(location.search).has('laad')) zeg('laad');
+window.staat = true;
+</script>
+</html>
