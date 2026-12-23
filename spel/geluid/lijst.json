@@ -24,6 +24,8 @@
   "blaadjes": ["natuur", 1],
   "stap_hout": ["stap", 2],
   "stap_steen": ["stap", 2],
+  "klik": ["ding", 1],
+  "vleugels": ["dier", 1],
   "letter_alif": ["deun", 1],
   "letter_baa": ["deun", 1],
   "letter_noen": ["deun", 1],

@@ -149,3 +149,9 @@ def stap_(r, d, laag, hoog, tik=None, korrel=0, helling=0.0, bas=0.4):
 def _(r): h = r.uniform(175, 215); return stap_(r, 0.05, 300, 2500, tik=staven(0.15, [(h, 1.1, 0.13), (h * 2.1, 0.6, 0.08), (h * 3.9, 0.3, 0.04)]))
 @klank("stap_steen", "stap", "stap op steen", keer=2)
 def _(r): h = r.uniform(900, 1150); return stap_(r, 0.045, 700, 6500, tik=staven(0.05, [(h, 0.4, 0.03), (h * 1.9, 0.3, 0.02)]), korrel=2)
+
+@klank("klik", "ding", "een klikje van steen of schelp")
+def _(r): return staven(0.09, [(1650, 1, 0.05), (3100, 0.5, 0.03)]) + rij(0.09, (tikje(r, 0.006), 0, 0.5))
+
+@klank("vleugels", "dier", "een vogel fladdert op")
+def _(r): return rij(0.8, *[(ruis(0.06, r, 250, 3000, -2) * bol(0.06, 0.4, 0.5), 0.068 * i, 1 - 0.07 * i) for i in range(11)])

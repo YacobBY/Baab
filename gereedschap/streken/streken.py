@@ -6,7 +6,8 @@
 Nodig: fontTools, numpy, scipy en Pillow. Zie LEESMIJ.md.
 
 De romp van een letter is een vlek. Daar loopt een lijn midden doorheen (de middellijn): van waar je op school begint tot waar je ophoudt, zo ver mogelijk van
-de randen. Op die lijn komen een paar punten, net genoeg om met Schrijver.lees() weer dezelfde bocht te krijgen. De puntjes staan in het lettertype al los."""
+de randen. Op die lijn komen een paar punten, net genoeg om met Schrijver.lees() weer dezelfde bocht te krijgen. Waar de puntjes horen
+staat in spel/letters/lichtjes.json."""
 import heapq, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -16,7 +17,8 @@ from scipy.ndimage import distance_transform_edt
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 SPEL = os.path.join(HIER, "..", "..", "spel")
-LETTERTYPE = os.path.join(SPEL, "letters", "ScheherazadeNew-Regular.ttf")
+LETTERTYPE = os.path.join(SPEL, "letters", "Bordletter-Bold.ttf")      # die van de borden: wat het kind schrijft is de letter die het leest
+LICHTJES = os.path.join(SPEL, "letters", "lichtjes.json")
 UIT = os.path.join(SPEL, "kern", "letters.json")
 
 ALIF = 150.0                    # zo hoog is Alif, in letterhonderdsten; de rest gaat mee. x = 0 is het beginpunt van de letter in het lettertype, y = 0 de regel
@@ -45,7 +47,7 @@ OP = {"taa_los": "baa_los", "thaa_los": "baa_los", "zaaj_los": "raa_los", "taa_b
 STAART = {"los": "", "begin": ".init", "midden": ".medi", "eind": ".fina"}
 
 font = TTFont(LETTERTYPE)
-teken_van, glyf = font.getBestCmap(), font["glyf"]
+teken_van, lichtjes = font.getBestCmap(), json.load(open(LICHTJES))
 
 
 class Omtrek(BasePen):
@@ -172,21 +174,9 @@ def punten(lijn, mag):
     return p
 
 
-def puntjes(naam, dx=0.0, dy=0.0):
-    """Het midden van elk puntje van een letter, van rechts naar links, de onderste rij eerst."""
-    g, uit = glyf[naam], []
-    if g.isComposite():
-        for c in g.components:
-            if c.glyphName.startswith("_"): uit += puntjes(c.glyphName, dx + c.x, dy + c.y)
-    else:
-        for v in omtrek(naam):
-            v = v / MAAT; laag, hoog = v.min(0), v.max(0); n = round((hoog[0] - laag[0]) / (hoog[1] - laag[1]))
-            uit += [np.array([laag[0] + (hoog[0] - laag[0]) * (i + 0.5) / n + dx, (laag[1] + hoog[1]) / 2 + dy]) * MAAT for i in range(n)]
-    return uit
-
-
 def zet_puntjes(sleutel):
-    p = np.array(puntjes(teken_van[ord(PUNTJES[sleutel])] + STAART[sleutel.split("_")[1]]))
+    """Het midden van elk puntje van een letter, van rechts naar links, de onderste rij eerst. Waar ze horen staat al in de tabel van de lichtjes."""
+    p = np.array(lichtjes[PUNTJES[sleutel]][sleutel.split("_")[1]]["lichtjes"]) * font["head"].unitsPerEm * MAAT
     p = p.mean(0) + (p - p.mean(0)) * RUIM[sleutel.split("_")[1]]
     return sorted(np.round(p).tolist(), key=lambda q: (round(q[1] / 12), -q[0]))
 
