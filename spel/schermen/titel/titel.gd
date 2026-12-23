@@ -196,7 +196,7 @@ func _gui_input(e: InputEvent) -> void:
 	for n: Stipje in [_stip, _jij]: if Rect2(n.position - Vector2(34, 60), Vector2(68, 72)).has_point(e.position):
 		n.hup()
 		n.doe("blij", 0.6)
-		if not Geluid.praat(): Geluid.speel("giechel", -4.0)
+		if not Geluid.praat() and Oor.nu != "luistert": Geluid.speel("giechel", -4.0)      # het oor zou dat voor een kind aanzien
 		if n == _stip:
 			Oor.laat_maar()
 			Oor.stop()
