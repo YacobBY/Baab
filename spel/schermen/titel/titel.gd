@@ -177,7 +177,9 @@ func _kennismaken() -> void:
 	if not is_inside_tree(): return
 	_mic.hide()
 	Staat.vlag("kent_stip")
-	if not mag: return
+	if not mag:                                              # een keer, en dan gaat het verhaal gewoon door; het oortje in de hoek vraagt het later weer
+		await _zeg(["ik_hoor_je_niet", "vraag_een_groot_mens"])
+		return
 	await _zeg(["zeg_eens_hoi"])
 	_stip.doe("kijk", ANTWOORD_S)
 	var u: Dictionary = await Oor.beurt(PackedStringArray(), ANTWOORD_S)
