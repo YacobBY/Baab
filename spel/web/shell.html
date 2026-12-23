@@ -15,6 +15,17 @@
 <link rel="icon" href="icoon-192.png">
 <link rel="apple-touch-icon" href="icoon-192.png">
 <title>$GODOT_PROJECT_NAME</title>
+<script>
+// Het eerste bezoek: begin meteen aan de twee grote bestanden, nog voor de rest van de pagina er is. waker.js neemt ze over. Wie hier al was heeft ze op zijn toestel.
+window.baabVast = {};
+if (window.fetch && window.AbortController && !(navigator.serviceWorker && navigator.serviceWorker.controller)) (function (groot) {
+  for (var n in groot) {
+    var stop = new AbortController(), a = fetch(n + '?h=' + groot[n], { cache: 'no-store', priority: 'low', signal: stop.signal });      // laag: wat klein is gaat voor
+    a.catch(function () {});
+    baabVast[n] = { antwoord: a, stop: stop };
+  }
+}(/*GROOT*/{}));
+</script>
 <style>
 @font-face { font-family: Knopletter; src: url(Knopletter.ttf); font-display: swap; }
 html, body, #canvas { margin: 0; padding: 0; border: 0; }

@@ -24,6 +24,9 @@ def merk(n): return hashlib.sha256(lees(n)).hexdigest()[:12]
 def schrijf(n, tekst): open(os.path.join(uit, n), 'w').write(tekst)
 groot = {n: merk(n) for n in ('index.wasm', 'index.pck')}               # die haalt de pagina zelf, met de voortgang in beeld
 schrijf('bestanden.js', '// Gemaakt door gereedschap/spel/pagina.sh\nexport const GROOT = %s;\nexport const OOR = %s;\n' % (json.dumps(groot), json.dumps(os.path.exists(os.path.join(uit, 'oor/oor.js')))))
+pagina = lees('index.html').decode()
+assert pagina.count('/*GROOT*/{}') == 1
+schrijf('index.html', pagina.replace('/*GROOT*/{}', json.dumps(groot)))      # die begint er bij het eerste bezoek meteen aan
 alles = sorted(os.path.relpath(os.path.join(m, n), uit).replace(os.sep, '/') for m, _, namen in os.walk(uit) for n in namen)
 def klein(n):                                                          # wat zo groot is en van het oor (rekenkern, model) bewaart het oor zelf
     return n not in groot and n != 'sw.js' and not n.startswith('licenties/') and not (n.startswith('oor/') and len(lees(n)) > 400000)

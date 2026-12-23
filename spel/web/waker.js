@@ -58,8 +58,10 @@ export function grootUitKas() {
     if (!(naam in GROOT)) return echt(bron, opties);
     const url = `${naam}?h=${GROOT[naam]}`, kas = await caches.open(KAS).catch(() => null), ligt = await kas?.match(url);
     console.log(`[proef] groot ${naam} ${ligt ? 'uit de kas' : 'van het net'}`);
-    if (ligt) return ligt;
-    const antwoord = await echt(url, { ...opties, cache: kas ? 'no-store' : 'default' });
+    const vast = window.baabVast?.[naam];                                          // de pagina begon er al aan (shell.html)
+    if (vast) delete window.baabVast[naam];
+    if (ligt) { vast?.stop.abort(); return ligt; }
+    const antwoord = await vast?.antwoord.catch(() => null) ?? await echt(url, { ...opties, cache: kas ? 'no-store' : 'default' });
     if (kas && antwoord.ok) bewaar(kas, url, antwoord.clone(), GROOT[naam]);
     return antwoord;
   };
