@@ -10,7 +10,7 @@
 Elke zin wordt een paar keer ingesproken; elke poging wordt afgewerkt (geen aanloop, een te lange pauze korter, -20 LUFS) en teruggeluisterd. Schoon is: Whisper hoort elk woord, niets afgekapt,
 geen los geluid, de stem lijkt op zijn anker, en het ritme klopt. Uit de schone pogingen wint de natuurlijkste die past bij het gevoel van de zin; tinyasr, het oor van het spel, luistert als tweede.
 Een Arabische naam in een zin, en elke losse Arabische klank, wordt op zijn Arabisch gezegd (mond.py) en precies daar gekeurd door drie Arabische luisteraars (oren.py): minstens twee moeten het goede horen, en liefst alle drie."""
-import sys, os, re, json, subprocess, shlex, glob
+import sys, os, re, json, hashlib, subprocess, shlex, glob
 from collections import Counter
 from tekst import *; import mond
 SPEL = os.environ.get("STEM_SPEL", WORTEL + "/spel"); NL = SPEL + "/stem/nl"; WAAR = lambda i: f"{SPEL}/stem/{i if i.startswith('ar/') else 'nl/' + i}.ogg"; GEMAAKT = HIER + "/gemaakt.json"; UIT = WERK + "/uit"; MIN, STAP, MAX = 6, 4, 20; LIJKT = .55; KWALITEIT = {"nl": 3, "ar": 4}
@@ -48,7 +48,7 @@ def natrekken(r, q, OREN):
     try: q["tiny_gehoord"] = o.versta(q["a"])
     finally: OREN.put(o)
     f = loop(q["a"]); f = 12 * np.log2(f[np.isfinite(f)] / STIP["stemmen"][r["stem"]]["hz"]); f = f if len(f) > 5 else np.zeros(6)
-    q |= dict(naam=sum(fouten(r["zeg"], h) - mond.nl_fouten(r["zeg"], h) for h in (q["gehoord"], q["tiny_gehoord"])), tiny=mond.nl_fouten(r["zeg"], q["tiny_gehoord"]), toon=round(float(np.median(f)), 1), leeft=round(float(np.std(f)), 1), eind=round(float(np.median(f[-8:]) - np.median(f)), 1)); q["punt"] = q["mos"] + 1.2 * q["eigen"] - 1.2 * q["ritme"] - .25 * min(3, q["ruw"]) + .5 * max(-2, q["letters"]) - (.02 * min(40, max(0, -24 - q["plof"])) if q["plof"] is not None else 0) + gevoel(r, q) + sum(x["goed"] + .15 * x["marge"] + 5 * min(0, mond.licht(x) - mond.LICHT) for x in q.get("ar", [])) - .3 * q["naam"] - (2 * max(0, 3.4 - q["mos"]) if q.get("ar") else 0)      # naam: hoort een Nederlander "baal" of "pap" in een Arabische naam, dan liever een andere
+    q |= dict(naam=sum(fouten(r["zeg"], h) - mond.nl_fouten(r["zeg"], h) for h in (q["gehoord"], q["tiny_gehoord"])), tiny=mond.nl_fouten(r["zeg"], q["tiny_gehoord"]), toon=round(float(np.median(f)), 1), leeft=round(float(np.std(f)), 1), eind=round(float(np.median(f[-8:]) - np.median(f)), 1)); q["punt"] = q["mos"] + 1.2 * q["eigen"] - 1.2 * q["ritme"] - .25 * min(3, q["ruw"]) + .5 * max(-2, q["letters"]) - (.02 * min(40, max(0, -24 - q["plof"])) if q["plof"] is not None else 0) + gevoel(r, q) + sum(x["goed"] + .15 * x["marge"] + 5 * min(0, mond.licht(x) - mond.LICHT) + mond.keelpunt(x) for x in q.get("ar", [])) - .3 * q["naam"] - (2 * max(0, 3.4 - q["mos"]) if q.get("ar") else 0)      # naam: hoort een Nederlander "baal" of "pap" in een Arabische naam, dan liever een andere
 def gevoel(r, q):
     """Blij is hoger en levendiger, sip lager en rustiger, een vraag gaat aan het eind omhoog, en "Hij zegt..." blijft hangen. Wie te ver van zijn eigen toon af zit valt af, boven de 385 Hz wordt het piepen, en liever rustig dan vlug."""
     hoog, leeft, eind = max(-4, min(4, q["toon"])), min(5, q["leeft"]), max(-6, min(6, q["eind"])); s = -.3 * max(0, abs(q["toon"]) - 3) - .02 * max(0, STIP["stemmen"][r["stem"]]["hz"] * 2 ** (q["toon"] / 12) - 385) - .3 * max(0, q["vlot"] - 4.4)
@@ -70,24 +70,29 @@ def maak(deel):
         P = []
         while len(P) < MAX + 12 * bool(mond.namen(r["zeg"])) and (sum(map(schoon, P)) < MIN or sum(map(mooi, P)) < 2):
             N = [poging(S, M, O, r, p, *ank[r["stem"]]) for p in range(len(P), len(P) + (STAP if P else MIN + 2))]; list(pool.map(lambda q: natrekken(r, q, OREN), [q for q in N if q["fout"] <= 1 and not q["mis"]])); P += N
-        b = min(P, key=lambda q: (2 * q["fout"] + q["tiny"] + 2 * len(q["mis"]) + len(q["ritmemis"]), -q.get("punt", -9))); w = b.pop("w"); b.pop("a"); u = r | b | dict(pogingen=len(P), schoon=sum(map(schoon, P))); leg_neer(r, w, u)
+        orde = lambda q: (2 * q["fout"] + q["tiny"] + 2 * len(q["mis"]) + len(q["ritmemis"]), -q.get("punt", -9)); P.sort(key=orde); hz = STIP["stemmen"][r["stem"]]["hz"]
+        if mond.namen(r["zeg"]):                                                                             # de beste vier nog eens zoals ze in het spel komen: horen de Arabische oren de namen dan nog?
+            for q in P[:4]: q["na"] = mond.na_zin(q["w"], SR, r["zeg"], M, O, hz); q["mis"] += [f"Arabisch, nog eens: {x['naam']}" for x in q["na"] if x["goed"] < 2]; q["punt"] = q.get("punt", -9) + sum(x["goed"] + .2 * x["marge"] for x in q["na"]) + sum(map(mond.erbij, q["ar"]))
+        b = min(P[:4], key=orde); w = b.pop("w"); b.pop("a"); u = r | b | dict(pogingen=len(P), schoon=sum(map(schoon, P))); leg_neer(r, w, u)
         waarom = Counter(re.sub(r"[\d.]+", "", x) for q in P for x in q["mis"] + q["ritmemis"] + ["Whisper hoort iets anders"] * bool(q["fout"]) + ["tinyasr hoort iets anders"] * (0 < q["tiny"] < 9))
         print(f"{'      ' if schoon(b) else 'KIJK  '}{r['id']:24} {u['schoon']} van {len(P):2} schoon {b['mis'] + b['ritmemis'] or ''}{dict(waarom.most_common(4)) if u['schoon'] < MIN else ''} mos {b['mos']} vlot {b['vlot']} toon {b.get('toon')} | {r['zeg']} | W: {b['gehoord']} | T: {b['tiny_gehoord']}" + "".join(f" | {x['naam']}: {x['goed']} van 3 {' '.join(x['hoort'].values())}" for x in b.get("ar", [])), flush=True)
     print("DEEL KLAAR", flush=True)
 
 # ------------------------------------------------------------------ op deze computer
-HOUD = ("k", "zeg", "stem", "gevoel", "duur", "fout", "gehoord", "tiny", "tiny_gehoord", "mis", "ritmemis", "mos", "eigen", "vlot", "ritme", "toon", "pogingen", "ar", "goed", "marge", "hoort", "lang", "dicht", "sis", "F1", "F2", "hz")
+HOUD = ("k", "zeg", "stem", "gevoel", "duur", "fout", "gehoord", "tiny", "tiny_gehoord", "mis", "ritmemis", "mos", "eigen", "vlot", "ritme", "toon", "pogingen", "ar", "na", "goed", "marge", "hoort", "lang", "dicht", "keel", "begin", "zacht", "sis", "F1", "F2", "hz")
 def goed(u): return u["goedgekeurd"] if "goedgekeurd" in u else not u["mis"] and u["fout"] <= (0 if u["tiny"] else 1) and (not u["ritmemis"] or u["ritme"] <= .6)      # hoort Whisper een woord anders en tinyasr niet, dan schrijft Whisper het alleen anders op
 def pak():
     """Zet wat klaar is in het spel. Een zin die niet goed genoeg is krijgt geen bestand: liever geen stem dan een verkeerd woord."""
     G = lees_json(GEMAAKT, {}); alle = {r["id"]: r for r in regels()}; os.makedirs(NL, exist_ok=True); nieuw = 0; slecht = []
     for i, r in alle.items():
         u = lees_json(f"{UIT}/{i}.json", {})
-        if u.get("k") != r["k"] or G.get(i, {}).get("poging") == [u["p"], u.get("ronde", 0), (kw := KWALITEIT["ar" if i.startswith("ar/") else "nl"])] and G[i]["k"] == u["k"] and os.path.exists(WAAR(i)): continue
+        if u.get("k") != r["k"]: continue
+        v = hashlib.sha256(open(f"{UIT}/{i}.flac", "rb").read()).hexdigest()[:10]                                 # dezelfde poging kan anders afgewerkt zijn: dan is het toch een ander geluid
+        if G.get(i, {}).get("vinger", v) == v and G.get(i, {}).get("poging") == [u["p"], u.get("ronde", 0), (kw := KWALITEIT["ar" if i.startswith("ar/") else "nl"])] and G[i]["k"] == u["k"] and os.path.exists(WAAR(i)): continue
         if not goed(u): slecht.append(i); continue
         rand = ["-af", "adelay=10:all=1,apad=pad_dur=0.04"] if i.startswith("ar/") else []       # een tikje stilte om een losse klank, zodat de speler niets afkapt
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{UIT}/{i}.flac", *rand, "-ar", "24000", "-ac", "1", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(kw), "-f", "ogg", WAAR(i) + ".half"], check=True); os.replace(WAAR(i) + ".half", WAAR(i))
-        G[i] = {x: u[x] for x in HOUD if x in u} | {"poging": [u["p"], u.get("ronde", 0), kw]}; nieuw += 1
+        G[i] = {x: u[x] for x in HOUD if x in u} | {"poging": [u["p"], u.get("ronde", 0), kw], "vinger": v}; nieuw += 1
     for p in glob.glob(NL + "/*.ogg"):
         if os.path.basename(p)[:-4] not in alle: os.remove(p)
     G = {i: G[i] for i in alle if i in G}; open(GEMAAKT, "w").write("{\n" + ",\n".join(f"{json.dumps(i)}: {json.dumps(g, ensure_ascii=False)}" for i, g in G.items()) + "\n}\n")
@@ -100,8 +105,8 @@ def keur(map_=None):
         p = WAAR(r["id"]).replace(SPEL + "/stem", map_ or SPEL + "/stem")
         if not os.path.exists(p): print("MIST", r["id"], flush=True); mis += 1; continue
         if r["id"].startswith("ar/"):
-            w = lees(p); q = mond.na_los(w, SR, r["id"][3:], O, hz) | dict(lufs=round(luidheid(w), 1), hz=round(toonhoogte(naar16(w))[0])); q["mis"] = [n for n, k in (("uitspraak", len(q["hoort"]) and q["goed"] < 2 or not mond.zacht(q)), ("hamza", q.get("dicht", 0) > 45), ("volume", abs(q["lufs"] - LUFS) > 1)) if k]; K[r["id"]] = q; mis += bool(q["mis"])
-            print(f"{'MIS  ' if q['mis'] else 'goed '}{r['id']:24} {r['zeg']} {q['goed']} van 3, marge {q['marge']} | {' '.join(q['hoort'].values())} | klinker {q['klinker']} s F1 {q['F1']} F2 {q['F2']} {q['hz']} Hz {'dicht in ' + str(q['dicht']) + ' ms' if 'dicht' in q else ''} {q['mis'] or ''} {q['fout'] or ''}", flush=True); continue
+            w = lees(p); aan = np.flatnonzero(np.abs(w) > .002); q = mond.na_los(w, SR, r["id"][3:], O, hz) | dict(lufs=round(luidheid(w[aan[0]:aan[-1] + 1]), 1), hz=round(toonhoogte(naar16(w))[0])); q["mis"] = [n for n, k in (("uitspraak", len(q["hoort"]) and q["goed"] < 2 or not mond.zacht(q)), ("hamza", q.get("dicht", 0) > 45 or "keel" in q and mond.hamza(q["keel"]) < 1), ("volume", abs(q["lufs"] - LUFS) > 1)) if k]; K[r["id"]] = q; mis += bool(q["mis"])
+            print(f"{'MIS  ' if q['mis'] else 'goed '}{r['id']:24} {r['zeg']} {q['goed']} van 3, marge {q['marge']} | {' '.join(q['hoort'].values())} | klinker {q['klinker']} s F1 {q['F1']} F2 {q['F2']} {q['hz']} Hz {'dicht in ' + str(q['dicht']) + ' ms, keel ' + ' '.join(map(str, q['keel'].values())) if 'dicht' in q else ''} {q['mis'] or ''} {q['fout'] or ''}", flush=True); continue
         vorm = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,sample_rate,channels", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip(); w = lees(p); a = naar16(w); h, wd, _ = M.versta(a); y = M.tiny.versta(a); d = sterkte(w); aan = np.flatnonzero(d > -42); z = meet(M.lijn, a, spreek(r["zeg"])); s, m = oordeel(z, STIP["snel"])
         q = dict(zeg=r["zeg"], fout=mond.nl_fouten(r["zeg"], h), gehoord=h, tiny=mond.nl_fouten(r["zeg"], y), tiny_gehoord=y, lufs=round(luidheid(w), 1), voor=round(float(aan[0]) * .01, 2), na=round(len(w) / SR - (float(aan[-1]) + 1) * .01, 2), gat=round(float(np.diff(aan).max() - 1) * .01, 2) if len(aan) > 1 else 0, duur=round(len(w) / SR, 2), vlot=z["vlot"], hz=round(toonhoogte(a)[0]), kB=round(os.path.getsize(p) / 1e3, 1))
         q["mis"] = [n for n, k in (("woorden", q["fout"] and q["tiny"] or q["fout"] > 1), ("vorm", vorm != "vorbis,24000,1"), ("volume", abs(q["lufs"] - LUFS) > 1), ("aanloop", q["voor"] > .06), ("stilte aan het eind", q["na"] > .1), ("lange stilte", q["gat"] > .7)) if k] + m; q["ar"] = mond.na_zin(w, SR, r["zeg"], M, O, hz); q["mis"] += [f"Arabisch: {x['naam']}" for x in q["ar"] if x["goed"] < 2]; K[r["id"]] = q; mis += bool(q["mis"])

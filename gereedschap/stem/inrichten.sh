@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Zet klaar wat maak.py nodig heeft: een Python-omgeving, het stemprogramma VoxCPM2, de luisteraars (ook drie Arabische) en de meetmodellen. Ongeveer 25 GB in de werkmap, buiten git. Mag je opnieuw draaien.
-#   STEM_WERK=<map> gereedschap/stem/inrichten.sh [amd]        (gewoonlijk tmp/stem-werk)       nodig: uv, ffmpeg, node, en een kaart van NVIDIA met 12 GB vrij (16 GB voor het Arabisch; is er minder, dan luisteren die drie op de processor), of `amd` voor een Strix Halo (ROCm)
+#   STEM_WERK=<map> gereedschap/stem/inrichten.sh [amd]        (gewoonlijk tmp/stem-werk)       nodig: uv, ffmpeg, node, en een kaart van NVIDIA met 12 GB vrij (24 GB voor het Arabisch; is er minder, dan luisteren die drie op de processor), of `amd` voor een Strix Halo (ROCm)
 # Staan de modellen er al voor Leesspel, dan is een verwijzing genoeg: ln -s <werkmap van Leesspel>/{venv,hf,torchhub,campplus.onnx} "$STEM_WERK"/
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WERK="${STEM_WERK:-$HIER/../../tmp/stem-werk}"; mkdir -p "$WERK/tinyasr"; WERK="$(cd "$WERK" && pwd)"; PY="$WERK/venv/bin/python"

@@ -6,6 +6,7 @@
 #                               draai dit dan opnieuw (gereedschap/spel/namen.py merkt het als je het vergeet)
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../../.." && pwd)"; WERK="$(mktemp -d)"; trap 'rm -rf "$WERK"' EXIT; mkdir "$WERK/uit"
+[ -d "$WORTEL/spel/.godot/imported" ] || XDG_DATA_HOME="$WERK" XDG_CONFIG_HOME="$WERK" timeout -k 5 200 "${GODOT:-godot}" --headless --import --path "$WORTEL/spel" > /dev/null 2>&1 || true      # een verse kopie van het project
 XDG_DATA_HOME="$WERK" XDG_CONFIG_HOME="$WERK" timeout -k 5 60 "${GODOT:-godot}" --headless --path "$WORTEL/spel" --script "$HIER/wachtletters.gd" -- "$WERK/uit" > "$WERK/log" 2>&1 || true
 if grep -qE 'SCRIPT ERROR|Parse Error' "$WERK/log" || ! grep -q '^KLAAR' "$WERK/log"; then grep -v '^$' "$WERK/log" | head -30 >&2; echo "wachtletters: FOUT, niets overschreven" >&2; exit 1; fi
 python3 - "$WERK/uit" "$WORTEL/spel" <<'PY'

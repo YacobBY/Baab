@@ -75,11 +75,27 @@ Gemeten met de nagemaakte kinderhand (`gereedschap/spel/test.sh schrijver`):
 Zonder de kaartjes als verwachting was het maar 36 en 39 %: geef dus altijd mee wat er kan komen. Harder maken van zachte opnames hielp bijna niets. Verwisseld werd vooral ش met س, خ met ح, en ت met ط.
 
 ## Stemmen
-**In het spel** zegt Stip alles.
+**In het spel** zit een stem: die van Stip, in het Nederlands en in het Arabisch. De eigenaar vroeg daarom (23 december 2026), en koos na het beluisteren voor deze stem.
 - **Stip** is een computerstem: VoxCPM2 (Apache-2.0), hetzelfde programma als bij Leesspel, op een eigen computer. De stem is ontworpen uit een omschrijving, dus van niemand. Hoe een zin gemaakt en nageluisterd wordt staat in `spel/stem/LEESMIJ.md`.
-- **Het Arabisch** zegt ze ook zelf, klassiek uitgesproken: de losse letters, de stukjes, de woorden, en de namen midden in een Nederlandse zin. De eigenaar vroeg daarom (23 december 2026) en koos na het beluisteren voor deze stem. Drie dingen maakten het verschil: het programma krijgt het Arabisch met klinkertekens te lezen, een los woord wordt in een zinnetje gezegd en eruit geknipt, en drie Arabische luisterprogramma's keuren elke poging op lengte, hamza en eindklank. Daarvoor waren het opnames van mensen; die staan nog in git. Is er van een klank geen opname, dan blijft het daar stil en gaat het verhaal door.
+- **Het Arabisch** zegt ze ook zelf: de letters, de stukjes, de woorden, en de namen midden in haar zinnen. Het programma krijgt dan Arabisch met klinkertekens te lezen (`gereedschap/stem/arabisch.json`), en drie luisteraars die klanken opschrijven keuren precies dat stukje geluid. Hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`. Is er van een klank geen opname, dan blijft het daar stil en gaat het verhaal door.
 
-**De proef** liet dat programma ook Arabisch spreken. Whisper verstond 25 tot 28 van de 30 losse woorden letterlijk, en alle zinnetjes, maar van de 28 letternamen kwamen er maar 20 terug. Dat was los en zonder keuring; zo is het nu niet meer.
+**De proef** liet dat programma ook Arabisch spreken. Whisper verstond 25 tot 28 van de 30 losse woorden letterlijk, en alle zinnetjes, maar van de 28 letternamen kwamen er maar 20 terug. Voor een spel dat letters leert moet dat kloppen. Daarom zeiden mensen eerst de letters.
+
+**Twee wegen om Stip Arabisch te laten zeggen** (23 december, `gereedschap/stem/mond.py` en `oren.py`). De eigenaar wilde klassieke uitspraak, en toch bijna dezelfde stem. Op dezelfde klanken van hoofdstukje 1, met dezelfde luisteraars:
+
+| | een mens, omgezet naar Stips stem (Seed-VC, OpenVoice) | Stip zelf, met klinkertekens (VoxCPM2) |
+|---|---|---|
+| lijkt op haar Nederlandse zinnen (stemafdruk, 1 = dezelfde stem; de mensen zelf 0,38) | 0,62 tot 0,76 | 0,79 |
+| hoe natuurlijk (UTMOS, losse klanken achter elkaar, 1 tot 5) | 1,5 tot 1,8 | 2,7 |
+| pogingen waarbij elke luisteraar het goede hoort | 15 van de 100 | 27 van de 44 |
+| wat er misgaat | een b wordt een d, en de laatste b van *baab* bij alle 20 pogingen een n of een d | een hamza en een l aan het eind; te verhelpen, zie hieronder |
+
+Het werd dus de tweede. Wat daarbij bleek:
+- **Los zegt het een woord slordig, in een zinnetje niet.** *Baab* alleen: hooguit 1 van de 18 goed. In "schrijf: baab. goed zo!": 11 van de 24.
+- **Een hamza aan het eind laat het altijd weg** (0 van 16), maar *baa'an* zegt het bijna elke keer goed. Dus: *baa'an* laten zeggen en knippen waar de keel dicht zit. Alleen knippen is niet genoeg: dan horen de meeste luisteraars de hamza niet. Met een tiende tel later het zachte tikje waarmee de keel loslaat wel, bijna zo goed als bij een mens. Zo ook de l van *Nabil*: die wordt dik (0 van 8 goed), en met een staartje erachter licht (5 van 8). En de laatste b van *baab*, die anders halverwege zijn stem verliest. De f van *Alif* zegt het zo zacht dat hij harder gemaakt moest worden.
+- **De luisteraars moeten het geluid krijgen zoals ze het gewend zijn:** een hoge stem een vijfde lager en trager, met een vloertje ruis. Anders horen ze in "baa" van Stip een d; zo horen ze een b, en "baap" en "taa" van een Nederlandse stem nog steeds als fout.
+- **Wie kiest, moet niet ook keuren.** De drie luisteraars die de pogingen kozen vonden ook "saa" voor ث, "zaal" voor ذ en "kaaf" voor ق goed. Negen andere hoorden dat wel. Die twee eerste letters zitten nu niet in het spel, en van ق staat er een eerdere poging. Bij Baa kozen vijf andere luisteraars uit 96 pogingen: in de gekozen hoort elk van hen een b, op haar eigen toon en lager, en ook de hamza. Dat haalde geen enkele poging waar alleen de eerste drie over gingen. (`gereedschap/stem/online/naluisteren.py`)
+- **De moeilijke letters van later:** ajn, ghajn en chaa zegt ze goed, qaaf, de dikke t en h na veel proberen. ذ lukte ook, bij 6 van de 72 pogingen. ث niet (0 van de 72), en de dikke s, d en z (ص ض ظ) ook niet. Een mens met een open licentie zegt die wel goed; hoger en kleiner gemaakt, tot het bij Stip past, horen alle vijf de luisteraars zijn ذ nog als een dh (25 van de 25).
 
 **Nog te doen.** Laat iemand die van huis uit Arabisch spreekt alles naluisteren, en inspreken wat er mist. Liefst in één keer de 28 letters, de klanken met a, ie en oe, en de woorden van het eerste verhaal: ongeveer 150 korte opnames, een half uur, op een simpele opnamepagina die op het toestel blijft. Tot dan is het een probeerversie, en dat staat er overal bij.
 

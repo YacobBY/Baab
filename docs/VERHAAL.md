@@ -505,7 +505,7 @@ Deze acht zijn er, uit het lettertype van de borden (`gereedschap/streken/`). He
 
 ### Arabische opnames (33)
 
-Er zijn er nu 19, van mensen, uit opnames met een open licentie (`spel/stem/ar/HERKOMST.md`). Er missen er nog 14: de naam van Zaaj, de klank van Raa, de woorden نَاب en بَابَا, en alle tien de groeten. Laat die inspreken door iemand die van huis uit Arabisch spreekt, en liefst in dezelfde zitting alle letters met hun klanken: dan zijn het er ongeveer 150 (`TECHNIEK.md`).
+Er zijn er nu 23, allemaal met de computerstem van Stip (`spel/stem/ar/HERKOMST.md`). Er missen er nog 10: de groeten, want die zeggen Baba, Rana en Nabil. Laat ze nalopen door iemand die van huis uit Arabisch spreekt, en liefst in dezelfde zitting alle letters met hun klanken: dan zijn het er ongeveer 150 (`TECHNIEK.md`).
 
 | wat | welke | aantal |
 |---|---|---|
@@ -518,7 +518,7 @@ Er zijn er nu 19, van mensen, uit opnames met een open licentie (`spel/stem/ar/H
 | Rana | أَنَا هُنَا, يَا بَابَا, هَيَّا, لَا, أَنَا رَنَا | 5 |
 | Nabil | مَرْحَبًا, آسِف, شُكْرًا | 3 |
 
-De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren van het fornuis, van Rana en van het lege bord zijn de stukjes, zacht. Vraag de inspreker of de naam met een hikje natuurlijk klinkt: bij Baa, Taa en Thaa is dat hikje er nu aan gezet.
+De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren van het fornuis, van Rana en van het lege bord zijn de stukjes, zacht. Vraag wie naloopt of de naam met een hikje natuurlijk klinkt.
 
 ### Nederlandse zinnen
 

@@ -5,14 +5,14 @@ De luisteraars: mu31 en ua zijn geleerd op klassieke voordracht, mm op schooltaa
 Schrift: ' = hamza (de keel gaat dicht), a i u kort, aa ii uu lang, ee = een aa die naar è gaat, AA = een donkere aa, Q = het nastootje van een b of d aan het eind, H kh gh 3 th dh sh dj S D T Z.
 Een luisteraar vindt het goed als de goede klanken beter passen dan elke bekende fout: korte en lange klinkers verwisseld, geen hamza, een b die p of t wordt ("baap"), een klank die erop lijkt.
 Zo zijn ze geijkt (23 december 2026): een hoge stem wordt eerst lager en trager afgespeeld, met een vloertje ruis eronder. Anders horen ze in een los "baa" een d; zo horen ze "baap" en "taa" van een Nederlandse stem
-wel als fout, en "baa" en "alif" als goed. Een hamza helemaal aan het eind horen ze ook bij mensen niet: die wordt gekeurd met een klinker erachter (baa'un), en daarna gemeten (`dicht`)."""
+wel als fout, en "baa" en "alif" als goed. Een hamza helemaal aan het eind horen ze ook bij mensen niet zomaar: die wordt eerst gekeurd met een klinker erachter (baa'an), en daarna met de keelproef (`keel`) en gemeten (`dicht`)."""
 import os, re, glob, json, math, numpy as np
 HUIS = ("obadx/muaalem-model-v3_1", "uabbas79/quran-phoneme-w2v-bert", "MostafaMaroof/w2v-bert-2.0-arabic-phoneme-asr"); NAAM = ("mu31", "ua", "mm"); BEELD = .04; RAND = .4; LAAG = 225
 A, I, U, AN, IN, UN, SJ, SU, DOLK = "\u064e\u0650\u064f\u064b\u064d\u064c\u0651\u0652\u0670"
 MEDE = dict(zip("بتثجحخدذرزسشصضطظعغفقكلمنهوي", "b t th dj H kh d dh r z s sh S D T Z 3 gh f q k l m n h w y".split())) | {c: "'" for c in "ءأإؤئ"}
 KORT = {A: "a", I: "i", U: "u"}; LANG = {"a": "aa", "i": "ii", "u": "uu"}; TERUG = {v: k for k, v in LANG.items()}; KLINKER = set("a i u aa ii uu ee AA".split()); STOOT = set("b d dj T q".split())
 DONKER = set("r kh gh q S D T Z".split())                          # hierna mag een aa donker zijn
-LIJKT = dict(b="t d m f", t="d s T", th="t", dj="d sh y", H="h kh 3", kh="H gh k", d="t D n", dh="d l", r="l gh", z="s dh", s="th sh S", sh="s", S="s", D="d Z", T="t", Z="dh z", gh="kh 3 r", f="th b s", q="k gh", k="q t", l="r n", m="n b", n="m l", h="H '", w="b m", y="w l") | {"3": "' H", "'": "h 3 t b"}
+LIJKT = dict(b="t d m f", t="d s T", th="t s", dj="d sh y", H="h kh 3", kh="H gh k", d="t D n", dh="d l z", r="l gh", z="s dh", s="th sh S", sh="s", S="s", D="d Z", T="t", Z="dh z", gh="kh 3 r", f="th b s", q="k gh", k="q t", l="r n", m="n b", n="m l", h="H '", w="b m", y="w l") | {"3": "' H", "'": "h 3 t b"}
 
 # ------------------------------------------------------------------ van schrift naar klank
 def klanken(ar):
@@ -103,20 +103,37 @@ class Oor:
         for t, j in enumerate(pad[::-1]):
             if j % 2: i = van[j // 2]; uit[i] = [uit[i][0] if uit[i] else t, t]
         return [x or uit[max(0, i - 1)] for i, x in enumerate(uit)]                  # het nastootje hoort bij de letter ervoor
+def hamza(keel): return sum(v > (-3 if n == "ua" else 0) for n, v in keel.items())                             # hoeveel van de drie de hamza aan het eind horen
 def raak(hoort, K): return sum((MM if n == "mm" else QU).get(K[0], "?") in h for n, h in hoort.items())      # hoeveel luisteraars de eerste letter ook echt zo opschrijven
 class Oren:
     def __init__(s, ap=None):
-        import torch; ap = ap or ("cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 5e9 else "cpu"); s.o = {n: Oor(h, ap) for n, h in zip(NAAM, HUIS)}
-    def bied(s, a16, hz):
+        import torch; ap = ap or ("cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 9e9 else "cpu"); s.o = {n: Oor(h, ap) for n, h in zip(NAAM, HUIS)}
+    def bied(s, a16, hz, anders=1.):
         """Zoals de luisteraars het gewend zijn: een volwassen stem, met een beetje kamer eromheen. -> (geluid, hoeveel trager)"""
         import librosa
-        r = min(1., max(.75, LAAG / hz)) if hz else .85; a = np.asarray(a16, np.float32); a = librosa.resample(a, orig_sr=16000 * r, target_sr=16000) if r < .99 else a; x = np.pad(a / max(1e-6, np.abs(a).max()) * .5, int(RAND * 16000)); return (x + np.random.default_rng(1).normal(0, .0022, len(x))).astype(np.float32), 1 / r
-    def keur(s, a16, K, hz=0, tot=None):
-        """-> goed = hoeveel van de drie de goede klanken het liefst horen, marge = hoeveel liever (gemiddeld, in log-kans, per luisteraar hoogstens 6), fout = wat hij anders liever hoort"""
-        a, _ = s.bied(a16, hz); F = fout_kan(K, tot); hoort, marge, fout = {}, {}, {}
+        r = anders * (min(1., max(.75, LAAG / hz)) if hz else .85); a = np.asarray(a16, np.float32); a = librosa.resample(a, orig_sr=16000 * r, target_sr=16000) if r < .99 else a; x = np.pad(a / max(1e-6, np.abs(a).max()) * .5, int(RAND * 16000)); return (x + np.random.default_rng(1).normal(0, .0022, len(x))).astype(np.float32), 1 / r
+    def keur(s, a16, K, hz=0, tot=None, keer=1):
+        """-> goed = hoeveel van de drie de goede klanken het liefst horen, marge = hoeveel liever (gemiddeld, in log-kans, per luisteraar hoogstens 6), fout = wat hij anders liever hoort. keer=3: drie keer luisteren, net iets lager en hoger afgespeeld; dan hangt het niet van een toevalletje af."""
+        F = fout_kan(K, tot); hoort, marge, fout = {}, {}, {}; A = [s.bied(a16, hz, x)[0] for x in (1., .94, 1.06)[:keer]]
         for n, o in s.o.items():
-            k = o.kans(a); g = o.past(k, K); f = {x: o.past(k, y) for x, y in F.items()}; x = max(f, key=f.get); hoort[n], marge[n], fout[n] = o.lees(k), round(g - f[x], 1), x
+            L = [o.kans(a) for a in A]; g = np.mean([o.past(k, K) for k in L]); f = {x: float(np.mean([o.past(k, y) for k in L])) for x, y in F.items()}; x = max(f, key=f.get); hoort[n], marge[n], fout[n] = o.lees(L[0]), round(float(g - f[x]), 1), x
         return dict(goed=sum(m > 0 for m in marge.values()), marge=round(float(np.mean([min(6, max(-12, m)) for m in marge.values()])), 1), per=marge, hoort=hoort, fout={n: x for n, x in fout.items() if marge[n] <= 0})
+    def begin(s, a16, K):
+        """De keuring hierboven speelt alles lager en trager af, en dan verdwijnt soms wat op haar eigen toon wel te horen is: een b die op een d lijkt. Dit luistert op haar eigen toon, en alleen naar de eerste medeklinker.
+        -> hoeveel van de drie hem liever horen dan elke letter die erop lijkt"""
+        i = next((i for i, k in enumerate(K) if k in LIJKT and k != "'"), None)
+        if i is None: return len(s.o)
+        x = np.pad(np.asarray(a16, np.float32) / max(1e-6, np.abs(a16).max()) * .5, int(RAND * 16000)); x = (x + np.random.default_rng(1).normal(0, .0022, len(x))).astype(np.float32); n = 0
+        for o in s.o.values(): k = o.kans(x); n += o.past(k, K) > max(o.past(k, K[:i] + [b] + K[i + 1:]) for b in LIJKT[K[i]].split())
+        return n
+    def keel(s, w, sr, K, hz):
+        """De keelproef: hoort een luisteraar de hamza aan het eind? De twee van de voordracht kennen hem alleen na een heel lange klinker, mm alleen na een korte. Daarom krijgt elk hetzelfde geluid met een klinker van die lengte.
+        -> hoeveel liever met hamza dan zonder, per luisteraar. Bij mensen +3 tot +9 (ua rond -1); eindigt de klinker open, dan -1 tot -10."""
+        from stem import naar16
+        S = max(klinkers(w, sr), key=lambda x: x[1] - x[0], default=[0, 0]); b, e = S[0] + .05, S[1] - .07; uit = {}
+        if e - b < .03: return {n: -9. for n in s.o}
+        for n, o in s.o.items(): f = max(.12, ((.23 if n == "mm" else 1.25) - (S[1] - S[0]) + e - b) / (e - b)); k = o.kans(s.bied(naar16(rek(w, sr, b, e, f), sr), hz)[0]); uit[n] = round(o.past(k, K) - o.past(k, K[:-1]), 1)
+        return uit
     def plek(s, a16, K, hz=0):
         """Per klank [begin, eind] in seconden, volgens de luisteraar die het woord in zijn geheel het beste vindt passen."""
         a, trager = s.bied(a16, hz); beste = max(((o.past(k, K) / max(1, len(o.rijen(K)[0])), n, k) for n, o in s.o.items() if o.rijen(K) for k in [o.kans(a)]), key=lambda x: x[0]); L = s.o[beste[1]].leg(beste[2], K)
@@ -168,5 +185,5 @@ def rek(w, sr, van, tot, keer):
     call([m, d], "Replace duration tier"); return call(m, "Get resynthesis (overlap-add)").values[0]
 def randen(w, sr, in_=.004, uit_=.010):
     w = np.array(w, np.float64)
-    for x, n in ((slice(None), in_), (slice(None, None, -1), uit_)): n = max(2, int(n * sr)); w[x][:n] *= .5 - .5 * np.cos(np.linspace(0, np.pi, n))
+    for x, n in ((slice(None), in_), (slice(None, None, -1), uit_)): n = min(len(w) // 2, max(2, int(n * sr))); w[x][:n] *= .5 - .5 * np.cos(np.linspace(0, np.pi, n))
     return w

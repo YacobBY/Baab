@@ -1,19 +1,19 @@
 {
- "uitleg": "Hoe Stip het Arabisch zegt. woorden = een naam zoals hij in zinnen.json staat, en hoe je hem in het Arabisch schrijft, met alle klinkertekens: dat krijgt het stemprogramma te lezen. los = de losse klanken in spel/stem/ar/. lang = zo lang (s) is een lange klinker minstens; tot = na zoveel s klinker houdt het op (een kort stukje, of alleen de b); van = alleen vanaf deze klank (de n van noen, aangehouden). ook_nederlands = een naam die ook een gewoon Nederlands woord is: aan het begin van een zin laten we hem met rust. om = de zinnetjes waar een losse klank in gezegd en dan uit geknipt wordt. Zet een nieuw woord er pas in als het in gereedschap/woorden/ staat, met bron. De letters met een dikke broer (haa, taa, saad, daad, zaa) en ajn staan er nog niet bij: die hebben in gewone letters geen eigen naam.",
+ "uitleg": "Hoe Stip het Arabisch zegt. woorden = een naam zoals hij in zinnen.json staat, en hoe je hem in het Arabisch schrijft, met alle klinkertekens: dat krijgt het stemprogramma te lezen. los = de losse klanken in spel/stem/ar/. lang = zo lang (s) is een lange klinker minstens; houd = alleen de eerste zoveel klanken, tot de mond weer dichtgaat: ba is het begin van bada'a (hij begon), na van nadaa (dauw), ra van rabata (hij bond vast); kort = zo lang (s) is die korte klinker minstens, tot = hoogstens (dan hoor je bijna alleen de b). van = alleen vanaf deze klank (de n van noen, aangehouden). ook_nederlands = een naam die ook een gewoon Nederlands woord is: aan het begin van een zin laten we hem met rust. om = de zinnetjes waar een losse klank in gezegd en dan uit geknipt wordt. Zet een nieuw woord er pas in als het in gereedschap/woorden/ staat, met bron. De letters met een dikke broer (haa, taa, saad, daad, zaa) en ajn staan er nog niet bij: die hebben in gewone letters geen eigen naam.",
  "woorden": {
   "Alif": "أَلِفْ", "Baa": "بَاءْ", "Taa": "تَاءْ", "Thaa": "ثَاءْ", "Djiem": "جِيمْ", "Chaa": "خَاءْ", "Daal": "دَالْ", "Dhaal": "ذَالْ", "Raa": "رَاءْ", "Zaaj": "زَايْ",
   "Sien": "سِينْ", "Sjien": "شِينْ", "Ghajn": "غَيْنْ", "Faa": "فَاءْ", "Qaaf": "قَافْ", "Kaaf": "كَافْ", "Laam": "لَامْ", "Miem": "مِيمْ", "Noen": "نُونْ", "Haa": "هَاءْ",
   "Waaw": "وَاوْ", "Jaa": "يَاءْ", "Baba": "بَابَا", "Rana": "رَنَا", "Noera": "نُورَا", "Yara": "يَارَا", "Nabil": "نَبِيلْ", "Baab": "بَابْ", "Naab": "نَابْ"
  },
- "nog_niet": {"naam_thaa": "Stip zegt saa: vijf luisteraars die niet meekozen hoorden een s, 24 van de 25 keer", "naam_dhaal": "Stip zegt zaal: een z, 21 van de 25 keer"},
  "los": {
   "naam_alif": "أَلِفْ", "naam_baa": "بَاءْ", "naam_taa": "تَاءْ", "naam_djiem": "جِيمْ", "naam_chaa": "خَاءْ",
   "naam_daal": "دَالْ", "naam_raa": "رَاءْ", "naam_sien": "سِينْ", "naam_sjien": "شِينْ", "naam_ghajn": "غَيْنْ",
   "naam_qaaf": "قَافْ", "naam_kaaf": "كَافْ", "naam_laam": "لَامْ", "naam_miem": "مِيمْ", "naam_noen": "نُونْ", "naam_waaw": "وَاوْ",
-  "naam_jaa": "يَاءْ", "naam_zaaj": "زَايْ", "klank_alif": {"zeg": "آ", "lang": 0.55}, "klank_baa": {"zeg": "بَاءٌ", "tot": 0.06}, "klank_noen": {"zeg": "نُونْ", "van": 2, "lang": 0.35}, "klank_raa": {"zeg": "رَاءٌ", "tot": 0.06}, "stuk_ba": {"zeg": "بَاءٌ", "tot": 0.13}, "stuk_baa": {"zeg": "بَا", "lang": 0.48},
-  "stuk_na": {"zeg": "نَاءٌ", "tot": 0.13}, "stuk_naa": {"zeg": "نَا", "lang": 0.48}, "stuk_ra": {"zeg": "رَاءٌ", "tot": 0.13}, "stuk_raa": {"zeg": "رَا", "lang": 0.48}, "woord_baab": "بَابْ", "woord_naar": "نَارْ",
+  "naam_jaa": "يَاءْ", "naam_zaaj": "زَايْ", "klank_alif": {"zeg": "آ", "lang": 0.55}, "klank_baa": {"zeg": "بَدَأَ", "houd": 2, "tot": 0.06}, "klank_noen": {"zeg": "نُونْ", "van": 2, "lang": 0.35}, "klank_raa": {"zeg": "رَبَطَ", "houd": 2, "tot": 0.06}, "stuk_ba": {"zeg": "بَدَأَ", "houd": 2, "kort": 0.12}, "stuk_baa": {"zeg": "بَا", "lang": 0.48},
+  "stuk_na": {"zeg": "نَدَى", "houd": 2, "kort": 0.12}, "stuk_naa": {"zeg": "نَا", "lang": 0.48}, "stuk_ra": {"zeg": "رَبَطَ", "houd": 2, "kort": 0.12}, "stuk_raa": {"zeg": "رَا", "lang": 0.48}, "woord_baab": "بَابْ", "woord_naar": "نَارْ",
   "woord_ranaa": "رَنَا", "woord_naab": "نَابْ", "woord_baabaa": "بَابَا"
  },
+ "nog_niet": {"naam_thaa": "Stip zegt saa, met een s", "naam_dhaal": "Stip zegt zaal, met een z; met veel pogingen lukt het soms wel"},
  "ook_nederlands": ["Daal"],
  "om": ["اُكْتُبْ: {}. أَحْسَنْتَ!", "مَا هٰذَا؟ {}. نَعَمْ!", "أَلِفٌ، {}، تَاءٌ.", "هَيَّا نَقْرَأْ مَعًا: {}. أَحْسَنْتَ!"]
 }
