@@ -51,6 +51,7 @@ func _wacht(s: float) -> bool:
 
 func _speel(zin: String) -> void:
 	if not await _wacht(0.9): return
+	while _praat: if not await _wacht(0.1): return
 	if zin != "" and not await _zeg(zin): return
 	if not await _wacht(1.6): return
 	Geluid.speel("einde")
@@ -122,7 +123,7 @@ func _zeg_wie(letter: String, beweeg: Callable) -> void:
 		_paneel.zeg_klank(str(w["naam"] if q == "naam_" else w["hokje"]))
 		Geluid.stem("ar/" + q + letter)
 		while await Geluid.stem_klaar != "ar/" + q + letter: pass
-		if not is_inside_tree(): return
+		if is_queued_for_deletion() or not is_inside_tree(): return
 	for q in f: q.praat = false
 	_praat = false
 	_paneel.zeg_weer()

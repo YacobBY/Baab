@@ -35,7 +35,10 @@ var _stap := ""
 var stappen: Array[String] = []        ## alles wat al geweest is, voor proeven
 var _wacht := {"soort": "", "wat": ""}
 var _boven := Control.new()            ## alles wat over de plek heen ligt
-var _spreekt := ""                     ## de zin die nu klinkt
+var _spreekt := "":                    ## de zin die nu klinkt
+	set(w):
+		_spreekt = w
+		if w != "" and bord != null and is_instance_valid(bord): bord.tikbaar = false      # meteen dicht, anders kapt een tik in dit beeld de zin nog af; _process maakt het weer open
 var _bord_praat := false               ## het bord leest zichzelf voor
 var _beurt := 0                        ## een nieuwe zin neemt het over
 var _rij := 0                          ## wat er nog achteraan kwam vervalt
@@ -99,7 +102,7 @@ func _hang_op() -> void:
 	_leg()
 	wereld.resized.connect(_leg)
 	wereld.resized.connect(func() -> void:                  # schoof er net iets, dan komt dat op de oude plek uit: straks nog eens
-		await pauze(0.6)
+		await get_tree().create_timer(1.0).timeout
 		if op_plek(): _leg())
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	paneel.getikt.connect(_op_paneel)
@@ -222,7 +225,7 @@ func _klink(id: String, b: int) -> void:
 ## weer wat er stond.
 func klank(id: String, even := false) -> bool:              # false = er kwam iets tussen
 	if gestopt: return false
-	await tot(func() -> bool: return _spreekt == "")
+	await tot(func() -> bool: return _spreekt == "" and not _bord_praat)
 	if gestopt: return false
 	_beurt += 1
 	var b := _beurt
@@ -777,6 +780,7 @@ func _schrijf_de_eerste(woord: String) -> void:
 
 ## Het bord zegt het woord; zijn plaatje van licht komt vanzelf.
 func zeg_woord() -> void:
+	await tot(_vrij)
 	if gestopt: return
 	await bord.lees_voor(["woord"])
 	await pauze(0.4)
@@ -851,7 +855,7 @@ func paneel_komt() -> void:
 		paneel.position.y = lerpf(wereld.size.y, y, d)
 		wereld.zet_vrij(paneel.position.y)               # op een tablet past er minder boven de balk: dan schuift het beeld mee
 	schuif.call(0.0)
-	create_tween().tween_method(schuif, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	paneel.create_tween().tween_method(schuif, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 ## De letter met ogen springt naar het midden van het tekenvlak, en daar begint het schrijven.
 func naar_het_vlak() -> void:

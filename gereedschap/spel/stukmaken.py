@@ -81,6 +81,13 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("slotscherm: een oortje dat niets doet", SLOT, "_paneel.toon_oor(false)", WEG),
     ("weg van het slotscherm: Stip praat door", SLOT, "Geluid.zwijg()", WEG),
     ("weg van het slotscherm: het wijsje speelt door", SLOT, "Geluid.stop_geluidjes()", WEG),
+    # stemmen door elkaar, en weggaan of draaien op een lastig moment
+    ("traag toestel draait: de balk blijft scheef liggen", REGIE, "await get_tree().create_timer(1.0).timeout", "await pauze(0.6)"),
+    ("een letter praat door het bord heen", REGIE, 'tot(func() -> bool: return _spreekt == "" and not _bord_praat)', 'tot(func() -> bool: return _spreekt == "")'),
+    ("een letter kapt het woord af", REGIE, "func zeg_woord() -> void:\n\tawait tot(_vrij)", "func zeg_woord() -> void:"),
+    ("een speldje meteen op het slotscherm: Stip zegt niets", SLOT, "\n\twhile _praat: if not await _wacht(0.1): return", ""),
+    ("weg terwijl een letter zijn naam zegt: zijn klank komt er nog achteraan", SLOT, "is_queued_for_deletion() or ", ""),
+    ("weg als de balk komt geeft fouten", REGIE, "paneel.create_tween().tween_method(schuif", "create_tween().tween_method(schuif"),
 ]
 
 
