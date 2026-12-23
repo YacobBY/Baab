@@ -9,13 +9,15 @@ var _donker := 0.0
 var _letters: Array[LetterFiguur] = []
 var _paneel := Paneel.new()
 var _praat := false
+var _laatst := ""                      ## wat Stip het laatst zei
 var straks := ""
 
 func begin(g: Dictionary) -> void:
 	straks = str(g.get("straks", ""))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_paneel)
-	_paneel.getikt.connect(func(wat: String) -> void: if wat == "deur": Hoofd.nu.ga("titel"))
+	_paneel.getikt.connect(_op_paneel)
+	_paneel.toon_oor(false)                                  # hier wordt niet geluisterd
 	resized.connect(_leg)
 	_leg()
 	_speel(str(g.get("zin", "")))
@@ -67,6 +69,7 @@ func _speel(zin: String) -> void:
 		if not await _wacht(0.45): return
 	if straks != "":                                        # het volgende hoofdstukje is er nog niet
 		if not await _wacht(0.8): return
+		while _praat: if not await _wacht(0.1): return
 		if not await _zeg(straks): return
 	_paneel.toon_weg(false)                                  # de grote knoppen nemen het over
 	for q: Array in [["nogeens", "nogeens"], ["verder", "terug"]]:
@@ -79,6 +82,7 @@ func _speel(zin: String) -> void:
 
 ## Stip zegt een zin. false = dit scherm is intussen weg.
 func _zeg(zin: String) -> bool:
+	_laatst = zin
 	var z: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"][zin]
 	_paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), str(z["tekst"]))
 	_paneel.hoofd.praat = true
@@ -90,26 +94,41 @@ func _zeg(zin: String) -> bool:
 	_paneel.hoofd.praat = false
 	return true
 
-## Een letter die je aantikt stuitert, en zegt zijn naam en zijn klank als er niemand praat.
+## Een letter die je aantikt stuitert, en zegt wie hij is.
 func _gui_input(e: InputEvent) -> void:
 	if not is_tik(e): return
-	for f in _letters:
-		if not Rect2(f.position + f.ruimte().position, f.ruimte().size).has_point(e.position): continue
-		f.doe("stuiter")
-		Geluid.speel("tik")
-		if _praat: return
-		_praat = true
-		f.praat = true
-		for q: String in ["naam_", "klank_"]:
-			var l := Woorden.letter(f.letter)
-			_paneel.zeg_klank(str(l["naam"] if q == "naam_" else l["hokje"]))
-			Geluid.stem("ar/" + q + f.letter)
-			while await Geluid.stem_klaar != "ar/" + q + f.letter: pass
-			if not is_inside_tree(): return
-		f.praat = false
-		_praat = false
-		_paneel.zeg_weer()
+	for f in _letters: if Rect2(f.position + f.ruimte().position, f.ruimte().size).has_point(e.position):
+		_zeg_wie(f.letter, f.doe.bind("stuiter"))
 		return
+
+func _op_paneel(wat: String) -> void:
+	var l := wat.get_slice(":", 1)
+	match wat.get_slice(":", 0):
+		"deur": Hoofd.nu.ga("titel")
+		"speldje": _zeg_wie(l, _paneel.hup.bind("speld/" + l))
+		"ballon": if not _praat and _laatst != "": _zeg(_laatst)
+
+## Zijn naam en zijn klank, als er niemand praat.
+func _zeg_wie(letter: String, beweeg: Callable) -> void:
+	beweeg.call()
+	Geluid.speel("tik")
+	if _praat: return
+	_praat = true
+	var f: Array = _letters.filter(func(q: LetterFiguur) -> bool: return q.letter == letter)
+	for q in f: q.praat = true
+	for q: String in ["naam_", "klank_"]:
+		var w := Woorden.letter(letter)
+		_paneel.zeg_klank(str(w["naam"] if q == "naam_" else w["hokje"]))
+		Geluid.stem("ar/" + q + letter)
+		while await Geluid.stem_klaar != "ar/" + q + letter: pass
+		if not is_inside_tree(): return
+	for q in f: q.praat = false
+	_praat = false
+	_paneel.zeg_weer()
+
+func _exit_tree() -> void:
+	Geluid.zwijg()
+	Geluid.stop_geluidjes()
 
 func _kies(wat: String) -> void:
 	Geluid.speel("tik")

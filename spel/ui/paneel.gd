@@ -131,6 +131,7 @@ func zeg_weer() -> void:
 func stil() -> void: _ballon.hide()
 
 func toon_weg(ja: bool) -> void: _deur.visible = ja
+func toon_oor(ja: bool) -> void: _oor.visible = ja
 
 ## Het pijltje terug: de eerste tik laat het wiebelen, pas de tweede gaat echt terug. Een kind dat overal op tikt raakt anders zijn plek kwijt.
 func vraag_weg(terug: Callable) -> void:
@@ -150,7 +151,7 @@ func _gui_input(e: InputEvent) -> void:
 	if Rect2(hoofd.position, Vector2(size.x, HOOFD.y)).has_point(e.position):
 		getikt.emit("ballon")
 		return
-	for k: Control in _rij.get_children(): if k.has_meta("letter") and k.get_global_rect().grow(1.0).has_point(e.global_position):
+	for k: Control in _rij.get_children(): if k.has_meta("letter") and Rect2(_rij.position + k.position, k.size).grow(1.0).has_point(e.position):
 		getikt.emit("speldje:" + str(k.get_meta("letter")))
 		return
 
@@ -205,7 +206,7 @@ func vakje(wat: String) -> Control:
 
 ## Waar het volgende ding komt, op het scherm.
 func _volgend() -> Vector2:
-	return _rij.global_position + Vector2(_rij.get_child_count() * (VAK + 4.0) + VAK * 0.5, VAK * 0.5)
+	return _rij.global_position + Vector2(_rij.get_child_count() * (VAK + _rij.get_theme_constant("separation")) + VAK * 0.5, VAK * 0.5)
 
 ## Iets vliegt met een boog van `van` (op het scherm) naar de tas, en zit er dan in.
 func vang(plaat: Platen.Plaat, van: Vector2, id: String) -> void:

@@ -5,10 +5,9 @@ extends RefCounted
 ## Nacht: alle borden geven licht en de grote lamp brandt. De lamp knippert en gaat uit; de lichtjes schrikken en vliegen als een zwerm naar de toren.
 ## Dan ochtend: een sloep vaart de haven in, met een konijn en een muis erin, en die springen aan wal.
 ##   f.zet_klaar(regie, bootjes)      terwijl het doek nog dicht is      await f.speel()
-## Een tik geeft een sterretje. Wie hem al eens zag mag hem met een tik overslaan.
+## Een tik geeft een sterretje. Hij hoort bij het begin: wie het hoofdstukje van voren af aan speelt ziet hem, wie halverwege verdergaat niet.
 
 var r: Regie
-var _sla_over := false
 var _zwerm: Zwerm
 var _randen: Array[ColorRect] = []     ## donker boven en onder, als het scherm langer is dan het beeld
 var _scherm := Control.new()
@@ -64,7 +63,6 @@ func _leg() -> void:
 
 func _op_tik(e: InputEvent) -> void:
 	if not Scherm.is_tik(e): return
-	if Staat.heeft("film_gezien"): _sla_over = true
 	if not r.op_plek(): return
 	_tikken += 1
 	Geluid.toon("tinkel", [0, 4, 7, 12, 9, 5][_tikken % 6], -4.0)
@@ -75,27 +73,27 @@ func speel() -> void:
 	var bootjes := _boten
 	r.stap("film_nacht")
 	r.hoor("film_nacht")
-	await _tel(NACHT_S)
+	await r.pauze(NACHT_S)
 	r.stap("film_uit")
 	r.hoor("film_uit")
 	for q: Array in [["aan", 0.35], ["uit", 0.15], ["aan", 0.25], ["uit", 0.1], ["aan", 0.13], ["uit", 0.24], ["aan", 0.23], ["uit", 0.1], ["aan", 0.3], ["uit", 1.75]]:      # samen met het geknetter
 		r.beeld("torenlamp", "torenlamp#" + str(q[0]))
-		await _tel(q[1])
+		await r.pauze(q[1])
 	r.stap("film_vlucht")
 	r.hoor("film_vlucht")
 	_borden_uit()
 	for b: Variant in bootjes: if is_instance_valid(b): b.wakker = false
 	_zwerm.schrik()
-	await _tel(5.2)
+	await r.pauze(5.2)
 	if r.op_plek(): w.toon_ding("zwerm", true)
 	_zwerm.weg()
-	await _tel(1.0)
+	await r.pauze(1.0)
 	r.stap("film_ochtend")
 	r.hoor("film_ochtend")
 	if r.op_plek():
 		w.zet_tijd({"licht": "dag"}, "zacht")
 		for b: Variant in bootjes: if is_instance_valid(b): w.create_tween().tween_property(b, "modulate", Color.WHITE, 1.2)
-	await _tel(2.2)
+	await r.pauze(2.2)
 	await _sloep_komt()
 	for b: Variant in bootjes: if is_instance_valid(b):
 		b.modulate = Color.WHITE
@@ -111,13 +109,13 @@ func _sloep_komt() -> void:
 	if not r.op_plek(): return
 	r.wereld.toon_ding("sloep", true)
 	r.wereld.toon_ding("schildpad", true)
-	if _sla_over or Hoofd.rust: return
+	if Hoofd.rust: return
 	_mee = _passagiers()
 	var s: Sprite2D = r.wereld.ding("sloep")["s"]
 	_mee.position = s.offset - Vector2(RUIM, RUIM)
 	s.add_child(_mee)
 	r.wereld.toon("sloep", [{"schuif": [96, -16], "ms": 1}, {"schuif": [-96, 16], "ms": 5800}])
-	await _tel(6.1)
+	await r.pauze(6.1)
 
 const RUIM := 40                       ## zoveel steken ze hoogstens boven en naast de sloep uit
 ## Het konijn en de muis zoals ze in de sloep zitten: wat onder de rand valt zie je niet. De rand is waar het bruin van de binnenkant ophoudt.
@@ -168,7 +166,7 @@ func _af() -> void:
 	_scherm.queue_free()
 	r.leg_anders = Callable()
 	r.einde_film()
-	Staat.vlag("film_gezien")
+	Staat.vlag("zag_film")
 	if Hoofd.rust or w.position.y == 0.0:
 		w.position.y = 0.0
 		for c in _randen: c.queue_free()
@@ -193,8 +191,6 @@ func _spring(n: Node2D, van: Vector2, na: float) -> void:
 		n.offset_lucht = Vector2.ZERO
 		r.hoor("plof", -6.0)
 		n.doe("blij", 700))
-
-func _tel(s: float) -> void: await r.tot(func() -> bool: return _sla_over, s if not Hoofd.rust else 0.0)
 
 func _punt(p: Array) -> Vector2: return Vector2(p[0], p[1])
 

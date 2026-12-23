@@ -231,6 +231,7 @@ func _herleg() -> void:
 	for l: PackedVector2Array in was["_lijnen"]: _lijnen.append(mee * l)
 	_horen = mee * (was["_horen"] as PackedVector2Array)
 	_raak = was["_raak"]
+	for i in _raak.size(): _peil[i] = float(_raak[i])
 	for naam: String in ["_romp", "_romp_tot", "_vanaf", "_stil", "_stap", "_toon"]: set(naam, was[naam])
 	if _romp: _lijnen.assign(_romp_lijnen())
 	if hulp != "gleuf":
@@ -428,12 +429,7 @@ func beurt() -> Vector2i:
 ## Ging de vinger vooral naast de letter? Dan was het kliederen, ook als onderweg alles geraakt is. Een gleuf inkleuren mag.
 func _geklad() -> bool:
 	var punten := _korrels(_lijnen, 200)
-	return Array(punten).filter(func(p: Vector2) -> bool: return p.distance_to(_dichtbij(p, _punt)) > RUIM * _dik).size() > punten.size() / 2
-
-static func _dichtbij(p: Vector2, plekken: PackedVector2Array) -> Vector2:
-	var best := plekken[0]
-	for q in plekken: if q.distance_squared_to(p) < best.distance_squared_to(p): best = q
-	return best
+	return Array(punten).filter(func(p: Vector2) -> bool: return p.distance_to(TekenLicht.dichtst(p, _punt)) > RUIM * _dik).size() > punten.size() / 2
 
 # ------------------------------------------------------------------ kijken wat er staat
 
@@ -504,7 +500,7 @@ func _romp_klaar(horen: PackedVector2Array) -> void:
 		_vers.fill(1.0)
 		_vloeit = true
 		var eind := _lijnen[-1][-1]
-		if not _gaten.is_empty() and eind.distance_to(_dichtbij(eind, _gaten)) < RUIM * _dik: _roep(_dichtbij(eind, _gaten))      # in een adem door naar het puntje
+		if not _gaten.is_empty() and eind.distance_to(TekenLicht.dichtst(eind, _gaten)) < RUIM * _dik: _roep(TekenLicht.dichtst(eind, _gaten))      # in een adem door naar het puntje
 	else:
 		_schuif(_inkt, "rijp", 1.0, 0.5)
 		_kijk_puntjes()
@@ -525,8 +521,8 @@ func _kijk_puntjes() -> void:
 	var p := k.get_center()
 	var vrij := PackedVector2Array(Array(_gaten).filter(func(g: Vector2) -> bool: return not _bezet(g, 1.0)))
 	if vrij.is_empty() or k.size.length() > 5.0 * _dik: return
-	var gat := _dichtbij(p, vrij)
-	var los := p.distance_to(_dichtbij(p, _punt)) > 1.2 * _dik
+	var gat := TekenLicht.dichtst(p, vrij)
+	var los := p.distance_to(TekenLicht.dichtst(p, _punt)) > 1.2 * _dik
 	if p.distance_to(gat) < 1.8 * _dik or los and _boven(p) == _boven(gat): _roep(gat)
 	elif los: _roep(p)
 

@@ -94,6 +94,9 @@ func _hang_op() -> void:
 	_boven.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_leg()
 	wereld.resized.connect(_leg)
+	wereld.resized.connect(func() -> void:                  # schoof er net iets, dan komt dat op de oude plek uit: straks nog eens
+		await pauze(0.6)
+		if op_plek(): _leg())
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	paneel.getikt.connect(_op_paneel)
 	wereld.getikt.connect(_op_tik)
@@ -265,6 +268,7 @@ func tik(ding: Variant, hints: Array = [], vraag := "") -> String:
 	await tot(func() -> bool: return raak[0] != "")
 	_zet_wacht("")
 	_hints = []
+	_rij += 1
 	_tussendoor.clear()                                      # het kind doet wat het verhaal vraagt: dan gaat dat voor
 	if _spreekt.begins_with("naam_") or _spreekt.begins_with("klank_"): _wees_stil()
 	if is_instance_valid(wereld):
@@ -359,6 +363,7 @@ func _zeg_wie(letter: String, beweeg: Callable) -> void:
 var bootjes: Array[Bootje] = []
 ## Een tik is eerst voor de letter met ogen, en dan voor een zeilbootje; ligt de vinger echt op een ding dat ervoor staat, dan is de tik daarvoor.
 func _tik_eerst(px: Vector2, op_een_ding: bool) -> bool:
+	if op_een_ding and _wacht["soort"] == "tik": return false
 	if figuur != null and is_instance_valid(figuur) and figuur.is_visible_in_tree() and Rect2(figuur.position + figuur.ruimte().position * figuur.scale, figuur.ruimte().size * figuur.scale).has_point(px):
 		_zeg_wie(figuur.letter, figuur.doe.bind("stuiter"))
 		return true
@@ -420,14 +425,15 @@ func _blij() -> void:
 
 ## Het ding wordt de letter: hij licht precies op waar het ding zijn vorm heeft (`vak` in kade.json), krijgt ogen en komt los (`letter`). Hangt in het
 ## toneel, dus hij schuift en zoomt mee. `erop`: het ding zelf is zolang weg.
-func verschijn(letter: String, ding: String, lichtjes := false, erop := false) -> void:
-	if not op_plek(): return
+func verschijn(letter: String, ding: String, lichtjes := false, erop := false) -> LetterFiguur:
+	if not op_plek(): return null
 	weg_met_figuur()
 	var s := 270.0 / wereld.size.x                       # eenheden -> kunstpixels
 	var v: Array = kade[ding]["vak"]
 	var vak := Rect2(v[0], v[1], v[2], v[3])
 	var doel := Vector2(kade[ding]["letter"][0], kade[ding]["letter"][1])
 	figuur = LetterFiguur.maak(letter, float(kade[ding].get("hoog", LETTER_HOOG)))
+	var hij := figuur
 	figuur.lichtjes = lichtjes
 	figuur.goud = lichtjes
 	figuur.z_index = 4050
@@ -442,7 +448,7 @@ func verschijn(letter: String, ding: String, lichtjes := false, erop := false) -
 	figuur.scale = Vector2.ONE * (past if not Hoofd.rust else s)
 	if Hoofd.rust:
 		if erop: wereld.toon_ding(ding, false)
-		return
+		return hij
 	figuur.modulate.a = 0.0
 	var t := create_tween()
 	t.tween_property(figuur, "modulate:a", 1.0, 0.35)
@@ -451,7 +457,8 @@ func verschijn(letter: String, ding: String, lichtjes := false, erop := false) -
 	t.tween_property(figuur, "position", doel, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(figuur, "scale", Vector2.ONE * (s if not erop else maxf(s, past)), 0.45)
 	await tot(func() -> bool: return not t.is_running(), 2.0)
-	if op_plek() and figuur != null: figuur.doe("stuiter")
+	if op_plek() and figuur == hij: figuur.doe("stuiter")
+	return hij
 
 func weg_met_figuur() -> void:
 	if figuur != null and is_instance_valid(figuur): figuur.queue_free()
@@ -829,7 +836,7 @@ func spring_uit_de_tas(letter: String, i: int) -> void:
 		var a := van.get_global_rect().get_center()
 		var b := bord.vak(i).get_center()
 		var hoog := Vector2((a.x + b.x) * 0.5, minf(a.y, b.y) - 70.0)
-		var t := create_tween()
+		var t := s.create_tween()
 		t.tween_method(func(d: float) -> void: s.global_position = a.lerp(hoog, d).lerp(hoog.lerp(b, d), d), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 		await tot(func() -> bool: return not t.is_running(), 1.2)
 		s.queue_free()

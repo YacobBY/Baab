@@ -12,7 +12,7 @@ func speel(regie: Regie) -> void:
 	r = regie
 	var al := r.gebleven()                               # wat er de vorige keer al af was: "", "baa" of "alif"
 	if al == "": _van_voren_af_aan()
-	var film: Film = Film.new() if not Staat.heeft("film_gezien") and Brug.uit_adres("film") != "nee" else null
+	var film: Film = Film.new() if al == "" and not Staat.heeft("zag_film") and Brug.uit_adres("film") != "nee" else null
 	await r.begin("kade", {"avond": true, "speler": "", "maatje": ""} if film != null else {"staplek": "speler"}, func() -> void:
 		_zet_klaar()
 		if al != "": _ligt_al(boot_baa, 0)
@@ -23,10 +23,8 @@ func speel(regie: Regie) -> void:
 	if al == "":
 		await _opening()
 		await _baa()
-		r.af("baa")
 	if al != "alif":
 		await _alif()
-		r.af("alif")
 	await _bord()
 	await _poort_open()
 
@@ -43,6 +41,7 @@ func _ligt_al(b: Bootje, plek: int) -> void:
 	b.z_index = r.wereld.laag(b.position) - 1
 	b.wakker = true
 	b.doek = false
+	Staat.pak(b.lading)
 	b.lading = "leeg"
 
 func _zet_klaar() -> void:
@@ -88,8 +87,8 @@ func _kruk() -> void:
 ## Vanaf dat Baa er is zegt de sloep zijn naam en zijn klank.
 func _sloep() -> void:
 	if not Staat.is_thuis(BAA) or r.bezig(): return
-	await r.verschijn(BAA, "sloep", true)
-	var baa := r.figuur
+	var baa: LetterFiguur = await r.verschijn(BAA, "sloep", true)
+	if baa == null or r.figuur != baa: return
 	await r.naam_en_klank(BAA, true)
 	if r.figuur == baa: r.weg_met_figuur()               # staat er intussen een ander, dan blijft die
 
@@ -119,6 +118,7 @@ func _baa() -> void:
 	r.hoor("letter_baa")
 	await r.zeg(["baa_is_thuis", "klein_is_niet_niks"])
 	await r.thuis(BAA)
+	r.af("baa")
 	# 2:30
 	r.stap("bootje_baa")
 	await _bootje_binnen(boot_baa, ["kijk_op_zee", "het_wacht_tot"], "verf_voor_baba", 0)
@@ -170,6 +170,7 @@ func _alif() -> void:
 	r.hoor("letter_alif")
 	await r.zeg("alif_geen_lichtje")
 	await r.thuis(ALIF)
+	r.af("alif")
 	r.stap("bootje_alif")
 	await _bootje_binnen(boot_alif, ["daar_wacht_er_nog_een"], "thee_baba", 1)
 
@@ -214,12 +215,12 @@ func _bord() -> void:
 	var hoe: String = await r.lees("baab", true)
 	if r.gestopt: return
 	await r.zeg("baab_dat_is_een_deur")
+	r.geen_grapje("poort")
+	for d: String in ["poort", "poortbord"]: r.grapjes.erase(d)      # hij is niet meer dicht
 	r.sluit_bord()                                       # nu zie je de poort zelf
 	r.wakker("poort")
 	await r.pauze(0.5)
 	r.hoor("poort_open")
-	r.geen_grapje("poort")
-	for d: String in ["poort", "poortbord"]: r.grapjes.erase(d)      # hij is niet meer dicht
 	r.beeld("poort", "poort#kier")
 	await r.pauze(0.45)
 	r.beeld("poort", "poort#open")
@@ -245,6 +246,7 @@ func _poort_open() -> void:
 	r.loop("maatje", "stip_poort")
 	await r.loop("speler", "poort")
 	await r.pauze(0.3)
+	if not r.gestopt: Staat.vlag("zag_film", false)         # wie straks van voren af aan begint, ziet de film weer: misschien is het een ander kind
 	r.klaar()
 	if r.gestopt: return
 	r.stop()                                             # het verhaal is uit; wat er nog wachtte zegt niets meer

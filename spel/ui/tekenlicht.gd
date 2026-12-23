@@ -30,7 +30,7 @@ static func goud(teken: String, hoog := 40.0, lichtjes := true) -> ImageTexture:
 		for i in gaten.size(): gaten[i] = m + (gaten[i] - m) * ruim
 	var op := -1.0 if not gaten.is_empty() and Schrijver.is_boven(gaten[0], Schrijver.romp(teken)) else 1.0
 	for keer in 16:
-		if Array(gaten).all(func(g: Vector2) -> bool: return Schrijver.romp(teken).all(func(l: PackedVector2Array) -> bool: return g.distance_to(_dichtst(g, l)) >= (r + rond + om + 1.5) / s)): break
+		if Array(gaten).all(func(g: Vector2) -> bool: return Schrijver.romp(teken).all(func(l: PackedVector2Array) -> bool: return g.distance_to(dichtst(g, l)) >= (r + rond + om + 1.5) / s)): break
 		for i in gaten.size(): gaten[i].y += op / s
 	var k := Schrijver.kader(Schrijver.romp(teken) + ([gaten] if not gaten.is_empty() else [])).grow(DIK * GAT + 3.0 / s)
 	var beeld := Image.create_empty(ceili(k.size.x * s), ceili(k.size.y * s), false, Image.FORMAT_RGBA8)
@@ -48,7 +48,7 @@ static func goud(teken: String, hoog := 40.0, lichtjes := true) -> ImageTexture:
 	_goud[sleutel] = ImageTexture.create_from_image(beeld)
 	return _goud[sleutel]
 
-static func _dichtst(p: Vector2, l: PackedVector2Array) -> Vector2:
+static func dichtst(p: Vector2, l: PackedVector2Array) -> Vector2:
 	var best := l[0]
 	for q in l: if q.distance_squared_to(p) < best.distance_squared_to(p): best = q
 	return best

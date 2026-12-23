@@ -80,7 +80,7 @@ func test_van_begin_tot_eind() -> void:
 
 ## Een kind dat overal op tikt terwijl Stip praat: de les van een letter blijft heel.
 func test_overal_op_tikken() -> void:
-	await _begin({"kent_stip": true, "film_gezien": true})
+	await _begin({"kent_stip": true, "zag_film": true})
 	h.speel(1)
 	var n := [0]
 	var les: Array[String] = []
@@ -94,7 +94,7 @@ func test_overal_op_tikken() -> void:
 
 ## De sloep is Baa en de paal wordt Alif. Vlak na elkaar getikt blijft Alif staan, en hij praat nooit met de stem van Baa.
 func test_twee_letters_door_elkaar() -> void:
-	await _begin({"kent_stip": true, "film_gezien": true})
+	await _begin({"kent_stip": true, "zag_film": true})
 	h.speel(1)
 	if not await _tot("paal", "tik"): return
 	var r := h.regie
@@ -112,7 +112,7 @@ func test_twee_letters_door_elkaar() -> void:
 
 ## Wie halverwege weggaat gaat verder waar hij was. Wat hij schreef is niet weg.
 func test_verder_waar_je_was() -> void:
-	await _begin({"kent_stip": true, "film_gezien": true})
+	await _begin({"kent_stip": true, "zag_film": true})
 	h.speel(1)
 	if not await _tot("paal", "tik"): return
 	h.regie.paneel.vraag_weg(h.regie.naar_de_deur)
@@ -132,7 +132,7 @@ func test_verder_waar_je_was() -> void:
 
 ## Schrijft het kind een andere letter dan er op het bord hoort, dan komt die kijken, en Stip noemt de letter waar het bord op wacht.
 func test_een_andere_letter_op_het_bord() -> void:
-	await _begin({"kent_stip": true, "film_gezien": true})
+	await _begin({"kent_stip": true, "zag_film": true})
 	h.speel(1)
 	if not await _tot("bord_alif", "schrijf"): return
 	var v := h.regie.vlak
