@@ -20,7 +20,7 @@ const VOOR := 4000
 ## voxels per tik (15 per s), staplengte, wip, voor de bekendste. Van een dier dat hier niet staat komt het uit zijn eigen vel (Platen.loop).
 const LOOP := {
 	"hond": [1.13, 0.35, 1.6], "poes": [1.13, 0.35, 1.6], "konijn": [1.3, 0.20, 3.8], "gans": [0.87, 0.45, 1.0], "vos": [1.21, 0.41, 1.2],
-	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.3, 0.21, 1.4], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
+	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.25, 0.26, 5.0], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
 }
 const KLEIN: Array[String] = ["egel", "muis", "vogel", "uil"]
 const TEMPO := 2.42               ## vlotter dan in het rekenspel: een hond haalt 41 voxels per seconde

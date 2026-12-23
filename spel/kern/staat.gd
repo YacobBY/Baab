@@ -102,6 +102,15 @@ func schreef(wat: String, hulp: String) -> void:
 	g[hulp] = int(g.get(hulp, 0)) + 1
 	_merk()
 
+## Het kind las deze letter hardop in een woord.
+func las(letter: String) -> void:
+	gegevens["gelezen"][letter] = int(gegevens["gelezen"].get(letter, 0)) + 1
+	_merk()
+
+func keer_zonder_gleuf(wat: String) -> int:
+	var g: Dictionary = gegevens["geschreven"].get(wat, {})
+	return int(g.get("pijlen", 0)) + int(g.get("hoofd", 0))
+
 ## 0 = nieuw of alleen overgetrokken, 1 = met alleen de pijlen geschreven, 2 = uit het hoofd.
 func trede(wat: String) -> int:
 	var g: Dictionary = gegevens["geschreven"].get(wat, {})

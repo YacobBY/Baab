@@ -459,6 +459,7 @@ func toon_bord(woord: String, standen: Array) -> void:
 	_boven.add_child(bord)
 	_leg_bord()
 	bord.zet(woord, standen)
+	_zet_hokjes(woord)
 	bord.praat.connect(func(ja: bool) -> void:
 		_bord_praat = ja
 		if ja: Oor.stop())
@@ -469,6 +470,20 @@ func toon_bord(woord: String, standen: Array) -> void:
 	var m: Node2D = wereld.dier("maatje")
 	if m != null: m.visible = false
 	_kom_op(bord)
+
+## Kent het kind een letter al, dan heeft het zijn hokje niet meer nodig: met pijlen geschreven = licht en klein, uit het hoofd geschreven en ooit gelezen = een
+## rondje. Hoort er een klinkerteken bij, dan telt dat ook mee: het moet twee keer zonder gleuf geschreven zijn (docs/ONTWERP.md, hoofdstuk 6).
+func _zet_hokjes(woord: String) -> void:
+	var w := Woorden.woord(woord)
+	for k: int in w["hokjes"].size():
+		var s := 0.0
+		for i: int in w["hokjes"][k]["letters"]:
+			var l: Dictionary = w["letters"][i]
+			var trede := Staat.trede(str(l["wie"]))
+			if trede == 2 and int(Staat.gegevens["gelezen"].get(l["wie"], 0)) == 0: trede = 1
+			for c in range(int(l["van"]), int(l["tot"]) + 1): if str(w["teken"]).unicode_at(c) in range(0x64B, 0x653) and Staat.keer_zonder_gleuf("streepje") < 2: trede = 0
+			s = maxf(s, [1.0, 0.5, 0.0][trede])
+		bord.zet_hokje(k, s)
 
 func _stip_y() -> float: return minf(bord.position.y + bord.size.y * bord.scale.y + 74.0, paneel.position.y - 8.0)
 
@@ -527,6 +542,7 @@ func lees(woord: String, voorgedaan: bool) -> String:
 	if hoe == "hand": await _schrijf_de_eerste(woord)
 	if gestopt: return ""
 	Staat.tel("lees_" + hoe)
+	if hoe == "stem": for l: Dictionary in Woorden.woord(woord)["letters"]: Staat.las(str(l["wie"]))
 	await zeg_woord(woord)
 	return hoe
 
