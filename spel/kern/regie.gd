@@ -295,9 +295,9 @@ func _hint() -> void:
 func _wijs_aan(ding: String) -> void:
 	var m: Node2D = wereld.dier("maatje")
 	if m == null: return
-	var waar: Vector2 = wereld.staplek("stip_" + ding)
-	if waar == Vector2.INF: waar = wereld.staplek(ding)
-	if waar != Vector2.INF: await wereld.loop("maatje", waar + Vector2(6, 6))
+	var waar: Vector2 = wereld.staplek("stip_" + ding)       # een eigen plekje, waar ze niets bedekt
+	if waar == Vector2.INF: waar = wereld.staplek(ding) + Vector2(6, 6)
+	if waar.is_finite(): await wereld.loop("maatje", waar)
 	if gestopt or not is_instance_valid(m): return
 	m.kijk_naar(wereld.van_scherm(wereld.ding_vlak(ding).get_center()), true)
 	m.doe("wijs", 1600)

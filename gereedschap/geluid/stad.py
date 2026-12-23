@@ -19,7 +19,7 @@ LETTER = {'alif': B4, 'baa': D5, 'noen': E5, 'raa': G5}
 LIEDJE = [(B4, 1), (D5, 0.5), (E5, 0.5), (G5, 2)]                    # (noot, tellen)
 # Hoe het verder gaat: geluid -> (begin in s, s per tel, noten). keur.py luistert na of ze er ook echt zo in zitten.
 WIJS = {'deur_titel': (0.5, 0.13, [(m, 1) for m in LETTER.values()]), 'vondst': (0, 0.15, [(D5, 1), (G5, 1), (B5, 1)]), 'einde': (0, 0.48, LIEDJE[:3] + [(G5, 1.5), (E5, 0.5), (A5, 1), (FIS5, 1), (G5, 3)]),
-    'film_nacht': (0.6, 0.62, LIEDJE + [(E5, 1), (D5, 1), (B4, 2), (D5, 1), (B4, 0.5), (E5, 0.5), (G5, 2), (A5, 2)]), 'film_ochtend': (4.0, 0.5, LIEDJE[:3] + [(G5, 1.5), (A5, 0.5), (B5, 3)])}
+    'film_nacht': (0.6, 0.62, LIEDJE + [(E5, 1), (D5, 1), (B4, 2)]), 'film_ochtend': (4.0, 0.5, LIEDJE[:3] + [(G5, 1.5), (A5, 0.5), (B5, 3)])}
 
 # ------------------------------------------------------------------ instrumenten: f(noot, s, sterkte, toeval) -> rij
 def speeldoos(m, d, v, r):
@@ -158,7 +158,7 @@ def _(r):
     leg(uit, ruis(0.16, r, 180, 1300, -2) * omhul(0.16, 0.01), 0.55, 0.5); return uit
 
 # ================================================================== de film van het begin, zonder woorden
-FILM = {'film_nacht': 0.0, 'film_uit': 9.2, 'film_vlucht': 12.8, 'film_ochtend': 19.0}          # dan begint elk stuk, in s; samen 28,5 s. Wat er binnen een stuk gebeurt staat in LEESMIJ.md
+FILM = {'film_nacht': 0.0, 'film_uit': 5.6, 'film_vlucht': 9.2, 'film_ochtend': 15.4}          # dan begint elk stuk, in s; samen 25 s. Wat er binnen een stuk gebeurt staat in LEESMIJ.md
 def zee_(r, d, *golven):
     """De zee, zacht. golven = [(begin, duur, sterkte), ...]"""
     uit = 0.25 * ruis(d, r, 220, 1000, -3)
@@ -175,10 +175,10 @@ def fladder_(r, d, tempo, hoog):
 
 @klank("film_nacht", "film", "de film, 1: een rustige nacht, en het liedje van de stad als speeldoos")
 def _(r):
-    d = 9.6; uit = 0.16 * zee_(r, d, (0.0, 5.0, 0.9), (4.4, 5.2, 0.8)) * bol(d, 0.12, 0.2)
+    d = 6.2; uit = 0.16 * zee_(r, d, (0.0, 4.0, 0.9), (2.6, 3.6, 0.8)) * bol(d, 0.12, 0.2)
     wijs(uit, speeldoos, 0.55, r, *WIJS['film_nacht'])
-    leg_deken(uit, r, 0.1, (0.6, 2.8, (G3, B3, D4)), (3.08, 2.8, (E3, G3, B3)), (5.56, 1.3, (G3, B3, D4)), (6.49, 1.8, (G3, C4, E4)), (8.04, 1.5, (FIS3, A3, D4)))
-    for t in (2.3, 4.9, 7.1): klokjes(uit, (D6, G6), t, 0.12, (0.05, 0.035), 0.45)                    # een lichtje dat knipoogt
+    leg_deken(uit, r, 0.1, (0.6, 2.8, (G3, B3, D4)), (3.08, 2.8, (E3, G3, B3)))
+    for t in (2.3, 4.6): klokjes(uit, (D6, G6), t, 0.12, (0.05, 0.035), 0.45)                    # een lichtje dat knipoogt
     return galm(uit, 0.28, 1.2)
 @klank("film_uit", "film", "de film, 2: de lamp van de toren flakkert, het liedje loopt leeg, en hij is uit")
 def _(r):

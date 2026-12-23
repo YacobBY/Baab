@@ -7,7 +7,7 @@
  "oorsprong":[118,160],
  "geluid":"zee",
  "vloer":[[5,6],[72,6],[129,63],[71,120],[5,54]],
- "staan":{"speler":[66,28,3],"maatje":[48,40,0],"midden":[50,53,3],"paal":[48,32,0],"sloep":[70,26,1],"poort":[24,49,1],"stip_poort":[27,29,3]},
+ "staan":{"speler":[66,28,3],"maatje":[48,40,0],"midden":[50,53,3],"paal":[48,32,0],"sloep":[70,26,1],"stip_sloep":[48,30,0],"poort":[24,49,1],"stip_poort":[27,29,3]},
  "uitgangen":[
   {"id":"plein","naar":"","vlak":[58,128,50,66],"loop":[7,19],"richting":"deur"}
  ],

@@ -28,10 +28,10 @@ Vier stukken die over elkaar heen beginnen. In het stuk zelf telt de tijd vanaf 
 
 | wanneer | geluid | duurt | wat er wanneer klinkt |
 |---|---|---|---|
-| 0,0 s | `film_nacht` | 9,8 s | de zee; vanaf 0,6 s het liedje als speeldoos, de laatste noot op 8,0 s |
-| 9,2 s | `film_uit` | 4,2 s | de lamp flakkert op 0,35, 0,75, 1,0 en 1,45 s; vanaf 1,75 s loopt het liedje leeg; uit op 3,0 s |
-| 12,8 s | `film_vlucht` | 6,7 s | schrik op 0; de zwerm stijgt tot 3,7 s en blijft dan hangen |
-| 19,0 s | `film_ochtend` | 9,6 s | het wordt licht; meeuw op 2,4 s; het liedje van 4,0 tot 7,5 s; de sloep tegen de kade op 8,1 s |
+| 0,0 s | `film_nacht` | 6,1 s | de zee; vanaf 0,6 s het liedje als speeldoos, de laatste noot op 4,3 s |
+| 5,6 s | `film_uit` | 4,2 s | de lamp flakkert op 0,35, 0,75, 1,0 en 1,45 s; vanaf 1,75 s loopt het liedje leeg; uit op 3,0 s |
+| 9,2 s | `film_vlucht` | 6,7 s | schrik op 0; de zwerm stijgt tot 3,7 s en blijft dan hangen |
+| 15,4 s | `film_ochtend` | 9,6 s | het wordt licht; meeuw op 2,4 s; het liedje van 4,0 tot 7,5 s; de sloep tegen de kade op 8,1 s |
 
 Slaat een kind de film over: `Geluid.demp(true)`, een kwart tel wachten, `Geluid.demp(false)`. Dan is alles wat nog klonk zacht weg.
 

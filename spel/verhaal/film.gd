@@ -101,6 +101,7 @@ func speel() -> void:
 		b.modulate = Color.WHITE
 		b.wakker = false
 	_af()
+	await r.pauze(0.9)                                   # eerst staan ze op de kade, dan pas begint Stip te praten
 
 func _borden_uit() -> void:
 	r.dof_alles()

@@ -550,13 +550,13 @@ func _teken_pijl(n: Node2D) -> void:
 	var duw := 0.0 if Hoofd.rust else roundf(maxf(0.0, sin(_t * 5.0)) * 3.0 * _pijl_stuk.aan)      # hij duwt de kant op die je gaat
 	for laag: ImageTexture in _pijl_plaat(int(_pijl.size.x)): n.draw_texture(laag, _pijl.position - Vector2(2.0 + duw, 2.0))
 
-## Een glas thee, links van de letter, halverwege zijn stok.
+## Een glas thee, links naast de kop van de letter: daar houdt hij niemand vast.
 func _teken_thee(n: Node2D, i: int) -> void:
-	const GLAS := ["..o...o..", "...o...o.", ".........", "ggggggggg", "g.......g", "gtttttttg", ".gtttttg.", ".gtttttg.", ".gTTTTTg.", "..ggggg..", ".sssssss."]
-	const KLEUR := {"o": Color(1, 1, 1, 0.55), "g": Color("fff3d6"), "t": Color("d9822b"), "T": Color("b4611c"), "s": Color("d8b45e")}
+	const GLAS := ["...o....o....", "....o....o...", "...o....o....", "ggggggggggggg", "g...........g", "gtltttttttttg", "gtltttttttttg", ".gtlttttttTg.", ".gtlttttttTg.", ".gttttttttTg.", "..gtltttTTg..", "..gttttTTTg..", "...gTTTTTg...", "...ggggggg...", ".sssssssssss.", "..SSSSSSSSS.."]
+	const KLEUR := {"o": Color(1, 1, 1, 0.6), "g": Color("fff6df"), "l": Color("f6bd72"), "t": Color("dd8429"), "T": Color("b4611c"), "s": Color("f0cf7c"), "S": Color("a87a2e")}
 	var v := Rect2(_vlak(i).position / PX, _vlak(i).size / PX)
-	var hier := Vector2(v.position.x - 11.0, v.position.y + v.size.y * 0.3).round()
-	var op := roundf((1.0 - smoothstep(0.0, 1.0, _thee[i])) * 10.0)
+	var hier := Vector2(v.position.x - 15.0, v.position.y - 1.0).round()
+	var op := roundf((1.0 - smoothstep(0.0, 1.0, _thee[i])) * 12.0)
 	for y in GLAS.size(): for x in GLAS[y].length():
 		var k: String = GLAS[y][x]
 		if k == "." or k == "o" and (_tik / 5 + y) % 2 == 0: continue
