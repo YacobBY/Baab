@@ -131,13 +131,14 @@ export class Microfoon {
     if (ctx && ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), wacht(1500)]);
   }
 
-  /** Laat de microfoon los: het lampje gaat uit. De AudioContext blijft bewaard, dan is de volgende keer openen snel. */
-  sluit() {
+  /** Laat de microfoon los: het lampje gaat uit. De AudioContext blijft bewaard, dan is de volgende keer openen snel; `helemaal` = die ook weg, want de app is uit
+   *  beeld, en anders zet de pagina hem bij terugkomst weer aan. */
+  sluit(helemaal = false) {
     this._beurt++;
     this._bron?.disconnect();
     this._stroom?.getTracks().forEach((t) => t.stop());
     this._bron = this._stroom = null;
     this._rest = new Float32Array(0);
-    if (this._ctx?.state === 'running') this._ctx.suspend().catch(() => {});
+    if (helemaal) { this._ctx?.close().catch(() => {}); this._ctx = null; } else if (this._ctx?.state === 'running') this._ctx.suspend().catch(() => {});
   }
 }

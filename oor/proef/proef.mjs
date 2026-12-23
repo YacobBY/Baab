@@ -135,9 +135,10 @@ try {
       uit.push({ w, s: (u.t - u.van) / 1000 - (eind(W[w]) - begin), ms: u.ms });
       await page.waitForTimeout(300);
     }
-    const erg = Math.max(...uit.map((x) => x.s));
-    if (rem <= 4) eis(erg < .7, 'te laat: ' + JSON.stringify(uit));
-    return `na het eind van het woord: ${uit.map((x) => `${x.w} ${x.s.toFixed(2)} s (rekenen ${x.ms} ms)`).join(', ')}`;
+    // Het rekenen zelf hangt van deze computer af (en van wat er nog meer draait); wat eromheen zit niet. Doel: samen binnen 0,7 s op een gewone telefoon, zeg vier keer zo traag.
+    const erom = Math.max(...uit.map((x) => x.s - (x.ms ?? 1400) / 1000));
+    eis(erom < .35, 'te laat, los van het rekenen: ' + JSON.stringify(uit));
+    return `na het eind van het woord: ${uit.map((x) => `${x.w} ${x.s.toFixed(2)} s (rekenen ${x.ms ?? 'te lang, dan telt de stem'}${x.ms ? ' ms' : ''})`).join(', ')}`;
   });
   await proef('uit de opslag, zonder net', { profiel: 'opslag', mic: plak(stilte(1), W.baa, stilte(3)) }, async ({ page }) => {
     await klaar(page); srv.o.gevraagd = [];
@@ -170,6 +171,10 @@ try {
     const u = await page.evaluate(async () => { const x = tot('mic'); zeg('mic'); await x; const a = beurt(['naam_baa']); setTimeout(() => zeg('stop'), 300); const eerste = (await a).hoe;
       navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('weg', 'NotFoundError')); const c = beurt(['naam_baa'], 20); setTimeout(() => binnenin().mic._stroom.getTracks()[0].stop(), 200); return [eerste, (await c).hoe]; });
     eis(String(u) === 'weg,geen', String(u));
+  });
+  await proef('een telefoontje: de microfoon is er, maar zwijgt', { mic: stilte(30) }, async ({ page }) => {
+    const u = await page.evaluate(async () => { const x = tot('mic'); zeg('mic'); await x; Object.defineProperty(binnenin().mic, 'gedempt', { get: () => true }); return beurt(['naam_baa'], 5); });
+    eis(u.hoe === 'geen', JSON.stringify(u));
   });
   await proef('de herkenner valt om, midden in een vraag', { mic: plak(stilte(1), W.qamar, stilte(3)), rem: 6, magFout: true }, async ({ page }) => {
     await klaar(page);

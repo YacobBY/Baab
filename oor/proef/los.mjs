@@ -10,7 +10,7 @@ async function proef(naam, doe) {
   n++;
   try { const zegt = await doe(); console.log(`  goed  ${naam}${zegt ? '  ' + zegt : ''}`); } catch (e) { mis++; console.log(`  FOUT  ${naam}\n        ${String(e.message).split('\n').slice(0, 6).join('\n        ')}`); }
 }
-const K = { leeg: -0.3, vast: ['v1', 'v2', 'v3'], kaart: { a: { zo: ['a', 'aa'], grens: -6 }, b: { zo: ['b'], grens: -9 }, v1: { zo: ['v'], grens: -9 }, v2: { zo: ['w'], grens: -9 }, v3: { zo: ['x'], grens: -9 } } };
+const K = { leeg: -1, vast: ['v1', 'v2', 'v3'], kaart: { a: { zo: ['a', 'aa'], grens: -6 }, b: { zo: ['b'], grens: -9 }, v1: { zo: ['v'], grens: -9 }, v2: { zo: ['w'], grens: -9 }, v3: { zo: ['x'], grens: -9 } } };
 const uit = (g, leeg = -3) => ({ leeg, past: { a: -20, aa: -20, b: -20, v: -20, w: -20, x: -20, ...g } });
 
 await proef('de kaartjes: wat gaat er mee, en wat past er', () => {
@@ -20,11 +20,13 @@ await proef('de kaartjes: wat gaat er mee, en wat past er', () => {
   assert.equal(kies(K, ['a'], uit({ a: -5.9 })), 'a');
   assert.equal(kies(K, ['a'], uit({ a: -6.5, aa: -6.5 })), 'a', 'twee schrijfwijzen tellen op');
   assert.equal(kies(K, ['a'], uit({ a: -6.5 })), '');
-  assert.equal(kies(K, ['a'], uit({ a: -2 }, -0.1)), '', 'er werd niets gezegd');
+  assert.equal(kies(K, ['a'], uit({ a: -4.5 }, -0.1)), '', 'waarschijnlijk werd er niets gezegd: dan moet het beter passen');
+  assert.equal(kies(K, ['a'], uit({ a: -3.5 }, -0.1)), 'a');
   assert.equal(kies(K, ['a'], uit({ a: -5, v: -1 })), '', 'een vast woord paste beter');
   assert.equal(kies(K, ['a', 'b'], uit({ a: -5, b: -7 })), 'b', 'het meest boven zijn eigen grens');
   assert.equal(kies(K, ['onbekend'], uit({})), 'onbekend', 'een kaartje dat we niet kennen: elke stem telt');
   assert.deepEqual(past(K, ['a'], uit({ a: -4 })).map(Math.round), [2]);
+  assert.equal(kies({ leeg: 1, vast: [], kaart: {} }, ['a'], uit({})), 'a', 'helemaal geen kaartjes: elke stem telt');
 });
 
 /** Speelt een rijtje [s, kans, kracht] af. `antwoord(vraag)` geeft wat de herkenner zegt; hij doet er `reken` s over. Geeft de uitslag met `t` = wanneer. */
@@ -82,6 +84,7 @@ await proef('een traag toestel, of een herkenner die omvalt: de stem telt', () =
 await proef('wie maar doorroept krijgt ook antwoord, en geruis houdt nooit eeuwig op', () => {
   const u = speel([[0.5, 0.01], [9, 0.9]]); assert.equal(u.soort, 'goed'); assert.ok(u.t < 2.4, `na ${u.t}`);
   const v = speel([[0.5, 0.01], [9, 0.9]], { antwoord: () => uit({ b: -1 }) }); assert.equal(v.soort, 'stem'); assert.ok(v.t < 4.5, `na ${v.t}`);
+  const st = speel([[1, 0.01], [12, 0.05, 0.2]], { antwoord: () => uit({}, -0.05) }); assert.equal(st.soort, 'stil', 'een stofzuiger'); assert.ok(st.t < 12, `na ${st.t}`);
   const w = speel(Array.from({ length: 200 }, () => [[0.3, 0.3], [0.3, 0.01]]).flat(), { antwoord: () => uit({}, -0.05) }); assert.equal(w.soort, 'stil'); assert.ok(w.t < 31, `na ${w.t}`);
 });
 await proef('zolang het spel praat is het oor dicht, en nog een halve tel erna', () => {

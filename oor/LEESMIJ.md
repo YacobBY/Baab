@@ -31,7 +31,7 @@ De berichten staan bovenaan `oor.js`.
 
 Bij elk id staat hoe de herkenner het zelf opschrijft, en een grens. Die grens is gemeten: bij iets heel anders (een andere klinker) komt een op de zeven keer toch zo hoog. Lager zetten helpt een kind nauwelijks en laat meer door; hoger zetten laat vooral "baa" vallen. Letters met een puntje of een dikke broer krijgen ook de Nederlandse klank erbij: een kind hoort het verschil tussen ح en ه nog niet.
 
-Een nieuw kaartje: zet het erin met `"grens": -12`, en meet. De twee vaste woorden (sjams, qamar) gaan altijd mee; past een daarvan beter, dan was het dat.
+Een nieuw kaartje: zet het erin met `"grens": -12` (voor een kort woord een goed begin), en laat `node oor/proef/meet.mjs lijst.tsv --grens` op opnames zeggen welke grens erbij hoort. De twee vaste woorden (sjams, qamar) gaan altijd mee; past een daarvan beter, dan was het dat.
 
 ## Gebruiken en toetsen
 
@@ -68,7 +68,40 @@ Een nieuw kaartje: zet het erin met `"grens": -12`, en meet. De twee vaste woord
 | een bestand komt beschadigd of oud binnen | controleert sha256, haalt het nog een keer op |
 | een oude browser zonder WebAssembly SIMD | geen herkenner: elke stem telt |
 
-GEMETEN
+## Gemeten (23 december 2026)
+
+Hele beurten, met dezelfde code en kaartjes als in het spel. De grenzen zijn bepaald op andere kinderen dan waar hier mee gemeten is. "Alles" = elke ruwe opname, ook de stille, afgeknipte en verkeerde: zo slecht is het op zijn ergst. "Nagekeken" = alleen opnames waar een ander luisterprogramma het woord ook in hoorde. De kinderen spreken thuis Arabisch.
+
+| de eerste keer | kinderen, alles: goed / stem / stil | kinderen, nagekeken: goed | Nederlandse computerstem | Arabische opname van het spel |
+|---|---|---|---|---|
+| Alif | 91 / 4 / 5 % (114) | 98 % (54) | 94 % (16) | goed |
+| Baa | 87 / 4 / 9 % (92) | 100 % (30) | 100 % (16) | goed |
+| Noen | 93 / 0 / 7 % (60) | 100 % (37) | 100 % (16) | goed |
+| Raa | 97 / 2 / 2 % (60) | 100 % (34) | 94 % (16) | goed |
+| baab | 94 / 0 / 6 % (114) | 100 % (61) | 100 % (16) | goed |
+| naab, naar, ranaa, baabaa | geen opnames | geen opnames | 100 % (4 x 16) | goed |
+| alle 28 letters | 91 / 3 / 6 % (500) | 99,6 % (1033) | 96 % (240) | 35 van 35 |
+
+| verder | |
+|---|---|
+| een andere letter of een ander woord telt toch als goed (250 per kaartje) | Alif 12, Baa 23, Noen 14, Raa 30, baab 18, naab 18, naar 18, ranaa 16, baabaa 30 %. Vaak met dezelfde klinker: taa voor baa |
+| bootjes, uit twee, drie of vier: het goede bootje / een ander | 98 / 1, 98 / 2, 97 / 3 % |
+| met zes stemmen door elkaar op de achtergrond, 20 of 10 dB zachter | 98 of 78 % goed, de rest is `stem` |
+| het spel praat zelf, uit de luidspreker met galm, 0 tot 0,3 s vertraagd (80 zinnen, 4 keer) | 0 van 320: het blijft stil. Zou het oor open staan: 91 % stem, 8 % goed |
+| tikken op tafel, kloppen op een deur, toetsen, klappen, voetstappen, glas, wind, stofzuiger, wekker, kerkklok | altijd stil |
+| hoesten, niezen (22 opnames van 5 s, vaak meer kuchen) | twee op de drie keer stem, een op de vijf stil; goed: bij Alif en baab een op de zeven, bij Baa een op de drie |
+| lachen (10) | de helft stil, de rest meestal stem |
+| muziek, hard (16) | de helft stil, de helft stem |
+
+Hoe kort "baa" van een kind is: midden 0,35 s stem, een op de twintig korter dan 0,14 s, de kortste 0,1 s.
+
+**Snelheid**, in Chromium, vanaf het echte eind van het woord tot de uitslag op de pagina: 0,2 tot 0,4 s op een Ryzen 9 5900X; op een vier keer zo traag toestel 0,5 tot 0,7 s; acht keer zo traag ongeveer 1 s. Rekenen kost 0,1 s per vraag, met een draad. 95 van de 100 keer is de eerste vraag (0,06 s na de stem) al genoeg. Het laden duurt 0,4 s uit de opslag; de herkenner neemt 112 MB geheugen.
+
+Hoofdstukje 1 is een keer helemaal gespeeld met dit oor, in Chromium, met een computerstem die om de twee tellen "baa", "alif" of "baab" roept: het liep door tot het eind.
+
+**Niet gemeten:** een echte telefoon, een kind dat thuis Nederlands spreekt, en Firefox en Safari.
+
+Ter vergelijking: met de vergelijking op letters (`docs/TECHNIEK.md`) was het 69 % van de letternamen en 79 % van de woorden, uit drie kaartjes die op elkaar lijken.
 
 ## Licentie
 

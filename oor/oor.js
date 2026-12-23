@@ -22,11 +22,12 @@ const VRAAG_MS = 8000;
 const NOG_EENS_MS = 20000;
 
 let meld = () => {};
-let beurt = null;                                // { nr, zonder, hersteld, wacht }
+let beurt = null;                                // { nr, open: loopt de microfoon, zonder: zoveel tellen kwam er geen geluid, wacht }
 let losNa = 0, weg = 0;                          // weg = hoe vaak de app al uit beeld was
 let spel = false, zweeg = -1e9;                  // zegt het spel nu iets, en wanneer hield het op
 const mic = new Microfoon((pcm) => blok(pcm));
-const luister = fetch(new URL('kaartjes.json', import.meta.url)).then((r) => r.json()).catch(() => ({ vast: [], grens: { zo: 0, ook: 0 }, kaart: {} })).then((k) => new Luister(k));
+const luister = fetch(new URL('kaartjes.json', import.meta.url)).then((r) => r.json()).catch(() => ({ leeg: 1, vast: [], kaart: {} }))      // zonder kaartjes telt elke stem
+  .then((k) => new Luister(k));
 let l = null;
 luister.then((x) => { l = x; });
 
@@ -60,8 +61,8 @@ let laatste = null;
 export const binnenin = () => ({ luister: l, mic, werkers, laatste });
 
 function blok(pcm) {
-  if (beurt) beurt.zonder = 0;
   if (mic.gedempt || document.hidden) return;    // een telefoontje: die stilte is geen stilte van het kind
+  if (beurt) beurt.zonder = 0;
   if (werkers.stem?.klaar) werkers.stem.w.postMessage({ soort: 'blok', pcm }, [pcm.buffer]); else neem(pcm, null);
 }
 
@@ -161,7 +162,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
   weg++;
   rond({ hoe: 'weg' });
-  mic.sluit();                                   // het lampje van de microfoon gaat uit
+  mic.sluit(true);                               // het lampje van de microfoon gaat uit
 });
 let mocht = '';
 /** Mag de microfoon al, of zet een groot mens hem later aan bij het slotje: dan hoort het spel dat meteen. */
