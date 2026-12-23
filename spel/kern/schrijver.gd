@@ -32,12 +32,13 @@ const BUIG := 0.2                      ## zo weinig buigt ze mee
 const BOCHT := 1.0
 const SMAL := 0.8                      ## zoveel smaller of breder schuift vanzelf recht (macht van e), en wat het kost
 const SCHEEL := 0.35
+const RECHT := 1.5                     ## smaller dan dit (macht van e) is een letter een rechte streep
 const KROM := 0.25                     ## wat rekken en scheef trekken kost
-const ZEKER := 0.38                    ## onder deze score is hij goed ...
+const ZEKER := 0.44                    ## onder deze score is hij goed ...
 const MARGE := 0.08                    ## ... als geen andere romp zoveel beter past
 const GAT := 0.13                      ## zo'n groot stuk mag er niet ontbreken
 const VEEL := 2.2                      ## zoveel keer de lijn die nodig is: dat is gekras, geen letter die iemand nog eens overtrok ...
-const EXTRA := 0.3                     ## ... en zoveel kost de lijn daarvoor (macht van e, boven een kwart te veel)
+const EXTRA := 0.6                     ## ... en zoveel kost de lijn daarvoor (macht van e, boven een kwart te veel)
 const NAAST := 17.0                    ## zo ver ernaast hoort het er nog bij ...
 const BIJNA := 0.4                     ## ... en gemiddeld niet meer dan dit; en als het ook op een andere letter lijkt ...
 const PRECIES := 0.13                  ## ... dan dit
@@ -71,7 +72,7 @@ static func bron() -> Dictionary:
 static func tekens() -> Array: return bron().keys()
 static func letter(teken: String) -> String: return teken.get_slice("_", 0)
 static func vorm(teken: String) -> String: return teken.get_slice("_", 1)
-static func romp(teken: String) -> Array[PackedVector2Array]: return _van(teken)["romp"]
+static func romp(teken: String) -> Array[PackedVector2Array]: return (_van(teken)["romp"] as Array[PackedVector2Array]).duplicate(true)
 static func puntjes(teken: String) -> PackedVector2Array: return (_van(teken)["puntjes"] as PackedVector2Array).duplicate()
 ## Wie dezelfde romp en dezelfde vorm heeft is familie: alleen aan de puntjes zie je wie het is.
 static func familie(teken: String) -> String: return _van(teken)["familie"]
@@ -170,33 +171,35 @@ static func letter_van(teken: String, boven: int, onder: int) -> String:
 
 ## Haalt de puntjes eruit: {"romp": [lijn, ...], "puntjes": het midden van elk puntje}. Een streepje geeft er twee. `schaal` = zo groot werd de letter verwacht.
 static func splits(teken: String, lijnen: Array, schaal := 1.0) -> Dictionary:
+	var groot := lijnen.map(func(l: PackedVector2Array) -> float: return kader([l]).size.length())
 	var rij := range(lijnen.size())
-	rij.sort_custom(func(a: int, b: int) -> bool: return kader([lijnen[a]]).size.length() > kader([lijnen[b]]).size.length())
-	var hoort: float = _van(teken)["groot"]
-	var maat := 1.0
-	var begin := 0
-	var romp_ := []
-	var los := []
-	for i: int in rij:                                               # de grootste streek is van de romp, en wat eraan vast zit ook
-		var l: PackedVector2Array = lijnen[i]
-		var groot := kader([l]).size.length()
-		if romp_.is_empty(): begin = i
-		else:
-			var eind := _bij_eind(l, romp_, EIND * maat)
-			if groot < LANG * maat and _ver(l, romp_) > VRIJ * maat and not (eind and groot > 1.5 * DIK * maat):
-				if groot > 4.0 * maat or i > begin or not eind: los.append(l)      # eerst even tikken op de pijl is geen puntje
-				continue
-			if groot < 4.0 * maat: continue                          # een tik op de lijn zelf zie je niet
-		romp_.append(l)
-		maat = clampf(kader(romp_).size.length() / hoort, 0.4, 2.0)
+	rij.sort_custom(func(a: int, b: int) -> bool: return groot[a] > groot[b])
+	if rij.is_empty(): return {"romp": [], "puntjes": PackedVector2Array()}
+	var begin: int = rij[0]
+	var maat := _maat(teken, rij.filter(func(i: int) -> bool: return groot[i] >= groot[begin] * 0.25).map(func(i: int) -> PackedVector2Array: return lijnen[i]))
+	var romp_ := [lijnen[begin]]                                     # de grootste streek is van de romp, en wat eraan vast zit ook
+	var k := 1
+	while k < rij.size():
+		var l: PackedVector2Array = lijnen[rij[k]]
+		var g: float = groot[rij[k]]
+		if g > LANG * maat or _ver(l, romp_) < VRIJ * maat or g > 1.5 * DIK * maat and _bij_eind(l, romp_, EIND * minf(maat, _maat(teken, romp_))):
+			if g > 4.0 * maat: romp_.append(l)                       # een tik op de lijn zelf zie je niet
+			rij.remove_at(k)
+			k = 1
+		else: k += 1
+	maat = _maat(teken, romp_)
+	var los := rij.slice(1).filter(func(i: int) -> bool: return i > begin or groot[i] > 4.0 * maat or not _bij_eind(lijnen[i], romp_, EIND * maat)).map(func(i: int) -> PackedVector2Array: return lijnen[i])      # eerst even op de pijl tikken is geen puntje
 	var vak := kader(romp_)
 	los.sort_custom(func(a: PackedVector2Array, b: PackedVector2Array) -> bool: return _naast(vak, a[0]) < _naast(vak, b[0]))
 	var uit := PackedVector2Array()
 	for l: PackedVector2Array in los: for p in _tel(l, DIK * maat):
-		if _naast(vak, p) > VER * maxf(maat, schaal) or range(uit.size()).any(func(k: int) -> bool: return uit[k].distance_to(p) < SAMEN * maat): continue
+		if _naast(vak, p) > VER * maxf(maat, schaal) or range(uit.size()).any(func(i: int) -> bool: return uit[i].distance_to(p) < SAMEN * maat): continue
 		uit.append(p)
 		vak = vak.expand(p)
 	return {"romp": romp_, "puntjes": uit}
+
+## Zo groot is wat er staat, naast de romp van `teken`.
+static func _maat(teken: String, lijnen: Array) -> float: return clampf(kader(lijnen).size.length() / _van(teken)["groot"], 0.4, 2.0)
 
 static func _naast(vak: Rect2, p: Vector2) -> float: return p.distance_to(p.clamp(vak.position, vak.end))
 
@@ -319,9 +322,9 @@ static func glad(l: PackedVector2Array) -> PackedVector2Array:
 static func leg_op(t: Vorm, d: Vorm, rondes := 3) -> Dictionary:
 	var nt := t.punt.size()
 	var nd := d.punt.size()
-	# smal of breed schrijven mag: eerst krijgt de tekening ongeveer de breedte van de letter
+	# smal of breed schrijven mag: eerst krijgt de tekening ongeveer de breedte van de letter. Een rechte streep heeft geen breedte: daar mag niets verdwijnen
 	var scheel := t.breed - d.breed
-	var rx := exp(clampf(scheel, -SMAL, SMAL) * 0.5)
+	var rx := exp(clampf(scheel, -SMAL, SMAL) * 0.5) if absf(t.breed) < RECHT else 1.0
 	var start := d.punt.duplicate()
 	var kant := d.kant.duplicate()
 	for j in nd:
