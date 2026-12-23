@@ -2,6 +2,7 @@
 extends Scherm
 ## "Voor grote mensen": hoe de ondertitel eruitziet, de microfoon, geluid, opnieuw beginnen, en wat het spel onthield. Alles blijft op dit toestel.
 
+const ONDER := 74.0                    ## hier staat de knop terug
 var _lijst := VBoxContainer.new()
 var _zeker := false
 
@@ -14,13 +15,21 @@ func begin(_g: Dictionary) -> void:
 	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(rol)
 	rol.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rol.offset_bottom = -ONDER - Hoofd.randen[3]
 	var marge := MarginContainer.new()
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var m := maxf(18.0, (size.x - 460.0) * 0.5)
-	for q: Array in [["left", m + Hoofd.randen[0]], ["right", m + Hoofd.randen[2]], ["top", 16.0 + Hoofd.randen[1]], ["bottom", 24.0 + Hoofd.randen[3]]]: marge.add_theme_constant_override("margin_" + str(q[0]), int(q[1]))
+	for q: Array in [["left", m + Hoofd.randen[0]], ["right", m + Hoofd.randen[2]], ["top", 16.0 + Hoofd.randen[1]], ["bottom", 20.0]]: marge.add_theme_constant_override("margin_" + str(q[0]), int(q[1]))
 	rol.add_child(marge)
 	marge.add_child(_lijst)
 	_lijst.add_theme_constant_override("separation", 10)
+	var terug_ := _maak_knop("terug", "Terug naar de deur", func() -> void: klaar.emit({}))      # altijd in beeld, hoe lang de bladzijde ook is
+	add_child(terug_)
+	terug_.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	terug_.offset_left = m + Hoofd.randen[0]
+	terug_.offset_right = -m - Hoofd.randen[2]
+	terug_.offset_top = -ONDER + 8.0 - Hoofd.randen[3]
+	terug_.offset_bottom = -8.0 - Hoofd.randen[3]
 	_vul()
 
 func _vul() -> void:
@@ -59,7 +68,6 @@ func _vul() -> void:
 			int(g.get("oor_goed", 0)), int(g.get("oor_stem", 0)), int(g.get("oor_stil", 0))])
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL). Stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0).", "Klein")
 	_tekst("Arabische stemmen: Rima Bitar (CC0); Nhaily Mustapha en Vion Nicolas, Shtooka Project (CC BY 3.0 US); Raghda, opgenomen door Akbarali, Lingua Libre (CC BY-SA 4.0). Geknipt en even hard gemaakt.", "Klein")
-	_knop("terug", "Terug naar de deur", func() -> void: klaar.emit({}))
 
 func _duur(s: int) -> String: return "%d minuten en %d tellen" % [s / 60, s % 60] if s > 0 else "nog geen keer helemaal"
 
@@ -68,6 +76,7 @@ func _label(tekst: String, soort: String) -> void:
 	l.text = tekst
 	l.theme_type_variation = soort
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_constant_override("line_spacing", -7)            # Andika is ruim
 	_lijst.add_child(l)
 func _kop(t: String) -> void: _label(t, "Kop")
 func _tekst(t: String, soort := "Klein") -> void: _label(t, soort)
@@ -78,16 +87,16 @@ func _kopje(t: String) -> void:
 	l.add_theme_font_size_override("font_size", 20)
 	_lijst.add_child(l)
 
-func _knop(naam: String, tekst: String, doe: Callable, aan := false) -> Button:
+func _knop(naam: String, tekst: String, doe: Callable, aan := false) -> void: _lijst.add_child(_maak_knop(naam, tekst, doe, aan))
+func _maak_knop(naam: String, tekst: String, doe: Callable, aan := false) -> Button:
 	var b := Button.new()
 	b.name = naam
 	b.text = tekst
-	b.theme_type_variation = "" if aan else "Zacht"
+	b.theme_type_variation = "Gekozen" if aan else "Zacht"
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.y = 48.0
 	b.pressed.connect(func() -> void: Geluid.speel("tik"))
 	b.pressed.connect(doe)
-	_lijst.add_child(b)
 	return b
 
 func _keus(naam: String, anders: Variant, keuzes: Array) -> void:

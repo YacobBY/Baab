@@ -4,7 +4,7 @@ extends RefCounted
 ## De kleuren, letters en het thema van het hele spel. Hoofd zet `Stijl.thema()` op het venster; daarna is een gewone Label,
 ## Button of PanelContainer vanzelf goed. Varianten (theme_type_variation):
 ##   Label   "Kop" (groot, knopletter)   "Klein" (16, het kleinste dat mag)   "Dier" (22, tekst van een dier)
-##   Button  "Zacht" (tweede keus, papier in plaats van paars)   "Rond" (klein vierkant knopje)
+##   Button  "Zacht" (tweede keus, papier in plaats van paars)   "Gekozen" (even groot als "Zacht", en paars: deze staat nu aan)   "Rond" (klein vierkant knopje)
 ##   PanelContainer  "Kaart" (een zin om te lezen)   "KaartAan" (de zin die nu gelezen wordt)
 
 const LEES := preload("res://letters/Leesletter-Regular.ttf")          ## leestekst: Andika, ingekort
@@ -44,8 +44,9 @@ static func thema() -> Theme:
 	_label(t, "Dier", LEES, MAAT_DIER)
 	_knop(t, "Button", PAARS, 22, Vector2(18, 12))
 	_knop(t, "Zacht", PAPIER, 18, Vector2(14, 8))
+	_knop(t, "Gekozen", PAARS, 18, Vector2(14, 8))
 	_knop(t, "Rond", PAPIER, 20, Vector2(10, 6))
-	for naam: String in ["Zacht", "Rond"]: t.set_type_variation(naam, "Button")
+	for naam: String in ["Zacht", "Gekozen", "Rond"]: t.set_type_variation(naam, "Button")
 	t.set_stylebox("panel", "PanelContainer", PixelVak.maak(PAPIER, RAND, Vector2(14, 10), 2))
 	t.set_stylebox("panel", "Panel", PixelVak.maak(PAPIER, RAND, Vector2(14, 10), 2))
 	for r: Array in [["Kaart", PAPIER], ["KaartAan", GEEL]]:
