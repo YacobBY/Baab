@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Komt het spel terug zonder internet, en komt een nieuwe versie vanzelf? Op een server als GitHub Pages, die de koppen voor het oor niet kan zetten.
-//   node gereedschap/spel/bezoek.mjs <map> [map met een nieuwere bouw]
+//   node gereedschap/spel/bezoek.mjs [map van een bouw] [map met een nieuwere bouw]
 // 1. het eerste bezoek; 2. nog eens, met de server uit; en met een tweede map: 3. de server is terug met de nieuwe versie; 4. die nog eens, met de server uit.
 // Laatste regel: BEZOEK GOED, of BEZOEK FOUT: <waarom>.
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import path from 'node:path';
 import { open, opties, wacht } from './besturing.mjs';
 import { serveer } from './serveer.js';
 
-const { _: [map = '', nieuw] } = opties(), profiel = fs.mkdtempSync(path.join(os.tmpdir(), 'baab-bezoek-'));
+const { _: [map, nieuw] } = opties(), profiel = fs.mkdtempSync(path.join(os.tmpdir(), 'baab-bezoek-'));
 const versie = (m) => /"index\.pck": "(\w+)"/.exec(fs.readFileSync(path.join(m, 'bestanden.js'), 'utf8'))[1];
 let spel, reden = '';
 const moet = (goed, wat) => { if (!goed) throw new Error(wat); };

@@ -36,6 +36,6 @@ schrijf('sw.js', bron)
 def weeg(namen): return sum(len(gzip.compress(lees(n), 6)) for n in namen) / 1e6
 motor, spel, pagina = weeg(['index.wasm', 'index.js']), weeg(['index.pck']), weeg([n for n in lijst if n != 'index.js' and not n.startswith('oor/')])
 oor = weeg([n for n in alles if n.startswith('oor/')])
-print('eerste bezoek: %.2f MB door gzip (motor %.2f, spel %.2f, pagina %.2f)%s' % (motor + spel + pagina, motor, spel, pagina, '; daarna het oor: %.1f MB' % oor if oor else ''))
+print('eerste bezoek: %.2f MB door gzip (motor %.2f, spel %.2f, pagina %.2f)%s' % (motor + spel + pagina, motor, spel, pagina, '; daarna het oor, hoogstens %.1f MB' % oor if oor else ''))
 if motor + spel + pagina > 12: print('LET OP: dat is meer dan de 12 MB uit docs/ONTWERP.md, hoofdstuk 12')
 PY

@@ -81,7 +81,7 @@ $GODOT_HEAD_INCLUDE
 <script>
 // Voor alles, in oud JavaScript: ook een oude browser krijgt een melding en geen leeg scherm.
 window.baabSchil = { fout: function (zin, knop, klein) {
-  document.getElementById('meldzin').textContent = zin;
+  document.getElementById('meldzin').textContent = zin = zin || 'Het spel komt niet binnen.\nIs er internet?';
   document.getElementById('meldknop').textContent = knop || 'Nog een keer';
   document.getElementById('meldklein').textContent = klein || '';
   document.getElementById('melding').hidden = false;
@@ -151,22 +151,23 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 }());
 </script>
 <script src="$GODOT_URL"></script>
-<script type="module">
+<script type="module" onerror="baabSchil.fout()">
 import { waker, grootUitKas } from './waker.js';
 import './brug.js';                        // zet window.BaabBrug neer; moet er zijn voor Godot start
 import './toestel.js';
 
 const schil = window.baabSchil, wachtvel = document.getElementById('wacht'), lichtjes = [...document.querySelectorAll('.licht')];
 const klaar = (naam) => console.log(`[proef] ${naam} ms=${Math.round(performance.now())}`);
-const GEEN_NET = 'Het spel komt niet binnen.\nIs er internet?';
 await waker();                             // kan de pagina een keer herladen (koppen, nieuwe versie)
 klaar('waker');
 grootUitKas();
 const mist = window.Engine ? Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED }) : ['Engine'];
-if (mist.length) schil.fout(window.Engine ? 'Dit toestel kan het spel niet laten zien.' : GEEN_NET, '', mist.join(', '));
+if (mist.length) schil.fout(window.Engine && 'Dit toestel kan het spel niet laten zien.', '', mist.join(', '));
 else {
   let laatst = performance.now();
-  const hond = setInterval(() => { if (performance.now() - laatst > 60000) { clearInterval(hond); schil.fout(GEEN_NET); } }, 5000);
+  const hond = setInterval(() => { if (performance.now() - laatst > 60000) { clearInterval(hond); schil.fout(); } }, 5000);
+  const mislukt = (e) => schil.fout('', '', String(e?.message || e)), stil = (e) => mislukt(e.reason);
+  addEventListener('unhandledrejection', stil);              // komt index.wasm niet, dan zegt Godot het alleen zo
   try {
     await new Engine($GODOT_CONFIG).startGame({ onProgress(nu, totaal) {
       laatst = performance.now();
@@ -177,7 +178,8 @@ else {
     wachtvel.classList.add('weg');
     setTimeout(() => wachtvel.remove(), 320);
     klaar('titel');
-  } catch (e) { schil.fout(GEEN_NET, '', String(e?.message || e)); }
+  } catch (e) { mislukt(e); }
+  removeEventListener('unhandledrejection', stil);
   clearInterval(hond);
 }
 </script>

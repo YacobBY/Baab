@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { serveer } from './serveer.js';
+import { serveer, UIT } from './serveer.js';
 
 const nodig = createRequire(import.meta.url);
 const { chromium } = nodig([process.env.PLAYWRIGHT_PAD, path.join(os.homedir(), '.cache/leesspel/playwright')].find((p) => p && fs.existsSync(p)) || 'playwright');
@@ -15,10 +15,17 @@ export const wacht = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const TEKENT = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 for (const sein of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.once(sein, () => process.exit(143));      // Playwright ruimt bij `exit` zijn browser op
 
-/** Opties van de opdrachtregel: argumenten zonder streepjes, en --naam waarde (of --naam alleen, voor wie in `vlaggen` staat). */
-export function opties(vlaggen = []) {
+/** De opdrachtregel: `_` = wat er zonder streepjes staat (de map van een bouw; anders die van bouw.sh zelf), --naam waarde, en --naam alleen voor wie in `vlaggen` staat. */
+export function opties(namen = [], vlaggen = []) {
   const o = { _: [] }, a = process.argv.slice(2);
-  while (a.length) { const w = a.shift(); if (!w.startsWith('--')) o._.push(w); else o[w.slice(2)] = vlaggen.includes(w.slice(2)) ? true : a.shift(); }
+  while (a.length) {
+    const w = a.shift(), naam = w.slice(2);
+    if (!w.startsWith('--')) o._.push(w);
+    else if (vlaggen.includes(naam)) o[naam] = true;
+    else if (namen.includes(naam)) o[naam] = a.shift();
+    else { console.error(`${w} ken ik niet; wel ${[...namen, ...vlaggen].map((n) => '--' + n).join(' ')}`); process.exit(2); }
+  }
+  o._[0] ??= UIT;
   return o;
 }
 

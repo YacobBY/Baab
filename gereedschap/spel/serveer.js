@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Kleine server om een bouw te openen, zonder afhankelijkheden.  (Naar Leesspel.)
-//   node gereedschap/spel/serveer.js <map> [poort]             http://localhost:8655/, alleen op deze computer
-//   node gereedschap/spel/serveer.js <map> [poort] --lan       voor een telefoon of tablet op hetzelfde netwerk, met een QR-code
+//   node gereedschap/spel/serveer.js [map] [poort]             http://localhost:8655/, alleen op deze computer; zonder map: wat bouw.sh het laatst maakte
+//   node gereedschap/spel/serveer.js [map] [poort] --lan       voor een telefoon of tablet op hetzelfde netwerk, met een QR-code
 // Een telefoon geeft de microfoon alleen aan een beveiligd adres (https), en ook het geluid van Godot start alleen daar. Dus maakt deze computer met --lan zelf een
 // certificaat (met openssl, in tmp/certificaat). De telefoon kent het niet en waarschuwt; daar tik je een keer doorheen, en dan doet alles het, behalve spelen
 // zonder internet: daarvoor wil een browser een echt certificaat.
@@ -10,6 +10,7 @@
 const http = require('http'), https = require('https'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8',
   '.wasm': 'application/wasm', '.png': 'image/png', '.ttf': 'font/ttf', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.gz': 'application/gzip' };
+const UIT = path.join(__dirname, '../../tmp/uit');                     // waar bouw.sh zijn bouw neerzet als je niets zegt
 const PAKT_IN = ['.html', '.js', '.mjs', '.json', '.txt', '.wasm', '.pck', '.ttf'];
 
 /** Geeft { srv, url }. koppen = de twee waarmee het oor met meer draden mag rekenen; GitHub Pages zet ze niet, daar doet sw.js het. */
@@ -37,7 +38,7 @@ function serveer({ map, poort = 0, gast = '127.0.0.1', koppen = true, slot = nul
     srv.listen(poort, gast, () => ok({ srv, url: `http${slot ? 's' : ''}://${gast === '127.0.0.1' ? 'localhost' : gast}:${srv.address().port}/` }));
   });
 }
-module.exports = { serveer };
+module.exports = { serveer, UIT };
 
 /** Het adres van deze computer op het netwerk in huis: van een echte netwerkkaart (geen VPN of docker), en liefst een met een weg naar buiten. */
 function thuisadres() {
@@ -60,8 +61,8 @@ function certificaat(adres) {
 }
 
 async function begin() {
-  const los = process.argv.slice(2), lan = los.includes('--lan'), [map, poort = 8655] = los.filter((x) => !x.startsWith('--'));
-  if (!map || !fs.existsSync(path.join(map, 'index.html'))) throw new Error('geef de map van een bouw:  node gereedschap/spel/serveer.js <map> [poort] [--lan]');
+  const los = process.argv.slice(2), lan = los.includes('--lan'), [map = UIT, poort = 8655] = los.filter((x) => x !== '--lan');
+  if (!fs.existsSync(path.join(map, 'index.html')) || !(+poort > 0)) throw new Error('zo:  node gereedschap/spel/serveer.js [map van een bouw] [poort] [--lan]');
   const gast = lan ? thuisadres() : '127.0.0.1';
   if (!gast) throw new Error('deze computer zit niet op een netwerk');
   const { url } = await serveer({ map, poort: +poort, gast, slot: lan ? certificaat(gast) : null }).catch((e) => { throw e.code === 'EADDRINUSE' ? new Error(`poort ${poort} is bezet; zet een andere achter de map`) : e; });
