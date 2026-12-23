@@ -150,12 +150,27 @@ func test_een_dof_bord_leest_niet() -> void:
 	waar(_b._letters[0].brom > 0.0, "de letter bromt")
 	_bord_weg()
 
+func test_een_wakkere_letter_op_een_dof_bord_zegt_alleen_zijn_naam() -> void:
+	Engine.time_scale = 12.0
+	_bord("findjaan", ["dof", "goud", "dof", "dof", "dof"])
+	_tik(_b.vak(1).get_center() - _b.position)
+	await _tot_stil()
+	gelijk(_zei, ["naam_noen"], "Noen is al wakker")
+	_bord_weg()
+
+func test_een_plaatje_van_het_hele_woord() -> void:
+	var s := Schrift.woord("baab")
+	for maat: int in [14, 24, 60]:
+		var t := s.beeld(maat, "dof")
+		waar((t.get_size() - s.kader().size * maat).length() < 8.0, "op maat %d: %s" % [maat, t.get_size()])
+		waar(t == s.beeld(maat, ["dof", "dof", "dof"]) and t != s.beeld(maat, ["goud", "dof", "weg"]), "onthouden per stand")
+
 func test_tikken() -> void:
 	Engine.time_scale = 12.0
 	_bord("baab", ["goud", "goud", "goud"])
 	var gevallen := [
-		[_b._pijl * Bord.PX + Vector2(8, 8), "pijl -1", ["naam_baa", "naam_alif", "naam_baa", "stuk_baa", "klank_baa", "woord_baab"]],
-		[_b._pijl * Bord.PX + Vector2(8, 8), "pijl -1", ["woord_baab"]],
+		[_b._pijl.get_center() * Bord.PX, "pijl -1", ["naam_baa", "naam_alif", "naam_baa", "stuk_baa", "klank_baa", "woord_baab"]],
+		[_b._pijl.get_center() * Bord.PX, "pijl -1", ["woord_baab"]],
 		[_b.vak(0).get_center() - _b.position, "letter 0", ["naam_baa", "stuk_ba"]],
 		[_b.vak(1).get_center() - _b.position, "letter 1", ["naam_alif", "klank_alif"]],
 		[_b.vak(1).get_center() - _b.position, "letter 1", ["naam_alif"]],          # nog eens: hij stapt uit het woord

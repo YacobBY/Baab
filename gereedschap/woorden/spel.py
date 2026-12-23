@@ -20,6 +20,7 @@ TABEL = [
     ("1.4", "", ["a"], "رَنَا بَابَا", ""),                                                                      # de hut; het roepbord
 ]
 LATER = "ت ث ي ز"                                           # letters die in verhaal 1 alleen even om de hoek kijken
+PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba"}       # het plaatje van licht (beeld/licht) bij een woord, als dat anders heet dan wat het betekent
 # =================================================
 
 ANDERS = {"ء": "hamza", "ة": "marboeta"}                    # geen van de 28, wel op een bord
@@ -55,7 +56,7 @@ def bord(w, nl, leesbaar):
         if leesbaar:                                         # wat hij hier zelf zegt, met zijn teken
             ls[-1]["zegt"] = klank(c, d[i][1], latijn(g)) if not _lang(d, i) else "klank_alif" if c in "اى" else "stuk_" + {"ي": "ie", "و": "oe"}[c]
     return {"ar": w, "teken": "".join(groep), "latijn": latijn(w), "nl": nl, "leesbaar": leesbaar, "letters": ls,
-            "hokjes": [{"tekst": t, "letters": n, "klank": klank(*d[n[0]], t), "dik": dik} for t, n, dik in hokjes(w)] if leesbaar else []}
+            "hokjes": [{"tekst": t, "letters": n, "klank": klank(*d[n[0]], t), "dik": dik} for t, n, dik in hokjes(w)] if leesbaar else []} | ({"plaatje": PLAATJE.get(w, nl)} if leesbaar else {})
 def bank():
     """woord -> wat het betekent; een naam betekent zichzelf"""
     lees = lambda f: [r.split("\t") for r in (HIER / f).read_text().splitlines()[1:] if r.strip()]

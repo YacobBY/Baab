@@ -166,16 +166,21 @@ static func _vul(tekens: Array, maat: int) -> Array[Rect2i]:
 			diep += p.y
 			if diep == 0.0 and ceili(p.x - 0.5) > ceili(van - 0.5): hier.append(Rect2i(ceili(van - 0.5), y, ceili(p.x - 0.5) - ceili(van - 0.5), 1))
 		rijen[y] = hier
-	var uit: Array[Rect2i] = []
-	for y: int in rijen: for s: Rect2i in rijen[y]: if s.size.x > 2 or not _stekel(s, rijen.get(y - 1, []), rijen.get(y + 1, [])): uit.append(s)
+	var uit: Array[Rect2i] = []                              # door het afronden steken er soms een paar kunstpixels uit een bocht, of missen ze: dat wordt weer glad
+	for y: int in rijen:
+		var vorig := uit.size()
+		for s: Rect2i in rijen[y]:
+			var kier := Rect2i(uit[-1].end.x, y, s.position.x - uit[-1].end.x, 1) if uit.size() > vorig else Rect2i()
+			if kier.size.x in range(1, 5) and _op_een_bocht(kier, rijen): uit[-1] = uit[-1].merge(s)
+			elif s.size.x > 4 or not _op_een_bocht(s, rijen): uit.append(s)
 	return uit
 
-## Een of twee kunstpixels die onder of boven een brede bocht uitsteken: dat ziet eruit als een stekel.
-static func _stekel(s: Rect2i, boven: Array, onder: Array) -> bool:
-	var raakt := func(rij: Array) -> int: return rij.reduce(func(m: int, r: Rect2i) -> int: return maxi(m, r.size.x) if r.position.x < s.end.x and r.end.x > s.position.x else m, 0)
-	var a: int = raakt.call(boven)
-	var b: int = raakt.call(onder)
-	return mini(a, b) == 0 and maxi(a, b) > 6
+## Ligt dit stukje boven op, of onder aan, een veel bredere streep, met aan de andere kant niets?
+static func _op_een_bocht(stukje: Rect2i, rijen: Dictionary) -> bool:
+	var breed := [0, 0]
+	for k in 2: for s: Rect2i in rijen.get(stukje.position.y + [-1, 1][k], []):
+		if s.position.x < stukje.end.x and s.end.x > stukje.position.x: breed[k] = maxi(breed[k], s.size.x)
+	return breed.min() == 0 and breed.max() > 6 * stukje.size.x
 
 ## De streepjes van een letter: zijn romp met zijn arm ("romp"), of zijn klinkertekens ("tekens").
 func strepen(i: int, maat: int, wat := "romp") -> Array[Rect2i]:
@@ -208,7 +213,8 @@ static func lichtje(r: int) -> Dictionary:
 		var licht := schijf(r + GLOED[0][0], Color(STIJL["gloed"]["vol"], 0.2))
 		for s: Array in [[r + 5, 0.34], [r + 3, 0.6]]: _druk(licht, schijf(s[0], Color(STIJL["gloed"]["vol"], s[1])), 0)
 		var leeg := schijf(r + 1, STIJL["bleek"]["rand"])
-		_druk(leeg, schijf(r - 1, Color(1, 1, 1, 0.25)), 0)
+		_druk(leeg, schijf(r, STIJL["bleek"]["licht"]), 0)
+		_druk(leeg, schijf(maxi(r - 2, 1), Color(1, 1, 1, 0.12)), 0)
 		var ver := r + 7
 		var straal := _leeg(Vector2i(2 * ver + 1, 2 * ver + 1), STIJL["gloed"]["vol"])
 		for x in range(r + 3, ver + 1): for d: Vector2i in [Vector2i(x, 0), Vector2i(-x, 0), Vector2i(0, x), Vector2i(0, -x)]: straal.set_pixelv(Vector2i(ver, ver) + d, Color(STIJL["gloed"]["vol"], 1.0 - 0.16 * (x - r - 3)))

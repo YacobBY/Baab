@@ -7,7 +7,8 @@
 | `woorden.tsv` | de lijst; wordt gemaakt, dus niet met de hand veranderen |
 | `kandidaten.tsv` | hier voeg je woorden toe of haal je ze weg (het derde vak: Engelse woorden die in het woordenboek moeten staan) |
 | `puntjes.tsv` | groepjes die op elkaar lijken: door puntjes, door klank, of alleen door klinkertekens |
-| `arabisch.py` | letters, vormen, ondertitel, ontbrekende tekens; **de tabel met de Nederlandse schrijfwijze staat bovenin** |
+| `arabisch.py` | letters, vormen, ondertitel (heel, of in hokjes per letter), ontbrekende tekens; **de tabel met de Nederlandse schrijfwijze staat bovenin** |
+| `spel.py` | maakt `spel/kern/woorden.json`: welke letters en borden er in welk hoofdstukje komen. **De tabel staat bovenin**; het stopt bij een woord dat daar nog niet kan |
 | `volgorde.py` | welke woorden kan een kind lezen bij welke volgorde van letters |
 | `WEGGELATEN.md`, `grof.txt` | wat eruit ging en waarom; woorden die niet mogen ontstaan |
 | `zoekop.py`, `kijkna.py`, `maak.py` | ophalen, nakijken, lijst maken |
@@ -19,6 +20,7 @@
 ## Gebruik
 ```
 python3 arabisch.py بَيْت الشَّمْس
+python3 spel.py                                          (na elke verandering in de tabel van spel.py of in arabisch.py)
 python3 volgorde.py "ا ب د ر | و ن ي ت | م س ك ل"       (--kort: alleen de tekenbare woorden)
 python3 volgorde.py --zoek                               (een minuut)
 python3 volgorde.py --zoek --klank 6                     (moeilijke klanken liever later)
@@ -28,7 +30,7 @@ python3 puntjes.py --gevaar                              (wat wordt met andere p
 python3 puntjes.py --uit بَيْت --ken "ا ب ن ر ت ي د و"     (alles wat op die romp kan ontstaan, met de letters die het kind kent)
 ```
 Een woord erbij: regel in `kandidaten.tsv`, dan `zoekop.py kandidaten.tsv`, `maak.py`, `puntjes.py`. `maak.py` stopt als er een klinkerteken mist, een woord te lang is of dubbel staat.
-Een klank anders schrijven: de tabel in `arabisch.py`, dan `maak.py` en `puntjes.py`. Tests: `arabisch_proef.py`.
+Een klank anders schrijven: de tabel in `arabisch.py`, dan `maak.py`, `puntjes.py` en `spel.py`. Tests: `arabisch_proef.py`; die zegt het ook als `woorden.json` niet meer klopt.
 
 ## Afspraken
 - **Zonder naamvalsuitgang**, zoals je een los woord zegt: بَيْت, niet بَيْتٌ. Woorden van "doen" staan in de vorm "hij deed" en houden hun laatste a (كَتَبَ, kataba); die hoort bij het woord. Dat geldt ook voor kleine woordjes als هُوَ en تَحْتَ.

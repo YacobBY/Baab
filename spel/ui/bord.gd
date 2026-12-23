@@ -17,13 +17,13 @@ signal getikt(soort: String, nr: int)  ## "letter", "hokje", "pijl" of "woord" (
 const KLANK := Color("1b6c8c")         ## deze kleur betekent overal in het spel: zo zeg je het
 const PX := PixelVak.PX
 const HOUT := {"om": Color("4d3428"), "lijst": Color("8a5a35"), "lijst_licht": Color("b07c4c"), "lijst_donker": Color("6b4227"), "vlak": Color("a8713f"),
-	"naad": Color("83532e"), "nerf": Color("9b663a"), "nerf_licht": Color("b37b47"), "beslag": Color("d8b45e"), "beslag_donker": Color("8a6424")}
+	"naad": Color("83532e"), "nerf": Color("9b663a"), "nerf_licht": Color("b37b47"), "beslag": Color("d8b45e"), "beslag_donker": Color("8a6424"), "schaduw": Color(0.18, 0.12, 0.2, 0.28)}
 const GROEN := {"rand": Color("23492b"), "licht": Color("a5d694"), "vol": Color("5a9a55"), "diep": Color("437c43")}      ## vol = de groene pijl van het tekenvlak
 const LIJST := 6                       ## dikte van de lijst, in kunstpixels
-const PIJL := Vector2(28, 21)
-const STIL := Color(0.82, 0.7, 0.75)   ## zoveel stiller zijn de letters ernaast dan
+const STIL := {"goud": Color(0.82, 0.7, 0.75), "dof": Color(0.84, 0.82, 0.86)}      ## zoveel stiller worden de letters ernaast
 const GROEI := 1.1                     ## een letter die oplicht is zoveel groter
 const HUP := 0.45                      ## s: zo lang springt een letter die er net staat
+const BEURT := 1.5                     ## s: slapende letters brommen zacht, om de beurt, van de eerste naar de laatste
 const PAUZE := 0.35                    ## s tussen twee rondes ...
 const ADEM := 0.12                     ## ... en tussen twee letters
 const NA := 0.32                       ## s: bij een lange klank gaat de tweede letter zoveel later aan
@@ -59,7 +59,7 @@ var _letters: Array[Stuk] = []
 var _hokjes: Array[Stuk] = []
 var _maat := 0                         ## van de letters ...
 var _nul := Vector2.ZERO               ## ... en waar de schrijfregel rechts begint
-var _pijl := Vector2.ZERO              ## linksboven
+var _pijl := Rect2()
 var _pijl_stuk := Stuk.new()
 var _vakken: Array[Rect2] = []         ## van de hokjes; bij "regel" is het er een
 var _los := 0                          ## deze letter stapt even uit het woord ...
@@ -83,6 +83,7 @@ var _vast := -1.0
 var _lagen := {}
 
 func _init() -> void:
+	name = "bord"
 	for naam: String in ["hout", "letters", "hokjes", "plaatje"]:
 		_lagen[naam] = Node2D.new()
 		_lagen[naam].draw.connect(Callable(self, "_teken_" + naam))
@@ -130,7 +131,7 @@ func _is_goud(ls: Array) -> bool: return ls.all(func(i: int) -> bool: return _le
 
 func _hangt(k: int) -> bool: return _is_goud(_w["hokjes"][k]["letters"] if ondertitel == "hokjes" else range(_letters.size()))
 
-## Een plaatje van licht boven het bord, uit beeld/licht; "" = weg. Bij het hele woord komt dat van zijn betekenis vanzelf even.
+## Een plaatje van licht boven het bord, uit beeld/licht; "" = weg. Bij het hele woord komt zijn eigen plaatje vanzelf even.
 func toon_plaatje(naam: String, hoe_lang := INF) -> void:
 	_plaatje_over = 0.0
 	if naam == "" or not Platen.heeft("licht", naam): return
@@ -146,13 +147,14 @@ func _leg() -> void:
 	if _s == null or size.x < 100.0: return
 	var b := (size / PX).floor()
 	var hoog := clampf(roundf(b.y * 0.155), 24.0, 38.0) if ondertitel != "geen" and _w["leesbaar"] else 0.0
+	var pijl := clampf(roundf(b.y * 0.044) * 4.0, 24.0, 40.0)
 	var binnen := Rect2(Vector2.ZERO, b).grow(-LIJST - 5.0)
-	var vak_ := Rect2(binnen.position, binnen.size - Vector2(PIJL.x + 8.0, hoog + 3.0))
+	var vak_ := Rect2(binnen.position, binnen.size - Vector2(pijl + 8.0, hoog + 3.0))
 	var k := _s.kader()
 	_maat = _s.past(vak_.size * 0.94)
-	var rechts := roundf(binnen.get_center().x + (k.size.x * _maat + 8.0 + PIJL.x) * 0.5)
-	_nul = Vector2(rechts - PIJL.x - 8.0 - k.end.x * _maat, vak_.get_center().y - k.get_center().y * _maat).round()
-	_pijl = Vector2(rechts - PIJL.x, _nul.y - roundf(_maat * 0.22 + PIJL.y * 0.5))
+	var rechts := roundf(binnen.get_center().x + (k.size.x * _maat + 8.0 + pijl) * 0.5)
+	_nul = Vector2(rechts - pijl - 8.0 - k.end.x * _maat, vak_.get_center().y - k.get_center().y * _maat).round()
+	_pijl = Rect2(rechts - pijl, _nul.y - roundf(_maat * 0.22 + pijl * 0.375), pijl, pijl * 0.75)
 	_vakken.clear()
 	var y := binnen.end.y - hoog
 	var grens := binnen.end.x
@@ -221,7 +223,7 @@ func wijs_stuk(k: int) -> void:
 func wijs_pijl() -> void:
 	wijs_niets()
 	_pijl_stuk.doel = 1.0
-	_wijs((_pijl.x + PIJL.x * 0.5) * PX)
+	_wijs(_pijl.get_center().x * PX)
 
 func _licht(i: int) -> void:
 	_letters[i].doel = 1.0
@@ -272,7 +274,7 @@ func _lees(rondes: PackedStringArray, buiten: bool) -> bool:
 				if not await _klink(_w["hokjes"][k]["klank"], nr): return false
 			"woord":
 				_wijs_alles()
-				if _plaatje_over != INF: toon_plaatje(_w["nl"], 60.0)
+				if _plaatje_over != INF: toon_plaatje(_w["plaatje"], 60.0)
 				if not await _klink("woord_" + woord, nr): return false
 		wijs_niets()
 		if ronde != rondes[-1] and not await _wacht(PAUZE, nr): return false
@@ -281,7 +283,7 @@ func _lees(rondes: PackedStringArray, buiten: bool) -> bool:
 func _wijs_alles() -> void:
 	wijs_niets()
 	for q: Stuk in _letters + _hokjes: q.doel = 1.0
-	if not Hoofd.rust: for i in _letters.size(): _letters[i].over = HUP + i * 0.07         # een golfje, van de eerste naar de laatste
+	if not Hoofd.rust: for q in _letters: q.over = HUP       # het springt als een geheel: de letters laten elkaar niet los
 	_wijs((_nul.x + _s.kader().get_center().x * _maat) * PX)
 	_zei = true
 	zegt.emit(_w["latijn"])
@@ -320,7 +322,7 @@ func _gui_input(e: InputEvent) -> void:
 
 ## Een vinger is breder dan een letter: alles is minstens 48 bij 48.
 func _wat_ligt_op(p: Vector2) -> Array:
-	if _ruim(Rect2(_pijl * PX, PIJL * PX)).has_point(p): return ["pijl", -1]
+	if _ruim(Rect2(_pijl.position * PX, _pijl.size * PX)).has_point(p): return ["pijl", -1]
 	if ondertitel == "hokjes": for k in _vakken.size():
 		var r := _ruim(Rect2(_vakken[k].position * PX, _vakken[k].size * PX))
 		if _hangt(k) and p.y > _vakken[k].position.y * PX and p.x >= r.position.x and p.x <= r.end.x: return ["hokje", k]
@@ -416,6 +418,7 @@ func _teken_hout() -> void:
 	var n: Node2D = _lagen["hout"]
 	var b := (size / PX).floor()
 	var stuk := func(r: Rect2, kleur: String, hoek := 0) -> void: PixelVak._vorm(n.get_canvas_item(), Rect2(r.position * PX, r.size * PX), HOUT[kleur], hoek)
+	stuk.call(Rect2(Vector2(1, 3), b - Vector2(2, 0)), "schaduw", 4)
 	stuk.call(Rect2(Vector2.ZERO, b), "om", 4)
 	stuk.call(Rect2(Vector2.ZERO, b).grow(-1.0), "lijst_donker", 3)
 	stuk.call(Rect2(Vector2(1, 1), b - Vector2(3, 3)), "lijst_licht", 3)
@@ -451,7 +454,7 @@ func _teken_letters() -> void:
 	for i: int in gaten + staat:
 		var gloed := maxf(_letters[i].aan, _aan * (0.2 + 0.04 * sin(_t * 1.3)) * (1.0 - fel))
 		if gloed > 0.02: _teken_letter(n, i, "gloed" if _letters[i].stand == "goud" else "gloed_kaal", "vul", Color(1, 1, 1, gloed))
-	for deel: String in ["rand", "vul"]: for i: int in staat: _teken_letter(n, i, _letters[i].stand, deel, Color.WHITE.lerp(STIL, fel * (1.0 - _letters[i].aan)))
+	for deel: String in ["rand", "vul"]: for i: int in staat: _teken_letter(n, i, _letters[i].stand, deel, Color.WHITE.lerp(STIL[_letters[i].stand], fel * (1.0 - _letters[i].aan)))
 	for i: int in staat: if _letters[i].stand == "goud":
 		var voet := _zet_neer(n, i)
 		for p in _s.lichtjes(i, _maat): Schrift.teken_lichtje(n, p.floor() - voet, int(Schrift.LICHTJE * _maat), _t + i * 1.3)
@@ -487,21 +490,23 @@ func _zet_neer(n: Node2D, i: int) -> Vector2:
 	var s := 1.0 + (GROEI - 1.0) * q.aan + 0.22 * sin(x * PI) * (1.0 - x)
 	var op := -9.0 * absf(sin(x * TAU)) * (1.0 - x)
 	if q.brom > 0.0: op += [-1.0, 1.0][_tik % 2] * minf(1.5, q.brom * 3.0)
-	elif q.stand == "dof" and not Hoofd.rust and fmod(_t + i * 1.13, 3.4) < 0.55: op += [0.0, 1.0][_tik % 2]      # slapende letters brommen zacht, om de beurt
+	elif q.stand == "dof" and not Hoofd.rust and int(_t / BEURT) % _letters.size() == i and fmod(_t, BEURT) < 0.5: op += [0.0, 1.0][_tik % 2]
 	n.draw_set_transform((_nul + voet + Vector2(0.0, op)).round() * PX, 0.0, Vector2(s, s) * PX)
 	return voet
 
 func _teken_pijl(n: Node2D) -> void:
 	var duw := 0.0 if Hoofd.rust else roundf(maxf(0.0, sin(_t * 5.0)) * 3.0 * _pijl_stuk.aan)      # hij duwt de kant op die je gaat
-	for laag: ImageTexture in _pijl_plaat(): n.draw_texture(laag, _pijl - Vector2(2.0 + duw, 2.0))
+	for laag: ImageTexture in _pijl_plaat(int(_pijl.size.x)): n.draw_texture(laag, _pijl.position - Vector2(2.0 + duw, 2.0))
 
-static var _pijlen: Array[ImageTexture] = []
-static func _pijl_plaat() -> Array[ImageTexture]:
-	if _pijlen.is_empty():
+static var _pijlen := {}
+## De groene pijl, zo breed (een viervoud): [de rand, de vulling].
+static func _pijl_plaat(breed: int) -> Array:
+	if not _pijlen.has(breed):
 		var vorm: Array[Rect2i] = []
-		for y in range(-10, 11): vorm.append(Rect2i(absi(y), y + 10, (int(PIJL.x) if absi(y) < 5 else 13) - absi(y), 1))
-		for b: Image in Schrift.relief(vorm, Rect2i(-2, -2, int(PIJL.x) + 4, int(PIJL.y) + 4), GROEN): _pijlen.append(ImageTexture.create_from_image(b))
-	return _pijlen
+		var half := breed * 3 / 8
+		for y in range(-half, half + 1): vorm.append(Rect2i(absi(y), y + half, (breed if absi(y) <= breed / 7 else half + 3) - absi(y), 1))
+		_pijlen[breed] = Schrift.relief(vorm, Rect2i(-2, -2, breed + 4, 2 * half + 5), GROEN).map(func(b: Image) -> ImageTexture: return ImageTexture.create_from_image(b))
+	return _pijlen[breed]
 
 func _teken_hokjes() -> void:
 	var n: Node2D = _lagen["hokjes"]
@@ -534,7 +539,8 @@ func _teken_plaatje() -> void:
 	if _plaatje_aan <= 0.0 or _plaatje == null: return
 	var n: Node2D = _lagen["plaatje"]
 	var maat := _plaatje.maat()
-	var s := lerpf(0.6, 1.0, smoothstep(0.0, 1.0, _plaatje_aan))
+	var plaats := (get_global_transform().origin.y - Hoofd.randen[1]) / maxf(get_global_transform().get_scale().y, 0.01) - 4.0      # wat er boven het bord vrij is
+	var s := (1.0 if maat.y * PX <= plaats else 0.75 if maat.y * PX * 0.75 <= plaats else 0.5) * lerpf(0.6, 1.0, smoothstep(0.0, 1.0, _plaatje_aan))
 	var zweef := 0.0 if Hoofd.rust else roundf(sin(_t * 1.6) * 2.0)
 	n.draw_set_transform(Vector2(size.x * 0.5, -4.0 + zweef * PX), 0.0, Vector2(s, s) * PX)
 	n.draw_texture(_plaatje.tex, Vector2(-roundf(maat.x * 0.5), -maat.y), Color(1, 1, 1, _plaatje_aan))

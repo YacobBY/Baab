@@ -16,8 +16,14 @@ const PUPIL := Color("3d2a38")
 var letter := ""
 var hoog := 60.0
 var praat := false
-var lichtjes := true                   ## heeft hij zijn lichtje al
-var goud := true
+var lichtjes := true:                  ## heeft hij zijn lichtje al
+	set(w):
+		lichtjes = w
+		queue_redraw()
+var goud := true:                      ## false = nog bleek
+	set(w):
+		goud = w
+		queue_redraw()
 
 var _om := Rect2i()                    ## om de letter en zijn lichtjes heen, in kunstpixels; het midden is (0, 0) van de figuur
 var _platen := {}
@@ -28,8 +34,8 @@ var _dik := 4                          ## halve dikte van de lijn
 var _doet := ""
 var _over := 0.0                       ## s: zo lang doet hij dat nog
 var _t := 0.0
-var _straks := 3.0                     ## s: dan doet hij iets uit zichzelf
-var _knip := 2.0
+var _straks := randf_range(2.0, 6.0)   ## s: dan doet hij iets uit zichzelf
+var _knip := randf_range(1.0, 4.0)     ## s: dan knippert hij
 var _blik := Vector2(-0.4, 0.2)        ## waar hij heen kijkt, -1 tot 1 ...
 var _wil := Vector2(-0.4, 0.2)
 var _kijk := 1.0
@@ -86,8 +92,8 @@ func _bouw() -> void:
 			for q in p: _stip(vorm, q)
 			if lijn.is_empty(): lijn = p
 		var kop := roundi(_dik * 1.4)
-		while kop < _dik * 3 and _raakt(lijn[kop]): kop += 1      # zijn ogen zitten niet voor een lichtje
-		_kop = lijn[kop]
+		while kop < mini(_dik * 3, lijn.size() - 1) and _raakt(lijn[kop]): kop += 1      # zijn ogen zitten niet voor een lichtje
+		_kop = lijn[mini(kop, lijn.size() - 1)]
 		_mond = lijn[mini(kop + roundi(_dik * 2.3), lijn.size() - 1)]
 	else:
 		var s := Schrift.letter(letter)
@@ -196,8 +202,9 @@ func _teken_gezicht(kop: Vector2, mond: Vector2) -> void:
 		_rond(p, q, PUPIL)
 		draw_rect(Rect2(p + Vector2(-q * 0.6, -q * 0.6).round(), Vector2.ONE * maxf(1.0, roundf(q * 0.5))), Color.WHITE)
 		draw_rect(Rect2(p + Vector2(q * 0.35, q * 0.35).round(), Vector2.ONE), Color(1, 1, 1, 0.7))
-	if praat and int(_t * 7.0) % 2 == 0: _rond(mond, 2, PUPIL)
-	else: for x in range(-2, 3): draw_rect(Rect2(mond + Vector2(x, -1.0 if absi(x) == 2 else 0.0), Vector2.ONE), PUPIL)
+	var lach := maxi(2, roundi(_dik * 0.45))
+	if praat and int(_t * 7.0) % 2 == 0: _rond(mond, lach, PUPIL)
+	else: for x in range(-lach, lach + 1): draw_rect(Rect2(mond + Vector2(x, -1.0 if absi(x) == lach else 0.0), Vector2.ONE), PUPIL)
 
 func _rond(m: Vector2, r: int, kleur: Color) -> void:
 	var t := Schrift.rondje(r, kleur)
