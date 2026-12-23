@@ -31,6 +31,7 @@ func woord(f: Font, maat: int, tekst: String, rechts: Vector2, kleur: Callable) 
 
 ## Letters op het scherm
 **Scheherazade New** (SIL, OFL) voor het Arabisch: het duidelijkst van de vijf die naast elkaar lagen, met ruim plaats voor klinkertekens, en van dezelfde makers als Andika, de leesletter van Leesspel, die hier de Latijnse regel doet. Playpen Sans Arabic lijkt op handschrift, maar schrijft twee puntjes als een streepje, zoals volwassenen dat doen: verwarrend voor wie de puntjes net leert. Maak er een ingekorte versie van, zoals `gereedschap/spel/letters.py` in Leesspel met Andika doet; "Scheherazade" en "SIL" zijn voorbehouden namen, dus die versie heet anders.
+**In het spel** is dat `spel/letters/Bordletter-Bold.ttf`: de vette, ingekort door `gereedschap/letters/letters.py`. Vet, omdat dun op een donker bord wegvalt.
 Klinkertekens zijn klein: onder de 40 eenheden zijn ze op een telefoon slecht te zien. Leeswoorden dus groot.
 In een woord schuiven de puntjes van buren naar elkaar toe: in بيت lijken er drie op een rij te staan. Rek de eerste woorden daarom uit met een verbindingsstreepje (tatweel, `ـ`): بَـيْـت. Dat laat ook goed zien dat de letters elkaar vasthouden.
 
@@ -44,7 +45,7 @@ In Scheherazade New is elke letter met puntjes gebouwd uit een romp en losse pun
 2. Teken van elke letter met puntjes alleen de romp: hetzelfde teken met een ander nummer. Zo blijft alles staan waar het stond als er een lichtje bij komt, ook het streepje erboven.
 3. Teken de lichtjes zelf, op de plek uit de tabel.
 
-De tabel (`klad/lichtjes.json`: 15 letters, 56 vormen, nummer van de romp en plek van elk lichtje) komt uit `klad/lichtjes.py`; het tekenen staat in `klad/lichtjes.gd`. Let op:
+De tabel (`spel/letters/lichtjes.json`: nummer van de romp en plek van elk lichtje, per letter en vorm) komt uit `gereedschap/letters/lichtjes.py`; het tekenen staat in `spel/kern/schrift.gd`. De eerste proef staat nog in `klad/`. Let op:
 - De nummers horen bij precies dat bestand van het lettertype. Na het inkorten van het lettertype maak je de tabel opnieuw, van de ingekorte versie.
 - Twee puntjes van een letter zitten in het lettertype tegen elkaar aan. Zet de lichtjes iets verder uit elkaar (in de proef 1,35 keer), en rek het woord uit met het verbindingsstreepje.
 
@@ -59,10 +60,12 @@ Gemeten met 28 ruwe letters en de nagemaakte kinderhand van Leesspel:
 | een heel andere letter goedgekeurd | 0 van 190 |
 | **een broertje met andere puntjes goedgekeurd** | **59 van 272 (22 %)**: ج als ح, خ als ح en غ als ع altijd, ث als ت meestal |
 
-Wat er dus bij moet:
+**Zo is het geworden** (`spel/kern/schrijver.gd`, dezelfde kinderhand, de letters van verhaal 1 en hun broertjes, `gereedschap/spel/test.sh schrijver`): goede letter goedgekeurd 97,8 % van 462; een broertje met andere puntjes 0,4 % van 252, en 98 % daarvan herkend als wie het wel is; een heel andere letter 3 van 456, en bij Baa en Alif los geen enkele. Nog niet door een kind geprobeerd, en de volgorde van de streken is nog niet nagekeken door iemand die Arabisch schrijft.
+
+Wat er dus bij moest:
 1. **De puntjes apart beoordelen.** Haal eerst de kleine streken eruit (wat klein is naast de rest). Beoordeel de romp zoals nu; tel daarna de puntjes en kijk of ze boven, onder of binnen de romp zitten. Een ander aantal is geen fout maar een andere letter, en dat is precies de grap van het spel. Twee puntjes die een kind als een streepje schrijft tellen als twee, maar pas als dat streepje minstens drie keer zo lang is als dik. Korter is het één uitgesmeerd puntje.
    Welke letter het dan is hangt van de romp af: alleen het tandje (vooraan en midden in een woord) hebben ب ت ث ن ي samen. Los is ن dieper en ي heel anders. De tabel staat in `VERHAAL.md`, "Zo gaat een andere letter".
-2. **De echte vormen.** De ruwe streken in `klad/letters-klad.json` zijn uit het hoofd gemaakt. Leg ze over Scheherazade New heen, en laat iemand die Arabisch schrijft naar volgorde en richting kijken. Puntjes van rechts naar links.
+2. **De echte vormen.** De ruwe streken in `klad/letters-klad.json` zijn uit het hoofd gemaakt. In het spel komen ze uit het lettertype zelf (`gereedschap/streken/streken.py`): de gleuf ligt precies over de letter van het bord. Nog te doen: iemand die Arabisch schrijft kijkt naar volgorde en richting. Puntjes van rechts naar links.
 3. **De vormen in een woord.** Begin, midden en eind: 22 letters hebben er vier, zes letters (ا د ذ ر ز و) twee. Begin en midden verschillen vaak alleen door het lijntje rechts, dus het zijn ongeveer 80 echt verschillende tekeningen, en veel daarvan zijn dezelfde romp met andere puntjes.
 4. **Een heel woord schrijven:** letter voor letter in het woord, met de rest er al staand. Leesspel doet dat met een gat in het bord (`schermen/letterbord/bord.gd`); hier moet het gat de vorm van die plek in het woord hebben.
 

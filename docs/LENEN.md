@@ -160,7 +160,7 @@ beeld/gemeen.png
 
 Vanuit de map `spel/` van Leesspel: `grep '^[a-z]' lijst.txt | xargs cp --parents -t <nieuw project>`. De `.import`- en `.uid`-bestanden hoeven niet mee: Godot maakt ze en komt op dezelfde instellingen uit.
 
-2. **Zet erbij:** `letters/ScheherazadeNew-Regular.ttf` met haar OFL-tekst (SIL, https://software.sil.org/scheherazade/), en `kern/letters.json` met Arabische streken. Genoeg om te beginnen:
+2. **Zet erbij** (dit is gedaan; het spel gebruikt nu de ingekorte `letters/Bordletter-Bold.ttf`): `letters/ScheherazadeNew-Regular.ttf` met haar OFL-tekst (SIL, https://software.sil.org/scheherazade/), en `kern/letters.json` met Arabische streken. Genoeg om te beginnen:
 
 `kern/letters.json`
 ```json
