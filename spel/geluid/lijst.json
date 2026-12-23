@@ -1,5 +1,5 @@
 {
-  "geluiden": {
+ "geluiden": {
   "tik": ["knop", 1],
   "hint": ["knop", 1],
   "blad": ["knop", 1],
@@ -44,5 +44,10 @@
   "film_vlucht": ["film", 1],
   "film_ochtend": ["film", 1],
   "vondst": ["deun", 1],
-  "einde": ["deun", 1]}, "sfeer": {
-  "zee": 16.0}, "sfeer_db": -13.0}
+  "einde": ["deun", 1]
+ },
+ "sfeer": {
+  "zee": 16.0
+ },
+ "sfeer_db": -13.0
+}

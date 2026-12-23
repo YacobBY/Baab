@@ -11,7 +11,7 @@ Niets is schel: in 2,5 tot 6 kHz, waar een oor het gevoeligst is, komt geen gelu
 from klank import *
 
 LUIDHEID = {"knop": -30.0, "grap": -23.0, "dier": -23.0, "ding": -24.0, "natuur": -25.0, "stap": -31.0, "deun": -23.0, "ver": -29.0,
-    "licht": -25.0, "slaap": -24.5, "film": -25.0}
+    "licht": -25.0, "slaap": -24.5, "film": -22.5}
 SCHERP = {False: -28.0, True: -30.5}          # LUFS in 2,5 tot 6 kHz; strenger voor een toon (True) dan voor geruis
 LIJST = {}          # naam -> (soort, uitleg, keer, functie)
 

@@ -70,6 +70,7 @@ func test_hoog_laag_en_om_de_beurt() -> void:
 		var nu: String = Geluid._geluid("brom").resource_path
 		waar(nu != vorige, "niet twee keer hetzelfde gebrom")
 		vorige = nu
+	waar(Geluid.bestaat("brom_2") and Geluid._geluid("brom_2").resource_path.ends_with("brom_2.ogg"), "met een nummer erbij precies die")
 	_eind()
 
 ## Een lang geluid (de film) wordt niet afgekapt door korte erna.

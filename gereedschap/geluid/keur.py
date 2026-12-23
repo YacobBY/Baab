@@ -7,7 +7,7 @@
 Meten zegt: even hard als bedoeld, te horen op een telefoon, niet schel, geen klik aan het begin of eind, en de noten die het horen te zijn. Of het MOOI is,
 en of je hoort wat het moet zijn, zegt alleen een mens: open luister.html.
 """
-import base64, html, os, sys
+import base64, html, json, os, sys
 from multiprocessing import Pool
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -20,14 +20,8 @@ NIEUW = [n for n, l in effecten.LIJST.items() if l[3].__module__ == 'stad']
 KREUNT = {'poort_open', 'deur_titel'}          # krakend hout is een reeks tikjes, dus daar horen sprongen in de golf
 L = stad.LETTER
 # Wat er te horen moet zijn: (s na het begin, noot)
-def tijden(noten, tel, bij=0.0):
-    uit = []
-    for m, l in noten: uit.append((round(bij, 3), m)); bij += l * tel
-    return uit
-NOTEN = {**{'letter_' + n: [(0.11 if n == 'raa' else 0, m)] for n, m in L.items()}, 'vondst': [(0, stad.D5), (0.15, stad.G5), (0.3, stad.B5)], 'lichtje_land': [(0.095, stad.G6)],
-    'deur_titel': tijden([(m, 1) for m in L.values()], 0.13, 0.5), 'einde': tijden(stad.LIEDJE[:3] + [(stad.G5, 1.5), (stad.E5, 0.5), (stad.A5, 1), (stad.FIS5, 1), (stad.G5, 3)], 0.48),
-    'film_nacht': tijden(stad.LIEDJE + [(stad.E5, 1), (stad.D5, 1), (stad.B4, 2), (stad.D5, 1), (stad.B4, 0.5), (stad.E5, 0.5), (stad.G5, 2), (stad.A5, 2)], 0.62, 0.6),
-    'film_ochtend': tijden(stad.LIEDJE[:3] + [(stad.G5, 1.5), (stad.A5, 0.5), (stad.B5, 3)], 0.5, 4.0)}
+NOTEN = {**{'letter_' + n: [(0.11 if n == 'raa' else 0, m)] for n, m in L.items()}, 'lichtje_land': [(0.095, stad.G6)],
+    **{n: [(bij + tel * sum(l for _, l in noten[:i]), m) for i, (m, _) in enumerate(noten)] for n, (bij, tel, noten) in stad.WIJS.items()}}
 fouten = []
 def eis(ja, tekst):
     if not ja: fouten.append(tekst)
@@ -68,22 +62,25 @@ def teken(m, x):
 
 STIJL = '''body { margin: 0 auto; max-width: 1080px; padding: 16px; font: 17px/1.45 system-ui, sans-serif; color: #4b3f52; background: #fff7ec; }
 .vak { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; } .kaart { background: #fffaf0; border: 1px solid #e6d9ea; padding: 10px; } .kaart img { width: 100%; }
-audio { width: 100%; } small { color: #6b5876; } table { border-collapse: collapse; font-size: 14px; } td, th { border-top: 1px solid #e6d9ea; padding: 3px 10px; text-align: right; } td:first-child { text-align: left; }'''
+audio { width: 100%; } small { color: #6b5876; } table { border-collapse: collapse; font-size: 14px; } td, th { border-top: 1px solid #e6d9ea; padding: 3px 10px; text-align: right; } td:first-child { text-align: left; }
+button { font: inherit; color: inherit; background: #cbb9e6; border: 2px solid #6b5876; padding: 8px 14px; min-height: 48px; margin: 0 4px 8px 0; cursor: pointer; }'''
 def vel(alles):
     """Een bestand om te openen: alles zit erin, ook het geluid."""
     bin_ = lambda pad: base64.b64encode(open(pad, 'rb').read()).decode()
     def kaart(m):
         beeld = '<img alt="" src="data:image/png;base64,%s">' % bin_('%s/%s.png' % (VEL, m['pad'])) if m['naam'] in NIEUW else ''
-        return '<div class="kaart"><b>%s</b> <small>%s, %.2f s</small><br>%s<audio controls preload="none" src="data:audio/ogg;base64,%s"></audio>%s</div>' % (m['pad'], m['soort'], m['duur'], html.escape(m['uitleg']), bin_(os.path.join(maak.UIT, m['pad'] + '.ogg')), beeld)
+        return '<div class="kaart"><b>%s</b> <small>%s, %.2f s</small><br>%s<audio id="%s" controls preload="none" src="data:audio/ogg;base64,%s"></audio>%s</div>' % (m['pad'], m['soort'], m['duur'], html.escape(m['uitleg']), m['pad'], bin_(os.path.join(maak.UIT, m['pad'] + '.ogg')), beeld)
     rij = ''.join('<tr><td>%s<td>%s<td>%.2f<td>%.1f<td>%s<td>%s<td>%.0f<td>%.0f' % (m['pad'], m['soort'], m['duur'], m['luid'], *('%.1f' % m[k] if k in m else '' for k in ('telefoon', 'schel')), m['begin'], m['eind']) for m in alles)
-    woorden = {'baab': 'baa alif baa', 'naab': 'noen alif baa', 'naar': 'noen alif raa', 'ranaa': 'raa noen alif', 'baabaa': 'baa alif baa alif', 'het begin van het liedje': 'alif baa noen raa'}
-    knoppen = ' '.join('<button onclick="speel(\'%s\')">%s</button>' % (l, w) for w, l in woorden.items())
+    woorden = {'het begin van het liedje': 'alif baa noen raa', 'baab': 'baa alif baa', 'naab': 'noen alif baa', 'naar': 'noen alif raa', 'ranaa': 'raa noen alif', 'baabaa': 'baa alif baa alif'}
+    knop = lambda tekst, wat: '<button onclick="speel(%s)">%s</button> ' % (html.escape(json.dumps(wat)), tekst)          # wat = [[geluid, wanneer in s], ...]
+    samen = ''.join(knop(w, [['letter_' + n, 0.42 * i] for i, n in enumerate(l.split())]) for w, l in woorden.items())
     with open(VEL + '/luister.html', 'w') as f:
         f.write('<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Het geluid van Baab</title><style>%s</style><h1>Het geluid van Baab</h1>' % STIJL
-            + '<p>Alles is uitgerekend en nagemeten. Of het <b>mooi</b> is kon nog niemand horen: luister liefst op een telefoon, op gewone sterkte. Hoor je wat het moet zijn? Is iets te hard, te scherp of eng?</p><h2>De letters na elkaar</h2><p>%s</p>' % knoppen
+            + '<p>Alles is uitgerekend en nagemeten. Of het <b>mooi</b> is kon nog niemand horen: luister liefst op een telefoon, op gewone sterkte. Hoor je wat het moet zijn? Is iets te hard, te scherp of eng?</p>'
+            + '<h2>De letters na elkaar, en de film</h2><p>%s</p><p>%s%s</p>' % (samen, knop('de film van het begin (28 tellen)', list(stad.FILM.items())), knop('stil', []))
             + '<h2>Nieuw voor Baab</h2><div class="vak">%s</div><h2>Uit Leesspel</h2><div class="vak">%s</div>' % tuple(''.join(kaart(m) for m in alles if (m['naam'] in NIEUW) == q) for q in (True, False))
             + '<h2>Gemeten</h2><table><tr><th>geluid<th>soort<th>s<th>LUFS<th>telefoon (dB)<th>schel (dB, onder 1)<th>begin (dB)<th>eind (dB)%s</table>' % rij
-            + '<script>const T = {%s}; function speel(l) { l.split(" ").forEach((n, i) => setTimeout(() => new Audio("data:audio/ogg;base64," + T[n]).play(), i * 420)); }</script>' % ', '.join('%s: "%s"' % (n, bin_(os.path.join(maak.UIT, 'letter_%s.ogg' % n))) for n in L))
+            + '<script>let bezig = []; function speel(wat) { bezig.forEach((b) => { clearTimeout(b.t); b.pause(); }); bezig = wat.map(([n, s]) => { const a = document.getElementById(n).cloneNode(); a.t = setTimeout(() => a.play(), s * 1000); return a; }); }</script>')
 
 if __name__ == '__main__':
     os.makedirs(VEL, exist_ok=True)

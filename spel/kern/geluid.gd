@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Node
 ## Alle geluid: losse geluidjes, de zee, en de stemmen. De bestanden maakt gereedschap/geluid/maak.py; wat er is staat in geluid/lijst.json.  (Naar Leesspel.)
-##   Geluid.speel("plons", -6.0)      geluid/plons.ogg; van "brom" zijn er drie, en hij neemt steeds een andere. Is het er niet, dan blijft het stil
+##   Geluid.speel("plons", -6.0)      geluid/plons.ogg; van "brom" zijn er drie en neemt hij steeds een andere, "brom_2" is precies die. Er niet? Dan stil
 ##   Geluid.toon("tinkel", 7, -14.0)  hetzelfde geluid, zeven halve tonen hoger
 ##   Geluid.stap()                    een voetstap; "grond" in plek.json zegt waarop: "steen" (ook als er niets staat) of "hout"
 ##   Geluid.sfeer("zee")              wat er op een plek doorklinkt; "" = niets. De instelling "achtergrond" zet het uit
-##   Geluid.stem("nl/stip")           de opname stem/nl/stip.ogg; true = die is er. Er klinkt er hoogstens een, en al het andere zakt dan
-##   Geluid.demp(true)                het oor luistert: alles is in ZAKT s stil. demp(false): het komt terug, behalve wat nog naklonk
+##   Geluid.stem("nl/stip")           de opname stem/nl/stip.ogg; true = die is er. Er klinkt er hoogstens een, en al het andere zakt dan. stem("") = zwijg()
+##   Geluid.demp(true)                het oor luistert: alles is in ZAKT s stil. demp(false): de zee komt terug, wat nog naklonk niet (zo stopt ook de film)
 ##
 ## Na elke stem() komt precies een keer stem_klaar met die id: als hij uit is, als hij afgebroken wordt, en ook als de opname er niet is, na ongeveer zo lang
 ## als het zou duren. Wie wacht komt dus altijd verder. Breekt een nieuwe stem hem af, dan is praat() op dat moment al waar: er klinkt iets anders.
@@ -128,7 +128,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_lijst = JSON.parse_string(FileAccess.get_file_as_string(MAP + "lijst.json"))
 	_bus = AudioServer.bus_count
-	AudioServer.add_bus()
+	AudioServer.bus_count += 1                  # niet add_bus(): die zet de nieuwe in de browser VOOR de hoofdkraan, en dan draai je aan de verkeerde (4.7.2)
 	AudioServer.set_bus_name(_bus, "rest")
 	_laag.ronden = _lijst["sfeer"]
 	_laag.db = _lijst["sfeer_db"]
@@ -190,7 +190,9 @@ func sfeer(naam: String) -> void:
 	if naam != "" and not _laag.ronden.has(naam): _mist(naam)
 	_plek_laag = naam if _laag.ronden.has(naam) else ""
 
-func bestaat(naam: String) -> bool: return _lijst["geluiden"].has(OOK.get(naam, naam))
+func bestaat(naam: String) -> bool:
+	var echt: String = OOK.get(naam, naam)
+	return _lijst["geluiden"].has(echt) or ResourceLoader.exists(MAP + echt + ".ogg")
 
 func _klink(naam: String, db: float, hoogte: float) -> void:
 	var s := _geluid(naam)
@@ -208,7 +210,7 @@ func _geluid(naam: String) -> AudioStream:
 		_mist(naam)
 		return null
 	var echt: String = OOK.get(naam, naam)
-	var keer := int(_lijst["geluiden"][echt][1])
+	var keer := int(_lijst["geluiden"].get(echt, ["", 1])[1])
 	if keer > 1:
 		var i := randi_range(1, keer - 1)
 		if i >= int(_laatst.get(echt, 0)): i += 1              # niet twee keer dezelfde achter elkaar
@@ -225,6 +227,9 @@ func _mist(naam: String) -> void:
 # ------------------------------------------------------------------ stemmen
 
 func stem(id: String) -> bool:
+	if id == "":
+		zwijg()
+		return false
 	var was := _id
 	var pad := stemmap + id + ".ogg"
 	var is_er := ResourceLoader.exists(pad) and not _gedempt
@@ -266,8 +271,8 @@ func _stem_af() -> void:
 	_klinkt = false
 	_klaar(was)
 
-## Wie wacht mag door. Nooit midden in een andere stem_klaar, dan een beeld later: praat iemand dan meteen verder, dan breken twee verhalen elkaar af, en
-## vloog alles in een beeld voorbij.
+## Wie wacht mag door. Nooit midden in een andere stem_klaar, maar dan een beeld later: anders schieten twee die elkaar afbreken (het verhaal, en een kind dat
+## op letters tikt) in een beeld door al hun zinnen heen.
 func _klaar(id: String) -> void:
 	if _meldt:
 		_later.append(id)

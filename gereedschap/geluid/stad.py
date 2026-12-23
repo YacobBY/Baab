@@ -17,6 +17,9 @@ G2, C3, D3, E3, FIS3, G3, A3, B3, C4, D4, E4, FIS4, G4 = 43, 48, 50, 52, 54, 55,
 A4, B4, D5, E5, FIS5, G5, A5, B5, D6, E6, G6 = 69, 71, 74, 76, 78, 79, 81, 83, 86, 88, 91
 LETTER = {'alif': B4, 'baa': D5, 'noen': E5, 'raa': G5}
 LIEDJE = [(B4, 1), (D5, 0.5), (E5, 0.5), (G5, 2)]                    # (noot, tellen)
+# Hoe het verder gaat: geluid -> (begin in s, s per tel, noten). keur.py luistert na of ze er ook echt zo in zitten.
+WIJS = {'deur_titel': (0.5, 0.13, [(m, 1) for m in LETTER.values()]), 'vondst': (0, 0.15, [(D5, 1), (G5, 1), (B5, 1)]), 'einde': (0, 0.48, LIEDJE[:3] + [(G5, 1.5), (E5, 0.5), (A5, 1), (FIS5, 1), (G5, 3)]),
+    'film_nacht': (0.6, 0.62, LIEDJE + [(E5, 1), (D5, 1), (B4, 2), (D5, 1), (B4, 0.5), (E5, 0.5), (G5, 2), (A5, 2)]), 'film_ochtend': (4.0, 0.5, LIEDJE[:3] + [(G5, 1.5), (A5, 0.5), (B5, 3)])}
 
 # ------------------------------------------------------------------ instrumenten: f(noot, s, sterkte, toeval) -> rij
 def speeldoos(m, d, v, r):
@@ -35,8 +38,8 @@ def ocarina(m, d, v, r):
     s = np.sin(np.minimum(1, t / 0.045) * np.pi / 2) * np.sin(np.clip((e - t) / 0.09, 0, 1) * np.pi / 2) * (0.88 + 0.12 * np.exp(-t / 0.25))
     return (toon(f, (1, 0.12, 0.09, 0.02)) + 0.14 * ruisglij(e, r, np.full(n_(e), h * 2), 0.5)) * s * v
 
-def wijs(uit, instrument, tel, noten, bij, v, r):
-    """Zet een wijsje in `uit`: noten = [(noot, tellen), ...]"""
+def wijs(uit, instrument, v, r, bij, tel, noten):
+    """Zet een wijsje in `uit`, vanaf `bij` s; noten = [(noot, tellen), ...]"""
     for m, l in noten: leg(uit, instrument(m, l * tel, v * r.uniform(0.94, 1.03), r), bij); bij += l * tel
 def leg_deken(uit, r, v, *stukken):
     """stukken = [(begin, duur, (noten)), ...]"""
@@ -58,12 +61,12 @@ def hm_(r, d, noten, mond, vals=0.0, tril=0.006):
     return filter_(uit, 'low', 1100, 1)
 
 # ================================================================== de letters
-def letter_(m, r, f=1.0, pluk=0.0, tik=(), lang=1.0):
-    """Een houten staafje en een snaar samen: warm en kort. f: hoe de toon beweegt (kromme, 1 = recht); pluk: wanneer de snaar komt; tik: [(s, sterkte)] stuitertjes erna."""
-    d = 1.05 * lang; g = np.ones(n_(d)) * f * hz(m)
-    x = toon(g) * omhul(d, 0.004, 1.5 * lang) + 0.24 * toon(g * 2) * omhul(d, 0.003, 0.7) + 0.09 * toon(g * 3) * omhul(d, 0.002, 0.4) + 0.14 * toon(g * 3.93) * omhul(d, 0.002, 0.13)
-    x = 0.8 * (x + 0.16 * toon(g / 2, (1, 0.3)) * omhul(d, 0.01, 0.9)); leg(x, snaar(hz(m), d, r, 0.85, 0.994, 0.35), pluk, 0.5)
-    for t, s in ((0, 0.15), *tik): leg(x, tikje(r, 0.012, 400, 2500) + 0.6 * hout_(1000, 0.012), t, s)
+def letter_(m, r, f=1.0, land=0.0, tik=(), lang=1.0):
+    """Een houten staafje en een snaar samen: warm en kort. f: hoe de toon beweegt (kromme, 1 = recht); land: zo lang glijdt hij alleen, dan pas komen hout en snaar; tik: [(s, sterkte)] stuitertjes erna."""
+    d = 1.05 * lang; h = hz(m); x = 0.8 * toon(np.ones(n_(d)) * f * h) * omhul(d, 0.004, 1.5 * lang, land)
+    leg(x, toon(np.full(n_(d - land), h), (0, 0.24, 0.09)) * omhul(d - land, 0.003, 0.6) + 0.14 * toon(np.full(n_(d - land), h * 3.93)) * omhul(d - land, 0.002, 0.13) + 0.16 * toon(np.full(n_(d - land), h / 2), (1, 0.3)) * omhul(d - land, 0.01, 0.9), land, 0.8)
+    leg(x, snaar(h, d, r, 0.85, 0.994, 0.35), land, 0.5)
+    for t, s in ((land, 0.15), *tik): leg(x, tikje(r, 0.012, 400, 2500) + 0.6 * hout_(1000, 0.012), t, s)
     return galm(x, 0.15, 0.6)
 tijd = np.arange(n_(1.05)) / HZ
 @klank("letter_alif", "deun", "de toon van Alif: recht en lang")
@@ -73,7 +76,7 @@ def _(r): return letter_(LETTER['baa'], r, tik=((0.17, 0.3), (0.29, 0.18), (0.37
 @klank("letter_noen", "deun", "de toon van Noen: hij neuriet mee")
 def _(r): x = letter_(LETTER['noen'], r, 1 + 0.005 * np.clip((tijd - 0.12) / 0.2, 0, 1) * np.sin(2 * np.pi * 5.2 * tijd)); leg(x, hm_(r, 1.0, [(0.08, 0.8, E4)], (330, 1000, 2300)), 0, 0.17); return x
 @klank("letter_raa", "deun", "de toon van Raa: roetsj, erin geglijd")
-def _(r): return letter_(LETTER['raa'], r, 2 ** (4 / 12 * np.clip(1 - tijd / 0.11, 0, 1) ** 1.6), pluk=0.1)
+def _(r): return letter_(LETTER['raa'], r, 2 ** (4 / 12 * np.clip(1 - tijd / 0.11, 0, 1) ** 1.6), 0.1)
 
 # Drie letters door elkaar (laag, midden, hoog); de laatste vraagt iets: hm?
 BROM = [[[(0.3, 0.55, A3), (1.0, 0.3, G3), (1.4, 0.75, G3)], [(0.0, 0.28, B3), (0.36, 0.28, B3), (0.75, 0.5, D4), (1.6, 0.4, B3)], [(0.15, 0.3, D4), (0.55, 0.3, E4), (1.05, 0.55, D4), (1.75, 0.5, D4, E4)]],
@@ -148,7 +151,8 @@ def _(r):
     for i in range(4): leg(uit, ruis(0.09, r, 160, 1900, -2) * omhul(0.09, 0.012), 0.12 + 0.085 * i + r.uniform(0, 0.015), 0.9 - 0.15 * i)
     leg(uit, ruis(0.16, r, 180, 1300, -2) * omhul(0.16, 0.01), 0.55, 0.5); return uit
 
-# ================================================================== de film van het begin, zonder woorden: wanneer wat begint staat in LEESMIJ.md
+# ================================================================== de film van het begin, zonder woorden
+FILM = {'film_nacht': 0.0, 'film_uit': 9.2, 'film_vlucht': 12.8, 'film_ochtend': 19.0}          # dan begint elk stuk, in s; samen 28,5 s. Wat er binnen een stuk gebeurt staat in LEESMIJ.md
 def zee_(r, d, *golven):
     """De zee, zacht. golven = [(begin, duur, sterkte), ...]"""
     uit = 0.25 * ruis(d, r, 220, 1000, -3)
@@ -165,8 +169,8 @@ def fladder_(r, d, tempo, hoog):
 
 @klank("film_nacht", "film", "de film, 1: een rustige nacht, en het liedje van de stad als speeldoos")
 def _(r):
-    d = 9.6; tel = 0.62; uit = 0.16 * zee_(r, d, (0.0, 5.0, 0.9), (4.4, 5.2, 0.8)) * bol(d, 0.12, 0.2)
-    wijs(uit, speeldoos, tel, LIEDJE + [(E5, 1), (D5, 1), (B4, 2), (D5, 1), (B4, 0.5), (E5, 0.5), (G5, 2), (A5, 2)], 0.6, 0.55, r)
+    d = 9.6; uit = 0.16 * zee_(r, d, (0.0, 5.0, 0.9), (4.4, 5.2, 0.8)) * bol(d, 0.12, 0.2)
+    wijs(uit, speeldoos, 0.55, r, *WIJS['film_nacht'])
     leg_deken(uit, r, 0.1, (0.6, 2.8, (G3, B3, D4)), (3.08, 2.8, (E3, G3, B3)), (5.56, 1.3, (G3, B3, D4)), (6.49, 1.8, (G3, C4, E4)), (8.04, 1.5, (FIS3, A3, D4)))
     for t in (2.3, 4.9, 7.1): klokjes(uit, (D6, G6), t, 0.12, (0.05, 0.035), 0.45)                    # een lichtje dat knipoogt
     return galm(uit, 0.28, 1.2)
@@ -177,7 +181,7 @@ def _(r):
     leg(uit, sum(deken(m, d, 1, r) for m in (G3, D4, B4)) * aan, 0, 0.3)
     while s < d - 0.15: l = r.uniform(0.05, 0.12); leg(uit, ruis(l, r, 90, 900, -3) * bol(l, 0.3, 0.6) * (1.4 - 0.9 * aan[n_(s)]), s, 0.9 * r.uniform(0.4, 1)); s += r.uniform(0.055, 0.127)
     f = glij(1.25, (0, hz(G3)), (0.2, hz(G3)), (1, hz(G3) / 2.2)); leg(uit, sum(toon(f * q, (1, 0.35, 0.15, 0.06)) * v for q, v in ((1, 1), (1.5, 0.7), (2.5, 0.35))) * lijn(1.25, (0, 0), (0.12, 1), (0.6, 0.6), (1, 0)), 1.75, 0.16)      # hij zakt in
-    x = np.zeros(n_(2.2)); wijs(x, speeldoos, 0.24, [(G5, 1), (E5, 1), (D5, 1), (B4, 1)], 0, 0.7, r); leg(uit, loopt_leeg(x), 1.75)
+    x = np.zeros(n_(2.2)); wijs(x, speeldoos, 0.7, r, 0, 0.24, [(G5, 1), (E5, 1), (D5, 1), (B4, 1)]); leg(uit, loopt_leeg(x), 1.75)
     leg(uit, ruisglij(0.55, r, glij(0.55, 900, 300), 0.8) * lijn(0.55, (0, 0), (0.15, 1), (1, 0)), 3.0, 0.4); return galm(uit, 0.25, 1.0)
 @klank("film_vlucht", "film", "de film, 3: alle lichtjes schrikken, stijgen op als een zwerm, en blijven hoog hangen")
 def _(r):
@@ -189,11 +193,11 @@ def _(r):
     leg_deken(uit, r, 0.13, (0.3, 2.6, (G3, D4)), (2.2, 4.0, (E4, G4, B4))); return galm(uit, 0.3, 1.2)
 @klank("film_ochtend", "film", "de film, 4: het wordt licht, er vaart een sloep binnen, een meeuw, en het liedje begint opnieuw")
 def _(r):
-    d = 9.8; tel = 0.5; uit = 0.2 * zee_(r, d, (0.2, 4.6, 0.8), (4.6, 4.8, 0.9)) * bol(d, 0.15, 0.2); leg(uit, romp_(r, 6.4) * bol(6.4, 0.4, 0.3), 2.2, 0.3)
+    d = 9.8; uit = 0.2 * zee_(r, d, (0.2, 4.6, 0.8), (4.6, 4.8, 0.9)) * bol(d, 0.15, 0.2); leg(uit, romp_(r, 6.4) * bol(6.4, 0.4, 0.3), 2.2, 0.3)
     leg_deken(uit, r, 0.17, *[(0.1 + 0.35 * i, 5.2 - 0.35 * i, (m,)) for i, m in enumerate((G3, D4, G4, B4))])                        # de zon komt op
     for t, s in ((2.4, 0.42), (7.0, 0.25)): leg(uit, F.LIJST["meeuw"][3](r), t, s)
-    wijs(uit, ocarina, tel, LIEDJE[:3] + [(G5, 1.5), (A5, 0.5), (B5, 3)], 4.0, 0.34, r)
-    for t, noten in ((0, (G3, B3, D4)), (2, (C4, E4, G4)), (3.5, (D3, A3, FIS4)), (4, (G3, B3, D4, G4))): tokkel(uit, r, 4.0 + t * tel, noten, 0.3)
+    wijs(uit, ocarina, 0.34, r, *WIJS['film_ochtend'])
+    for t, noten in ((4.0, (G3, B3, D4)), (5.0, (C4, E4, G4)), (5.75, (D3, A3, FIS4)), (6.0, (G3, B3, D4, G4))): tokkel(uit, r, t, noten, 0.3)
     leg(uit, F.LIJST["bootje_aan"][3](r), 8.1, 0.45); return galm(uit, 0.24, 1.0)
 
 @klank("vondst", "deun", "iets gevonden, voor in de tas")
@@ -204,7 +208,7 @@ def _(r):
     return galm(uit, 0.15, 0.6)
 @klank("einde", "deun", "het slot van een hoofdstukje: de vier tonen van de letters, en thuis")
 def _(r):
-    tel = 0.48; uit = np.zeros(n_(5.2)); noten = LIEDJE[:3] + [(G5, 1.5), (E5, 0.5), (A5, 1), (FIS5, 1), (G5, 3)]
-    for instrument, v, hoger in ((harp, 0.8, 0), (klokspel, 0.16, 12), (ocarina, 0.26, 0)): wijs(uit, instrument, tel, [(m + hoger, l) for m, l in noten], 0, v, r)
+    uit = np.zeros(n_(5.2)); bij, tel, noten = WIJS['einde']
+    for instrument, v, hoger in ((harp, 0.8, 0), (klokspel, 0.16, 12), (ocarina, 0.26, 0)): wijs(uit, instrument, v, r, bij, tel, [(m + hoger, l) for m, l in noten])
     for t, l, laag, rest in ((0, 2, G2, (B3, D4)), (2, 2, C3, (C4, E4)), (4, 2, D3, (FIS3, A3)), (6, 3.5, G2, (G3, B3, D4, G4))): leg(uit, bas(laag, 2 * tel, 0.5, r), t * tel); tokkel(uit, r, t * tel, rest, 0.4); leg_deken(uit, r, 0.15, (t * tel, l * tel, rest))
     klokjes(uit, (B5, D6, G6), 6 * tel + 0.12, 0.09, 0.12, 0.6); return galm(uit, 0.22, 0.9)
