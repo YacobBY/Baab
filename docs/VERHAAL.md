@@ -18,7 +18,7 @@ Het eerste verhaal van Baab, helemaal uitgeschreven. Wat een kind leert en waaro
 ## Zo lees je dit
 
 - «Zo» staat wat er in het Nederlands gezegd wordt. Het klinkt hardop en staat in een ballon. Elke zin is een eigen ballon van hoogstens negen woorden, en gaat vanzelf verder als de stem klaar is.
-- *Arabisch:* daarachter staat wat er in het Arabisch klinkt, met tussen aanhalingstekens hoe je het zegt. Dat zijn opnames van een mens. De **naam** van een letter klinkt kort, met een hikje aan het eind (baa', raa'). Het **stukje** in een woord klinkt open en lang (baaa). Zo hoort een kind dat de naam iets anders is dan de klank.
+- *Arabisch:* daarachter staat wat er in het Arabisch klinkt, met tussen aanhalingstekens hoe je het zegt. Ook dat zegt de stem van Stip. De **naam** van een letter heeft een lange aa en stopt met een hikje (baa', raa'). Het **stukje** in een woord blijft open en is nog iets langer (baaa). Zo hoort een kind dat de naam iets anders is dan de klank.
 - **De klank van een letter en een leeswoord komen nooit uit een Nederlandse stem.** Die zegt "bee" en "baap". Bij "Hij zegt: b." zegt Stip alleen "Hij zegt...", en maakt Baa het af. Bij "Baab. Dat is een deur." zegt het bord het eerste woord. In de ballon staat de hele zin. Na "Hij heet Baa." zegt Baa zelf zijn naam, met het hikje.
 - Wat het kind doet: **[tik]**, **[schrijven]**, en vier soorten hardop: **[nazeggen]** (de letter zei net zijn naam), **[roepen]** (een letter zien en zelf zijn naam weten), **[roepen na schrijven]** (de letter die het kind net schreef) en **[lezen]** (een woord).
 - Bij schrijven staat de **vorm** (los, vooraan, achteraan) en de **hulp**: *gleuf* (overtrekken), *pijlen* (alleen een groen pijltje waar elke streek van de romp begint; de puntjes zet het kind zelf), of *hoofd* (niets). Lukt het twee keer niet, dan komt de hulp een trede terug, zonder dat iemand iets zegt. Schrijft het kind bij *hoofd* zes tellen niets, dan licht de letter één tel op; na nog eens zes komen de pijlen.
@@ -501,7 +501,7 @@ Deze acht zijn er, uit het lettertype van de borden (`gereedschap/streken/`). He
 
 ### Arabische opnames (33)
 
-Er zijn er nu 19, van mensen, uit opnames met een open licentie (`spel/stem/ar/HERKOMST.md`). Er missen er nog 14: de naam van Zaaj, de klank van Raa, de woorden نَاب en بَابَا, en alle tien de groeten. Laat die inspreken door iemand die van huis uit Arabisch spreekt, en liefst in dezelfde zitting alle letters met hun klanken: dan zijn het er ongeveer 150 (`TECHNIEK.md`).
+Er zijn er nu 23, allemaal met de computerstem van Stip (`spel/stem/ar/HERKOMST.md`). Er missen er nog 10: de groeten, want die zeggen Baba, Rana en Nabil. Laat ze nalopen door iemand die van huis uit Arabisch spreekt, en liefst in dezelfde zitting alle letters met hun klanken: dan zijn het er ongeveer 150 (`TECHNIEK.md`).
 
 | wat | welke | aantal |
 |---|---|---|
@@ -514,7 +514,7 @@ Er zijn er nu 19, van mensen, uit opnames met een open licentie (`spel/stem/ar/H
 | Rana | أَنَا هُنَا, يَا بَابَا, هَيَّا, لَا, أَنَا رَنَا | 5 |
 | Nabil | مَرْحَبًا, آسِف, شُكْرًا | 3 |
 
-De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren van het fornuis, van Rana en van het lege bord zijn de stukjes, zacht. Vraag de inspreker of de naam met een hikje natuurlijk klinkt: bij Baa, Taa en Thaa is dat hikje er nu aan gezet.
+De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren van het fornuis, van Rana en van het lege bord zijn de stukjes, zacht. Vraag wie naloopt of de naam met een hikje natuurlijk klinkt.
 
 ### Nederlandse zinnen
 

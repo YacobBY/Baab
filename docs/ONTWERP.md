@@ -256,7 +256,7 @@ Op een **puntjesbord** staat een woord met een letter zonder lichtje, meestal ee
 **Van eerste ontmoeting tot zelf schrijven, in acht stappen.** Samen ongeveer vijf minuten per letter, verspreid over het verhaal.
 
 1. **Vinden.** Ergens in de wereld staat een ding dat de vorm van de letter heeft, en waarvan de Nederlandse naam met zijn klank begint. Het gloeit zacht. Een tik, en het wordt de letter. Een plaatje ín de vorm van de letter werkte in onderzoek beter dan een plaatje ernaast (Shmidman en Ehri).
-2. **Horen en nazeggen.** De letter krijgt ogen. Stip zegt de naam en de klank apart: "Hij heet Baa. Hij zegt: b." De naam klinkt kort, met een hikje aan het eind (baa'), zodat hij anders is dan de lange klank (baaa). Het kind zegt de naam na. De letter stuitert.
+2. **Horen en nazeggen.** De letter krijgt ogen. Stip zegt de naam en de klank apart: "Hij heet Baa. Hij zegt: b." De naam stopt met een hikje aan het eind (baa'), zodat hij anders is dan de open klank (baaa). Het kind zegt de naam na. De letter stuitert.
 3. **Gieten.** Het tekenvlak, met de gleuf en de groene pijl waar je begint. Het licht loopt alleen mee van de pijl af: wie aan de andere kant begint of alleen tikt ziet de pijl staan en het vuurvliegje de streek voordoen. Zo leert de hand meteen de goede kant op. Eerst de romp, dan de puntjes. Bij elk puntje komt er een lichtje van de toren aanvliegen. Ligt het goed, dan roept Stip: "Stip!"
 4. **Zijn bootje.** Op zee wacht een zeilbootje met de letter op het zeil. Het kind roept, en het bootje vaart binnen.
 5. **In een woord.** De letter springt in een bord en verandert daar van vorm. Later schrijft het kind hem zelf in het bord, in de vorm van die plek.
@@ -472,7 +472,7 @@ In verhaal 1 vier dieren met een stem, en de letters. In beeld zijn er nooit mee
 | **Baba**, de bordenschilder | poes, rossig, blauw schort, verf aan zijn staart | schildert met zijn staart. Rustig, trots op zijn vak. Kan niets beginnen zonder thee. Durft niet omhoog, en dat voor een poes | Nederlands, warm en traag. Arabisch: مَرْحَبًا (hallo), يَا سَلَام (tjonge!) | "Honderd borden. Eén staart." / "Zonder thee geen bord." / "Eerst lezen. Dan pas doen." |
 | **Rana**, zijn dochter | poesje met een rode strik | verstopt zich overal en springt eruit. Glijdt van alles af. Jokt een heel klein beetje als dat handig is | Nederlands, een kinderstem. Arabisch: أَنَا هُنَا (ik ben hier!), يَا بَابَا (papa!), هَيَّا (kom!), لَا (nee), أَنَا رَنَا (ik ben Rana) | "Dit is mijn hut." / "Niet verder vertellen." |
 | **Nabil**, de havenmeester | olifant met een blauwe pet | groot, beleefd, neemt alles letterlijk en gelooft elk bord. Zegt sorry tegen deuren | Nederlands, laag en zacht. Arabisch: مَرْحَبًا, آسِف (sorry), شُكْرًا (dank je) | "Slagtand. Ik heb er twee. Dus ze bedoelen mij." / "Roep jij ze? Ik sjouw." |
-| **De letters** Alif, Baa, Noen, Raa | de letter zelf, met ogen; de puntjes zijn lichtjes | zeggen alleen hun eigen klank en naam; de naam kort, met een hikje aan het eind. Baa stuitert, Alif staat stijf rechtop met zijn glas thee, Noen neuriet, Raa glijdt overal vanaf | Arabisch, ingesproken door een mens | "b." / "baa'!" |
+| **De letters** Alif, Baa, Noen, Raa | de letter zelf, met ogen; de puntjes zijn lichtjes | zeggen alleen hun eigen klank en naam; de naam met een hikje aan het eind. Baa stuitert, Alif staat stijf rechtop met zijn glas thee, Noen neuriet, Raa glijdt overal vanaf | Arabisch, met de stem van Stip | "b." / "baa'!" |
 
 In een raam van de toren, zonder stem: **de lampwachter**, een oude schildpad. Elk verhaal zit hij een verdieping lager. Waarom, blijkt aan het eind (`SEIZOEN.md`).
 
@@ -539,7 +539,7 @@ Dit is er nu, en het speelt van begin tot eind op 360 bij 640 en op een staande 
 - schrijven in drie treden, met romp en puntjes apart beoordeeld. Alif en Baa schrijft het kind allebei minstens twee keer;
 - één woord, بَاب, met hokjes of met de gewone regel, en de knop daartussen;
 - twee bootjes, en de tas met de pet, de verf en de thee;
-- de Nederlandse zinnen met een computerstem, en de Arabische klanken van mensen, met open licentie (`spel/stem/ar/HERKOMST.md`);
+- de Nederlandse zinnen en de Arabische klanken, allebei met de computerstem van Stip (`spel/stem/LEESMIJ.md`, `spel/stem/ar/HERKOMST.md`);
 - het oor, op het toestel zelf.
 
 Nog niet gedaan: een kind laten spelen, een echte telefoon en tablet, en iemand die van huis uit Arabisch spreekt. De toeter hoort er niet bij: die komt in hoofdstukje 4.
@@ -589,7 +589,7 @@ Voor wie het naloopt. Er heeft nog geen moedertaalspreker gekeken.
 - **نَار** wordt ook voor de hel gebruikt. Hier is het het vuur onder de ketel.
 - **De groeten:** مَرْحَبًا, شُكْرًا, آسِف, هَيَّا, نَعَمْ, لَا, يَا بَابَا, أَنَا هُنَا, أَنَا رَنَا en de uitroep يَا سَلَام. Zijn ze gewoon, vriendelijk en voor elk huis goed? Ze zijn in het Arabisch van school (marhaban, hajjaa), niet in spreektaal: `GROETEN.md` raadt aan één manier van praten te kiezen. **Nog na te kijken:** آسِف staat in geen van de lijsten, en de uitroep يَا سَلَام als geheel ook niet.
 - **De namen** رَنَا, نُورَا, يَارَا, نَبِيل (`namen.tsv`): zo geschreven? Yara is in het Turks het gewone woord voor *wond* (`GROETEN.md`).
-- **De naam van een letter met een hikje** (baa', raa', taa') en de lange klank zonder: klinkt dat natuurlijk? Bij baa', taa' en thaa' is het hikje uit een andere opname van dezelfde spreekster geplakt (`spel/stem/ar/HERKOMST.md`).
+- **De naam van een letter met een hikje** (baa', raa', taa') en de lange klank zonder: klinkt dat natuurlijk? Het is een computerstem, en het geluid stopt waar de keel dichtgaat (`spel/stem/ar/HERKOMST.md`).
 - **حُرُوف** (letters) heeft de ondertitel *hoeroef*, met een Nederlands scheldwoord erin. De letterwinkel met het schaap (حُرُوف en خَرُوف) is daarom uit verhaal 6 gehaald.
 - **De laatste letter zonder teken:** zo zeg je een los woord. Schoolboeken zetten er vaak het teken voor "-oen" op (بَابٌ).
 - **ج** is hier dj; in Egypte is het een g, in de Levant vaak zj. **ظ** is deftig een dikke dh, maar veel sprekers zeggen een dikke z; het script kiest de z.

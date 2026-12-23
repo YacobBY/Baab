@@ -4,4 +4,6 @@
 
 In de aftiteling hoort: "De stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0), door een computer."
 
+De Arabische namen in haar zinnen (Baa, Alif, Baba, Nabil) zegt ze ook zelf, in het Arabisch van school: `../ar/HERKOMST.md`.
+
 Hoe elke zin gemaakt en nageluisterd is staat in `../LEESMIJ.md`; de getallen per zin staan in `gereedschap/stem/gemaakt.json`. De opnames zelf vallen onder de licentie van het spel (GPL-3.0-or-later).

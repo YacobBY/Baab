@@ -53,7 +53,7 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 - **Je komt niet verder door te tikken.** Wel door te schrijven en te roepen.
 - **Nooit fout.** Een puntje te veel is een andere letter, en die komt even hallo zeggen.
 - **Voor een kind voor wie alles nieuw is:** geen letter, en ook geen Arabisch thuis.
-- **Echte stemmen waar het kan.** De Arabische letters en woorden zijn opnames van mensen, met een open licentie. Stip praat met een computerstem. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
+- **Stip zegt alles zelf, ook het Arabisch.** Eerst waren de letters en woorden opnames van mensen; de eigenaar wilde liever dat het klinkt alsof Stip het zegt, met klassieke uitspraak en zonder Nederlands accent. Het is nu overal dezelfde computerstem, en dat staat er in het spel bij. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
 - **Een eigen project, met een eigen verhaal.** Er is veel geleend van Leesspel, maar het is geen vertaling.
 
 ## Licentie
