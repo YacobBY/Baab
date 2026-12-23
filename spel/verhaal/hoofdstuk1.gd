@@ -15,7 +15,7 @@ func speel(regie: Regie) -> void:
 	await r.begin("kade", {"avond": true, "speler": "", "maatje": ""} if film else {"staplek": "speler"})
 	if r.gestopt: return
 	_zet_klaar()
-	if film: await Film.new().speel(r)
+	if film: await Film.new().speel(r, [boot_baa, boot_alif])
 	await _opening()
 	await _baa()
 	await _alif()
@@ -79,6 +79,7 @@ func _opening() -> void:
 	await r.zeg(["poort_is_dicht", "lichtjes_weg"])
 	r.kijk_naar("toren")
 	await r.zeg("naar_de_toren")
+	r.kijk_naar_ons()
 	r.brom()
 	await r.zeg(["letters_weten_niet", "tik_op_mij"])
 

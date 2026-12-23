@@ -593,6 +593,10 @@ func kijk_naar(ding: String) -> void:
 	if m != null: m.doe("wijs", 1500)
 	for i in 5: wereld.deeltjes().glans((px + Vector2(randf_range(-18, 18), randf_range(-14, 14))).round(), i * 0.16)
 
+## En weer met hun neus naar het kind toe.
+func kijk_naar_ons() -> void:
+	if op_plek(): for id: String in ["speler", "maatje"]: if wereld.dier(id) != null: wereld.dier(id).draai(3 if id == "speler" else 0)
+
 func loop(wie: String, waar: String) -> void: if op_plek() and wereld.staplek(waar) != Vector2.INF: await wereld.loop(wie, waar)
 
 ## Van dichtbij: een punt uit kade.json ("zee", "bord"), of "" = weer gewoon.

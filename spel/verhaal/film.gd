@@ -12,8 +12,13 @@ var _zwerm: Zwerm
 var _rand := ColorRect.new()
 var _scherm := Control.new()
 
-func speel(regie: Regie) -> void:
+const NACHT := Color(0.42, 0.48, 0.78)
+
+func speel(regie: Regie, bootjes: Array) -> void:
 	r = regie
+	for b: Bootje in bootjes:                            # ook op hun zeil zit nu nog licht
+		b.modulate = NACHT
+		b.wakker = true
 	var w := r.wereld
 	r.paneel.hide()
 	_rand.color = Color("232a52")
@@ -47,6 +52,7 @@ func speel(regie: Regie) -> void:
 	r.stap("film_vlucht")
 	Geluid.speel("film_vlucht")
 	_borden_uit()
+	for b: Variant in bootjes: if is_instance_valid(b): b.wakker = false
 	_zwerm.schrik()
 	await _tel(5.5)
 	if r.op_plek(): w.toon_ding("zwerm", true)
@@ -54,9 +60,14 @@ func speel(regie: Regie) -> void:
 	await _tel(1.6)
 	r.stap("film_ochtend")
 	Geluid.speel("film_ochtend")
-	if r.op_plek(): w.zet_tijd({"licht": "dag"}, "zacht")
+	if r.op_plek():
+		w.zet_tijd({"licht": "dag"}, "zacht")
+		for b: Variant in bootjes: if is_instance_valid(b): w.create_tween().tween_property(b, "modulate", Color.WHITE, 1.2)
 	await _tel(1.4)
 	await _sloep_komt()
+	for b: Variant in bootjes: if is_instance_valid(b):
+		b.modulate = Color.WHITE
+		b.wakker = false
 	_af()
 
 func _borden_uit() -> void:

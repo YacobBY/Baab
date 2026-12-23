@@ -29,7 +29,10 @@ func _leg() -> void:
 		if b != null: b.position = Vector2(size.x * 0.5 + (-76.0 if k == "nogeens" else 12.0), _paneel.position.y - 84.0)
 	queue_redraw()
 
-func _plek(i: int) -> Vector2: return Vector2(size.x * (i + 1.0) / (_letters.size() + 1.0), _paneel.position.y * 0.52)
+## De letters staan links en rechts vooraan, zodat je blijft zien wie daar staat. De eerste letter staat rechts.
+func _plek(i: int) -> Vector2:
+	var aan := 0.86 - 0.72 * i / maxf(1.0, _letters.size() - 1.0)
+	return Vector2(size.x * aan, _paneel.position.y * 0.8)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("232a52"))
