@@ -144,7 +144,7 @@ func _init() -> void:
 	_druppel.hide()
 	for n: Node in [_licht, _gloed]: _groep.add_child(n)
 	for n: Node in [_groep, _wijzer, _sterren, _druppel]: add_child(n)
-	resized.connect(func() -> void: if _fase == "schrijft": _leg())
+	resized.connect(_herleg)
 	TekenLicht.gloed()                                  # dan hoeft het niet als de vinger al beweegt
 
 func _enter_tree() -> void:
@@ -219,6 +219,23 @@ func _leg() -> void:
 	_veeg()
 	_sterren.weg()
 	queue_redraw()
+
+## Het vlak kreeg een andere maat, omdat het toestel draait: wat het kind al schreef groeit of krimpt mee. Alleen een lichtje dat er al lag moet opnieuw.
+func _herleg() -> void:
+	if _fase != "schrijft": return
+	var van := _op_vlak().affine_inverse()
+	var was := {"_lijnen": _lijnen.duplicate(true), "_raak": _raak.duplicate(), "_horen": _horen.duplicate()}
+	for naam: String in ["_romp", "_romp_tot", "_vanaf", "_stil", "_stap", "_toon"]: was[naam] = get(naam)
+	_leg()
+	var mee := _op_vlak() * van
+	for l: PackedVector2Array in was["_lijnen"]: _lijnen.append(mee * l)
+	_horen = mee * (was["_horen"] as PackedVector2Array)
+	_raak = was["_raak"]
+	for naam: String in ["_romp", "_romp_tot", "_vanaf", "_stil", "_stap", "_toon"]: set(naam, was[naam])
+	if _romp: _lijnen.assign(_romp_lijnen())
+	if hulp != "gleuf":
+		_inkt.teken(_lijnen)
+		if _romp: _zet(_inkt, {"rijp": 1.0})
 
 ## Van letterhonderdsten naar het vlak.
 func _op_vlak() -> Transform2D: return Transform2D(0.0, Vector2(_schaal, _schaal), 0.0, _nul)

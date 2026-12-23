@@ -364,6 +364,28 @@ func test_het_stuk_dat_mist() -> void:
 		v.free()
 	ruim_op()
 
+## De tablet draait midden in een letter: wat er stond staat er nog, en het kind maakt hem gewoon af.
+func test_draaien_tijdens_het_schrijven() -> void:
+	await hoofd()
+	var l := Schrijver.romp("baa_los")[0]
+	for hulp: String in ["gleuf", "pijlen"]:
+		var v := _vlak("baa", "los", hulp)
+		_schrijf(v, [l.slice(0, l.size() / 2)])
+		var half := v._raak.count(1)
+		v.size = Vector2(520, 400)
+		waar(half > 10 and v._raak.count(1) == half and v.stand()["lijnen"] == 1, hulp + ": de halve letter staat er nog")
+		waar(Schrijver.kader(v._lijnen).get_center().distance_to(v._op_vlak() * Schrijver.kader([l.slice(0, l.size() / 2)]).get_center()) < 3.0, hulp + ": op zijn plek")
+		_schrijf(v, [l.slice(l.size() / 2 - 2)])
+		_wacht(v, 0.6)
+		gelijk(_zei, ["romp"], hulp + ": en hij is af te maken")
+		v.size = Vector2(344, 352)
+		waar(v.stand()["romp"], hulp + ": de romp blijft staan, nu met het lichtje te gaan")
+		_tik(v, Vector2(92, 40))
+		_wacht(v, 0.2)
+		gelijk(_zei.slice(-1), ["klaar baa %s 1" % hulp], hulp + ": klaar")
+		v.free()
+	ruim_op()
+
 ## Een hand die al op het glas lag telt niet: de vinger die erna komt schrijft.
 ## Er gloeit een stuk, en er gebeurt niets meer: dan waait de lijn weg en mag het kind opnieuw. Doet het dat nog eens, dan komt de gleuf.
 func test_een_halve_letter_wacht_niet_eeuwig() -> void:
