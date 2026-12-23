@@ -1,86 +1,28 @@
 {
- "uitleg": "Kunstpixels van het beeld van de plek. midden = het midden van wat er staat; helling = hoeveel omhoog per pixel naar rechts (het bord ligt op de muur).",
- "toren": {
-  "top": [
-   38,
-   24
-  ],
-  "raam": [
-   38,
-   46
-  ]
- },
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_kade.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [26, 34], "raam": [27, 53]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst; helling = hoeveel omlaag per pixel naar rechts (het bord ligt op de muur).",
  "borden": {
-  "poort": {
-   "midden": [
-    62,
-    118
-   ],
-   "breed": 40,
-   "hoog": 14,
-   "helling": -0.5
-  },
-  "stad": {
-   "midden": [
-    22,
-    162
-   ],
-   "breed": 32,
-   "hoog": 18,
-   "helling": -0.5
-  }
+  "poort": {"midden": [89, 102], "breed": 42, "hoog": 14, "helling": -0.5},
+  "stad": {"midden": [29, 171], "breed": 38, "hoog": 24, "helling": -0.5}
  },
+ "boot_uitleg": "Een bootje staat met zijn voetpunt op de waterlijn. zeil = het midden van het zeil vanaf dat voetpunt, met plaats voor een letter van zeil_breed bij zeil_hoog. doek = het midden van de lading. deint = zoveel schuift alles in beeldje 0 tot 3 omlaag; de letter schuift mee. wacht en lig = de voetpunten op zee en aan de kade. vaart = de weg van wacht[i] naar lig[i]. De plekken 2 en 3 om te wachten liggen vlak bij 0 en 1: ze zijn er voor als die twee al aan de kade liggen.",
  "boot": {
-  "zeil": [
-   2,
-   -32
-  ],
-  "zeil_hoog": 20,
-  "doek": [
-   0,
-   -6
-  ],
-  "wacht": [
-   [
-    176,
-    126
-   ],
-   [
-    238,
-    136
-   ]
-  ],
-  "lig": [
-   [
-    174,
-    196
-   ],
-   [
-    120,
-    176
-   ]
+  "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24,
+  "doek": [0, -16],
+  "deint": [0, -1, -1, 0], "ms": 500,
+  "wacht": [[227, 120], [179, 111], [234, 112], [187, 99]],
+  "lig": [[203, 178], [144, 159], [240, 154], [183, 120]],
+  "vaart": [
+   [[227, 120], [224, 138], [215, 160], [203, 178]],
+   [[179, 111], [172, 126], [157, 145], [144, 159]],
+   [[234, 112], [237, 126], [240, 142], [240, 154]],
+   [[187, 99], [186, 107], [185, 114], [183, 120]]
   ]
  },
- "sloep": {
-  "letter": [
-   222,
-   166
-  ]
- },
- "paal": {
-  "letter": [
-   140,
-   104
-  ]
- },
- "zoom": {
-  "zee": [
-   205,
-   2.0
-  ],
-  "bord": [
-   62,
-   2.0
-  ]
- }
+ "letter_uitleg": "letter = hier zweeft de letter (het midden). vak = [x, y, breed, hoog]: hier ligt hij precies over het ding dat zijn vorm heeft, met puntje.",
+ "sloep": {"letter": [238, 147], "vak": [208, 173, 60, 43]},
+ "paal": {"letter": [173, 162], "vak": [169, 135, 9, 64]},
+ "zoom_uitleg": "[x, vergroting]: x komt in het midden, vanaf de bovenrand gerekend.",
+ "zoom": {"zee": [185.5, 2.0], "bord": [80, 2.0]}
 }

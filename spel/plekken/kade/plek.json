@@ -1,431 +1,51 @@
 {
- "id": "kade",
- "naam": "De kade",
- "gebied": "water",
- "binnen": false,
- "maat": [
-  270,
-  360
+ "id":"kade",
+ "naam":"De kade",
+ "gebied":"water",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[118,160],
+ "geluid":"zee",
+ "vloer":[[5,6],[72,6],[129,63],[71,120],[5,54]],
+ "staan":{"speler":[77,49,3],"maatje":[59,61,0],"midden":[50,53,3],"paal":[48,32,0],"sloep":[70,26,1],"poort":[24,49,1],"stip_poort":[27,29,3]},
+ "uitgangen":[
+  {"id":"plein","naar":"","vlak":[58,128,50,66],"loop":[7,19],"richting":"deur"}
  ],
- "oorsprong": [
-  112,
-  168
+ "blok":[[31,4,36,9],[84,15,97,26],[85,26,100,38],[29,71,38,80]],
+ "dingen":[
+  {"id":"torenlamp","plaat":"torenlamp#uit","x":-86.0,"z":-40.0,"y":0,"d":0,"ver":true,"beeld":["torenlamp#uit"],"ms":200,"lus":false},
+  {"id":"schildpad","plaat":"schildpad#0","x":-74.75,"z":-29.25,"y":0,"d":0,"ver":true,"beeld":["schildpad#0","schildpad#0","schildpad#0","schildpad#0","schildpad#0","schildpad#0","schildpad#1"],"ms":420,"lus":true},
+  {"id":"zwerm","plaat":"zwerm#0","x":-86.0,"z":-40.0,"y":0,"d":0,"ver":true,"beeld":["zwerm#0","zwerm#1","zwerm#2","zwerm#3","zwerm#4","zwerm#5","zwerm#6","zwerm#7"],"ms":220,"lus":true},
+  {"id":"poort","plaat":"poort#dicht","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["poort#dicht"],"ms":200,"lus":false},
+  {"id":"poortbord","plaat":"poortbord","x":-33.0,"z":-29.0,"y":0,"d":0,"ver":true,"beeld":["poortbord"],"ms":200,"lus":false},
+  {"id":"stadsbord","plaat":"stadsbord","x":-11.0,"z":24.0,"y":0,"d":0,"ver":true,"beeld":["stadsbord"],"ms":200,"lus":false},
+  {"id":"sloep","plaat":"sloep#0","x":51.0,"z":-9.0,"y":0,"d":-10,"ver":false,"beeld":["sloep#0","sloep#1","sloep#2","sloep#3"],"ms":600,"lus":true},
+  {"id":"paal","plaat":"paal","x":33.25,"z":5.75,"y":0,"d":0,"ver":false,"beeld":["paal"],"ms":200,"lus":false},
+  {"id":"meeuw","plaat":"meeuw#0","x":1.25,"z":-26.25,"y":0,"d":90,"ver":false,"beeld":["meeuw#0","meeuw#0","meeuw#0","meeuw#0","meeuw#0","meeuw#knippert","meeuw#0","meeuw#0","meeuw#0","meeuw#kijkt","meeuw#kijkt","meeuw#0"],"ms":480,"lus":true},
+  {"id":"kist","plaat":"kist#0","x":92.0,"z":32.0,"y":0,"d":0,"ver":false,"beeld":["kist#0"],"ms":120,"lus":false},
+  {"id":"krab","plaat":"krab#0","x":87.5,"z":27.5,"y":0,"d":26,"ver":false,"beeld":["krab#0","krab#0","krab#0","krab#0","krab#0","krab#0","krab#0","krab#duikt","krab#0","krab#0","krab#0","krab#0"],"ms":460,"lus":true},
+  {"id":"kruk","plaat":"kruk#0","x":33.0,"z":75.0,"y":0,"d":0,"ver":false,"beeld":["kruk#0"],"ms":120,"lus":false},
+  {"id":"pet","plaat":"pet","x":21.75,"z":63.25,"y":0,"d":30,"ver":false,"beeld":["pet"],"ms":200,"lus":false},
+  {"id":"zee_beweegt","plaat":"zee_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["zee_beweegt#0","zee_beweegt#1","zee_beweegt#2","zee_beweegt#3"],"ms":520,"lus":true},
+  {"id":"vast_5","plaat":"bloempol_roze","x":1.0,"z":0.0,"y":0,"d":8,"ver":false,"beeld":["bloempol_roze"],"ms":0,"lus":false},
+  {"id":"vast_6","plaat":"dichte_kist","x":90.0,"z":20.0,"y":0,"d":0,"ver":false,"beeld":["dichte_kist"],"ms":0,"lus":false}
  ],
- "geluid": "zee",
- "vloer": [
-  [
-   5,
-   5
-  ],
-  [
-   78,
-   5
-  ],
-  [
-   127,
-   53
-  ],
-  [
-   64,
-   116
-  ],
-  [
-   5,
-   57
-  ]
+ "grapjes":[
+  {"id":"sloep","ding":"sloep","vlak":[206,168,64,50],"geluid":"plonsje","doet":[{"beeld":"sloep#schommelt0","ms":220},{"beeld":"sloep#0","ms":90},{"beeld":"sloep#schommelt1","ms":220},{"deeltjes":"druppel"},{"beeld":"sloep#0","ms":90},{"beeld":"sloep#schommelt0","ms":200},{"beeld":"sloep#0","ms":90},{"beeld":"sloep#schommelt1","ms":200},{"beeld":"sloep#0","ms":100}]},
+  {"id":"meeuw","ding":"meeuw","vlak":[151,96,44,37],"geluid":"meeuw","doet":[{"beeld":"meeuw#roept","ms":620},{"geluid":"vleugels"},{"beeld":"meeuw#vliegt0","schuif":[-10,-14],"ms":170},{"beeld":"meeuw#vliegt1","schuif":[-14,-10],"ms":170},{"beeld":"meeuw#vliegt0","schuif":[-8,-4],"ms":160},{"beeld":"meeuw#vliegt_r0","schuif":[10,-6],"ms":160},{"beeld":"meeuw#vliegt_r1","schuif":[24,-2],"ms":180},{"beeld":"meeuw#vliegt_r0","schuif":[26,4],"ms":180},{"beeld":"meeuw#vliegt_r1","schuif":[16,8],"ms":170},{"beeld":"meeuw#vliegt1","schuif":[-20,6],"ms":180},{"beeld":"meeuw#vliegt0","schuif":[-24,18],"ms":220},{"beeld":"meeuw#kijkt","ms":500},{"beeld":"meeuw#0","ms":100}]},
+  {"id":"paal","ding":"paal","vlak":[151,138,44,64],"geluid":"klop","doet":[{"schud":1},{"deeltjes":"stof"}]},
+  {"id":"krab","ding":"krab","vlak":[212,248,54,52],"geluid":"klik","doet":[{"beeld":"krab#staat","schuif":[0,-10],"ms":200},{"beeld":"krab#loopt0","schuif":[-16,4],"ms":180},{"geluid":"plop"},{"beeld":"krab#loopt1","schuif":[-10,14],"ms":160},{"beeld":"krab#loopt0","schuif":[-6,3],"ms":140},{"beeld":"krab#loopt1","schuif":[-6,3],"ms":140},{"beeld":"krab#knipt0","ms":200},{"geluid":"klik"},{"beeld":"krab#knipt1","ms":160},{"beeld":"krab#knipt0","ms":200},{"geluid":"klik"},{"beeld":"krab#knipt1","ms":200},{"beeld":"krab#loopt0","schuif":[6,-3],"ms":140},{"beeld":"krab#loopt1","schuif":[6,-3],"ms":140},{"beeld":"krab#loopt0","schuif":[10,-14],"ms":180},{"beeld":"krab#loopt1","schuif":[16,-4],"ms":180},{"beeld":"krab#staat","schuif":[0,10],"ms":160},{"geluid":"plop"},{"beeld":"krab#duikt","ms":700},{"beeld":"krab#0","ms":100}]},
+  {"id":"kruk","ding":"pet","vlak":[11,224,46,56],"geluid":"klop","doet":[{"hop":6},{"hop":3}]},
+  {"id":"stadsbord","ding":"stadsbord","vlak":[2,140,51,60],"geluid":"klop","doet":[{"schud":1},{"deeltjes":"stof"}]},
+  {"id":"toren","ding":"schildpad","vlak":[2,-88,48,196],"geluid":"plop","doet":[{"beeld":"schildpad#1","ms":260},{"beeld":"schildpad#2","ms":130},{"beeld":"schildpad#3","ms":1300},{"beeld":"schildpad#2","ms":260},{"beeld":"schildpad#0","ms":100}]},
+  {"id":"poort","ding":"poort","vlak":[58,128,50,66],"geluid":"klop","doet":[{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":90},{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":200},{"geluid":"klop"},{"beeld":"poort#rammel","ms":90},{"beeld":"poort#dicht","ms":100}]}
  ],
- "staan": {
-  "speler": [
-   84,
-   40,
-   3
-  ],
-  "maatje": [
-   66,
-   44,
-   3
-  ],
-  "poort": [
-   14,
-   26,
-   2
-  ],
-  "sloep": [
-   60,
-   10,
-   1
-  ],
-  "paal": [
-   34,
-   16,
-   2
-  ],
-  "midden": [
-   50,
-   40,
-   3
-  ],
-  "stip_poort": [
-   20,
-   40,
-   2
-  ]
- },
- "uitgangen": [],
- "blok": [
-  [
-   73,
-   9,
-   93,
-   29
-  ],
-  [
-   10,
-   51,
-   31,
-   72
-  ],
-  [
-   13,
-   0,
-   22,
-   8
-  ]
+ "verstop":[
+  {"id":"bij_kruk","x":46,"z":78,"y":0,"achter":""},
+  {"id":"bij_paal","x":40,"z":16,"y":0,"achter":""},
+  {"id":"bij_kist","x":78,"z":44,"y":0,"achter":""},
+  {"id":"bij_bloemen","x":16,"z":13,"y":0,"achter":""}
  ],
- "dingen": [
-  {
-   "id": "zwerm",
-   "plaat": "zwerm#0",
-   "x": -89.5,
-   "z": -52.5,
-   "y": 0,
-   "d": 0,
-   "ver": true,
-   "beeld": [
-    "zwerm#0",
-    "zwerm#1",
-    "zwerm#2",
-    "zwerm#3"
-   ],
-   "ms": 260,
-   "lus": true
-  },
-  {
-   "id": "torenlamp",
-   "plaat": "torenlamp#uit",
-   "x": -88.0,
-   "z": -51.0,
-   "y": 0,
-   "d": 0,
-   "ver": true,
-   "beeld": [
-    "torenlamp#uit"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "schildpad",
-   "plaat": "schildpad#0",
-   "x": -77.5,
-   "z": -40.5,
-   "y": 0,
-   "d": 0,
-   "ver": true,
-   "beeld": [
-    "schildpad#0"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "sloep",
-   "plaat": "sloep#0",
-   "x": 54.5,
-   "z": -0.5,
-   "y": 0,
-   "d": -30,
-   "ver": false,
-   "beeld": [
-    "sloep#0",
-    "sloep#1"
-   ],
-   "ms": 700,
-   "lus": true
-  },
-  {
-   "id": "paal",
-   "plaat": "paal",
-   "x": 18.0,
-   "z": 4.0,
-   "y": 0,
-   "d": 0,
-   "ver": false,
-   "beeld": [
-    "paal"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "meeuw",
-   "plaat": "meeuw#0",
-   "x": -11.5,
-   "z": -25.5,
-   "y": 0,
-   "d": 60,
-   "ver": false,
-   "beeld": [
-    "meeuw#0"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "poort",
-   "plaat": "poort#dicht",
-   "x": 0.0,
-   "z": 25.0,
-   "y": 0,
-   "d": -10,
-   "ver": false,
-   "beeld": [
-    "poort#dicht"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "poortbord",
-   "plaat": "poortbord",
-   "x": -32.5,
-   "z": -7.5,
-   "y": 0,
-   "d": 60,
-   "ver": false,
-   "beeld": [
-    "poortbord"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "stadsbord",
-   "plaat": "stadsbord",
-   "x": -21.5,
-   "z": 23.5,
-   "y": 0,
-   "d": 40,
-   "ver": false,
-   "beeld": [
-    "stadsbord"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "kruk",
-   "plaat": "kruk",
-   "x": 27.5,
-   "z": 66.5,
-   "y": 0,
-   "d": 0,
-   "ver": false,
-   "beeld": [
-    "kruk"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "pet",
-   "plaat": "pet",
-   "x": 16.0,
-   "z": 55.0,
-   "y": 0,
-   "d": 26,
-   "ver": false,
-   "beeld": [
-    "pet"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "kist",
-   "plaat": "kist",
-   "x": 83.5,
-   "z": 20.5,
-   "y": 0,
-   "d": 0,
-   "ver": false,
-   "beeld": [
-    "kist"
-   ],
-   "ms": 400,
-   "lus": false
-  },
-  {
-   "id": "krab",
-   "plaat": "krab#0",
-   "x": 72.5,
-   "z": 9.5,
-   "y": 0,
-   "d": 26,
-   "ver": false,
-   "beeld": [
-    "krab#0"
-   ],
-   "ms": 400,
-   "lus": false
-  }
- ],
- "grapjes": [
-  {
-   "id": "sloep",
-   "ding": "sloep",
-   "geluid": "plonsje",
-   "doet": [
-    {
-     "schud": 2
-    }
-   ]
-  },
-  {
-   "id": "meeuw",
-   "ding": "meeuw",
-   "geluid": "krijs",
-   "doet": [
-    {
-     "schuif": [
-      -20,
-      -20
-     ],
-     "ms": 300
-    },
-    {
-     "schuif": [
-      30,
-      -6
-     ],
-     "ms": 300
-    },
-    {
-     "terug": true
-    }
-   ]
-  },
-  {
-   "id": "krab",
-   "ding": "krab",
-   "vlak": [
-    218,
-    238,
-    40,
-    36
-   ],
-   "geluid": "trippel",
-   "doet": [
-    {
-     "schuif": [
-      -14,
-      6
-     ],
-     "ms": 300
-    },
-    {
-     "terug": true
-    }
-   ]
-  },
-  {
-   "id": "kruk",
-   "ding": "pet",
-   "vlak": [
-    14,
-    226,
-    40,
-    38
-   ],
-   "geluid": "klop",
-   "doet": [
-    {
-     "schud": 1
-    }
-   ]
-  },
-  {
-   "id": "stadsbord",
-   "ding": "stadsbord",
-   "geluid": "brom",
-   "doet": [
-    {
-     "schud": 1
-    }
-   ]
-  },
-  {
-   "id": "toren",
-   "ding": "schildpad",
-   "vlak": [
-    14,
-    8,
-    48,
-    104
-   ],
-   "geluid": "tinkel",
-   "doet": [
-    {
-     "beeld": "schildpad#1",
-     "ms": 900
-    },
-    {
-     "beeld": "schildpad#0",
-     "ms": 100
-    }
-   ]
-  },
-  {
-   "id": "poort",
-   "ding": "poort",
-   "vlak": [
-    44,
-    136,
-    38,
-    60
-   ],
-   "geluid": "klop",
-   "doet": [
-    {
-     "schud": 2
-    }
-   ]
-  },
-  {
-   "id": "paal",
-   "ding": "paal",
-   "vlak": [
-    122,
-    132,
-    36,
-    60
-   ],
-   "geluid": "klop",
-   "doet": [
-    {
-     "schud": 1
-    }
-   ]
-  }
- ],
- "verstop": [],
- "avond": {
-  "tint": [
-   0.42,
-   0.46,
-   0.82
-  ],
-  "lichtjes": []
- },
- "boven": true
+ "eigen_zit":["stip_poort","midden","sloep"],
+ "avond":{"tint":[0.36,0.43,0.7],"lichtjes":[]}
 }
