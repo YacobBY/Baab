@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Een scherm op alle maten naast elkaar, van een kleine telefoon tot een grote staande tablet: het spel blijft open, en het toestel verandert van maat.
-//   gereedschap/spel/bouw.sh <map>  &&  node gereedschap/spel/maten.mjs <map> [opties]        zonder opties: de titel
+//   gereedschap/spel/bouw.sh  &&  node gereedschap/spel/maten.mjs [map van een andere bouw] [opties]        zonder opties: de titel
 //     --tot zoek_sloep          speel eerst tot die stap van het verhaal (speel.mjs)
 //     --ga 'wereld {"plek": "kade", "speler": "konijn", "maatje": "muis"}'          of ga meteen naar een scherm (alleen in een debug-bouw)
 //     --uit maten.png           waar het vel komt; anders maten.png naast de map
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { open, opties, vel, maten, wacht } from './besturing.mjs';
 import { speel } from './speel.mjs';
 
-const { _: [map = ''], tot, ga, uit = path.join(map, '../maten.png'), maten: lijst = '360x640,360x780,412x915,480x640,600x960,768x1024,800x1280' } = opties(), alle = lijst.split(',');
+const { _: [map], tot, ga, uit = path.join(map, '../maten.png'), maten: lijst = '360x640,360x780,412x915,480x640,600x960,768x1024,800x1280' } = opties(['tot', 'ga', 'uit', 'maten']), alle = lijst.split(',');
 const klad = fs.mkdtempSync(path.join(os.tmpdir(), 'baab-maten-')), spel = await open(map, { maat: alle[0], vraag: { oor: 'nep' } });
 await spel.begonnen();
 if (tot) await speel(spel, { tot, breed: maten(alle[0])[0], zeg: console.log });

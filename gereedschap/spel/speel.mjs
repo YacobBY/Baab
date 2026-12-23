@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Speelt een hoofdstukje van begin tot eind in een browser zonder scherm, als een kind: tikken, schrijven met een vinger, en roepen naar een nagedaan oor.
-//   gereedschap/spel/bouw.sh <map>  &&  node gereedschap/spel/speel.mjs <map> [opties]
+//   gereedschap/spel/bouw.sh  &&  node gereedschap/spel/speel.mjs [map van een andere bouw] [opties]
 //     --maat 360x640     zo groot is het toestel, in css-pixels; 480x640 is een staande tablet; 360x780@3 = drie pixels per css-pixel (anders twee)
 //     --oor nep|geen     nep: het kind roept, en het nagedane oor hoort het. geen: er is geen microfoon
 //     --zwijg            het kind zegt niets
@@ -89,9 +89,12 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
       const stip = ver(van, naar) < 10, sleutel = `${s.v.stap} ${s.wat} ${stip ? 'stip' : 'romp'}`;
       if (mis && !eerst.has(sleutel)) {
         eerst.add(sleutel);
-        const ys = halen.flat().map((p) => p[1]), boven = Math.min(...ys), onder = Math.max(...ys);
+        const romp = halen.flat();
         if (!stip) { const l = ver(van, naar), dwars = [(naar[1] - van[1]) / l * 50, (van[0] - naar[0]) / l * 50]; await spel.neer([van[0] - dwars[0], van[1] - dwars[1]]); await spel.naar([van[0] + dwars[0], van[1] + dwars[1]]); await spel.op(); }
-        else if (ys.length) await spel.tik([van[0], van[1] > onder ? boven - (van[1] - onder) : onder + (boven - van[1])]);      // onder wordt boven, en andersom
+        else if (romp.length) {                                      // aan de andere kant van de romp: onder wordt boven, en andersom
+          const bij = romp.reduce((a, b) => (Math.abs(a[0] - van[0]) < Math.abs(b[0] - van[0]) ? a : b));
+          await spel.tik([van[0], Math.min(2 * bij[1] - van[1], Math.max(...romp.map((p) => p[1])) + 25)]);
+        }
         await plaatje(`${s.v.stap} mis`);
         await anders(2500);
         return;
@@ -136,12 +139,12 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
 }
 
 async function begin() {
-  const o = opties(['zwijg', 'mis']), { _: [map], maat = '360x640', oor = 'nep', zwijg, mis, tot, traag = 1, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
+  const o = opties(['maat', 'oor', 'foto', 'traag', 'tot', 'adres'], ['zwijg', 'mis']), { _: [map], maat = '360x640', oor = 'nep', zwijg, mis, tot, traag = 1, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
   if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
   let spel = null, uit = null, reden = '';
   try {
     const breed = maten(maat)[0], t0 = Date.now();
-    spel = await open(map ?? '', { maat, traag: +traag, vraag: { oor, ...Object.fromEntries(new URLSearchParams(adres)) } });
+    spel = await open(map, { maat, traag: +traag, vraag: { oor, ...Object.fromEntries(new URLSearchParams(adres)) } });
     await spel.begonnen();
     console.log(`de titel staat er na ${s1(Date.now() - t0)} s`);
     uit = await speel(spel, { oor, zwijg, mis, tot, foto, breed, zeg: console.log });

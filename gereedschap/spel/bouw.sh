@@ -16,6 +16,17 @@ stap() { timeout 300 godot --headless --path "$PROJ" "$@" > "$WERK/log" 2>&1 || 
   if grep -qE '^(USER )?(SCRIPT )?ERROR:' "$WERK/log"; then grep -E -A4 '^(USER )?(SCRIPT )?ERROR:' "$WERK/log" | head -40; echo "BOUW FOUT"; exit 1; fi; }
 stap --import >/dev/null || stap --import >/dev/null || stap --import      # de allereerste import valt soms om; nog eens is genoeg
 if grep -rnwFf "$G/weg.txt" "$PROJ" --include=*.gd --include=*.tscn --exclude-dir=.godot | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | sed 's/#.*//' | grep -wFf "$G/weg.txt"; then echo "BOUW FOUT: dit zit niet in de kleine Godot"; exit 1; fi
+cat > "$PROJ/lees_alles.gd" <<'GD'
+extends SceneTree
+func _initialize() -> void:
+	await process_frame
+	lees("res://")
+	quit()
+func lees(map: String) -> void:
+	for m in DirAccess.get_directories_at(map): if m != ".godot": lees(map.path_join(m))
+	for f in DirAccess.get_files_at(map): if f.ends_with(".gd"): load(map.path_join(f))
+GD
+stap --script res://lees_alles.gd; rm "$PROJ/lees_alles.gd"      # over een script met een fout erin zwijgt de export; dan merkt alleen de browser het
 mkdir "$WERK/uit"; stap "--export-$SOORT" Web "$WERK/uit/index.html"
 "$WORTEL/gereedschap/spel/pagina.sh" "$WERK/uit"      # de pagina eromheen, en het oor
 if [ -e "$UIT/index.wasm" ]; then find "$UIT" -mindepth 1 -delete; fi      # een vorige bouw maakt pas plaats als deze gelukt is

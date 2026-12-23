@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { serveer } from './serveer.js';
+import { serveer, UIT } from './serveer.js';
 
 const nodig = createRequire(import.meta.url);
 const { chromium } = nodig([process.env.PLAYWRIGHT_PAD, path.join(os.homedir(), '.cache/leesspel/playwright')].find((p) => p && fs.existsSync(p)) || 'playwright');
@@ -15,10 +15,17 @@ export const wacht = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const TEKENT = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 for (const sein of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.once(sein, () => process.exit(143));      // Playwright ruimt bij `exit` zijn browser op
 
-/** Opties van de opdrachtregel: argumenten zonder streepjes, en --naam waarde (of --naam alleen, voor wie in `vlaggen` staat). */
-export function opties(vlaggen = []) {
+/** De opdrachtregel: `_` = wat er zonder streepjes staat (de map van een bouw; anders die van bouw.sh zelf), --naam waarde, en --naam alleen voor wie in `vlaggen` staat. */
+export function opties(namen = [], vlaggen = []) {
   const o = { _: [] }, a = process.argv.slice(2);
-  while (a.length) { const w = a.shift(); if (!w.startsWith('--')) o._.push(w); else o[w.slice(2)] = vlaggen.includes(w.slice(2)) ? true : a.shift(); }
+  while (a.length) {
+    const w = a.shift(), naam = w.slice(2);
+    if (!w.startsWith('--')) o._.push(w);
+    else if (vlaggen.includes(naam)) o[naam] = true;
+    else if (namen.includes(naam)) o[naam] = a.shift();
+    else { console.error(`${w} ken ik niet; wel ${[...namen, ...vlaggen].map((n) => '--' + n).join(' ')}`); process.exit(2); }
+  }
+  o._[0] ??= UIT;
   return o;
 }
 
@@ -77,7 +84,7 @@ export async function open(map, { maat = '360x640', vraag = {}, traag = 1, koppe
 export async function vel(spel, fotos, pad, { schaal = 0.6, rij = 8 } = {}) {
   const page = await spel.ctx.newPage(), veilig = (t) => t.replace(/[<&]/g, (c) => `&#${c.charCodeAt(0)};`);
   const plaatjes = fotos.map(({ bestand, naam, breed }) => `<figure><img src="data:image/png;base64,${fs.readFileSync(bestand).toString('base64')}" width="${Math.round(breed * schaal)}"><figcaption>${veilig(naam)}</figcaption></figure>`);
-  await page.setContent(`<meta name="viewport" content="width=device-width"><style>body { margin: 0; padding: 12px; background: #333; color: #fff; font: 13px/1.3 sans-serif; width: max-content }
+  await page.setContent(`<!DOCTYPE html><meta name="viewport" content="width=device-width"><style>body { margin: 0; padding: 12px; background: #333; color: #fff; font: 13px/1.3 sans-serif; width: max-content }
     div { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px } figure { margin: 0 } img { display: block } figcaption { padding-top: 4px; width: min-content; min-width: 100% }</style>
     ${plaatjes.map((p, i) => (i % rij === 0 ? '<div>' : '') + p + (i % rij === rij - 1 || i === plaatjes.length - 1 ? '</div>' : '')).join('')}`);
   await page.locator('body').screenshot({ path: pad });
