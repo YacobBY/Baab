@@ -28,10 +28,11 @@ const rij = maak('rij', '', plaat);
 const midden = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 /** Van css-pixels op het scherm naar kunstpixels van #plaat. */
 const opPlaat = ([x, y]) => { const r = plaat.getBoundingClientRect(), a = r.width / 270; return [(x - r.left) / a, (y - r.top) / a]; };
+let drie = [];                                                                            // de letters die er nu hangen
 /** De letters hangen tussen de bovenkant van het scherm en de vijf lichtjes; op een tablet is daar minder plaats, en dan zijn ze iets kleiner. */
 function leg() {
   const a = schil.b / 270, top = 300 - window.innerHeight / 2 / a + (parseFloat(getComputedStyle(vel).getPropertyValue('--boven')) || 0) / a, hoog = BOVEN - top;
-  rij.style.transform = `translate(135px, ${Math.round(top + hoog / 2)}px) scale(${Math.min(1, (hoog - 6) / VAK[1])})`;
+  rij.style.transform = `translate(135px, ${Math.round(top + hoog / 2)}px) scale(${Math.min(1, (hoog - 6) / Math.max(...drie.map((l) => l.hoog)))})`;
 }
 
 // ---------------------------------------------------------------- geluid: een klokje, pas na de eerste tik (eerder mag het niet van de browser)
@@ -87,8 +88,9 @@ const wek = () => { try { oor ||= new AudioContext(); if (oor.state === 'suspend
 let letters = [], lichtjes = [], ronde = 0, getikt = 0, stil = performance.now(), uit = false;
 
 function nieuweRonde() {
-  const drie = ronde < 2 ? LETTERS.slice(ronde * 3, ronde * 3 + 3) : hussel(LETTERS).slice(0, 3);
+  drie = ronde < 2 ? LETTERS.slice(ronde * 3, ronde * 3 + 3) : hussel(LETTERS).slice(0, 3);
   ronde++;
+  leg();
   tree = 0;
   letters = drie.map((l, i) => {                                                          // de eerste hangt rechts: zo lees je Arabisch
     const k = LETTERS.indexOf(l), e = maak('wl', `left:${RUIMTE * (1 - i) - VAK[0] / 2}px;top:${-VAK[1] / 2}px;width:${VAK[0]}px;height:${VAK[1]}px;animation-delay:${i * 120}ms`, rij);
@@ -164,7 +166,6 @@ vel.addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointerup', wek);                                                       // een iPhone geeft pas geluid als de vinger weer los is
 
-leg();
 addEventListener('resize', () => setTimeout(leg));
 nieuweRonde();
 const zelf = setInterval(() => { if (lichtjes.length && performance.now() - stil > STIL_MS) { stil = performance.now(); vlieg(lichtjes[0], 0.05); } }, 500);

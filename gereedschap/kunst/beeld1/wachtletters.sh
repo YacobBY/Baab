@@ -19,7 +19,7 @@ for i, q in enumerate(lijst):                                     # elke letter 
     dx, dy = (b - beelden[2 * i].width) // 2, (h - beelden[2 * i].height) // 2
     assert beelden[2 * i].size == beelden[2 * i + 1].size, q
     for k in (0, 1): vel.paste(beelden[2 * i + k], (b * i + dx, h * k + dy))
-    q['lichtjes'] = [[x + dx, y + dy] for x, y in q['lichtjes']]
+    q['lichtjes'] = [[x + dx, y + dy] for x, y in q['lichtjes']]; q['hoog'] = beelden[2 * i].height
 for k in (0, 1): vel.paste(beelden[2 * n + k], (b * n, h * k))      # het laatste vak: een lichtje, en het gat waar het hoort
 uit = io.BytesIO(); vel.save(uit, 'PNG', optimize=True)
 KOP = '// Gemaakt door gereedschap/kunst/beeld1/wachtletters.sh, niet met de hand. SPDX-License-Identifier: GPL-3.0-or-later\n'

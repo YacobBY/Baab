@@ -2,7 +2,7 @@
 extends SceneTree
 ## De letters en de lichtjes van het spelletje op het wachtvel (spel/web/wachtspel.js), getekend zoals het spel ze zelf tekent. Aangeroepen door wachtletters.sh, in het
 ## project van het spel:   godot --headless --path spel --script <dit bestand> -- <uitmap>
-const LETTERS: Array[String] = ["baa", "noen", "taa", "jaa", "zaaj", "thaa"]      ## de letters met puntjes die het spel nu kent; de eerste drie komen het eerst
+const LETTERS := {"baa": "ب", "noen": "ن", "taa": "ت", "jaa": "ي", "zaaj": "ز", "sjien": "ش"}      ## de eerste drie komen het eerst. Alleen letters waarvan Stip de naam goed zegt: ث en ذ (nog) niet
 const MAAT := 72
 const STRAAL := 4
 
@@ -13,7 +13,7 @@ func _initialize() -> void:
 	var beelden: Array[Image] = []
 	var lijst: Array[Dictionary] = []
 	for id: String in LETTERS:
-		var s: RefCounted = schrift.letter(id)
+		var s: RefCounted = schrift.new(LETTERS[id], [{"van": 0, "tot": 0}] as Array)
 		var hoek := Vector2(Rect2i(Rect2(s.kader().position * MAAT, s.kader().size * MAAT).grow(2.0)).position)      # zoals in Schrift.teken
 		for stand: String in ["dof", "goud"]: beelden.append(s.teken(MAAT, [stand]))
 		lijst.append({"naam": id, "lichtjes": Array(s.lichtjes(0, MAAT)).map(func(p: Vector2) -> Array: return [int(floorf(p.x - hoek.x)), int(floorf(p.y - hoek.y))])})
