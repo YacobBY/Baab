@@ -14,6 +14,8 @@ In de aftiteling hoort: "De stem van Stip, ook als ze Arabisch zegt: VoxCPM2 (Op
 
 Ogg Vorbis, 24 kHz, mono, -20 LUFS. Hoe goed elke klank uit de keuring kwam staat in `gereedschap/stem/gemaakt.json`, bij `marge`: zoveel beter pasten de goede klanken dan de beste foute. Boven nul is goed; ze zitten allemaal boven nul.
 
+**Er missen er twee: de naam van ث en die van ذ.** Stip zegt daar een s en een z. Dat hoorden vijf luisterprogramma's die niet hadden meegekozen, en dan leert een kind de verkeerde letter. Tot er een goede is staat hun naam alleen in de ballon.
+
 ## Wat je moet weten
 
 - **De hamza aan het eind** (baa') laat het programma weg als het woord alleen staat. Daarom zegt het *baa'un*: daar horen alle luisteraars de hamza. Het geluid stopt op het punt waar de keel dicht zit. Dat valt in 10 tot 30 ms stil, net als bij mensen die een letter met een hikje zeggen (15 tot 35 ms). Of een hamza helemaal aan het eind goed klinkt kan geen luisterprogramma los zeggen, ook niet bij een mens: dat moet iemand horen.
