@@ -230,9 +230,10 @@ func stem(id: String) -> bool:
 	if id == "":
 		zwijg()
 		return false
+	if _gedempt: demp(false)                          # een stem gaat voor: het oor merkt dat het spel praat, en gaat zolang dicht
 	var was := _id
 	var pad := stemmap + id + ".ogg"
-	var is_er := ResourceLoader.exists(pad) and not _gedempt
+	var is_er := ResourceLoader.exists(pad)
 	var rust: bool = load("res://hoofd.gd").rust      # Hoofd.rust, maar niet bij naam: dat laat de allereerste import struikelen, want de letters zijn er dan nog niet
 	_laat_los()
 	_id = id

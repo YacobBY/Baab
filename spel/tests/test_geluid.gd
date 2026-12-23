@@ -186,9 +186,7 @@ func test_stil_als_het_oor_luistert() -> void:
 		waar(AudioServer.is_bus_mute(0) and not Geluid._laag._loopt and not Geluid._stem.playing and not Geluid._oud.playing, "na 0,3 s is alles stil")
 		waar(not Geluid._spelers.any(func(p: AudioStreamPlayer) -> bool: return p.playing), "ook de film")
 		Geluid.speel("plop")
-		waar(not Geluid.stem("giechel_1") and not Geluid._stem.playing, "een stem hoor je dan niet")
 		loop(5.0)
-		gelijk(af, ["film_uit", "giechel_1"], "maar wie erop wacht komt verder")
 		Geluid.speel("vondst")
 		Geluid.demp(false)
 		waar(not AudioServer.is_bus_mute(0) and AudioServer.get_bus_volume_db(0) == 0.0, "de kraan is weer open")
@@ -198,6 +196,19 @@ func test_stil_als_het_oor_luistert() -> void:
 		loop(0.9, dt)
 		gelijk(Geluid._laag.luid, 1.0, "en is na een seconde terug")
 		_eind()
+
+## Een stem gaat voor: zegt het spel iets terwijl het oor open is, dan hoor je dat. Het oor merkt het, en gaat zolang dicht (kern/oor.gd).
+func test_een_stem_gaat_voor() -> void:
+	await _begin()
+	Geluid.demp(true)
+	loop(0.5)
+	waar(AudioServer.is_bus_mute(0), "het oor luistert: alles is stil")
+	waar(Geluid.stem("giechel_1") and Geluid._stem.playing and Geluid.praat(), "de stem klinkt")
+	loop(0.1)
+	waar(not AudioServer.is_bus_mute(0) and AudioServer.get_bus_volume_db(0) == 0.0, "en je hoort hem")
+	loop(5.0)
+	gelijk(af, ["giechel_1"], "en wie erop wacht komt verder")
+	_eind()
 
 ## Tien minuten zee: elke ronde begint op tijd, en de vorige klinkt dan nog.
 func test_zee_zonder_gat() -> void:
