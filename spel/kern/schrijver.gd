@@ -28,7 +28,7 @@ const HELLING := 0.45                  ## zo zwaar telt een lijn die daar dwars 
 const KAP := 1.6                       ## erger dan dit kan een punt niet zijn
 const STIJF := 0.08                    ## zo weinig rekt de tekening mee
 const LEEG := 0.25                     ## zo ver ernaast: dit stukje van de letter is er niet
-const BUIG := 0.2                      ## zo weinig buigt ze mee
+const BUIG := 0.2                      ## zo weinig buigt ze mee, en wat dat kost
 const BOCHT := 1.0
 const SMAL := 0.8                      ## zoveel smaller of breder schuift vanzelf recht (macht van e), en wat het kost
 const SCHEEL := 0.35
@@ -36,6 +36,7 @@ const RECHT := 1.5                     ## smaller dan dit (macht van e) is een l
 const KROM := 0.25                     ## wat rekken en scheef trekken kost
 const ZEKER := 0.44                    ## onder deze score is hij goed ...
 const MARGE := 0.08                    ## ... als geen andere romp zoveel beter past
+const TWEELING := 0.12                 ## twee rompen die zo dicht bij elkaar liggen zijn met de hand hetzelfde
 const GAT := 0.13                      ## zo'n groot stuk mag er niet ontbreken
 const VEEL := 2.2                      ## zoveel keer de lijn die nodig is: dat is gekras, geen letter die iemand nog eens overtrok ...
 const EXTRA := 0.6                     ## ... en zoveel kost de lijn daarvoor (macht van e, boven een kwart te veel)
@@ -70,6 +71,7 @@ static func bron() -> Dictionary:
 	return _bron
 
 static func tekens() -> Array: return bron().keys()
+## "baa" en "los" uit "baa_los".
 static func letter(teken: String) -> String: return teken.get_slice("_", 0)
 static func vorm(teken: String) -> String: return teken.get_slice("_", 1)
 static func romp(teken: String) -> Array[PackedVector2Array]: return (_van(teken)["romp"] as Array[PackedVector2Array]).duplicate(true)
@@ -85,7 +87,7 @@ static func _van(teken: String) -> Dictionary:
 			if l.size() > 1: romp_.append(l)
 			else: punt.append(l[0])
 		var boven := punt.size() > 0 and is_boven(punt[0], romp_)
-		_boek[teken] = {"romp": romp_, "puntjes": punt, "boven": punt.size() if boven else 0, "onder": 0 if boven else punt.size(), "familie": (bron()[teken] as String).get_slice(" / ", 0) + vorm(teken), "maak": maak(romp_), "groot": kader(romp_).size.length()}
+		_boek[teken] = {"romp": romp_, "puntjes": punt, "boven": punt.size() if boven else 0, "onder": 0 if boven else punt.size(), "familie": (bron()[teken] as String).get_slice(" / ", 0) + vorm(teken), "vorm": maak(romp_), "groot": kader(romp_).size.length()}
 	return _boek[teken]
 
 ## Van tekst naar punten: "x,y x,y | x,y / x,y". Een / begint een nieuwe streek, een | maakt een hoek.
@@ -128,7 +130,7 @@ static func oordeel(teken: String, lijnen: Array, plek := Transform2D()) -> Dict
 		uit["soort"] = "goed" if uit["letter"] == letter(teken) else "ander" if uit["letter"] != "" else "wacht" if boven + onder == 0 else "zoekt"
 		return uit
 	if uit["letter"] == "" or boven + onder == 0:                   # een halve Baa lijkt op een Raa: is het precies een stuk van deze letter, dan gaat dat voor
-		uit["mist"] = _mist(_van(teken)["maak"], d, plek, BIJNA if uit["letter"] == "" else PRECIES)
+		uit["mist"] = _mist(_van(teken)["vorm"], d, plek, BIJNA if uit["letter"] == "" else PRECIES)
 	uit["soort"] = "stuk" if not uit["mist"].is_empty() else "anders" if uit["letter"] in ["", letter(teken)] else "ander"      # dezelfde letter in een andere vorm is het ook niet
 	return uit
 
@@ -150,17 +152,21 @@ static func _welke(teken: String, d: Vorm, boven: int, onder: int) -> String:
 
 ## Hoe slecht past deze tekening op die romp? 0 = precies; INF = er mist een stuk, of het is gekras.
 static func _past(teken: String, d: Vorm) -> float:
-	var t: Vorm = _van(teken)["maak"]
+	var t: Vorm = _van(teken)["vorm"]
 	var u := leg_op(t, d)
 	return INF if u["gat"] >= GAT or d.lang >= t.lang * VEEL else u["score"]
 
-## De rompen waar een kind deze mee kan verwarren, elk een keer: dezelfde vorm, en in een woord ook de losse letters. Zijn eigen andere vormen niet.
+## De rompen waar een kind deze mee kan verwarren, elk een keer: dezelfde vorm, en in een woord ook de losse letters. Zijn eigen andere vormen niet, en ook niet
+## wat met de hand hetzelfde is, zoals een tandje en een kleine Raa.
 static func _anderen(teken: String) -> Array:
-	var gehad := [familie(teken)]
-	return tekens().filter(func(t: String) -> bool:
-		if letter(t) == letter(teken) or familie(t) in gehad or vorm(t) != vorm(teken) and vorm(t) != "los": return false
-		gehad.append(familie(t))
-		return true)
+	var van := _van(teken)
+	if not van.has("anderen"):
+		var gehad := [van["familie"]]
+		van["anderen"] = tekens().filter(func(t: String) -> bool:
+			if letter(t) == letter(teken) or familie(t) in gehad or vorm(t) != vorm(teken) and (vorm(t) != "los" or leg_op(van["vorm"], _van(t)["vorm"])["score"] < TWEELING): return false
+			gehad.append(familie(t))
+			return true)
+	return van["anderen"]
 
 ## Wie is dit, met zoveel puntjes boven en onder? "" = zo'n letter bestaat niet.
 static func letter_van(teken: String, boven: int, onder: int) -> String:

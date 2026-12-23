@@ -90,8 +90,8 @@ void fragment() {
 		} else if (st.r > 0.0) gloed = exp(-(weg - straal) / 8.0) * smoothstep(0.0, 0.3, st.r);
 		if (schim > 0.0) {
 			if (d < r) {
-				dicht = schim * 0.9;
-				c = stroom(d / r, nr * stap, 0.35);
+				dicht = schim;
+				c = stroom(d / r, nr * stap, 0.2);
 			} else gloed = schim * exp(-(d - r) / 8.0);
 		}
 		// goud: van binnen naar buiten
@@ -107,6 +107,8 @@ void fragment() {
 		}
 		if (goud > 0.0 && d < r + 3.0) c = mix(c, WIT, exp(-abs(rest) / 5.0));
 	}
+	vec2 zoom = min(p, maat - p);                                        // naar de rand van het vlak loopt de gloed uit
+	gloed *= clamp(min(zoom.x, zoom.y) / 14.0, 0.0, 1.0);
 	gloed = floor(gloed * 14.0 + 0.5) / 14.0;                            // in trapjes, dat past bij de pixels
 	COLOR = vec4(c * dicht + GLOED * gloed * 0.55 * schijn * (1.0 - dicht), dicht);
 	if (helder < 1.0) COLOR = vec4(COLOR.rgb * helder * vec3(1.0, 0.78, 0.55), 0.0);             // half licht telt op bij het hout eronder

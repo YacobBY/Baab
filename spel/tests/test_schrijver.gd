@@ -52,7 +52,7 @@ func test_de_streken_liggen_over_het_lettertype() -> void:
 
 # ------------------------------------------------------------------ het oordeel, gemeten met de nagemaakte kinderhand
 
-## Gemeten: 98,6 tot 98,9 %.
+## Gemeten, over drie lotingen van 1176: 98,6 tot 99,3 %.
 func test_een_kinderhand_wordt_goedgekeurd() -> void:
 	var h := KinderHand.new(11)
 	var goed := 0
@@ -74,7 +74,7 @@ func test_een_slordige_hand_ook() -> void:
 	for t: String in LETTERS: for i in 12: goed += int(Schrijver.oordeel(t, h.teken(t))["soort"] == "goed")
 	waar(_deel(goed, LETTERS.size() * 12) >= 83.0, "slordige goedgekeurd: %.1f %%" % _deel(goed, LETTERS.size() * 12))
 
-## Zelfde romp, andere puntjes: dat is een andere letter, en het oordeel weet welke. Gemeten: 0,1 tot 0,3 % goedgekeurd, 97 tot 98 % herkend.
+## Zelfde romp, andere puntjes: dat is een andere letter, en het oordeel weet welke. Gemeten, over drie lotingen van 392: 0 % goedgekeurd, 97 tot 99 % herkend.
 func test_een_broertje_is_een_ander() -> void:
 	var h := KinderHand.new(13)
 	var goed := 0
@@ -89,7 +89,8 @@ func test_een_broertje_is_een_ander() -> void:
 	waar(_deel(goed, van) <= 1.0, "broertjes goedgekeurd: %.1f %%" % _deel(goed, van))
 	waar(_deel(herkend, van) >= 94.0, "broertjes herkend: %.1f %%" % _deel(herkend, van))
 
-## Een andere romp, of een vorm die hier geen letter is, ook als de puntjes kloppen. Gemeten: 0 van 413, en 0 van de vreemde vormen.
+## Een andere romp, of een vorm die hier geen letter is, ook als de puntjes kloppen. Gemeten: 0 van 456 hier, en 1 van 531 over drie andere lotingen (een Taa waarvan
+## de twee puntjes in elkaar liepen, toen er een Noen gevraagd was).
 func test_een_heel_andere_letter_nooit() -> void:
 	var h := KinderHand.new(14)
 	var fout_ := ""
@@ -106,7 +107,7 @@ func test_een_heel_andere_letter_nooit() -> void:
 	print("      een heel andere letter: %d van %d goedgekeurd" % [fout_.count(" als "), van])
 	gelijk(fout_, "", "een heel andere letter goedgekeurd")
 
-## Gekrabbel en een halve letter. Gemeten: 0 en hoogstens 1,2 %.
+## Gekrabbel en een halve letter. Gemeten: 0 van 882, en 4 van 252.
 func test_gekrabbel_en_een_halve_letter() -> void:
 	var h := KinderHand.new(15)
 	for i in 60: waar(Schrijver.oordeel(LETTERS[i % LETTERS.size()], h.krabbel())["soort"] != "goed", "gekrabbel %d" % i)
@@ -409,6 +410,7 @@ func test_het_lichtje_vliegt() -> void:
 	_wacht(v, 0.6)
 	_tik(v, Vector2(100, 38))
 	var l := v._lichtjes[0]
+	v.lichtje_geland.connect(func(_nr: int) -> void: waar(v._inkt.visible, "de lijn blijft staan als het lichtje landt, ook dat ene beeld"))
 	waar(l.position.distance_to(Vector2(30, -90)) < 1.0, "het begint bij de toren")
 	var s := 0.0
 	while not l.ligt() and s < 3.0:
@@ -420,9 +422,24 @@ func test_het_lichtje_vliegt() -> void:
 	_wacht(v, 1.0)
 	gelijk([v.stand()["fase"], _zei.size()], ["schrijft", 2], "er kan nog een lichtje bij")
 	_wacht(v, 0.4)
-	gelijk(v.stand()["fase"], "kijkt", "en dan telt hij, en wordt hij goud")
+	gelijk(v.stand()["fase"], "goud", "en dan telt hij, en wordt hij goud")
 	_wacht(v, 2.2)
 	gelijk(_zei[-1], "klaar baa pijlen 1", "klaar")
+	v.vraag("alif", "los", "gleuf")
+	_schrijf(v, Schrijver.romp("alif_los"))
+	_wacht(v, 0.2)
+	gelijk(v.stand()["fase"], "goud", "Alif wordt goud")
+	_zei.clear()
+	v.vraag("alif", "los", "gleuf")
+	await beelden(10)
+	_wacht(v, 1.0)
+	gelijk([v._letter.material.get_shader_parameter("goud"), v.stand()["fase"], _zei], [-20.0, "schrijft", []], "een nieuwe vraag mag ook midden in het goud: dan houdt de vorige op")
+	v.doe_voor()
+	waar(v._vliegje().distance_to(v._punt[0]) < 1.0, "een tik op Stip: het vuurvliegje doet het meteen voor")
+	v.vraag("alif", "los", "hoofd")
+	v.doe_voor()
+	_wacht(v, 0.2)
+	waar(v._schim > 0.0, "of de letter licht op")
 	v.free()
 	ruim_op()
 

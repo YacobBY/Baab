@@ -36,7 +36,7 @@ const GLOEI_NA := {"gleuf": 1.0, "pijlen": 5.0, "hoofd": 5.0}        ## s zonder
 const LICHT_OP := 6.0                  ## s stil bij `hoofd`: de letter licht een tel op ...
 const PIJLEN_NA := 12.0                ## ... en dan komen de pijlen
 const VLUCHT := 0.75                   ## s dat een lichtje erover doet
-const MINDER := {"hoofd": "pijlen", "pijlen": "gleuf", "gleuf": "gleuf"}
+const MINDER := {"hoofd": "pijlen", "pijlen": "gleuf", "gleuf": "gleuf"}      ## een trede terug
 const TOON := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]      ## halve tonen: zo klimt het wijsje mee
 const TREE := 44.0                     ## eenheden lijn per toon
 
@@ -56,7 +56,7 @@ var teken := ""                        ## "baa_los"
 var hulp := "gleuf"                    ## waar het kind nu mee schrijft
 
 var _nr := 0                           ## de hoeveelste vraag: wat nog beweegt van de vorige houdt dan op
-var _fase := ""                        ## "" · "schrijft" · "kijkt" (er beweegt iets) · "af"
+var _fase := ""                        ## "" · "schrijft" · "hupt" (de lichtjes gaan zelf naar hun plek) · "goud" (hij wordt het) · "af"
 var _keer := 1
 var _mis := 0                          ## pogingen die niets werden, met deze hulp
 var _zocht := 0                        ## hoe vaak er een lichtje weer opzweefde
@@ -84,8 +84,8 @@ var _pen := false
 var _vinger := -1
 var _stil := 0.0                       ## s zonder vinger
 var _stap := 0                         ## 1 = er is gekeken · 2 = en er is iets mee gedaan
-var _toon := 0
-var _lang := 0.0
+var _toon := 0                         ## hoe ver het wijsje al geklommen is
+var _lang := 0.0                       ## zoveel lijn staat er
 
 # wat er beweegt
 var _t := 0.0
@@ -94,38 +94,48 @@ var _vaart := 0.0                      ## hoe hard hij gaat, van 0 tot 1: zo lan
 var _warm := 0.0                       ## zo heet is het licht onder de vinger
 var _schim := 0.0                      ## zo licht is de letter die even oplicht
 var _los_oud := true
-var _groep := Node2D.new()
-var _letter := ColorRect.new()
-var _stand: ImageTexture
-var _veld := SubViewport.new()
+var _bewegingen: Array[Tween] = []
+var _groep := Node2D.new()             ## de letter en alles wat meebeweegt als hij stuitert of springt
+var _licht := TextureRect.new()        ## _doek, op het vlak
+var _doek := SubViewport.new()         ## hier wordt al het licht gemengd, een beeldpunt per kunstpixel: dat scheelt een telefoon het meeste werk
+var _letter := ColorRect.new()         ## de gleuf met het licht erin, en straks het goud
+var _stand: ImageTexture               ## per punt van de romp hoe ver het licht is, voor de shader
+var _veld := SubViewport.new()         ## de kaart van de letter (tekenvlak_veld.gdshader)
 var _veldvlak := ColorRect.new()
 var _inkt := TekenLicht.Inkt.new()
 var _wenk := TekenLicht.Inkt.new()     ## het stuk dat gloeit
-var _gloed := Node2D.new()
+var _gloed := Node2D.new()             ## telt op bij wat eronder ligt
 var _lichtjes: Array[TekenLicht.Lichtje] = []
-var _wijzer := Node2D.new()
+var _wijzer := Node2D.new()            ## de groene pijl en het vuurvliegje
 var _sterren := TekenLicht.Sterren.new()
 var _druppel := Node2D.new()
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_veld.add_child(_veldvlak)
-	add_child(_veld)
+	_doek.transparent_bg = true
+	for n: Node in [_veld, _letter, _wenk, _inkt]: _doek.add_child(n)      # _veld in _doek: dan is de kaart er altijd eerder dan het licht
+	add_child(_doek)
 	for q: Array in [[_letter, LETTER], [_veldvlak, VELD], [_inkt, LETTER], [_wenk, LETTER]]:
 		var m := ShaderMaterial.new()
 		m.shader = q[1]
 		(q[0] as Control).material = m
 		(q[0] as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zet(_letter, {"veld": _veld.get_texture()})
-	_gloed.material = CanvasItemMaterial.new()
-	(_gloed.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_licht.texture = _doek.get_texture()
+	_licht.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for q: Array in [[_licht, CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA], [_gloed, CanvasItemMaterial.BLEND_MODE_ADD]]:
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = q[1]
+		(q[0] as CanvasItem).material = m
 	_gloed.draw.connect(_teken_gloed)
 	_wijzer.draw.connect(_teken_wijzer)
 	_druppel.draw.connect(_teken_druppel)
 	_druppel.hide()
-	for n: Node in [_letter, _wenk, _inkt, _gloed]: _groep.add_child(n)
+	for n: Node in [_licht, _gloed]: _groep.add_child(n)
 	for n: Node in [_groep, _wijzer, _sterren, _druppel]: add_child(n)
 	resized.connect(func() -> void: if _fase == "schrijft": _leg())
+	TekenLicht.gloed()                                  # dan hoeft het niet als de vinger al beweegt
 
 func _enter_tree() -> void:
 	_los_oud = Input.use_accumulated_input
@@ -145,6 +155,8 @@ func vraag(letter: String, vorm := "los", hulp_ := "gleuf") -> void:
 	teken = "%s_%s" % [letter, vorm]
 	hulp = hulp_
 	_nr += 1
+	for b in _bewegingen: b.kill()                      # een nieuwe vraag mag altijd, ook als de vorige nog goud aan het worden is
+	_bewegingen.clear()
 	_keer = 1
 	_mis = 0
 	_zocht = 0
@@ -213,13 +225,14 @@ func _maak_veld(maat: Vector2i) -> void:
 	_veld.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_zet(_veldvlak, {"maat": Vector2(maat), "aantal": p.size(), "punt": p})
 	_stand = ImageTexture.create_from_image(Image.create_empty(256, 1, false, Image.FORMAT_RG8))
-	_letter.size = Vector2(maat) * PX
+	_doek.size = maat
+	_letter.size = maat
+	_licht.size = Vector2(maat) * PX
 	var c: Dictionary = KLEUR[stijl]
 	_zet(_letter, {"maat": Vector2(maat), "stand": _stand, "straal": _dik / PX, "gat": _dik * TekenLicht.GAT / PX, "vanaf": float(_punt.size()), "stap": Schrijver.FIJN * _schaal / PX,
 		"gleuf": float(hulp == "gleuf"), "schim": 0.0, "schijn": 1.0, "goud": -20.0, "midden": _midden() / PX, "bodem": c["bodem"], "schaduw": c["schaduw"], "lip": c["lip"]})
-	for i: Array in [[_inkt, 0.56], [_wenk, 0.6]]:
-		i[0].begin(maat, roundi(_dik * i[1] / PX))
-		_zet(i[0], {"inkt": true, "maat": Vector2(maat), "waas": i[0].waas()})
+	_zet(_inkt, _inkt.begin(maat, roundi(_dik * 0.56 / PX)))
+	_zet(_wenk, _wenk.begin(maat, roundi(_dik * 0.6 / PX)))
 
 static func _zet(wat: CanvasItem, knoppen: Dictionary) -> void: for naam: String in knoppen: wat.material.set_shader_parameter(naam, knoppen[naam])
 
@@ -321,7 +334,7 @@ func _vul(i: int) -> void:
 
 ## Het licht stroomt: elk geraakt punt loopt in een paar beelden vol. De shader krijgt per punt hoe ver het dichtste licht is, en hoe vers.
 func _stroom(delta: float) -> void:
-	if not _vloeit or hulp != "gleuf" and _fase == "schrijft": return
+	if not _vloeit or hulp != "gleuf" and _fase != "goud": return
 	_vloeit = false
 	var n := _punt.size()
 	var ver := PackedFloat32Array()
@@ -337,8 +350,9 @@ func _stroom(delta: float) -> void:
 	var rij := PackedByteArray()
 	rij.resize(512)
 	for i in n:
-		rij[i * 2] = int((1.0 - minf(ver[i], 3.0) / 3.0) * 255.0)
-		rij[i * 2 + 1] = int(_vers[i] * 255.0)
+		for k: int in [i, i + 1]:                                         # ook in het vakje erna: de shader leest tussen twee punten in
+			rij[k * 2] = int((1.0 - minf(ver[i], 3.0) / 3.0) * 255.0)
+			rij[k * 2 + 1] = int(_vers[i] * 255.0)
 	_stand.update(Image.create_from_data(256, 1, false, Image.FORMAT_RG8, rij))
 
 ## Het eerste stuk van een streek waar nog niemand was: [van, tot] in _punt; (-1, -1) = vol genoeg. Een klein gaatje telt niet.
@@ -384,7 +398,7 @@ func _process(delta: float) -> void:
 	_stil += delta
 	if _romp: _wacht_op_lichtjes()
 	elif _lijnen.is_empty():
-		if hulp == "hoofd" and _stil > PIJLEN_NA: hulp = "pijlen"
+		if hulp == "hoofd" and _stil > PIJLEN_NA: _help()
 	elif hulp != "gleuf" and _stap < 2 and _stil > [KIJK_NA, ZEG_NA][_stap]:
 		_stap += 1
 		if _stap == 1: _kijk()
@@ -502,12 +516,12 @@ func _tel() -> Dictionary:
 ## Zo'n letter bestaat niet: het lichtje zweeft weer op, en de romp blijft staan. De tweede keer hupt het zelf naar de goede plek.
 func _zoekt() -> void:
 	_zocht += 1
-	andere.emit("zoekt", "")
+	if not _zeg_andere("zoekt", ""): return
 	if _zocht == 1 or _gaten.is_empty():
 		_laat_los()
 		if _gaten.is_empty(): _gelukt()                                  # Alif en Raa hebben er geen: dan is het nu goed
 		return
-	_fase = "kijkt"
+	_fase = "hupt"
 	for l: TekenLicht.Lichtje in _lichtjes.slice(_horen.size()): _zweef(l)
 	for i in _horen.size():
 		if i < _lichtjes.size(): _lichtjes[i].vlieg(_horen[i], 0.5, _geland)
@@ -531,13 +545,19 @@ func _zweef(l: TekenLicht.Lichtje) -> void:
 
 ## Een andere letter: die komt dag zeggen, en het vlak is weer leeg voor een nieuwe poging. In de gleuf blijft de romp staan.
 func _andere_letter(letter: String) -> void:
-	andere.emit("bekend" if letter in kent else "later", letter)
+	if not _zeg_andere("bekend" if letter in kent else "later", letter): return
 	if hulp == "gleuf":
 		_keer += 1
 		_laat_los()
 	else: _mislukt()
 
-## De lijn laat los en waait weg, als pluisjes, en het kind mag meteen weer. Na twee keer komt de hulp een trede terug.
+## false = wie luisterde stelde meteen een nieuwe vraag.
+func _zeg_andere(soort: String, letter: String) -> bool:
+	var nr := _nr
+	andere.emit(soort, letter)
+	return nr == _nr
+
+## De lijn laat los en waait weg, als pluisjes, en het kind mag meteen weer. Na twee keer komt er meer hulp.
 func _mislukt() -> void:
 	_keer += 1
 	_mis += 1
@@ -545,7 +565,10 @@ func _mislukt() -> void:
 	_sterren.waai(_korrels(_lijnen, 80))
 	for l: TekenLicht.Lichtje in _lichtjes.duplicate(): _zweef(l)
 	_veeg()
-	if _mis < 2: return
+	if _mis == 2: _help()
+
+## De hulp komt een trede terug.
+func _help() -> void:
 	_mis = 0
 	hulp = MINDER[hulp]
 	if hulp == "gleuf": _schuif(_letter, "gleuf", 1.0, 0.5)
@@ -553,7 +576,11 @@ func _mislukt() -> void:
 ## Laat een knop van de shader zacht naar een andere stand gaan.
 func _schuif(wat: Control, knop: String, naar: float, s: float) -> void:
 	if Hoofd.rust: _zet(wat, {knop: naar})
-	else: wat.create_tween().tween_property(wat.material, "shader_parameter/" + knop, naar, s)
+	else: _beweeg().tween_property(wat.material, "shader_parameter/" + knop, naar, s)
+
+func _beweeg() -> Tween:
+	_bewegingen.append(create_tween())
+	return _bewegingen[-1]
 
 ## Een beeld, of zoveel tellen. false = er kwam intussen een nieuwe vraag.
 func _wacht(s := 0.0) -> bool:
@@ -573,7 +600,7 @@ func _korrels(lijnen: Array, n: int) -> PackedVector2Array:
 # ------------------------------------------------------------------ gelukt
 
 func _gelukt() -> void:
-	_fase = "kijkt"
+	_fase = "goud"
 	var naar_letter := _op_vlak().affine_inverse()
 	var lijnen := _romp_lijnen()
 	var uit := {"letter": Schrijver.letter(teken), "vorm": Schrijver.vorm(teken), "hulp": hulp, "keer": _keer,      # lijnen: in letterhonderdsten; een puntje is een lijn van een punt
@@ -599,14 +626,14 @@ func _word_goud(lijnen: Array) -> bool:
 		while klok < 0.95:
 			klok += await _beeld
 			if nr != _nr: return false
-			_zet(_inkt, {"helder": 1.0 - smoothstep(0.0, 0.4, klok)})
-			for i in clampi(int((klok - 0.4) / 0.45 * _punt.size()), 0, _punt.size()): if _raak[i] == 0: _vul(i)
+			_zet(_inkt, {"helder": 1.0 - smoothstep(0.1, 0.65, klok)})
+			for i in clampi(int((klok - 0.25) / 0.55 * _punt.size()), 0, _punt.size()): if _raak[i] == 0: _vul(i)
 	Geluid.speel("tover", -3.0)
 	var m := _midden()
 	for i in range(0, _punt.size(), maxi(1, _punt.size() / 40)): _sterren.spat(_punt[i], m)
 	_zet(_letter, {"goud": 0.0})
 	_schuif(_letter, "goud", size.length() * 0.7 / PX, 0.5)
-	var veer := create_tween()
+	var veer := _beweeg()
 	var was := 1.0
 	for s: Array in [[1.12, 0.1], [0.96, 0.1], [1.03, 0.09], [1.0, 0.08]]:
 		veer.tween_method(_rek.bind(m, m), was, s[0], s[1])
@@ -647,8 +674,9 @@ func doe_voor() -> void: _stil = GLOEI_NA[hulp] if _romp else LICHT_OP if hulp =
 
 ## Waar het vuurvliegje nu is; INF = het rust even.
 func _vliegje() -> Vector2:
+	if Hoofd.rust or _fase != "schrijft" or _pen or _stil < GIDS_NA[hulp] or hulp != "gleuf" and not _lijnen.is_empty(): return Vector2.INF
 	var o := beurt()
-	if Hoofd.rust or _fase != "schrijft" or _pen or o.x < 0 or _stil < GIDS_NA[hulp] or hulp != "gleuf" and not _lijnen.is_empty(): return Vector2.INF
+	if o.x < 0: return Vector2.INF
 	var duur := maxf(0.8, (o.y - o.x) * Schrijver.FIJN * _schaal / 220.0)
 	var nu := fmod(_stil - GIDS_NA[hulp], duur + 1.8)
 	if nu > duur: return Vector2.INF
@@ -683,24 +711,24 @@ func stand() -> Dictionary:
 # ------------------------------------------------------------------ tekenen
 
 func _draw() -> void:
+	if not vlak: return
 	var ci := get_canvas_item()
 	var c: Dictionary = KLEUR[stijl]
-	if vlak:
-		var b := Rect2(Vector2.ZERO, size)
-		PixelVak._vorm(ci, b, Stijl.RAND, 5)
-		PixelVak._vorm(ci, b.grow(-PX * 2), c["rand"], 4)
-		PixelVak._vorm(ci, b.grow(-PX * 6), c["schaduw"], 3)
-		b = b.grow(-PX * 7)
-		PixelVak._vorm(ci, b, c["vlak"], 2)
-		var lot := RandomNumberGenerator.new()
-		lot.seed = 3
-		for i in int(b.size.y / 9.0):                      # nerven in drie planken, of sterren in de verte
-			var p := ((b.position + Vector2(lot.randf() * b.size.x * (0.94 if stijl == "nacht" else 0.8), 6.0 + i * 9.0)) / PX).round() * PX
-			var lang := 1.0 if stijl == "nacht" else roundf(lot.randf_range(12, b.size.x * 0.2) / PX)
-			draw_rect(Rect2(p, Vector2(lang, 1) * PX), c["nerf"])
-			if stijl == "nacht" and i % 5 == 0: for q: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]: draw_rect(Rect2(p + q * PX, Vector2(PX, PX)), c["bodem"].lerp(c["nerf"], 0.7))
-		for i in [1, 2]: draw_rect(Rect2(b.position.x, roundf((b.position.y + b.size.y * i / 3.0) / PX) * PX, b.size.x, PX), c["naad"])
-	var h := roundf(_nul.y / PX) * PX                      # de regel waar je op schrijft
+	var b := Rect2(Vector2.ZERO, size)
+	PixelVak._vorm(ci, b, Stijl.RAND, 5)
+	PixelVak._vorm(ci, b.grow(-PX * 2), c["rand"], 4)
+	PixelVak._vorm(ci, b.grow(-PX * 6), c["schaduw"], 3)
+	b = b.grow(-PX * 7)
+	PixelVak._vorm(ci, b, c["vlak"], 2)
+	var lot := RandomNumberGenerator.new()
+	lot.seed = 3
+	for i in int(b.size.y / 9.0):                      # nerven in drie planken, of sterren in de verte
+		var p := ((b.position + Vector2(lot.randf() * b.size.x * (0.94 if stijl == "nacht" else 0.8), 6.0 + i * 9.0)) / PX).round() * PX
+		var lang := 1.0 if stijl == "nacht" else roundf(lot.randf_range(12, b.size.x * 0.2) / PX)
+		draw_rect(Rect2(p, Vector2(lang, 1) * PX), c["nerf"])
+		if stijl == "nacht" and i % 5 == 0: for q: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]: draw_rect(Rect2(p + q * PX, Vector2(PX, PX)), c["bodem"].lerp(c["nerf"], 0.7))
+	for i in [1, 2]: draw_rect(Rect2(b.position.x, roundf((b.position.y + b.size.y * i / 3.0) / PX) * PX, b.size.x, PX), c["naad"])
+	var h := roundf(_nul.y / PX) * PX                  # de regel waar je op schrijft
 	if teken != "" and h > MARGE and h < size.y - MARGE * 0.5: for x in range(int(MARGE), int(size.x - MARGE), 12): draw_rect(Rect2(x, h, 6.0, PX), c["regel"])
 
 ## Elk beeld: de knoppen van de shaders, en alles wat opnieuw getekend moet.
@@ -712,9 +740,9 @@ func _schijn(delta: float) -> void:
 	_warm = move_toward(_warm, float(_pen), 1.0 if Hoofd.rust else delta * 4.0)
 	_schim = move_toward(_schim, float(licht_op), 1.0 if Hoofd.rust else delta * 4.0)
 	var tijd := 0.0 if Hoofd.rust else _t
-	for v: Control in [_letter, _inkt]: _zet(v, {"tijd": tijd, "heet": _warm, "vinger": _plek / PX})
-	_zet(_letter, {"schim": _schim})
-	_zet(_wenk, {"tijd": tijd, "helder": 0.3 + 0.12 * sin(tijd * 4.0)})
+	_zet(_letter, {"tijd": tijd, "heet": _warm, "vinger": _plek / PX, "schim": _schim})
+	if _inkt.visible: _zet(_inkt, {"tijd": tijd, "heet": _warm, "vinger": _plek / PX + Vector2.ONE * _inkt.rand})
+	if _wenk.visible: _zet(_wenk, {"tijd": tijd, "helder": 0.3 + 0.12 * sin(tijd * 4.0)})
 	if _vliegje() != Vector2.INF and randf() < 0.6: _sterren.een(_vliegje(), Vector2(0, 8), randi_range(1, 2))
 	_druppel.visible = _pen
 	for n: Node2D in [_druppel, _gloed, _wijzer]: n.queue_redraw()
@@ -726,9 +754,9 @@ func _teken_wijzer() -> void:
 		var o := _open(nr)
 		if o.x < 0 or hulp == "pijlen" and _lijnen.size() > nr: continue
 		var kant := (_punt[mini(o.x + ceili(26.0 / (Schrijver.FIJN * _schaal)), o.y)] - _punt[o.x]).normalized()
-		TekenLicht.zet(_wijzer, TekenLicht.pijl(kant.angle()), _punt[o.x] + kant * (8.0 + (0.0 if Hoofd.rust else 3.0 * sin(_t * 4.5))))
+		TekenLicht.plak(_wijzer, TekenLicht.pijl(kant.angle()), _punt[o.x] + kant * (8.0 + (0.0 if Hoofd.rust else 3.0 * sin(_t * 4.5))))
 		if hulp == "gleuf": break
-	if _vliegje() != Vector2.INF: TekenLicht.zet(_wijzer, TekenLicht.bolletje(4), _vliegje())
+	if _vliegje() != Vector2.INF: TekenLicht.plak(_wijzer, TekenLicht.bolletje(4), _vliegje())
 
 ## Wat gloeit telt op bij wat eronder ligt: de lichtjes, de plek waar een vergeten lichtje hoort, het vuurvliegje, en de vinger.
 func _teken_gloed() -> void:
@@ -746,7 +774,7 @@ func _teken_druppel() -> void:
 	if not _pen: return
 	for laag in 4: for i in range(6, -1, -1):
 		var r := roundi((_dik * 0.72 - i * 1.8) * [1.0, 0.84, 0.64, 0.36][laag] / PX)
-		if r > 0: TekenLicht.zet(_druppel, TekenLicht.schijf(r, TekenLicht.LICHT[laag]), _terug(_lijnen[-1], i * 6.0 * _vaart))
+		if r > 0: TekenLicht.plak(_druppel, TekenLicht.schijf(r, TekenLicht.LICHT[laag]), _terug(_lijnen[-1], i * 6.0 * _vaart))
 
 ## Het punt dat zo ver voor het eind van de lijn ligt.
 static func _terug(l: PackedVector2Array, ver: float) -> Vector2:

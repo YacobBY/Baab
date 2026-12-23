@@ -94,63 +94,84 @@ static func _buiten_pijl(q: Vector2) -> float:
 	return minf(steel, -kop if Geometry2D.is_point_in_polygon(q, PackedVector2Array(PUNT)) else kop) - 1.5
 
 ## Tekent een plaatje met zijn midden op p, netjes op de kunstpixels.
-static func zet(op: CanvasItem, t: Texture2D, p: Vector2, s := 1.0) -> void: op.draw_texture_rect(t, Rect2(((p / PX).round() - t.get_size() * 0.5 * s) * PX, t.get_size() * PX * s), false)
+static func plak(op: CanvasItem, t: Texture2D, p: Vector2, s := 1.0) -> void: op.draw_texture_rect(t, Rect2(((p / PX).round() - t.get_size() * 0.5 * s) * PX, t.get_size() * PX * s), false)
 
 # ------------------------------------------------------------------ de lijn van licht
 
 ## Wat het kind schrijft, als kaart in kunstpixels voor tekenvlak.gdshader: rood = hoe dicht bij het midden van de lijn, groen = hoe ver langs de lijn.
 class Inkt extends TextureRect:
-	var _maat := Vector2i.ONE
+	const KANTEN := 16                         ## richtingen waarvan we de voorkant van de afdruk weten
+	const STAP := 2.5                          ## pixels van afdruk tot afdruk
+	static var _koppen := {}                   ## straal en breedte van de kaart -> [de hele afdruk, de voorkant per richting]: waar elke pixel ligt vanaf het midden, en hoe hoog
+	var rand := 0                              ## zoveel pixels steekt de kaart rondom uit: dan past een afdruk altijd
+	var _maat := Vector2i.ONE                  ## van de kaart, met die rand
 	var _kaart := PackedByteArray()
-	var _kop := PackedByteArray()              ## de afdruk van de vinger
-	var _d := 1
+	var _kop := []
 	var _waas: ImageTexture                    ## dezelfde kaart, vier keer zo klein, voor de gloed
 	var _vuil := false
 
-	func begin(maat: Vector2i, r: int) -> void:
-		_maat = maat
-		_d = r * 2 + 1
-		_kop.resize(_d * _d)
-		for y in _d: for x in _d: _kop[y * _d + x] = int(255.0 * maxf(0.0, 1.0 - Vector2(x - r, y - r).length() / (r + 0.5)))
-		_kaart.resize(maat.x * maat.y * 2)
+	## Maakt de kaart klaar voor een lijn met straal r. Geeft de knoppen van de shader.
+	func begin(maat: Vector2i, r: int) -> Dictionary:
+		rand = r + 1
+		_maat = maat + Vector2i(rand, rand) * 2
+		_kaart.resize(_maat.x * _maat.y * 2)
 		_kaart.fill(0)
+		if not _koppen.has([r, _maat.x]): _koppen[[r, _maat.x]] = range(-1, KANTEN).map(func(k: int) -> Array: return _afdruk(r, _maat.x, Vector2.ZERO if k < 0 else Vector2.from_angle(TAU * k / KANTEN)))
+		_kop = _koppen[[r, _maat.x]]
 		var b := _beeld()
 		texture = ImageTexture.create_from_image(b)
 		_waas = ImageTexture.create_from_image(_klein(b))
-		size = Vector2(maat) * PX
+		position = -Vector2(rand, rand)
+		size = _maat
+		hide()
+		return {"inkt": true, "maat": Vector2(_maat), "waas": _waas, "rijp": 0.0, "helder": 1.0}
 
-	func waas() -> ImageTexture: return _waas
+	static func _afdruk(r: int, breed: int, kant: Vector2) -> Array:
+		var waar := PackedInt32Array()
+		var hoog := PackedByteArray()
+		for y in range(-r, r + 1): for x in range(-r, r + 1):
+			var h := int(255.0 * (1.0 - Vector2(x, y).length() / (r + 0.5)))
+			if h <= 0 or Vector2(x, y).dot(kant) < -2.0: continue
+			waar.append((y * breed + x) * 2)
+			hoog.append(h)
+		return [waar, hoog]
 
 	func leeg() -> void:
+		if visible or _vuil: _kaart.fill(0)
+		_vuil = false
+		hide()
+
+	## Van a naar b, in kunstpixels; `langs` = hoe ver de lijn al is. Is a gelijk aan b, dan is het een druppel.
+	func lijn(a: Vector2, b: Vector2, langs: float) -> void:
+		var ver := a.distance_to(b)
+		var n := ceili(ver / STAP)
+		if n == 0: _druk(b, int(langs) % 256, _kop[0])
+		else:
+			var voorkant: Array = _kop[1 + posmod(roundi((b - a).angle() / TAU * KANTEN), KANTEN)]      # wat erachter ligt was al hoger
+			for i in range(1, n + 1): _druk(a.lerp(b, float(i) / n), int(langs + ver * i / n) % 256, voorkant)
+		_vuil = true
+
+	## Alleen deze lijnen, in eenheden op het vlak. Wat er stond blijft staan tot bij(): zo is er geen beeld zonder lijn.
+	func teken(lijnen: Array) -> void:
 		_kaart.fill(0)
 		_vuil = true
-
-	## Van a naar b, in kunstpixels; `langs` = hoe ver de lijn al is.
-	func lijn(a: Vector2, b: Vector2, langs: float) -> void:
-		var n := maxi(1, ceili(a.distance_to(b) / maxf(1.0, _d * 0.12)))
-		for i in n + 1: _druk(a.lerp(b, float(i) / n), int(langs + a.distance_to(b) * i / n) % 256)
-		_vuil = true
-
-	## Alleen deze lijnen, in eenheden op het vlak.
-	func teken(lijnen: Array) -> void:
-		leeg()
 		for l: PackedVector2Array in lijnen:
+			lijn(l[0] / PX, l[0] / PX, 0.0)
 			var langs := 0.0
-			for i in l.size():
-				lijn(l[maxi(i - 1, 0)] / PX, l[i] / PX, langs)
-				langs += l[maxi(i - 1, 0)].distance_to(l[i]) / PX
+			for i in range(1, l.size()):
+				lijn(l[i - 1] / PX, l[i] / PX, langs)
+				langs += l[i - 1].distance_to(l[i]) / PX
 
 	## Waar lijnen over elkaar gaan wint de hoogste: dan vloeien ze in elkaar.
-	func _druk(p: Vector2, fase: int) -> void:
-		var hoek := Vector2i(p.floor()) - Vector2i(_d / 2, _d / 2)
-		for y in range(maxi(0, -hoek.y), mini(_d, _maat.y - hoek.y)):
-			var k := ((hoek.y + y) * _maat.x + hoek.x) * 2
-			var rij := y * _d
-			for x in range(maxi(0, -hoek.x), mini(_d, _maat.x - hoek.x)):
-				var h := _kop[rij + x]
-				if h > _kaart[k + x * 2]:
-					_kaart[k + x * 2] = h
-					_kaart[k + x * 2 + 1] = fase
+	func _druk(p: Vector2, fase: int, afdruk: Array) -> void:
+		var waar: PackedInt32Array = afdruk[0]
+		var hoog: PackedByteArray = afdruk[1]
+		var midden := (clampi(int(p.y) + rand, rand, _maat.y - rand - 1) * _maat.x + clampi(int(p.x) + rand, rand, _maat.x - rand - 1)) * 2
+		for i in waar.size():
+			var k := midden + waar[i]
+			if hoog[i] > _kaart[k]:
+				_kaart[k] = hoog[i]
+				_kaart[k + 1] = fase
 
 	## Elk beeld een keer: naar de grafische kaart, als er iets veranderde.
 	func bij() -> void:
@@ -159,6 +180,7 @@ class Inkt extends TextureRect:
 		var b := _beeld()
 		(texture as ImageTexture).update(b)
 		_waas.update(_klein(b))
+		show()
 
 	func _beeld() -> Image: return Image.create_from_data(_maat.x, _maat.y, false, Image.FORMAT_RG8, _kaart)
 
@@ -217,7 +239,7 @@ class Lichtje extends Node2D:
 			t = lerpf(t, t * t * (3.0 - 2.0 * t), 0.5)
 			var was := position
 			position = _van.lerp(_boog, t).lerp(_boog.lerp(naar, t), t)
-			for i in 3: sterren.een(was.lerp(position, i / 3.0), (was - position) * 0.8, randi_range(1, 3))
+			for i in 3: sterren.een(was.lerp(position, i / 3.0) + Vector2.from_angle(randf() * TAU) * randf() * 7.0, (was - position) * 1.5 + Vector2.from_angle(randf() * TAU) * 12.0, randi_range(0, 3))
 			if _klok >= _duur: _land()
 		queue_redraw()
 
@@ -228,7 +250,7 @@ class Lichtje extends Node2D:
 		var stralen := 0.0 if Hoofd.rust or not ligt() else maxf(0.0, sin(_klok * 1.7)) * 0.6 + _klap      # af en toe een twinkeling
 		for q: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: for i in int(straal * 0.7 * stralen):
 			draw_rect(Rect2((q * (straal + 2 + i) - Vector2(0.5, 0.5)) * PX, Vector2(PX, PX)), Color(LICHT[2], maxf(0.0, 1.0 - i / (straal * 0.7))))
-		TekenLicht.zet(self, TekenLicht.bolletje(straal if ligt() else maxi(4, straal * 2 / 3)), Vector2.ZERO, 1.0 + 0.35 * _klap * sin(_klap * 9.0))
+		TekenLicht.plak(self, TekenLicht.bolletje(straal if ligt() else maxi(4, straal * 2 / 3)), Vector2.ZERO, 1.0 + 0.35 * _klap * sin(_klap * 9.0))
 
 # ------------------------------------------------------------------ sterren
 
