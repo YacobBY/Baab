@@ -1,0 +1,8 @@
+{
+  "name": "baab-oor",
+  "description": "Het oor van Baab: hoort of een kind een Arabische letter of een kort woord zegt, in de browser, zonder internet",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": { "proef": "node proef/los.mjs && node proef/proef.mjs" }
+}

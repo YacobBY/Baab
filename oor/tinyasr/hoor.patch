@@ -1,0 +1,361 @@
+diff --git a/src/hoor.rs b/src/hoor.rs
+new file mode 100644
+index 0000000..9cef55d
+--- /dev/null
++++ b/src/hoor.rs
+@@ -0,0 +1,232 @@
++//! One short word, heard once: how well does each of a few expected words fit this clip?
++//!
++//! The other passes give text. For a word of one or two syllables that is too little: a child's "baa" often comes out as
++//! nothing at all, while "باء" was the next best thing by far. Here every expected word gets a score of its own: the
++//! log-probability of writing exactly that word, over all alignments and all its splits into pieces, with or without a
++//! mark after it. The scores of different texts share the probability 1, so they can be compared with each other, with
++//! writing nothing, and with 0 (certain).
++//!
++//! The splits of all words share one trie. A node is a prefix; it has one decoder state, so the joiner runs once per node
++//! over all frames, as one batch. `v[i]`: the prefix has been written and the search stands at frame `i`.
++
++use alloc::string::String;
++use alloc::vec;
++use alloc::vec::Vec;
++
++use super::{Decoding, Model};
++use crate::kernels::{exp, ln, log_sum_exp, tanh};
++use crate::text::EOU_TOKEN;
++
++/// What a clip says ([`Model::hoor`]).
++pub struct Gehoord {
++    /// Per expected word: the log-probability of writing exactly that.
++    pub past: Vec<f32>,
++    /// The log-probability of writing nothing.
++    pub leeg: f32,
++    /// The free transcript, if asked for (`beam` > 0): for tests, and to find out how the model spells a word.
++    pub vrij: String,
++}
++
++/// Marks that may follow a word; what comes after one does not matter.
++const TEKENS: [&str; 6] = [".", "،", "؟", "!", "?", ","];
++/// Splits of one word that are followed at most, the shortest first. The model nearly always writes a word in one way: with 3 the scores are the same as with 16.
++const SPLITSINGEN: usize = 4;
++/// A frame where a prefix is this much less likely than the best one there is left out.
++const SMAL: f32 = 16.0;
++const NIETS: f32 = f32::NEG_INFINITY;
++
++struct Knoop {
++    stuk: usize,        // the output row that leads here
++    kind: Vec<usize>,
++    van: Vec<usize>,    // the expected words that end here
++    v: Vec<f32>,
++}
++
++/// `a` = ln(exp(a) + exp(b))
++fn erbij(a: &mut f32, b: f32) {
++    let (h, l) = if *a > b { (*a, b) } else { (b, *a) };
++    *a = if l < h - 20.0 { h } else { h + ln(1.0 + exp(l - h)) };
++}
++
++/// All splits of "▁" + word into the pieces of the output rows, the shortest first.
++fn splits(pieces: &[String], ids: &[u32], woord: &str) -> Vec<Vec<usize>> {
++    let mut s = String::from("▁");
++    s.push_str(woord);
++    let past: Vec<(usize, &str)> = ids
++        .iter()
++        .enumerate()
++        .filter(|&(_, &id)| id != 0 && id != EOU_TOKEN)
++        .filter_map(|(r, &id)| pieces.get(id as usize).map(|p| (r, p.as_str())))
++        .filter(|(_, p)| !p.is_empty() && !p.starts_with('<') && s.contains(p))
++        .collect();
++    let mut uit: Vec<Vec<usize>> = Vec::new();
++    let mut half: Vec<(usize, Vec<usize>)> = vec![(0, Vec::new())];
++    while !half.is_empty() && uit.len() < SPLITSINGEN {
++        let mut na = Vec::new();
++        for (at, pad) in half {
++            for &(r, p) in &past {
++                if s[at..].starts_with(p) {
++                    let mut q = pad.clone();
++                    q.push(r);
++                    if at + p.len() == s.len() { uit.push(q) } else { na.push((at + p.len(), q)) }
++                }
++            }
++        }
++        na.truncate(1000);
++        half = na;
++    }
++    uit.truncate(SPLITSINGEN);
++    uit
++}
++
++/// The recognizer alone, for a host that finds the voice itself and wants to know which of a few words it said: no voice
++/// detection, no sessions, and one thread (a word of half a second takes 0.1 s).
++pub struct Hoorder {
++    m: Model,
++    lang: usize,
++}
++
++impl Hoorder {
++    /// From the bytes of a .tzf file. `taal`: the code of one of its languages.
++    pub fn laad(b: &[u8], taal: &str) -> Result<Hoorder, &'static str> {
++        let m = Model::from_bytes(b)?;
++        let lang = m.lang_index(taal).ok_or("model file: this language is not in it")?;
++        if m.dur.is_none() {
++            return Err("model file: not a TDT model");
++        }
++        Ok(Hoorder { m, lang })
++    }
++
++    /// See [`Model::hoor`].
++    pub fn hoor(&self, audio: &[f32], na: usize, beam: usize, woorden: &[&str]) -> Gehoord {
++        let uit = self.m.hoor(audio, na, self.lang, beam, woorden);
++        crate::pool::clear();
++        uit
++    }
++}
++
++impl Model {
++    /// `audio`: 16 kHz, the voice with a little before it; `na` samples of silence are added after it (the model writes a
++    /// word only once it has heard some). `woorden`: the expected words. `beam`: width of the free search, 0: none.
++    pub fn hoor(&self, audio: &[f32], na: usize, lang: usize, beam: usize, woorden: &[&str]) -> Gehoord {
++        let mut uit = Gehoord { past: vec![NIETS; woorden.len()], leeg: 0.0, vrij: String::new() };
++        let mut x = audio.to_vec();
++        x.resize(x.len() + na, 0.0);
++        let (Some((enc, t)), Some(dur), Some((out, ids))) = (self.encode_audio(&x, lang), &self.dur, self.joiner.out.get(lang)) else { return uit };
++        if t == 0 {
++            return uit;
++        }
++        if beam > 0 {
++            let tk = self.search(&enc, t, lang, beam, true, None);
++            uit.vrij = crate::text::words(&self.pieces, &tk, 0.0).iter().map(|w| w.w.as_str()).collect::<Vec<_>>().join(" ");
++        }
++        // the trie of every split of every word
++        let mut kn = vec![Knoop { stuk: 0, kind: Vec::new(), van: Vec::new(), v: Vec::new() }];
++        for (w, woord) in woorden.iter().enumerate() {
++            for pad in splits(&self.pieces, ids, woord) {
++                let mut k = 0;
++                for r in pad {
++                    k = kn[k].kind.iter().copied().find(|&j| kn[j].stuk == r).unwrap_or_else(|| {
++                        let j = kn.len();
++                        kn.push(Knoop { stuk: r, kind: Vec::new(), van: Vec::new(), v: Vec::new() });
++                        kn[k].kind.push(j);
++                        j
++                    });
++                }
++                if !kn[k].van.contains(&w) {
++                    kn[k].van.push(w);
++                }
++            }
++        }
++        for k in kn.iter_mut() {
++            k.v = vec![NIETS; t + 1];
++        }
++        let teken: Vec<usize> = (0..ids.len()).filter(|&r| ids[r] == EOU_TOKEN || self.pieces.get(ids[r] as usize).is_some_and(|p| TEKENS.contains(&p.as_str()))).collect();
++        let stil = ids.iter().position(|&i| i == 0).unwrap_or(0);
++
++        let ep = self.joiner.enc.apply(&enc, t);
++        let jd = self.joiner.enc.n();
++        let mut top = vec![NIETS; t]; // the best score at each frame
++        kn[0].v[0] = 0.0;
++        let mut rij = vec![(0usize, Decoding::new(self, lang))];
++        while let Some((k, dec)) = rij.pop() {
++            let (kind, van) = (core::mem::take(&mut kn[k].kind), core::mem::take(&mut kn[k].van));
++            let mut v = core::mem::take(&mut kn[k].v);
++            let mut slot = NIETS; // a mark was written: that ends the word
++            // the frames where this prefix counts. Blanks move it on inside this very loop, so: a run, up to the last frame
++            let van0 = (0..t).find(|&i| v[i] > NIETS && v[i] > top[i] - SMAL).unwrap_or(t);
++            let n = t - van0;
++            if n > 0 {
++                let mut h = vec![0.0f32; n * jd];
++                for (hr, e) in h.chunks_exact_mut(jd).zip(ep[van0 * jd..].chunks_exact(jd)) {
++                    crate::kernels::vector(#[inline(always)] || hr.iter_mut().zip(e).zip(&dec.out).for_each(|((v, e), o)| *v = tanh(e + o)));
++                }
++                let (lg, ld) = (out.apply(&h, n), dur.apply(&h, n));
++                let (vn, dn) = (lg.len() / n, ld.len() / n);
++                for i in van0..t {
++                    let s = v[i];
++                    top[i] = top[i].max(s);
++                    if s < top[i] - SMAL {
++                        continue;
++                    }
++                    let (l, d) = (&lg[(i - van0) * vn..][..vn], &ld[(i - van0) * dn..][..dn]);
++                    let hoogst = |v: &[f32]| v.iter().cloned().fold(f32::MIN, f32::max);
++                    let (lse, lsd) = (log_sum_exp(l, hoogst(l)), log_sum_exp(d, hoogst(d)));
++                    for (q, &x) in d.iter().enumerate() {
++                        let (tot, s) = ((i + q).min(t), s + x - lsd - lse);
++                        if q > 0 {
++                            erbij(&mut v[tot], s + l[stil]);
++                        }
++                        for &j in &kind {
++                            let r = kn[j].stuk;
++                            erbij(&mut kn[j].v[tot], s + l[r]);
++                        }
++                    }
++                    if !van.is_empty() {
++                        teken.iter().for_each(|&r| erbij(&mut slot, s + l[r] - lse));
++                    }
++                }
++            }
++            if k == 0 {
++                uit.leeg = v[t];
++            }
++            erbij(&mut slot, v[t]);
++            van.iter().for_each(|&w| erbij(&mut uit.past[w], slot));
++            for j in kind {
++                let mut d = dec.clone();
++                self.advance(&mut d, ids[kn[j].stuk]);
++                rij.push((j, d));
++            }
++        }
++        uit
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn splitsingen() {
++        let p: Vec<String> = ["<blk>", "▁", "▁با", "ء", "▁ب", "اء", "ا", "ب", "<eou>", "▁قم"].into_iter().map(String::from).collect();
++        let ids: Vec<u32> = (0..p.len() as u32).collect();
++        // the shortest first, nothing twice, and every one spells the word
++        let s = splits(&p, &ids, "باء");
++        assert_eq!(s[..2], [vec![2, 3], vec![4, 5]]);
++        for x in &s {
++            assert_eq!(x.iter().map(|&i| p[i].as_str()).collect::<String>(), "▁باء");
++        }
++        assert!(s.len() <= SPLITSINGEN && splits(&p, &ids, "قمر").is_empty());
++    }
++
++    #[test]
++    fn optellen() {
++        let mut a = NIETS;
++        erbij(&mut a, -1.0);
++        assert_eq!(a, -1.0);
++        erbij(&mut a, -1.0);
++        assert!((a - (2.0f32.ln() - 1.0)).abs() < 1e-4);
++        erbij(&mut a, NIETS);
++        assert!((a - (2.0f32.ln() - 1.0)).abs() < 1e-4);
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index a08306e..3bc185c 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -63,6 +63,7 @@ use alloc::vec::Vec;
+ 
+ pub use context::DEFAULT_CONTEXT_SCORE;
+ pub use file::Transcription;
++pub use model::hoor::{Gehoord, Hoorder};
+ pub use session::Session;
+ pub use vad::{Vad, VadState};
+ 
+diff --git a/src/model.rs b/src/model.rs
+index d4b0651..7b01160 100644
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -19,6 +19,9 @@ use crate::fbank::{BINS, Fbank};
+ use crate::pool::{copy, give, zeros};
+ use crate::kernels::{Linear, Packed, Quant, QuantF, Weight, exp, gemm_attn_qk, gemm_attn_wv, ln, sigmoid, tanh};
+ 
++#[path = "hoor.rs"]
++pub(crate) mod hoor; // one short word, heard once
++
+ // ---------------------------------------------------------------------------------------------- weights
+ 
+ enum Source<'a> {
+diff --git a/web/baab/Cargo.toml b/web/baab/Cargo.toml
+new file mode 100644
+index 0000000..4618337
+--- /dev/null
++++ b/web/baab/Cargo.toml
+@@ -0,0 +1,18 @@
++[package]
++name = "tinyasr-baab"
++version = "0.1.0"
++edition = "2024"
++
++# The browser build for Baab: only the recognizer, for one short word at a time.
++[lib]
++crate-type = ["cdylib"]
++path = "src/lib.rs"
++
++[dependencies]
++tinyasr = { path = "../.." }
++
++[profile.release]
++opt-level = 3
++lto = "fat"
++codegen-units = 1
++panic = "abort"
+diff --git a/web/baab/src/lib.rs b/web/baab/src/lib.rs
+new file mode 100644
+index 0000000..5e302c1
+--- /dev/null
++++ b/web/baab/src/lib.rs
+@@ -0,0 +1,67 @@
++//! tinyasr for the browser, only what Baab needs: the recognizer for one short word at a time (`tinyasr::Hoorder`), plus
++//! buffers that JavaScript can fill. No sessions, no voice detection, no language ID: those stay out of the file.
++#![allow(unsafe_code)]
++
++use tinyasr::Hoorder;
++
++pub struct Oor {
++    h: Hoorder,
++    uit: Vec<f32>,
++    tekst: Vec<u8>,
++}
++
++/// n bytes, 16-byte aligned (f32 audio and model files fit).
++#[unsafe(no_mangle)]
++pub extern "C" fn oor_ruimte(n: usize) -> *mut u8 {
++    let l = core::alloc::Layout::from_size_align(n.max(1), 16).unwrap();
++    // SAFETY: the layout has a nonzero size.
++    unsafe { std::alloc::alloc(l) }
++}
++
++/// # Safety: p came from oor_ruimte(n).
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn oor_vrij(p: *mut u8, n: usize) {
++    let l = core::alloc::Layout::from_size_align(n.max(1), 16).unwrap();
++    unsafe { std::alloc::dealloc(p, l) }
++}
++
++/// # Safety: p points to n values.
++unsafe fn rij<'a, T>(p: *const T, n: usize) -> &'a [T] {
++    if p.is_null() || n == 0 { &[] } else { unsafe { core::slice::from_raw_parts(p, n) } }
++}
++
++/// The recognizer from a .tzf file (copied) for one of its languages (UTF-8). Null: the file is not good, or for another
++/// version.
++///
++/// # Safety: the pointers point to as many bytes.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn oor_laad(model: *const u8, n: usize, taal: *const u8, nt: usize) -> *mut Oor {
++    let taal = core::str::from_utf8(unsafe { rij(taal, nt) }).unwrap_or("");
++    Hoorder::laad(unsafe { rij(model, n) }, taal).map_or(core::ptr::null_mut(), |h| Box::into_raw(Box::new(Oor { h, uit: Vec::new(), tekst: Vec::new() })))
++}
++
++/// How well does each word fit this voice? `pcm`: n samples of 16 kHz; `na`: samples of silence to add; `woorden`: UTF-8,
++/// with '\n' between them; `beam`: 0, or the width of the free search (then `oor_tekst` has the free transcript).
++/// Returns floats, valid until the next call: the log-probability of nothing, then one per word.
++///
++/// # Safety: o came from oor_laad; the pointers point to as many values.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn oor_hoor(o: *mut Oor, pcm: *const f32, n: usize, na: usize, woorden: *const u8, nw: usize, beam: usize) -> *const f32 {
++    let o = unsafe { &mut *o };
++    let woorden: Vec<&str> = core::str::from_utf8(unsafe { rij(woorden, nw) }).unwrap_or("").split('\n').collect();
++    let g = o.h.hoor(unsafe { rij(pcm, n) }, na, beam, &woorden);
++    o.uit.clear();
++    o.uit.push(g.leeg);
++    o.uit.extend_from_slice(&g.past);
++    o.tekst = g.vrij.into_bytes();
++    o.tekst.push(0);
++    o.uit.as_ptr()
++}
++
++/// The free transcript of the last `oor_hoor` (NUL-terminated).
++///
++/// # Safety: o came from oor_laad.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn oor_tekst(o: *const Oor) -> *const u8 {
++    unsafe { &*o }.tekst.as_ptr()
++}
