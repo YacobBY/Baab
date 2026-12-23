@@ -10,3 +10,4 @@ gereedschap/woorden/cache_wiktionary/
 *.uid
 # het model van het oor (31 MB); oor/haal-modellen.sh haalt het op
 oor/modellen/
+.claude/

@@ -339,7 +339,7 @@ static func _maak_goud(fijn: PackedVector2Array, maat: Vector2i, r: int, verf :=
 
 static var _platen := {}
 ## De gouden letter als plaatje, om op een bord te hangen. `hoog` = hoe hoog een kleine letter zonder stok is, in eenheden; op het scherm PX keer zo groot tekenen.
-static func plaat(teken_: String, hoog := 40.0) -> ImageTexture:
+static func plaat(teken_: String, hoog := 40.0, _lichtjes := true) -> ImageTexture:
 	var sleutel := "%s%d" % [teken_, hoog]
 	if not _platen.has(sleutel):
 		var s := hoog / 102.0

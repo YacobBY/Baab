@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Scherm
+## "Voor grote mensen": hoe de ondertitel eruitziet, de microfoon, geluid, opnieuw beginnen, en wat het spel onthield. Alles blijft op dit toestel.
+
+var _lijst := VBoxContainer.new()
+var _zeker := false
+
+func begin(_g: Dictionary) -> void:
+	var fond := ColorRect.new()
+	fond.color = Stijl.ROOM
+	add_child(fond)
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var rol := ScrollContainer.new()
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(rol)
+	rol.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var marge := MarginContainer.new()
+	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var m := maxf(18.0, (size.x - 460.0) * 0.5)
+	for q: Array in [["left", m + Hoofd.randen[0]], ["right", m + Hoofd.randen[2]], ["top", 16.0 + Hoofd.randen[1]], ["bottom", 24.0 + Hoofd.randen[3]]]: marge.add_theme_constant_override("margin_" + str(q[0]), int(q[1]))
+	rol.add_child(marge)
+	marge.add_child(_lijst)
+	_lijst.add_theme_constant_override("separation", 10)
+	_vul()
+
+func _vul() -> void:
+	for k in _lijst.get_children():
+		_lijst.remove_child(k)
+		k.queue_free()
+	_kop("Voor grote mensen")
+	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. Speel de eerste keer even samen.")
+	_kopje("Onder het Arabisch")
+	_keus("ondertitel", "hokjes", [["hokjes", "Hokjes die meegroeien"], ["regel", "Gewone regel"]])
+	_tekst("Hokjes hangen onder de letters en lees je met het Arabisch mee, van de groene pijl af. Kent je kind een letter, dan wordt zijn hokje kleiner.")
+	_kopje("Microfoon")
+	_tekst("Stip hoort je. Wat je zegt blijft op dit toestel." if Oor.kan() else "Stip hoort nu niets. Dat geeft niet: dan schrijft je kind wat meer.")
+	if not Oor.kan(): _knop("mic", "Vraag de microfoon", func() -> void:
+		await Oor.vraag_microfoon()
+		if is_inside_tree(): _vul())
+	_kopje("Geluid van de zee")
+	_keus("achtergrond", true, [[true, "Aan"], [false, "Uit"]])
+	_kopje("Opnieuw beginnen")
+	_knop("opnieuw", "Zeker weten? Tik nog eens" if _zeker else "Begin helemaal opnieuw", func() -> void:
+		if not _zeker:
+			_zeker = true
+			_vul()
+			return
+		Staat.begin_opnieuw()
+		klaar.emit({})
+		Hoofd.nu.ga("titel"))
+	_kopje("Goed om te weten")
+	_tekst("Dit is het Arabisch van school. Thuis klinkt een woord soms anders; allebei is goed.")
+	_tekst("Dit is een probeerversie. De stem van Stip komt uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd.")
+	var g: Dictionary = Staat.gegevens["geteld"]
+	if not g.is_empty():
+		_kopje("Geteld op dit toestel")
+		_tekst("Hoofdstukje 1: %d keer gespeeld, de laatste keer in %s. Letters geschreven: %d, een andere letter dan bedoeld: %d. Geroepen en meteen gehoord: %d, een stem: %d, stil: %d." % [
+			int(g.get("keer_1", 0)), _duur(int(g.get("duur_1", 0))), int(g.get("schrijf_keer", 0)), int(g.get("andere_zoekt", 0)) + int(g.get("andere_later", 0)) + int(g.get("andere_bekend", 0)),
+			int(g.get("oor_goed", 0)), int(g.get("oor_stem", 0)), int(g.get("oor_stil", 0))])
+	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL). Stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0). Wie er nog meer meedeed staat bij de broncode.", "Klein")
+	_knop("terug", "Terug naar de deur", func() -> void: klaar.emit({}))
+
+func _duur(s: int) -> String: return "%d minuten en %d tellen" % [s / 60, s % 60] if s > 0 else "nog geen keer helemaal"
+
+func _label(tekst: String, soort: String) -> void:
+	var l := Label.new()
+	l.text = tekst
+	l.theme_type_variation = soort
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lijst.add_child(l)
+func _kop(t: String) -> void: _label(t, "Kop")
+func _tekst(t: String, soort := "Klein") -> void: _label(t, soort)
+func _kopje(t: String) -> void:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_override("font", Stijl.LEES_VET)
+	l.add_theme_font_size_override("font_size", 20)
+	_lijst.add_child(l)
+
+func _knop(naam: String, tekst: String, doe: Callable, aan := false) -> Button:
+	var b := Button.new()
+	b.name = naam
+	b.text = tekst
+	b.theme_type_variation = "" if aan else "Zacht"
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.y = 48.0
+	b.pressed.connect(func() -> void: Geluid.speel("tik"))
+	b.pressed.connect(doe)
+	_lijst.add_child(b)
+	return b
+
+func _keus(naam: String, anders: Variant, keuzes: Array) -> void:
+	var nu: Variant = Staat.instelling(naam, anders)
+	for k: Array in keuzes:
+		_knop("%s_%s" % [naam, k[0]], str(k[1]), func() -> void:
+			Staat.stel_in(naam, k[0])
+			_vul(), k[0] == nu)
+
+func terug() -> bool:
+	klaar.emit({})
+	return true

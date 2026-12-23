@@ -217,7 +217,6 @@ func begin(g: Dictionary) -> void:
 	Sterrenbeeld.leg(self)
 	Poollicht.leg(self)
 	zet_gesprekje(g.get("gesprekje", {}))
-	if not Hoofd.rust and Verhaal.nu == null: _naambord()       # in een verhaal zegt het onderpaneel al waar je bent
 
 ## Wat er in latere afleveringen bij staat (Platen.leg_erbij) kan een `als` of een `van` hebben, en een beeld als "sneeuwdier/{dier.1#}". Dat wordt
 ## bekeken bij het binnenkomen en blijft dan zo: niets verdwijnt onder je neus (moet dat wel, dan een toestand). Aan een gewone plek verandert hier niets.
@@ -783,6 +782,7 @@ func _process(delta: float) -> void:
 		if _druk["t"] > LANG and _druk["doel"] == "":
 			_druk["wat"] = "toon"
 			toon_alles()
+	_gloei(delta)
 	var l := _leider()
 	if l != null and l.loopt() and _vorm == null: _kijk_camera(l.voet().x)
 	_let_op_zicht(delta)
@@ -2279,3 +2279,40 @@ func _naambord() -> void:
 	w.tween_interval(1.9)
 	w.tween_property(b, "position:y", -b.size.y - 4.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	w.tween_callback(b.queue_free)
+
+# ------------------------------------------------------------------ voor de regie van Baab
+
+var _gloeit: Array = []            ## dingen waar het verhaal op wacht
+var _gloei_t := 0.0
+
+## Deze dingen gloeien zacht: hier wacht het verhaal op. [] = niets meer.
+func gloei(ids: Array) -> void:
+	for id: String in _gloeit: if _dingen.has(id): _dingen[id]["s"].self_modulate = Color.WHITE
+	_gloeit = ids
+	_gloei_t = 0.0
+
+func _gloei(delta: float) -> void:
+	if _gloeit.is_empty(): return
+	var was := _gloei_t
+	_gloei_t += delta
+	var k := 0.5 - 0.5 * cos(_gloei_t * 3.4) if not Hoofd.rust else 0.6
+	for id: String in _gloeit:
+		if not _dingen.has(id): continue
+		_dingen[id]["s"].self_modulate = Color(1.0 + 0.34 * k, 1.0 + 0.28 * k, 1.0 + 0.1 * k)
+		if int(was / 0.55) != int(_gloei_t / 0.55):
+			var r := _vlak_ding(id, false)
+			if r.has_area(): _deel.glans((r.position + r.size * Vector2(randf_range(0.1, 0.9), randf_range(0.05, 0.8))).round())
+
+## Waar een ding staat, op het scherm.
+func ding_vlak(id: String) -> Rect2:
+	var r := _vlak_ding(id, false)
+	return Rect2(op_scherm(r.position), r.size * _f * _zoom.x)
+
+## Hier ga je staan als je op dit ding tikt (voxel).
+func sta_bij(ding: String, waar: Vector2) -> void: if _dingen.has(ding): _dingen[ding]["g"]["loop"] = [waar.x, waar.y]
+
+## Een ding er wel of niet bij.
+func toon_ding(id: String, ja: bool) -> void:
+	if not _dingen.has(id): return
+	_dingen[id]["weg"] = not ja
+	_dingen[id]["s"].visible = ja

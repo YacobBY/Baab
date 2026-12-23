@@ -1,0 +1,205 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends RefCounted
+## Hoofdstukje 1. De kade: Baa en Alif. Wat er gebeurt staat in docs/VERHAAL.md; de tijden hieronder zijn die uit de tabel daar.
+
+const BAA := "baa"
+const ALIF := "alif"
+var r: Regie
+var boot_baa: Bootje
+var boot_alif: Bootje
+
+func speel(regie: Regie) -> void:
+	r = regie
+	_van_voren_af_aan()
+	var film: bool = not Staat.heeft("film_gezien")
+	await r.begin("kade", {"avond": true, "speler": "", "maatje": ""} if film else {"staplek": "speler"})
+	if r.gestopt: return
+	_zet_klaar()
+	if film: await Film.new().speel(r)
+	await _opening()
+	await _baa()
+	await _alif()
+	await _bord()
+	await _poort_open()
+
+## Wie dit hoofdstukje nog eens speelt begint zonder speldjes en spullen; wat het kind al kan schrijven blijft onthouden.
+func _van_voren_af_aan() -> void:
+	for l: String in [BAA, ALIF]: Staat.gegevens["thuis"].erase(l)
+	for d: String in ["pet", "verf", "thee"]: Staat.gegevens["tas"].erase(d)
+	Staat.veranderd.emit()
+
+func _zet_klaar() -> void:
+	r.grapjes = {
+		"kruk": _kruk, "pet": _kruk, "sloep": _sloep,
+		"stadsbord": ["zo_heet_de_stad", "lees_jij_later_voor"],
+		"toren": ["de_lamp_is_uit"],
+		"poort": ["dicht_eerst_het_bord"], "poortbord": ["dicht_eerst_het_bord"],
+	}
+	for d: String in ["sloep", "paal", "poort"]:
+		var s: Vector2 = r.wereld.staplek(d)
+		if s != Vector2.INF: r.wereld.sta_bij(d, s)
+	boot_baa = _bootje(BAA, "verf", 0)
+	boot_alif = _bootje(ALIF, "thee", 1)
+	r.opschrift("poort", "baab")
+	r.opschrift("stad", "manaara")
+
+func _bootje(letter: String, lading: String, nr: int) -> Bootje:
+	var b := Bootje.maak(letter, r.kade["boot"])
+	b.lading = lading
+	var p: Array = r.kade["boot"]["wacht"][nr]
+	b.position = Vector2(p[0], p[1])
+	b.z_index = 2 + nr
+	r.wereld.toneel().add_child(b)
+	return b
+
+## De pet ligt op de kruk; wie hem ziet neemt hem mee.
+func _kruk() -> void:
+	if Staat.heeft("pet"):
+		r.tussendoor(["kruk_van_nabil"])
+		return
+	r.tussendoor(["kruk_van_nabil", "he_zijn_pet"])
+	var van: Vector2 = r.wereld.ding_vlak("pet").get_center()
+	await r.pauze(1.2)
+	if r.gestopt or Staat.heeft("pet"): return
+	r.wereld.toon_ding("pet", false)
+	await r.paneel.vang(Platen.plaat("spul", "tas/pet") if Platen.heeft("spul", "tas/pet") else null, van, "pet")
+
+## Vanaf dat Baa er is zegt de sloep zijn naam en zijn klank.
+func _sloep() -> void:
+	if not Staat.is_thuis(BAA) or r.bezig(): return
+	await r.verschijn(BAA, _punt("sloep"), true)
+	await r.klank("naam_baa")
+	await r.klank("klank_baa")
+	r.weg_met_figuur()
+
+func _punt(ding: String) -> Vector2:
+	var p: Array = r.kade[ding]["letter"]
+	return Vector2(p[0], p[1])
+
+# ------------------------------------------------------------------ 1:00 en 1:30
+
+func _opening() -> void:
+	r.stap("opening")
+	await r.zeg(["poort_is_dicht", "lichtjes_weg"])
+	r.kijk_naar("toren")
+	await r.zeg("naar_de_toren")
+	r.brom()
+	await r.zeg(["letters_weten_niet", "tik_op_mij"])
+
+func _baa() -> void:
+	r.stap("sloep")
+	await r.zeg(["jij_bent_nieuw", "dol_op_nieuw"])
+	r.zeg("zie_je_die_boot")
+	await r.tik("sloep", ["hint_water", "hint_blauwe_boot"])
+	await r.verschijn(BAA, _punt("sloep"))
+	await r.zeg(["hij_heet_baa", "hij_zegt_b", "roep_zijn_naam"])
+	await r.nazeggen(BAA)
+	# 2:00
+	r.stap("baa_gieten")
+	await r.naar_het_vlak()
+	await r.schrijf(BAA, "los", "gleuf", ["giet_hem_vol", "begin_groene_pijl"], true)
+	Geluid.speel("letter_baa")
+	await r.zeg(["baa_is_thuis", "klein_is_niet_niks"])
+	await r.thuis(BAA)
+	# 2:30
+	r.stap("bootje_baa")
+	await _bootje_binnen(boot_baa, ["kijk_op_zee", "het_wacht_tot"], "verf_voor_baba", 0)
+
+## Een bootje wacht tot iemand zijn letter roept, vaart binnen en legt aan. Onder het doek ligt iets.
+func _bootje_binnen(b: Bootje, eerst: Array, bij_lading: String, plek: int) -> void:
+	if r.gestopt: return
+	b.wakker = true
+	r.zoom("zee")
+	await r.zeg(eerst)
+	await r.meeroepen(b.letter)
+	if r.gestopt: return
+	b.hop()
+	Geluid.speel("bootje_vaart")
+	var boot: Dictionary = r.kade["boot"]
+	var lig: Array = boot["lig"][plek]
+	r.zoom_uit_na(1.3)
+	await b.vaar(boot["vaart"][plek] if boot.has("vaart") else [lig], 3.2)
+	if r.gestopt: return
+	b.z_index = r.wereld.laag(b.position) - 1
+	Geluid.speel("bootje_aan")
+	await r.pauze(0.3)
+	Geluid.speel("doek")
+	b.doek = false
+	r.wereld.deeltjes().strooi("ster", b.dek(), 8, 12.0)
+	r.zeg(bij_lading)
+	await r.pauze(0.7)
+	if r.gestopt: return
+	var van: Vector2 = r.wereld.op_scherm(b.dek())
+	await r.paneel.vang(Platen.plaat("spul", "tas/" + b.lading) if Platen.heeft("spul", "tas/" + b.lading) else null, van, b.lading)
+	b.lading = "leeg"
+
+# ------------------------------------------------------------------ 3:00 en 3:30
+
+func _alif() -> void:
+	r.stap("paal")
+	r.zeg("zie_je_die_paal")
+	await r.tik(["paal", "meeuw"], ["hint_midden_kade", "hint_meeuw"])
+	if r.gestopt: return
+	r.grapje("meeuw")
+	await r.verschijn(ALIF, _punt("paal"))
+	await r.zeg(["hij_heet_alif", "hij_zegt_aa", "roep_zijn_naam"])
+	await r.nazeggen(ALIF)
+	if not r.gestopt and r.figuur != null: r.figuur.doe("rek")
+	await r.pauze(0.5)
+	r.stap("alif_gieten")
+	await r.naar_het_vlak()
+	await r.schrijf(ALIF, "los", "gleuf", ["een_streep"])
+	Geluid.speel("letter_alif")
+	await r.zeg("alif_geen_lichtje")
+	await r.thuis(ALIF)
+	r.stap("bootje_alif")
+	await _bootje_binnen(boot_alif, ["daar_wacht_er_nog_een"], "thee_baba", 1)
+
+# ------------------------------------------------------------------ 4:00 en 4:30
+
+func _bord() -> void:
+	if r.gestopt: return
+	r.stap("bord")
+	r.loop("speler", "poort")
+	r.loop("maatje", "stip_poort")
+	r.zoom("bord")
+	await r.zeg("nu_het_bord")
+	r.toon_bord("baab", ["dof", "dof", "dof"])
+	await r.pauze(0.3)
+	if r.gestopt: return
+	r.stip.doe("wijs", 1.8)
+	await r.zeg("begin_hier")
+	await r.spring_uit_de_tas(BAA, 0)
+	await r.zeg("eerste_maakt_zich_smal")
+	await r.spring_uit_de_tas(ALIF, 1)
+	if r.gestopt: return
+	r.bord.zet_letter(2, "gat")
+	r.stip.hup_naar(r.bord.vak(2).get_center().x)
+	await r.zeg("bord_wil_nog_een_baa")
+	r.stap("bord_schrijven")
+	await r.bord_klein(true)
+	await r.schrijf(BAA, "los", "pijlen")
+	await r.spring_in_het_bord(2)
+	await r.bord_klein(false)
+	r.stap("bord_lezen")
+	var hoe: String = await r.lees("baab", true)
+	if r.gestopt: return
+	r.wakker("poort")
+	Geluid.speel("poort_open")
+	r.beeld("poort", "poort#open")
+	await r.zeg("baab_dat_is_een_deur")
+	if hoe == "stem": await r.zeg("hij_hoorde_je")
+	await r.pauze(0.4)
+	r.sluit_bord()
+
+# ------------------------------------------------------------------ 5:00
+
+func _poort_open() -> void:
+	if r.gestopt: return
+	r.stap("poort")
+	r.zoom("")
+	r.loop("maatje", "stip_poort")
+	await r.loop("speler", "poort")
+	await r.pauze(0.3)
+	r.klaar()
+	if not r.gestopt: Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar"})

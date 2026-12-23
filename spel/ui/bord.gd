@@ -2,6 +2,7 @@
 class_name Bord
 extends Control
 ## Een houten bord met een Arabisch woord, van dichtbij: doffe letters, losse lichtjes, hokjes eronder en rechts de groene pijl.  (Plaatsvervanger; van: schrift.)
+const KLANK := Color("1f7a72")         ## zo zeg je het: de kleur van de hokjes, overal in het spel
 signal wijst(x: float)                ## hier (op het scherm) hoort Stip nu onder te staan
 signal praat(ja: bool)                ## het bord zegt iets: dan is het oor dicht
 signal getikt(soort: String, nr: int) ## "letter", "woord", "pijl" of "hokje"; het bord doet er zelf al iets mee

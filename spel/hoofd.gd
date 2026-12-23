@@ -23,7 +23,7 @@ static var proef := OS.is_debug_build()
 
 var scherm: Scherm
 var naam := ""
-var regie: Node                 ## speelt het hoofdstukje (kern/regie.gd); null = er loopt geen verhaal
+var regie: Regie                ## speelt het hoofdstukje; null = er loopt geen verhaal
 
 var _onder := Control.new()
 var _boven := Control.new()
@@ -148,12 +148,12 @@ func _trek(van: float, naar: float) -> void:
 ## Speel een hoofdstukje, van voren af aan.
 func speel(hoofdstuk: int) -> void:
 	stop_verhaal()
-	regie = (load("res://kern/regie.gd") as GDScript).new()
+	regie = Regie.new()
 	add_child(regie)
-	regie.call("speel", hoofdstuk)
+	regie.speel(hoofdstuk)
 
 func stop_verhaal() -> void:
-	if regie != null and is_instance_valid(regie): regie.queue_free()
+	if regie != null and is_instance_valid(regie): regie.stop()
 	regie = null
 
 # ------------------------------------------------------------------ pagina en proefspeler
@@ -194,13 +194,13 @@ func stand() -> Dictionary:
 	ms.sort()
 	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt, "oor": Oor.nu, "knoppen": {},
 		"beeld_ms": {"midden": ms[ms.size() / 2], "p95": ms[int(ms.size() * 0.95)]} if not ms.is_empty() else {}}
-	if regie != null and is_instance_valid(regie): uit["verhaal"] = regie.call("stand")
+	if regie != null and is_instance_valid(regie): uit["verhaal"] = regie.stand()
 	if scherm != null: uit.merge(scherm.stand())
 	if top != null and top != scherm: uit.merge(top.stand(), true)
 	if top != null and not _wisselt:
 		_zoek_knoppen(top, uit["knoppen"])
 		for id: String in top.vlakken(): _vlak(uit["knoppen"], id, top, top.vlakken()[id])
-		if regie != null and is_instance_valid(regie): for id: String in regie.call("vlakken"): _vlak(uit["knoppen"], id, self, regie.call("vlakken")[id])
+		if regie != null and is_instance_valid(regie): for id: String in regie.vlakken(): _vlak(uit["knoppen"], id, self, regie.vlakken()[id])
 	return uit
 
 func _zoek_knoppen(n: Node, uit: Dictionary) -> void:
