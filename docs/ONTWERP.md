@@ -407,7 +407,7 @@ Elk zinnetje zegt drie dingen tegelijk: de klank, hoeveel puntjes, en waar ze zi
 
 ## 8. Roepen, het oor, en spelen zonder microfoon
 
-**Wat er gemeten is** (`TECHNIEK.md`): het oor verstaat bij echte kinderen 69 % van de losse letternamen en 79 % van de korte woorden, en kiest in 3 tot 5 % van de gevallen een verkeerde. Dat is goed genoeg om te antwoorden, en nooit genoeg om iets van te laten afhangen. Daar is alles hieronder op gebouwd.
+**Wat er gemeten is** (`TECHNIEK.md`): het oor hoort bij echte kinderen ongeveer negen van de tien keer meteen het goede (thuis spreken ze Arabisch; een kind dat het nieuw leert is niet gemeten), en keurt iets heel anders in 12 tot 30 % van de gevallen ook goed. Dat is goed genoeg om te antwoorden, en nooit genoeg om iets van te laten afhangen. Daar is alles hieronder op gebouwd.
 
 **Zo gaat roepen.** Is een letter of bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip: haar oren gaan rechtop en ze houdt een poot achter haar oor.
 

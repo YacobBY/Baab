@@ -95,7 +95,7 @@ Hele beurten, met dezelfde code en kaartjes als in het spel. De grenzen zijn bep
 
 Hoe kort "baa" van een kind is: midden 0,35 s stem, een op de twintig korter dan 0,14 s, de kortste 0,1 s.
 
-**Snelheid**, in Chromium, vanaf het echte eind van het woord tot de uitslag op de pagina: 0,2 tot 0,4 s op een Ryzen 9 5900X; op een vier keer zo traag toestel 0,5 tot 0,7 s; acht keer zo traag ongeveer 1 s. Rekenen kost 0,1 s per vraag, met een draad. 95 van de 100 keer is de eerste vraag (0,06 s na de stem) al genoeg. Het laden duurt 0,4 s uit de opslag; de herkenner neemt 112 MB geheugen.
+**Snelheid**, in Chromium, vanaf het echte eind van het woord tot de uitslag op de pagina: 0,2 tot 0,4 s op een snelle bureaucomputer; op een vier keer zo traag toestel 0,5 tot 0,7 s; acht keer zo traag ongeveer 1 s. Rekenen kost 0,1 s per vraag, met een draad. 95 van de 100 keer is de eerste vraag (0,06 s na de stem) al genoeg. Het laden duurt 0,4 s uit de opslag; de herkenner neemt 112 MB geheugen.
 
 Hoofdstukje 1 is een keer helemaal gespeeld met dit oor, in Chromium, met een computerstem die om de twee tellen "baa", "alif" of "baab" roept: het liep door tot het eind.
 

@@ -70,7 +70,9 @@ Wat er dus bij moest:
 4. **Een heel woord schrijven:** letter voor letter in het woord, met de rest er al staand. Leesspel doet dat met een gat in het bord (`schermen/letterbord/bord.gd`); hier moet het gat de vorm van die plek in het woord hebben.
 
 ## Luisteren
-Hetzelfde oor als Leesspel: tinyasr (GPL-3.0-or-later) met onze eigen wijziging, die de woorden op het scherm laat meewegen. Het Arabische model is `models/ar.tzf.gz` op dezelfde vaste versie (`27a9038d667b49350b529dfcadb45c210f98be75`): 31 MB, sha256 `5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4`. Taalcode `ar`. Het schrijft zonder klinkertekens.
+**In het spel** (de map `oor/`, gemeten op 23 december met `oor/proef/meet.mjs`) vergelijkt het oor op klank en niet op letters, met een eigen toevoeging aan tinyasr. Op 31 kinderen waar niet op is afgesteld, elke ruwe opname meegeteld: Alif 91 %, Baa 87 %, *baab* 94 % de eerste keer goed; de rest is meestal "een stem", en dat is in het spel ook genoeg. Zegt iemand iets heel anders, dan telt dat in 12 tot 30 % van de gevallen toch als goed: het is een oor om te antwoorden, geen toets. De kinderen in die opnames spreken thuis Arabisch; een kind dat thuis Nederlands spreekt is niet gemeten, en een echte telefoon ook niet. De hele tabel staat in `oor/LEESMIJ.md`.
+
+Hieronder de proef van voor de bouw, met de vergelijking op letters. Hetzelfde oor als Leesspel: tinyasr (GPL-3.0-or-later) met onze eigen wijziging, die de woorden op het scherm laat meewegen. Het Arabische model is `models/ar.tzf.gz` op dezelfde vaste versie (`27a9038d667b49350b529dfcadb45c210f98be75`): 31 MB, sha256 `5fe1ead077de58c3ad899b9ca8f25bf64797872ca8f8a380d41a8ed927e8cbb4`. Taalcode `ar`. Het schrijft zonder klinkertekens.
 
 Steeds drie kaartjes die op elkaar lijken (bij letters: zelfde romp of bijna zelfde klank), een poging:
 

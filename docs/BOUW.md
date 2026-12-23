@@ -46,7 +46,7 @@ Geluid.speel("plons", db)   Geluid.toon("tinkel", halve_tonen, db)   Geluid.stap
 Geluid.stem(id) -> bool     speelt res://stem/<id>.ogg; id = "nl/<zin-id>" of "ar/<klank>". Er klinkt er hoogstens een. Is de opname er niet: false,
                             en `stem_klaar` komt toch, na ongeveer zo lang als het zou duren
 signal stem_klaar(id)       Geluid.stem_duur()   Geluid.praat()   Geluid.zwijg()
-Geluid.demp(ja)             het oor luistert: alles wordt stil, en komt daarna terug
+Geluid.demp(ja)             het oor luistert: alles wordt stil, en komt daarna terug. Een stem gaat voor: die is dan toch te horen, en het oor gaat zolang dicht
 ```
 Breekt een stem een andere af, dan komt `stem_klaar` ook van die eerste: vergelijk het id. Een geluid dat er niet is blijft stil; `gereedschap/spel/namen.py` vindt ze.
 Namen van Arabische opnames: `naam_<letter>` (kort, met een hikje), `klank_<letter>` (b, aa), `stuk_<latijn>` (open en lang: baa), `woord_<latijn>`.
