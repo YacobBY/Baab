@@ -21,8 +21,8 @@
   ]
  },
  "letter_uitleg": "letter = hier zweeft de letter (het midden). vak = [x, y, breed, hoog]: hier ligt hij precies over het ding dat zijn vorm heeft, met puntje.",
- "sloep": {"letter": [238, 147], "vak": [208, 173, 60, 43]},
- "paal": {"letter": [173, 162], "vak": [169, 135, 9, 64]},
+ "sloep": {"letter": [238, 147], "vak": [208, 170, 60, 48]},
+ "paal": {"letter": [173, 162], "vak": [168, 135, 12, 64]},
  "zoom_uitleg": "[x, vergroting]: x komt in het midden, vanaf de bovenrand gerekend.",
  "zoom": {"zee": [185.5, 2.0], "bord": [80, 2.0]}
 }

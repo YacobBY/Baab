@@ -62,6 +62,7 @@ var _nul := Vector2.ZERO               ## ... en waar de schrijfregel rechts beg
 var _pijl := Rect2()
 var _pijl_stuk := Stuk.new()
 var _vakken: Array[Rect2] = []         ## van de hokjes; bij "regel" is het er een
+var _uit := -1                         ## deze letter blijft buiten het woord staan tot stap_in(): het kind schrijft hem zo na
 var _los := 0                          ## deze letter stapt even uit het woord ...
 var _stapt := false
 var _los_ver := 0.0                    ## ... en is zo ver, 0 tot 1
@@ -102,6 +103,7 @@ func _exit_tree() -> void: stop_voorlezen()
 
 func zet(woord_: String, standen := []) -> void:
 	stop_voorlezen()
+	stap_in()
 	woord = woord_
 	_w = Woorden.woord(woord)
 	_s = Schrift.woord(woord)
@@ -241,6 +243,36 @@ func stop_voorlezen() -> void:
 	Geluid.zwijg()
 	_af(_nr)
 
+## Letter i stapt uit het woord en blijft staan in de vorm die hij heeft als hij alleen is: zo schrijft het kind hem.
+func stap_uit(i: int) -> void:
+	_uit = i
+	_zet_los()
+
+func stap_in() -> void:
+	_uit = -1
+	_zet_los()
+
+func _zet_los() -> void:
+	_stapt = _uit >= 0
+	if _stapt: _los = _uit
+
+## De letters lichten zonder geluid een voor een op, met hun hokje, `s` lang per letter: tijd om het zelf te lezen. Klinkt er iets of tikt het kind, dan houdt het op.
+func wijs_rij(s: float) -> void:
+	var nr := _nr
+	for i in _letters.size():
+		wijs_letter(i)
+		if not await _wacht(s, nr): return
+	wijs_niets()
+
+## Een voor een lichten de hokjes op, zonder geluid: hieronder staat hoe je het zegt.
+func wijs_hokjes(s: float) -> void:
+	var nr := _nr
+	for k in _hokjes.size():
+		wijs_niets()
+		_hokjes[k].doel = 1.0
+		if not await _wacht(s, nr): return
+	wijs_niets()
+
 func _begin(buiten: bool) -> int:
 	_nr += 1
 	_buiten = buiten
@@ -252,7 +284,7 @@ func _begin(buiten: bool) -> int:
 
 func _af(nr: int) -> bool:
 	if nr != _nr: return false
-	_stapt = false
+	_zet_los()
 	wijs_niets()
 	_buiten = false
 	_bezig = false

@@ -132,8 +132,11 @@ func _gui_input(e: InputEvent) -> void:
 
 # ------------------------------------------------------------------ de tas
 
+## Eerst de letters, van rechts naar links zoals overal; dan de spullen.
 func leg() -> void:
-	var wil: Array = Staat.gegevens["thuis"].map(func(l: String) -> String: return "speld/" + l) + Staat.tas.map(func(d: String) -> String: return "tas/" + d)
+	var letters: Array = Staat.gegevens["thuis"].map(func(l: String) -> String: return "speld/" + l)
+	letters.reverse()
+	var wil: Array = letters + Staat.tas.map(func(d: String) -> String: return "tas/" + d)
 	var is_: Array = _rij.get_children().map(func(k: Node) -> String: return str(k.get_meta("wat")))
 	if wil == is_: return
 	for k in _rij.get_children():
@@ -204,7 +207,7 @@ func speld(letter: String, van: Vector2) -> void:
 			s.scale = Vector2.ONE * PixelVak.PX
 			s.z_index = 50
 			add_child(s)
-			await _vlieg(s, van, _rij.global_position + Vector2(Staat.gegevens["thuis"].size() * (VAK + 4.0) + VAK * 0.5, VAK * 0.5), 0.45)
+			await _vlieg(s, van, _rij.global_position + Vector2(VAK, VAK) * 0.5, 0.45)      # vooraan; wie er al zat schuift op
 			s.queue_free()
 		Staat.thuis(letter)
 		leg()

@@ -24,16 +24,22 @@ async function houdAan() {
 }
 document.addEventListener('visibilitychange', houdAan);
 
-// --- Bij elke tik; en bij de eerste vragen we de browser om het verhaal en het spraakmodel niet weg te gooien.
+// --- Bij elke tik; en een keer vragen we de browser om het verhaal en het spraakmodel niet weg te gooien. De meeste browsers beslissen dat zelf. Firefox laat er een
+// vraag voor zien: daar wachten we tot de microfoon geregeld is, want dan zit er een groot mens bij.
 let gevraagd = false;
+const metVraag = /firefox|fxios/i.test(navigator.userAgent);
+function bewaar() {
+  if (gevraagd) return;
+  gevraagd = true;
+  navigator.storage?.persist?.().catch(() => {});
+}
+if (metVraag) addEventListener('oor.mic', (e) => { if (e.detail.stand !== 'vraagt') setTimeout(bewaar, 1500); });
 function gebaar() {
   legStap();
   tot = Date.now() + AAN_MS;
   clearTimeout(klok); klok = setTimeout(() => slot?.release(), AAN_MS);
   houdAan();
-  if (gevraagd) return;
-  gevraagd = true;
-  navigator.storage?.persist?.().catch(() => {});
+  if (!metVraag) bewaar();
 }
 for (const wat of ['pointerup', 'keydown']) addEventListener(wat, gebaar, { capture: true, passive: true });
 

@@ -55,5 +55,5 @@ Godot zet in de browser elk geluid uitgepakt klaar. Dat ging zuiniger, met bit v
 ## Licentie en herkomst
 
 Godot 4.7.2-stable, commit `ed1daf0bf001b61586d9930840f2f1394092c079`, MIT (`LICENTIE-Godot.txt`, gaat mee in de export). Wat Godot zelf meebrengt (FreeType,
-HarfBuzz, ICU, libvorbis ...) staat met licenties in `COPYRIGHT.txt` van die bron. Gebouwd met emscripten 4.0.20, dezelfde als de officiele sjablonen (Godot meldt
+HarfBuzz, ICU, libvorbis ...) staat met licenties in `LICENTIES-in-Godot.txt`, uit de motor zelf gehaald, en gaat ook mee. Gebouwd met emscripten 4.0.20, dezelfde als de officiele sjablonen (Godot meldt
 hem in de console), zonder draden, `optimize=size`, volledige lto. De patch en de scripts hier zijn GPL-3.0-or-later. In de console heet deze Godot `4.7.2.stable.leesspel`.

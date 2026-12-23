@@ -7,7 +7,7 @@ Geen computerstem: dit zijn mensen die Arabisch spreken, in het Arabisch van sch
 
 De opnames houden hun eigen licentie; de rest van het spel is GPL-3.0-or-later. CC0 vraagt niets, CC BY en CC BY-SA vragen dat de naam erbij staat. Zet dit dus ook in het spel zelf, bij "Voor grote mensen":
 
-> Arabische stemmen: Rima Bitar (CC0) · Nhaily Mustapha en Vion Nicolas, Shtooka Project (CC BY 3.0 US) · Raghda, opgenomen door Akbarali, Lingua Libre (CC BY-SA 4.0). Geknipt en even hard gemaakt.
+> Arabische stemmen: Rima Bitar (CC0) · Nhaily Mustapha en Vion Nicolas, Shtooka Project (CC BY 3.0 US) · Raghda, opgenomen door Akbarali, Lingua Libre (CC BY-SA 4.0). Geknipt, soms aan elkaar gezet of langer gemaakt, en even hard gemaakt.
 
 ## Per opname
 
@@ -49,7 +49,7 @@ Alles is mono gemaakt, 24 kHz Ogg Vorbis, -20 LUFS, met een in- en uitloop van e
 
 ## Wat je moet weten
 
-- **Het hikje.** De naam van een letter klinkt in het spel kort, met een hikje aan het eind (baa'), en het stukje open en lang (baaa). Allebei komen echt voor: van 40 Arabisch sprekende kinderen in een vrije verzameling (Abjad-Kids) zeiden er 27 minstens een keer "baa'" met een hikje; juffen en meesters zeggen het meestal lang en open. Rima zegt "baa", "taa" en "thaa" zonder duidelijk hikje; bij "raa'", "chaa'" en "jaa'" doet ze het wel. Bij `naam_baa`, `naam_taa` en `naam_thaa` komt het eind daarom uit haar eigen "chaa'", overgegaan midden in de aa, op een plek waar klank en toonhoogte gelijk zijn. Zo heeft ze het dus nooit in een keer gezegd. Een andere spreker (AlNatiq) zegt "taa'" en "thaa'" uit zichzelf precies zo, even kort en met hetzelfde hikje. Vraag degene die het Arabisch naloopt toch of het natuurlijk klinkt.
+- **Het hikje.** De naam van een letter klinkt in het spel kort, met een hikje aan het eind (baa'), en het stukje open en lang (baaa). Allebei komen echt voor: van 40 Arabisch sprekende kinderen in een vrije verzameling (Abjad-Kids; daar is naar geluisterd, er zit niets van in het spel) zeiden er 27 minstens een keer "baa'" met een hikje; juffen en meesters zeggen het meestal lang en open. Rima zegt "baa", "taa" en "thaa" zonder duidelijk hikje; bij "raa'", "chaa'" en "jaa'" doet ze het wel. Bij `naam_baa`, `naam_taa` en `naam_thaa` komt het eind daarom uit haar eigen "chaa'", overgegaan midden in de aa, op een plek waar klank en toonhoogte gelijk zijn. Zo heeft ze het dus nooit in een keer gezegd. Een andere spreker (AlNatiq) zegt "taa'" en "thaa'" uit zichzelf precies zo, even kort en met hetzelfde hikje. Vraag degene die het Arabisch naloopt toch of het natuurlijk klinkt.
 - **thaa** is een zachte klank: bij Rima is de th 12 tot 14 dB zachter dan haar s, en vlak van klank zoals het hoort. Toch schreven twee van de vier luisterprogramma's "saa" op. In het recept staat onder `later` een tweede keus, van AlNatiq, waar ze alle vier een th hoorden.
 - **Wie de licentie koos.** Op de pagina's van Rima Bitar staat haar naam als maker en CC0 als licentie, maar ze zijn geplaatst door een ander account, van een school. Of zij dat zelf zo wilde is daar niet te zien.
 - **Is het hun moedertaal?** Naam, land en uitspraak wijzen erop, maar het staat nergens zwart op wit.

@@ -18,7 +18,7 @@
 
   "jij_bent_nieuw": {"wie": "stip", "tekst": "Maar jij bent nieuw.", "gevoel": "blij"},
   "dol_op_nieuw": {"wie": "stip", "tekst": "Lichtjes zijn dol op nieuw.", "gevoel": "blij"},
-  "zie_je_die_boot": {"wie": "stip", "tekst": "Zie je die boot? Tik erop!"},
+  "zie_je_die_boot": {"wie": "stip", "tekst": "Zie je die blauwe boot? Tik erop!"},
   "hij_heet_baa": {"wie": "stip", "tekst": "Hij heet Baa.", "gevoel": "blij", "na": "naam_baa"},
   "hij_zegt_b": {"wie": "stip", "tekst": "Hij zegt: b.", "zeg": "Hij zegt...", "na": "klank_baa"},
   "roep_zijn_naam": {"wie": "stip", "tekst": "Roep zijn naam!", "gevoel": "blij"},
@@ -46,6 +46,7 @@
   "nu_het_bord": {"wie": "stip", "tekst": "Nu het bord van de poort."},
   "begin_hier": {"wie": "stip", "tekst": "Begin hier, bij mij."},
   "eerste_maakt_zich_smal": {"wie": "stip", "tekst": "De eerste maakt zich smal."},
+  "dan_komt_alif": {"wie": "stip", "tekst": "Dan komt Alif. Schrijf jij hem?", "gevoel": "blij"},
   "bord_wil_nog_een_baa": {"wie": "stip", "tekst": "Het bord wil nog een Baa."},
   "hieronder_staat": {"wie": "stip", "tekst": "Hieronder staat hoe je het zegt."},
   "nu_jij": {"wie": "stip", "tekst": "Nu jij.", "gevoel": "blij"},

@@ -21,8 +21,18 @@ static func goud(teken: String, hoog := 40.0, lichtjes := true) -> ImageTexture:
 	if _goud.has(sleutel): return _goud[sleutel]
 	var s := hoog / 100.0 / PX
 	var gaten := Schrijver.puntjes(teken)
-	var k := Schrijver.kader(Schrijver.romp(teken) + ([gaten] if not gaten.is_empty() else [])).grow(DIK * GAT + 3.0 / s)
 	var r := maxi(2, roundi(DIK * s))
+	var rond := maxi(2, roundi(DIK * GAT * s))
+	var om := int(r <= 3)                                  # klein getekend krijgt een puntje ook een rand, en blijft het los van de letter en van elkaar: juist het puntje telt
+	if om == 1 and gaten.size() > 1:
+		var m := Schrijver.kader([gaten]).get_center()
+		var ruim := maxf(1.0, (2.0 * (rond + om) + 2.0) / s / gaten[0].distance_to(gaten[1]))
+		for i in gaten.size(): gaten[i] = m + (gaten[i] - m) * ruim
+	var op := -1.0 if not gaten.is_empty() and Schrijver.is_boven(gaten[0], Schrijver.romp(teken)) else 1.0
+	for keer in 16:
+		if Array(gaten).all(func(g: Vector2) -> bool: return Schrijver.romp(teken).all(func(l: PackedVector2Array) -> bool: return g.distance_to(_dichtst(g, l)) >= (r + rond + om + 1.5) / s)): break
+		for i in gaten.size(): gaten[i].y += op / s
+	var k := Schrijver.kader(Schrijver.romp(teken) + ([gaten] if not gaten.is_empty() else [])).grow(DIK * GAT + 3.0 / s)
 	var beeld := Image.create_empty(ceili(k.size.x * s), ceili(k.size.y * s), false, Image.FORMAT_RGBA8)
 	var fijn := PackedVector2Array()
 	for l in Schrijver.romp(teken): for p in Schrijver.verdeel(l, maxi(2, roundi(Schrijver.lengte(l) * s))): fijn.append((p - k.position) * s)
@@ -33,9 +43,15 @@ static func goud(teken: String, hoog := 40.0, lichtjes := true) -> ImageTexture:
 	for p in fijn:                                         # hier en daar een sprankje
 		var q := Vector2i(p) + Vector2i(lot.randi_range(-r / 2, r / 2), lot.randi_range(-r / 2, r / 2))
 		if lot.randf() < (0.25 if r > 5 else 0.05) and beeld.get_pixelv(q).a > 0.0: beeld.set_pixelv(q, GOUD["glans"])
-	if lichtjes: for g in gaten: _stempel_licht(beeld, maxi(2, roundi(DIK * GAT * s)), [1.0, 0.8, 0.55, 0.2], Vector2i((g - k.position) * s))      # niet te wit: het komt ook op een licht vlak
+	if lichtjes and om == 1: for g in gaten: _stempel(beeld, rond + 1, GOUD["rand"], Vector2i((g - k.position) * s))
+	if lichtjes: for g in gaten: _stempel_licht(beeld, rond, [1.0, 0.8, 0.55, 0.2], Vector2i((g - k.position) * s))      # niet te wit: het komt ook op een licht vlak
 	_goud[sleutel] = ImageTexture.create_from_image(beeld)
 	return _goud[sleutel]
+
+static func _dichtst(p: Vector2, l: PackedVector2Array) -> Vector2:
+	var best := l[0]
+	for q in l: if q.distance_squared_to(p) < best.distance_squared_to(p): best = q
+	return best
 
 static var _schijven := {}
 static func schijf(r: int, kleur: Color) -> ImageTexture:

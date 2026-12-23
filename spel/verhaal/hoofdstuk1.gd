@@ -182,16 +182,10 @@ func _bord() -> void:
 	await r.zeg("begin_hier")
 	await r.spring_uit_de_tas(BAA, 0)
 	await r.zeg("eerste_maakt_zich_smal")
-	await r.spring_uit_de_tas(ALIF, 1)
-	if r.gestopt: return
-	r.bord.zet_letter(2, "gat")
-	r.stip.hup_naar(r.bord.vak(2).get_center().x)
-	await r.zeg("bord_wil_nog_een_baa")
+	r.stap("bord_alif")
+	await _schrijf_in_het_bord(ALIF, 1, "dan_komt_alif")
 	r.stap("bord_schrijven")
-	await r.bord_klein(true)
-	await r.schrijf(BAA, "los", "pijlen")
-	await r.spring_in_het_bord(2)
-	await r.bord_klein(false)
+	await _schrijf_in_het_bord(BAA, 2, "bord_wil_nog_een_baa")
 	r.stap("bord_lezen")
 	var hoe: String = await r.lees("baab", true)
 	if r.gestopt: return
@@ -203,6 +197,17 @@ func _bord() -> void:
 	if hoe == "stem": await r.zeg("hij_hoorde_je")
 	await r.pauze(0.4)
 	r.sluit_bord()
+
+## Er gaat een gat open, Stip zegt wie er komt, en het kind schrijft hem met alleen de pijl. Het bord staat er zolang klein boven.
+func _schrijf_in_het_bord(letter: String, i: int, zin: String) -> void:
+	if r.gestopt: return
+	r.bord.zet_letter(i, "gat")
+	r.stip.hup_naar(r.bord.vak(i).get_center().x)
+	await r.zeg(zin)
+	await r.bord_klein(true)
+	await r.schrijf(letter, "los", "pijlen")
+	await r.spring_in_het_bord(i)
+	await r.bord_klein(false)
 
 # ------------------------------------------------------------------ 5:00
 

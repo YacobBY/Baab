@@ -113,44 +113,31 @@ func test_bootjes() -> void:
 			for y in range(int(vak.position.y) + 1, int(vak.end.y) - 1): donkerst = minf(donkerst, img.get_pixel(x, y).get_luminance() * img.get_pixel(x, y).a)
 		waar(donkerst > 0.85, "het zeil van %s is leeg (%.2f)" % [l, donkerst])
 
-## Leg de letter over het ding: de romp van de sloep is precies Baa, met de boei als puntje, en de paal is zo lang en slank als Alif.
+## Leg de letter over het ding: de romp van de sloep loopt zoals Baa, met de boei als puntje, en de paal is zo lang en slank als Alif. Gemeten met de letter zoals
+## hij in het spel verschijnt: elk punt midden op zijn lijn ligt op het ding.
 func test_vorm_van_de_letter() -> void:
 	var p := Platen.plek("kade")
-	for q: Array in [["sloep", "baa", "sloep#0", 0.93], ["paal", "alif", "paal", 0.97]]:
+	for q: Array in [["sloep", "baa", "sloep#0", 0.85], ["paal", "alif", "paal", 0.97]]:
 		var plaat := Platen.ding("kade", q[2])
 		var d: Dictionary = p["dingen"].filter(func(x: Dictionary) -> bool: return x["id"] == q[0])[0]
 		var hoek := Platen.op_plek(p, d["x"], d["z"], d["y"]) + plaat.schuif
 		var img := _beeld(plaat)
-		var vak: Array = kade[q[0]]["vak"]
-		var lijnen := _omtrek(Woorden.letter(q[1])["ar"])
-		var doos := Rect2(lijnen[0][0], Vector2.ZERO)
-		for l: PackedVector2Array in lijnen: for w in l: doos = doos.expand(w)
-		var in_ := 0
-		var raak := 0
-		for y in int(vak[3]):
-			for x in int(vak[2]):
-				var u := doos.position + (Vector2(x, y) + Vector2(0.5, 0.5)) / Vector2(vak[2], vak[3]) * doos.size
-				if not lijnen.any(func(l: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(u, l)): continue
-				in_ += 1
-				var k := img.get_pixelv(Vector2i((Vector2(vak[0] + x, vak[1] + y) - hoek).floor()))
-				if k.a > 0.95 and (q[0] == "paal" or not (k.r > k.b and k.r < 0.85 and k.r - k.g < 0.3)): raak += 1      # het bruin van de binnenkant hoort niet bij de letter
-		waar(in_ > 100 and float(raak) / in_ > q[3], "%s heeft de vorm van %s (%d van %d pixels)" % [q[0], q[1], raak, in_])
-		waar(absf(doos.size.x / doos.size.y - vak[2] / vak[3]) < 0.03, "%s: het vak heeft de maat van de letter" % q[0])
-
-## De omtrek van een losse letter uit het lettertype van het spel, als veelhoeken (y omlaag).
-func _omtrek(teken: String) -> Array[PackedVector2Array]:
-	var f: FontFile = load("res://letters/ScheherazadeNew-Regular.ttf")
-	var ts := TextServerManager.get_primary_interface()
-	var rid: RID = f.get_rids()[0]
-	var c := ts.font_get_glyph_contours(rid, 2048, ts.font_get_glyph_index(rid, 2048, teken.unicode_at(0), 0))
-	var uit: Array[PackedVector2Array] = []
-	var van := 0
-	for tot: int in c["contours"]:
-		var l := PackedVector2Array()
-		for i in range(van, tot + 1): l.append(Vector2(c["points"][i].x, c["points"][i].y))
-		uit.append(l)
-		van = tot + 1
-	return uit
+		var v: Array = kade[q[0]]["vak"]
+		var vak := Rect2(v[0], v[1], v[2], v[3])
+		var sleutel: String = q[1] + "_los"
+		var gaten := Schrijver.puntjes(sleutel)
+		var doos := Schrijver.kader(Schrijver.romp(sleutel) + ([gaten] if not gaten.is_empty() else [])).grow(LetterFiguur.DIK)
+		var is_ding := func(u: Vector2) -> bool:
+			var z := Vector2i((vak.position + (u - doos.position) / doos.size * vak.size - hoek).floor())
+			var k := img.get_pixelv(z) if Rect2i(Vector2i.ZERO, img.get_size()).has_point(z) else Color(0, 0, 0, 0)
+			return k.a > 0.95 and (q[0] == "paal" or not (k.r > k.b and k.r < 0.85 and k.r - k.g < 0.3))      # het bruin van de binnenkant hoort niet bij de letter
+		var lijn := Schrijver.romp(sleutel)[0]
+		var raak := Array(lijn).filter(is_ding).size()
+		waar(float(raak) / lijn.size() > q[3], "%s heeft de vorm van %s (%d van %d punten)" % [q[0], q[1], raak, lijn.size()])
+		for g in gaten: waar(is_ding.call(g), "%s: het puntje ligt op de boei" % q[0])
+		var f := LetterFiguur.maak(q[1], 58.0)
+		waar(absf(f.vlak().size.x / f.vlak().size.y - vak.size.x / vak.size.y) < 0.03, "%s: het vak heeft de maat van de letter" % q[0])
+		f.free()
 
 ## In de nacht brandt alleen wat licht geeft. avond.gdshader herkent een lamp aan zijn kleur: een pet met toevallig dat geel zou ook branden.
 func test_nacht() -> void:

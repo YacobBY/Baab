@@ -12,6 +12,7 @@ const wachtrij = [], zonderOor = !OOR || new URLSearchParams(location.search).ge
 /** Pagina -> spel. Het spel leest het in zijn volgende beeld. */
 function meld(soort, gegevens = {}) {
   const tekst = JSON.stringify({ soort, gegevens });
+  if (soort === 'oor.mic') dispatchEvent(new CustomEvent(soort, { detail: gegevens }));      // voor toestel.js
   if (naarGodot) naarGodot(tekst); else wachtrij.push(tekst);
 }
 

@@ -11,6 +11,7 @@ extends Node
 
 const BEURT_S := 6.0                   ## zo lang wacht het oor voor er hulp komt
 const MEEROEP_S := 3.5                 ## na het schrijven: het kind mag meeroepen, maar het hoeft niet
+const ZELF_S := 1.8                    ## zonder microfoon: zo lang heeft het kind om het zelf te zeggen
 const HINT_S := 10.0
 const LETTER_HOOG := 58.0              ## de letter met ogen, in eenheden
 
@@ -318,17 +319,19 @@ func nazeggen(letter: String) -> void:
 	if gestopt: return
 	var u := await _luister(["naam_" + letter], BEURT_S, letter)
 	if gestopt: return
-	if u["soort"] == "geen": await pauze(1.4)            # zonder microfoon is er ook even tijd om het te zeggen
+	if u["soort"] == "geen": await pauze(ZELF_S)
 	if u["soort"] in ["goed", "stem"]: _blij()
 	await klank("naam_" + letter)
 
-## Het kind schreef de letter net: dat telt. Het mag meeroepen; de letter roept zichzelf toch.
+## Het kind schreef de letter net: dat telt. Het mag meeroepen; de letter roept zichzelf toch, met zijn klank erbij: daar lees je mee.
 func meeroepen(letter: String) -> void:
 	if gestopt: return
 	var u := await _luister(["naam_" + letter], MEEROEP_S, letter)
 	if gestopt: return
+	if u["soort"] == "geen": await pauze(ZELF_S)
 	if u["soort"] in ["goed", "stem"]: _blij()
 	await klank("naam_" + letter)
+	await klank("klank_" + letter)
 
 func _blij() -> void:
 	Geluid.speel("ster")
@@ -406,6 +409,12 @@ func schrijf(letter: String, vorm: String, hulp: String, erbij: Array = [], eers
 		stip_gezegd[0] = true
 		zeg_nu("stip"))
 	v.andere.connect(_andere)
+	var zei := [-INF]
+	v.niets.connect(func() -> void:                          # het vuurvliegje doet het al voor; Stip zegt het af en toe nog eens
+		var nu := Time.get_ticks_msec() / 1000.0
+		if _spreekt != "" or nu - float(zei[0]) < 6.0: return
+		zei[0] = nu
+		herhaal())
 	v.klaar.connect(func(u: Dictionary) -> void: klaar[0] = u, CONNECT_ONE_SHOT)
 	_zet_wacht("schrijf", letter)
 	v.vraag(letter, vorm, hulp)
@@ -558,7 +567,12 @@ func lees(woord: String, voorgedaan: bool) -> String:
 	if gestopt: return ""
 	if voorgedaan:
 		await bord.lees_voor(["namen", "stukjes"])
+		if gestopt: return ""
+		bord.wijs_hokjes(0.9)
 		await zeg(["hieronder_staat", "nu_jij"])
+	if gestopt: return ""
+	if not Oor.kan() and stil_geroepen < 2: await bord.wijs_rij(1.0)      # zonder microfoon is er ook tijd om het zelf te lezen
+	elif not voorgedaan: bord.wijs_rij(0.8)
 	var hulp: Array = [["stukjes"]] if voorgedaan else [["namen"], ["stukjes"]]
 	var hoe := "hand"
 	var stemmen := 0
@@ -585,11 +599,12 @@ func lees(woord: String, voorgedaan: bool) -> String:
 
 func _schrijf_de_eerste(woord: String) -> void:
 	var l: String = Woorden.woord(woord)["letters"][0]["wie"]
-	bord.wijs_letter(0)
+	bord.stap_uit(0)                                         # in zijn losse vorm, zoals het kind hem leerde; het bord laat zien wat het moet schrijven
 	await zeg("schrijf_de_eerste")
 	await bord_klein(true)
 	await schrijf(l, "los", "pijlen" if Staat.trede(l) < 2 else "hoofd")
 	if gestopt: return
+	bord.stap_in()
 	await vlak.spring(bord.vak(0))
 	sluit_vlak()
 	await bord_klein(false)
@@ -690,7 +705,8 @@ func spring_uit_de_tas(letter: String, i: int) -> void:
 		if not op_plek() or bord == null: return
 	bord.zet_letter(i, "goud")
 	Geluid.speel("letter_" + letter)
-	await pauze(0.45)
+	await pauze(0.3)
+	await klank("klank_" + letter)
 
 ## De letter die net geschreven is springt van het tekenvlak in het bord.
 func spring_in_het_bord(i: int) -> void:
@@ -701,6 +717,8 @@ func spring_in_het_bord(i: int) -> void:
 	bord.zet_letter(i, "goud")
 	Geluid.speel("letter_" + l)
 	sluit_vlak()
+	await pauze(0.3)
+	await klank("klank_" + l)
 
 ## Het hoofdstukje is uit: bewaren.
 func klaar() -> void:

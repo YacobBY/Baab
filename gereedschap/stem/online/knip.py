@@ -9,7 +9,8 @@ Een regel in het recept:
   "klank_x":  {..., "uit": 0.03}                                                    een langere uitloop (anders 0,012 s); "in" doet hetzelfde aan het begin
   "naam_x":   {..., "hik": 31.535}                                                  sluit daar in 6 ms de keel: de rest klinkt nog heel zacht na (30 dB zachter, weg in 0,09 s)
   "naam_y":   {..., "erna": {"bron": "alfabet", "van": 213.87, "tot": 214.05}}      plakt er een stuk van dezelfde spreker achter, midden in de klinker, trilling op trilling
-Er wordt niets aan de stem zelf veranderd: geen ruis eruit, geen andere toon, geen computerstem erbij."""
+Er gaat geen ruis uit, de toon blijft zoals hij is, en er komt geen computerstem bij. Soms krijgt een klank het eind van een andere opname van dezelfde spreker,
+of wordt het midden langer: het recept zegt waar, en HERKOMST.md ook."""
 import json, os, subprocess, sys, warnings
 import numpy as np, soundfile as sf
 LUFS, PIEK, UIT_SR = -20.0, .80, 24000

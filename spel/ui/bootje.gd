@@ -48,7 +48,7 @@ static func _letter(l: String, wakker_: bool, breed: int, hoog: int) -> Texture2
 	while (t.get_width() > breed or t.get_height() > hoog) and h > 8.0:
 		h -= 1.0
 		t = TekenVlak.plaat(l + "_los", h)
-	return t if wakker_ else _dof(t)
+	return t if wakker_ else _dof(TekenVlak.plaat(l + "_los", h, false))      # slaapt hij, dan is zijn lichtje weg
 
 static var _doffe := {}
 ## Dezelfde letter, slapend: grijspaars in plaats van goud.
