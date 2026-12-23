@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Maakt al het geluid van het spel in spel/geluid/. Zie LEESMIJ.md.
 
-    maak.py                 alles (een halve minuut)        maak.py plop brom zee       alleen deze
+    maak.py                 alles (een paar tellen)        maak.py plop brom zee       alleen deze
 Daarna: keur.py (meet de gemaakte bestanden na, tekent ze, en maakt een vel om te luisteren).
 """
 import json, os, sys
@@ -31,8 +31,9 @@ if __name__ == '__main__':
     if not doen: sys.exit('ken ik niet: ' + ' '.join(namen))
     with Pool(4) as p: p.map(bak, doen, 1)
     # Wat het spel moet weten: van elk geluid de soort en hoeveel er van zijn; van elke laag de ronde.
-    lijst = {'geluiden': {n: [s, k] for n, (s, _, k, _) in effecten.LIJST.items()}, 'sfeer': {n: ronde for n, (_, ronde, _) in sfeer.LIJST.items()}, 'sfeer_db': sfeer.IN_SPEL}
-    with open(os.path.join(UIT, 'lijst.json'), 'w') as f: f.write(json.dumps(lijst, ensure_ascii=False).replace('], "', '],\n  "').replace('{"', '{\n  "') + '\n')
+    regels = lambda d: '{\n%s\n }' % ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in d)
+    with open(os.path.join(UIT, 'lijst.json'), 'w') as f:
+        f.write('{\n "geluiden": %s,\n "sfeer": %s,\n "sfeer_db": %s\n}\n' % (regels((n, [s, k]) for n, (s, _, k, _) in effecten.LIJST.items()), regels((n, ronde) for n, (_, ronde, _) in sfeer.LIJST.items()), sfeer.IN_SPEL))
     goed = {w[0] + '.ogg' for w in alles}                   # wat niet meer in de lijst staat gaat weg
     for map_, _, bestanden in os.walk(UIT):
         for b in bestanden:

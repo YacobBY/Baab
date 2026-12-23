@@ -1,5 +1,5 @@
 {
-  "geluiden": {
+ "geluiden": {
   "tik": ["knop", 1],
   "hint": ["knop", 1],
   "blad": ["knop", 1],
@@ -16,7 +16,6 @@
   "klop": ["ding", 1],
   "krak": ["ding", 1],
   "touw": ["ding", 1],
-  "meeuw": ["ver", 2],
   "giechel": ["dier", 2],
   "hoeven": ["dier", 1],
   "plons": ["natuur", 1],
@@ -32,6 +31,7 @@
   "letter_raa": ["deun", 1],
   "brom": ["slaap", 3],
   "krijs": ["dier", 1],
+  "meeuw": ["ver", 2],
   "lichtje_vlieg": ["licht", 1],
   "lichtje_land": ["licht", 1],
   "lichtje_op": ["licht", 1],
@@ -46,5 +46,10 @@
   "film_vlucht": ["film", 1],
   "film_ochtend": ["film", 1],
   "vondst": ["deun", 1],
-  "einde": ["deun", 1]}, "sfeer": {
-  "zee": 16.0}, "sfeer_db": -13.0}
+  "einde": ["deun", 1]
+ },
+ "sfeer": {
+  "zee": 16.0
+ },
+ "sfeer_db": -13.0
+}

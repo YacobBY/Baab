@@ -11,7 +11,7 @@ Niets is schel: in 2,5 tot 6 kHz, waar een oor het gevoeligst is, komt geen gelu
 from klank import *
 
 LUIDHEID = {"knop": -30.0, "grap": -23.0, "dier": -23.0, "ding": -24.0, "natuur": -25.0, "stap": -31.0, "deun": -23.0, "ver": -29.0,
-    "licht": -25.0, "slaap": -24.5, "film": -25.0}
+    "licht": -25.0, "slaap": -24.5, "film": -22.5}
 SCHERP = {False: -28.0, True: -30.5}          # LUFS in 2,5 tot 6 kHz; strenger voor een toon (True) dan voor geruis
 LIJST = {}          # naam -> (soort, uitleg, keer, functie)
 
@@ -111,11 +111,6 @@ def _(r):
     return uit
 
 # ================================================================== dieren
-@klank("meeuw", "ver", "een meeuw boven zee", keer=2)
-def _(r):
-    uit = np.zeros(n_(1.3)); t = 0.0; h = r.uniform(900, 1080)
-    for i in range(3): d = 0.32 - 0.05 * i; leg(uit, stem(glij(d, (0, h * 0.8), (0.2, h * 1.25), (1, h * 0.85)), [(0, (1100, 2100, 3300)), (1, (1300, 2400, 3300))], val=-5, breed=2.5) * bol(d, 0.12, 0.5), t, 1 - 0.15 * i); t += d + 0.07
-    return galm(uit, 0.3, 0.9)
 @klank("giechel", "dier", "een dier giechelt", keer=2)
 def _(r):
     uit = np.zeros(n_(0.95)); t = 0.0; h = r.uniform(520, 610)

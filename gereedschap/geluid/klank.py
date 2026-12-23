@@ -104,8 +104,6 @@ def stem(f, klanken, tril=0.0, hz=5.5, schor=0.0, r=None, val=-9.0, breed=1.0):
         uit += schor * sum(filter_(a, 'band', [max(80, np.mean(c) * 0.8), np.mean(c) * 1.25], 1) for c in F) * (np.std(uit) / 0.12)
     return uit
 
-A, E_, I, O, U_ = (850, 1250, 2700), (550, 1900, 2600), (320, 2300, 3000), (500, 900, 2500), (340, 750, 2400)   # mondvormen
-
 def snaar(hz, d, r, dof=0.5, lang=0.996, pluk=0.13):
     """Een getokkelde snaar (Karplus-Strong). dof: 0 = helder, 1 = mat; lang: hoeveel er per trilling overblijft; pluk: waar."""
     lus = HZ / hz - 0.5; N = int(lus); s = lus - N
