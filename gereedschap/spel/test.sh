@@ -19,7 +19,7 @@ een() { local w="$WERK/$1" code=0; mkdir -p "$w"
   if [ "$motor" -gt "${verwacht:-0}" ]; then echo "FOUT: $1: $motor motorfouten, ${verwacht:-0} aangekondigd" >> "$w.log"; code=1; fi
   [ $code -eq 0 ] || touch "$WERK/mis"; }
 export -f een; export WERK PROJ
-(cd "$PROJ/tests" && ls test_*.gd 2>/dev/null | grep -F -- "$FILTER") | xargs -P "${PROEF_NAAST:-4}" -I{} bash -c 'een {}'
+(cd "$PROJ/tests" && ls test_*.gd 2>/dev/null | grep -F -- "$FILTER") | xargs -P "${PROEF_NAAST:-6}" -I{} bash -c 'een {}'
 [ ! -e "$WERK/mis" ] || fout=1
 for f in "$WERK"/test_*.log; do [ -f "$f" ] && grep -vE '^(Godot Engine|----|verwachte motorfouten|[0-9]+ goed,|$)' "$f"; done
 cat "$WERK"/test_*.log 2>/dev/null | awk '/^[0-9]+ goed, [0-9]+ fout/ {g += $1; f += $3; n++} END {printf "----\n%d goed, %d fout, in %d bestanden\n", g, f, n; exit !n}' || fout=1

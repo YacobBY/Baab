@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+class_name Speelproef
 extends Proef
-## Speelt hoofdstukje 1 van begin tot eind, zonder wachten: het kind tikt waar het verhaal om vraagt en schrijft wat er moet staan.
+## Speelt een hoofdstukje van begin tot eind, zonder wachten: het kind tikt waar het verhaal om vraagt en schrijft wat er moet staan.
+## Elke proef staat in een eigen bestand, dan draaien ze naast elkaar.
 
 func _speel(h: Hoofd) -> Array:
 	var stil := 0
@@ -36,12 +38,15 @@ func _schrijf(v: TekenVlak) -> void:
 		else: v._sleep(v._punt[i])
 	if nr >= 0: v._op()
 
-func test_zonder_microfoon() -> void:
+## Met een oor dat antwoordt; `f` krijgt het nep-oor voor het begint.
+func _met_oor(f: Callable) -> Array:
+	var echt: Script = Oor.get_script()
+	Oor.set_script(load("res://tests/nep_oor.gd"))
+	f.call(Oor)
 	var h := await hoofd()
 	h.speel(1)
 	var stappen := await _speel(h)
-	for s: String in ["film_nacht", "opening", "sloep", "baa_gieten", "bootje_baa", "paal", "alif_gieten", "bootje_alif", "bord", "bord_schrijven", "bord_lezen", "poort"]: waar(s in stappen, "stap " + s)
-	waar(Staat.is_thuis("baa") and Staat.is_thuis("alif"), "beide letters thuis")
-	waar(Staat.heeft("verf") and Staat.heeft("thee"), "verf en thee in de tas")
-	waar(1 in Staat.gegevens["klaar"], "hoofdstukje 1 is af")
+	var uit := [stappen, Oor.gevraagd.duplicate(), h.regie.stil_geroepen if is_instance_valid(h.regie) else -1, Staat.gegevens["geteld"].duplicate()]
 	ruim_op()
+	Oor.set_script(echt)
+	return uit

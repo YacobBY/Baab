@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Node
+## Een oor voor proeven: geeft na elkaar de antwoorden uit `antwoorden`, en daarna altijd `daarna`.
+signal toestand(naam: String)
+var nu := "klaar"
+var sterkte := 0.0
+var antwoorden: Array = []
+var daarna := "goed"
+var gevraagd: Array = []               ## wat het verhaal verwachtte, per beurt
+var tijdens: Callable                  ## doe dit terwijl er geluisterd wordt
+func laad() -> void: pass
+func kan() -> bool: return true
+func vraag_microfoon() -> bool: return true
+func stop() -> void: pass
+func beurt(verwacht: PackedStringArray, _seconden: float) -> Dictionary:
+	gevraagd.append(Array(verwacht))
+	nu = "luistert"
+	toestand.emit(nu)
+	await get_tree().process_frame
+	if tijdens.is_valid(): tijdens.call()
+	nu = "klaar"
+	toestand.emit(nu)
+	var soort: String = antwoorden.pop_front() if not antwoorden.is_empty() else daarna
+	return {"soort": soort, "wie": verwacht[0] if soort == "goed" and not verwacht.is_empty() else ""}
