@@ -57,7 +57,8 @@ func _vul() -> void:
 		_tekst("Hoofdstukje 1: %d keer gespeeld, de laatste keer in %s. Letters geschreven: %d, een andere letter dan bedoeld: %d. Geroepen en meteen gehoord: %d, een stem: %d, stil: %d." % [
 			int(g.get("keer_1", 0)), _duur(int(g.get("duur_1", 0))), int(g.get("schrijf_keer", 0)), int(g.get("andere_zoekt", 0)) + int(g.get("andere_later", 0)) + int(g.get("andere_bekend", 0)),
 			int(g.get("oor_goed", 0)), int(g.get("oor_stem", 0)), int(g.get("oor_stil", 0))])
-	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL). Stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0). Wie er nog meer meedeed staat bij de broncode.", "Klein")
+	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL). Stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0).", "Klein")
+	_tekst("Arabische stemmen: Rima Bitar (CC0); Nhaily Mustapha en Vion Nicolas, Shtooka Project (CC BY 3.0 US); Raghda, opgenomen door Akbarali, Lingua Libre (CC BY-SA 4.0). Geknipt en even hard gemaakt.", "Klein")
 	_knop("terug", "Terug naar de deur", func() -> void: klaar.emit({}))
 
 func _duur(s: int) -> String: return "%d minuten en %d tellen" % [s / 60, s % 60] if s > 0 else "nog geen keer helemaal"
