@@ -190,12 +190,17 @@ func _kennismaken() -> void:
 		_stip.doe("juich", 1.2)
 		await _zeg(["ik_hoor_je"])
 
-## Terwijl Stip op een antwoord wacht: een tik op haar en het verhaal gaat gewoon door, zonder microfoon.
+## Een tik op het konijn of op Stip: die hupst en giechelt. Terwijl Stip op een antwoord wacht gaat het verhaal dan ook gewoon door, zonder microfoon.
 func _gui_input(e: InputEvent) -> void:
-	if not is_tik(e) or not Rect2(_stip.position - Vector2(34, 60), Vector2(68, 72)).has_point(e.position): return
-	_stip.doe("blij", 0.6)
-	Oor.laat_maar()
-	Oor.stop()
+	if not is_tik(e): return
+	for n: Stipje in [_stip, _jij]: if Rect2(n.position - Vector2(34, 60), Vector2(68, 72)).has_point(e.position):
+		n.hup()
+		n.doe("blij", 0.6)
+		if not Geluid.praat(): Geluid.speel("giechel", -4.0)
+		if n == _stip:
+			Oor.laat_maar()
+			Oor.stop()
+		return
 
 func _naar_binnen(nr: int) -> void:
 	_bezig = true

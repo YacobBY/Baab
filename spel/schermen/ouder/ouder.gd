@@ -4,6 +4,7 @@ extends Scherm
 
 const ONDER := 74.0                    ## hier staat de knop terug
 var _lijst := VBoxContainer.new()
+var _mic_nee := false                  ## er is net om de microfoon gevraagd, en het mocht niet
 var _zeker := 0                        ## wanneer er gevraagd is of het echt zo moet, in ms; 0 = nog niet
 
 func begin(_g: Dictionary) -> void:
@@ -23,7 +24,15 @@ func begin(_g: Dictionary) -> void:
 	rol.add_child(marge)
 	marge.add_child(_lijst)
 	_lijst.add_theme_constant_override("separation", 10)
-	var terug_ := _maak_knop("terug", "Terug naar de deur", func() -> void: klaar.emit({}))      # altijd in beeld, hoe lang de bladzijde ook is
+	var strook := Panel.new()                            # altijd in beeld, hoe lang de bladzijde ook is
+	strook.add_theme_stylebox_override("panel", PixelVak.maak(Stijl.PAPIER, Stijl.RAND, Vector2.ZERO, 0))
+	add_child(strook)
+	strook.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	strook.offset_top = -ONDER - Hoofd.randen[3]
+	strook.offset_bottom = 12.0
+	strook.offset_left = -12.0
+	strook.offset_right = 12.0
+	var terug_ := _maak_knop("terug", "Terug naar de deur", func() -> void: klaar.emit({}), true)
 	terug_.icon = Platen.plaat("spul", "knop/terug").tex                                       # wie niet leest ziet het pijltje
 	terug_.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	terug_.add_theme_constant_override("icon_max_width", 30)
@@ -40,15 +49,16 @@ func _vul() -> void:
 		_lijst.remove_child(k)
 		k.queue_free()
 	_kop("Voor grote mensen")
-	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. Speel de eerste keer even samen.")
+	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. Nu nog alleen de eerste twee: Baa en Alif. Speel de eerste keer even samen.")
 	_kopje("Onder het Arabisch")
 	_keus("ondertitel", "hokjes", [["hokjes", "Hokjes die meegroeien"], ["regel", "Gewone regel"]])
 	_tekst("Hokjes hangen onder de letters en lees je met het Arabisch mee, van de groene pijl af. Kent je kind een letter, dan wordt zijn hokje kleiner.")
 	_kopje("Microfoon")
 	_tekst("Stip hoort je. Wat je zegt blijft op dit toestel." if Oor.kan() else "Stip hoort nu niets. Dat geeft niet: dan schrijft je kind wat meer.")
 	if not Oor.kan(): _knop("mic", "Vraag de microfoon", func() -> void:
-		await Oor.vraag_microfoon()
+		_mic_nee = not await Oor.vraag_microfoon()
 		if is_inside_tree(): _vul())
+	if _mic_nee and not Oor.kan(): _tekst("De browser houdt de microfoon tegen. Tik op het slotje of op aA naast het adres, zet de microfoon daar aan, en probeer het nog eens.")
 	_kopje("Geluid van de zee")
 	_keus("achtergrond", true, [[true, "Aan"], [false, "Uit"]])
 	_kopje("Opnieuw beginnen")
@@ -62,7 +72,7 @@ func _vul() -> void:
 		klaar.emit({})
 		Hoofd.nu.ga("titel"))
 	_kopje("Goed om te weten")
-	_tekst("Dit is het Arabisch van school. Thuis klinkt een woord soms anders; allebei is goed.")
+	_tekst("Dit is klassiek Arabisch, zoals je het op school en in boeken leert. Thuis klinkt een woord soms anders; allebei is goed.")
 	_tekst("Het streepje boven een letter heet fatha en is een korte a. Staat er een Alif achter, dan wordt hij lang: aa. Die aa klinkt in het Arabisch vaak lichter dan in het Nederlands, een beetje naar de è. Dat hoort zo.")
 	_tekst("Dit is een probeerversie. De stem van Stip komt uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd. Er kan dus een fout in zitten.")
 	var g: Dictionary = Staat.gegevens["geteld"]
@@ -71,14 +81,14 @@ func _vul() -> void:
 		_tekst("Hoofdstukje 1: %d keer gespeeld, de laatste keer in %s. Letters geschreven: %d, een andere letter dan bedoeld: %d. Geroepen en meteen gehoord: %d, een stem: %d, stil: %d." % [
 			int(g.get("keer_1", 0)), _duur(int(g.get("duur_1", 0))), int(g.get("schrijf_keer", 0)), int(g.get("andere_zoekt", 0)) + int(g.get("andere_later", 0)) + int(g.get("andere_bekend", 0)),
 			int(g.get("oor_goed", 0)), int(g.get("oor_stem", 0)), int(g.get("oor_stil", 0))])
-		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het keurt ook wel eens iets goed dat er alleen op lijkt.")
+		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het rekent ook wel eens iets heel anders goed.")
 	_kopje("Wie er meedeed")
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL).")
 	_tekst("De stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0), door een computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT).")
 	_tekst("Arabische stemmen: Rima Bitar (CC0); Nhaily Mustapha en Vion Nicolas, Shtooka Project (CC BY 3.0 US); Raghda, opgenomen door Akbarali, Lingua Libre (CC BY-SA 4.0). Geknipt, soms aan elkaar gezet of langer gemaakt, en even hard gemaakt.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
 
-func _duur(s: int) -> String: return "%d minuten en %d tellen" % [s / 60, s % 60] if s > 0 else "nog geen keer helemaal"
+func _duur(s: int) -> String: return "%d %s en %d tellen" % [s / 60, "minuut" if s / 60 == 1 else "minuten", s % 60] if s > 0 else "nog geen keer helemaal"
 
 func _label(tekst: String, soort: String) -> void:
 	var l := Label.new()

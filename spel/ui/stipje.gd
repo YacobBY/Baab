@@ -32,6 +32,13 @@ func hup_naar(x: float) -> void:
 	_doel = x
 	_sprong = 0.0
 
+## Een sprongetje op de plaats.
+func hup() -> void:
+	if Hoofd.rust or _sprong < 1.0: return
+	_van = position.x
+	_doel = position.x
+	_sprong = 0.0
+
 func doe(naam: String, s := 1.0) -> void:
 	houding = naam
 	_even = s

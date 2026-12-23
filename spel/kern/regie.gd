@@ -45,13 +45,13 @@ var _hints: Array = []
 var _hint_nr := 0
 var _vraag := ""
 var _stil := 0.0
-var _t0 := 0
+var _gespeeld := 0.0                   ## s: zo lang speelt het kind dit hoofdstukje al, ook voor het even wegging
 
 # ------------------------------------------------------------------ beginnen en stoppen
 
 func speel(hoofdstuk: int) -> void:
 	nummer = hoofdstuk
-	_t0 = Time.get_ticks_msec()
+	_gespeeld = float(Staat.gegevens.get("gebleven", {}).get("s", 0.0)) if gebleven() != "" else 0.0
 	zinnen = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"]
 	var script := load("res://verhaal/hoofdstuk%d.gd" % hoofdstuk) as GDScript
 	await script.new().speel(self)
@@ -59,6 +59,9 @@ func speel(hoofdstuk: int) -> void:
 func stop() -> void:
 	if gestopt: return
 	gestopt = true
+	if gebleven() != "":
+		Staat.gegevens["gebleven"]["s"] = _gespeeld
+		Staat.bewaar()
 	_wacht = {"soort": "", "wat": ""}
 	Oor.stop()
 	Geluid.zwijg()
@@ -122,7 +125,7 @@ func gebleven() -> String:
 ## Dit stuk is af: gaat het kind nu weg, dan gaat het hier straks verder.
 func af(naam: String) -> void:
 	if gestopt: return
-	Staat.gegevens["gebleven"] = {"hoofdstuk": nummer, "tot": naam}
+	Staat.gegevens["gebleven"] = {"hoofdstuk": nummer, "tot": naam, "s": _gespeeld}
 	Staat.bewaar()
 
 func stap(naam: String) -> void:
@@ -242,6 +245,7 @@ func _wees_stil() -> void:
 
 func _process(delta: float) -> void:
 	if gestopt or paneel == null: return
+	_gespeeld += minf(delta, 0.5)                            # was de app even weg, dan telt dat niet
 	if bord != null and is_instance_valid(bord) and bord.tikbaar != (_spreekt == ""): bord.tikbaar = _spreekt == ""      # niet door elkaar heen praten
 	if _spreekt == "" and not _bord_praat and not _tussendoor.is_empty() and _mag_ertussen():
 		_ertussen += 1
@@ -278,6 +282,7 @@ func tik(ding: Variant, hints: Array = [], vraag := "") -> String:
 	return raak[0]
 
 func _hint_klok(delta: float) -> void:
+	if _wacht["soort"] == "schrijf": _schrijf_klok()
 	if _wacht["soort"] != "tik" or _spreekt != "" or Hoofd.nu.blad() != null: return
 	_stil += delta
 	if _stil < HINT_S: return
@@ -286,6 +291,18 @@ func _hint_klok(delta: float) -> void:
 	else:                                                    # de eerste keer dat het stil blijft: nu weet het kind wat het ermee kan
 		Staat.vlag("weet_van_stip")
 		tussendoor(["tik_op_mij"])
+
+## Doet het kind niets op het tekenvlak, dan zegt de letter wie hij is, en later zegt Stip het nog eens (docs/VERHAAL.md, "Zo gaat schrijven op een bord").
+const SCHRIJF_HULP: Array[float] = [9.0, 20.0, 34.0, 52.0, 75.0]
+var _schrijf_nr := 0
+func _schrijf_klok() -> void:
+	if vlak == null or not is_instance_valid(vlak) or Hoofd.nu.blad() != null: return
+	var s := vlak.stil()
+	if s < 1.0: _schrijf_nr = 0
+	if _spreekt != "" or _schrijf_nr >= SCHRIJF_HULP.size() or s < SCHRIJF_HULP[_schrijf_nr]: return
+	_schrijf_nr += 1
+	if _schrijf_nr % 2 == 1: klank("naam_" + str(_wacht["wat"]))
+	else: herhaal()
 
 ## De volgende trede: op welke plek, dan bij wat, en dan hupt Stip ernaartoe en wijst, en ze vraagt het nog eens.
 func _hint() -> void:
@@ -471,12 +488,15 @@ func weg_met_figuur() -> void:
 ## Waar het tekenvlak begint: tot daar is er plaats voor het kleine bord.
 func _vlak_top() -> float:
 	var v := wereld.veilig()
-	var onder := paneel.position.y - 6.0
-	return clampf(onder - 352.0, v.position.y + 56.0, 126.0) if not wereld.ruim() else maxf(v.position.y + 56.0, onder - minf(440.0, onder * 0.72))
+	var onder := _vlak_onder()
+	return clampf(onder - 352.0, v.position.y + 56.0, v.position.y + 126.0) if not wereld.ruim() else maxf(v.position.y + 56.0, onder - minf(440.0, onder * 0.72))
+
+## Tot de balk. Op een lange telefoon met een cameragat zakt het tekenvlak over het lege stuk boven de ballon: dan blijft er boven plaats voor het kleine bord.
+func _vlak_onder() -> float: return paneel.position.y - 6.0 + clampf(paneel.leeg_boven() - 16.0, 0.0, wereld.veilig().position.y)
 
 func _leg_vlak() -> void:
 	var v := wereld.veilig()
-	var onder := paneel.position.y - 6.0
+	var onder := _vlak_onder()
 	var top := _vlak_top()
 	var b := minf(v.size.x - 16.0, maxf(344.0, (onder - top) * 1.12))
 	vlak.position = Vector2(v.get_center().x - b * 0.5, top).round()
@@ -595,15 +615,16 @@ func _leg_bord() -> void:
 	bord.position = Vector2(d.x, d.y)
 	bord.scale = Vector2(d.z, d.z)
 	if plank == null or not is_instance_valid(plank): return
-	plank.position = Vector2(bord.position.x + bord.size.x * 0.5, _stip_y())
-	plank.zet(bord.size.x - 24.0, _stip_y() - bord.position.y - bord.size.y)
-	stip.position.y = _stip_y()
+	var groot := _bord_plek(false)                           # Stip en haar plank horen bij het grote bord, ook als het nu klein staat
+	plank.position = Vector2(groot.x + bord.size.x * 0.5, _stip_y())
+	plank.zet(bord.size.x - 24.0, _stip_y() - groot.y - bord.size.y)
+	stip.position = Vector2(clampf(stip.position.x, groot.x + 30.0, groot.x + bord.size.x - 30.0), _stip_y())
 
 ## Waar het bord hoort, en hoe groot (z). Tijdens het schrijven staat het klein tussen de bovenrand en het tekenvlak.
-func _bord_plek() -> Vector3:
+func _bord_plek(klein := _klein) -> Vector3:
 	var v := wereld.veilig()
 	var x := roundf(v.get_center().x - bord.size.x * 0.5)
-	if _klein: return Vector3(x, v.position.y + 4.0, clampf((_vlak_top() - v.position.y - 8.0) / bord.size.y, 0.2, 0.7))
+	if klein: return Vector3(x, v.position.y + 4.0, clampf((_vlak_top() - v.position.y - 8.0) / bord.size.y, 0.2, 0.7))
 	return Vector3(x, roundf(v.position.y + (paneel.position.y - v.position.y) * 0.2), 1.0)
 
 ## Het bord komt van de plek naar je toe; Stip gaat eronder staan, bij de groene pijl.
@@ -642,7 +663,7 @@ func _zet_hokjes(woord: String) -> void:
 			s = maxf(s, [1.0, 0.5, 0.0][trede])
 		bord.zet_hokje(k, s)
 
-func _stip_y() -> float: return roundf(minf(bord.position.y + bord.size.y + 74.0, paneel.position.y - 14.0))
+func _stip_y() -> float: return roundf(minf(_bord_plek(false).y + bord.size.y + 74.0, paneel.position.y - 14.0))
 
 ## Tijdens het schrijven staat het bord klein boven het tekenvlak, zodat je ziet waar de letter heen gaat.
 func bord_klein(ja: bool) -> void:
@@ -757,7 +778,7 @@ func loop(wie: String, waar: String) -> void: if op_plek() and wereld.staplek(wa
 func zoom(wat: String) -> void:
 	if not op_plek(): return
 	var z: Array = kade.get("zoom", {}).get(wat, [135, 1.0])
-	wereld.van_dichtbij(float(z[1]), float(z[0]))
+	wereld.van_dichtbij(float(z[1]), float(z[0]), float(z[2]) if z.size() > 2 and wereld.ruim() else 0.0)
 
 func zoom_uit_na(s: float) -> void:
 	await pauze(s)
@@ -797,8 +818,11 @@ func einde_film() -> void:
 func paneel_komt() -> void:
 	if not op_plek() or Hoofd.rust: return
 	var y := paneel.position.y
-	paneel.position.y = wereld.size.y
-	create_tween().tween_property(paneel, "position:y", y, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var schuif := func(d: float) -> void:
+		paneel.position.y = lerpf(wereld.size.y, y, d)
+		wereld.zet_vrij(paneel.position.y)               # op een tablet past er minder boven de balk: dan schuift het beeld mee
+	schuif.call(0.0)
+	create_tween().tween_method(schuif, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 ## De letter met ogen springt naar het midden van het tekenvlak, en daar begint het schrijven.
 func naar_het_vlak() -> void:
@@ -866,5 +890,5 @@ func klaar() -> void:
 	Staat.gegevens["gebleven"] = {}
 	Staat.gegevens["hoofdstuk"] = maxi(int(Staat.gegevens["hoofdstuk"]), nummer + 1)
 	Staat.tel("keer_%d" % nummer)
-	Staat.gegevens["geteld"]["duur_%d" % nummer] = roundf((Time.get_ticks_msec() - _t0) / 1000.0)
+	Staat.gegevens["geteld"]["duur_%d" % nummer] = roundf(_gespeeld)
 	Staat.bewaar()

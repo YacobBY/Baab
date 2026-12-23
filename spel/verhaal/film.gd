@@ -119,11 +119,11 @@ func _sloep_komt() -> void:
 
 const RUIM := 40                       ## zoveel steken ze hoogstens boven en naast de sloep uit
 ## Het konijn en de muis zoals ze in de sloep zitten: wat onder de rand valt zie je niet. De rand is waar het bruin van de binnenkant ophoudt.
-func _passagiers() -> Sprite2D:
+func _passagiers(muis := Vector2i(50, 22), konijn := Vector2i(22, 30)) -> Sprite2D:
 	var boot := Platen.ding("kade", "sloep#0").tex.get_image()
 	var b := boot.get_width()
 	var uit := Image.create_empty(b + 2 * RUIM, boot.get_height() + RUIM, false, Image.FORMAT_RGBA8)
-	for d: Array in [["muis", 3, Vector2i(45, 37)], ["konijn", 3, Vector2i(26, 41)]]:
+	for d: Array in [["muis", 3, muis], ["konijn", 3, konijn]]:
 		var q := Platen.dier(d[0], "rust", d[1])
 		var i := q.tex.get_image()
 		i.convert(Image.FORMAT_RGBA8)

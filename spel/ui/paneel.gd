@@ -10,7 +10,7 @@ extends Control
 signal getikt(wat: String)             ## "ballon", "oor", "deur" of "speldje:<letter>"
 
 const HOOG := 160.0                    ## minstens zo hoog: ballon en tas
-const HOOG_RUIM := 172.0               ## ... op een tablet
+const HOOG_RUIM := 182.0               ## ... op een tablet
 const RIJ := 56.0                      ## de tas
 const HOOFD := Vector2(88, 88)
 const VAK := 46.0                      ## zo passen er vijf naast de twee knoppen; waar je op tikt is wat ruimer
@@ -93,7 +93,7 @@ func _leg_uit() -> void:
 	var x := hoofd.position.x + HOOFD.x + 6.0
 	var ruim := size.x >= Scherm.TABLET
 	_maat = 25 if ruim else 22
-	var h := clampf(boven - 14.0, 78.0, 92.0)                       # altijd plaats voor twee regels: dan verspringt hij niet
+	var h := 106.0 if ruim else 94.0                                # altijd plaats voor twee regels: dan verspringt hij niet
 	_ballon.custom_minimum_size = Vector2(minf(b.end.x - x - 10.0, 470.0), h)
 	_ballon.size = _ballon.custom_minimum_size
 	_ballon.position = Vector2(x, maxf(7.0, (boven - h) * 0.5)).round()
@@ -130,6 +130,9 @@ func zeg_weer() -> void:
 
 func stil() -> void: _ballon.hide()
 
+## Zoveel ruimte is er boven de ballon.
+func leeg_boven() -> float: return _ballon.position.y
+
 func toon_weg(ja: bool) -> void: _deur.visible = ja
 func toon_oor(ja: bool) -> void: _oor.visible = ja
 
@@ -151,8 +154,11 @@ func _gui_input(e: InputEvent) -> void:
 	if Rect2(hoofd.position, Vector2(size.x, HOOFD.y)).has_point(e.position):
 		getikt.emit("ballon")
 		return
-	for k: Control in _rij.get_children(): if k.has_meta("letter") and Rect2(_rij.position + k.position, k.size).grow(1.0).has_point(e.position):
-		getikt.emit("speldje:" + str(k.get_meta("letter")))
+	for k: Control in _rij.get_children(): if Rect2(_rij.position + k.position, k.size).grow(1.0).has_point(e.position):
+		if k.has_meta("letter"): getikt.emit("speldje:" + str(k.get_meta("letter")))
+		else:                                                # iets uit de tas: een hupje, meer niet
+			Geluid.speel("plop")
+			hup(str(k.get_meta("wat")))
 		return
 
 # ------------------------------------------------------------------ de tas

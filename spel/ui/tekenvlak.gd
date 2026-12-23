@@ -363,6 +363,7 @@ func _raken(a: Vector2, b: Vector2) -> void:
 		var mag := _vrij_stuk() if gleuf else Vector2i(0, _punt.size() - 1)
 		for i in range(mag.x, mag.y + 1):
 			var mee := heen == Vector2.ZERO or absf(heen.dot(_langs[i])) > 0.45           # dwars eroverheen vult alleen wat er vlak onder ligt
+			if gleuf and heen.dot(_langs[i]) < 0.0: continue                              # tegen de streek in loopt er geen licht mee: zo leert de hand de goede kant
 			if _raak[i] == 1 or Geometry2D.get_closest_point_to_segment(_punt[i], a, b).distance_to(_punt[i]) > _dik * (RUIM if mee else DWARS): continue
 			nieuw = true
 			verder = gleuf
@@ -473,7 +474,10 @@ func _zeg() -> void:
 		if v["soort"] == "stuk":
 			_laat_oud()
 			u = v
-	if u["soort"] == "leeg": return
+	if u["soort"] == "leeg":                                  # heel klein geschreven: het waait weg, en het vuurvliegje laat zien hoe groot hij hoort te zijn
+		_mislukt()
+		doe_voor()
+		return
 	if u["soort"] == "ander": _andere_letter(u["letter"])
 	elif u["soort"] == "stuk" and Rect2(Vector2.ZERO, size).grow(_dik).encloses(Schrijver.kader(u["mist"])):      # past het stuk er niet meer bij, dan liever opnieuw
 		_vanaf = _lijnen.size()
@@ -527,7 +531,7 @@ func _kijk_puntjes() -> void:
 	elif los: _roep(p)
 
 func _bezet(p: Vector2, ruim: float) -> bool: return _lichtjes.any(func(l: TekenLicht.Lichtje) -> bool: return l.naar.distance_to(p) < ruim)
-func _boven(p: Vector2) -> bool: return Schrijver.is_boven(p, [_punt])
+func _boven(p: Vector2) -> bool: return Schrijver.is_boven(p, [_punt] if hulp == "gleuf" else _romp_lijnen())
 
 ## Een lichtje komt aanvliegen en landt op p.
 func _roep(p: Vector2) -> void:
@@ -550,7 +554,7 @@ func _geland(l: TekenLicht.Lichtje) -> void:
 func klopt() -> bool:
 	var telt := func(l: Variant) -> int: return Array(l).filter(_boven).size()
 	var ligt := _lichtjes.map(func(l: TekenLicht.Lichtje) -> Vector2: return l.naar)
-	return telt.call(ligt) <= telt.call(_gaten) and ligt.size() - telt.call(ligt) <= _gaten.size() - telt.call(_gaten)
+	return telt.call(ligt) <= telt.call(_horen) and ligt.size() - telt.call(ligt) <= _horen.size() - telt.call(_horen)
 
 func _alles_ligt() -> bool: return _lichtjes.all(func(l: TekenLicht.Lichtje) -> bool: return l.ligt())
 
@@ -732,6 +736,9 @@ func spring(vak: Rect2) -> void:
 # ------------------------------------------------------------------ voordoen, en voor de proefspeler
 
 ## Er is op Stip getikt: de hulp die na een tijdje vanzelf komt, komt nu meteen.
+## Zo lang doet het kind niets, s.
+func stil() -> float: return _stil if _fase == "schrijft" and not _pen else 0.0
+
 func doe_voor() -> void: _stil = GLOEI_NA[hulp] if _romp else LICHT_OP if hulp == "hoofd" else GIDS_NA[hulp]
 
 ## Waar het vuurvliegje nu is; INF = het rust even.

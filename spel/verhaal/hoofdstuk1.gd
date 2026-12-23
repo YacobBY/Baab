@@ -49,7 +49,7 @@ func _zet_klaar() -> void:
 		"kruk": _kruk, "pet": _kruk, "sloep": _sloep,
 		"stadsbord": ["zo_heet_de_stad", "lees_jij_later_voor"],
 		"toren": ["de_lamp_is_uit"],
-		"poort": ["dicht_eerst_het_bord"], "poortbord": ["dicht_eerst_het_bord"],
+		"poort": ["dicht_eerst_het_bord"], "poortbord": _poortbord,
 	}
 	for d: String in ["sloep", "paal", "poort"]:
 		var s: Vector2 = r.wereld.staplek(d)
@@ -83,6 +83,11 @@ func _kruk() -> void:
 	if r.gestopt or Staat.heeft("pet"): return
 	r.wereld.ding("pet")["s"].hide()                     # alleen onzichtbaar: op de kruk tikken kan nog steeds
 	await r.paneel.vang(Platen.plaat("spul", "tas/pet") if Platen.heeft("spul", "tas/pet") else null, van, "pet")
+
+## Het bord waar Stip het over heeft: de letters brommen door elkaar.
+func _poortbord() -> void:
+	r.brom()
+	r.tussendoor(["letters_weten_niet"])
 
 ## Vanaf dat Baa er is zegt de sloep zijn naam en zijn klank.
 func _sloep() -> void:
@@ -144,12 +149,17 @@ func _bootje_binnen(b: Bootje, eerst: Array, bij_lading: String, plek: int) -> v
 	r.hoor("doek")
 	b.doek = false
 	r.wereld.deeltjes().strooi("ster", b.dek(), 8, 12.0)
-	r.zeg(bij_lading)
+	var gezegd := [false]
+	var zin := func() -> void:
+		await r.zeg(bij_lading)
+		gezegd[0] = true
+	zin.call()
 	await r.pauze(0.7)
 	if r.gestopt: return
 	var van: Vector2 = r.wereld.op_scherm(b.dek())
 	await r.paneel.vang(Platen.plaat("spul", "tas/" + b.lading) if Platen.heeft("spul", "tas/" + b.lading) else null, van, b.lading)
 	b.lading = "leeg"
+	await r.tot(func() -> bool: return gezegd[0], 9.0)       # eerst uitgepraat over de lading, dan pas verder
 
 # ------------------------------------------------------------------ 3:00 en 3:30
 
@@ -218,6 +228,7 @@ func _bord() -> void:
 	r.geen_grapje("poort")
 	for d: String in ["poort", "poortbord"]: r.grapjes.erase(d)      # hij is niet meer dicht
 	r.sluit_bord()                                       # nu zie je de poort zelf
+	if r.wereld.ruim(): r.zoom("")                       # op een tablet zit hij van dichtbij voor twee derde achter de balk
 	r.wakker("poort")
 	await r.pauze(0.5)
 	r.hoor("poort_open")

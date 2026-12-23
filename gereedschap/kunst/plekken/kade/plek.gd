@@ -27,7 +27,7 @@ func gegevens() -> Dictionary:
 		"vloer": [[5, 6], [72, 6], [129, 63], [71, 120], [5, 54]],
 		# Niemand staat lager dan rij 262: op een tablet ligt daar de balk met Stip en de tas, en zo blijft bovenin de toren te zien.
 		"staan": {"speler": [66, 28, 3], "maatje": [48, 40, 0], "midden": [50, 53, 3], "paal": [48, 32, 0], "sloep": [70, 26, 1],
-			"stip_sloep": [48, 30, 0], "poort": [24, 49, 1], "stip_poort": [27, 29, 3]},
+			"stip_sloep": [56, 18, 0], "poort": [24, 49, 1], "stip_poort": [27, 29, 3]},
 		# hier staat nooit een ander dier tegelijk ("midden", "sloep", "paal"), of alleen Stip ("stip_poort", naast wie er op "poort" staat, en "stip_sloep",
 		# waar ze de sloep aanwijst en niets bedekt): dichterbij mag
 		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal"],
@@ -51,6 +51,7 @@ func gegevens() -> Dictionary:
 					{"beeld": "krab#loopt1", "schuif": [16, -4], "ms": 180}, {"beeld": "krab#staat", "schuif": [0, 10], "ms": 160}, {"geluid": "plop"}, {"beeld": "krab#duikt", "ms": 700}, {"beeld": "krab#0", "ms": 100}]},
 			{"id": "kruk", "ding": "pet", "vlak": [11, 224, 46, 56], "geluid": "klop", "doet": [{"hop": 6}, {"hop": 3}]},
 			{"id": "stadsbord", "ding": "stadsbord", "vlak": [2, 140, 51, 60], "geluid": "klop", "doet": [{"schud": 1}, {"deeltjes": "stof"}]},
+			{"id": "poortbord", "ding": "poortbord", "vlak": [56, 76, 58, 46], "geluid": "klop", "doet": [{"schud": 1}, {"deeltjes": "stof"}]},
 			# het vlak begint boven het beeld: het toneel schuift op een tablet omhoog tot het midden van het hoogste vlak, en dan blijft de top te zien
 			{"id": "toren", "ding": "schildpad", "vlak": [2, -88, 48, 196], "geluid": "plop",
 				"doet": [{"beeld": "schildpad#1", "ms": 260}, {"beeld": "schildpad#2", "ms": 130}, {"beeld": "schildpad#3", "ms": 1300}, {"beeld": "schildpad#2", "ms": 260}, {"beeld": "schildpad#0", "ms": 100}]},

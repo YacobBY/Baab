@@ -181,6 +181,7 @@ func terug() -> void:
 	if _wisselt: return
 	var b := blad()
 	if b != null: b.terug()
+	elif regie != null and is_instance_valid(regie) and regie.paneel != null and is_instance_valid(regie.paneel): regie.paneel.vraag_weg(regie.naar_de_deur)      # net als het pijltje: pas de tweede keer gaat het kind weg
 	elif scherm != null and not scherm.terug() and naam != "titel":
 		stop_verhaal()
 		ga("titel")

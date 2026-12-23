@@ -38,7 +38,7 @@ func _leg() -> void:
 func _plek(i: int) -> Vector2:
 	var aan := 0.86 - 0.72 * i / maxf(1.0, _letters.size() - 1.0)
 	var r := _letters[i].ruimte(true)
-	return Vector2(clampf(size.x * aan, 6.0 - r.position.x, size.x - 6.0 - r.end.x), _paneel.position.y * 0.8)
+	return Vector2(clampf(size.x * aan, 6.0 - r.position.x, size.x - 6.0 - r.end.x), _paneel.position.y * 0.7)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("232a52"))
@@ -100,6 +100,7 @@ func _gui_input(e: InputEvent) -> void:
 	for f in _letters: if Rect2(f.position + f.ruimte().position, f.ruimte().size).has_point(e.position):
 		_zeg_wie(f.letter, f.doe.bind("stuiter"))
 		return
+	if not _praat and _laatst != "": _zeg(_laatst)           # wie op de olifant tikt wil weten wie daar staat: Stip zegt het nog eens
 
 func _op_paneel(wat: String) -> void:
 	var l := wat.get_slice(":", 1)

@@ -23,6 +23,6 @@
  "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden (anders 58). vak = [x, y, breed, hoog]: hier ligt hij precies over het ding dat zijn vorm heeft, met puntje.",
  "sloep": {"hoog": 50, "letter": [238, 147], "vak": [208, 170, 60, 48]},
  "paal": {"letter": [173, 162], "vak": [168, 135, 12, 64]},
- "zoom_uitleg": "[x, vergroting]: x komt in het midden, vanaf de bovenrand gerekend.",
- "zoom": {"zee": [185.5, 2.0], "bord": [80, 2.0]}
+ "zoom_uitleg": "[x, vergroting, op]: x komt in het midden, vanaf de bovenrand gerekend. op = op een tablet schuiven er boven zoveel kunstpixels uit beeld.",
+ "zoom": {"zee": [185.5, 2.0, 22], "bord": [72, 2.0]}
 }

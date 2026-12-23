@@ -162,6 +162,7 @@ var _zak_hand := -1.0              ## zoveel rijen omhoog omdat het kind het ton
 var _zak_rand := Vector3(0, 0, -INF)      ## de hoogste en de laagste rij die in beeld moet blijven, en wanneer dat uitgezocht is (_tijd)
 var _vorm: Speelvorm               ## een speelvorm die hier speelt (dekt = false)
 var _zoom := Vector3(1, 0, 1)      ## hoe groot nu, welke x (kunstpixels) dan midden in beeld komt, en hoe groot het wordt
+var _zoom_op := 0.0                ## en hoeveel kunstpixels er dan boven uit beeld schuiven
 var _beeft := []                   ## [hoe ver, s, s geleden]
 var _leven: Leven                  ## kleine beestjes en het weer (leven.gd); null = niet hier
 
@@ -416,7 +417,7 @@ func _zet_camera() -> void:
 	if not _beeft.is_empty(): _toneel.position += (_beeft[0] * sin(_beeft[2] * TAU * 10.0) * (1.0 - _beeft[2] / _beeft[1])).round() * _f
 	var breed := _raam.size.x * _zoom.x                    # van dichtbij: _zoom.y in het midden, zonder voorbij de rand te kijken
 	_raam.scale = Vector2(_zoom.x, _zoom.x)
-	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf(maxf(_til, _zak) * s) / s)
+	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf((maxf(_til, _zak) + _zoom_op * _f * _zoom.x * clampf(_zoom.x - 1.0, 0.0, 1.0)) * s) / s)
 	_lijst.position = Vector2(0.0, _raam.position.y + HOOG * _f * _zoom.x)
 	_lijst.size = Vector2(size.x, 2.0 * _f)
 	_zet_licht()
@@ -852,7 +853,7 @@ func _gui_input(e: InputEvent) -> void:
 		elif not _druk.is_empty() and _druk["vinger"] == vinger:
 			var d := _druk
 			_laat_los()
-			if d["wat"] == "": tik(d["p"])
+			if d["wat"] == "" or d["t"] < 0.35: tik(d["p"])      # kort op het glas is een tik, ook als de vinger gleed
 	elif (e is InputEventMouseMotion or e is InputEventScreenDrag) and not _druk.is_empty() and _druk["vinger"] == vinger:
 		# slepen schuift een brede plek; op een gewone plek is een vinger die wat glijdt gewoon een tik
 		if _druk["wat"] == "" and (plek["maat"][0] > _zicht() + 1.0 and absf(e.position.x - _druk["p"].x) > SLEEP or absf(e.position.y - _druk["p"].y) > 1.6 * SLEEP and _zak_schuift()):
@@ -2055,7 +2056,8 @@ func van_scherm(p: Vector2) -> Vector2: return _naar_px(p)
 func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f, _zicht(), minf(HOOG - _zak / _f, size.y / _f))
 func kijk_op(x: float) -> void: _kijk_camera(x)
 ## Alles `keer` zo groot, met x in het midden. Hele getallen, anders worden de pixels scheef.
-func van_dichtbij(keer: float, x := 0.0) -> void:
+func van_dichtbij(keer: float, x := 0.0, op := 0.0) -> void:
+	if keer > 1.0: _zoom_op = op
 	var naar := x if keer > 1.0 else _zoom.y
 	if keer > 1.0 and _zoom.z > 1.0 and naar != _zoom.y and not Hoofd.rust:      # al dichtbij: schuif erheen
 		create_tween().tween_method(func(q: float) -> void:
