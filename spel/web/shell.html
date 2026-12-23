@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<!-- baab-schil: de pagina om het spel heen (naar Leesspel). SPDX-License-Identifier: GPL-3.0-or-later
+     Godot vult de woorden met een dollarteken in; gereedschap/spel/pagina.sh zet de rest erbij en kijkt naar dit merk.
+     Een kind kan de woorden hier niet lezen: ze zijn voor een groot mens, en kort. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#232a52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Een avontuur om de Arabische letters te leren. Voor groep 3.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icoon-192.png">
+<link rel="apple-touch-icon" href="icoon-192.png">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+@font-face { font-family: Knopletter; src: url(Knopletter.ttf); font-display: swap; }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+/* Een vast vel: niet scrollen, dus niet verversen door te trekken; 100dvh volgt de adresbalk. */
+html { height: 100%; background: #232a52; overscroll-behavior: none; text-size-adjust: 100%; }
+body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  color: #fff7ec; font: 22px/1.4 Knopletter, system-ui, sans-serif; }
+#canvas { display: block; position: absolute; touch-action: none; outline: none; }
+/* Liggend, en op een laptop: het spel is een staande kolom in een houten lijst, met de nacht ernaast. */
+.kolom #canvas { box-shadow: 0 0 0 4px #f3dfb8, 0 0 0 8px #a8713f, 0 0 0 10px #6d4527; }
+.vel { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 24px;
+  background: #232a52; text-align: center; padding: 28px; box-sizing: border-box; }
+.vel[hidden] { display: none; }
+.vel p { margin: 0; max-width: 320px; white-space: pre-line; }
+#melding, #draai { z-index: 3; }
+.vel img { image-rendering: pixelated; pointer-events: none; }
+.vel small { font-size: 14px; color: #aab2dd; }
+.vel button { font: inherit; padding: 12px 30px; min-height: 60px; color: #4b3f52; border: 0; border-radius: 0; margin: 3px; background: #f3dfb8;      /* een rand met trapjes, zoals in het spel */
+  box-shadow: 0 -3px #a8713f, 0 3px #a8713f, -3px 0 #a8713f, 3px 0 #a8713f, inset 0 -5px #d9b985, inset 0 3px #fff3d6; }
+/* Het wachtvel: de deur van de titel, op dezelfde plek en in dezelfde pixels, en boven de deur vijf lichtjes die een voor een aangaan. Is het spel er, dan komt de
+   straat om de deur heen tevoorschijn. #plaat telt in kunstpixels, 270 breed en 600 hoog zoals beeld/titel; --a = css-pixels per kunstpixel. */
+#wacht { overflow: hidden; transition: opacity .3s; }
+#wacht.weg { opacity: 0; pointer-events: none; }
+#plaat { position: absolute; left: 50%; top: 50%; width: 270px; height: 600px; transform: translate(-50%, -50%) scale(var(--a)); }
+#deur { position: absolute; left: 135px; top: 335px; transform: translate(-50%, -50%); }
+#lichtjes { position: absolute; left: 80px; top: 178px; width: 110px; height: 22px; shape-rendering: crispEdges; }
+.licht { opacity: 0; transition: opacity .5s; }
+.licht.aan { opacity: 1; }
+.licht:not(.aan) { animation: komt 1.4s ease-in-out infinite alternate; }      /* het lichtje dat nu aan de beurt is */
+.licht:not(.aan) ~ .licht { animation: none; }
+@keyframes komt { to { opacity: .5; } }
+/* Een liggende telefoon met de deur erin; hij draait zichzelf overeind en laat zo zien wat de bedoeling is. */
+#draai { display: none; }
+.dwars #draai { display: flex; }
+#draai div { width: 108px; height: 184px; margin: 0 48px; box-sizing: border-box; border: 6px solid #f3dfb8; border-radius: 16px; background: #454f8c;
+  overflow: hidden; display: flex; align-items: center; justify-content: center; transform: rotate(-90deg); animation: overeind 5s infinite; }
+#draai img { width: 80px; }
+@keyframes overeind { 0%, 45% { transform: rotate(-90deg); } 57%, 90% { transform: none; } 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .vel, .vel * { animation: none !important; transition: none !important; } #draai div { transform: none; } }
+/* Volledig scherm. Naast de kolom is altijd plaats; op een telefoon alleen bij de titel (brug.js zet data-scherm). */
+#vol { position: fixed; z-index: 2; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); padding: 0;
+  width: clamp(44px, calc(var(--rand, 60px) - 16px), 52px); aspect-ratio: 1; border: 3px solid #a8713f; border-radius: 6px; background: #f3dfb8; box-shadow: inset 0 -5px #d9b985;
+  cursor: pointer; touch-action: manipulation; }
+#vol:active { box-shadow: inset 0 4px #d9b985; }
+#vol[hidden], #vol .uit, #vol.aan .in { display: none; }
+#vol.aan .uit { display: inline; }
+#vol svg { display: block; width: 74%; margin: auto; fill: #4b3f52; shape-rendering: crispEdges; transform: translateY(-2px); }
+html:not(.kolom):not([data-scherm="titel"]) #vol { display: none; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<button type="button" id="vol" title="Volledig scherm" aria-label="Volledig scherm" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="in" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/><path class="uit" d="M5 2h2v5H2V5h3zM9 2h2v3h3v2H9zM2 9h5v5H5v-3H2zM9 9h5v2h-3v3H9z"/></svg></button>
+<div class="vel" id="wacht"><div id="plaat"><img id="deur" src="wacht.png" alt=""><svg id="lichtjes" viewBox="0 0 110 22" aria-hidden="true"><defs>
+<path id="gat" fill="#454f8c" d="M6 4h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z"/>
+<g id="gloed"><path fill="#ffd04a" fill-opacity=".16" d="M6 0h5v1h2v1h2v2h1v2h1v5h-1v2h-1v2h-2v1h-2v1h-5v-1h-2v-1h-2v-2h-1v-2h-1v-5h1v-2h1v-2h2v-1h2z"/><path fill="#ffd04a" fill-opacity=".3" d="M6 2h5v1h2v1h1v2h1v5h-1v2h-1v1h-2v1h-5v-1h-2v-1h-1v-2h-1v-5h1v-2h1v-1h2z"/>
+<path fill="#f0a024" d="M6 4h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z"/><path fill="#ffd04a" d="M6 4h5v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-3h1v-1h1z"/><path fill="#fff2b0" d="M6 5h3v1h-1v1h-1v1h-1z"/></g></defs>
+<use href="#gat" x="2" y="2"/><use href="#gat" x="24" y="2"/><use href="#gat" x="46" y="2"/><use href="#gat" x="68" y="2"/><use href="#gat" x="90" y="2"/>
+<use class="licht" href="#gloed" x="2" y="2"/><use class="licht" href="#gloed" x="24" y="2"/><use class="licht" href="#gloed" x="46" y="2"/><use class="licht" href="#gloed" x="68" y="2"/><use class="licht" href="#gloed" x="90" y="2"/></svg></div></div>
+<div class="vel" id="melding" role="alert" hidden><img src="icoon-192.png" width="96" height="96" alt=""><p id="meldzin"></p><button type="button" id="meldknop" onclick="location.reload()"></button><small id="meldklein"></small></div>
+<div class="vel" id="draai"><div><img src="icoon-192.png" alt=""></div><p>Draai je telefoon.</p></div>
+<noscript><div class="vel"><p>Zet JavaScript aan, dan kan Baab beginnen.</p></div></noscript>
+<script>
+// Voor alles, in oud JavaScript: ook een oude browser krijgt een melding en geen leeg scherm.
+window.baabSchil = { fout: function (zin, knop, klein) {
+  document.getElementById('meldzin').textContent = zin;
+  document.getElementById('meldknop').textContent = knop || 'Nog een keer';
+  document.getElementById('meldklein').textContent = klein || '';
+  document.getElementById('melding').hidden = false;
+  console.log('[proef] melding=' + zin + ' ' + (klein || ''));
+} };
+// Geheugen op of lang weg: Godot toont dan een Engelse alert() en blijft zwart. Het verhaal is bewaard, dus begin gewoon opnieuw; gebeurt het binnen een
+// minuut nog eens, dan vraagt de pagina om een groot mens.
+window.addEventListener('webglcontextlost', function (e) {
+  e.stopImmediatePropagation();
+  var toen = +sessionStorage.getItem('baab-viel-om') || 0;
+  sessionStorage.setItem('baab-viel-om', Date.now());
+  if (Date.now() - toen > 60000) location.reload(); else baabSchil.fout('Dit toestel is even te vol.\nSluit iets anders, en probeer het nog eens.');
+}, true);
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+// Alle geluid (van Godot en van de microfoon) gaat slapen als de pagina weg is, als het toestel ligt, of als er in een ander raam gespeeld wordt. Het verhaal
+// wacht op zijn stemmen, dus dat staat dan ook stil.
+(function () {
+  var Echt = window.AudioContext, alle = [], sliep = [], waarom = {};      // Safari kent hem zonder webkit- ervoor sinds 14.1
+  baabSchil.slaap = function (reden, ja) {
+    var was = Object.keys(waarom).length > 0;
+    if (ja) waarom[reden] = true; else delete waarom[reden];
+    var moet = Object.keys(waarom).length > 0;
+    if (moet === was) return;
+    if (moet) {
+      sliep = alle.filter(function (c) { return c.state === 'running'; });
+      sliep.forEach(function (c) { c.suspend().catch(function () {}); });
+    } else sliep.forEach(function (c) { if (c.state !== 'closed') c.resume().catch(function () {}); });
+  };
+  document.addEventListener('visibilitychange', function () { baabSchil.slaap('weg', document.visibilityState === 'hidden'); });
+  if (!Echt) return;
+  window.AudioContext = function (o) { var c = arguments.length ? new Echt(o) : new Echt(); alle.push(c); return c; };
+  window.AudioContext.prototype = Echt.prototype;
+}());
+// Waar het spel staat, hoe breed het is in eenheden (Hoofd neemt `eenheden` over) en hoe scherp. Godot volgt de maat van het canvas (canvas_resize_policy 0).
+//  - Rechtop: het hele venster. Een telefoon is 360 eenheden breed, een tablet (vanaf 560 css-pixels) 480, 540 of 600: dan past er meer naast elkaar.
+//  - Liggend of bijna vierkant: een staande kolom van 360 x 780 eenheden; is het venster laag, dan liever 360 x 640 en grotere letters.
+//  - Het canvas is `keer` x 270 kunstpixels breed, en ook een kunstpixel van een knop (4/3 eenheid) is een heel aantal: elke pixel is even groot.
+//  - Hoogstens 3 pixels per css-pixel en 3,6 miljoen in totaal. ?scherp=2 is minder werk voor het toestel.
+//  - Een liggende telefoon: de kaart "Draai je telefoon"; het spel houdt zijn maat.
+(function () {
+  var c = document.getElementById('canvas'), wortel = document.documentElement;
+  var grens = Math.max(1, Math.min(4, +new URLSearchParams(location.search).get('scherp') || 3));
+  var ligt = window.matchMedia('(orientation: landscape) and (max-height: 499px) and (pointer: coarse)');
+  baabSchil.leg = function () {
+    var w = window.innerWidth || 360, h = window.innerHeight || 780, dwars = ligt.matches;
+    wortel.classList.toggle('dwars', dwars);
+    baabSchil.slaap('ligt', dwars);
+    if (dwars) { if (c.style.width) return; var t = w; w = h; h = t; }
+    var staand = w <= h, b = staand ? Math.min(w, Math.floor(h * 0.84)) : Math.floor(Math.max(h * 360 / 780, Math.min(360, h * 360 / 640)));
+    var kolom = b < w, echt = b * Math.min(grens, window.devicePixelRatio || 1), keer, breed = 360;
+    if (staand && b >= 560) {
+      keer = echt <= 900 ? 3 : echt <= 1300 && h * 480 / b >= 640 ? 4 : 1620 * 1620 * h / b <= 3.6e6 && echt > 1300 ? 6 : 5;
+      breed = { 3: 540, 4: 480, 5: 600, 6: 540 }[keer];
+    } else keer = Math.min(4, Math.max(1, Math.ceil(echt / 270 - 0.05)));
+    var pb = 270 * keer, ph = Math.round(h * pb / b);
+    wortel.classList.toggle('kolom', kolom);
+    c.style.left = Math.floor((w - b) / 2) + 'px'; c.style.top = '0px';
+    c.style.width = b + 'px'; c.style.height = h + 'px';
+    if (c.width !== pb || c.height !== ph) { c.width = pb; c.height = ph; }
+    baabSchil.x = Math.floor((w - b) / 2); baabSchil.b = b; baabSchil.w = w; baabSchil.eenheden = breed;
+    wortel.style.setProperty('--rand', (kolom ? baabSchil.x : 60) + 'px');
+    wortel.style.setProperty('--a', b / 270);
+  };
+  baabSchil.leg();
+  window.addEventListener('resize', function () { baabSchil.leg(); setTimeout(baabSchil.leg, 300); });       // iOS weet de nieuwe maat pas later
+  if (ligt.addEventListener) ligt.addEventListener('change', baabSchil.leg);
+}());
+</script>
+<script src="$GODOT_URL"></script>
+<script type="module">
+import { waker, grootUitKas } from './waker.js';
+import './brug.js';                        // zet window.BaabBrug neer; moet er zijn voor Godot start
+import './toestel.js';
+
+const schil = window.baabSchil, wachtvel = document.getElementById('wacht'), lichtjes = [...document.querySelectorAll('.licht')];
+const klaar = (naam) => console.log(`[proef] ${naam} ms=${Math.round(performance.now())}`);
+const GEEN_NET = 'Het spel komt niet binnen.\nIs er internet?';
+await waker();                             // kan de pagina een keer herladen (koppen, nieuwe versie)
+klaar('waker');
+grootUitKas();
+const mist = window.Engine ? Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED }) : ['Engine'];
+if (mist.length) schil.fout(window.Engine ? 'Dit toestel kan het spel niet laten zien.' : GEEN_NET, '', mist.join(', '));
+else {
+  let laatst = performance.now();
+  const hond = setInterval(() => { if (performance.now() - laatst > 60000) { clearInterval(hond); schil.fout(GEEN_NET); } }, 5000);
+  try {
+    await new Engine($GODOT_CONFIG).startGame({ onProgress(nu, totaal) {
+      laatst = performance.now();
+      if (totaal > 0) lichtjes.forEach((l, i) => l.classList.toggle('aan', nu / totaal >= (i + 1) / lichtjes.length));
+    } });
+    klaar('godot');
+    await Promise.race([window.BaabBrug.staat, new Promise((ok) => setTimeout(ok, 8000))]);     // tot de titel er echt staat
+    wachtvel.classList.add('weg');
+    setTimeout(() => wachtvel.remove(), 320);
+    klaar('titel');
+  } catch (e) { schil.fout(GEEN_NET, '', String(e?.message || e)); }
+  clearInterval(hond);
+}
+</script>
+</body>
+</html>
