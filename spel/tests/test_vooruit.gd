@@ -21,3 +21,10 @@ func test_elk_stuk_lukt_en_laat_niets_achter() -> void:
 	gelijk(Geluid.mist, [], "geluiden die er niet zijn")
 	gelijk(h.regie, null, "er loopt nog geen verhaal")
 	ruim_op()
+
+## start.gd haalt het spel in stukken binnen. Een stuk dat er niet meer is zou alleen de browser merken.
+func test_de_stukken_van_het_begin() -> void:
+	var stukken: Array[String] = load("res://start.gd").STUKKEN
+	for pad in stukken: waar(ResourceLoader.exists(pad), pad + " is er")
+	gelijk(ProjectSettings.get_setting("application/run/main_scene"), "res://start.tscn", "het spel begint hier")
+	waar(ResourceLoader.exists("res://start.tscn"), "start.tscn is er")

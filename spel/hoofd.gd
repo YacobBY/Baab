@@ -23,7 +23,7 @@ static var proef := OS.is_debug_build()
 
 var scherm: Scherm
 var naam := ""
-var regie: Regie                ## speelt het hoofdstukje; null = er loopt geen verhaal
+var regie: Node                 ## de Regie die het hoofdstukje speelt; null = er loopt geen verhaal. (Niet bij naam: dan trekt dit script in een keer alles mee, zie start.gd.)
 
 var _onder := Control.new()
 var _boven := Control.new()
@@ -171,7 +171,7 @@ func _trek(van: float, naar: float) -> void:
 ## Speel een hoofdstukje, van voren af aan.
 func speel(hoofdstuk: int) -> void:
 	stop_verhaal()
-	regie = Regie.new()
+	regie = load("res://kern/regie.gd").new()
 	add_child(regie)
 	regie.speel(hoofdstuk)
 

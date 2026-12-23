@@ -15,7 +15,7 @@ Voor wie eraan bouwt. Wat het spel doet staat in `VERHAAL.md` en `ONTWERP.md`; h
 
 | stuk | bestanden | wat |
 |---|---|---|
-| hoofd | `hoofd.gd`, `kern/scherm.gd`, `kern/staat.gd`, `kern/regie.gd`, `verhaal/`, `schermen/titel`, `ouder` en `kijkje`, `ui/paneel.gd`, `ballon.gd`, `portret.gd`, `stipje.gd`, `plank.gd` | schermen wisselen, bewaren, het verhaal spelen, wat er onderin staat, wie er praat, en Stip van dichtbij op haar plank onder een bord |
+| hoofd | `start.gd`, `hoofd.gd`, `kern/scherm.gd`, `kern/staat.gd`, `kern/regie.gd`, `verhaal/`, `schermen/titel`, `ouder` en `kijkje`, `ui/paneel.gd`, `ballon.gd`, `portret.gd`, `stipje.gd`, `plank.gd` | schermen wisselen, bewaren, het verhaal spelen, wat er onderin staat, wie er praat, en Stip van dichtbij op haar plank onder een bord |
 | wereld | `schermen/wereld/`, `kern/platen.gd`, `los/` | rondlopen en dingen aantikken; geleend van Leesspel, zo weinig mogelijk veranderen. `los/` zijn kleine plaatsvervangers voor wat Leesspel daar verder nog heeft |
 | schrift | `kern/schrift.gd`, `kern/woorden.gd`, `kern/woorden.json`, `ui/bord.gd`, `ui/letterfiguur.gd`, `letters/`, `gereedschap/woorden/`, `gereedschap/letters/` | Arabische woorden tekenen, letter voor letter oplichten, lichtjes los, hokjes; letters met ogen |
 | schrijven | `kern/schrijver.gd`, `kern/letters.json`, `ui/tekenvlak.*`, `ui/tekenlicht.gd`, `gereedschap/streken/` | een letter schrijven met je vinger, en het oordeel |
@@ -24,7 +24,7 @@ Voor wie eraan bouwt. Wat het spel doet staat in `VERHAAL.md` en `ONTWERP.md`; h
 | geluid | `kern/geluid.gd`, `geluid/`, `gereedschap/geluid/` | geluidjes, de zee, en stemmen afspelen |
 | stemmen | `stem/nl/`, `stem/ar/`, `gereedschap/stem/` | de opnames |
 | oor | `kern/oor.gd`, `../oor/` | luisteren (`oor/LEESMIJ.md`) |
-| pagina | `web/`, `kern/brug.gd`, `gereedschap/spel/` | de webpagina eromheen (terugknop, volledig scherm, spelen zonder internet), bouwen, de proefspeler, en `zet-online.sh`: een nieuwe uitgave op de site. Wanneer dat mag staat in `AGENTS.md`, "Veilig" |
+| pagina | `web/`, `kern/brug.gd`, `gereedschap/spel/` | de webpagina eromheen (terugknop, volledig scherm, spelen zonder internet, en het spelletje op het wachtvel: `web/wachtspel.js`), bouwen, de proefspeler, en `zet-online.sh`: een nieuwe uitgave op de site. Wanneer dat mag staat in `AGENTS.md`, "Veilig" |
 
 ## Afspraken
 
@@ -161,6 +161,8 @@ Een kanaal per richting, met een JSON-tekst per bericht: `{"soort": "...", "gege
 - Alles wat met `oor.` begint is van het oor: `brug.js` geeft het door aan `oor/oor.js`, dat pas geladen wordt als het nodig is: `ontvang(bericht, meld)`, en `meld("oor.uitslag", {...})` gaat terug naar het spel.
 - `Brug.uit_adres("oor")` leest `?oor=` uit het adres. `?oor=geen` = er is geen oor. `?oor=nep` = een nagedaan oor: `window.BaabNepOor.zeg("goed" | "stem" | "stil")` beantwoordt de beurt die nu loopt. Verder kent het adres `?film=nee` en `?rust=1`.
 - De opslag heeft eigen namen (`baab-...`), want op een GitHub-adres delen spellen hun opslag.
+
+**Terwijl er geladen wordt** staat het wachtvel van `shell.html` ervoor. `web/wachtspel.js` hangt daar letters en lichtjes op om aan te tikken; het wordt los van de rest opgehaald en weet niets van het spel. Is het spel er (`Brug.stuur("staat")`), dan roept de pagina `baabSchil.wachtspelKlaar()` en gaat het vel weg. Zolang de motor rekent kan de pagina niets, ook niet op een tik reageren. Daarom haalt `start.gd` het spel in stukken binnen, met steeds een beeld ertussen: op een toestel dat vier keer zo traag is wacht een tik dan hoogstens een halve tel, behalve als de motor zelf start (1,8 s).
 
 ### Stand, voor de proefspeler
 `Hoofd.stand()` geeft wat er in beeld is, met `knoppen`: naam -> [x, y, breed, hoog] in pixels van het canvas. Loopt er een verhaal, dan staat er ook `verhaal`: `{"hoofdstuk": 1, "stap": "<naam>", "wacht": {"soort": "tik" | "schrijf" | "roep" | "zelf" | "", "wat": "<ding, letter of woord>"}, "zin": "<de zin die nu klinkt>"}`. De laatste stap heet `klaar`. Bij `tik` staat het ding onder `knoppen` (als `ding:<naam>`); bij `schrijf` staan daar `pen_van` en `pen_naar`: de volgende haal; bij `roep` zegt het nep-oor iets; bij `zelf` is er geen microfoon en krijgt het kind even tijd om het zelf te zeggen: dat gaat vanzelf voorbij.

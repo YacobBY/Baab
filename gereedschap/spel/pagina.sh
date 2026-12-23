@@ -8,7 +8,7 @@ WORTEL="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; SPEL="$WORTEL/spel
 grep -q baab-schil "$UIT/index.html" || { echo "PAGINA FOUT: index.html is niet onze schil (spel/web/shell.html)"; exit 1; }
 rm -f "$UIT/index.png"                                     # het plaatje van Godot; wij hebben een eigen wachtvel
 
-cp "$SPEL"/web/{opslag,brug,toestel,waker}.js "$SPEL/web/manifest.json" "$UIT/"
+cp "$SPEL"/web/{opslag,brug,toestel,waker,wachtspel,wachtletters}.js "$SPEL/web/manifest.json" "$UIT/"
 for plaat in icoon-192.png icoon-512.png wacht.png; do cp "$SPEL/web/$plaat" "$UIT/" || echo "LET OP: het plaatje $plaat ontbreekt nog"; done
 cp "$SPEL/letters/Nunito-Bold.ttf" "$UIT/Knopletter.ttf"
 mkdir -p "$UIT/licenties"; cp "$WORTEL/LICENSE" "$UIT/licenties/Baab-GPL-3.0.txt"; cp "$WORTEL/gereedschap/godot/LICENTIE-Godot.txt" "$UIT/licenties/Godot-MIT.txt"

@@ -6,7 +6,7 @@ func _tot(h: Hoofd, stap: String, soort: String) -> bool:
 	for i in 3000:
 		await beelden()
 		if h.regie == null or not is_instance_valid(h.regie): continue
-		var s := h.regie.stand()
+		var s: Dictionary = h.regie.stand()
 		if s["stap"] == stap and s["wacht"]["soort"] == soort: return true
 		match s["wacht"]["soort"]:
 			"tik": h.regie.wereld.getikt.emit(s["wacht"]["wat"])
@@ -18,7 +18,7 @@ func test_een_bootje_zegt_wie_het_is() -> void:
 	var h := await hoofd()
 	h.speel(1)
 	if not await _tot(h, "paal", "tik"): return
-	var r := h.regie
+	var r: Regie = h.regie
 	while r.bezig(): await beelden()
 	var gezegd: Array[String] = []
 	Geluid.stem_klaar.connect(func(id: String) -> void: gezegd.append(id))

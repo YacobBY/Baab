@@ -9,7 +9,8 @@
 //     --mis              het kind doet steeds eerst iets anders: het tikt ergens anders, trekt een streep dwars door de letter, zet het puntje aan de verkeerde kant, en
 //                        roept iets dat het oor niet kent
 //     --foto <map>       een foto van elke stap, en alles bij elkaar op vel.png
-//     --traag 4          een toestel dat vier keer zo traag is
+//     --traag 4          een toestel dat vier keer zo traag is        --net 1     er komt maar 1 MB per tel binnen
+//     --wachtspel        het kind speelt eerst het spelletje op het wachtvel, tot het spel er is
 //     --tot <stap>       stop zodra het verhaal bij die stap is        --adres "rust=1"     wat er verder achter het vraagteken staat
 // Wat er moet gebeuren leest hij uit BaabBrug.stand() (docs/BOUW.md, "Stand"). Begint er geen verhaal, dan tikt hij op `deur`. Het hoofdstukje is uit als `verhaal`
 // weer weg is, als zijn stap "klaar" heet, of als er een ander hoofdstukje begint. Een zin telt als `verhaal.zin` verandert.
@@ -18,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { open, opties, vel, maten, wacht } from './besturing.mjs';
+import { open, opties, vel, maten, wacht, wachtspel } from './besturing.mjs';
 import { gehoord, mond } from './mond.mjs';
 
 const STIL_MS = 60000, KLEINST = 44, BLIJFT_MS = 180000;
@@ -148,14 +149,19 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
 }
 
 async function begin() {
-  const o = opties(['maat', 'oor', 'stem', 'foto', 'traag', 'tot', 'adres'], ['zwijg', 'mis']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
+  const o = opties(['maat', 'oor', 'stem', 'foto', 'traag', 'net', 'tot', 'adres'], ['zwijg', 'mis', 'wachtspel']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
   if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
   let spel = null, uit = null, reden = '';
   try {
     const breed = maten(maat)[0], t0 = Date.now();
     let roep;
-    spel = await open(map, { maat, traag: +traag, vraag: { ...(oor !== 'echt' && { oor }), ...Object.fromEntries(new URLSearchParams(adres)) }, voor: async (page) => { if (oor === 'echt') roep = await mond(page, stem); } });
+    spel = await open(map, { maat, traag: +traag, net: +net, vraag: { ...(oor !== 'echt' && { oor }), ...Object.fromEntries(new URLSearchParams(adres)) }, voor: async (page) => { if (oor === 'echt') roep = await mond(page, stem); } });
     spel.roep = roep;
+    if (o.wachtspel) {
+      const w = await wachtspel(spel.page, spel.tik, { foto: foto && path.join(foto, '000-wachtspel.png') });
+      console.log(`het spelletje op het wachtvel: ${w.tikken} tikken, ${w.thuis} lichtjes thuis, ${w.goud} letters goud; een tik wachtte hoogstens ${w.traagst} ms`);
+      if (w.tikken > 4 && w.thuis < w.tikken / 2) throw new Error('de lichtjes op het wachtvel vliegen niet naar hun letter');
+    }
     await spel.begonnen();
     console.log(`de titel staat er na ${s1(Date.now() - t0)} s`);
     uit = await speel(spel, { oor, zwijg, mis, tot, foto, breed, zeg: console.log });

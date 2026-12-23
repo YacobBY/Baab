@@ -33,16 +33,17 @@ export function opties(namen = [], vlaggen = []) {
 export const maten = (maat) => { const m = /^(\d+)x(\d+)(?:@([\d.]+))?$/.exec(maat); if (!m) throw new Error(`"${maat}" is geen maat; schrijf 360x640`); return [+m[1], +m[2], +(m[3] || 2)]; };
 
 /**
- * maat    in css-pixels; vraag = wat er achter het vraagteken staat; traag = zoveel keer trager is de processor
+ * maat    in css-pixels; vraag = wat er achter het vraagteken staat; traag = zoveel keer trager is de processor; net = zoveel MB per tel komt er binnen (0 = zo snel het gaat)
  * profiel een map: dan onthoudt de browser wat er bewaard is; voor = een functie die met de pagina iets doet voor het spel begint
  */
-export async function open(map, { maat = '360x640', vraag = {}, traag = 1, profiel = '', voor = null } = {}) {
+export async function open(map, { maat = '360x640', vraag = {}, traag = 1, net = 0, profiel = '', voor = null } = {}) {
   const site = /^https?:/.test(map);                         // geen map maar een adres: dan de echte site
   if (!site && !fs.existsSync(path.join(map, 'index.wasm'))) throw new Error(`in ${map} staat geen bouw; maak hem met gereedschap/spel/bouw.sh`);
   const [breed, hoog, dpr] = maten(maat), { srv, url } = site ? { srv: null, url: map.replace(/\/*$/, '/') } : await serveer({ map });
   const ctx = await chromium.launchPersistentContext(profiel, { headless: true, args: TEKENT, viewport: { width: breed, height: hoog }, screen: { width: breed, height: hoog }, deviceScaleFactor: dpr, hasTouch: true, isMobile: true });
   const page = ctx.pages()[0], cdp = await ctx.newCDPSession(page), fouten = [], regels = [];
   if (traag > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: traag });
+  if (net) { await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: net * 1e6, uploadThroughput: 5e5 }); }
   page.on('console', (m) => { regels.push(m.text()); if (m.type() === 'error') fouten.push(`${m.text().trim()}${/^Failed to load/.test(m.text()) ? ' ' + m.location().url : ''}`); });
   page.on('pageerror', (e) => fouten.push(String(e)));
   page.on('crash', () => fouten.push('de pagina is omgevallen'));
@@ -80,6 +81,33 @@ export async function open(map, { maat = '360x640', vraag = {}, traag = 1, profi
     async sluit() { await Promise.race([ctx.close(), wacht(5000)]); srv?.closeAllConnections(); srv?.close(); },
   };
   return spel;
+}
+
+/**
+ * Speelt het spelletje op het wachtvel (spel/web/wachtspel.js) zolang het spel nog binnenkomt: elke halve tel een tik op een lichtje, en af en toe een op de deur. Klaar als het
+ * vel weg is. Geeft { tikken, thuis, goud, traagst }: hoeveel lichtjes er thuiskwamen, hoeveel letters er goud werden, en hoeveel ms een tik hoogstens op antwoord wachtte.
+ */
+export async function wachtspel(page, tik, { foto = '' } = {}) {
+  const u = { tikken: 0, thuis: 0, goud: 0, traagst: 0 };
+  await page.waitForSelector('.licht2', { state: 'attached', timeout: 60000 });
+  await page.evaluate(() => {
+    window.__ws = { thuis: 0, goud: 0, traagst: 0 };
+    document.getElementById('wacht').addEventListener('pointerdown', (e) => { window.__ws.traagst = Math.max(window.__ws.traagst, performance.now() - e.timeStamp); });
+    new MutationObserver((l) => { for (const { target: e, oldValue: was } of l) { if (e.matches('.vol.aan') && !/aan/.test(was)) window.__ws.thuis++; if (e.matches('.wl.af') && !/af|weg/.test(was)) window.__ws.goud++; } })
+      .observe(document.getElementById('plaat'), { subtree: true, attributeFilter: ['class'], attributeOldValue: true });
+  });
+  for (let nr = 1; ; nr++) {
+    const s = await page.evaluate(() => {
+      const vel = document.getElementById('wacht'), m = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      return { ...window.__ws, weg: !vel || vel.classList.contains('weg'), licht: [...document.querySelectorAll('.licht2')].map(m)[0], deur: vel && m(document.getElementById('deur')) };
+    });
+    Object.assign(u, { thuis: s.thuis, goud: s.goud, traagst: Math.round(s.traagst) });
+    if (s.weg) return u;
+    if (foto && nr === 5) await page.screenshot({ path: foto });
+    const p = nr % 5 === 0 ? s.deur : s.licht;
+    if (p) { await tik(p); u.tikken++; }
+    await wacht(430);
+  }
 }
 
 /** Foto's met hun naam eronder op een vel, in de browser van `spel`. `schaal` = zo groot wordt een css-pixel; `rij` = zoveel naast elkaar. */

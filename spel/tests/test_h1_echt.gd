@@ -38,7 +38,7 @@ func _tot(tot: String, soort := "", elke := Callable()) -> bool:
 	while Time.get_ticks_msec() < eind:
 		await _beeld()
 		if tot == "kijkje" and h.naam == "kijkje": return true
-		var r := h.regie
+		var r: Regie = h.regie
 		if r == null or not is_instance_valid(r) or r.paneel == null: continue
 		var s := r.stand()
 		if s["zin"] != "" and (zinnen.is_empty() or zinnen[-1] != s["zin"]): zinnen.append(s["zin"])
@@ -97,7 +97,7 @@ func test_twee_letters_door_elkaar() -> void:
 	await _begin({"kent_stip": true, "zag_film": true})
 	h.speel(1)
 	if not await _tot("paal", "tik"): return
-	var r := h.regie
+	var r: Regie = h.regie
 	while r.bezig(): await _beeld()
 	_tik_op("sloep")
 	for i in 12: await _beeld()
@@ -135,7 +135,7 @@ func test_een_andere_letter_op_het_bord() -> void:
 	await _begin({"kent_stip": true, "zag_film": true})
 	h.speel(1)
 	if not await _tot("bord_alif", "schrijf"): return
-	var v := h.regie.vlak
+	var v: TekenVlak = h.regie.vlak
 	while h.regie._spreekt != "": await _beeld()
 	zinnen.clear()
 	var k := Schrijver.kader(Schrijver.romp("baa_los"))

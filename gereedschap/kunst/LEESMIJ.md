@@ -14,6 +14,7 @@ bekijken. Nodig: Godot 4.7.2 en Node. Het gereedschap komt uit Leesspel; hier st
 | `beeld/bootjes.*` | de zeilbootjes met hun lading, en een voor de nacht | `./bak.sh bootjes` |
 | `beeld/spul.*` | de tas en wat erin zit, de knopjes, en het plaatje bij de vraag om de microfoon | `./bak.sh spul` (`beeld1/spullen.gd` en `samen.gd`) |
 | `web/icoon-*.png`, `web/wacht.png` | het icoon, en de deur die op de pagina staat terwijl het spel laadt | `beeld1/web.sh` |
+| `web/wachtletters.js` | de letters en lichtjes van het spelletje op het wachtvel, met waar elk lichtje hoort; getekend door `kern/schrift.gd` van het spel zelf | `beeld1/wachtletters.sh` |
 | `beeld/dieren/olifant.*` | de olifant | `./bak.sh dier olifant` |
 | `beeld/dieren/konijn.*` en `muis.*`, `beeld/portretten/muis.*` | jij en Stip | komen uit Leesspel: zie "Een van de zes verbeteren" |
 | `beeld/gemeen.*` | sterretjes, blaadjes, druppels, en de schaduw onder iets dat ligt | komt uit Leesspel. Opnieuw bakken lukt hier niet: `onderdelen/gemeen.gd` wil de map `kleren/`, en die is daar gebleven |

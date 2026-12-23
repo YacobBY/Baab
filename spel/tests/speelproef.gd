@@ -9,7 +9,7 @@ func _speel(h: Hoofd) -> Array:
 	var vorig := ""
 	for i in 6000:
 		await beelden()
-		var r := h.regie
+		var r: Regie = h.regie
 		if h.naam == "kijkje" and h.scherm.stand()["kijkje"]["klaar"]: return r.stappen
 		if r == null or not is_instance_valid(r): continue
 		var s := r.stand()
