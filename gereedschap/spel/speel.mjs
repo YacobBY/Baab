@@ -89,9 +89,12 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
       const stip = ver(van, naar) < 10, sleutel = `${s.v.stap} ${s.wat} ${stip ? 'stip' : 'romp'}`;
       if (mis && !eerst.has(sleutel)) {
         eerst.add(sleutel);
-        const ys = halen.flat().map((p) => p[1]), boven = Math.min(...ys), onder = Math.max(...ys);
+        const romp = halen.flat();
         if (!stip) { const l = ver(van, naar), dwars = [(naar[1] - van[1]) / l * 50, (van[0] - naar[0]) / l * 50]; await spel.neer([van[0] - dwars[0], van[1] - dwars[1]]); await spel.naar([van[0] + dwars[0], van[1] + dwars[1]]); await spel.op(); }
-        else if (ys.length) await spel.tik([van[0], van[1] > onder ? boven - (van[1] - onder) : onder + (boven - van[1])]);      // onder wordt boven, en andersom
+        else if (romp.length) {                                      // aan de andere kant van de romp: onder wordt boven, en andersom
+          const bij = romp.reduce((a, b) => (Math.abs(a[0] - van[0]) < Math.abs(b[0] - van[0]) ? a : b));
+          await spel.tik([van[0], Math.min(2 * bij[1] - van[1], Math.max(...romp.map((p) => p[1])) + 25)]);
+        }
         await plaatje(`${s.v.stap} mis`);
         await anders(2500);
         return;
