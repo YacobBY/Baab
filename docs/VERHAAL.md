@@ -21,7 +21,7 @@ Het eerste verhaal van Baab, helemaal uitgeschreven. Wat een kind leert en waaro
 - *Arabisch:* daarachter staat wat er in het Arabisch klinkt, met tussen aanhalingstekens hoe je het zegt. Dat zijn opnames van een mens. De **naam** van een letter klinkt kort, met een hikje aan het eind (baa', raa'). Het **stukje** in een woord klinkt open en lang (baaa). Zo hoort een kind dat de naam iets anders is dan de klank.
 - **De klank van een letter en een leeswoord komen nooit uit een Nederlandse stem.** Die zegt "bee" en "baap". Bij "Hij zegt: b." zegt Stip alleen "Hij zegt...", en maakt Baa het af. Bij "Baab. Dat is een deur." zegt het bord het eerste woord. In de ballon staat de hele zin. Na "Hij heet Baa." zegt Baa zelf zijn naam, met het hikje.
 - Wat het kind doet: **[tik]**, **[schrijven]**, en vier soorten hardop: **[nazeggen]** (de letter zei net zijn naam), **[roepen]** (een letter zien en zelf zijn naam weten), **[roepen na schrijven]** (de letter die het kind net schreef) en **[lezen]** (een woord).
-- Bij schrijven staat de **vorm** (los, vooraan, achteraan) en de **hulp**: *gleuf* (overtrekken), *pijlen* (alleen een groen pijltje waar elke streek van de romp begint; de puntjes zet het kind zelf), of *hoofd* (niets). Lukt het twee keer niet, dan komt de hulp een trede terug, zonder dat iemand iets zegt. Schrijft het kind bij *hoofd* zes tellen niets, dan licht de letter één tel op; na nog eens zes komen de pijlen.
+- Bij schrijven staat de **vorm** (los, vooraan, achteraan) en de **hulp**: *gleuf* (overtrekken), *pijlen* (alleen een groen pijltje waar elke streek van de romp begint; de puntjes zet het kind zelf), of *hoofd* (niets). Lukt het twee keer niet, dan komt de hulp een trede terug, zonder dat iemand iets zegt. Schrijft het kind bij *hoofd* zes tellen niets, dan licht de letter één tel op; na nog eens zes komen de pijlen. In de *gleuf* loopt er alleen licht mee van de pijl af: wie de andere kant op schrijft of alleen tikt krijgt niets, en het vuurvliegje doet het voor. Doet het kind niets, dan zegt de letter na negen tellen zijn naam, na twintig zegt Stip haar zin nog eens, en zo nog een paar keer.
 - **Niemand zegt links of rechts.** Stip wijst, of zegt "hier", "de eerste", "de volgende". Veel kinderen van zes weten de kanten nog niet zeker.
 - Elk hoofdstukje begint met één zin van Stip die zegt waar het verhaal was.
 - De tijden zijn een schatting voor een kind dat het voor het eerst doet.
@@ -108,12 +108,14 @@ Staat er een letter met ogen, een tekenvlak of een bord in beeld, dan speelt een
 | ding | wat er gebeurt |
 |---|---|
 | een letter met ogen, een zeil met een lichtje, een speldje op de tas | hij beweegt, en zegt zijn naam en zijn klank |
+| iets uit de tas | een hupje |
 | de sloep | ze deint. Is Baa thuis (vanaf 2:30), dan licht hij even op boven de sloep, en zegt zijn naam en zijn klank |
 | de meeuw | ze roept "aaa!", vliegt een rondje en landt weer |
 | de krab | loopt zijwaarts de kist uit, en er weer in |
 | de kruk met de pet | **Stip:** «De kruk van Nabil. Leeg.» «Hé, zijn pet!» De pet gaat in de tas |
 | het grote stadsbord | **Stip:** «Zo heet de stad.» «Dat lees jij later voor.» |
 | de toren | **Stip:** «De lamp is uit.» Het schildpadje duikt weg |
+| het bord boven de poort | de letters brommen. **Stip:** «Nu weten de letters niet wie ze zijn.» |
 | de poort | ze rammelt. **Stip:** «Dicht. Eerst het bord.» |
 
 ### De eerste vijf minuten, per halve minuut
