@@ -31,6 +31,7 @@ static func maak(tekst: String, punt_ := 0.2, boven_ := true) -> Ballon:
 	b._tekst.theme_type_variation = "Dier"
 	b._tekst.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b._tekst.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b._tekst.add_theme_constant_override("line_spacing", -7)
 	b.add_child(b._tekst)
 	b.zeg(tekst)
 	return b
