@@ -96,10 +96,12 @@ window.addEventListener('webglcontextlost', function (e) {
   if (Date.now() - toen > 60000) location.reload(); else baabSchil.fout('Dit toestel is even te vol.\nSluit iets anders, en probeer het nog eens.');
 }, true);
 document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-// Alle geluid (van Godot en van de microfoon) gaat slapen als de pagina weg is, als het toestel ligt, of als er in een ander raam gespeeld wordt. Het verhaal
-// wacht op zijn stemmen, dus dat staat dan ook stil.
+// Alles gaat slapen als de pagina weg is, als het toestel ligt, of als er in een ander raam gespeeld wordt: het geluid (van Godot en van de microfoon), en ook
+// het beeld. Anders loopt het verhaal zonder stem door achter de kaart "Draai je telefoon". Godot vraagt elk beeld opnieuw aan; dat verzoek bewaren we zolang.
 (function () {
   var Echt = window.AudioContext, alle = [], sliep = [], waarom = {};      // Safari kent hem zonder webkit- ervoor sinds 14.1
+  var beeld = window.requestAnimationFrame.bind(window), straks = [];
+  window.requestAnimationFrame = function (f) { if (!Object.keys(waarom).length) return beeld(f); straks.push(f); return 0; };
   baabSchil.slaap = function (reden, ja) {
     var was = Object.keys(waarom).length > 0;
     if (ja) waarom[reden] = true; else delete waarom[reden];
@@ -108,7 +110,10 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     if (moet) {
       sliep = alle.filter(function (c) { return c.state === 'running'; });
       sliep.forEach(function (c) { c.suspend().catch(function () {}); });
-    } else sliep.forEach(function (c) { if (c.state !== 'closed') c.resume().catch(function () {}); });
+    } else {
+      sliep.forEach(function (c) { if (c.state !== 'closed') c.resume().catch(function () {}); });
+      straks.splice(0).forEach(function (f) { beeld(f); });
+    }
   };
   document.addEventListener('visibilitychange', function () { baabSchil.slaap('weg', document.visibilityState === 'hidden'); });
   if (!Echt) return;

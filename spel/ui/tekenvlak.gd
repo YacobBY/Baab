@@ -56,6 +56,10 @@ var stijl := "hout"
 var vlak := true                       ## false: geen ondergrond, dan tekent de bouwer die zelf
 var vandaan := Vector2.INF             ## waar de lichtjes vandaan komen (op het scherm); INF = van linksboven
 var kent: PackedStringArray = []       ## de letters die het kind al kent
+var dekking := 1.0:                    ## van 1 tot 0 verdwijnt het licht rustig; zet modulate.a er even hoog bij. (Zijn kleuren zijn al met hun dekking vermenigvuldigd.)
+	set(w):
+		dekking = w
+		for n: CanvasItem in [_licht, _gloed]: n.self_modulate = Color(w, w, w)
 var teken := ""                        ## "baa_los"
 var hulp := "gleuf"                    ## waar het kind nu mee schrijft
 
@@ -650,7 +654,7 @@ func _gelukt() -> void:
 	klaar.emit(uit)
 
 ## De eigen lijn valt uiteen in sterren, en die vliegen elk naar hun plek in de letter: zo wordt jouw letter de letter van het bord. Dan wordt hij goud, van
-## binnen naar buiten, en stuitert even.
+## de pijl af, en stuitert even.
 func _word_goud(lijnen: Array) -> bool:
 	if hulp != "gleuf":
 		var van := _korrels(lijnen, 90)
@@ -668,8 +672,8 @@ func _word_goud(lijnen: Array) -> bool:
 	Geluid.speel("glinster", -3.0)
 	var m := _midden()
 	for i in range(0, _punt.size(), maxi(1, _punt.size() / 40)): _sterren.spat(_punt[i], m)
-	_zet(_letter, {"goud": 0.0})
-	_schuif(_letter, "goud", size.length() * 0.7 / PX, 0.5)
+	_zet(_letter, {"goud": 0.0, "midden": _punt[0] / PX})      # het goud loopt van de pijl af: zo zie je nog een keer welke kant je op schreef
+	_schuif(_letter, "goud", size.length() * 1.05 / PX, 0.6)
 	var veer := _beweeg()
 	var was := 1.0
 	for s: Array in [[1.12, 0.1], [0.96, 0.1], [1.03, 0.09], [1.0, 0.08]]:
@@ -681,6 +685,12 @@ func _word_goud(lijnen: Array) -> bool:
 func _rek(s: float, m: Vector2, p: Vector2) -> void:
 	_groep.scale = Vector2(s, s)
 	_groep.position = p - m * s
+
+## Waar de letter nu staat, op het scherm; en weg ermee, want er vliegt al een kleine vandoor.
+func letter_vak() -> Rect2: return get_global_transform() * _kader().grow(_dik) if not _punt.is_empty() else get_global_rect()
+func verberg_letter() -> void:
+	_groep.hide()
+	_inkt.leeg()
 
 ## De letter springt met een boog naar een vak op het scherm, en laat sterren vallen. Daarna is het vlak leeg.
 func spring(vak: Rect2) -> void:

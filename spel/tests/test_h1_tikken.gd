@@ -22,10 +22,10 @@ func test_een_bootje_zegt_wie_het_is() -> void:
 	while r.bezig(): await beelden()
 	var gezegd: Array[String] = []
 	Geluid.stem_klaar.connect(func(id: String) -> void: gezegd.append(id))
-	for b in r.bootjes: r._op_grond(b.zeil())
+	for b in r.bootjes: waar(r._tik_eerst(b.zeil(), false), "de tik is voor het bootje")
 	for i in 200: await beelden()
 	gelijk(gezegd.filter(func(id: String) -> bool: return id.begins_with("ar/")), ["ar/naam_baa", "ar/klank_baa"], "Baa heeft zijn lichtje en zegt wie hij is; Alif slaapt nog")
 	gelijk(r.stand()["wacht"], {"soort": "tik", "wat": "paal"}, "en het verhaal wacht nog op hetzelfde")
-	r._op_grond(Vector2(100, 300))
+	waar(not r._tik_eerst(Vector2(100, 300), false), "op de kade is er niemand")
 	r.stop()
 	ruim_op()

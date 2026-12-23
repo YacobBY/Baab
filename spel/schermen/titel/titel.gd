@@ -98,7 +98,7 @@ func _leg() -> void:
 	var m := Vector2(minf(size.x - 48.0, 300.0), 0.0)
 	m.y = m.x * 110.0 / 150.0
 	_mic.size = m
-	_mic.position = Vector2((size.x - m.x) * 0.5, veilig().position.y + 26.0).round()      # bovenin: Stip en haar ballon blijven vrij
+	_mic.position = Vector2((size.x - m.x) * 0.5, maxf(veilig().position.y + 26.0, b.get_center().y - m.y * 0.5)).round()      # midden over het bord: Stip en haar ballon blijven vrij
 	_mic_vak.size = m + Vector2(20, 20)
 	var muis := Rect2(_x + 231.0 * _f, _y + 415.0 * _f, 22.0 * _f, 34.0 * _f)
 	_muisdeur.position = muis.get_center() - Vector2(26, 28)

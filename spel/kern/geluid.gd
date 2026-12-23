@@ -253,6 +253,11 @@ func stem_duur() -> float: return maxf(0.0, _eind - _klok) if _id != "" else 0.0
 
 func praat() -> bool: return _id != ""
 
+## Alle losse geluidjes houden op: het verhaal is gestopt.
+func stop_geluidjes() -> void:
+	for p in _spelers: p.stop()
+	_straks = []
+
 func zwijg() -> void:
 	if _id == "": return
 	_laat_los()

@@ -75,8 +75,9 @@ static func _maak(naam_: String) -> Scherm:
 	s.set_meta("naam", naam_)
 	return s
 
-## Naar een ander scherm. Bladen gaan weg. Geeft het nieuwe scherm, of null als het niet bestaat (dan blijft alles staan).
-func ga(naam_: String, gegevens := {}) -> Scherm:
+## Naar een ander scherm. Bladen gaan weg. Geeft het nieuwe scherm, of null als het niet bestaat (dan blijft alles staan). `klaarzet` krijgt het nieuwe scherm
+## terwijl het doek nog dicht is: zo zie je nooit een half beeld.
+func ga(naam_: String, gegevens := {}, klaarzet := Callable()) -> Scherm:
 	while _wisselt: await gewisseld
 	var nieuw := _maak(naam_)
 	if nieuw == null: return null
@@ -88,6 +89,7 @@ func ga(naam_: String, gegevens := {}) -> Scherm:
 	naam = naam_
 	_hang(_onder, nieuw)
 	nieuw.begin(gegevens)
+	if klaarzet.is_valid(): klaarzet.call(nieuw)
 	Brug.stuur("scherm", {"naam": naam})
 	await _trek(1.0, 0.0)
 	_wisselt = false

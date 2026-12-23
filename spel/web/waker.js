@@ -31,7 +31,9 @@ export async function waker() {
     if (!had) {
       const baas = eens(sw, 'controllerchange');
       reg.active?.postMessage('claim');        // geen baas maar wel een werkende: een harde verversing (shift+herladen) slaat hem over
-      if (!sw.controller) await Promise.race([baas, na(8000)]);
+      const eerste = reg.installing;           // lukt het neerzetten niet (een vol toestel), wacht dan niet langer
+      const mislukt = new Promise((ok) => eerste?.addEventListener('statechange', () => { if (eerste.state === 'redundant') ok(); }));
+      if (!sw.controller) await Promise.race([baas, mislukt, na(8000)]);
     } else {
       await Promise.race([reg.update().catch(() => {}), na(2500)]);      // zonder net meteen klaar
       const nieuw = reg.installing;
@@ -43,7 +45,7 @@ export async function waker() {
         await herlaad('versie');
       }
     }
-    if (!self.crossOriginIsolated) await herlaad('koppen');
+    if (!self.crossOriginIsolated && sw.controller) await herlaad('koppen');
   } catch (e) { console.warn('zonder service worker:', e); }
 }
 

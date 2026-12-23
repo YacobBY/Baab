@@ -1,34 +1,42 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Film
 extends RefCounted
-## De film aan het begin, een halve minuut en zonder woorden, op de kade zelf (docs/VERHAAL.md, 0:30). De tijden zijn die van de vier filmgeluiden.
+## De film aan het begin, nog geen halve minuut en zonder woorden, op de kade zelf (docs/VERHAAL.md, 0:30). De tijden zijn die van de vier filmgeluiden.
 ## Nacht: alle borden geven licht en de grote lamp brandt. De lamp knippert en gaat uit; de lichtjes schrikken en vliegen als een zwerm naar de toren.
-## Dan ochtend: een sloep vaart de haven in, met een konijn en een springmuis erin.
-## Wie hem al eens zag mag hem met een tik overslaan.
+## Dan ochtend: een sloep vaart de haven in, met een konijn en een muis erin, en die springen aan wal.
+##   f.zet_klaar(regie, bootjes)      terwijl het doek nog dicht is      await f.speel()
+## Een tik geeft een sterretje. Wie hem al eens zag mag hem met een tik overslaan.
 
 var r: Regie
 var _sla_over := false
 var _zwerm: Zwerm
-var _rand := ColorRect.new()
+var _randen: Array[ColorRect] = []     ## donker boven en onder, als het scherm langer is dan het beeld
 var _scherm := Control.new()
+var _boten: Array = []
+var _mee: Sprite2D                     ## het konijn en de muis in de sloep
+var _tikken := 0
 
 const NACHT := Color(0.42, 0.48, 0.78)
+const NACHT_S := 5.6
 
-func speel(regie: Regie, bootjes: Array) -> void:
+func zet_klaar(regie: Regie, bootjes: Array) -> void:
 	r = regie
+	_boten = bootjes
 	for b: Bootje in bootjes:                            # ook op hun zeil zit nu nog licht
 		b.modulate = NACHT
 		b.wakker = true
 	var w := r.wereld
 	r.paneel.hide()
-	_rand.color = Color("232a52")
-	_rand.position = Vector2(0.0, 360.0 * w.size.x / 270.0)
-	_rand.size = Vector2(w.size.x, maxf(0.0, w.size.y - _rand.position.y))
-	w.hang_op(_rand)
-	_scherm.size = w.size                                # vangt elke tik: dit is om naar te kijken
-	_scherm.gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed and Staat.heeft("film_gezien"): _sla_over = true)
+	for i in 2:
+		var c := ColorRect.new()
+		c.color = Color("171b38")
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		w.hang_op(c)
+		_randen.append(c)
+	_scherm.gui_input.connect(_op_tik)                   # vangt elke tik: dit is om naar te kijken
 	w.hang_op(_scherm)
-	w.zet_vrij(w.size.y)
+	r.leg_anders = _leg
+	_leg()
 	w.toon_ding("sloep", false)
 	w.toon_ding("zwerm", false)
 	w.toon_ding("schildpad", false)
@@ -40,16 +48,41 @@ func speel(regie: Regie, bootjes: Array) -> void:
 	w.toneel().add_child(_zwerm)
 	var top := _punt(r.kade["toren"]["top"])
 	_zwerm.begin(_plekken(), top)
+
+## Het beeld in het midden, met donker erboven en eronder, zoals in een bioscoop. Ook als het toestel draait.
+func _leg() -> void:
+	var w := r.wereld
+	var hoog := minf(360.0 * w.size.x / 270.0, w.size.y)
+	var over := w.size.y - hoog
+	w.position.y = roundf(over * 0.5)
+	for i in 2:
+		_randen[i].position = Vector2(0.0, [-over, hoog][i])
+		_randen[i].size = Vector2(w.size.x, over)
+	_scherm.position = Vector2(0.0, -over)
+	_scherm.size = Vector2(w.size.x, w.size.y + over)
+	w.zet_vrij(w.size.y)
+
+func _op_tik(e: InputEvent) -> void:
+	if not Scherm.is_tik(e): return
+	if Staat.heeft("film_gezien"): _sla_over = true
+	if not r.op_plek(): return
+	_tikken += 1
+	Geluid.toon("tinkel", [0, 4, 7, 12, 9, 5][_tikken % 6], -4.0)
+	r.wereld.deeltjes().strooi("ster", r.wereld.van_scherm(e.position + _scherm.position), 5, 6.0)
+
+func speel() -> void:
+	var w := r.wereld
+	var bootjes := _boten
 	r.stap("film_nacht")
-	Geluid.speel("film_nacht")
-	await _tel(9.2)
+	r.hoor("film_nacht")
+	await _tel(NACHT_S)
 	r.stap("film_uit")
-	Geluid.speel("film_uit")
+	r.hoor("film_uit")
 	for q: Array in [["aan", 0.35], ["uit", 0.15], ["aan", 0.25], ["uit", 0.1], ["aan", 0.13], ["uit", 0.24], ["aan", 0.23], ["uit", 0.1], ["aan", 0.3], ["uit", 1.75]]:      # samen met het geknetter
 		r.beeld("torenlamp", "torenlamp#" + str(q[0]))
 		await _tel(q[1])
 	r.stap("film_vlucht")
-	Geluid.speel("film_vlucht")
+	r.hoor("film_vlucht")
 	_borden_uit()
 	for b: Variant in bootjes: if is_instance_valid(b): b.wakker = false
 	_zwerm.schrik()
@@ -58,7 +91,7 @@ func speel(regie: Regie, bootjes: Array) -> void:
 	_zwerm.weg()
 	await _tel(1.0)
 	r.stap("film_ochtend")
-	Geluid.speel("film_ochtend")
+	r.hoor("film_ochtend")
 	if r.op_plek():
 		w.zet_tijd({"licht": "dag"}, "zacht")
 		for b: Variant in bootjes: if is_instance_valid(b): w.create_tween().tween_property(b, "modulate", Color.WHITE, 1.2)
@@ -77,11 +110,43 @@ func _sloep_komt() -> void:
 	if not r.op_plek(): return
 	r.wereld.toon_ding("sloep", true)
 	r.wereld.toon_ding("schildpad", true)
-	if _sla_over: return
+	if _sla_over or Hoofd.rust: return
+	_mee = _passagiers()
+	var s: Sprite2D = r.wereld.ding("sloep")["s"]
+	_mee.position = s.offset - Vector2(RUIM, RUIM)
+	s.add_child(_mee)
 	r.wereld.toon("sloep", [{"schuif": [96, -16], "ms": 1}, {"schuif": [-96, 16], "ms": 5800}])
-	await _tel(6.4)
+	await _tel(6.1)
 
-## Alles klaar voor het verhaal: konijn en Stip stappen aan wal.
+const RUIM := 40                       ## zoveel steken ze hoogstens boven en naast de sloep uit
+## Het konijn en de muis zoals ze in de sloep zitten: wat onder de rand valt zie je niet. De rand is waar het bruin van de binnenkant ophoudt.
+func _passagiers() -> Sprite2D:
+	var boot := Platen.ding("kade", "sloep#0").tex.get_image()
+	var b := boot.get_width()
+	var uit := Image.create_empty(b + 2 * RUIM, boot.get_height() + RUIM, false, Image.FORMAT_RGBA8)
+	for d: Array in [["muis", 3, Vector2i(45, 37)], ["konijn", 3, Vector2i(26, 41)]]:
+		var q := Platen.dier(d[0], "rust", d[1])
+		var i := q.tex.get_image()
+		i.convert(Image.FORMAT_RGBA8)
+		uit.blend_rect(i, Rect2i(Vector2i.ZERO, i.get_size()), (d[2] as Vector2i) + Vector2i(q.schuif) + Vector2i(RUIM, RUIM))
+	var rand := PackedInt32Array()
+	for x in b:
+		var laag := -1
+		for y in boot.get_height():
+			var k := boot.get_pixel(x, y)
+			if k.a > 0.9 and k.r > k.b and k.r < 0.85 and k.r - k.g < 0.3: laag = y
+		rand.append(laag)
+	var binnen := range(b).filter(func(x: int) -> bool: return rand[x] >= 0)
+	for x in uit.get_width():
+		var laag := rand[clampi(x - RUIM, binnen[0], binnen[-1])]
+		for y in range(maxi(0, laag + RUIM + 1), uit.get_height()): uit.set_pixel(x, y, Color(0, 0, 0, 0))
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.texture = ImageTexture.create_from_image(uit)
+	return s
+
+## Alles klaar voor het verhaal: konijn en Stip springen aan wal, en de balk schuift in beeld.
 func _af() -> void:
 	if not r.op_plek(): return
 	var w := r.wereld
@@ -91,28 +156,52 @@ func _af() -> void:
 	r.beeld("torenlamp", "torenlamp#uit")
 	_borden_uit()
 	if w.donkerte() != "dag": w.zet_tijd({"licht": "dag"})
+	var boot: Vector2 = w.ding_px("sloep")
 	for id: String in ["speler", "maatje"]:
 		var s: Vector2 = w.staplek(id)
 		w.zet_dier({"id": id, "plaat": {"speler": "konijn", "maatje": "muis"}[id], "x": s.x, "z": s.y, "kijkt": w.staplek_kijkt(id, 3)})
-		w.dier(id).doe("blij", 700)
-	Geluid.speel("plof")
-	for k: Node in [_rand, _scherm, _zwerm]: if is_instance_valid(k): k.queue_free()
+		if is_instance_valid(_mee): _spring(w.dier(id), boot, 0.0 if id == "speler" else 0.14)
+		else: w.dier(id).doe("blij", 700)
+	if is_instance_valid(_mee): _mee.queue_free()
+	if is_instance_valid(_zwerm): _zwerm.queue_free()
+	_scherm.queue_free()
+	r.leg_anders = Callable()
 	r.einde_film()
 	Staat.vlag("film_gezien")
+	if Hoofd.rust or w.position.y == 0.0:
+		w.position.y = 0.0
+		for c in _randen: c.queue_free()
+		if not Hoofd.rust: r.paneel_komt()
+		return
+	r.paneel_komt()
+	var t := w.create_tween().set_parallel()
+	t.tween_property(w, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for c in _randen:
+		t.tween_property(c, "color:a", 0.0, 0.5)
+		t.tween_callback(c.queue_free).set_delay(0.55)
+
+## Met een boog uit de sloep de kade op.
+func _spring(n: Node2D, van: Vector2, na: float) -> void:
+	var weg: Vector2 = van - n.voet()
+	n.offset_lucht = weg
+	var t := n.create_tween()
+	t.tween_interval(na)
+	t.tween_callback(r.hoor.bind("zwiep", -6.0))
+	t.tween_method(func(d: float) -> void: n.offset_lucht = weg * (1.0 - d) - Vector2(0.0, sin(d * PI) * 26.0), 0.0, 1.0, 0.45)
+	t.tween_callback(func() -> void:
+		n.offset_lucht = Vector2.ZERO
+		r.hoor("plof", -6.0)
+		n.doe("blij", 700))
 
 func _tel(s: float) -> void: await r.tot(func() -> bool: return _sla_over, s if not Hoofd.rust else 0.0)
 
 func _punt(p: Array) -> Vector2: return Vector2(p[0], p[1])
 
-## Waar in de nacht lichtjes zitten: op elke letter van de borden, en hier en daar een raam in de verte.
+## Waar in de nacht lichtjes zitten: precies op de puntjes van de borden, en op het zeil van Baa.
 func _plekken() -> Array[Vector2]:
 	var uit: Array[Vector2] = []
-	for b: Dictionary in r.kade["borden"].values():
-		var m := _punt(b["midden"])
-		for i in 5:
-			var x := (i - 2) * float(b["breed"]) / 5.0
-			uit.append(m + Vector2(x, x * float(b["helling"]) + (4.0 if i % 2 == 0 else -4.0)))
-	for p: Array in r.kade.get("lichtjes", []): uit.append(_punt(p))
+	uit.append_array(r.lichtjes_op_borden())
+	for b: Bootje in _boten: if b.letter == "baa": uit.append(b.zeil() + Vector2(0, 7))
 	return uit
 
 ## Een zwerm lichtjes: eerst elk op zijn letter, dan samen naar de top van de toren.
@@ -129,7 +218,7 @@ class Zwerm extends Node2D:
 		var lot := RandomNumberGenerator.new()
 		lot.seed = 5
 		_top = top
-		for k in 3: for p in plekken: _van.append(p if k == 0 else p + Vector2(lot.randf_range(-5, 5), lot.randf_range(-4, 4)))
+		for k in 5: for p in plekken: _van.append(p if k == 0 else p + Vector2(lot.randf_range(-5, 5), lot.randf_range(-4, 4)))
 		for i in _van.size():
 			_p.append(_van[i])
 			_na.append(lot.randf_range(0.0, 1.5) if i >= plekken.size() else lot.randf_range(0.0, 0.5))
@@ -146,7 +235,7 @@ class Zwerm extends Node2D:
 		for i in _van.size():
 			var p := _van[i]
 			var t := clampf((_t - 0.15 - _na[i]) / 2.4, 0.0, 1.0) if _t >= 0.0 else 0.0
-			if i >= _van.size() / 3 and t <= 0.0: continue                       # de meeste komen pas te voorschijn als ze opvliegen
+			if i >= _van.size() / 5 and t <= 0.0: continue                       # de meeste komen pas te voorschijn als ze opvliegen
 			if _t >= 0.0 and t <= 0.0: p += Vector2(sin(_klok * 40.0 + i) * 1.2, -absf(sin(_t * 14.0)) * 3.0)      # ze schrikken
 			if t > 0.0:
 				var d := t * t * (3.0 - 2.0 * t)

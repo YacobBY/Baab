@@ -11,7 +11,7 @@ extends Control
 
 signal wijst(x: float)                 ## hier (op het scherm) hoort Stip nu onder te staan
 signal praat(ja: bool)                 ## het bord zegt iets: dan is het oor dicht
-signal zegt(latijn: String)            ## het hele woord in gewone letters, zolang het klinkt: voor in de ballon van Stip. "" = het is weer uit
+signal zegt(latijn: String)            ## wat er nu klinkt, in gewone letters: een naam, een stukje of het hele woord. Voor in de ballon van Stip. "" = het is weer uit
 signal getikt(soort: String, nr: int)  ## "letter", "hokje", "pijl" of "woord" (ernaast); het bord doet er zelf al iets mee
 
 const KLANK := Color("1b6c8c")         ## deze kleur betekent overal in het spel: zo zeg je het
@@ -71,6 +71,7 @@ var _plaatje: Platen.Plaat
 var _plaatje_aan := 0.0
 var _plaatje_over := 0.0               ## s: zo lang blijft het nog
 var _straks := {}                      ## letter -> s: die gaat zo ook aan
+var _thee := {}                        ## letter -> hoe ver zijn glas er al is, 0 tot 1
 var _t := 0.0
 var _tik := 0
 var _nr := 0                           ## de hoeveelste keer het bord iets zegt: wat er nog liep houdt dan op
@@ -104,6 +105,7 @@ func _exit_tree() -> void: stop_voorlezen()
 func zet(woord_: String, standen := []) -> void:
 	stop_voorlezen()
 	stap_in()
+	_thee.clear()
 	woord = woord_
 	_w = Woorden.woord(woord)
 	_s = Schrift.woord(woord)
@@ -127,7 +129,10 @@ func zet_letter(i: int, stand: String, meteen := false) -> void:
 
 func letter_stand(i: int) -> String: return _letters[i].stand
 
-## 1 = vol · 0,5 = licht en klein · 0 = een klein rondje: een tik en het is er weer even. Er hangt pas iets als al zijn letters goud zijn: een slapende letter zegt niets.
+## Een theedrinker: deze letter houdt de volgende niet vast, want in die hand heeft hij een glas thee (Alif, Daal, Raa ...).
+func geef_thee(i: int) -> void: _thee[i] = 1.0 if Hoofd.rust else 0.0
+
+## 1 = vol · 0,5 = licht en klein · 0 = een klein leeg hokje: een tik en het is er weer even. Er hangt pas iets als al zijn letters goud zijn: een slapende letter zegt niets.
 func zet_hokje(k: int, sterkte: float) -> void: _hokjes[k].sterkte = sterkte
 
 func _is_goud(ls: Array) -> bool: return ls.all(func(i: int) -> bool: return _letters[i].stand == "goud")
@@ -301,9 +306,11 @@ func _lees(rondes: PackedStringArray, buiten: bool) -> bool:
 		match ronde:
 			"namen": for i in _letters.size():               # zonder hokje: een naam is iets anders dan wat je daar zegt
 				wijs_letter(i, false)
+				_zeg_erbij(str(Woorden.letter(_w["letters"][i]["wie"])["naam"]))
 				if not await _klink("naam_" + _w["letters"][i]["wie"], nr): return false
 			"stukjes": for k in _hokjes.size():
 				wijs_stuk(k)
+				_zeg_erbij(str(_w["hokjes"][k]["tekst"]))
 				if not await _klink(_w["hokjes"][k]["klank"], nr): return false
 			"woord":
 				_wijs_alles()
@@ -318,8 +325,12 @@ func _wijs_alles() -> void:
 	for q: Stuk in _letters + _hokjes: q.doel = 1.0
 	if not Hoofd.rust: for q in _letters: q.over = HUP       # het springt als een geheel: de letters laten elkaar niet los
 	_wijs((_nul.x + _s.kader().get_center().x * _maat) * PX)
+	_zeg_erbij(str(_w["latijn"]))
+
+## In de ballon staat wat er nu klinkt.
+func _zeg_erbij(latijn: String) -> void:
 	_zei = true
-	zegt.emit(_w["latijn"])
+	zegt.emit(latijn)
 
 ## Laat een opname horen en wacht tot hij uit is. Is hij er niet, dan duurt het ongeveer even lang en licht alles toch om de beurt op. false = er kwam iets tussen.
 func _klink(klank: String, nr: int) -> bool:
@@ -393,6 +404,7 @@ func _zeg_letter(i: int, los: bool) -> void:
 		_stapt = true
 		_wijs(size.x * 0.5)
 	else: wijs_letter(i, false)
+	_zeg_erbij(str(Woorden.letter(_w["letters"][i]["wie"])["naam"]))
 	if not await _klink("naam_" + _w["letters"][i]["wie"], nr): return
 	if los:
 		if not await _wacht(1.0, nr): return
@@ -406,8 +418,10 @@ func _zeg_stuk(k: int) -> void:
 	var nr := _begin(false)
 	for i: int in _w["hokjes"][k]["letters"]:
 		wijs_letter(i, false)
+		_zeg_erbij(str(Woorden.letter(_w["letters"][i]["wie"])["naam"]))
 		if not await _klink("naam_" + _w["letters"][i]["wie"], nr): return
 	wijs_stuk(k)
+	_zeg_erbij(str(_w["hokjes"][k]["tekst"]))
 	if await _klink(_w["hokjes"][k]["klank"], nr): _af(nr)
 
 # ------------------------------------------------------------------ bewegen
@@ -437,6 +451,9 @@ func _process(delta: float) -> void:
 		q.over = maxf(0.0, q.over - delta)
 		q.brom = maxf(0.0, q.brom - delta)
 	_plaatje_over -= delta
+	for i: int in _thee: if _thee[i] < 1.0:
+		_thee[i] = minf(1.0, _thee[i] + delta * 4.0)
+		beweegt = true
 	_aan = move_toward(_aan, licht, vaart * 1.5)
 	_los_ver = move_toward(_los_ver, 1.0 if _stapt else 0.0, vaart * 3.5)
 	_plaatje_aan = move_toward(_plaatje_aan, 1.0 if _plaatje_over > 0.0 else 0.0, vaart * 3.0)
@@ -493,6 +510,7 @@ func _teken_letters() -> void:
 		var voet := _zet_neer(n, i)
 		for p in _s.lichtjes(i, _maat): Schrift.teken_lichtje(n, p.floor() - voet, int(Schrift.LICHTJE * _maat), _t + i * 1.3)
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2(PX, PX))
+	for i: int in _thee: _teken_thee(n, i)
 	_teken_pijl(n)
 	if _los_ver > 0.0: _teken_los(n)
 
@@ -532,6 +550,18 @@ func _teken_pijl(n: Node2D) -> void:
 	var duw := 0.0 if Hoofd.rust else roundf(maxf(0.0, sin(_t * 5.0)) * 3.0 * _pijl_stuk.aan)      # hij duwt de kant op die je gaat
 	for laag: ImageTexture in _pijl_plaat(int(_pijl.size.x)): n.draw_texture(laag, _pijl.position - Vector2(2.0 + duw, 2.0))
 
+## Een glas thee, links van de letter, halverwege zijn stok.
+func _teken_thee(n: Node2D, i: int) -> void:
+	const GLAS := ["..o...o..", "...o...o.", ".........", "ggggggggg", "g.......g", "gtttttttg", ".gtttttg.", ".gtttttg.", ".gTTTTTg.", "..ggggg..", ".sssssss."]
+	const KLEUR := {"o": Color(1, 1, 1, 0.55), "g": Color("fff3d6"), "t": Color("d9822b"), "T": Color("b4611c"), "s": Color("d8b45e")}
+	var v := Rect2(_vlak(i).position / PX, _vlak(i).size / PX)
+	var hier := Vector2(v.position.x - 11.0, v.position.y + v.size.y * 0.3).round()
+	var op := roundf((1.0 - smoothstep(0.0, 1.0, _thee[i])) * 10.0)
+	for y in GLAS.size(): for x in GLAS[y].length():
+		var k: String = GLAS[y][x]
+		if k == "." or k == "o" and (_tik / 5 + y) % 2 == 0: continue
+		n.draw_rect(Rect2(hier + Vector2(x, y - op), Vector2.ONE), Color(KLEUR[k], KLEUR[k].a * _thee[i]))
+
 static var _pijlen := {}
 ## De groene pijl, zo breed (een viervoud): [de rand, de vulling].
 static func _pijl_plaat(breed: int) -> Array:
@@ -553,10 +583,9 @@ func _teken_hokjes() -> void:
 
 func _teken_hokje(n: Node2D, r: Rect2, tekst: String, dik: bool, sterkte: float, aan: float) -> void:
 	var c := r.get_center()
-	if sterkte < 0.25:                                       # een klein rondje: hier hoort een klank, en die weet je al
-		for s: Array in [[4, KLANK], [2, Stijl.PAPIER.lerp(KLANK, aan)]]:
-			var t := Schrift.rondje(s[0], s[1])
-			n.draw_texture_rect(t, Rect2(((c - t.get_size() * 0.5).round()) * PX, t.get_size() * PX), false)
+	if sterkte < 0.25:                                       # een klein leeg hokje: hier hoort een klank, en die weet je al. Geen rondje of streepje: die zijn hier van de letters
+		for s: Array in [[Vector2(16, 10), KLANK, 3], [Vector2(12, 6), Stijl.PAPIER.lerp(KLANK, aan), 2]]:
+			PixelVak._vorm(n.get_canvas_item(), Rect2((c - s[0] * 0.5).round() * PX, s[0] * PX), s[1], s[2])
 		return
 	var licht := clampf((sterkte - 0.5) * 2.0, 0.0, 1.0)     # 0 = licht en klein, 1 = vol
 	var maat := lerpf(0.76, 1.0, licht) * (1.0 + 0.16 * aan)

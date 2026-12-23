@@ -62,6 +62,13 @@ func kijk_naar(p: Vector2) -> void: _doel = p
 ## Waar hij staat, met zijn lichtjes, om (0, 0) heen.
 func vlak() -> Rect2: return Rect2(Vector2(_om.size) * -0.5 * PX, Vector2(_om.size) * PX)
 
+## Hoeveel plaats hij nodig heeft, om (0, 0) heen: met zijn ogen, en als hij stuitert. `zwaait`: ook als hij zwaait.
+func ruimte(zwaait := false) -> Rect2:
+	var r := _dik + 2.0
+	var k := Rect2(Vector2(_om.position), Vector2(_om.size)).merge(Rect2(_kop - Vector2(2.0 * r, r), Vector2(4.0 * r + 1.0, 2.0 * r)))
+	var opzij := k.size.y * 0.24 if zwaait else k.size.x * 0.09
+	return Rect2((k.position - _midden()) * PX, k.size * PX).grow_individual(opzij * PX, 0.0, opzij * PX, 0.0)
+
 ## Vliegt met een boog naar een plek (zoals `position`).
 func vlieg(naar: Vector2, s: float) -> void:
 	if Hoofd.rust or s <= 0.0:

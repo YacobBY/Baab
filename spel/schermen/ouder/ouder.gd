@@ -24,6 +24,9 @@ func begin(_g: Dictionary) -> void:
 	marge.add_child(_lijst)
 	_lijst.add_theme_constant_override("separation", 10)
 	var terug_ := _maak_knop("terug", "Terug naar de deur", func() -> void: klaar.emit({}))      # altijd in beeld, hoe lang de bladzijde ook is
+	terug_.icon = Platen.plaat("spul", "knop/terug").tex                                       # wie niet leest ziet het pijltje
+	terug_.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	terug_.add_theme_constant_override("icon_max_width", 30)
 	add_child(terug_)
 	terug_.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	terug_.offset_left = m + Hoofd.randen[0]
@@ -59,6 +62,7 @@ func _vul() -> void:
 		Hoofd.nu.ga("titel"))
 	_kopje("Goed om te weten")
 	_tekst("Dit is het Arabisch van school. Thuis klinkt een woord soms anders; allebei is goed.")
+	_tekst("Het streepje boven een letter heet fatha en is een korte a. Staat er een Alif achter, dan wordt hij lang: aa. Die aa klinkt in het Arabisch vaak lichter dan in het Nederlands, een beetje naar de è. Dat hoort zo.")
 	_tekst("Dit is een probeerversie. De stem van Stip komt uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd.")
 	var g: Dictionary = Staat.gegevens["geteld"]
 	if not g.is_empty():

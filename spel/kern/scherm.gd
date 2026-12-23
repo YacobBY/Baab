@@ -29,6 +29,11 @@ func veilig() -> Rect2:
 	var r := Hoofd.randen
 	return Rect2(r[0], r[1], size.x - r[0] - r[2], size.y - r[1] - r[3])
 
+## Is dit een echte tik: een vinger (welke dan ook) of de muis? Een vinger geeft ook nog een namaakmuis; die telt niet.
+static func is_tik(e: InputEvent) -> bool:
+	if e.device == InputEvent.DEVICE_ID_EMULATION: return false
+	return e is InputEventScreenTouch and e.pressed or e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed
+
 # ------------------------------------------------------------------ telefoon of tablet
 
 ## Zo breed is een scherm waar meer op past: een tablet rechtop is 480, 540 of 600 eenheden breed (web/shell.html), een telefoon 360 tot 410.

@@ -13,7 +13,8 @@ const HOOG := 160.0                    ## minstens zo hoog: ballon en tas
 const HOOG_RUIM := 172.0               ## ... op een tablet
 const RIJ := 56.0                      ## de tas
 const HOOFD := Vector2(88, 88)
-const VAK := 46.0
+const VAK := 46.0                      ## zo passen er vijf naast de twee knoppen; waar je op tikt is wat ruimer
+const NOG_EENS := 3.0                  ## s: zo lang telt een tweede tik op de weg terug
 
 var hoofd := PratendPortret.new()
 var _ballon := Ballon.new()
@@ -23,6 +24,8 @@ var _oor := Knopje.maak("oor", "oor")
 var _deur := Knopje.maak("deur", "terug")
 var _maat := 22
 var _luister := 0.0                    ## 0 tot 1: hoe open het oor staat
+var _gezegd := []                      ## wie, gevoel, tekst: wat er het laatst in de ballon stond
+var _weg_s := 0.0                      ## s: zo lang nog wacht de weg terug op een tweede tik
 var luistert := false:
 	set(w):
 		luistert = w
@@ -64,7 +67,7 @@ func _init() -> void:
 	_tekst.add_theme_constant_override("line_spacing", -7)            # Andika is ruim: twee regels moeten naast het hoofd passen
 	_tekst.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ballon.add_child(_tekst)
-	_rij.add_theme_constant_override("separation", 4)
+	_rij.add_theme_constant_override("separation", 2)
 	_rij.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for n: Control in [hoofd, _ballon, _rij, _oor, _deur]: add_child(n)
 	_oor.pressed.connect(func() -> void: getikt.emit("oor"))
@@ -90,20 +93,21 @@ func _leg_uit() -> void:
 	var x := hoofd.position.x + HOOFD.x + 6.0
 	var ruim := size.x >= Scherm.TABLET
 	_maat = 25 if ruim else 22
-	var h := clampf(boven - 14.0, 78.0, 96.0)
+	var h := clampf(boven - 14.0, 78.0, 92.0)                       # altijd plaats voor twee regels: dan verspringt hij niet
 	_ballon.custom_minimum_size = Vector2(minf(b.end.x - x - 10.0, 470.0), h)
 	_ballon.size = _ballon.custom_minimum_size
 	_ballon.position = Vector2(x, maxf(7.0, (boven - h) * 0.5)).round()
 	if not _tekst.has_theme_color_override("font_color"): _tekst.add_theme_font_size_override("font_size", _maat)
 	_rij.position = Vector2(b.position.x + 8.0, b.end.y - RIJ + 2.0)
-	_rij.size = Vector2(b.size.x - 116.0, VAK)
-	_oor.position = Vector2(b.end.x - 104.0, b.end.y - RIJ + 2.0)
+	_rij.size = Vector2(b.size.x - 120.0, VAK)
+	_oor.position = Vector2(b.end.x - 110.0, b.end.y - RIJ + 2.0)
 	_deur.position = Vector2(b.end.x - 54.0, b.end.y - RIJ + 2.0)
 	queue_redraw()
 
 # ------------------------------------------------------------------ praten
 
 func zeg(wie: String, gevoel: String, tekst: String) -> void:
+	_gezegd = [wie, gevoel, tekst]
 	hoofd.zet(wie, gevoel)
 	_tekst.text = tekst
 	_tekst.remove_theme_color_override("font_color")
@@ -119,16 +123,36 @@ func zeg_klank(latijn: String) -> void:
 	_tekst.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ballon.show()
 
+## Weer wat er stond voor er even een letter klonk.
+func zeg_weer() -> void:
+	if _gezegd.is_empty(): _ballon.hide()
+	else: zeg(_gezegd[0], _gezegd[1], _gezegd[2])
+
 func stil() -> void: _ballon.hide()
+
+func toon_weg(ja: bool) -> void: _deur.visible = ja
+
+## Het pijltje terug: de eerste tik laat het wiebelen, pas de tweede gaat echt terug. Een kind dat overal op tikt raakt anders zijn plek kwijt.
+func vraag_weg(terug: Callable) -> void:
+	Geluid.speel("tik")
+	if _weg_s > 0.0 or Hoofd.rust:
+		terug.call()
+		return
+	_weg_s = NOG_EENS
+	_deur.pivot_offset = _deur.size * 0.5
+	var t := create_tween()
+	for h: float in [-0.22, 0.2, -0.14, 0.1, 0.0]: t.tween_property(_deur, "rotation", h, 0.07)
 func tekst() -> String: return _tekst.text if _ballon.visible else ""
 
 func _gui_input(e: InputEvent) -> void:
-	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed): return
+	if not Scherm.is_tik(e): return
 	accept_event()
 	if Rect2(hoofd.position, Vector2(size.x, HOOFD.y)).has_point(e.position):
 		getikt.emit("ballon")
 		return
-	for k: Control in _rij.get_children(): if k.has_meta("letter") and k.get_global_rect().has_point(e.global_position): getikt.emit("speldje:" + str(k.get_meta("letter")))
+	for k: Control in _rij.get_children(): if k.has_meta("letter") and k.get_global_rect().grow(1.0).has_point(e.global_position):
+		getikt.emit("speldje:" + str(k.get_meta("letter")))
+		return
 
 # ------------------------------------------------------------------ de tas
 
@@ -195,26 +219,27 @@ func vang(plaat: Platen.Plaat, van: Vector2, id: String) -> void:
 		s.queue_free()
 	Staat.pak(id)
 	leg()
-	_hup("tas/" + id)
+	hup("tas/" + id)
 	Geluid.speel("tas_in")
 
-## Een letter die net thuiskwam wordt een speldje.
-func speld(letter: String, van: Vector2) -> void:
+## Een letter die net thuiskwam krimpt en wordt een speldje. `van` = waar hij nu staat, op het scherm.
+func speld(letter: String, van: Rect2) -> void:
 	if not Staat.is_thuis(letter):
 		if not Hoofd.rust:
 			var s := Sprite2D.new()
-			s.texture = TekenVlak.plaat(letter + "_los", 40.0)
-			s.scale = Vector2.ONE * PixelVak.PX
+			s.texture = TekenVlak.plaat(letter + "_los", 110.0)
+			var groot := maxf(van.size.y, 60.0) / s.texture.get_height()
+			s.scale = Vector2.ONE * groot
 			s.z_index = 50
 			add_child(s)
-			await _vlieg(s, van, _rij.global_position + Vector2(VAK, VAK) * 0.5, 0.45)      # vooraan; wie er al zat schuift op
+			await _vlieg(s, van.get_center(), _rij.global_position + Vector2(VAK, VAK) * 0.5, 30.0 / s.texture.get_height() / groot)      # vooraan; wie er al zat schuift op
 			s.queue_free()
 		Staat.thuis(letter)
 		leg()
-	_hup("speld/" + letter)
+	hup("speld/" + letter)
 	Geluid.speel("ster")
 
-func _hup(wat: String) -> void:
+func hup(wat: String) -> void:
 	var k := vakje(wat)
 	if k == null or Hoofd.rust: return
 	var t := create_tween()
@@ -237,6 +262,7 @@ func _zet_oor() -> void: _oor.zet("oor" if Oor.kan() else "oor_uit")
 
 func _process(delta: float) -> void:
 	var was := _luister
+	_weg_s = maxf(0.0, _weg_s - delta)
 	_luister = move_toward(_luister, 1.0 if luistert else 0.0, delta * 6.0)
 	if _luister > 0.0 or was > 0.0: queue_redraw()
 
@@ -245,8 +271,14 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, size.x, 2.0 * PixelVak.PX), Stijl.RAND)
 	draw_rect(Rect2(0, size.y - RIJ - Hoofd.randen[3] - 2.0, size.x, PixelVak.PX), Color(Stijl.RAND, 0.25))
 	if _luister <= 0.0: return
-	# het oor staat open: golfjes rond het hoofd, die meedeinen met je stem
-	var m := hoofd.position + HOOFD * 0.5
-	for i in 3:
-		var r := 40.0 + i * 9.0 + (0.0 if Hoofd.rust else 5.0 * sin(Time.get_ticks_msec() / 260.0 - i * 0.9)) + Oor.sterkte * 14.0
-		draw_arc(m, r, -0.9, 0.9, 14, Color(Bord.KLANK, _luister * (0.75 - i * 0.2)), 3.0)
+	# het oor staat open: boven haar oren komen boogjes tevoorschijn, en hoe harder je stem, hoe meer
+	var n := PixelVak.PX
+	for kant: float in [-1.0, 1.0]:
+		var m := ((hoofd.position + Vector2(HOOFD.x * (0.5 + 0.27 * kant), HOOFD.y * 0.3)) / n).round()
+		for i in 3:
+			var golf := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 230.0 - i * 1.1) if not Hoofd.rust else 1.0
+			var aan := _luister * clampf(golf * 0.55 + Oor.sterkte * 3.0 - i * 0.35 + 0.25, 0.0, 1.0)
+			var r := 12.0 + i * 5.0
+			for k in range(-6, 7):
+				var h := -PI * 0.5 + kant * 0.5 + k * 0.11
+				draw_rect(Rect2((m + Vector2.from_angle(h) * r).round() * n, Vector2(2, 2) * n), Color(Bord.KLANK, aan))

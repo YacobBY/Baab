@@ -1,15 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
 ## Het slot van een hoofdstukje: wat je door de poort ziet, en wie daar staat. Dan wordt het rustig en zwaaien de letters die thuis zijn.
-##   Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar"})
+##   Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar", "straks": "die_komt_later"})      straks: zolang het volgende hoofdstukje er niet is
 
 var _f := 1.0
 var _y := 0.0
 var _donker := 0.0
 var _letters: Array[LetterFiguur] = []
 var _paneel := Paneel.new()
+var _praat := false
+var straks := ""
 
 func begin(g: Dictionary) -> void:
+	straks = str(g.get("straks", ""))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_paneel)
 	_paneel.getikt.connect(func(wat: String) -> void: if wat == "deur": Hoofd.nu.ga("titel"))
@@ -29,10 +32,11 @@ func _leg() -> void:
 		if b != null: b.position = Vector2(size.x * 0.5 + (-76.0 if k == "nogeens" else 12.0), _paneel.position.y - 84.0)
 	queue_redraw()
 
-## De letters staan links en rechts vooraan, zodat je blijft zien wie daar staat. De eerste letter staat rechts.
+## De letters staan links en rechts vooraan, zodat je blijft zien wie daar staat. De eerste letter staat rechts. Helemaal in beeld, ook als hij zwaait.
 func _plek(i: int) -> Vector2:
 	var aan := 0.86 - 0.72 * i / maxf(1.0, _letters.size() - 1.0)
-	return Vector2(size.x * aan, _paneel.position.y * 0.8)
+	var r := _letters[i].ruimte(true)
+	return Vector2(clampf(size.x * aan, 6.0 - r.position.x, size.x - 6.0 - r.end.x), _paneel.position.y * 0.8)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("232a52"))
@@ -45,14 +49,7 @@ func _wacht(s: float) -> bool:
 
 func _speel(zin: String) -> void:
 	if not await _wacht(0.9): return
-	if zin != "":
-		var z: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"][zin]
-		_paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), str(z["tekst"]))
-		_paneel.hoofd.praat = true
-		Geluid.stem("nl/" + zin)
-		while await Geluid.stem_klaar != "nl/" + zin: pass
-		if not is_inside_tree(): return
-		_paneel.hoofd.praat = false
+	if zin != "" and not await _zeg(zin): return
 	if not await _wacht(1.6): return
 	Geluid.speel("einde")
 	if Hoofd.rust: _donker = 1.0
@@ -68,6 +65,10 @@ func _speel(zin: String) -> void:
 		_letters[i].doe("zwaai")
 		Geluid.speel("letter_" + _letters[i].letter)
 		if not await _wacht(0.45): return
+	if straks != "":                                        # het volgende hoofdstukje is er nog niet
+		if not await _wacht(0.8): return
+		if not await _zeg(straks): return
+	_paneel.toon_weg(false)                                  # de grote knoppen nemen het over
 	for q: Array in [["nogeens", "nogeens"], ["verder", "terug"]]:
 		var b := Paneel.Knopje.maak(q[0], q[1])
 		b.custom_minimum_size = Vector2(64, 64)
@@ -75,6 +76,40 @@ func _speel(zin: String) -> void:
 		b.pressed.connect(_kies.bind(q[0]))
 		add_child(b)
 	_leg()
+
+## Stip zegt een zin. false = dit scherm is intussen weg.
+func _zeg(zin: String) -> bool:
+	var z: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"][zin]
+	_paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), str(z["tekst"]))
+	_paneel.hoofd.praat = true
+	_praat = true
+	Geluid.stem("nl/" + zin)
+	while await Geluid.stem_klaar != "nl/" + zin: pass
+	_praat = false
+	if not is_inside_tree(): return false
+	_paneel.hoofd.praat = false
+	return true
+
+## Een letter die je aantikt stuitert, en zegt zijn naam en zijn klank als er niemand praat.
+func _gui_input(e: InputEvent) -> void:
+	if not is_tik(e): return
+	for f in _letters:
+		if not Rect2(f.position + f.ruimte().position, f.ruimte().size).has_point(e.position): continue
+		f.doe("stuiter")
+		Geluid.speel("tik")
+		if _praat: return
+		_praat = true
+		f.praat = true
+		for q: String in ["naam_", "klank_"]:
+			var l := Woorden.letter(f.letter)
+			_paneel.zeg_klank(str(l["naam"] if q == "naam_" else l["hokje"]))
+			Geluid.stem("ar/" + q + f.letter)
+			while await Geluid.stem_klaar != "ar/" + q + f.letter: pass
+			if not is_inside_tree(): return
+		f.praat = false
+		_praat = false
+		_paneel.zeg_weer()
+		return
 
 func _kies(wat: String) -> void:
 	Geluid.speel("tik")

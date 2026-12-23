@@ -11,7 +11,7 @@ signal instelling_veranderd(naam: String, waarde: Variant)
 
 const BESTAND := "user://baab.json"
 const VERSIE := 1
-const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis": [], "geschreven": {}, "gelezen": {}, "instellingen": {}, "geteld": {}, "vlaggen": {}, "laatst": 0}
+const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis": [], "geschreven": {}, "gelezen": {}, "instellingen": {}, "geteld": {}, "vlaggen": {}, "gebleven": {}, "laatst": 0}
 
 var plek := ""                    ## waar je nu bent (de wereld zet dit)
 var gegevens := LEEG.duplicate(true)
@@ -32,6 +32,9 @@ func laad() -> void:
 		return
 	gegevens = LEEG.duplicate(true).merged(json.data, true)
 	gegevens["hoofdstuk"] = int(gegevens["hoofdstuk"])
+	var klaar := {}                                      # uit een bestand komt 1 terug als 1.0, en dan is `1 in klaar` niet waar
+	for nr: Variant in gegevens["klaar"]: klaar[int(nr)] = true
+	gegevens["klaar"] = klaar.keys()
 
 ## Bewaren gaat vanzelf, hoogstens een keer per beeld.
 func _merk() -> void:

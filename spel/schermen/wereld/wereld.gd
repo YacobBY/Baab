@@ -37,7 +37,8 @@ signal uitgang(id: String)
 signal aangekomen(staplek: String)
 signal dier_getikt(id: String)          ## ook "speler" en "maatje"
 signal gepakt(id: String)
-signal grond_getikt(px: Vector2)       ## een tik waar niets ligt: de grond, het water, de lucht (kunstpixels)
+## Wie eerst mag kijken of een tik voor hem is: f(kunstpixels, op_een_ding) -> bool. op_een_ding = de vinger ligt echt op een ding van de plek, niet er alleen dichtbij.
+var eerst := Callable()
 signal gebruikt(voorwerp: String, doel: String)
 signal gesprekje_getikt(id: String)     ## het wolkje tussen twee bewoners (formaat 2)
 
@@ -839,17 +840,20 @@ func toon_alles() -> void:
 
 # ------------------------------------------------------------------ tikken
 
+## Een vinger geeft ook een namaakmuis, maar alleen de eerste: die telt hier niet mee. Rust er een duim op het glas, dan wint de vinger die erna komt.
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+	if e.device == InputEvent.DEVICE_ID_EMULATION: return
+	var vinger: int = e.index if e is InputEventScreenTouch or e is InputEventScreenDrag else -1
+	if e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			_laat_los()
-			_druk = {"p": e.position, "doel": _wat(e.position), "t": 0.0, "cam": _cam, "zak": _zak / _f, "wat": ""}
+			_druk = {"p": e.position, "doel": _wat(e.position), "t": 0.0, "cam": _cam, "zak": _zak / _f, "wat": "", "vinger": vinger}
 			_licht(_druk["doel"], true)
-		elif not _druk.is_empty():
+		elif not _druk.is_empty() and _druk["vinger"] == vinger:
 			var d := _druk
 			_laat_los()
 			if d["wat"] == "": tik(d["p"])
-	elif e is InputEventMouseMotion and not _druk.is_empty():
+	elif (e is InputEventMouseMotion or e is InputEventScreenDrag) and not _druk.is_empty() and _druk["vinger"] == vinger:
 		# slepen schuift een brede plek; op een gewone plek is een vinger die wat glijdt gewoon een tik
 		if _druk["wat"] == "" and (plek["maat"][0] > _zicht() + 1.0 and absf(e.position.x - _druk["p"].x) > SLEEP or absf(e.position.y - _druk["p"].y) > 1.6 * SLEEP and _zak_schuift()):
 			_licht(_druk["doel"], false)
@@ -969,6 +973,7 @@ func tik(p: Vector2) -> void:
 	if doel != "" and doel == _bezig and soort != "uitgang":
 		if _leider() != null: _leider().haast()
 		return
+	if eerst.is_valid() and eerst.call(_naar_px(p), doel != "" and _geraakt(doel, p, 1.0) >= 0): return
 	if _leven != null and _leven.tik(_naar_px(p), doel): return      # de vinger ligt echt op een beestje
 	match soort:
 		"ding": _tik_ding(id)
@@ -1146,7 +1151,6 @@ func _tik_uitgang(id: String) -> void:
 		_ga_weg(u)
 
 func _tik_grond(px: Vector2) -> void:
-	grond_getikt.emit(px)
 	var l := _leider()
 	var o := _nieuw("")
 	var doel := Platen.van_plek(plek, px)
@@ -2319,6 +2323,9 @@ func ding_vlak(id: String) -> Rect2:
 
 ## Hier ga je staan als je op dit ding tikt (voxel).
 func sta_bij(ding: String, waar: Vector2) -> void: if _dingen.has(ding): _dingen[ding]["g"]["loop"] = [waar.x, waar.y]
+
+## Het voetpunt van een ding, in kunstpixels.
+func ding_px(id: String) -> Vector2: return _dingen[id]["px"] if _dingen.has(id) else Vector2.INF
 
 ## Een ding er wel of niet bij.
 func toon_ding(id: String, ja: bool) -> void:

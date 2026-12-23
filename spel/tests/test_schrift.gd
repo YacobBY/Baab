@@ -120,7 +120,7 @@ func test_voorlezen() -> void:
 	_b.wijst.connect(func(x: float) -> void: plek.append(x))
 	waar(await _b.lees_voor(), "helemaal voorgelezen")
 	gelijk(_zei, ["naam_baa", "naam_alif", "naam_baa", "stuk_baa", "klank_baa", "woord_baab"], "eerst de namen, dan de stukjes, dan het woord")
-	gelijk(_seinen, ["praat", "'baab'", "''", "stil"], "seinen")
+	gelijk(_seinen, ["praat", "'baa'", "''", "'alif'", "''", "'baa'", "''", "'baa'", "''", "'b'", "''", "'baab'", "''", "stil"], "seinen")
 	waar(plek[0] > plek[1] and plek[1] > plek[2] and plek[2] > plek[3], "Stip begint bij de pijl en hupt mee: %s" % [plek])
 	_bord_weg()
 
@@ -129,7 +129,7 @@ func test_voorlezen_stoppen() -> void:
 	_bord("baab", ["goud", "goud", "goud"])
 	boom().create_timer(1.0).timeout.connect(_b.stop_voorlezen)
 	waar(not await _b.lees_voor(), "afgebroken")
-	gelijk(_seinen, ["praat", "stil"], "en stil")
+	gelijk([_seinen[0], _seinen[-1], _seinen.count("stil")], ["praat", "stil", 1], "en stil")
 	_bord_weg()
 
 func test_in_de_rust_is_het_meteen_klaar() -> void:
@@ -138,7 +138,7 @@ func test_in_de_rust_is_het_meteen_klaar() -> void:
 	var nu := Engine.get_process_frames()
 	waar(await _b.lees_voor(), "voorgelezen")
 	gelijk(Engine.get_process_frames(), nu, "zonder te wachten")
-	gelijk(_seinen, ["praat", "'baab'", "''", "stil"], "wel met alle seinen")
+	gelijk(_seinen, ["praat", "'baa'", "''", "'alif'", "''", "'baa'", "''", "'baa'", "''", "'b'", "''", "'baab'", "''", "stil"], "wel met alle seinen")
 	_bord_weg()
 
 func test_een_dof_bord_leest_niet() -> void:

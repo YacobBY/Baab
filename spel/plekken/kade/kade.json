@@ -3,7 +3,7 @@
  "toren": {"top": [26, 34], "raam": [27, 53]},
  "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst; helling = hoeveel omlaag per pixel naar rechts (het bord ligt op de muur).",
  "borden": {
-  "poort": {"midden": [89, 102], "breed": 42, "hoog": 14, "helling": -0.5},
+  "poort": {"midden": [89, 102.5], "breed": 42, "hoog": 14, "helling": -0.5},
   "stad": {"midden": [29, 171], "breed": 38, "hoog": 24, "helling": -0.5}
  },
  "boot_uitleg": "Een bootje staat met zijn voetpunt op de waterlijn. zeil = het midden van het zeil vanaf dat voetpunt, met plaats voor een letter van zeil_breed bij zeil_hoog. doek = het midden van de lading. deint = zoveel schuift alles in beeldje 0 tot 3 omlaag; de letter schuift mee. wacht en lig = de voetpunten op zee en aan de kade. vaart = de weg van wacht[i] naar lig[i]. De plekken 2 en 3 om te wachten liggen vlak bij 0 en 1: ze zijn er voor als die twee al aan de kade liggen.",
