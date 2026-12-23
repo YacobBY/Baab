@@ -6,7 +6,9 @@ Een avontuur om in rond te lopen, waarin kinderen van groep 3 de Arabische lette
 
 Het is het zusje van [Leesspel](https://github.com/YacobBY/Leesspel), en leent daar veel van.
 
-**Stand op 23 december 2026: het eerste hoofdstukje is te spelen** (de kade: Baa, Alif en het woord بَاب, ongeveer vijf minuten). De andere vier van het eerste verhaal zijn uitgeschreven, en nog niet gebouwd. Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Daarom staat het nog nergens online.
+**[Speel het eerste hoofdstukje](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Het is de kade: Baa, Alif en het woord بَاب, ongeveer vier minuten.
+
+**Dit is een probeerversie (23 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). De andere vier hoofdstukjes van het eerste verhaal zijn uitgeschreven, en nog niet gebouwd.
 
 ![de kade, het schrijven, het bord en wat er achter de poort staat](docs/beeld/hoofdstuk1.png)
 

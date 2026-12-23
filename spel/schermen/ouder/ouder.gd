@@ -63,7 +63,7 @@ func _vul() -> void:
 	_kopje("Goed om te weten")
 	_tekst("Dit is het Arabisch van school. Thuis klinkt een woord soms anders; allebei is goed.")
 	_tekst("Het streepje boven een letter heet fatha en is een korte a. Staat er een Alif achter, dan wordt hij lang: aa. Die aa klinkt in het Arabisch vaak lichter dan in het Nederlands, een beetje naar de è. Dat hoort zo.")
-	_tekst("Dit is een probeerversie. De stem van Stip komt uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd.")
+	_tekst("Dit is een probeerversie. De stem van Stip komt uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd. Er kan dus een fout in zitten.")
 	var g: Dictionary = Staat.gegevens["geteld"]
 	if not g.is_empty():
 		_kopje("Geteld op dit toestel")
@@ -75,6 +75,7 @@ func _vul() -> void:
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL).")
 	_tekst("De stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0), door een computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT).")
 	_tekst("Arabische stemmen: Rima Bitar (CC0); Nhaily Mustapha en Vion Nicolas, Shtooka Project (CC BY 3.0 US); Raghda, opgenomen door Akbarali, Lingua Libre (CC BY-SA 4.0). Geknipt, soms aan elkaar gezet of langer gemaakt, en even hard gemaakt.")
+	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
 
 func _duur(s: int) -> String: return "%d minuten en %d tellen" % [s / 60, s % 60] if s > 0 else "nog geen keer helemaal"
 

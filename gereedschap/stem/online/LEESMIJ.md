@@ -2,7 +2,7 @@
 
 Twee dingen: opnames van echte sprekers die vrij genoeg zijn voor **in het spel**, en **oefenstemmen** waar het oor mee gemeten wordt. Het eerste staat in `spel/stem/ar/` (wie er spreekt staat in `HERKOMST.md` daar), het tweede komt nooit in git.
 
-Nodig: `ffmpeg`, `yt-dlp` (alleen voor filmpjes), en een Python-omgeving met `numpy scipy soundfile pyloudnorm praat-parselmouth pyarrow`. De luisteraars vragen ook `torch transformers` of `faster-whisper`.
+Nodig: `ffmpeg`, en een Python-omgeving met `numpy scipy soundfile pyloudnorm praat-parselmouth pyarrow`. De luisteraars vragen ook `torch transformers` of `faster-whisper`.
 
 ## Voor in het spel
 
@@ -23,6 +23,6 @@ Let op bij de luisteraars: een zachte sis (th, f) schrijven ze graag op als s. M
 
 ## Oefenstemmen
 
-`kinderen.py` haalt een deel van Abjad-Kids op (kinderen die losse letters en woorden zeggen, MIT), `filmpjes.sh` haalt filmpjes van YouTube (zonder in te loggen; wil YouTube dat toch, dan stopt hij), en `oefenset.py` maakt er een verzameling van: stilte eraf, dubbele eruit, nagekeken of er echt gezegd wordt wat erbij staat, en verdeeld in *afstellen* en *keuring* zonder dat iemand in allebei zit.
+`kinderen.py` haalt een deel van Abjad-Kids op (kinderen die losse letters en woorden zeggen, MIT), en `oefenset.py` maakt er een verzameling van: stilte eraf, dubbele eruit, nagekeken of er echt gezegd wordt wat erbij staat, en verdeeld in *afstellen* en *keuring* zonder dat iemand in allebei zit.
 
-**Kinderstemmen en filmpjes blijven op deze computer**, in een map buiten git. Er komt geen naam van een kind, een kanaal of een filmpje in git; getallen mogen wel.
+**Kinderstemmen blijven op de computer waar je meet**, in een map buiten git. Er komt geen naam van een kind in git; getallen mogen wel.

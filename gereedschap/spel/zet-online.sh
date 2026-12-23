@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Zet het spel op GitHub Pages:  gereedschap/spel/zet-online.sh [map van een bouw]      zonder map: maakt eerst een verse gewone bouw
-# ALLEEN ALS DE EIGENAAR JA ZEI (AGENTS.md, "Veilig"). Daarna kan iedereen erbij, en wat eenmaal online stond kan ergens bewaard zijn.
+# De eigenaar zei ja tegen de probeerversie (AGENTS.md, "Veilig"). Iedereen kan erbij, en wat eenmaal online stond kan ergens bewaard zijn: draai eerst alle proeven.
 # De tak gh-pages heeft steeds een commit: de vorige uitgave wordt vervangen. Aan het eind vergelijkt hij wat de site geeft met wat er gemaakt is.
 # De bronnen staan op dezelfde plek (GPL), dus er mag niets klaarstaan dat nog niet is vastgelegd of verstuurd.  (Naar Leesspel.)
 set -euo pipefail

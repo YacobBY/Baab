@@ -26,9 +26,9 @@ Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinn
 - Elk leeswoord heeft alle klinkertekens, en alleen letters en tekens die al aan de beurt zijn geweest. `volgorde.py` weet welke letters, en `spel.py` stopt ook bij een teken dat nog niet aan de beurt is.
 - De Latijnse regel komt altijd uit `arabisch.py`, nooit uit het hoofd.
 - Kiest een kind zelf de puntjes, dan mag elke uitkomst gezien worden: `puntjes.py --gevaar` en `--uit`. `grof.txt` en `WEGGELATEN.md` zijn er voor de toets en komen nooit in het spel zelf.
-- Online, of naar kinderen buiten de eigen kring van de eigenaar, gaat er niets voor iemand die van huis uit Arabisch spreekt de letters, de woorden en de stemmen heeft nagelopen.
+- De eigenaar wilde de probeerversie van hoofdstukje 1 online, en wist dat het Arabisch nog niet is nagekeken. Dat staat er overal bij, en het blijft er staan tot iemand die van huis uit Arabisch spreekt de letters, de woorden en de stemmen heeft nagelopen. Tot die tijd: niet aankondigen, en niet naar scholen of kinderen buiten zijn eigen kring.
 
 ## Veilig
 - Geen namen van mensen, mailadressen, paden of machinenamen in code, teksten of verzoeken naar buiten.
 - Opnames van kinderen komen nooit in git en gaan nergens heen.
-- Er wordt niets openbaar gezet voor de eigenaar daar ja op zei.
+- Er wordt niets openbaar gezet voor de eigenaar daar ja op zei. Op 23 december 2026 zei hij ja tegen dit project en de probeerversie op GitHub. Een nieuwe uitgave daarvan mag, als de proeven goed zijn (`gereedschap/spel/zet-online.sh`). Iets anders (opnames, oefenstemmen, een aankondiging) vraag je opnieuw.
