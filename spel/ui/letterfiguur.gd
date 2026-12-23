@@ -8,6 +8,7 @@ extends Node2D
 ##   l.doe("stuiter")   l.kijk_naar(p)   l.praat = true   await l.vlieg(naar, 0.6)
 
 const PX := PixelVak.PX
+const DIK := 10.5                      ## halve dikte van zijn lijn, in letterhonderdsten: net zo dik als in het tekenvlak
 const DUUR := {"stuiter": 1.0, "rek": 1.1, "wiebel": 0.9, "zwaai": 1.4}
 const EIGEN := {"alif": "rek"}         ## wat een letter uit zichzelf doet; de anderen stuiteren
 const OOG := Color("fffdf6")
@@ -81,7 +82,7 @@ func _bouw() -> void:
 	if _streken.has(letter + "_los"):
 		var s := hoog / 102.0 / PX
 		var lijn := PackedVector2Array()                     # langs de eerste streek, elke kunstpixel een punt
-		_dik = maxi(3, roundi(TekenVlak.DIK * s))
+		_dik = maxi(3, roundi(DIK * s))
 		for l in Schrijver.lees(_streken[letter + "_los"]):
 			if l.size() == 1:
 				_punten.append(l[0] * s)
@@ -98,7 +99,7 @@ func _bouw() -> void:
 	else:
 		var s := Schrift.letter(letter)
 		var maat := roundi(hoog * 1.7 / PX)
-		_dik = maxi(3, roundi(TekenVlak.DIK * hoog / 102.0 / PX))
+		_dik = maxi(3, roundi(DIK * hoog / 102.0 / PX))
 		for r in s.strepen(0, maat): vorm.append(r.grow(1))
 		_punten = s.lichtjes(0, maat)
 		var top := vorm[0]
