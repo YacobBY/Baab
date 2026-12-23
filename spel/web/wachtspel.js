@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Een klein spelletje op het wachtvel, voor zolang het spel nog binnenkomt. Er hangen drie letters in de nacht zonder hun lichtjes, en die lichtjes zweven rond. Tik er een
-// aan, en het vliegt naar de letter waar het hoort. Heeft een letter ze allemaal, dan wordt hij goud; zijn ze alle drie goud, dan komen er andere. Er is niets te lezen,
-// te winnen of te verliezen. Kijkt een kind alleen maar, dan vliegt er af en toe een uit zichzelf: zo zie je wat er kan. Een tik op de deur klopt aan, en een tik in de
+// aan, en het vliegt naar de letter waar het hoort. Heeft een letter ze allemaal, dan wordt hij goud en zegt hij zijn naam; zijn ze alle drie goud, dan komen er andere.
+// Er is niets te lezen, te winnen of te verliezen. Kijkt een kind alleen maar, dan vliegt er af en toe een uit zichzelf: zo zie je wat er kan. Een tik op de deur klopt aan, en een tik in de
 // nacht geeft een sterretje.
 // shell.html haalt dit los van de rest op, dus het is er al voor de motor binnen is. Start die, dan kan de pagina soms een seconde niets doen. Daarom bewegen de lichtjes met
 // transform en opacity (dat gaat dan gewoon door), en krijgt een toon zijn tijd al bij de tik.
@@ -63,6 +63,23 @@ function klop(na) {
   o.start(t);
   o.stop(t + 0.14);
 }
+let namen = {}, praat = 0;                                                                // praat: tot dan klinkt er al een naam
+import('./wachtnamen.js').then((m) => { namen = m.NAMEN; }, () => {});                    // komt na de rest: tot dan klinkt alleen het klokje
+/** De letter zegt over `na` s hoe hij heet. Na elkaar, nooit door elkaar; loopt het te ver achter, dan liever niet. */
+async function noem(naam, na) {
+  if (!oor || !namen[naam]) return;
+  const t = oor.currentTime + na;
+  try {
+    if (typeof namen[naam] === 'string') namen[naam] = oor.decodeAudioData(Uint8Array.from(atob(namen[naam]), (c) => c.charCodeAt(0)).buffer);
+    const geluid = await namen[naam], begin = Math.max(t, praat, oor.currentTime);
+    if (begin - t > 1 || uit && begin - t > 0.3) return;
+    praat = begin + geluid.duration + 0.08;
+    const s = oor.createBufferSource();
+    s.buffer = geluid;
+    s.connect(oor.destination);
+    s.start(begin);
+  } catch { /* dan zonder naam */ }
+}
 const wek = () => { try { oor ||= new AudioContext(); if (oor.state === 'suspended') oor.resume().catch(() => {}); } catch { /* dan zonder geluid */ } };
 
 // ---------------------------------------------------------------- het spelletje
@@ -81,7 +98,7 @@ function nieuweRonde() {
       const g = maak('gat', vak(LETTERS.length, 1, GAT, GAT) + `left:${x - (GAT - 1) / 2}px;top:${y - (GAT - 1) / 2}px;`, e);
       return { gat: g, vol: maak('vol', vak(LETTERS.length, 0, LICHT, LICHT) + `left:${x - (LICHT - 1) / 2}px;top:${y - (LICHT - 1) / 2}px;`, e) };
     });
-    return { e, gaten, mist: gaten.length };
+    return { e, gaten, naam: l.naam, mist: gaten.length, komt: gaten.length };                // mist: zoveel zijn er nog niet; komt: zoveel zijn er nog niet eens onderweg
   });
   const onder = 300 + window.innerHeight / 2 / (schil.b / 270) - 20, plekken = hussel(NACHT);
   lichtjes = hussel(letters.flatMap((l) => l.gaten.map((g) => ({ l, g })))).map((q, i) => {
@@ -107,6 +124,7 @@ function vlieg(q, hard = 0.13, ms = rustig ? 1 : VLIEGT_MS) {
     a.onfinish = () => { v.remove(); if (dun === 1) thuis(q); };
   }
   klok(LADDER[Math.min(tree++, LADDER.length - 1)], ms / 1000, hard);
+  if (--q.l.komt === 0) noem(q.l.naam, ms / 1000 + 0.2);
 }
 
 function thuis({ l, g }) {
@@ -114,16 +132,16 @@ function thuis({ l, g }) {
   if (--l.mist) return;
   l.e.classList.add('af');
   if (uit || letters.some((q) => q.mist)) return;
-  letters.forEach((q, i) => {
-    klok(LADDER[[2, 3, 5][i]], 0.35 + i * 0.14, 0.09);
-    if (!rustig) q.e.animate([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: 380, delay: 350 + i * 140, easing: 'ease-out' });
+  letters.forEach((q, i) => {                                                             // alle drie goud: een sprongetje, na de naam van de laatste
+    klok(LADDER[[2, 3, 5][i]], 0.95 + i * 0.14, 0.09);
+    if (!rustig) q.e.animate([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: 380, delay: 950 + i * 140, easing: 'ease-out' });
   });
   setTimeout(() => {
     if (uit) return;
     const oud = letters;
     oud.forEach((q) => q.e.classList.add('weg'));
     setTimeout(() => { oud.forEach((q) => q.e.remove()); if (!uit) nieuweRonde(); }, 450);
-  }, 1500);
+  }, 2000);
 }
 
 vel.addEventListener('pointerdown', (e) => {

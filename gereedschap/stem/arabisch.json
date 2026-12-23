@@ -1,0 +1,18 @@
+{
+ "uitleg": "Hoe Stip het Arabisch zegt. woorden = een naam zoals hij in zinnen.json staat, en hoe je hem in het Arabisch schrijft, met alle klinkertekens: dat krijgt het stemprogramma te lezen. los = de losse klanken in spel/stem/ar/. lang = zo lang (s) is een lange klinker minstens; tot = na zoveel s klinker houdt het op (een kort stukje, of alleen de b); van = alleen vanaf deze klank (de n van noen, aangehouden). ook_nederlands = een naam die ook een gewoon Nederlands woord is: aan het begin van een zin laten we hem met rust. om = de zinnetjes waar een losse klank in gezegd en dan uit geknipt wordt. Zet een nieuw woord er pas in als het in gereedschap/woorden/ staat, met bron. De letters met een dikke broer (haa, taa, saad, daad, zaa) en ajn staan er nog niet bij: die hebben in gewone letters geen eigen naam.",
+ "woorden": {
+  "Alif": "أَلِفْ", "Baa": "بَاءْ", "Taa": "تَاءْ", "Thaa": "ثَاءْ", "Djiem": "جِيمْ", "Chaa": "خَاءْ", "Daal": "دَالْ", "Dhaal": "ذَالْ", "Raa": "رَاءْ", "Zaaj": "زَايْ",
+  "Sien": "سِينْ", "Sjien": "شِينْ", "Ghajn": "غَيْنْ", "Faa": "فَاءْ", "Qaaf": "قَافْ", "Kaaf": "كَافْ", "Laam": "لَامْ", "Miem": "مِيمْ", "Noen": "نُونْ", "Haa": "هَاءْ",
+  "Waaw": "وَاوْ", "Jaa": "يَاءْ", "Baba": "بَابَا", "Rana": "رَنَا", "Noera": "نُورَا", "Yara": "يَارَا", "Nabil": "نَبِيلْ", "Baab": "بَابْ", "Naab": "نَابْ"
+ },
+ "los": {
+  "naam_alif": "أَلِفْ", "naam_baa": "بَاءْ", "naam_taa": "تَاءْ", "naam_thaa": "ثَاءْ", "naam_djiem": "جِيمْ", "naam_chaa": "خَاءْ",
+  "naam_daal": "دَالْ", "naam_dhaal": "ذَالْ", "naam_raa": "رَاءْ", "naam_sien": "سِينْ", "naam_sjien": "شِينْ", "naam_ghajn": "غَيْنْ",
+  "naam_qaaf": "قَافْ", "naam_kaaf": "كَافْ", "naam_laam": "لَامْ", "naam_miem": "مِيمْ", "naam_noen": "نُونْ", "naam_waaw": "وَاوْ",
+  "naam_jaa": "يَاءْ", "naam_zaaj": "زَايْ", "klank_alif": {"zeg": "آ", "lang": 0.55}, "klank_baa": {"zeg": "بَاءٌ", "tot": 0.06}, "klank_noen": {"zeg": "نُونْ", "van": 2, "lang": 0.35}, "klank_raa": {"zeg": "رَاءٌ", "tot": 0.06}, "stuk_ba": {"zeg": "بَاءٌ", "tot": 0.13}, "stuk_baa": {"zeg": "بَا", "lang": 0.48},
+  "stuk_na": {"zeg": "نَاءٌ", "tot": 0.13}, "stuk_naa": {"zeg": "نَا", "lang": 0.48}, "stuk_ra": {"zeg": "رَاءٌ", "tot": 0.13}, "stuk_raa": {"zeg": "رَا", "lang": 0.48}, "woord_baab": "بَابْ", "woord_naar": "نَارْ",
+  "woord_ranaa": "رَنَا", "woord_naab": "نَابْ", "woord_baabaa": "بَابَا"
+ },
+ "ook_nederlands": ["Daal"],
+ "om": ["اُكْتُبْ: {}. أَحْسَنْتَ!", "مَا هٰذَا؟ {}. نَعَمْ!", "أَلِفٌ، {}، تَاءٌ.", "هَيَّا نَقْرَأْ مَعًا: {}. أَحْسَنْتَ!"]
+}

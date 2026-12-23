@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Klopt elke naam die in de code staat?  python3 namen.py
 Geluiden (Geluid.speel, toon, hoor van de regie, en "geluid" in een plek), zinnen (elke zin die het verhaal noemt bestaat, en elke zin wordt ergens gebruikt) en opnames."""
-import json, re, sys
+import hashlib, json, re, sys
 from pathlib import Path
 S = Path(__file__).resolve().parents[2] / "spel"
 code = {p: p.read_text() for p in S.rglob("*.gd") if "tests" not in p.parts}
@@ -30,5 +30,7 @@ for p in (S / "verhaal").glob("*.gd"):
 for i, z in zinnen.items():
     for k in ("voor", "na"):
         if k in z and not (S / f"stem/ar/{z[k]}.ogg").exists(): fout.append(f"opname ar/{z[k]} (bij '{i}') is er nog niet")
+bron = json.loads(re.search(r"BRON = (.*?);", (S / "web/wachtnamen.js").read_text())[1])      # de letters op het wachtvel zeggen hun naam uit een eigen bestand
+fout += [f"web/wachtnamen.js heeft nog de oude {n}: draai gereedschap/kunst/beeld1/wachtletters.sh" for n, h in bron.items() if hashlib.sha256((S / f"stem/ar/naam_{n}.ogg").read_bytes()).hexdigest()[:12] != h]
 print(f"{len(geluid)} geluiden, {len(zinnen)} zinnen; " + (f"{len(fout)} fout" if fout else "alles klopt")); [print("  FOUT", f) for f in fout]
 sys.exit(1 if fout else 0)

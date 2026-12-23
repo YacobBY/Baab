@@ -89,8 +89,8 @@ func _vul() -> void:
 		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het rekent ook wel eens iets heel anders goed.")
 	_kopje("Wie er meedeed")
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL).")
-	_tekst("De stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0), door een computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT).")
-	_tekst("Arabische stemmen: Rima Bitar (CC0); Nhaily Mustapha en Vion Nicolas, Shtooka Project (CC BY 3.0 US); Raghda, opgenomen door Akbarali, Lingua Libre (CC BY-SA 4.0). Geknipt, soms aan elkaar gezet of langer gemaakt, en even hard gemaakt.")
+	_tekst("De stem van Stip, ook als ze Arabisch zegt: VoxCPM2 (OpenBMB, Apache-2.0), door een computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT).")
+	_tekst("Ook de letters en de Arabische woorden zegt Stip dus met een computerstem. Luisterprogramma's hebben de uitspraak nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
 
 func _duur(s: int) -> String: return "%d %s en %d tellen" % [s / 60, "minuut" if s / 60 == 1 else "minuten", s % 60] if s > 0 else "nog geen keer helemaal"

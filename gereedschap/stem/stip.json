@@ -1,5 +1,5 @@
 {
- "uitleg": "De stem van Stip. stemmen = de drie waaruit gekozen is: hoe ze klinken, hun gewone toonhoogte, waar ze moesten zitten, en waar ze vandaan komen (omschrijving en zaad; tempo = hoeveel rustiger het voorbeeld gemaakt is). anker = wat het voorbeeldfragment zegt; het model doet de stem en het ritme daarvan na. zoek = de omschrijvingen die het beste werkten, voor wie een nieuwe zoekt (Engels, dat snapt het model het best). snel = hoe vlot het mag, in lettergrepen per seconde zoals ritme.py ze telt. zin = een hele zin die het model anders te lezen krijgt (met een punt zegt ze haar naam duidelijker), spreek = een woord; de tekst in beeld verandert niet. gelijk = wat een luisteraar anders opschrijft maar hetzelfde klinkt.",
+ "uitleg": "De stem van Stip. stemmen = de drie waaruit gekozen is: hoe ze klinken, hun gewone toonhoogte, waar ze moesten zitten, en waar ze vandaan komen (omschrijving en zaad; tempo = hoeveel rustiger het voorbeeld gemaakt is). anker = wat het voorbeeldfragment zegt; het model doet de stem en het ritme daarvan na. zoek = de omschrijvingen die het beste werkten, voor wie een nieuwe zoekt (Engels, dat snapt het model het best). snel = hoe vlot het mag, in lettergrepen per seconde zoals ritme.py ze telt. zin = een hele zin die het model anders te lezen krijgt (met een punt zegt ze haar naam duidelijker), spreek = een woord; de tekst in beeld verandert niet. Arabische namen staan in arabisch.json. gelijk = wat een luisteraar anders opschrijft maar hetzelfde klinkt.",
  "gekozen": "stip-1",
  "stemmen": {
   "stip-1": {"wat": "een jonge vrouw: licht, warm, levendig", "hz": 286, "toonhoogte": [240, 300], "omschrijving": "A wise little mouse in a children's audiobook, woman with a low warm voice, dry humour, calm, precise, slow and clear, clear recording", "zaad": 1009, "tempo": 0.9},
@@ -17,9 +17,9 @@
   "A young woman voicing a small dignified mouse in a children's audiobook, light clear voice, crisp, confident, dry humour, warm, unhurried",
   "A young woman voicing a small quick mouse in a children's audiobook, light clear voice, warm, playful, self-assured, natural, clear recording"],
  "snel": [3.4, 4.8],
- "luister": ["hoi_ik_ben_stip", "lichtjes_weg", "zie_je_die_boot", "hij_heet_baa", "een_onder", "stip", "klein_is_niet_niks", "thee_baba"],
+ "luister": ["hoi_ik_ben_stip", "lichtjes_weg", "zie_je_die_boot", "hij_heet_baa", "ar/naam_baa", "een_onder", "stip", "klein_is_niet_niks", "thee_baba", "ar/woord_baab"],
  "klank": ["Bij, huis, deur, weg, meel.", "Mij, kuiken, neus, goed, schip.", "Tijd, uil, vuur, dag, boot.", "Klein, muis, sleutel, gieter, zee."],
  "zin": {"Stip!": "Stip."},
- "spreek": {"Alif": "Allif", "Nabil": "Nabiel", "Baba": "Baaba", "meeuw": "mee-uw"},
+ "spreek": {"meeuw": "mee-uw"},
  "gelijk": [["hoi", "hoy", "hoei"], ["he", "hé", "hè", "heh", "hee", "hey"], ["baa", "ba", "bah"], ["alif", "allif", "alief", "aliff", "allief", "aliv"], ["baba", "baaba", "baabaa", "babá"], ["nabil", "nabiel", "nabiël"], ["thee", "tee", "t"], ["je", "ye", "juh"], ["zeilbootje", "zijlbootje"]]
 }
