@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Proef
+## De woorden, hoe ze getekend worden, het bord en de letters met ogen.
+
+const MATEN := [Vector2(336, 200), Vector2(336, 230), Vector2(344, 220), Vector2(432, 250), Vector2(500, 280)]
+var _b: Bord
+var _zei: Array[String] = []           ## wat het bord liet horen
+var _seinen: Array[String] = []
+
+func _bord(woord: String, standen: Array, maat := Vector2(336, 216)) -> void:
+	_b = Bord.new()
+	boom().root.add_child(_b)
+	_b.position = Vector2(12, 40)
+	_b.size = maat
+	_b.zet(woord, standen)
+	_zei.clear()
+	_seinen.clear()
+	_luister_mee()
+	_b.praat.connect(func(ja: bool) -> void: _seinen.append("praat" if ja else "stil"))
+	_b.getikt.connect(func(soort: String, nr: int) -> void: _seinen.append("%s %d" % [soort, nr]))
+	_b.zegt.connect(func(t: String) -> void: _seinen.append("'%s'" % t))
+
+func _luister_mee() -> void:
+	var was := ""
+	while is_instance_valid(_b):
+		if _b._klinkt not in ["", was]: _zei.append(_b._klinkt)
+		was = _b._klinkt
+		await beelden()
+
+func _bord_weg() -> void:
+	_b.free()
+	Engine.time_scale = 1.0
+	Hoofd.rust = false
+
+## Een tik op dit bord, `p` in eenheden vanaf de hoek van het bord.
+func _tik(p: Vector2, los := true) -> void:
+	for neer: bool in [true, false] if los else [true]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = neer
+		e.position = p
+		_b._gui_input(e)
+
+func _tot_stil() -> void:
+	await beelden(2)
+	while _b.stand()["praat"]: await beelden()
+
+# ------------------------------------------------------------------ schrift
+
+func test_elke_letter_heeft_zijn_romp_en_zijn_lichtjes() -> void:
+	for id: String in Woorden.bron()["woorden"]:
+		var w := Woorden.woord(id)
+		var s := Schrift.woord(id)
+		for i: int in w["letters"].size():
+			var l: Dictionary = w["letters"][i]
+			var wat := "%s, letter %d (%s)" % [id, i, l["wie"]]
+			waar(not s.letters[i]["romp"].is_empty(), wat + " heeft een romp")
+			var streepjes := str(w["teken"]).substr(int(l["van"]), int(l["tot"]) - int(l["van"]) + 1).length() - 1 - int("ـ" in str(w["teken"]).substr(int(l["van"]), int(l["tot"]) - int(l["van"]) + 1))
+			waar(s.letters[i]["tekens"].size() <= streepjes and (streepjes == 0 or not s.letters[i]["tekens"].is_empty()), wat + ": zijn klinkertekens")
+			var letter := Woorden.letter(l["wie"])
+			if letter.is_empty(): continue
+			gelijk(s.letters[i]["lichtjes"].size(), int(letter["puntjes"]), wat + ": hoeveel lichtjes")
+			for p: Vector2 in s.letters[i]["lichtjes"]: waar((p.y < -0.15) == (letter["waar"] == "boven"), wat + ": lichtje " + letter["waar"])
+
+func test_van_rechts_naar_links_en_hand_in_hand() -> void:
+	for id: String in Woorden.bron()["woorden"]:
+		var ls: Array = Woorden.woord(id)["letters"]
+		var s := Schrift.woord(id)
+		for i in range(1, ls.size()):
+			var kier := 99
+			for a in s.strepen(i - 1, 60): for b in s.strepen(i, 60): if a.position.y == b.position.y: kier = mini(kier, a.position.x - b.end.x)
+			waar(s.vlak(i).get_center().x < s.vlak(i - 1).get_center().x, "%s: letter %d staat links van zijn buur" % [id, i])
+			gelijk(kier <= 0, ls[i - 1]["vorm"] in ["begin", "midden"], "%s: letter %d houdt zijn buur vast (kier %d)" % [id, i, kier])
+
+func test_baa_en_noen_zijn_vooraan_dezelfde_romp() -> void:
+	gelijk(Schrift.woord("baab").strepen(0, 80), Schrift.woord("naab").strepen(0, 80), "het tandje")
+	waar(Schrift.letter("baa").strepen(0, 80) != Schrift.letter("noen").strepen(0, 80), "los zijn ze anders")
+
+func test_lam_alif() -> void:
+	var s := Schrift.new("سَـلَام", [{"van": 0, "tot": 2}, {"van": 3, "tot": 4}, {"van": 5, "tot": 5}, {"van": 6, "tot": 6}])
+	gelijk(s.vlak(1), s.vlak(2), "twee letters, een teken")
+
+# ------------------------------------------------------------------ het bord
+
+func test_alles_past() -> void:
+	for id: String in Woorden.bron()["woorden"]: for maat: Vector2 in MATEN: for hoe: String in ["hokjes", "regel", "geen"]:
+		_bord(id, [], maat)
+		_b.ondertitel = hoe
+		var wat := "%s op %s, %s" % [id, maat, hoe]
+		var ls: Array = range(Woorden.woord(id)["letters"].size())
+		waar(_b._maat * Bord.PX >= 72.0, "%s: letters van %d" % [wat, _b._maat * Bord.PX])
+		for i: int in ls: waar(_b.get_global_rect().grow(-8.0).encloses(_b.vak(i)), wat + ": letter %d op het bord" % i)
+		for i: int in ls: for p in _b.lichtje_plek(i): waar(_b.vak(i).has_point(p), wat + ": lichtje bij zijn letter")
+		var hok := Woorden.woord(id)["hokjes"].size() as int
+		gelijk(_b._vakken.size(), 0 if hoe == "geen" or hok == 0 else 1 if hoe == "regel" else hok, wat + ": hokjes")
+		for k in _b._vakken.size():
+			waar(Rect2(Vector2.ZERO, maat / Bord.PX).grow(-Bord.LIJST).encloses(_b._vakken[k]), wat + ": hokje %d op het bord" % k)
+			if k > 0: waar(_b._vakken[k].end.x < _b._vakken[k - 1].position.x, wat + ": hokje %d naast het vorige" % k)
+		_bord_weg()
+
+func test_een_lange_klank_heeft_een_breed_hokje() -> void:
+	for id: String in ["baab", "naar", "ranaa"]:
+		_bord(id, [])
+		var breed := {}
+		for k in _b._vakken.size(): breed[Woorden.woord(id)["hokjes"][k]["letters"].size()] = _b._vakken[k].size.x
+		waar(breed[2] > breed[1] * 1.2, "%s: %s" % [id, breed])
+		_bord_weg()
+
+func test_een_slapende_letter_heeft_geen_hokje() -> void:
+	_bord("baab", ["goud", "dof", "goud"])
+	gelijk([_b._hangt(0), _b._hangt(1)], [false, true], "met een slapende Alif")
+	_b.zet_letter(1, "goud")
+	gelijk([_b._hangt(0), _b.letter_stand(1)], [true, "goud"], "en als hij wakker is")
+	_bord_weg()
+
+func test_voorlezen() -> void:
+	Engine.time_scale = 12.0
+	_bord("baab", ["goud", "goud", "goud"])
+	var plek: Array[float] = []
+	_b.wijst.connect(func(x: float) -> void: plek.append(x))
+	waar(await _b.lees_voor(), "helemaal voorgelezen")
+	gelijk(_zei, ["naam_baa", "naam_alif", "naam_baa", "stuk_baa", "klank_baa", "woord_baab"], "eerst de namen, dan de stukjes, dan het woord")
+	gelijk(_seinen, ["praat", "'baab'", "''", "stil"], "seinen")
+	waar(plek[0] > plek[1] and plek[1] > plek[2] and plek[2] > plek[3], "Stip begint bij de pijl en hupt mee: %s" % [plek])
+	_bord_weg()
+
+func test_voorlezen_stoppen() -> void:
+	Engine.time_scale = 12.0
+	_bord("baab", ["goud", "goud", "goud"])
+	boom().create_timer(1.0).timeout.connect(_b.stop_voorlezen)
+	waar(not await _b.lees_voor(), "afgebroken")
+	gelijk(_seinen, ["praat", "stil"], "en stil")
+	_bord_weg()
+
+func test_in_de_rust_is_het_meteen_klaar() -> void:
+	Hoofd.rust = true
+	_bord("baab", ["goud", "goud", "goud"])
+	var nu := Engine.get_process_frames()
+	waar(await _b.lees_voor(), "voorgelezen")
+	gelijk(Engine.get_process_frames(), nu, "zonder te wachten")
+	gelijk(_seinen, ["praat", "'baab'", "''", "stil"], "wel met alle seinen")
+	_bord_weg()
+
+func test_een_dof_bord_leest_niet() -> void:
+	_bord("manaara", [])
+	waar(not await _b.lees_voor(), "er is nog niets te lezen")
+	_tik(Vector2(4, 4))
+	_tik(_b.vak(0).get_center() - _b.position)
+	gelijk(_seinen, ["woord -1", "letter 0"], "het bromt alleen")
+	waar(_b._letters[0].brom > 0.0, "de letter bromt")
+	_bord_weg()
+
+func test_tikken() -> void:
+	Engine.time_scale = 12.0
+	_bord("baab", ["goud", "goud", "goud"])
+	var gevallen := [
+		[_b._pijl * Bord.PX + Vector2(8, 8), "pijl -1", ["naam_baa", "naam_alif", "naam_baa", "stuk_baa", "klank_baa", "woord_baab"]],
+		[_b._pijl * Bord.PX + Vector2(8, 8), "pijl -1", ["woord_baab"]],
+		[_b.vak(0).get_center() - _b.position, "letter 0", ["naam_baa", "stuk_ba"]],
+		[_b.vak(1).get_center() - _b.position, "letter 1", ["naam_alif", "klank_alif"]],
+		[_b.vak(1).get_center() - _b.position, "letter 1", ["naam_alif"]],          # nog eens: hij stapt uit het woord
+		[_b._vakken[0].get_center() * Bord.PX, "hokje 0", ["naam_baa", "naam_alif", "stuk_baa"]],
+		[_b._vakken[1].get_center() * Bord.PX, "hokje 1", ["naam_baa", "klank_baa"]],
+		[Vector2(4, 4), "woord -1", ["naam_baa", "naam_alif", "naam_baa", "stuk_baa", "klank_baa", "woord_baab"]],
+	]
+	for g: Array in gevallen:
+		_zei.clear()
+		_seinen.clear()
+		_tik(g[0])
+		await _tot_stil()
+		gelijk(_seinen[0], g[1], "waar de vinger neerkomt")
+		gelijk(_zei, g[2], "een tik op " + g[1])
+	_b.tikbaar = false
+	_seinen.clear()
+	_tik(_b.vak(0).get_center() - _b.position)
+	gelijk(_seinen, [], "niet tikbaar")
+	_bord_weg()
+
+func test_een_tweede_tik_wacht_niet() -> void:
+	Engine.time_scale = 12.0
+	_bord("baab", ["goud", "goud", "goud"])
+	_tik(Vector2(4, 4))
+	await beelden(4)
+	_zei.clear()
+	_tik(Vector2(4, 4))
+	await _tot_stil()
+	gelijk(_zei.back(), "woord_baab", "meteen het hele woord")
+	waar(_zei.size() <= 2, "zonder de rest: %s" % [_zei])
+	gelijk(_seinen.count("praat"), 1, "het oor blijft al die tijd dicht")
+	_bord_weg()
+
+func test_vasthouden_laat_de_letter_uitstappen() -> void:
+	Engine.time_scale = 6.0
+	_bord("baab", ["goud", "goud", "goud"])
+	_tik(_b.vak(2).get_center() - _b.position, false)
+	var stapte := false
+	await beelden(2)
+	while _b.stand()["praat"]:
+		await beelden()
+		stapte = stapte or _b._stapt
+	waar(stapte, "hij stapte uit het woord")
+	waar(not _b._stapt, "en stapte terug")
+	_bord_weg()
+
+func test_een_hokje_komt_even_terug() -> void:
+	Engine.time_scale = 12.0
+	_bord("baab", ["goud", "goud", "goud"])
+	_b.zet_hokje(1, 0.0)
+	await beelden(20)
+	waar(_b._hokjes[1].te_zien < 0.1, "een rondje")
+	_tik(_b._vakken[1].get_center() * Bord.PX)
+	await _tot_stil()
+	waar(_b._hokjes[1].te_zien > 0.9, "na een tik is het er weer")
+	_bord_weg()
+
+# ------------------------------------------------------------------ letters met ogen
+
+func test_letters_met_ogen() -> void:
+	for id: String in Woorden.bron()["letters"]:
+		var l := LetterFiguur.maak(id, 60.0)
+		boom().root.add_child(l)
+		gelijk(l.vlak().get_center(), Vector2.ZERO, id + ": het midden ligt op nul")
+		waar(l.vlak().size.x > 12.0 and l.vlak().size.y > 25.0 and l.vlak().size.length() < 220.0, "%s: %s" % [id, l.vlak()])
+		gelijk(l._punten.size(), int(Woorden.letter(id)["puntjes"]), id + ": lichtjes")
+		waar(l.vlak().grow(4.0).has_point((l._kop - l._midden()) * LetterFiguur.PX), id + ": zijn kop zit op zijn lijf")
+		for wat: String in LetterFiguur.DUUR: l.doe(wat)
+		l.goud = false
+		l.lichtjes = false
+		await beelden(2)
+		l.free()
+
+func test_een_letter_vliegt() -> void:
+	Engine.time_scale = 10.0
+	var l := LetterFiguur.maak("baa", 40.0)
+	boom().root.add_child(l)
+	await l.vlieg(Vector2(120, 80), 0.6)
+	waar(l.position.distance_to(Vector2(120, 80)) < 0.01, "aangekomen: %s" % l.position)
+	Hoofd.rust = true
+	await l.vlieg(Vector2.ZERO, 0.6)
+	gelijk(l.position, Vector2.ZERO, "in de rust meteen")
+	l.free()
+	Hoofd.rust = false
+	Engine.time_scale = 1.0

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rekenwerk voor Arabische woorden met klinkertekens: welke letters zitten erin, welke vorm heeft elke letter, hoe zeg je het in Nederlandse letters, en zijn alle klinkertekens er?
-  arabisch.py بَاب الشَّمْس            -> per woord: letters, vormen, ondertitel, wat er mist
+  arabisch.py بَاب الشَّمْس            -> per woord: letters, vormen, ondertitel (en in hokjes per letter), wat er mist
   arabisch.py --precies قَلْب كَلْب     -> met de spelling die alle klanken uit elkaar houdt
 Maak ondertitels nooit met de hand. Wil je een klank anders schrijven, verander dan alleen de tabel hieronder."""
 import sys, unicodedata
@@ -34,6 +34,7 @@ LOS = set("ادذرزوأإآٱؤةىء")                            # geven lin
 TEKENS = {A, I, U, AN, IN, UN, SJ, SU, DOLK}
 ZON = set("تثدذرزسشصضطظلن")
 DUBBELKLANK = {"th", "dh", "gh", "sj", "dj", "ch"}
+DIK = set("حصضطظع")                                    # hun hokje wordt dik getekend: dezelfde Nederlandse letter, maar dieper of zwaarder
 
 def ontleed(w):
     """[(letter, {klinkertekens}), ...]; het verbindingsstreepje ـ telt niet mee"""
@@ -129,49 +130,61 @@ def mist(w):
             if not laatste and not klinkers and SU not in t: uit.append((n, c, "geen klinkerteken" + (" bij de sjadda" if SJ in t else "")))
     return uit
 
-def _woord(w, S, na_klinker):
+def _stukken(w, S, na_klinker=False):
+    """de ondertitel in stukken: [soort, tekst, nummer van de letter]; soort m = medeklinker, k = klinker, s = streepje"""
     d = ontleed(w); lid = _lidwoord(d) if all(is_letter(c) for c, _ in d) else None; lil = _lil(d)
-    stuk = []                                                               # (soort, tekst): m = medeklinker, k = klinker, s = streepje
+    stuk = []
+    def zet(soort, tekst): stuk.append([soort, tekst, i])
     def med(c, dubbel=False):
-        s = S["hamza"] if c in HAMZA else S[c]; stuk.append(("m", S["dubbel"].get(s, s + s) if dubbel else s))
+        s = S["hamza"] if c in HAMZA else S[c]; zet("m", S["dubbel"].get(s, s + s) if dubbel else s)
     for i, (c, t) in enumerate(d):
-        if not is_letter(c): stuk.append(("s", c)); continue
+        if not is_letter(c): zet("s", c); continue
         if i == 0 and c in "اٱ" and not t and not lid and len(d) > 3 and d[1][0] == "ل" and SJ in d[1][1]:          # الَّذِي: alladhie
-            if not na_klinker: stuk.append(("k", S["lidwoord"][0]))
+            if not na_klinker: zet("k", S["lidwoord"][0])
             continue
-        if lil is not None and not lid and i == lil + 1 and SJ in t: stuk += [("m", S["ل"]), ("s", S["streepje"])]; t = t - {SJ}     # لِلَّيْل: lil-lajl, er is een lam weggelaten
+        if lil is not None and not lid and i == lil + 1 and SJ in t: zet("m", S["ل"]); zet("s", S["streepje"]); t = t - {SJ}     # لِلَّيْل: lil-lajl, er is een lam weggelaten
         lang = _lang(d, i); vol = t & {A, I, U, AN, IN, UN, DOLK}
         if lid and i == lid[0] and c in "اٱ":
-            if i == 0 and not na_klinker: stuk.append(("k", S["lidwoord"][0]))
+            if i == 0 and not na_klinker: zet("k", S["lidwoord"][0])
             continue
         if lid and i == lid[1]:
             n, tn = d[i+1]
-            if I in t: stuk += [("m", S["lidwoord"][1:]), ("s", S["streepje"]), ("k", S["i"])]; continue
-            stuk.append(("m", S[n] if n in ZON and SJ in tn and SU not in t else S["lidwoord"][1:])); stuk.append(("s", S["streepje"])); continue
+            if I in t: zet("m", S["lidwoord"][1:]); zet("s", S["streepje"]); zet("k", S["i"]); continue
+            zet("m", S[n] if n in ZON and SJ in tn and SU not in t else S["lidwoord"][1:]); zet("s", S["streepje"]); continue
         if lang == "stil": pass
-        elif lang: stuk[-1] = ("k", S["lange oe" if lang == "oe" else lang])
-        elif c == "آ": 
-            if i and d[i-1][1] - {SJ} and not (lid and i == lid[1] + 1): stuk.append(("m", S["hamza"]))
-            stuk.append(("k", S["aa"]))
-        elif c == "ة": stuk.append(("m", S["ة vast"] if vol else S["ة los"]))
+        elif lang: stuk[-1][1] = S["lange oe" if lang == "oe" else lang]
+        elif c == "آ":
+            if i and d[i-1][1] - {SJ} and not (lid and i == lid[1] + 1): zet("m", S["hamza"])
+            zet("k", S["aa"])
+        elif c == "ة": zet("m", S["ة vast"] if vol else S["ة los"])
         elif c in "اٱى": pass                                                # draagt alleen de klinker
         elif c in HAMZA and (i == 0 or lid and i == lid[1] + 1): pass          # aan het begin hoor je de hamza in het Nederlands vanzelf: al-asad
-        elif c == "ي" and SJ in t and not vol and i and I in d[i-1][1] and i == len(d) - 1: stuk[-1] = ("k", S["ie"]); continue      # koersie
-        elif c == "ي" and i and I in d[i-1][1]: stuk[-1] = ("k", S["i voor j"]); med(c)
+        elif c == "ي" and SJ in t and not vol and i and I in d[i-1][1] and i == len(d) - 1: stuk[-1][1] = S["ie"]; continue      # koersie
+        elif c == "ي" and i and I in d[i-1][1]: stuk[-1][1] = S["i voor j"]; med(c)
         elif c == "و" and SJ in t and i and U in d[i-1][1]: med(c)
         else: med(c, SJ in t and not (lid and i == lid[1] + 1 and c in ZON and SU not in d[lid[1]][1]))
         if c == "ى" and lang: continue
         for x, k in ((A, "a"), (I, "i"), (U, "oe"), (AN, "a"), (IN, "i"), (UN, "oe")):
             if x in t and not (lang == "stil" and AN in d[i-1][1]) and not (x == A and DOLK in t):
-                stuk.append(("k", S[k])); 
-                if x in (AN, IN, UN): stuk.append(("m", S["ن"]))
-        if DOLK in t: stuk.append(("k", S["aa"]))
-    s = ""
+                zet("k", S[k])
+                if x in (AN, IN, UN): zet("m", S["ن"])
+        if DOLK in t: zet("k", S["aa"])
     stuk = [x for x in stuk if x[1]]
-    for j, (soort, x) in enumerate(stuk):
-        if j and soort == "m" and stuk[j-1][0] == "m" and (stuk[j-1][1][-1] + x[0]).lower() in DUBBELKLANK: s += S["streepje"]
-        s += x
-    return s
+    for a, b in zip(stuk, stuk[1:]):
+        if a[0] == b[0] == "m" and (a[1][-1] + b[1][0]).lower() in DUBBELKLANK: a[1] += S["streepje"]
+    return stuk
+def _woord(w, S, na_klinker): return "".join(x for _, x, _ in _stukken(w, S, na_klinker))
+def hokjes(w):
+    """De ondertitel van een los woord, in hokjes onder de letters: [(tekst, [nummers van de letters erboven, vanaf 0], dik), ...], van de eerste letter naar de laatste.
+    Een hokje hoort bij een letter met zijn teken. Zegt de letter erna zelf niets (hij maakt de klank lang, of het is ة), dan staat het hokje onder allebei:
+    baab = baa | b, ranaa = ra | naa, kitaab = ki | taa | b. Achter elkaar is het precies latijn(w). dik = teken dit hokje met dikke letters."""
+    d = ontleed(w); stuk = _stukken(w, SPELLING); uit = []
+    if not all(is_letter(c) for c, _ in d): raise ValueError(f"{w}: hokjes zijn er voor een los woord")
+    for i in range(len(d)):
+        tekst = "".join(x for _, x, n in stuk if n == i)
+        if tekst or not uit: uit.append((tekst, [i]))
+        else: uit[-1][1].append(i)
+    return [(tekst, n, any(d[i][0] in DIK for i in n)) for tekst, n in uit]
 LEESTEKEN = {"؟":"?", "،":",", "؛":";", "«":"\"", "»":"\""}
 def latijn(w, S=None):
     """de ondertitel, met de spelling uit de tabel bovenaan. Leestekens voor en achter een woord blijven staan (؟ wordt ?)."""
@@ -189,4 +202,5 @@ def latijn(w, S=None):
 if __name__ == "__main__":
     a = sys.argv[1:]; S = PRECIES if "--precies" in a else SPELLING
     for w in [x for x in a if x != "--precies"]:
-        print(w, "|", " ".join(letters(w)), "|", " ".join(f"{c}:{v}" for c, v in vormen(w)), "|", latijn(w, S), "| mist:", "; ".join(f"{c} ({n}): {r}" for n, c, r in mist(w)) or "niets")
+        vak = " ".join(f"[{t}]" + "*" * dik for t, _, dik in hokjes(w)) if all(is_letter(c) for c, _ in ontleed(w)) else "geen los woord"
+        print(w, "|", " ".join(letters(w)), "|", " ".join(f"{c}:{v}" for c, v in vormen(w)), "|", latijn(w, S), "|", vak, "| mist:", "; ".join(f"{c} ({n}): {r}" for n, c, r in mist(w)) or "niets")
