@@ -5,7 +5,7 @@ extends RefCounted
 ## de open deur in de zon, en blijft het palet klein.
 ##   var d := Doek.new(270, 600)
 ##   d.vul(Rect2i(0, 90, 270, 360), MUUR, func(x: int, y: int): return 1)              toon per pixel; null = hier niets
-##   d.vorm(Rect2i(8, 400, 36, 50), POT, binnen, 0, {"lijn": 3})                        een vorm met een donkere rand; binnen(x, y) -> bool
+##   d.vorm(Rect2i(8, 400, 36, 50), POT, binnen, toon)                                  een vorm met een donkere rand; binnen(x, y) -> bool, toon(x, y) -> int
 ##   d.stempel(40, 330, [".a.", "aba"], {"a": [BLAD, 1], "b": [BLAD, 3]})
 ##   d.kleur(x, y, Color.WHITE)                                                         een vaste kleur, waar het licht niets aan verandert
 ##   var img := d.klaar(func(x: int, y: int): return 4.2)                               zoveel trappen onder vol licht; mag een breuk zijn
@@ -55,17 +55,14 @@ func vul(waar: Rect2i, rij: Array, f: Callable) -> void:
 			var t = f.call(x, y)
 			if t != null: zet(x, y, rij, t)
 
-## `toon` is een getal of f(x, y). Opties: lijn (zoveel donkerder is de rand, 3; 0 = geen), licht (de rand boven en rechts, zoveel lichter dan de andere; 1).
-func vorm(waar: Rect2i, rij: Array, binnen: Callable, toon = 0, o := {}) -> void:
-	var lijn: int = o.get("lijn", 3)
-	var licht: int = o.get("licht", 1)
+## Een vorm met een donkere rand, rechts en boven iets lichter; `toon` = f(x, y) voor wat erbinnen ligt.
+func vorm(waar: Rect2i, rij: Array, binnen: Callable, toon: Callable) -> void:
 	for y in range(waar.position.y, waar.end.y):
 		for x in range(waar.position.x, waar.end.x):
 			if not binnen.call(x, y): continue
-			var t: int = toon.call(x, y) if toon is Callable else toon
-			if lijn > 0:
-				if not binnen.call(x - 1, y) or not binnen.call(x, y + 1): t += lijn
-				elif not binnen.call(x + 1, y) or not binnen.call(x, y - 1): t += lijn - licht
+			var t: int = toon.call(x, y)
+			if not binnen.call(x - 1, y) or not binnen.call(x, y + 1): t += 3
+			elif not binnen.call(x + 1, y) or not binnen.call(x, y - 1): t += 2
 			zet(x, y, rij, t)
 
 func stempel(x: int, y: int, rijen: Array, letters: Dictionary) -> void:

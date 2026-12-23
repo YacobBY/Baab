@@ -41,7 +41,7 @@ func _icoon(lettertype: String) -> Image:
 				var u := absf(fposmod(rad_to_deg(z.angle()) + 18.0, 36.0) - 18.0) / 180.0 * PI * z.length()
 				if z.length() > 13.0 or z.y < 1.0: d.zet(x, y, R.DEUR, 3)
 				elif z.length() > 5.0 and u < 0.8 or z.length() > 4.0 and z.length() < 5.4: d.zet(x, y, R.DEUR, 0)
-				else: d.kleur(x, y, Voordeur.GLAS[clampi(int(z.length() / 3.4), 0, 5)])
+				else: d.kleur(x, y, R.GLAS[clampi(int(z.length() / 3.4), 0, 5)])
 	var letter := _letter(lettertype, 39.0, Vector2(MIDDEN, 39.8))
 	var vol: Dictionary = letter[0]
 	var puntje: Vector2 = letter[1].floor() + Vector2(0.5, 0.5)          # op een hele pixel, dan is het rondje rond
@@ -53,7 +53,7 @@ func _icoon(lettertype: String) -> Image:
 	for y in range(40, MAAT):
 		for x in range(20, 46):
 			var af := (Vector2(x + 0.5, y + 0.5) - puntje).length()
-			if af < 3.5: d.kleur(x, y, Voordeur.GLAS[0 if af < 1.5 else 1 if af < 2.6 else 2])      # het puntje is een lichtje
+			if af < 3.5: d.kleur(x, y, R.GLAS[0 if af < 1.5 else 1 if af < 2.6 else 2])      # het puntje is een lichtje
 			elif af < 4.5: d.zet(x, y, R.GOUD, 4)
 			elif af < 7.4 and not vol.has(Vector2i(x, y)) and not vol.has(Vector2i(x, y - 1)) and not vol.has(Vector2i(x, y - 2)): d.tint(x, y, -2 if af < 5.8 else -1)
 	return d.klaar(func(x: int, y: int) -> float: return clampf(1.2 + Vector2(x - 40.0, y - 22.0).length() / 14.0, 0.0, 4.4))

@@ -13,3 +13,4 @@ const GOUD: Array = [Color("#FFFDE8"), Color("#FFF2AE"), Color("#FFDB66"), Color
 const IJZER: Array = [Color("#C6C1D6"), Color("#A6A0BD"), Color("#8883A5"), Color("#6E6A8C"), Color("#5A5776"), Color("#494764"), Color("#3D3C55"), Color("#333249"), Color("#2A293E"), Color("#232233")]
 const VLOER: Array = [Color("#FFF7DC"), Color("#FDEACB"), Color("#F6DABD"), Color("#EAC7B4"), Color("#D8B2AE"), Color("#C09DA9"), Color("#A68AA5"), Color("#8B799D"), Color("#716990"), Color("#59587C")]
 const DAK: Array = [Color("#FFE2C2"), Color("#FDC5A2"), Color("#F3A687"), Color("#E08975"), Color("#C6716A"), Color("#A75F66"), Color("#875162"), Color("#6A465C"), Color("#523C53"), Color("#3F3047")]
+const GLAS: Array = [Color("#FFFDE8"), Color("#FFF4BE"), Color("#FFE58F"), Color("#FFD069"), Color("#F9B656"), Color("#E99C50")]      ## glas waar licht achter brandt: dat blijft altijd zo

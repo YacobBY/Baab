@@ -7,13 +7,12 @@ extends RefCounted
 const Doek := preload("res://beeld1/doek.gd")
 const Groen := preload("res://beeld1/groen.gd")
 const R := preload("res://beeld1/rijen.gd")
-const Voordeur := preload("res://beeld1/voordeur.gd")
 
 const RUIM := 4
 
 static func bouw(stand: String) -> Image:
 	var d := Doek.new(24 + 2 * RUIM, 28 + 2 * RUIM)
-	var glas: Array = Voordeur.GLAS
+	var glas: Array = R.GLAS
 	if stand == "nu": _gloed(d)
 	# de stenen lijst: een boogje van 14 breed
 	for y in range(2, 25):
@@ -48,7 +47,7 @@ static func _diep(x: int, y: int) -> float:
 static func _luik(d: Doek, x: int, y: int, a: float, licht: bool) -> void:
 	var midden := x in [11, 12]
 	var lat := (y - 4) % 3 == 0 and a > 1.0 and not midden
-	if licht and (midden or lat): d.kleur(x + RUIM, y + RUIM, Voordeur.GLAS[0 if midden else 2])
+	if licht and (midden or lat): d.kleur(x + RUIM, y + RUIM, R.GLAS[0 if midden else 2])
 	else: _zet(d, x, y, R.DEUR, 4 if midden and x == 11 else 3 if lat or a < 1.0 else 0 if x == 12 or not licht and (y - 4) % 3 == 1 else 1)
 
 ## Een zachte gloed, doorschijnend.
