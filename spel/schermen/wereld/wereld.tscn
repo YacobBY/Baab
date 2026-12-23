@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://schermen/wereld/wereld.gd" id="1"]
 
-[node name="Wereld" type="Control"]
+[node name="Wereld" type="Control" unique_id=413012746]
 script = ExtResource("1")
