@@ -1,0 +1,6 @@
+OVERDRACHT.md
+tmp/
+__pycache__/
+.godot/
+# bladzijden van Wiktionary, opgehaald door zoekop.py
+gereedschap/woorden/cache_wiktionary/

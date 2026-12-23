@@ -1,0 +1,598 @@
+# Baab: wat een kind leert, en hoe
+
+**Baab** (بَاب, je zegt "baab", het betekent *deur*) is een avonturenspel waarin een kind van zes of zeven de Arabische letters leert herkennen, zeggen en schrijven, en ze daarna achter elkaar leest tot korte woorden. Het is het zusje van Leesspel en leent daar veel van (zie `LENEN.md`). Het eerste verhaal staat helemaal uitgeschreven in `VERHAAL.md`, de zes volgende in het kort in `SEIZOEN.md`. Wat er gemeten is staat in `TECHNIEK.md`.
+
+Woorden die uitleg nodig hebben, één keer:
+- **romp**: een letter zonder zijn puntjes. **tandje**: de smalle vorm die ب ت ث ن ي hebben vooraan en midden in een woord (ٮـ). Alleen aan de puntjes zie je dan wie het is.
+- **lichtje**: een puntje van een letter. In dit spel geven puntjes licht. Het woord betekent nergens iets anders.
+- **groene pijl**: het teken waar je begint, op een bord en in het tekenvlak. Hij wijst de kant op die je gaat.
+- **speldje**: een letter die je kent, als gouden letter op je tas.
+- **gleuf**: de uitgespaarde vorm in het tekenvlak, die het kind met zijn vinger volgiet met licht.
+- **hokje**: een klein vakje onder een Arabische letter, met in gewone letters wat je daar zegt.
+- **de klankregel**: de schrijfwijze in gewone letters. Die komt altijd uit `arabisch.py`, nooit uit het hoofd.
+
+## 1. De beslissingen
+
+| | beslissing | waarom |
+|---|---|---|
+| Naam van het spel | **Baab**, بَاب | Kort, en na vijf minuten leest een kind de naam van zijn eigen spel. In een boek betekent باب ook *hoofdstuk*: elk verhaal is een deur met één woord erop. Wie het leest, mag erdoor |
+| Het maatje | **Stip**, een springmuis | Een Nederlands woord dat zegt wat ze is. Hoe ze in het Arabisch heet (نُقْطَة) schrijft het kind helemaal aan het eind |
+| De stad | heeft een naam die niemand hardop zegt | Hij staat op het grote bord aan de kade en het kind leest hem zelf voor, in verhaal 5: مَنَارَة (vuurtoren). Als titel is dat woord al van anderen |
+| Voor wie | een kind in groep 3 dat nog geen Arabische letter kent, en alleen speelt | Alle uitleg wordt gezegd of getoond. De stem staat altijd aan |
+| Letters eerst | in elk verhaal gaat minstens de helft van alle leesmomenten over één losse letter | Zien, zijn naam roepen, en er gebeurt iets. Woorden komen daarna, kort, en alleen van letters die al thuis zijn |
+| Hoeveel | zeven verhalen van vier letters; een verhaal is vijf hoofdstukjes van ongeveer vijf minuten (geschat, nog niet gemeten) | Zes jaar is te jong voor twintig minuten achter elkaar. Elk hoofdstukje heeft een eigen klein einde |
+| Eerste vier letters | **ا ب ن ر** | Twee letters die alleen in hun puntje verschillen (de grap van het spel), en twee die er nergens op lijken. Geen enkel woord heeft nog een letter in het midden |
+| Verder komen | door te schrijven en te roepen, **nooit door te tikken** | Er is geen knop Klaar en geen andere weg langs het lezen. Hoort het spel het kind niet, dan doet de hand het werk (hoofdstuk 8) |
+| Een tik op een woord | eerst elke letter met zijn naam, dan de stukjes, dan het hele woord | Hetzelfde als in Leesspel: het woord *het* wordt daar "haa, ee, tee, het" |
+| Ondertitel | hokjes onder de letters, in de leesrichting van het Arabisch; een gewone regel kan aan | De eerste speelbare versie heeft allebei, met een knop bij "Voor grote mensen", zodat je het verschil kunt zien |
+| Wie spreekt wat | de dieren praten Nederlands en groeten in het Arabisch; letters en borden zeggen al het Arabisch dat je leest | Zo klinkt de stad Arabisch, en zegt toch nooit een dier een leeswoord voor |
+| Woorden | alleen uit de woordenbank (`gereedschap/woorden/woorden.tsv`); namen uit `namen.tsv` ernaast | Elk woord heeft daar een bron, en de woorden die in een streektaal grof zijn, zijn eruit |
+
+## 2. De wereld in acht regels
+
+1. **In deze stad hangt op alles een bord.** Op de deur staat *deur*, op het fornuis staat *vuur*. De bewoners zijn heel precies: zonder bord beginnen ze nergens aan, en ze doen wat er staat. Dat is geen toveren. Zo gaat dat in een stad vol borden.
+2. **Puntjes zijn lichtjes.** Elke avond geeft elk bord licht. In de nacht waarmee het spel begint gaat de grote lamp van de vuurtoren uit. De lichtjes schrikken, vliegen naar de toren en durven niet terug.
+3. **Zonder lichtje weet een letter niet wie hij is**, en met zijn lichtje op de verkeerde plek is hij iemand anders. Als eerste letter van een woord zijn Baa en Noen hetzelfde tandje. Op de deur van de bordenschilder kwamen de twee lichtjes vanzelf terug, maar één landde boven in plaats van onder. Nu staat er *slagtand*, en daar staat dan een olifant te wachten.
+4. **Lichtjes zijn dol op nieuw.** De schilder van de borden kennen ze al; naar hem luisteren ze niet meer. Jij bent nieuw. Schrijf jij een letter en roep je zijn naam, dan komt zijn lichtje naar huis. Dat jij nog niets kent is hier dus juist goed.
+5. **Elke letter heeft een eigen zeilbootje**, met de letter op het zeil. Een bootje vaart de haven in als iemand zijn letter roept, en het brengt iets mee. 's Nachts, zonder lamp, vinden de bootjes de haven niet. Na elk verhaal liggen er vier bootjes meer aan de kade: daar zie je hoe ver je bent.
+6. **Arabisch staat op een bord, Nederlands in een ballon.** Twee huizen, twee richtingen. Op een bord begin je bij de groene pijl. De twee staan nooit op één regel.
+7. **Elke deur heeft een woord.** Elk verhaal draait om één deur, en het woord erop is de naam van dat verhaal. De laatste deur is die van de lamp, boven in de toren.
+8. **Niemand zegt ooit dat iets fout was.** Schrijf je een andere letter, dan komt die letter even hallo zeggen. Er is geen klok, er zijn geen punten, en je zit nooit vast.
+
+## 3. Letters en woorden per verhaal
+
+| nr | deur (naam van het verhaal) | nieuwe letters | nieuwe tekens | waarom deze vier |
+|---|---|---|---|---|
+| 1 | بَاب baab, deur | ا ب ن ر | het a-streepje; Alif maakt de a lang | twee die alleen in hun puntje verschillen (ب ن) en twee die links geen hand geven (ا ر) |
+| 2 | تُوت toet, moerbeien | ت ي د و | de oe-krul, het i-streepje; Waaw en Jaa maken lang | het tandje krijgt nu ook twee lichtjes, boven of onder; nog twee letters die geen hand geven |
+| 3 | كِتَاب kitaab, boek | م ل س ك | het rondje (stil); Laam en Alif samen (لا); Alif met het vogeltje (أ) | vier zonder puntjes, de gewoonste medeklinkers |
+| 4 | شَمْس sjams, zon | ز ث ش ه | het dubbel-teken | drie oude letters met nieuwe puntjes (ر wordt ز, het tandje wordt ث, س wordt ش) en één nieuwe |
+| 5 | خُبْز choebz, brood | ف ذ ج خ | de ة | klanken die een Nederlands kind bijna allemaal kent |
+| 6 | بَحْر bahr, zee | ح ع غ ق | de hamza (ء); -an in vaste woorden | de vier klanken uit de keel |
+| 7 | ضَوْء daw', licht | ص ط ظ ض | de ى | de vier dikke klanken, met ض als allerlaatste letter |
+
+Nagerekend met `volgorde.py "ا ب ن ر | ت ي د و | م ل س ك | ز ث ش ه | ف ذ ج خ | ح ع غ ق | ص ط ظ ض"`. Dat script telt alleen letters; de tabellen hieronder houden ook rekening met het teken dat nog niet geleerd is.
+
+**Waarom zo.**
+- **Eerst wat een Nederlands kind al kan zeggen.** Tot en met verhaal 5 komen er maar twee klanken die het Nederlands niet heeft (ث en ذ, tong tussen de tanden), en die komen niet samen. Keel en dik komen als het lezen zelf al gaat.
+- **Wat het oor door elkaar haalt komt in de eerste zes verhalen nooit samen nieuw:** س in 3 en ش in 4, ث in 4 en ذ in 5, خ in 5 en ح in 6, ت in 2 en ط in 7. Alleen in verhaal 7 staan de vier dikke klanken bij elkaar; dan leest het kind al zes verhalen lang.
+- **Wat op elkaar lijkt komt wél samen, maar met zijn tweeën, en dat is de les.** ب en ن in verhaal 1, ت en ي in 2, ج en خ in 5, ع en غ in 6. Elke letter ontmoet je alleen, op een eigen plek, in een ander hoofdstukje, met een eigen plaatje. Onderzoek waarschuwt hiervoor (zie risico 1); daarom wordt het in de eerste week gemeten.
+- **De zes letters die links geen hand geven** komen vroeg: ا ر (1), د و (2), ز (4), ذ (5). Woorden als دَار, دُور en وَرْد bestaan dan helemaal uit letters die los staan, net zoals het kind ze leerde.
+- **Verhaal 1 heeft geen letter in het midden van een woord.** Elk woord is een duo en een losse letter, of twee duo's (بَابَا). Dat zijn zeven tekeningen van streken in plaats van tien.
+- **ض als laatste.** Arabisch heet onder sprekers "de taal van de Daad". De laatste letter is dus de letter waar de taal naar genoemd is, en het laatste woord is ضَوْء: licht.
+
+**Niet in dit seizoen:** het lidwoord ال, en zinnen. Alle leeswoorden zijn losse woorden. De laatste letter krijgt geen teken: daar stop je, zoals je een los woord zegt.
+
+Hieronder per verhaal de woorden waar de verhalen uit kiezen. Ze staan allemaal in de woordenbank, de namen in `namen.tsv`, en de kolom "zeg" komt uit `arabisch.py`.
+
+### Verhaal 1: ا ب ن ر (alleen de a)
+
+| Arabisch | zeg | betekenis | Arabisch | zeg | betekenis |
+|---|---|---|---|---|---|
+| بَاب | baab | deur | نَاب | naab | slagtand |
+| نَار | naar | vuur | بَابَا | baabaa | papa |
+
+Erbij: de naam رَنَا (ranaa, Rana), en de klanken بَ نَ رَ (ba, na, ra) en بَا نَا رَا (baa, naa, raa) op de toeter.
+
+Puntjespaar: بَاب en نَاب. Het lichtje van onder naar boven, en een deur is een slagtand.
+
+### Verhaal 2: erbij ت ي د و (de oe en de i)
+
+| Arabisch | zeg | betekenis | Arabisch | zeg | betekenis |
+|---|---|---|---|---|---|
+| تُوت | toet | moerbeien, bessen | دَار | daar | huis |
+| دُور | doer | huizen | نُور | noer | licht |
+| بَنَات | banaat | meisjes | نَبَات | nabaat | planten |
+| يَد | jad | hand | بَرِيد | baried | post |
+| تُرَاب | toeraab | aarde, stof | بَارِد | baarid | koud |
+| بَرَد | barad | hagel | دِينَار | dienaar | dinar (een munt) |
+| وَتَر | watar | snaar | يَا | jaa | hee, o (als je iemand roept) |
+
+Erbij: de namen نُورَا (noeraa, Noera) en يَارَا (jaaraa, Yara).
+
+Puntjespaar: نَبَات en بَنَات. Twee letters ruilen van lichtje, en het bloembed is van de meisjes. En een paar met de lange letter: نَار en نُور (vuur of licht).
+
+### Verhaal 3: erbij م ل س ك (het rondje)
+
+| Arabisch | zeg | betekenis | Arabisch | zeg | betekenis |
+|---|---|---|---|---|---|
+| كِتَاب | kitaab | boek | كَلْب | kalb | hond |
+| سَمَك | samak | vissen | مَلِك | malik | koning |
+| دِيك | diek | haan | كُوب | koeb | beker |
+| كِيس | kies | zak | لَيْل | lajl | nacht |
+| لَا | laa | nee | بَيْت | bajt | huis |
+| بِنْت | bint | meisje | نَبْت | nabt | jonge plantjes, gewas |
+| تَمْر | tamr | dadels | نَمِر | namir | luipaard (vaak ook: tijger) |
+| بُوم | boem | uilen | نَوْم | nawm | slaap |
+| يَوْم | jawm | dag | أَسَد | asad | leeuw |
+| أَرْنَب | arnab | konijn, haas | أَنَا | anaa | ik |
+| مَامَا | maamaa | mama | وَرْد | ward | rozen |
+| بَدْر | badr | volle maan | دَلْو | dalw | emmer |
+| رَمْل | raml | zand | نَمْل | naml | mieren |
+| سَرِير | sarier | bed | لَيْمُون | lajmoen | citroenen |
+| لِسَان | lisaan | tong | يَمَام | jamaam | duiven |
+| وَلَد | walad | jongen, kind | أَمِير | amier | prins |
+| مَرْكَب | markab | boot | بَالُون | baaloen | ballon |
+| بُسْتَان | boestaan | boomgaard, tuin | رَسْم | rasm | tekening |
+| سَلَام | salaam | vrede, hallo | كَبِير | kabier | groot |
+| يَمِين | jamien | rechts | يَسَار | jasaar | links |
+
+Erbij: de naam نَبِيل (nabiel, Nabil).
+
+Puntjesgroepjes: تَمْر en نَمِر (dadels, of toch een luipaard), en بَيْت en بِنْت (huis of meisje). Op die romp past ook نَبْت; dat doet niet mee, want de eerste letter staat vast.
+
+### Verhaal 4: erbij ز ث ش ه (het dubbel-teken)
+
+| Arabisch | zeg | betekenis | Arabisch | zeg | betekenis |
+|---|---|---|---|---|---|
+| شَمْس | sjams | zon | شَاي | sjaaj | thee |
+| سُكَّر | soekkar | suiker | دُبّ | doebb | beer |
+| ثُوم | thoem | knoflook | ثَوْب | thawb | kledingstuk, gewaad |
+| ثِيَاب | thiejaab | kleren | ثَمَر | thamar | vruchten |
+| كَثِير | kathier | veel | زَيْتُون | zajtoen | olijven |
+| زَيْت | zajt | olie | زِرّ | zirr | knoop, knopje |
+| مَوْز | mawz | bananen | لَوْز | lawz | amandelen |
+| كَرَز | karaz | kersen | كَنْز | kanz | schat |
+| مِشْمِش | misjmisj | abrikozen | رُمَّان | roemmaan | granaatappels |
+| سُلَّم | soellam | ladder, trap | دُكَّان | doekkaan | winkeltje |
+| تِنِّين | tinnien | draak | هِرّ | hirr | kater, kat |
+| هُنَا | hoenaa | hier | نَهْر | nahr | rivier |
+| هِلَال | hilaal | maansikkel | هُدْهُد | hoed-hoed | hop (vogel met een kuif) |
+| مُهْر | moehr | veulen | هُوَ | hoewa | hij |
+| هِيَ | hieja | zij | أُمّ | oemm | moeder |
+| رِيش | riesj | veren | شَال | sjaal | sjaal |
+| تَلّ | tall | heuvel | بِيتْزَا | bietzaa | pizza |
+| كُرْسِيّ | koersie | stoel |  |  |  |
+
+Puntjesgroepjes: نَوْم, بُوم, يَوْم en ثُوم (slaap, uilen, dag, knoflook: vier woorden op één romp), en كَبِير en كَثِير (groot of veel). Bij تَمْر en نَمِر komt ثَمَر (vruchten) erbij. ثِيَاب (kleren) schrijft het kind als nieuw bord, aan een waslijn.
+
+### Verhaal 5: erbij ف ذ ج خ (de ة)
+
+| Arabisch | zeg | betekenis | Arabisch | zeg | betekenis |
+|---|---|---|---|---|---|
+| خُبْز | choebz | brood | خَبَّاز | chabbaaz | bakker |
+| فُرْن | foern | oven | فِيل | fiel | olifant |
+| فَم | fam | mond | جَبَل | djabal | berg |
+| جِسْر | djisr | brug | جَرَس | djaras | bel |
+| جَمَل | djamal | kameel | جَزَر | djazar | wortels |
+| جَزِيرَة | djaziera | eiland | جُبْن | djoebn | kaas |
+| تَاج | taadj | kroon | ثَلْج | thaldj | sneeuw |
+| بُرْج | boerdj | toren | دَرَج | daradj | trap |
+| نَجْمَة | nadjma | ster | خَرُوف | charoef | schaap, lam |
+| خَيْمَة | chajma | tent | خِيَار | chiejaar | komkommers |
+| خَوْخ | chawch | perziken | نَخْل | nachl | palmbomen |
+| ذَهَب | dhahab | goud | ذَيْل | dhajl | staart |
+| ذُرَة | dhoera | mais | أُذُن | oedhoen | oor |
+| لَذِيذ | ladhiedh | lekker | مَدِينَة | madiena | stad |
+| مَنَارَة | manaara | vuurtoren | كُرَة | koera | bal |
+| شَجَرَة | sjadjara | boom | زَرَافَة | zaraafa | giraf |
+| دَرَّاجَة | darraadja | fiets | سَيَّارَة | sajjaara | auto |
+| سَفِينَة | safiena | schip | هَدِيَّة | hadieja | cadeau |
+| فَرَاشَة | faraasja | vlinder | مَدْرَسَة | madrasa | school |
+| سَمَكَة | samaka | vis | وَرْدَة | warda | roos |
+| فِنْجَان | findjaan | kopje | دَفْتَر | daftar | schrift |
+| هَاتِف | haatif | telefoon | تِلْمِيذ | tilmiedh | leerling |
+
+Paren: خُبْز en حِبْر (brood en inkt, op dezelfde romp; de ح van *inkt* leert het kind pas in verhaal 6, hier zegt het bord dat woord zelf), en ذَهَب en ذَهَبَ (goud, en *hij ging*: alleen het laatste streepje verschilt).
+
+### Verhaal 6: erbij ح ع غ ق (de hamza)
+
+| Arabisch | zeg | betekenis | Arabisch | zeg | betekenis |
+|---|---|---|---|---|---|
+| بَحْر | bahr | zee | قَلَم | qalam | pen, potlood |
+| قَمَر | qamar | maan | قَلْب | qalb | hart |
+| قَارِب | qaarib | boot | قِرْد | qird | aap |
+| سُوق | soeq | markt | وَرَق | waraq | papier, bladeren |
+| حُوت | hoet | walvis | حَبْل | habl | touw |
+| حِبْر | hibr | inkt | حُرُوف | hoeroef | letters |
+| مِلْح | milh | zout | مِفْتَاح | miftaah | sleutel |
+| تُفَّاح | toeffaah | appels | نَحْل | nahl | bijen |
+| نَحْلَة | nahla | bij | حَقِيبَة | haqieba | tas |
+| حَلَزُون | halazoen | slak | لَوْحَة | lawha | bord, schilderij |
+| عَيْن | 'ajn | oog | عِنَب | 'inab | druiven |
+| عَسَل | 'asal | honing | عَلَم | 'alam | vlag |
+| عُشّ | 'oessj | nest | سَاعَة | saa'a | klok, uur |
+| لُعْبَة | loe'ba | speelgoed, spel | شَارِع | sjaari' | straat |
+| شِرَاع | sjiraa' | zeil | غَيْم | ghajm | wolken |
+| غَنَم | ghanam | schapen | غَزَال | ghazaal | gazelle |
+| غَابَة | ghaaba | bos | غُرَاب | ghoeraab | kraai, raaf |
+| ثَعْلَب | tha'lab | vos | مَاء | maa' | water |
+| سَمَاء | samaa' | lucht, hemel | لَقْلَق | laqlaq | ooievaar |
+| بَبَّغَاء | babbaghaa' | papegaai | شُكْرًا | sjoekran | dank je |
+| مَرْحَبًا | marhaban | hallo, welkom | نَعَمْ | na'am | ja |
+| عَرَبِيّ | 'arabie | Arabisch, Arabier |  |  |  |
+
+Paren: حَبْل en جَبَل (touw en berg), نَحْل en نَخْل (bijen en palmbomen), جَمَل en حَمَل (kameel en lam). En voor het oor: كَلْب en قَلْب (hond en hart).
+
+### Verhaal 7: erbij ص ط ظ ض
+
+| Arabisch | zeg | betekenis | Arabisch | zeg | betekenis |
+|---|---|---|---|---|---|
+| ضَوْء | daw' | licht | نُقْطَة | noeqta | punt, puntje |
+| خَطّ | chatt | lijn, handschrift | قِطّ | qitt | kat, kater |
+| قِطَّة | qitta | poes | قِطَار | qitaar | trein |
+| بَطَّة | batta | eend | مَطَر | matar | regen |
+| طِفْل | tifl | kind | طَبْل | tabl | trommel |
+| طَاوِلَة | taawila | tafel | بِطِّيخ | bittiech | watermeloenen |
+| بَطَاطَا | bataataa | aardappels | طَمَاطِم | tamaatim | tomaten |
+| بِطْرِيق | bitrieq | pinguin | صُوف | soef | wol |
+| صَابُون | saaboen | zeep | صَيْف | sajf | zomer |
+| ضَيْف | dajf | gast | بَصَل | basal | uien |
+| قِصَّة | qissa | verhaal | صِفْر | sifr | nul |
+| صَدِيق | sadieq | vriend | عَصِير | 'asier | sap |
+| حِصَان | hisaan | paard | مِصْبَاح | misbaah | lamp |
+| ظَرْف | zarf | envelop | ظِلّ | zill | schaduw |
+| نَظَّارَة | nazzaara | bril | مِظَلَّة | mizalla | paraplu, parasol |
+| ضِفْدَع | difda' | kikker | أَرْض | ard | grond, aarde |
+| ضَبَاب | dabaab | mist | ضَحِك | dahik | gelach |
+| حَلْوَى | halwaa | snoep | صُنْدُوق | soendoeq | kist, doos |
+| صَوْت | sawt | stem, geluid |  |  |  |
+
+Paar: صَيْف en ضَيْف (zomer en gast).
+
+### Borden waar het kind zelf de puntjes kiest
+
+Op een **puntjesbord** staat een woord met een letter zonder lichtje, meestal een tandje, en het kind kiest zelf waar de lichtjes komen. De stad doet wat er staat. Dat is de grap van het spel, en dus mag er nooit iets naars ontstaan.
+
+- **Het bord zegt alleen de woorden uit zijn groepje** (`puntjes.tsv`). Maakt het kind met een letter die het kent iets anders, dan zegt die letter zijn naam, Stip zegt "Hoi Taa!", en het lichtje zweeft weer op. Maakt het een letter van later, dan zegt Stip: "Die komt later."
+- **Zijn er twee tandjes, dan liggen er precies twee lichtjes klaar**, één voor boven en één voor onder. Het kind ruilt ze alleen om. Zo blijven bij نَبَات en بَنَات alleen die twee woorden over.
+- **Wat naar kan worden staat vast.** `puntjes.py --uit` toont alles wat op een romp kan ontstaan, en `--gevaar` wat daarvan naar is. Bij بَيْت en بِنْت staat daarom de eerste Baa vast, en kiest het kind alleen het tweede tandje. Woorden als نُور, فِيل, نَمْل, سِرّ, خَبَّاز en خِيَار komen nooit op een puntjesbord.
+- Horen er bij het andere woord andere klinkertekens (نَوْم en بُوم), dan springen die vanzelf mee.
+- **Op elk ander bord schrijft het kind in het tekenvlak, en alleen de letter die er hoort springt in het bord.** Een andere letter komt hallo zeggen en gaat weer weg; er staat dus nooit een woord dat niemand bedoelde. Dat is nodig: نَار wordt met een puntje onder een woord voor een kroeg, en de naam رَنَا wordt met een puntje op de eerste letter een naar woord. Beide staan in `grof.txt`.
+
+| verhaal | puntjesbord | wat er gebeurt |
+|---|---|---|
+| 1 | بَاب / نَاب | de deur van de werkplaats, met een olifant ervoor |
+| 2 | نَبَات / بَنَات | het bloembed waar drie zusjes in zitten |
+| 3 | تَمْر / نَمِر; بَيْت / بِنْت | de dadelkraam waar niemand durft te kopen; het huis van Baba |
+| 4 | نَوْم / بُوم / يَوْم / ثُوم; كَبِير / كَثِير | het bed van de beer: vol uilen, klaarlichte dag, of knoflook; je vraagt één groot ijsje en krijgt er twintig kleine |
+| 6 | نَحْل / نَخْل; حَبْل / جَبَل | honing uit een palmboom; een kist waar *berg* op staat en die niemand durft te openen |
+| 7 | صَيْف / ضَيْف | het is zomer; en als de laatste letter thuis is, staat er *gast*: dat ben jij |
+
+## 4. Hoe een kind een letter leert
+
+**Van eerste ontmoeting tot zelf schrijven, in acht stappen.** Samen ongeveer vijf minuten per letter, verspreid over het verhaal.
+
+1. **Vinden.** Ergens in de wereld staat een ding dat de vorm van de letter heeft, en waarvan de Nederlandse naam met zijn klank begint. Het gloeit zacht. Een tik, en het wordt de letter. Een plaatje ín de vorm van de letter werkte in onderzoek beter dan een plaatje ernaast (Shmidman en Ehri).
+2. **Horen en nazeggen.** De letter krijgt ogen. Stip zegt de naam en de klank apart: "Hij heet Baa. Hij zegt: b." De naam klinkt kort, met een hikje aan het eind (baa'), zodat hij anders is dan de lange klank (baaa). Het kind zegt de naam na. De letter stuitert.
+3. **Gieten.** Het tekenvlak, met de gleuf en de groene pijl waar je begint. Eerst de romp, dan de puntjes. Bij elk puntje komt er een lichtje van de toren aanvliegen, en Stip roept: "Stip!"
+4. **Zijn bootje.** Op zee wacht een zeilbootje met de letter op het zeil. Het kind roept, en het bootje vaart binnen.
+5. **In een woord.** De letter springt in een bord en verandert daar van vorm. Later schrijft het kind hem zelf in het bord, in de vorm van die plek.
+6. **Lezen.** Het allereerste woord, en het eerste bord dat het kind helemaal zelf schreef, doet het bord voor: eerst de namen van de letters, dan de stukjes. Daarna leest het kind zelf: de letters lichten op zonder geluid, en hulp komt alleen als het stil blijft.
+7. **Uit het hoofd.** Aan het eind van het verhaal, 's nachts, groot in de lucht, zonder gleuf. Lukt het niet, dan komt de hulp vanzelf terug: eerst de pijlen, dan de gleuf.
+8. **Terugzien.** Elk hoofdstukje begint met de letters die er al zijn: op zeilen, op je tas, op borden. En in elk volgend verhaal zit de letter in nieuwe woorden.
+
+**De plaatjes voor de eerste acht.** Het zijn voorstellen: ze moeten over het echte lettertype getekend worden en met kinderen geprobeerd.
+
+| letter | ding in de wereld | klank | wat Stip zegt |
+|---|---|---|---|
+| ا | de hoge meerpaal op de kade, met een meeuw erop die "aaa" roept | aa | "Alif is lang en recht." |
+| ب | de sloep met één boei eronder | b | "Baa: de boot met de boei eronder." |
+| ن | het nest op de schoorsteen, met één ei | n | "Noen: één ei in het nest." |
+| ر | de trapleuning waar Rana vanaf glijdt | r | "Raa roetsjt naar beneden." |
+| ت | een theeblad met twee glazen erop | t | "Taa: twee glazen thee." |
+| ي | een hand met twee jojo's eronder | j, ie | "Jaa heeft twee jojo's." |
+| د | een schuin dakje | d | "Daal is een dak." |
+| و | een worm met een dikke kop | w, oe | "Waaw de worm zegt woe." |
+
+Elk zinnetje zegt drie dingen tegelijk: de klank, hoeveel puntjes, en waar ze zitten. De meeuw op de paal komt in verhaal 3 terug: een Alif met een vogeltje op zijn kop is أ. Voor klanken die het Nederlands niet heeft laat het plaatje zien hoe je mond het doet: ث heeft drie puntjes en is de eerste klank van ثَلَاث (drie); ح is warme adem op een koude ruit; غ is gorgelen; ع is het oog, want عَيْن betekent oog en zo heet de letter ook.
+
+**Dat een letter er in een woord anders uitziet.** Geen tabel van vier vormen, maar twee regels en een paar eigenwijzen.
+- *Regel 1: letters geven elkaar een hand.* Vooraan en in het midden maakt een letter zich smal en steekt hij een arm uit. Achteraan, of alleen, mag hij zijn staart laten zien. Het kind ziet dat gebeuren: de letter die het net schreef springt in het bord, trekt zijn staart in en pakt zijn buur vast. De eerste woorden zijn uitgerekt met het verbindingsstreepje (zie `TECHNIEK.md`): dat streepje ís de arm, en zo blijft elk puntje boven zijn eigen letter.
+- *Regel 2: zes letters geven links geen hand.* Ze hebben links een glas thee vast, en morsen willen ze niet: ا د ذ ر ز و, de zes theedrinkers. Rechts pakken ze gewoon een hand aan. Na een theedrinker begint de volgende letter opnieuw, alsof hij vooraan staat.
+- *Smal is niet hetzelfde als los.* Los zijn Baa en Noen goed uit elkaar te houden: Baa is een platte boot, Noen een diep nest. Alleen als tandje, vooraan en in het midden, zijn ب ت ث ن ي gelijk. Puntjes kiezen doet het kind dus altijd op een tandje, nooit op een losse letter.
+- *De eigenwijzen* krijgen elk hun eigen moment: ه met vier gezichten, ع en غ met een open en een dichte kop, ك die achteraan een krulletje in zijn buik draagt, ي die los heel anders is dan als tandje, en ل en ا die elkaar omhelzen tot لا.
+- **بَاب is het beste eerste woord dat er is.** Het laat in drie letters alles zien: je begint rechts, de eerste Baa is smal en de laatste heel, Alif geeft links geen hand, en het puntje zit bij allebei de Baa's op dezelfde plek.
+
+**Van rechts naar links, terwijl school net van links naar rechts leert.**
+- Elk bord heeft rechts een groene pijl die naar links wijst: daar begin je. Het is dezelfde pijl als in het tekenvlak, dus lezen en schrijven beginnen met hetzelfde teken. Een pijl en geen stip: in dit spel is elke stip een letter.
+- Geen stem zegt ooit links of rechts (pas in verhaal 3 staan die twee woorden op een bord, in het Arabisch, met een pijl van licht erbij), en "vooraan" is op school links. Stip wijst, of zegt "hier", "de eerste", "de volgende".
+- Stip hupt onder de letters mee, van rechts naar links, en zo lichten ze ook op.
+- Arabisch en Nederlands staan nooit op één regel: bord en ballon.
+- De hokjes van de ondertitel staan in de volgorde van het Arabisch.
+- In de wereld kom je rechts binnen en ligt het doel links: de haven rechts, de poort links, en helemaal links de toren. Je loopt het hele seizoen met de letters mee.
+- Kinderen van zes die twee schriften leren halen de richtingen hooguit kort door elkaar (Kenner; en een oudere proef met kinderen die Engels en Hebreeuws lazen). Daarom overal dat ene vaste teken.
+
+## 5. De klinkertekens
+
+**Het idee dat het kind meekrijgt:** de kleine tekens zijn de kleintjes van Alif, Waaw en Jaa. Klein teken, korte klank. Komt de grote letter erbij, dan wordt de klank lang. Zo zijn de tekens ook ooit bedacht: de oe-krul is een kleine و, het a-streepje een kleine liggende ا.
+
+| verhaal | teken | het kind noemt het | wat het doet |
+|---|---|---|---|
+| 1 | بَ en بَا | het a-streepje (boven) | ba; met Alif erbij baa |
+| 2 | بُ en بُو | de oe-krul (boven) | boe; met Waaw erbij lang |
+| 2 | بِ en بِي | het i-streepje (onder) | bi; met Jaa erbij bie |
+| 3 | بْ | het rondje | stil: geen klank erbij. Ook بَيْ (baj) en بَوْ (baw) |
+| 3 | أ | Alif met het vogeltje | vooraan in een woord: a, of oe. Met het vogeltje eronder (إ): i |
+| 4 | بّ | het dubbel-teken | de letter twee keer: دُبّ |
+| 5 | ة | Haa met de twee lichtjes van Taa | aan het eind van een woord: a |
+| 6 | ء | de hamza, het vogeltje alleen | een hikje; zit ook op و of ي |
+| 6 | ـًا | twee streepjes | an, alleen in شُكْرًا en مَرْحَبًا |
+| 7 | ى | Jaa zonder lichtjes, achteraan | aa |
+
+- **De toeter.** Op het dak van Baba staat een koperen toeter met een leitje. Hij zegt wat erop staat. Het kind schrijft zelf het streepje boven de letter, en de toeter stoot: "ra!" Komt Alif erachter, dan toetert hij lang: "naaa!" Kort teken, korte stoot; lange letter, lange stoot. Rana sleept hem mee naar elk volgend verhaal: in verhaal 2 zegt hij "boe" en "boeoe", zoals een echte scheepstoeter. Bij het rondje zwijgt hij, bij het dubbel-teken stoot hij twee keer.
+- **Eerst zien, dan schrijven.** In de eerste drie hoofdstukjes van verhaal 1 springt het a-streepje vanzelf op het bord: baab, naab en naar zijn alle drie lang, dus kort en lang is nog niet nodig. In hoofdstukje 4 komt de toeter, vlak voor het eerste woord met een korte klank (رَنَا). Vanaf dan schrijft het kind elk teken zelf, na de letter. Het krijgt ze dus niet cadeau, en het hoort het verschil terwijl het schrijft.
+- **Altijd alle tekens**, het hele seizoen. De echte namen (fatha, kasra, damma, soekoen, sjadda) staan bij "Voor grote mensen"; de Arabische les gebruikt ze ook.
+- Leeswoorden staan groot, zodat de tekens op een telefoon te zien zijn (`TECHNIEK.md`: onder de 40 eenheden lukt dat niet).
+
+## 6. De ondertiteling
+
+**Het gevaar** is dat het kind alleen de gewone letters leest. Bij een regel onder het woord gebeurt dat zeker, en dan leest het ook nog Nederlands: دَار wordt "daar", نَار "naar", تُوت "toet".
+
+**De oplossing: geen regel, maar hokjes.** Onder elk stukje van het Arabische woord hangt een hokje met wat je daar zegt, in de volgorde van het Arabisch.
+- Een hokje hoort bij een letter met zijn teken: onder بَ hangt `ba`. Maakt de volgende letter de klank lang, dan is het één breed hokje onder allebei: onder بَا hangt `baa`. Een breed hokje is dus een lange klank. Zo zie je ook de lange oe, die in het Nederlands geen eigen spelling heeft.
+- بَاب krijgt twee hokjes: `baa` en `b`. رَنَا: `ra` en `naa`. كِتَاب krijgt er drie: `ki`, `taa`, `b`. بِنْت ook: `bi`, `n`, `t`.
+- Wie de hokjes van links naar rechts leest, leest onzin. Wie bij de groene pijl begint en met het Arabisch meegaat, leest het woord. De ondertitel leert zo de richting in plaats van hem tegen te werken.
+- **Het hele woord in gewone letters staat er alleen op het moment dat het bord het zegt**, en dan in de ballon van Stip, in de kleur van de hokjes (baab). In een ballon lees je zoals op school; onder een bord ga je met het Arabisch mee. De hokjes zelf schuiven niet samen: dan zou er "bbaa" staan. Het is voor de ouder ernaast, die geen Arabisch leest. Het kind hoort op dat moment het Arabisch, dus "daar" is dan geen Nederlands woord.
+- Bij het eerste bord wijst Stip de hokjes één keer aan: "Hieronder staat hoe je het zegt."
+- Wat een woord betekent staat nergens in letters: dat is een plaatje van licht boven het bord, en één Nederlandse zin van een dier ("Baab. Dat is een deur.").
+
+**Hoe hij verdwijnt.** Het spel houdt per letter en per teken bij hoe vaak het kind hem schreef, zoals Leesspel dat al doet (0 = overtrekken, 1 = met alleen de pijlen, 2 of meer = uit het hoofd).
+- Nieuw: het hokje staat er vol.
+- Eén keer geschreven met alleen de pijlen: het hokje is licht en klein.
+- Uit het hoofd geschreven, en in een woord gelezen zonder erop te tikken: het hokje is een klein rondje. Een tik en het is er weer even.
+- Een hokje verdwijnt pas als het kind de letter én zijn teken kent. Voor een teken is twee keer schrijven zonder gleuf genoeg. In een woord met één nieuwe letter staat dus maar één hokje: de rest móet het kind van het Arabisch lezen.
+- Tikt een kind bij een bekende letter twee keer om hulp, dan komt het hokje stil terug. Niemand zegt er iets van.
+
+**De knop.** Bij "Voor grote mensen" zijn er twee standen: *hokjes die meegroeien* (standaard) en *gewone regel* (het hele woord onder het bord, altijd). De eerste speelbare versie heeft ze allebei, zodat een volwassene en een kind zelf kunnen zien wat werkt.
+
+**Klanken die het Nederlands niet heeft.** Eén regel: de dichtste Nederlandse letter, **dik** getekend. Zonder puntje eronder: in een spel waar puntjes het verschil maken zou dat verwarren. Het kind leert: dik is dezelfde klank, maar dieper of zwaarder. Een hokje dat zacht deint betekent: tik en luister, deze kent je mond nog niet. Dat doen de dikke hokjes, en ook die van ث ذ ق en غ. Juist `th` leest een kind anders als een gewone t. De echte klank leert het kind van de stem en van het plaatje bij de letter, niet van het hokje. (Boeken over Arabisch schrijven ḥ, ṣ, ḍ; dat staat bij "Voor grote mensen".)
+
+**Alle achtentwintig letters.** De kolom "hokje" is wat `arabisch.py` geeft. Dik is geen andere spelling maar een manier van tekenen: het scherm tekent het hokje van ح ص ض ط ظ ع dik. De naam komt uit hetzelfde script; een sterretje daar betekent hier dik.
+
+| letter | naam | hokje | houvast in het Nederlands |
+|---|---|---|---|
+| ا | alif | aa | maan; met het vogeltje, vooraan in een woord: a, i of oe |
+| ب | baa | b | boot |
+| ت | taa | t | tak |
+| ث | thaa | th | bestaat niet: tong tussen je tanden en blazen. Niet de t van thee |
+| ج | djiem | dj | djembé, jungle |
+| ح | **h**aa | **h** | bestaat niet: warme adem op een ruit |
+| خ | chaa | ch | lach, acht |
+| د | daal | d | dak |
+| ذ | dhaal | dh | bestaat niet: tong tussen je tanden en zoemen |
+| ر | raa | r | de r voor in je mond, die rolt |
+| ز | zaaj | z | zon |
+| س | sien | s | sok |
+| ش | sjien | sj | sjaal |
+| ص | **s**aad | **s** | dikke s |
+| ض | **d**aad | **d** | dikke d |
+| ط | **t**aa | **t** | dikke t |
+| ظ | **z**aa | **z** | dikke z |
+| ع | **'**ajn | **'** | bestaat niet: een kneepje in je keel. Het hokje is een dik haakje |
+| غ | ghajn | gh | gorgelen; de zachte g komt in de buurt |
+| ف | faa | f | fiets |
+| ق | qaaf | q | bestaat niet: een k achter in je keel |
+| ك | kaaf | k | kat |
+| ل | laam | l | lamp |
+| م | miem | m | maan |
+| ن | noen | n | neus |
+| ه | haa | h | huis |
+| و | waaw | w, of oe | water; als lange letter: boer |
+| ي | jaa | j, of ie | jas; als lange letter: vier |
+
+| teken | hokje | klinkt als |
+|---|---|---|
+| a-streepje | a | kat |
+| a-streepje met Alif | aa | maan |
+| i-streepje | i | kip |
+| i-streepje met Jaa | ie | vier |
+| oe-krul | oe | boek |
+| oe-krul met Waaw | oe, in een breed hokje | boer |
+| a met Jaa en rondje | aj | haai, maar kort |
+| a met Waaw en rondje | aw | de au van auto komt in de buurt |
+| rondje | niets erbij | de letter alleen |
+| dubbel-teken | de letter twee keer | doebb |
+| twee streepjes | an | |
+| ة aan het eind | geen eigen letter: de a ervoor is het eind | manaara |
+| hamza | ' (dun) | een hikje; vooraan in een woord schrijf je niets |
+
+## 7. Wat een tik doet
+
+| je tikt op | wat er gebeurt |
+|---|---|
+| een losse letter (op een zeil, op je tas, in de wereld) | hij licht op, wiebelt, en zegt zijn naam en zijn klank: "baa. b." |
+| een woord (ernaast, of op de groene pijl) | Stip hupt naar de pijl. **Eerst** licht elke letter om de beurt op en zegt zijn **naam**: "baa, alif, baa." **Dan** lichten de stukjes op, met hun hokjes: "baa… b." **Dan** zegt het bord het hele woord, het staat zolang in de ballon van Stip, en het plaatje van licht verschijnt |
+| nog een keer op hetzelfde woord | het bord zegt meteen het hele woord |
+| een letter in een woord | hij licht op, zegt zijn naam en dan wat hij daar zegt, met zijn teken: "baa… ba." Zijn hokje wordt even groot |
+| nog een keer op die letter (of vasthouden) | hij stapt uit het woord in zijn eigen losse vorm, toont zijn plaatje, en stapt terug |
+| een hokje | hetzelfde als de letter erboven |
+| een ding in de wereld | een grapje; een ding met een bord fluistert zijn woord |
+| een dier | het zegt zijn laatste zin nog eens |
+| Stip | een hint, in drie treden: eerst op welke plek, dan bij wie of wat, dan hupt ze ernaartoe. Nooit wát je moet doen. Ze zegt in het eerste hoofdstukje één keer dat dit kan. Wacht het spel op een tik en doet het kind tien tellen niets, dan komt de hint vanzelf |
+
+- Bij een lange klank lichten de twee letters na elkaar op terwijl de klank doorloopt: bij "baa" eerst ب, dan ا. De لا licht in één keer op.
+- De namen staan er eerst, want zo leert het kind dat een woord uit letters bestaat die het kent. De stukjes staan ertussen, want aan "baa, alif, baa" hoor je het woord nog niet.
+- **Een tik brengt het verhaal nooit langs een bord.** Tikken is rondlopen, iets pakken, een dier aanspreken, iets uitproberen, en hulp. Terwijl het spel na een tik iets zegt is het oor dicht: het spel kan zichzelf niet horen. Een ballon gaat vanzelf verder als de stem klaar is.
+
+## 8. Roepen, het oor, en spelen zonder microfoon
+
+**Wat er gemeten is** (`TECHNIEK.md`): het oor verstaat bij echte kinderen 69 % van de losse letternamen en 79 % van de korte woorden, en kiest in 3 tot 5 % van de gevallen een verkeerde. Dat is goed genoeg om te antwoorden, en nooit genoeg om iets van te laten afhangen. Daar is alles hieronder op gebouwd.
+
+**Zo gaat roepen.** Is een letter of bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip: haar oren gaan rechtop en ze houdt een poot achter haar oor.
+
+| het oor hoort | wat er gebeurt |
+|---|---|
+| een stem die het goede zegt, of iets dat erop lijkt | het antwoord komt meteen: de letter stuitert, het bootje vaart, het bord gaat aan |
+| een stem, maar het herkent hem niet | de letter zegt zacht alleen zijn klank ("b…") en wacht nog één keer. De tweede stem telt altijd. Zei de letter net zelf zijn naam (de eerste ontmoeting), dan telt elke stem meteen |
+| ander geluid, of een stem korter dan ongeveer een vijfde tel (de naam van een letter is kort: meet dit eerst) | niets. Het oor heeft een onderdeel dat een stem van ander geluid scheidt |
+| het spel zelf | niets. Zegt het spel iets, ook na een tik, dan is het oor dicht tot een halve tel erna |
+| zes tellen niets | de letter zegt zacht zijn naam en wacht weer. Bij een woord: eerst de namen van de letters, zes tellen later de stukjes |
+| nog eens zes tellen niets | het tekenvlak komt. Het kind schrijft de letter (bij een woord: de eerste letter, die oplicht; het kind schrijft hem los, zoals het hem leerde), en dan zegt de letter of het bord het zelf, hard, en het gebeurt |
+
+- **Hoort het spel je stem niet, dan doet je hand het.** Er is geen knop Klaar. Wie niet roept, schrijft. Wachten helpt dus niet, en vastzitten kan niet.
+- **Niemand schrijft dubbel of wacht lang.** Is de letter nieuw, dan volgt het gieten toch al, en dat telt. Schreef het kind de letter net, dan telt dat. In een rijtje (letters wekken, bootjes) schrijft een stil kind één letter. En wie in een hoofdstukje al twee keer stil bleef, krijgt het tekenvlak er meteen bij.
+- **De kaartjes.** Het oor krijgt altijd mee wat het kan verwachten: wat er aan de beurt is, en twee vaste woorden die er niet op lijken (شَمْس en قَمَر; is een van die twee zelf het leeswoord, dan فِيل). Elk antwoord telt voor wat er aan de beurt is. Het kind hoeft dus nooit tussen twee gelijkende klanken te kiezen.
+- **Alleen bij bootjes kiest het oor**, tussen de letters op de zeilen: het bootje dat het hoorde vaart binnen. Deze liggen daarom nooit samen op zee: ه en ح, ت en ط, س en ص, د en ض, ز en ظ, س en ش, خ en ح.
+- Niemand zegt ooit dat een klank fout was.
+- Kiezen doet het kind met zijn hand, door te schrijven (hoofdstuk 9), nooit met zijn stem.
+
+**Zonder microfoon.** Op het beginscherm vraagt Stip eerst om een groot mens, die de vraag van het toestel voorleest. Komt er geen antwoord, of geeft het toestel geen microfoon (geweigerd, kapot, of een browser die het niet kan):
+- Stip zegt één keer: "Ik hoor je niet. Vraag een groot mens." In de hoek staat een klein oor met een streepje erdoor. Een tik daarop vraagt het opnieuw, en legt een groot mens in twee regels uit wat er nodig is.
+- Het spel probeert het vanzelf weer aan het begin van elk hoofdstukje.
+- Het verhaal wacht niet. Elk roepmoment begint dan meteen bij het tekenvlak, met dezelfde uitzonderingen als hierboven. Bij bootjes komt eerst de letter die het verhaal nodig heeft. Een kind zonder microfoon schrijft dus meer (in verhaal 1 ongeveer twaalf letters), en mist niets van het verhaal.
+- Is het oor nog niet geladen, dan telt tot die tijd elke stem. Het verhaal wacht nooit op laden.
+
+## 9. Schrijven: elf manieren, en in welk verhaal
+
+Schrijven met je vinger is het hart van het spel. In verhaal 1 zitten vijf manieren; elk wonder gebeurt daar één keer, en goed. De rest komt later, een of twee per verhaal.
+
+| nr | wat het kind doet | waarom het anders is | eerst in | nieuw te bouwen |
+|---|---|---|---|---|
+| 1 | **Licht gieten in de gleuf.** Romp, dan puntjes; bij elk puntje komt een lichtje aanvliegen | de vaste leerweg: overtrekken, pijlen, uit het hoofd | 1 | nee: het tekenvlak van Leesspel. Wel: de puntjes apart tellen, en pijlen in plaats van stippen |
+| 2 | **In het bord schrijven.** Eerst één letter in het gat, in de vorm van die plek; later een heel bord, van rechts naar links. Elke letter pakt de vorige vast, of niet, als dat een theedrinker is | je schrijft de smalle vorm, en je ziet het vasthouden ontstaan | 1 | ja: het bord met gaten in de vorm van de plek |
+| 3 | **Een klinkerteken op de toeter.** Een streepje boven of onder, en de toeter zegt iets anders. Daarna schrijft het kind het teken ook op elk bord | je schrijft geen letter maar een klank, en je hoort wat je hand doet | 1 | ja, klein |
+| 4 | **In de lucht schrijven.** Groot, uit het hoofd, in de nachtstijl die het tekenvlak al heeft. De lichtjes in de toren zien het en komen. Het is ook hoe je zwaait naar een bootje dat te ver weg is, en wat het kind doet als het spel zijn stem niet hoort | de toets, zonder dat het een toets is: het slot van elk verhaal | 1 | nee |
+| 5 | **Je eigen bord schilderen.** Met de kwast, in een kleur die jij kiest. Jouw eigen streken blijven hangen: in elk volgend verhaal hangt dat bord er nog, in jouw hand | het blijft, en het is van jou | 1 | ja: de streken bewaren en opnieuw tekenen |
+| 6 | **Puntjes kiezen op een tandje.** De romp ligt er, jij zet alleen de lichtjes, en wie erbij hoort komt kijken | je schrijft bijna niets en leert het meeste; elk aantal is iemand | 2 (in 1 alleen op de deur) | ja: het puntjesoordeel |
+| 7 | **Vegen op de beslagen ruit.** Je veegt de vorm in de wasem, en door wat je schoonveegt zie je het ding dat erachter staat | het plaatje zit ín de letter; er is geen goed of fout, alleen kijken | 2 | ja, klein: een masker op het tekenvlak |
+| 8 | **Wat je schrijft, groeit.** De naam op het stokje, en de tuinman geeft die plant eindelijk water | je ziet meteen wat je hand deed | 2 | nee |
+| 9 | **Kiezen door te schrijven.** Links of rechts om? Schrijf de letter die jouw keuze maakt | kiezen zonder tikken | 3 | nee |
+| 10 | **De knikkerbaan.** De letter is de goot die je zelf schrijft, het puntje is de knikker | je voelt de richting van de streek: een knikker rolt maar één kant op | 4 | ja |
+| 11 | **Je eigen naam.** Helemaal aan het eind, op een bord voor je eigen deur. Het spel keurt hem niet: het hangt hem op | het is van jou | 7 | nee |
+
+De schrijfspelletjes van Leesspel passen er zo bij: "De letter is weg" wordt hier "Het puntje is weg".
+
+**Hulp bij het schrijven**, altijd in dezelfde drie treden: de gleuf (overtrekken), alleen de pijlen (een groen pijltje waar elke streek van de romp begint; de puntjes zet het kind zelf), en uit het hoofd. De losse vorm van elke letter doorloopt ze alle drie binnen het verhaal. Gaat het uit het hoofd twee keer mis, dan komen de pijlen terug, en daarna de gleuf. Niemand zegt er iets van.
+
+## 10. De figuren
+
+In verhaal 1 vier dieren met een stem, en de letters. In beeld zijn er nooit meer dan twee dieren naast Stip en jou; een slurf over de dakrand telt mee.
+
+| wie | plaatje | karakter | stem | zinnen |
+|---|---|---|---|---|
+| **Jij** | een jong konijn met een schoudertas | zegt zelf niets: jouw stem is die van het kind | | |
+| **Stip**, het maatje | springmuis: de muis van Leesspel met lange achterpoten en een ronde pluim aan haar staart, als een stip | nichtje van Komma, de muis uit Leesspel. Hupt, staat nooit stil, telt alles. Vindt het kleinste het belangrijkst. Roept "Stip!" bij elk lichtje dat landt | Nederlands, licht en vlug | "Klein is niet niks." / "Mijn neef Komma wacht graag. Ik niet." / "Die komt later." |
+| **Baba**, de bordenschilder | poes, rossig, blauw schort, verf aan zijn staart | schildert met zijn staart. Rustig, trots op zijn vak. Kan niets beginnen zonder thee. Durft niet omhoog, en dat voor een poes | Nederlands, warm en traag. Arabisch: مَرْحَبًا (hallo), يَا سَلَام (tjonge!) | "Honderd borden. Eén staart." / "Zonder thee geen bord." / "Eerst lezen. Dan pas doen." |
+| **Rana**, zijn dochter | poesje met een rode strik | verstopt zich overal en springt eruit. Glijdt van alles af. Jokt een heel klein beetje als dat handig is | Nederlands, een kinderstem. Arabisch: أَنَا هُنَا (ik ben hier!), يَا بَابَا (papa!), هَيَّا (kom!), لَا (nee), أَنَا رَنَا (ik ben Rana) | "Dit is mijn hut." / "Niet verder vertellen." |
+| **Nabil**, de havenmeester | olifant met een blauwe pet | groot, beleefd, neemt alles letterlijk en gelooft elk bord. Zegt sorry tegen deuren | Nederlands, laag en zacht. Arabisch: مَرْحَبًا, آسِف (sorry), شُكْرًا (dank je) | "Slagtand. Ik heb er twee. Dus ze bedoelen mij." / "Roep jij ze? Ik sjouw." |
+| **De letters** Alif, Baa, Noen, Raa | de letter zelf, met ogen; de puntjes zijn lichtjes | zeggen alleen hun eigen klank en naam; de naam kort, met een hikje aan het eind. Baa stuitert, Alif staat stijf rechtop met zijn glas thee, Noen neuriet, Raa glijdt overal vanaf | Arabisch, ingesproken door een mens | "b." / "baa'!" |
+
+In een raam van de toren, zonder stem: **de lampwachter**, een oude schildpad. Elk verhaal zit hij een verdieping lager. Waarom, blijkt aan het eind (`SEIZOEN.md`).
+
+- **Hoe begrijpt het kind alles?** Elke uitleg is een gesproken Nederlandse zin van hoogstens negen woorden. Elk Arabisch woord komt met het ding zelf of met een plaatje van licht, en met één Nederlandse zin erna. Zegt een dier iets in het Arabisch, dan blijkt uit wat er gebeurt wat het betekent, en Stip antwoordt in het Nederlands ("Hallo Baba!").
+- **Een dier leest nooit een bord voor.** Een leeswoord klinkt voor het eerst uit de letters en het bord zelf. Pas als het kind het gelezen heeft mag een dier het ook roepen (Rana roept "jaa baabaa!" nadat het kind بَابَا las).
+- **In een ballon met Arabisch** staat de klankregel uit het script (marhaban), in de kleur van de hokjes. Zo weet een kind: deze kleur is hoe je Arabisch zegt.
+- **Baba is de meester, jij de leerling.** Hij doet voor hoe je een kwast vasthoudt; jij brengt zijn lichtjes terug.
+- **Niemand vertelt hoe het kind schrijft of leest.** Geen "goed zo", geen "bijna". Wie blij is, is blij omdat de deur open is.
+- **De namen** in de ballonnen staan zoals ze in Nederland op school geschreven worden: Rana, Noera, Yara, Baba, Nabil. Op de borden staat het Arabisch (`namen.tsv`): رَنَا kan het kind in verhaal 1 lezen, نُورَا en يَارَا in verhaal 2, نَبِيل in verhaal 3.
+- **Geen hond als hoofdfiguur.** Het woord voor hond is in veel landen ook een scheldwoord (`WEGGELATEN.md`), en niet in elk huis is een hond welkom. Een konijn is overal goed, en in verhaal 3 leest het kind wat het zelf is: أَرْنَب.
+
+## 11. Hoofdstukjes: stoppen en terugkomen
+
+Een verhaal is vijf hoofdstukjes van ongeveer vijf minuten. Dat is geschat; wie na de eerste proef moet snijden, snijdt eerst in wat Stip zegt. Elk hoofdstukje:
+- **begint met één zin** van Stip over waar het verhaal was, en dan **met wat er al is**: de bootjes van de letters die je kent wachten op zee, of de speldjes op je tas gloeien. Een halve minuut roepen, en je bent er weer in.
+- **heeft nul, één of twee nieuwe letters, of één letter en één teken**, en hoogstens twee nieuwe woorden.
+- **eindigt met iets dat af is** (een poort die open is, thee die klaar is) **en met één ding dat nog niet af is** (wie staat daar achter de poort? wie riep daar?). Het spel bewaart, het beeld wordt rustig, en de letters die thuis zijn zwaaien. Daar kan een kind goed stoppen. Een lang hoofdstukje heeft halverwege een tweede plek om te stoppen.
+
+**Wie later terugkomt.** Is het langer dan een dag geleden, dan staat de schrijfhulp bij elke letter de eerste keer één trede terug en is zijn hokje weer vol. Is het langer dan een week, dan zegt elke letter bij zijn eerste bootje ook zijn plaatje.
+
+Wat maakt dat een kind morgen terug wil:
+- het wil weten wat er achter de volgende deur zit;
+- aan de kade liggen vier bootjes, en er varen er nog vierentwintig in het donker;
+- zijn eigen bord hangt in de stad, in zijn eigen kleur en zijn eigen handschrift;
+- in de tas zit een briefje dat niemand kan lezen;
+- de schildpad in de toren zit elke keer een raam lager.
+
+Na een verhaal blijven de kade en het dak open om te spelen: de bootjes roepen, de toeter, je eigen borden nog eens schilderen. Vier letters in vijfentwintig minuten is ontmoeten, niet kennen; de leergangen nemen twee lessen per letter. Daarom begint elk hoofdstukje met terugzien, en zitten de vier letters van verhaal 1 in elk woord van verhaal 2.
+
+## 12. Wat er nieuw gebouwd moet worden
+
+Wat Leesspel al heeft en hoe je het overneemt staat in `LENEN.md`. Dit is wat er nog niet is, in de volgorde waarin verhaal 1 het nodig heeft.
+
+| wat | waarvoor | hoe groot |
+|---|---|---|
+| Arabische tekst per teken tekenen (`woord()` uit `TECHNIEK.md`), met het verbindingsstreepje ertussen | elk bord; letters los laten oplichten | klein, uitgeprobeerd |
+| Letters zonder hun lichtjes, en lichtjes die los landen (`TECHNIEK.md`, "Een letter zonder zijn puntje") | elk bord in de stad begint zo | klein, uitgeprobeerd |
+| Hokjes onder de letters | de ondertitel | middel: `arabisch.py` moet de klankregel per letter teruggeven in plaats van per woord, met dezelfde tabel |
+| Het puntjesoordeel: romp en puntjes apart, ook al in de eerste versie | elke letter met puntjes; een ander aantal is een andere letter | middel (`TECHNIEK.md` zegt hoe) |
+| De echte streken van de letters en hun vormen in een woord | schrijven | verhaal 1: zeven tekeningen en het a-streepje; het hele seizoen ongeveer tachtig. Nagekeken door iemand die Arabisch schrijft |
+| In het bord schrijven, met gaten in de vorm van de plek | de deur, het fornuis, de hut | middel |
+| Een woord voorlezen in drie rondes (namen, stukjes, woord) | elke tik op een woord | klein |
+| Het beginscherm, en "Voor grote mensen" | de eerste tik (een browser geeft daarvoor geen geluid), de vraag om de microfoon, de knop van de ondertitel | klein |
+| Groene pijlen in het tekenvlak, in plaats van groene stippen met een nummer | een stip is hier een letter | klein |
+| Roepen met de regels van hoofdstuk 8, en de soepele vergelijking uit `LENEN.md` | elk roepmoment | middel |
+| Het Arabische model voor het oor (31 MB), pas laden als het nodig is | luisteren | klein |
+| De zeilbootjes: wachten, binnenvaren, lading, blijven liggen | letters lezen; laten zien hoe ver je bent | middel |
+| De letters op je tas | terugzien aan het begin van een hoofdstukje | klein |
+| De toeter | klinkertekens | klein |
+| Je eigen streken bewaren en opnieuw tekenen | je eigen bord | klein |
+| Wat het kind per letter en per teken kent, en de hokjes die daarop doven | de ondertitel | klein: Leesspel telt al per letter |
+| Een opnamepagina die op het toestel blijft | een mens spreekt al het Arabisch in | klein |
+| De Nederlandse stem altijd aan en in het pakket | een kind van zes leest geen ballonnen | middel: in Leesspel is de stem een keuze |
+| Vier plekken, vijf figuren (allemaal op een dier dat Leesspel al heeft), vier letters met ogen | verhaal 1 | de lijst met aantallen staat achter in `VERHAAL.md` |
+| `arabisch.py` als toets bij het bouwen | elk leeswoord: alleen geleerde letters en tekens, en het staat in de woordenbank of in de namenlijst | klein. Het script weet nu wel welke letters, maar nog niet welk teken aan de beurt is geweest |
+
+### De eerste speelbare versie: alleen hoofdstukje 1
+
+- het beginscherm, de kade in de ochtend, het konijn en Stip. **Geleend beeld is goed genoeg:** de muis van Leesspel als Stip, en de haven van Leesspel als kade. Eigen beeld komt pas als een kind dit gespeeld heeft;
+- Baa en Alif met ogen, de meeuw, en inzoomen op de zee en op het bord. Een letter die in een woord smal wordt hoeft niet te vervormen: hij springt, en landt in zijn smalle vorm;
+- Baa los en Alif los (twee tekeningen van streken), met romp en puntjes apart beoordeeld;
+- één woord, بَاب, met de hokjes en met de gewone regel, en de knop daartussen;
+- twee bootjes, en de tas met de pet, de verf en de thee;
+- de ongeveer 60 Nederlandse zinnen van hoofdstukje 1, en acht Arabische klanken met de computerstem: de namen baa en alif, de klanken b en aa, het stukje baa, het woord baab, en taa en thaa voor een puntje te veel. Luister die acht eerst na: bij de proef werd *thaa* niet verstaan (`TECHNIEK.md`);
+- achter de poort één vast plaatje met een grijze rug; de film als drie stilstaande beelden.
+
+Eerst met een nagedaan oor en een knop "zonder microfoon", daarna met het echte. Klaar als het op 360 bij 640 en op een staande tablet van begin tot eind gaat, ook als het kind niets zegt. De toeter hoort er niet bij: die komt in hoofdstukje 4.
+
+### Hoe groot het wordt, en wat er weg kan
+
+Verhaal 1 is samen ongeveer 44 MB: het oor 31, de motor 4,8, de Nederlandse zinnen 3,2 (267 van 12 kB, gemeten in Leesspel), het onderdeel dat een stem hoort 1,9, en de rest (beeld, geluid, Arabisch, rekenkern) ongeveer 3. Eerst komt alles behalve het oor binnen, ongeveer 12 MB: daarmee kan het kind beginnen. Het oor komt erachteraan, met het onderdeel dat een stem hoort voorop, en blijft daarna op het toestel. Elk volgend verhaal is ongeveer 5 MB.
+
+Het duurst zijn Stip als nieuw dier in al haar houdingen, de bijzondere houdingen van Nabil, de wand met borden, en de film. Al geschrapt: optillen door Nabil, Baba in de slurf, de duiven, de vis, de badkuip en de toeter op de kade. Wat nog weg kan zonder dat een kind het mist: de bewegende film. Niet schrappen: de bootjes, de toeter, de olifant voor de deur en het eigen bord.
+
+## 13. Wat bewust later komt
+
+- **Het lidwoord ال**, met de letters die de Laam opslokken, en **zinnen**: een tweede seizoen.
+- **De andere zes schrijfmanieren** (tabel in hoofdstuk 9): een of twee per verhaal.
+- **Vrij spelen met puntjes** op een los tandje: na verhaal 2, als er vier letters op het tandje wonen.
+- **Arabische cijfers** (٠ tot ٩): het tekenvlak leest nu alleen 0 tot 9.
+- **Kleren, jaargetijden, weer**: mooi, niet nodig om te beginnen (`LENEN.md`).
+- **Dieren die Arabisch praten**, voor kinderen die het thuis al horen: een keuze bij "Voor grote mensen", later. Het ontwerp is er klaar voor: elke zin kan een Arabische en een Nederlandse versie hebben.
+- **Een ander dier kiezen** voor jezelf.
+
+## 14. Risico's, en hoe je ze meet
+
+| nr | risico | wat ertegenover staat | hoe je het meet |
+|---|---|---|---|
+| 1 | **Letters die op elkaar lijken komen samen** (ب en ن in verhaal 1, ت en ي in 2). Bij kleuters kwamen de meeste verwisselingen van Arabische letters door vormen die op elkaar lijken, en het ergst als die ook na elkaar geleerd waren (Levin e.a.) | elke letter ontmoet je alleen, in een ander hoofdstukje, met een eigen plaatje dat klank, aantal en plek van de puntjes in één zin zegt; los lijken Baa en Noen niet op elkaar; en verwisselen is hier nooit een fout | Vijf kinderen, de dag na verhaal 1: laat het tandje zien met het lichtje boven en onder, tien keer door elkaar, en vraag wie het is. Meer dan één op de vier verwisseld: dan schuift ن naar verhaal 2 en komt د naar voren (woorden بَاب, دَار, بَابَا); de olifant en zijn slagtand verhuizen mee |
+| 2 | **Zonder iemand die Arabisch van huis uit spreekt en schrijft gaat er niets online, en niets naar kinderen buiten de eigen kring.** Voor de klanken, de streken, de groeten en de woordgrappen | | Eén uur: de lijst in hoofdstuk 15 doorlopen, en de opnames van `VERHAAL.md` inspreken |
+| 3 | **De hokjes van rechts naar links** zijn nog door geen kind geprobeerd. Misschien leest een kind ze toch van links | de knop met de gewone regel zit er vanaf de eerste versie in | Op papier, morgen al: vijf woorden met hokjes, vijf met een regel. Waar kijkt het kind, en wat zegt het? |
+| 4 | **Een puntje zetten met een vinger op een telefoon.** Klein doel | het oordeel is ruim in waar het puntje staat en streng in hoeveel het er zijn | Tel in de eerste proef hoe vaak een kind een andere letter maakt dan het wilde |
+| 5 | **Het oor verstaat een kind dat net Arabisch leert misschien slechter** dan de kinderen in de meting. Dat is niet gemeten | er hangt nooit iets van af; "er klonk iets" telt; en de hand kan het altijd overnemen | Het spel telt zelf (alleen op het toestel) hoe vaak een roep bij de eerste keer telde, en hoe vaak het schrijven werd. Wordt het bij meer dan een op de drie schrijven, dan gaat de drempel omlaag: de grens voor "lijkt erop" |
+| 6 | **Al het Nederlands is gesproken**, en het moet in het pakket, want het spel werkt zonder internet | ongeveer 265 korte zinnen voor verhaal 1, hints en grapjes meegeteld | Weeg het pakket na het bouwen van verhaal 1. Een kinderstem uit de computer is het moeilijkst: luister eerst naar Rana |
+| 7 | **Een dier heeft twee stemmen:** een Nederlandse uit de computer en een Arabische van een mens | de groeten zijn kort en staan los van de Nederlandse zin | Laat drie kinderen luisteren: valt het op? Zo ja: laat de mens die inspreekt ook de voorbeeldstem voor het Nederlands zijn, of laat de computerstem de groeten zeggen en een moedertaalspreker ze keuren |
+| 8 | **Vier letters in vijfentwintig minuten is ontmoeten, niet kennen** | elk hoofdstukje begint met terugzien; de kade en het dak blijven open | Dezelfde vijf kinderen, een week later: welke van de vier letters noemen ze nog? |
+| 9 | **De grap hangt aan woordparen.** Vindt een moedertaalspreker een paar gezocht, dan valt die grap weg | er zijn 26 puntjesgroepjes in `puntjes.tsv` om uit te ruilen | Bij het nakijken van punt 2 |
+| 10 | **Woorden die klinken als Nederlands:** نَار (naar), دَار (daar), تُوت (toet), طِين (tien) | het is ook een ezelsbrug ("Naar. Dat is vuur."); en het hele woord staat alleen in beeld terwijl het Arabisch klinkt | Bij de proef op papier van punt 3 |
+| 11 | **Dialect.** Een kind dat thuis Marokkaans of Syrisch hoort zegt sommige woorden anders, en een ouder kan het spel "verbeteren" | we kiezen het Arabisch van school en zeggen dat bij "Voor grote mensen" | Vraag het de eerste twee ouders die meekijken |
+| 12 | **ك en ل lijken op elkaar** vooraan in een woord en komen samen in verhaal 3 | ze heten en klinken heel anders | Dezelfde meting als bij 1, na verhaal 3 |
+| 13 | **Het werk.** Ongeveer tachtig tekeningen van streken, 28 letters met ogen en plaatje, en zeven keer nieuwe plekken | verhaal 1 is klein gehouden: vier plekken, vier dieren, acht tekeningen | Bouw eerst alleen hoofdstukje 1 (hoofdstuk 12) en laat het een kind spelen |
+| 14 | **Een hoofdstukje duurt langer dan vijf minuten.** In verhaal 1 klinken er 32 tot 48 zinnen per hoofdstukje, en het kind schrijft 27 keer | er is in het praten van Stip al gesneden; hoofdstukje 3 heeft een tweede plek om te stoppen | Neem bij het eerste kind de tijd op. Meer dan zes minuten: eerst minder zinnen, dan pas minder schrijven |
+
+## 15. Waar het Arabisch nog niet zeker is
+
+Voor wie het naloopt. Er heeft nog geen moedertaalspreker gekeken.
+- **بَابَا** en **مَامَا** zijn kindertaal, geen deftig Arabisch (dat is أَب en أُمّ). Elk kinderboek gebruikt ze.
+- **نَاب** is hoektand en slagtand. Denkt een Arabisch kind bij een olifant aan نَاب?
+- **نَار** wordt ook voor de hel gebruikt. Hier is het het vuur onder de ketel.
+- **De groeten:** مَرْحَبًا, شُكْرًا, آسِف, هَيَّا, نَعَمْ, لَا, يَا بَابَا, أَنَا هُنَا, أَنَا رَنَا en de uitroep يَا سَلَام. Zijn ze gewoon, vriendelijk en voor elk huis goed? Ze zijn in het Arabisch van school (marhaban, hajjaa), niet in spreektaal: `GROETEN.md` raadt aan één manier van praten te kiezen. **Nog na te kijken:** آسِف staat in geen van de lijsten, en de uitroep يَا سَلَام als geheel ook niet.
+- **De namen** رَنَا, نُورَا, يَارَا, نَبِيل (`namen.tsv`): zo geschreven? Yara is in het Turks het gewone woord voor *wond* (`GROETEN.md`).
+- **De naam van een letter met een hikje** (baa', raa', taa') en de lange klank zonder: klinkt dat natuurlijk?
+- **حُرُوف** (letters) heeft de ondertitel *hoeroef*, met een Nederlands scheldwoord erin. De letterwinkel met het schaap (حُرُوف en خَرُوف) is daarom uit verhaal 6 gehaald.
+- **De laatste letter zonder teken:** zo zeg je een los woord. Schoolboeken zetten er vaak het teken voor "-oen" op (بَابٌ).
+- **ج** is hier dj; in Egypte is het een g, in de Levant vaak zj. **ظ** is deftig een dikke dh, maar veel sprekers zeggen een dikke z; het script kiest de z.
+- **مَنَارَة** kan ook de toren van een moskee zijn. Met een vuurtoren aan zee in beeld is dat geen misverstand; فَنَار betekent alleen vuurtoren en staat ook in de woordenbank.
+- **De streken:** volgorde en richting van elke letter, en of de Alif achteraan van onder naar boven gaat.
+- **De namen van de letters op de kaartjes voor het oor:** hoe schrijft het oor "baa", "noen", "raa" zelf op?
+- Wat al bekend is over grove woorden en streektalen staat in `gereedschap/woorden/WEGGELATEN.md` en `NAGEKEKEN.md`; wat met andere puntjes naar wordt in `grof.txt`.
+
+## 16. Bronnen
+
+- Shmidman en Ehri 2010, plaatjes in de vorm van de letter: https://eric.ed.gov/?id=EJ879303
+- Levin, Saiegh-Haddad, Hende en Ziv 2008, verwisselen van Arabische letters bij kleuters (alleen de samenvatting gelezen): https://www.researchgate.net/publication/228903466_Early_literacy_in_Arabic_An_intervention_study_among_Israeli_Palestinian_kindergartners
+- Kenner 2004, kinderen van zes met twee schriften: https://www.researchgate.net/publication/27225091_Finding_the_Keys_to_Biliteracy_How_Young_Children_Interpret_Different_Writing_Systems
+- Richting bij kinderen die Engels en Hebreeuws lezen: https://pubmed.ncbi.nlm.nih.gov/6877962/
+- Wiley en Rapp 2021, met de hand schrijven helpt bij het leren van Arabische letters (Psychological Science 32).
+- Leergangen in Nederland (één letter per stap, ongeveer twee lessen per letter): https://arabischcentrum.nl/cursus/lezen-schrijven-n1/ en https://vanaliftotarabisch.nl/
+- De woorden: `gereedschap/woorden/LEESMIJ.md`.

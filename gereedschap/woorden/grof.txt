@@ -1,0 +1,64 @@
+# Geschreven vormen (zonder klinkertekens) die in een spel met puntjes niet mogen ontstaan: vorm, dan wat het is.
+# Bron W = staat als grof, straattaal of met die betekenis op en.wiktionary.org; E = eigen kennis, niet opgezocht.
+طيز	achterwerk, grof (Egypte, Levant)	W
+كس	vrouwelijk geslachtsdeel, grof	W
+زب	mannelijk geslachtsdeel, grof	W
+زبر	mannelijk geslachtsdeel, grof	W
+أير	mannelijk geslachtsdeel, grof (Levant)	W
+اير	mannelijk geslachtsdeel, grof (Levant)	W
+عير	mannelijk geslachtsdeel, grof (Irak)	W
+نيك	seks, grof	W
+ناك	seks, grof	W
+زك	achterwerk, grof (Marokko)	W
+طبون	vrouwelijk geslachtsdeel, grof (Marokko, Algerije)	W
+قلوة	zaadbal, grof (Marokko)	W
+زامل	scheldwoord (Marokko, Algerije)	W
+خول	scheldwoord (Egypte)	W
+علق	scheldwoord (Egypte)	W
+عرص	scheldwoord (Egypte, Levant)	W
+قحبة	scheldwoord	W
+خرا	poep, grof	W
+خراء	poep, grof	W
+خرى	poep, grof	E
+فرج	vrouwelijk geslachtsdeel	E
+شرج	anus	E
+دبر	achterste	E
+بز	borst, grof (Egypte)	E
+بظر	geslachtsdeel	E
+حر	in oude taal ook: vrouwelijk geslachtsdeel	W
+خد	wang; in Egypte grof	W
+قعر	achterwerk, grof	W
+مرة	in Egypte grof voor vrouw	W
+لبوة	leeuwin; in Egypte grof	W
+مكوة	achterwerk (Hidjaz)	W
+كر	grof (Marokko)	W
+تينة	grof (Marokko, Libie)	W
+تين	vijgen; het enkelvoud is grof in Marokko en Libie	W
+حليب	melk; grof in Marokko	W
+لبن	melk; grof in Egypte	W
+بيض	eieren; grof in Egypte	W
+حمار	ezel; scheldwoord	W
+خمر	wijn	W
+خنزير	varken	E
+جن	geest	E
+قبر	graf	E
+موت	dood	E
+حرب	oorlog	E
+رب	God	W
+نبي	profeet	W
+بول	plas	E
+حرام	verboden (geloof)	E
+سحر	toverij	E
+قتل	doden	E
+ثمل	dronken	E
+دم	bloed	W
+شخر	snurken; in Egypte grof	W
+بوز	snuit; grof in de Levant	W
+خرف	seniel, kinds; scheldend (Tunesie)	W
+كسك	jouw + vrouwelijk geslachtsdeel, een zwaar scheldwoord (volgt uit كس)	E
+شر	het kwaad	E
+جبار	de Almachtige (naam van God); ook: dwingeland	E
+زنا	overspel	E
+زنت	zij pleegde overspel	E
+بار	kroeg	E
+تبت	het eerste woord van een hoofdstuk uit de Koran: een heilige tekst hoort niet in een spelletje	E

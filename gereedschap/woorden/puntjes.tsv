@@ -1,0 +1,39 @@
+soort	woorden	ondertitels	betekenissen	aantal	zelfde_romp	zelfde_klinkers	tekenbaar	verschil	opmerking
+puntjes	بُوم ثُوم نَوْم يَوْم	boem thoem nawm jawm	uilen / knoflook / slaap / dag	4	ja	nee	2	ب of ث of ن of ي	vier woorden, een romp: slaap, uilen, dag, knoflook. Achter نَوْم en يَوْم horen dezelfde klinkers (aw); بُوم en ثُوم hebben een lange oe
+puntjes	بَنَات ثِيَاب نَبَات	banaat thiejaab nabaat	meisjes / kleren / planten	3	ja	nee	3	ب of ث of ن, ن of ي of ب, ت of ب	kleren, meisjes, planten: drie keer dezelfde romp; let op de klinkers van ثِيَاب
+puntjes	تَمْر ثَمَر نَمِر	tamr thamar namir	dadels / vruchten / luipaard (vaak ook: tijger)	3	ja	nee	3	ت of ث of ن	een schaal dadels, of toch een luipaard
+puntjes	جَبَل حَبْل خَيْل	djabal habl chajl	berg / touw / paarden	3	ja	nee	3	ج of ح of خ, ب of ي	een berg, een touw en een kudde paarden
+puntjes	حِبْر خَبَر خُبْز	hibr chabar choebz	inkt / nieuws, bericht / brood	3	ja	nee	2	ح of خ, ر of ز	een oven vol inkt
+puntjes	بَاب نَاب	baab naab	deur / slagtand	2	ja	ja	2	ب of ن	een deur met een puntje erboven is een slagtand
+puntjes	حُرُوف خَرُوف	hoeroef charoef	letters / schaap, lam	2	ja	nee	2	ح of خ	een puntje maakt van letters een schaap: hoeroef, charoef
+puntjes	شَعْر سِعْر	sja'r si'r	haar / prijs	2	ja	nee	1	ش of س	haar of prijs; niet in woorden.tsv: سِعْر
+puntjes	صَقْر صِفْر	saqr sifr	valk / nul	2	ja	nee	1	ق of ف	een valk of een nul: ف en ق lijken hier op elkaar omdat ze in het midden staan
+puntjes	فِضَّة قِصَّة	fidda qissa	zilver / verhaal	2	ja	ja	1	ف of ق, ض of ص	verhaal of zilver
+puntjes	كَبِير كَثِير	kabier kathier	groot / veel	2	ja	ja	0	ب of ث	groot of veel: een puntje onder of drie erboven
+puntjes	بَيْت بِنْت نَبْت	bajt bint nabt	huis / meisje / jonge plantjes, gewas	3	ja	nee	3	ب of ن, ي of ن of ب	
+puntjes	بَلَح ثَلْج	balah thaldj	dadels aan de boom / sneeuw	2	ja	nee	2	ب of ث, ح of ج	
+puntjes	تُوت ثَوْب	toet thawb	moerbeien, bessen / kledingstuk, gewaad	2	ja	nee	2	ت of ث, ت of ب	
+puntjes	ثَوْر نُور	thawr noer	stier / licht	2	ja	nee	2	ث of ن	
+puntjes	جَرَس حَرَس	djaras haras	bel / bewakers	2	ja	ja	2	ج of ح	
+puntjes	جَمَل حَمَل	djamal hamal	kameel / lam	2	ja	ja	2	ج of ح	
+puntjes	خَبَّاز خِيَار	chabbaaz chiejaar	bakker / komkommers	2	ja	nee	2	ب of ي, ز of ر	
+puntjes	رُزّ زِرّ	roezz zirr	rijst / knoop, knopje	2	ja	nee	2	ر of ز, ز of ر	
+puntjes	غَنَم غَيْم	ghanam ghajm	schapen / wolken	2	ja	nee	2	ن of ي	
+puntjes	نَحْل نَخْل	nahl nachl	bijen / palmbomen	2	ja	ja	2	ح of خ	
+puntjes	تَحْتَ يَخْت	tahta jacht	onder / jacht (boot)	2	ja	op de laatste na	1	ت of ي, ح of خ	
+puntjes	حَظّ خَطّ	hazz chatt	geluk / lijn, handschrift	2	ja	ja	1	ح of خ, ظ of ط	
+puntjes	صَيْف ضَيْف	sajf dajf	zomer / gast	2	ja	ja	1	ص of ض	
+puntjes	عَسَل غَسَلَ	'asal ghasala	honing / hij waste	2	ja	op de laatste na	1	ع of غ	
+puntjes	فِلْم قَلَم	film qalam	film / pen, potlood	2	ja	nee	1	ف of ق	
+klank	قَلْب كَلْب	qalb kalb	hart / hond	2	nee	ja	2	ق of ك	hart of hond: de ق komt van achter in je keel
+klank	ظَهْر زَهْر	zahr zahr	rug / bloemen	2	nee	ja	2	ظ of ز	niet in woorden.tsv: زَهْر
+klank	أَيْنَ عَيْن	ajna 'ajn	waar? / oog	2	nee	op de laatste na	1	أ of ع	
+klank	عَلَم أَلَم	'alam alam	vlag / pijn	2	nee	ja	1	ع of أ	niet in woorden.tsv: أَلَم
+klinkers	جَزَر جُزُر	djazar djoezoer	wortels / eilanden	2	ja	nee	2	alleen de klinkertekens	
+klinkers	دَرَج دُرْج	daradj doerdj	trap / la	2	ja	nee	2	alleen de klinkertekens	
+klinkers	رَجُل رِجْل	radjoel ridjl	man / been, voet	2	ja	nee	2	alleen de klinkertekens	
+klinkers	بَرَد بَرْد	barad bard	hagel / kou	2	ja	nee	1	alleen de klinkertekens	
+klinkers	ذَهَب ذَهَبَ	dhahab dhahaba	goud / hij ging	2	ja	op de laatste na	1	alleen de klinkertekens	
+klinkers	رَسَمَ رَسْم	rasama rasm	hij tekende / tekening	2	ja	nee	1	alleen de klinkertekens	
+klinkers	ضَحِك ضَحِكَ	dahik dahika	gelach / hij lachte	2	ja	op de laatste na	0	alleen de klinkertekens	
+klinkers	مَنْ مِنْ	man min	wie? / uit, van	2	ja	nee	0	alleen de klinkertekens	
