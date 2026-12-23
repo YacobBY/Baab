@@ -28,6 +28,8 @@ const LAAT_MS = 250;
 /** Heeft iets anders de microfoon net vast, dan na zo lang nog een keer. */
 const BEZET_MS = 400;
 const wacht = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+/** Alleen op een iPhone of iPad: 'playback' klinkt ook als het schuifje op stil staat (toestel.js zet dat), maar dan geeft Safari geen microfoon. */
+const sessie = (soort) => { if (navigator.audioSession) navigator.audioSession.type = soort; };
 
 export class Microfoon {
   /** @param {(pcm: Float32Array) => void} opBlok krijgt 512 monsters per keer */
@@ -61,11 +63,12 @@ export class Microfoon {
     if (mijn !== this._beurt) throw new MicrofoonFout('kan niet', 'de microfoon is alweer gesloten');
     if (!navigator.mediaDevices?.getUserMedia) throw new MicrofoonFout('kan niet', 'deze pagina mag de microfoon niet gebruiken (geen https?)');
     let stroom;
+    sessie('play-and-record');                   // blijft zo, ook als de microfoon straks dicht is: teruggaan terwijl hij loopt zet hem uit
     for (let keer = 1; !stroom; keer++) {
       try { stroom = await navigator.mediaDevices.getUserMedia(WENS); }
       catch (e) {
         const soort = SOORT[e?.name] || 'kan niet';
-        if (soort !== 'bezet' || keer > 1 || mijn !== this._beurt) throw new MicrofoonFout(soort, e);
+        if (soort !== 'bezet' || keer > 1 || mijn !== this._beurt) { if (mijn === this._beurt) sessie('playback'); throw new MicrofoonFout(soort, e); }
         await wacht(BEZET_MS);
       }
     }

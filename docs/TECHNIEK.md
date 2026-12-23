@@ -4,6 +4,8 @@ Per onderwerp staat eerst wat er **nu in het spel** zit. Daaronder staat kort wa
 
 **In welke browsers:** het hele hoofdstukje is op 23 december 2026 gespeeld in Chromium 148, Firefox 150 en WebKit 27 (waar Safari op draait; op een Mac, met een echte grafische kaart), met een nagedaan kind dat tikt, schrijft en roept, en met het echte oor (`gereedschap/spel/andere-browser.mjs`). **Nog niet nagekeken:** een echte telefoon of tablet. Er heeft ook nog geen kind mee gespeeld.
 
+**Safari** vroeg twee dingen. De koppen COOP en COEP, die Leesspel voor zijn oor nodig heeft, zitten er niet meer in: Safari weigerde er een werker om, en dan was het oor er pas bij een tweede poging. En een iPhone laat een pagina zwijgen als het schuifje op stil staat, tenzij ze zegt dat het om het geluid gaat (`navigator.audioSession`): `toestel.js` zegt dat, en `oor/microfoon.js` zegt het anders zodra de microfoon opengaat, want anders geeft Safari hem niet. Op een echte iPhone is dat nog niet geprobeerd.
+
 ## Motor
 **In het spel.** Godot 4.7.2 in de browser, met de eigen kleine bouw van Leesspel (`gereedschap/godot/`): 18 MB, 4,8 MB over de lijn. Die houdt de uitgebreide tekstserver aan boord, en die is hier onmisbaar: letters aan elkaar, de vier vormen, lam-alif (لا), klinkertekens op hun plek, van rechts naar links.
 - **Elke letter licht los op terwijl het woord aan elkaar blijft.** `spel/kern/schrift.gd` vormt het hele woord een keer, en tekent daarna elke letter apart in kunstpixels, met zijn eigen kleur en zijn eigen stand. Klinkertekens horen bij de letter ervoor (Unicode 064B tot en met 0652).

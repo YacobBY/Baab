@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Het toestel om het spel heen: de terugknop, cameragat en veegbalk, het scherm aan houden, volledig scherm, en de opslag laten staan.  (Naar Leesspel.)
+// Het toestel om het spel heen: geluid op een iPhone, de terugknop, cameragat en veegbalk, het scherm aan houden, volledig scherm, en de opslag laten staan.  (Naar Leesspel.)
 import './brug.js';
 const schil = window.baabSchil, meld = window.BaabBrug.meld;
+
+// --- Een iPhone of iPad laat een pagina zwijgen als het schuifje op stil staat, behalve als ze zegt dat het om het geluid gaat. Hier gaat het om het geluid: een kind
+// dat niet kan lezen hoort alles van Stip. Gaat de microfoon open, dan heet het anders (oor/microfoon.js).
+if (navigator.audioSession) navigator.audioSession.type = 'playback';
 
 // --- De terugknop. Een eigen stap in de geschiedenis ligt bovenop; "terug" haalt hem eraf en is dan een bericht aan het spel.
 // Chrome slaat een stap over die er voor de eerste tik lag, dus pas bij een tik leggen.
