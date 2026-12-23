@@ -152,7 +152,7 @@ func _leg() -> void:
 	var binnen := Rect2(Vector2.ZERO, b).grow(-LIJST - 5.0)
 	var vak_ := Rect2(binnen.position, binnen.size - Vector2(pijl + 8.0, hoog + 3.0))
 	var k := _s.kader()
-	_maat = _s.past(vak_.size * 0.94)
+	_maat = _s.past(vak_.size * 0.9)      # wie oplicht groeit omhoog, en blijft dan nog binnen de lijst
 	var rechts := roundf(binnen.get_center().x + (k.size.x * _maat + 8.0 + pijl) * 0.5)
 	_nul = Vector2(rechts - pijl - 8.0 - k.end.x * _maat, vak_.get_center().y - k.get_center().y * _maat).round()
 	_pijl = Rect2(rechts - pijl, _nul.y - roundf(_maat * 0.22 + pijl * 0.375), pijl, pijl * 0.75)
