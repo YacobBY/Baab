@@ -1,5 +1,5 @@
 {
- "uitleg": "Alles wat er in het Nederlands gezegd wordt. tekst = wat er in de ballon staat (letterlijk uit docs/VERHAAL.md). zeg = wat de stem uitspreekt, als dat anders is. voor / na = een Arabische opname (spel/stem/ar) die ervoor of erna klinkt: een Nederlandse stem zegt 'bee' en 'baap', dus de klanken en leeswoorden zegt het Arabisch zelf. stem: false = geen opname nodig.",
+ "uitleg": "Alles wat er in het Nederlands gezegd wordt. tekst = wat er in de ballon staat (letterlijk uit docs/VERHAAL.md). zeg = wat de stem uitspreekt, als dat anders is. voor / na = een Arabische opname (spel/stem/ar) die ervoor of erna klinkt: een Nederlandse stem zegt 'bee' en 'baap', dus de klanken en leeswoorden zegt het Arabisch zelf. stem: false = geen opname nodig. vanaf = het eerste hoofdstukje waarin hij klinkt, als dat niet het eerste is.",
  "zinnen": {
   "hoi_ik_ben_stip": {"wie": "stip", "tekst": "Hoi! Ik ben Stip.", "gevoel": "blij"},
   "mag_ik_luisteren": {"wie": "stip", "tekst": "Mag ik naar je luisteren?", "gevoel": "vraag"},
@@ -53,7 +53,7 @@
   "hij_hoorde_je": {"wie": "stip", "tekst": "Hij hoorde je!", "gevoel": "blij"},
   "wie_staat_daar": {"wie": "stip", "tekst": "Hé. Wie staat daar?", "gevoel": "vraag"},
 
-  "schrijf_in_de_lucht": {"wie": "stip", "tekst": "Schrijf hem maar in de lucht."},
+  "schrijf_in_de_lucht": {"wie": "stip", "tekst": "Schrijf hem maar in de lucht.", "vanaf": 2},
   "schrijf_de_eerste": {"wie": "stip", "tekst": "Schrijf de eerste letter maar."},
   "die_komt_later": {"wie": "stip", "tekst": "Die komt later."},
   "lichtje_zoekt": {"wie": "stip", "tekst": "Dat lichtje zoekt nog een plekje."},
