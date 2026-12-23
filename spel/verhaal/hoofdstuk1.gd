@@ -50,6 +50,7 @@ func _bootje(letter: String, lading: String, nr: int) -> Bootje:
 	b.position = Vector2(p[0], p[1])
 	b.z_index = 2 + nr
 	r.wereld.toneel().add_child(b)
+	r.bootjes.append(b)
 	return b
 
 ## De pet ligt op de kruk; wie hem ziet neemt hem mee.

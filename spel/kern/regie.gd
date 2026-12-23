@@ -84,6 +84,7 @@ func begin(plek: String, gegevens: Dictionary) -> void:
 	paneel.getikt.connect(_op_paneel)
 	wereld.getikt.connect(_op_tik)
 	wereld.dier_getikt.connect(_op_dier)
+	wereld.grond_getikt.connect(_op_grond)
 
 func _leg() -> void:
 	if paneel == null or not is_instance_valid(paneel): return
@@ -286,6 +287,18 @@ func _op_tik(id: String) -> void:
 	if _wacht["soort"] == "tik" and id == _wacht["wat"] or not grapjes.has(id): return
 	if grapjes[id] is Callable: grapjes[id].call()
 	else: tussendoor(grapjes[id])
+
+## Een zeilbootje deint als je erop tikt. Heeft zijn letter zijn lichtje, dan zegt hij zijn naam en zijn klank.
+var bootjes: Array[Bootje] = []
+func _op_grond(px: Vector2) -> void:
+	for b in bootjes:
+		if not is_instance_valid(b) or not b.vlak().has_point(px): continue
+		b.hop()
+		Geluid.speel("plonsje", -6.0)
+		if not b.wakker or bezig(): return
+		await klank("naam_" + b.letter)
+		await klank("klank_" + b.letter)
+		return
 
 # ------------------------------------------------------------------ roepen (docs/ONTWERP.md, hoofdstuk 8)
 

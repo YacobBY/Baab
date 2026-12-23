@@ -37,6 +37,7 @@ signal uitgang(id: String)
 signal aangekomen(staplek: String)
 signal dier_getikt(id: String)          ## ook "speler" en "maatje"
 signal gepakt(id: String)
+signal grond_getikt(px: Vector2)       ## een tik waar niets ligt: de grond, het water, de lucht (kunstpixels)
 signal gebruikt(voorwerp: String, doel: String)
 signal gesprekje_getikt(id: String)     ## het wolkje tussen twee bewoners (formaat 2)
 
@@ -1145,6 +1146,7 @@ func _tik_uitgang(id: String) -> void:
 		_ga_weg(u)
 
 func _tik_grond(px: Vector2) -> void:
+	grond_getikt.emit(px)
 	var l := _leider()
 	var o := _nieuw("")
 	var doel := Platen.van_plek(plek, px)
