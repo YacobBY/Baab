@@ -207,7 +207,6 @@ func _schrijf_in_het_bord(letter: String, i: int, zin: String) -> void:
 	await r.bord_klein(true)
 	await r.schrijf(letter, "los", "pijlen")
 	await r.spring_in_het_bord(i)
-	await r.bord_klein(false)
 
 # ------------------------------------------------------------------ 5:00
 

@@ -14,7 +14,7 @@ cp "$SPEL/letters/Nunito-Bold.ttf" "$UIT/Knopletter.ttf"
 mkdir -p "$UIT/licenties"; cp "$WORTEL/LICENSE" "$UIT/licenties/Baab-GPL-3.0.txt"; cp "$WORTEL/gereedschap/godot/LICENTIE-Godot.txt" "$UIT/licenties/Godot-MIT.txt"
 cp "$WORTEL/gereedschap/godot/LICENTIES-in-Godot.txt" "$UIT/licenties/in-Godot.txt"      # FreeType, HarfBuzz, ICU, libvorbis ...: hun licentie vraagt dat het erbij staat
 find "$SPEL" \( -name 'OFL-*' -o -name 'HERKOMST*' -o -name 'LICENTIE*' \) -not -name '*.import' | while read -r f; do n="$(basename "$(dirname "$f")")-$(basename "$f")"; cp "$f" "$UIT/licenties/${n%.*}.txt"; done
-if [ -x "$WORTEL/oor/zet-klaar.sh" ]; then "$WORTEL/oor/zet-klaar.sh" "$UIT/oor"; fi
+if [ -x "$WORTEL/oor/zet-klaar.sh" ]; then "$WORTEL/oor/zet-klaar.sh" "$UIT/oor"; cp "$UIT/oor/BRON.txt" "$UIT/licenties/oor.txt"; fi
 
 python3 - "$UIT" "$SPEL/web/sw.js" <<'PY'
 import gzip, hashlib, json, os, sys

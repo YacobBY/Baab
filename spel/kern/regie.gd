@@ -708,7 +708,7 @@ func spring_uit_de_tas(letter: String, i: int) -> void:
 	await pauze(0.3)
 	await klank("klank_" + letter)
 
-## De letter die net geschreven is springt van het tekenvlak in het bord.
+## De letter die net geschreven is springt van het tekenvlak in het bord. Het bord komt weer naar je toe, en de letter zegt zijn klank.
 func spring_in_het_bord(i: int) -> void:
 	if not op_plek() or vlak == null or bord == null: return
 	var l := vlak.teken.get_slice("_", 0)
@@ -717,7 +717,7 @@ func spring_in_het_bord(i: int) -> void:
 	bord.zet_letter(i, "goud")
 	Geluid.speel("letter_" + l)
 	sluit_vlak()
-	await pauze(0.3)
+	await bord_klein(false)                                  # eerst weer groot: dan zie je wie er iets zegt
 	await klank("klank_" + l)
 
 ## Het hoofdstukje is uit: bewaren.
