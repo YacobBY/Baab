@@ -65,7 +65,8 @@ _NAMEN = {norm(n) for n in AR["woorden"]}
 def nl_fouten(doel, gehoord):
     """Wat een Nederlandse luisteraar anders verstond, zonder de Arabische namen: die schrijft hij toch op zijn eigen manier op, en ze worden al door de Arabische oren gekeurd."""
     return sum(max(len(x.split()), len(y.split())) for x, y in verschil(doel, gehoord) if not x or set(x.split()) - _NAMEN)
-def goed_gezegd(q): return q["goed"] >= 2 and q["marge"] > 0 and q.get("dicht", 0) <= 45 and q.get("dal", 99) >= 12 and licht(q) > LICHT - .15      # lichter dan de Nederlandse aa van Stip
+def goed_gezegd(q): return q["goed"] >= 2 and q["marge"] > 0 and q.get("dicht", 0) <= 45 and q.get("dal", 99) >= 12
+def mooi_gezegd(q): return q["goed"] == len(NAAM) and licht(q) > LICHT - .15                             # zo zoeken we door: alle luisteraars, en lichter dan de Nederlandse aa van Stip
 def na_zin(w, sr, tekst, M, O, hz):
     """Keurt de Arabische namen in een zin zoals hij in het spel zit: het staartje is er dan al af, dus de hamza aan het eind is alleen nog te meten."""
     from stem import naar16
@@ -106,7 +107,8 @@ RONDES, GENOEG = 6, 8                                              # hoogstens z
 def zacht(q):
     """Is een th of dh echt zacht en breed, en geen s, z of f? (sis: dB, breed, hoog, hoeveel luisteraars hem zo opschrijven)"""
     s = q.get("sis"); return not s or s[0] <= -12 and s[1] >= 2200 and s[2] >= 5800 and s[3] >= 1
-def schoon(q): return q["goed"] >= 2 and q["marge"] > 0 and q["eigen"] >= .6 and q.get("dicht", 0) <= 40 and q.get("dal", 99) >= 15 and licht(q) > LICHT - .12 and zacht(q)
+def voldoet(q): return q["goed"] >= 2 and q["marge"] > 0 and q["eigen"] >= .6 and q.get("dicht", 0) <= 40 and q.get("dal", 99) >= 15 and zacht(q)
+def schoon(q): return voldoet(q) and licht(q) > LICHT - .12
 def punt(q, hz):
     """Welke van de goede wordt het? Eerst wat de oren zeggen, dan een lichte aa (F2 bijna twee keer F1), dan hoe natuurlijk en hoe eigen de stem is, en niet te ver van haar gewone toon: dan passen de losse klanken bij elkaar."""
     toon = max(0, abs(12 * np.log2(max(60, q["hz"]) / hz)) - 2); return 2 * q["goed"] + (1 if "sis" in q else .3) * q["raak"] + .5 * q["marge"] + 5 * min(0, licht(q) - LICHT) + .5 * q["mos"] - 2 * max(0, 3.4 - q["mos"]) + 1.5 * q["eigen"] - .4 * toon - .03 * max(0, q.get("dicht", 0) - 25)
@@ -122,7 +124,7 @@ def maak_los(S, M, O, r, wav, E, hz):
             if x: a = naar16(g); C.append((volume(x[0]), x[1] | dict(p=[j, z], eigen=round(float(M.afdruk(a) @ E), 2), mos=round(M.natuurlijk(a), 2), hz=round(toonhoogte(naar16(x[0]))[0]))))
         if sum(schoon(q) and q["goed"] == len(NAAM) for _, q in C) >= GENOEG: break
     if not C: return None
-    w, q = max(C, key=lambda c: (schoon(c[1]), punt(c[1], hz))); return w, q | dict(pogingen=n, schoon=sum(schoon(x) for _, x in C), goedgekeurd=schoon(q))
+    w, q = max(C, key=lambda c: (schoon(c[1]), voldoet(c[1]), punt(c[1], hz))); return w, q | dict(pogingen=n, schoon=sum(schoon(x) for _, x in C), goedgekeurd=voldoet(q))
 def na_los(w, sr, id_, O, hz):
     """Keurt een losse klank zoals hij in het spel zit."""
     from stem import naar16
