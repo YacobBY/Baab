@@ -311,7 +311,6 @@ func _luister(verwacht: Array, seconden: float, wat: String) -> Dictionary:
 	var u: Dictionary = await Oor.beurt(PackedStringArray(verwacht), seconden)
 	if is_instance_valid(paneel): paneel.luistert = false
 	_zet_wacht("")
-	if not gestopt: Staat.tel("oor_" + str(u["soort"]))
 	return u
 
 ## De letter zei net zijn naam: elke stem telt meteen, en er komt nooit een tekenvlak. Blijft het stil, dan zegt de letter het zelf nog eens.
