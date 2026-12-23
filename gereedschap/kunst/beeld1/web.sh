@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Bakt het icoon en het wachtbeeld van de webpagina:   gereedschap/kunst/beeld1/web.sh [uitmap, standaard spel/web]      LETTER=<ttf> kiest een ander lettertype
 #   icoon-192.png, icoon-512.png    de blauwe deur met een gouden baa; loopt tot de rand, dus ook goed als het toestel er een rondje van maakt ("purpose": "any maskable")
-#   wacht.png                       de dichte deur, 150 x 230, doorzichtig eromheen. Hij past precies op het beginscherm: zie `vlak.wacht` in spel/beeld/titel.json
+#   wacht.png                       de dichte deur, 150 x 224, doorzichtig eromheen. Hij past precies op het beginscherm: zie `vlak.wacht` in spel/beeld/titel.json
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../../.." && pwd)"; UIT="${1:-$WORTEL/spel/web}"
 LETTER="${LETTER:-$(find "$WORTEL/spel/letters" -name 'Bordletter*.ttf' -o -name 'Scheherazade*.ttf' | sort | head -1)}"      # de letter van de borden

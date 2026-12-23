@@ -13,13 +13,13 @@ const Ruis := preload("res://kern/ruis.gd")
 
 const MIDDEN := Gevel.MIDDEN
 const STRAAL := 54.0                 ## van de boog; de opening is dus 108 breed
-const BOOG := 298                    ## hier begint de boog
-const TOP := 244
+const BOOG := 304                    ## hier begint de boog
+const TOP := 250
 const ONDER := 437                   ## hier begint de stoep
 const DAG := 4.0                     ## zo dik is de muur om de deur te zien
-const ZON := Vector2(135, 307)       ## het midden van het bovenlicht, een zon die opkomt
+const ZON := Vector2(135, 313)       ## het midden van het bovenlicht, een zon die opkomt
 const KNOP := Vector2(176.5, 372)
-const WACHT := [60, 224, 150, 230]   ## de deur met zijn lijst en de stoep: dit stuk staat op de pagina terwijl het spel laadt
+const WACHT := [60, 230, 150, 224]   ## de deur met zijn lijst en de stoep: dit stuk staat op de pagina terwijl het spel laadt
 
 ## Hoe diep binnen de opening; onder nul = zoveel erbuiten.
 static func diep(x: float, y: float) -> float:
@@ -59,7 +59,7 @@ static func _licht(x: int, y: int, stand: float, gloed: float) -> float:
 	var a := diep(x, y) if y < ONDER else -99.0
 	var l := 2.3 + 2.5 * maxf(0.0, (y - 96) / 380.0) + 0.9 * (1.0 - x / 270.0) * clampf((Gevel.GROND - y) / 140.0, 0.0, 1.0)
 	if a > DAG: l = 4.2                                     # op de deur zelf geen banden
-	l -= 2.0 * _val(Vector2((x - 135.0) / 112.0, (y - 199.0) / 76.0).length())
+	l -= 2.0 * _val(Vector2((x - 135.0) / 112.0, (y - 202.0) / 78.0).length())
 	l -= 1.9 * _val(Vector2((x - 34.0) / 40.0, (y - 238.0) / 44.0).length())
 	if stand <= 0.0:
 		l -= (1.8 + gloed * 1.4) * _val(Vector2((x - MIDDEN) / (74.0 + gloed * 10.0), (y - ZON.y + 7.0) / (62.0 + gloed * 10.0)).length())        # door het bovenlicht
@@ -166,7 +166,7 @@ static func _toon(x: int, y: int, a: float) -> int:
 	if a < 5.0: return 3 if x > 135 or y < BOOG - 28 else -1
 	if a < 6.0 and x > 135: return -1
 	var nerf := 1 if Ruis.punt(x, y / 19, 4) < 0.16 else 0
-	for v: Array in [[95, 324, 131, 366], [139, 324, 175, 366], [95, 384, 131, 420], [139, 384, 175, 420]]:          # links, boven, rechts, onder
+	for v: Array in [[95, 330, 131, 366], [139, 330, 175, 366], [95, 384, 131, 420], [139, 384, 175, 420]]:          # links, boven, rechts, onder
 		if x < v[0] or x >= v[2] or y < v[1] or y >= v[3]: continue
 		var l: int = x - v[0]
 		var b: int = y - v[1]
@@ -203,7 +203,7 @@ static func _koper(x: int, y: int):
 
 ## De scharnieren links, en rechts het sleutelgat waar licht doorheen komt en een grote ronde knop.
 static func _beslag(d: Doek) -> void:
-	for y: int in [314, 370, 423]: d.stempel(85, y, ["aabbc", "abbcc", "bbccd", "dddd."], {"a": [R.GOUD, -3], "b": [R.GOUD, -1], "c": [R.GOUD, 1], "d": [R.GOUD, 3]})
+	for y: int in [320, 370, 423]: d.stempel(85, y, ["aabbc", "abbcc", "bbccd", "dddd."], {"a": [R.GOUD, -3], "b": [R.GOUD, -1], "c": [R.GOUD, 1], "d": [R.GOUD, 3]})
 	d.vul(Rect2i(92, 371, 88, 61), R.GOUD, _koper)
 	d.stempel(175, 385, ["lll", "lll", ".l.", ".l.", ".l."], {"l": R.GLAS[0]})
 	for y in range(362, 382):

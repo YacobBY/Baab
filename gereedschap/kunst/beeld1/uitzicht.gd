@@ -33,7 +33,7 @@ static func _lucht(x: int, y: int) -> Color:
 	var af := (Vector2(x + 0.5, y + 0.5) - ZON).length()
 	if af < 7.6: return Color("#FFFDF0")
 	var i := Doek.trap((y - 238) / 17.0, x, y) + (2 if af < 14.0 else 1 if af < 24.0 else 0)
-	for w: Array in [[128, 268, 17], [163, 256, 12], [140, 291, 13]]:          # dunne wolkjes
+	for w: Array in [[128, 268, 17], [159, 268, 11], [140, 291, 13]]:          # dunne wolkjes
 		var q := Vector2((x + 0.5 - w[0]) / w[2], (y + 0.5 - w[1] - absf(x - w[0]) * 0.06) / 2.6)
 		if q.length() < 1.0: return Color("#FFF9F2") if q.y < 0.1 else Color("#FCE3E0")
 	return LUCHT[clampi(i, 0, LUCHT.size() - 1)]

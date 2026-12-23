@@ -15,7 +15,7 @@ const Raampje := preload("res://beeld1/raampje.gd")
 const RAAMPJES := [[224, 146], [178, 130], [123, 126], [68, 130], [22, 146]]
 
 static func vlakken() -> Dictionary:
-	return {"deur": [66, 229, 138, 224], "bord": [60, 160, 150, 78], "stoep": [30, 456, 210, 14], "knop": [168, 363, 17, 17],
+	return {"deur": [66, 235, 138, 218], "bord": [54, 159, 162, 85], "stoep": [30, 456, 210, 14], "knop": [168, 363, 17, 17],
 		"raampjes": RAAMPJES.map(func(q: Array) -> Array: return [q[0], q[1], 24, 28]), "wacht": Voordeur.WACHT}
 
 ## Alleen de pixels die anders zijn dan in `was`, zo klein mogelijk.
