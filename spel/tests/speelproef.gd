@@ -34,14 +34,18 @@ func _schrijf(v: TekenVlak) -> void:
 		var nr := -1
 		for i in v._punt.size():
 			if v._streek[i] != nr:
-				if nr >= 0: v._op()
+				if nr >= 0: _pen_op(v)
 				nr = v._streek[i]
-				v._neer(v._punt[i], 0)
-			else: v._sleep(v._punt[i])
-		v._op()
+				_pen_neer(v, v._punt[i])
+			else: _pen_naar(v, v._punt[i])
+		_pen_op(v)
 	elif v._lichtjes.size() < v._gaten.size():
-		v._neer(v._gaten[v._lichtjes.size()], 0)
-		v._op()
+		_pen_neer(v, v._gaten[v._lichtjes.size()])
+		_pen_op(v)
+
+func _pen_neer(v: TekenVlak, p: Vector2) -> void: v._neer(p, 0)
+func _pen_naar(v: TekenVlak, p: Vector2) -> void: v._sleep(p)
+func _pen_op(v: TekenVlak) -> void: v._op()
 
 ## Met een oor dat antwoordt; `f` krijgt het nep-oor voor het begint.
 func _met_oor(f: Callable) -> Array:

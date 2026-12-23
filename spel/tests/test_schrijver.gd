@@ -224,6 +224,9 @@ func test_gleuf_van_de_pijl_af() -> void:
 		_schrijf(v, [l.slice(l.size() / 2)])
 		gelijk([v._raak.count(1), _zei], [0, ["niets"]], letter + ": halverwege begonnen")
 		_zei.clear()
+		_schrijf(v, [om.slice(-om.size() / 8)])
+		gelijk([v._raak.count(1), _zei], [0, ["niets"]], letter + ": bij de pijl, maar de verkeerde kant op")
+		_zei.clear()
 		_schrijf(v, [Schrijver.verdeel(l, 9)])
 		_wacht(v, 0.1)
 		gelijk(_zei, ["klaar alif gleuf 1"] if letter == "alif" else ["romp"], letter + ": snel, van de pijl af")
@@ -414,6 +417,21 @@ func test_draaien_tijdens_het_schrijven() -> void:
 		_wacht(v, 0.2)
 		gelijk(_zei.slice(-1), ["klaar baa %s 1" % hulp], hulp + ": klaar")
 		v.free()
+	ruim_op()
+
+## Het licht dat al in de gleuf stond is er na het draaien nog. In de rust-stand loopt alles meteen vol, dus dit gaat op de klok.
+func test_draaien_en_het_licht_blijft() -> void:
+	await hoofd()
+	var v := _vlak("baa", "los", "gleuf")
+	Hoofd.rust = false
+	var l := Schrijver.romp("baa_los")[0]
+	_schrijf(v, [l.slice(0, l.size() / 2)])
+	_wacht(v, 1.0)
+	v.size = Vector2(520, 400)
+	_wacht(v, 1.0)
+	var staat := range(v._raak.size()).filter(func(i: int) -> bool: return v._raak[i] == 1)
+	waar(staat.size() > 10 and staat.all(func(i: int) -> bool: return v._peil[i] == 1.0), "waar de vinger was staat het licht nog hoog")
+	v.free()
 	ruim_op()
 
 ## Een hand die al op het glas lag telt niet: de vinger die erna komt schrijft.

@@ -1,154 +1,131 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-extends Speelproef
-## Het hoofdstukje in echte tijd, alleen tien keer zo snel: met de stemmen, de film, de sprongen en het wachten. De andere proeven spelen in de rust-stand, en
-## daar valt niet op wat er tussen twee stappen misgaat.
-const SNEL := 10.0
-var h: Hoofd
-var zinnen: Array[String] = []         ## wat er klonk, in volgorde
-var _us := 0
-
-func _begin(vlaggen := {}) -> void:
-	h = await hoofd()
-	Staat.gegevens["vlaggen"] = vlaggen
-	Hoofd.rust = false
-	Engine.time_scale = SNEL
-	Geluid.set_process(false)                             # die telt op de klok: hieronder krijgt hij zijn tijd zelf
-	_us = Time.get_ticks_usec()
-	zinnen.clear()
-
-func _eind() -> void:
-	h.stop_verhaal()
-	for i in 600: if i < 10 or h._wisselt: await _beeld()      # wat nog wachtte loopt eerst leeg
-	Engine.time_scale = 1.0
-	Geluid.zwijg()
-	Geluid.set_process(true)
-	ruim_op()
-
-## Een beeld verder; de stemmen gaan even veel sneller als de rest.
-func _beeld() -> void:
-	await beelden()
-	var nu := Time.get_ticks_usec()
-	Geluid._stap(minf((nu - _us) / 1000000.0, 0.1) * SNEL)
-	_us = nu
-
-## Speelt tot stap `tot` met wachten op `soort` ("" = zodra die stap er is). `elke`: wordt elk beeld geroepen, met de regie.
-func _tot(tot: String, soort := "", elke := Callable()) -> bool:
-	var eind := Time.get_ticks_msec() + 60000
-	var straks := 0
-	while Time.get_ticks_msec() < eind:
-		await _beeld()
-		if tot == "kijkje" and h.naam == "kijkje": return true
-		var r: Regie = h.regie
-		if r == null or not is_instance_valid(r) or r.paneel == null: continue
-		var s := r.stand()
-		if s["zin"] != "" and (zinnen.is_empty() or zinnen[-1] != s["zin"]): zinnen.append(s["zin"])
-		if elke.is_valid(): elke.call(r)
-		if s["stap"] == tot and (soort == "" or s["wacht"]["soort"] == soort): return true
-		if Time.get_ticks_msec() < straks: continue
-		match s["wacht"]["soort"]:
-			"tik":
-				straks = Time.get_ticks_msec() + 300
-				_tik_op(str(s["wacht"]["wat"]))
-			"schrijf": if r.vlak != null and is_instance_valid(r.vlak): _schrijf(r.vlak)
-	fout("%s %s komt niet; het laatst: %s" % [tot, soort, h.regie.stand() if h.regie != null else {}])
-	return false
-
-func _tik_op(ding: String) -> void:
-	var v: Dictionary = h.regie.wereld.vlakken()
-	if v.has("ding:" + ding): h.regie.wereld.tik(v["ding:" + ding].get_center())
-	else: fout("op %s kan het kind niet tikken" % ding)
+extends Echtproef
+## Het hoofdstukje in echte tijd: van begin tot eind, overal op tikken terwijl Stip praat, en weggaan en terugkomen.
 
 func test_van_begin_tot_eind() -> void:
 	await _begin()
 	h.speel(1)
-	await beelden(2)
-	if await _tot("opening"):
-		waar(h.regie.wereld.dier("speler") != null and h.regie.wereld.dier("maatje") != null, "na de film staan jij en Stip op de kade")
-		gelijk([h.regie.wereld.position.y, h.regie.paneel.visible], [h.regie.wereld.position.y, true], "de balk is er")
-	var open := [false, 0]
-	await _tot("kijkje", "", func(r: Regie) -> void:
-		if r._stap != "bord_lezen" or r.bord != null: return
-		open[0] = open[0] or str(r.wereld.ding("poort").get("naam", "")).ends_with("poort#open")
-		if open[0]: open[1] += 1)
+	var straks := [0.0]
+	var tikt := func(r: Regie) -> void:                        # in de film geeft een tik een sterretje, meer niet
+		if not r._stap.begins_with("film") or tijd < straks[0]: return
+		straks[0] = tijd + 1.0
+		_tik(Vector2(200, 300))
+	await _tot("film_nacht")
+	var begon := tijd
+	if await _tot("opening", "", tikt):
+		var r: Regie = h.regie
+		waar(tijd - begon > 23.0, "de film duurt even lang als het kind tikt: %.1f" % (tijd - begon))
+		waar(r.wereld.dier("speler") != null and r.wereld.dier("maatje") != null, "na de film staan jij en Stip op de kade")
+		waar(r.paneel.visible and not r.leg_anders.is_valid(), "de balk is er, en de film legt het beeld niet meer")
+		await _wacht(func() -> bool: return r.wereld.position.y == 0.0, "de plek ligt weer bovenaan")
+	var open := [false]
+	await _tot("kijkje", "", func(r: Regie) -> void: if r._stap == "bord_lezen" and r.bord == null and str(r.wereld.ding("poort").get("naam", "")).ends_with("poort#open"): open[0] = true)
 	waar(open[0], "de poort staat open, en het bord hangt er niet meer voor")
 	for id: String in ["poort_is_dicht", "hij_heet_baa", "naam_baa", "klank_baa", "giet_hem_vol", "en_zijn_lichtje", "stip", "baa_is_thuis", "kijk_op_zee", "hij_heet_alif", "naam_alif", "klank_alif", "thee_baba", "dan_komt_alif", "bord_wil_nog_een_baa",
 		"schrijf_de_eerste", "baab_dat_is_een_deur"]: waar(id in zinnen, id + " klinkt")
 	waar(zinnen.find("hij_heet_baa") < zinnen.find("hij_zegt_b") and zinnen.find("hij_zegt_b") < zinnen.find("roep_zijn_naam"), "op volgorde")
 	waar(not "hij_hoorde_je" in zinnen, "er was geen microfoon")
-	gelijk(Staat.gegevens["klaar"], [1], "af")
-	_eind()
+	gelijk([Staat.gegevens["klaar"], Staat.gegevens["gebleven"]], [[1], {}], "af, en de volgende keer van voren af aan")
+	if await _wacht(func() -> bool: return h.scherm.get_node_or_null("nogeens") != null, "de knoppen op het slotscherm"):
+		_tik_midden(h.scherm.get_node("nogeens"))
+		await _wacht(func() -> bool: return h.naam == "wereld" and h.regie._stap != "", "nog eens")
+		gelijk(h.regie.stappen, ["film_nacht"], "nog eens begint met de film: misschien is het een ander kind")
+	await _eind()
 
-## Een kind dat overal op tikt terwijl Stip praat: de les van een letter blijft heel.
+const OPMERKINGEN := ["kruk_van_nabil", "he_zijn_pet", "de_lamp_is_uit", "zo_heet_de_stad", "lees_jij_later_voor", "dicht_eerst_het_bord"]
+
+## Een kind dat iets anders aantikt zodra Stip iets zegt. Hoogstens twee opmerkingen tussen twee zinnen van het verhaal, en geen een midden in de les van een letter.
 func test_overal_op_tikken() -> void:
-	await _begin({"kent_stip": true, "zag_film": true})
-	h.speel(1)
-	var n := [0]
-	var les: Array[String] = []
+	await _vanaf("")
+	var laatst := [0, ""]
 	await _tot("alif_gieten", "schrijf", func(r: Regie) -> void:
-		n[0] += 1
-		if n[0] % 25 == 0 and not r._wacht["soort"] in ["schrijf", "tik"]: _tik_op(["kruk", "toren", "stadsbord", "poort", "krab"][n[0] / 25 % 5])
-		if r.figuur != null and is_instance_valid(r.figuur) and r._spreekt != "" and (les.is_empty() or les[-1] != r._spreekt): les.append(r._spreekt))
-	for weg: String in ["kruk_van_nabil", "he_zijn_pet", "de_lamp_is_uit", "zo_heet_de_stad", "lees_jij_later_voor", "dicht_eerst_het_bord"]: waar(not weg in les.slice(1), "%s klinkt niet midden in de les: %s" % [weg, les])
-	waar("kruk_van_nabil" in zinnen or "de_lamp_is_uit" in zinnen or "zo_heet_de_stad" in zinnen, "maar daarbuiten zegt ze er wel iets bij")
-	_eind()
+		if r._spreekt == laatst[1] or r._spreekt == "" or r._wacht["soort"] in ["schrijf", "tik"]: return
+		laatst[0] += 1
+		laatst[1] = r._spreekt
+		r._zei_bij.clear()                                    # die telt op de klok van de computer, en hier gaat alles tien keer zo snel
+		_tik_op(["toren", "stadsbord", "poort", "kruk"][laatst[0] % 4]))
+	var rij := 0
+	var meest := 0
+	for z in zinnen:
+		rij = rij + 1 if z in OPMERKINGEN else 0
+		meest = maxi(meest, rij)
+	gelijk(meest, 2, "hoogstens twee opmerkingen achter elkaar: %s" % [zinnen])
+	for les: Array in [["hij_heet_baa", "hij_zegt_b", "roep_zijn_naam", "naam_baa"], ["hij_heet_alif", "hij_zegt_aa", "roep_zijn_naam", "naam_alif"]]:
+		gelijk(zinnen.slice(zinnen.find(les[0])).slice(0, 4), les, "de les blijft heel")
+	await _eind()
 
-## De sloep is Baa en de paal wordt Alif. Vlak na elkaar getikt blijft Alif staan, en hij praat nooit met de stem van Baa.
-func test_twee_letters_door_elkaar() -> void:
-	await _begin({"kent_stip": true, "zag_film": true})
-	h.speel(1)
-	if not await _tot("paal", "tik"): return
-	var r: Regie = h.regie
-	while r.bezig(): await _beeld()
-	_tik_op("sloep")
-	for i in 12: await _beeld()
-	_tik_op("paal")
-	var mis := [""]
-	await _tot("alif_gieten", "", func(q: Regie) -> void:
-		if q.figuur == null or not is_instance_valid(q.figuur): return
-		if q.figuur.letter == "alif" and q.figuur.praat and q._spreekt.ends_with("_baa"): mis[0] = "Alif praat bij " + q._spreekt
-		if q._spreekt in ["hij_heet_alif", "roep_zijn_naam"] and q.figuur.letter != "alif": mis[0] = "Baa staat er bij " + q._spreekt)
-	gelijk(mis[0], "", "de letter die er staat is de letter die praat")
-	_eind()
+## Het kind doet al wat Stip gaat vragen: dan vraagt ze het niet meer. En wat ze nog bij iets anders wilde zeggen laat ze, ook als het kind alleen ergens anders naar kijkt.
+func test_wie_het_al_doet() -> void:
+	await _vanaf("")
+	if await _wacht(func() -> bool: return "dol_op_nieuw" in zinnen, "de opening"):
+		_tik_op("toren")
+		_konijn_bij("sloep")
+		await _wacht(func() -> bool: return h.regie._spreekt == "de_lamp_is_uit", "de lamp")
+		_tik_op("sloep")
+		await _tot("baa_gieten")
+		waar(not "zie_je_die_boot" in zinnen, "Stip vraagt niet meer om de boot: %s" % [zinnen])
+	await _eind()
+	for daarna: String in ["paal", "krab"]:
+		await _vanaf("baa")
+		if await _wacht(func() -> bool: return "zie_je_die_paal" in zinnen, "de paal"):
+			_tik_op("toren")
+			_konijn_bij("paal")
+			_tik_op(daarna)
+			if daarna == "paal": await _tot("alif_gieten")
+			else: await _wacht(func() -> bool: return h.regie._spreekt == "" and h.regie._tussendoor.is_empty(), "Stip is uitgesproken")
+			waar(not "de_lamp_is_uit" in zinnen, "Stip begint niet meer over de lamp: %s" % [zinnen])
+		await _eind()
 
-## Wie halverwege weggaat gaat verder waar hij was. Wat hij schreef is niet weg.
+## Zodra een letter thuis is, is dat bewaard, ook als zijn bootje nog vaart. Gaat het spel dan dicht, dan begint het straks daar, zonder film, en zit de verf of
+## de thee gewoon in de tas.
 func test_verder_waar_je_was() -> void:
-	await _begin({"kent_stip": true, "zag_film": true})
-	h.speel(1)
-	if not await _tot("paal", "tik"): return
-	h.regie.paneel.vraag_weg(h.regie.naar_de_deur)
-	for i in 3: await _beeld()
-	waar(h.naam == "wereld", "een tik op het pijltje is nog niet genoeg")
-	h.regie.paneel.vraag_weg(h.regie.naar_de_deur)
-	while h.naam != "titel" or h._wisselt: await _beeld()
-	waar(not Geluid._spelers.any(func(p: AudioStreamPlayer) -> bool: return p.playing and p.stream.resource_path.contains("film")), "op het beginscherm klinkt er niets van het verhaal")
-	zinnen.clear()
-	h.speel(1)
-	if await _tot("paal", "tik"):
-		waar(not "poort_is_dicht" in zinnen and not "hij_heet_baa" in zinnen, "het begint niet opnieuw: %s" % [zinnen])
-		waar(Staat.is_thuis("baa") and Staat.heeft("verf") and h.regie.bootjes[0].wakker and h.regie.bootjes[0].position == Vector2(203, 178), "Baa is thuis, en zijn bootje ligt aan de kade")
-	await _tot("kijkje")
-	gelijk(Staat.gegevens["gebleven"], {}, "uitgespeeld: de volgende keer van voren af aan")
-	_eind()
+	for q: Array in [["", "baa", 0, "verf", "paal"], ["baa", "alif", 1, "thee", "bord"]]:
+		await _vanaf(q[0])
+		Staat.bewaart = true
+		if await _tot("bootje_" + q[1]):
+			waar(not "film_nacht" in h.regie.stappen, "de film hoort bij het begin")
+			var b: Bootje = h.regie.bootjes[q[2]]
+			var zee := b.position
+			await _wacht(func() -> bool: return b.position.x < zee.x - 5.0, "het bootje vaart")
+			waar(not Staat.heeft(q[3]), "de lading is er nog niet")
+			h.stop_verhaal()
+			Staat.bewaart = false
+			Staat.gegevens = Staat.LEEG.duplicate(true)
+			Staat.laad()
+			h.speel(1)
+			await _wacht(func() -> bool: return h.regie._stap != "", "verder")
+			gelijk([h.regie.stappen, Staat.is_thuis(q[1]), Staat.heeft(q[3])], [[q[4]], true, true], "verder na %s, met zijn lading in de tas" % q[1])
+			var lig: Array = h.regie.kade["boot"]["lig"][q[2]]
+			gelijk([h.regie.bootjes[q[2]].position, h.regie.bootjes[q[2]].wakker], [Vector2(lig[0], lig[1]), true], "en zijn bootje ligt aan de kade")
+		Staat.bewaart = false
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Staat.BESTAND))
+		await _eind()
+
+## Een tik op het pijltje is nog niet genoeg: pas de tweede gaat weg. Zo is het ook met de terugknop van het toestel.
+func test_het_pijltje() -> void:
+	for knop: Callable in [func() -> void: _tik_midden(h.regie.paneel._deur), func() -> void: h.terug()]:
+		await _vanaf("baa")
+		if await _tot("paal", "tik"):
+			knop.call()
+			await _s(0.3)
+			gelijk([h.naam, h._wisselt], ["wereld", false], "na een keer")
+			knop.call()
+			await _wacht(func() -> bool: return h.naam == "titel", "na nog een keer de deur")
+		await _eind()
 
 ## Schrijft het kind een andere letter dan er op het bord hoort, dan komt die kijken, en Stip noemt de letter waar het bord op wacht.
 func test_een_andere_letter_op_het_bord() -> void:
-	await _begin({"kent_stip": true, "zag_film": true})
-	h.speel(1)
-	if not await _tot("bord_alif", "schrijf"): return
-	var v: TekenVlak = h.regie.vlak
-	while h.regie._spreekt != "": await _beeld()
-	zinnen.clear()
-	var k := Schrijver.kader(Schrijver.romp("baa_los"))
-	var past := Transform2D(0.0, Vector2.ONE * 200.0 / k.size.x, 0.0, v.size * 0.5 - k.get_center() * 200.0 / k.size.x)
-	for lijn: PackedVector2Array in Schrijver.romp("baa_los") + [PackedVector2Array([Vector2(k.get_center().x, k.end.y + 34.0)])]:
-		v._neer(past * lijn[0], 0)
-		for p in lijn: v._sleep(past * p)
-		v._op()
-	for i in 1200:
-		await _beeld()
-		var z: String = h.regie.stand()["zin"]
-		if z != "" and (zinnen.is_empty() or zinnen[-1] != z): zinnen.append(z)
-		if z == "" and "bord_wacht_op_alif" in zinnen: break
-	gelijk(zinnen.slice(0, 3), ["naam_baa", "hoi_baa_kijken", "bord_wacht_op_alif"], "Baa komt kijken, en het bord wacht op Alif")
-	waar(is_instance_valid(h.regie.vlak) and h.regie.stand()["wacht"] == {"soort": "schrijf", "wat": "alif"}, "en het kind mag het gewoon nog eens proberen")
-	_eind()
+	await _vanaf("alif")
+	if await _tot("bord_alif", "schrijf") and await _wacht(func() -> bool: return h.regie._spreekt == "", "Stip is uitgesproken"):
+		var v: TekenVlak = h.regie.vlak
+		zinnen.clear()
+		var k := Schrijver.kader(Schrijver.romp("baa_los"))
+		var past := Transform2D(0.0, Vector2.ONE * 200.0 / k.size.x, 0.0, v.size * 0.5 - k.get_center() * 200.0 / k.size.x)
+		for lijn: PackedVector2Array in Schrijver.romp("baa_los") + [PackedVector2Array([Vector2(k.get_center().x, k.end.y + 34.0)])]:
+			_pen_neer(v, past * lijn[0])
+			for p in lijn: _pen_naar(v, past * p)
+			_pen_op(v)
+		await _wacht(func() -> bool: return zinnen.size() > 2 and h.regie._spreekt == "", "drie zinnen")
+		gelijk(zinnen, ["naam_baa", "hoi_baa_kijken", "bord_wacht_op_alif"], "Baa komt kijken, en het bord wacht op Alif")
+		waar(is_instance_valid(h.regie.vlak) and h.regie.stand()["wacht"] == {"soort": "schrijf", "wat": "alif"}, "en het kind mag het gewoon nog eens proberen")
+	await _eind()
