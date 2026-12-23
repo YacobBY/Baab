@@ -11,7 +11,7 @@ signal randen_veranderd()
 
 const OVERGANG := 0.14          ## s dicht en s open
 const STAPPEN := 4              ## in vier treden, dat past bij de pixels
-const ARABISCH := preload("res://letters/ScheherazadeNew-Regular.ttf")
+const ARABISCH := preload("res://letters/Bordletter-Bold.ttf")
 
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.

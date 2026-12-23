@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Maakt spel/kern/woorden.json: de letters en de borden van het spel (het formaat staat in docs/BOUW.md).
+  spel.py            -> schrijft het bestand, en zegt welke opnames de borden kunnen vragen
+Een letter of een bord erbij: in de tabel hieronder, nooit in het json-bestand. Het stopt als een woord niet in woorden.tsv of namen.tsv staat, als het kind er een letter
+of een klinkerteken in tegenkomt dat nog niet aan de beurt was, of als er een klinkerteken mist."""
+import json, sys, unicodedata
+from pathlib import Path
+from arabisch import A, AN, DOLK, I, IN, NAAM, SJ, SPELLING, SU, TEKENS, U, UN, hokjes, lamalif, latijn, letters, mist, ontleed, vormen
+HIER = Path(__file__).resolve().parent
+UIT = HIER / "../../spel/kern/woorden.json"
+
+# ============ DE TABEL: wat komt waar ============
+# Verhaal.hoofdstukje, nieuwe letters, nieuwe klinkertekens, borden die het kind hier voor het eerst leest, en borden die dof blijven (dan alleen om letters op te wekken).
+# Een klinkerteken heet zoals het klinkt: a i oe (kort), aa ie "lange oe" (met Alif, Jaa of Waaw erachter), stil (rondje), dubbel, an.
+TABEL = [
+    ("1.1", "ب ا", ["aa"], "بَاب", "مَنَارَة"),                                                                  # de poort; het stadsbord
+    ("1.2", "ن", [], "نَاب", "مَاء خُبْز نَافِذَة"),                                                                # de deur van Baba; de fontein, de bakker, het raam
+    ("1.3", "ر", [], "نَار", "كِتَاب بَحْر قَارِب فِنْجَان مِصْبَاح سَرِير نَهْر دُكَّان"),                              # het fornuis; de wand
+    ("1.4", "", ["a"], "رَنَا بَابَا", ""),                                                                      # de hut; het roepbord
+]
+LATER = "ت ث ي ز"                                           # letters die in verhaal 1 alleen even om de hoek kijken
+PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba"}       # het plaatje van licht (beeld/licht) bij een woord, als dat anders heet dan wat het betekent
+# =================================================
+
+ANDERS = {"ء": "hamza", "ة": "marboeta"}                    # geen van de 28, wel op een bord
+PUNTJES = {c: (n, waar) for waar, n, cs in (("onder", 1, "بج"), ("onder", 2, "ي"), ("boven", 1, "نخذزضظغف"), ("boven", 2, "تقة"), ("boven", 3, "ثش")) for c in cs}
+HEET = {A: "a", I: "i", U: "oe", AN: "an", IN: "in", UN: "oen", SU: "stil", SJ: "dubbel", DOLK: "aa"}
+LANG = {"a": "aa", "i": "ie", "oe": "lange oe"}
+
+def wie(c):
+    """de naam van een letter in het spel: baa. Van twee letters die in het Nederlands hetzelfde heten krijgt de dikke er _dik achter: haa (ه) en haa_dik (ح)"""
+    return ANDERS.get(c) or NAAM[c].replace("*", "_dik")
+def _lang(d, i):
+    """maakt deze letter alleen de klank van zijn buurman lang?"""
+    return i > 0 and d[i][0] in "اوىي" and not d[i][1] and bool(d[i-1][1] & {A, I, U})
+def tekens(w):
+    """welke klinkertekens het kind in dit woord tegenkomt, met de namen van de tabel"""
+    d = ontleed(w); uit = set()
+    for i, (_, t) in enumerate(d):
+        for x in t: uit.add(LANG.get(HEET[x], HEET[x]) if i + 1 < len(d) and _lang(d, i + 1) else HEET[x])
+    return uit
+def klank(c, t, tekst):
+    """de opname van een letter met zijn tekens: klank_baa (alleen b) of stuk_baa (baa)"""
+    return f"stuk_{tekst}" if t - {SU} else f"klank_{wie(c)}"
+def bord(w, nl, leesbaar):
+    """alles wat het spel van een woord moet weten"""
+    w = unicodedata.normalize("NFC", w); d = ontleed(w); vs = vormen(w); la = lamalif(w); groep = []
+    for c in w:
+        if c in TEKENS: groep[-1] += c
+        else: groep.append(c)
+    groep = [g + "ـ" * (v in ("begin", "midden") and i not in la) for i, (g, (_, v)) in enumerate(zip(groep, vs))]      # de لا blijft een teken
+    ls = []
+    for i, (g, (c, v)) in enumerate(zip(groep, vs)):
+        van = sum(map(len, groep[:i])); ls.append({"wie": wie(c), "vorm": v, "van": van, "tot": van + len(g) - 1})
+        if leesbaar:                                         # wat hij hier zelf zegt, met zijn teken
+            ls[-1]["zegt"] = klank(c, d[i][1], latijn(g)) if not _lang(d, i) else "klank_alif" if c in "اى" else "stuk_" + {"ي": "ie", "و": "oe"}[c]
+    return {"ar": w, "teken": "".join(groep), "latijn": latijn(w), "nl": nl, "leesbaar": leesbaar, "letters": ls,
+            "hokjes": [{"tekst": t, "letters": n, "klank": klank(*d[n[0]], t), "dik": dik} for t, n, dik in hokjes(w)] if leesbaar else []} | ({"plaatje": PLAATJE.get(w, nl)} if leesbaar else {})
+def bank():
+    """woord -> wat het betekent; een naam betekent zichzelf"""
+    lees = lambda f: [r.split("\t") for r in (HIER / f).read_text().splitlines()[1:] if r.strip()]
+    return {unicodedata.normalize("NFC", r[0]): r[n] for f, n in (("woorden.tsv", 4), ("namen.tsv", 2)) for r in lees(f)}
+def maak(tabel=TABEL, later=LATER):
+    """(wat er in het json-bestand komt, wat er niet klopt)"""
+    b = bank(); ken = set(); kent = set(); uit = {"letters": {}, "woorden": {}}; fout = []; opname = {}
+    for waar, nieuw, teken, lees, dof in tabel:
+        ken |= set(nieuw.split()); kent |= set(teken)
+        for w, leesbaar in [(x, True) for x in lees.split()] + [(x, False) for x in dof.split()]:
+            w = unicodedata.normalize("NFC", w); mis = [f"letter {n} ({c}): {r}" for n, c, r in mist(w)]
+            if w not in b: mis.append("staat niet in woorden.tsv of namen.tsv; zoek het eerst op en zet het erbij, met bron")
+            mis += [f"{c} heeft nog geen naam; zet hem in ANDERS" for c in letters(w) if c not in NAAM and c not in ANDERS]
+            if leesbaar:
+                mis += [f"de letter {wie(c)} ({c}) is dan nog niet aan de beurt geweest" for c in dict.fromkeys(letters(w)) if c not in ken and (c in NAAM or c in ANDERS)]
+                mis += [f"het klinkerteken '{t}' is dan nog niet aan de beurt geweest" for t in sorted(tekens(w) - kent)]
+            if mis: fout += [f"{waar} {w} ({latijn(w)}): {m}" for m in mis]; continue
+            uit["woorden"][latijn(w)] = x = bord(w, b[w], leesbaar)
+            for h in x["hokjes"]:                            # haa met een ه en haa met een ح zijn twee opnames
+                van = x["letters"][h["letters"][0]]["wie"]
+                if opname.setdefault(h["klank"], van) != van: fout.append(f"{waar} {w} ({latijn(w)}): de opname {h['klank']} is al van {opname[h['klank']]}, en dit is {van}")
+    for c in [c for r in tabel for c in r[1].split()] + later.split():
+        n, waar = PUNTJES.get(c, (0, "")); uit["letters"][wie(c)] = {"ar": c, "naam": NAAM[c].strip("*"), "hokje": SPELLING.get(c, "aa"), "puntjes": n, "waar": waar}
+    return uit, fout
+def opnames(uit):
+    """alles wat een bord aan Geluid.stem vraagt, zonder ar/ ervoor"""
+    ws = [(k, w) for k, w in uit["woorden"].items() if w["leesbaar"]]
+    return sorted({"naam_" + k for k in uit["letters"]} | {l["zegt"] for _, w in ws for l in w["letters"]} | {h["klank"] for _, w in ws for h in w["hokjes"]} | {"woord_" + k for k, _ in ws})
+def tekst(uit):
+    """een regel per letter en per woord: zo zie je in git wat er veranderde"""
+    return "{\n" + ",\n".join(f' "{k}": {{\n' + ",\n".join(f"  {json.dumps(n)}: {json.dumps(x, ensure_ascii=False)}" for n, x in v.items()) + "\n }" for k, v in uit.items()) + "\n}\n"
+
+if __name__ == "__main__":
+    uit, fout = maak()
+    if fout: sys.exit("\n".join(fout))
+    UIT.write_text(tekst(uit)); o = opnames(uit)
+    print(f"{len(uit['letters'])} letters, {len(uit['woorden'])} borden ({sum(w['leesbaar'] for w in uit['woorden'].values())} om te lezen); {len(o)} opnames:", *o)

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Tests voor arabisch.py:  python3 arabisch_proef.py"""
-import unittest
+import unicodedata, unittest
+from pathlib import Path
 from arabisch import *
+import spel
 class Proef(unittest.TestCase):
     def lat(self, paren):
         for w, goed in paren.items():
@@ -29,6 +31,17 @@ class Proef(unittest.TestCase):
         self.assertEqual(v("بَاب"), ["begin", "eind", "los"]); self.assertEqual(v("بَيْت"), ["begin", "midden", "eind"]); self.assertEqual(v("دَار"), ["los"] * 3)
         self.assertEqual(v("شَيْء"), ["begin", "eind", "los"]); self.assertEqual(v("بِئْر"), ["begin", "midden", "eind"]); self.assertEqual(v("فَأْر"), ["begin", "eind", "los"])
         self.assertEqual(v("فِي الْبَيْت"), ["begin", "eind", "los", "begin", "midden", "midden", "eind"])
+    def test_hokjes(self):
+        for w, goed in {"بَاب":"baa 0 1 | b 2", "رَنَا":"ra 0 | naa 1 2", "كِتَاب":"ki 0 | taa 1 2 | b 3", "بِنْت":"bi 0 | n 1 | t 2", "بَابَا":"baa 0 1 | baa 2 3", "نُور":"noe 0 1 | r 2", "بَيْت":"ba 0 | j 1 | t 2",
+                        "مَنَارَة":"ma 0 | naa 1 2 | ra 3 4", "سُكَّر":"soe 0 | kka 1 | r 2", "هَدِيَّة":"ha 0 | die 1 | ja 2 3", "كُرْسِيّ":"koe 0 | r 1 | sie 2 3", "شُكْرًا":"sjoe 0 | k 1 | ran 2 3", "أَدْهَم":"a 0 | d- 1 | ha 2 | m 3", "سَلَام":"sa 0 | laa 1 2 | m 3"}.items():
+            with self.subTest(w): self.assertEqual(" | ".join(" ".join([t] + list(map(str, n))) for t, n, _ in hokjes(w)), goed)
+        with self.assertRaises(ValueError): hokjes("فِي الْبَيْت")
+    def test_hokjes_zijn_samen_de_ondertitel(self):
+        ws = [r.split("\t")[0] for f in ("woorden.tsv", "namen.tsv") for r in (Path(__file__).parent / f).read_text().splitlines()[1:]]
+        self.assertGreaterEqual(len(ws), 408)
+        for w in ws:
+            with self.subTest(w): self.assertEqual(("".join(t for t, _, _ in hokjes(w)), [i for _, n, _ in hokjes(w) for i in n]), (latijn(w), list(range(len(letters(w))))))
+    def test_hokjes_dik(self): self.assertEqual({w: "".join("*" if d else "." for _, _, d in hokjes(w)) for w in ("بَاب", "حِصَان", "شَارِع", "قِطَّة", "ضَوْء", "ظَرْف")}, {"بَاب":"..", "حِصَان":"**.", "شَارِع":"..*", "قِطَّة":".*", "ضَوْء":"*..", "ظَرْف":"*.."})
     def test_lamalif(self): self.assertEqual((lamalif("لَا"), lamalif("هِلَال"), lamalif("سَلَام"), lamalif("لَوْن"), lamalif("الْأَسَد")), ([0], [1], [1], [], [1]))
     def test_mist_niets(self):
         for w in "بَاب بَيْت دُبّ سُكَّر قِطَّة مَاء مِرْآة هٰذَا عَلَى حَلْوَى فِي شُكْرًا غَدًا الشَّمْس الْقَمَر وَالْقَمَر لِلْبَيْت كَتَبُوا كُرْسِيّ شَيْء لُؤْلُؤ طَاوُوس آلَة اِبْن قَرَأَ بَابٌ يَا".split():
@@ -57,4 +70,28 @@ class Proef(unittest.TestCase):
         from volgorde import ontleed_volgorde
         self.assertEqual(ontleed_volgorde("ابدر | و ن"), [list("ابدر"), list("ون")])
         with self.assertRaises(SystemExit): ontleed_volgorde("ا ب | ب x")
+class ProefSpel(unittest.TestCase):
+    """spel.py, dat spel/kern/woorden.json maakt"""
+    def fouten(self, lees, waar="1.4", dof=""): return spel.maak([r if r[0] != waar else r[:3] + (lees, dof) for r in spel.TABEL])[1]
+    def test_het_bestand_klopt_nog(self):
+        uit, fout = spel.maak(); self.assertEqual(fout, []); self.assertEqual(spel.UIT.read_text(), spel.tekst(uit), "draai spel.py opnieuw")
+    def test_baab(self):
+        b = spel.maak()[0]["woorden"]["baab"]
+        self.assertEqual((b["ar"], b["teken"], b["nl"]), ("بَاب", "بَـاب", "deur"))
+        self.assertEqual([(l["wie"], l["vorm"], b["teken"][l["van"]:l["tot"] + 1], l["zegt"]) for l in b["letters"]], [("baa", "begin", "بَـ", "stuk_ba"), ("alif", "eind", "ا", "klank_alif"), ("baa", "los", "ب", "klank_baa")])
+        self.assertEqual([(h["tekst"], h["letters"], h["klank"]) for h in b["hokjes"]], [("baa", [0, 1], "stuk_baa"), ("b", [2], "klank_baa")])
+    def test_streepjes(self):
+        for w, goed in {"كِتَاب":"كِـتَـاب", "رَنَا":"رَنَـا", "دَار":"دَار", "سَلَام":"سَـلَام", "بِنْت":"بِـنْـت", "دُكَّان":"دُكَّـان"}.items():
+            b = spel.bord(w, "", True)
+            with self.subTest(w): self.assertEqual((b["teken"], latijn(b["teken"]), vormen(b["teken"]), b["letters"][-1]["tot"]), (unicodedata.normalize("NFC", goed), latijn(w), vormen(w), len(b["teken"]) - 1))
+    def test_lang_is_iets_anders_dan_kort(self): self.assertEqual([spel.tekens(w) for w in ("بَاب", "رَنَا", "نُور", "كِتَاب", "دُبّ", "بَيْت", "شُكْرًا")], [{"aa"}, {"a", "aa"}, {"lange oe"}, {"i", "aa"}, {"oe", "dubbel"}, {"a", "stil"}, {"oe", "stil", "an"}])
+    def test_wat_een_letter_zegt(self): self.assertEqual([[l["zegt"] for l in spel.bord(w, "", True)["letters"]] for w in ("نُور", "فِيل", "بِنْت")], [["stuk_noe", "stuk_oe", "klank_raa"], ["stuk_fi", "stuk_ie", "klank_laam"], ["stuk_bi", "klank_noen", "klank_taa"]])
+    def test_stopt_als_het_niet_mag(self):
+        for lees, reden in {"بَار":"staat niet in", "دَار":"letter daal", "نُور":"letter waaw", "باب":"geen klinkerteken", "بَنَات":"letter taa"}.items():
+            with self.subTest(lees): self.assertTrue(any(reden in f for f in self.fouten(lees)), self.fouten(lees))
+        self.assertTrue(any("'a' is dan nog niet" in f for f in self.fouten("رَنَا", "1.3")), "de korte a komt pas na de toeter")
+        self.assertEqual(self.fouten("", "1.1", "بَيْت"), [], "een dof bord mag elke letter hebben"); self.assertTrue(self.fouten("", "1.1", "بيت"), "maar wel met alle tekens")
+    def test_twee_letters_met_een_opname(self):
+        fout = spel.maak([("1.1", "ت م ر ط ب ل", ["a", "stil"], "تَمْر طَبْل", "")])[1]
+        self.assertEqual(len(fout), 1); self.assertIn("stuk_ta is al van taa, en dit is taa_dik", fout[0])
 if __name__ == "__main__": unittest.main()
