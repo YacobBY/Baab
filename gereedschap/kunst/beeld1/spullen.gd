@@ -6,7 +6,7 @@ const Knoppen := preload("res://tas/knoppen.gd")
 const Palet := preload("res://kern/palet.gd")
 
 const MATEN := {
-	"tas/pet": [28, 28], "tas/verf": [28, 28], "tas/thee": [28, 28], "tas/vak": [36, 36], "tas/tas": [56, 50],
+	"tas/pet": [28, 28], "tas/verf": [28, 28], "tas/thee": [28, 28], "tas/vak": [36, 36], "tas/tas": [60, 56],
 	"knop/oor": [24, 24], "knop/oor_uit": [24, 24], "knop/groot": [24, 24], "knop/terug": [24, 24], "knop/nogeens": [24, 24], "knop/verder": [24, 24],
 	"knop/geluid": [24, 24], "knop/stil": [24, 24], "knop/sluit": [24, 24], "knop/scherm": [24, 24],
 }
@@ -71,20 +71,20 @@ static func tas_vak(t: Penseel) -> void:
 	t.bk(2, 2, 34, 34, [PAPIER.lerp(RAND, 0.30)], {"rond": 3.6, "lijn": false, "glad": true})
 	t.bk(2, 5, 34, 34, [PAPIER.lerp(RAND, 0.10)], {"rond": 3.6, "lijn": false, "glad": true})
 
-## De schoudertas: van stevig doek, met een brede flap waar de speldjes op komen (`speldjes` in spul.json).
+## De schoudertas: van stevig doek, met een grote flap waar de speldjes op komen (`speldjes` in spul.json).
 static func tas_tas(t: Penseel) -> void:
-	t.slinger([[6, 22], [7, 11], [16, 4.4], [28, 2.6], [40, 4.4], [49, 11], [50, 22]], 3.6, Palet.HOUT, {"toon": 3})
-	t.vh([[4.6, 16], [51.4, 16], [53.4, 41], [50.6, 47.6], [5.4, 47.6], [2.6, 41]], Palet.MINT, {"toon": 4})
-	t.vh([[3.6, 14], [52.4, 14], [53.2, 31], [50, 37.6], [6, 37.6], [2.8, 31]], Palet.MINT, {"toon": 3})
-	t.vh([[4.8, 15.2], [51.2, 15.2], [51.8, 30.6], [49.2, 36.4], [6.8, 36.4], [4.2, 30.6]], Palet.MINT, {"toon": 2, "op": true, "glad": true})
-	for i in 13: t.st([[5.8 + i * 3.6, 34.6], [7.4 + i * 3.6, 34.6]], 0.9, [Palet.MINT[0]], {"lijn": false})      # een stiksel
-	for x: float in [14, 42]:
-		t.bk(x - 2.6, 31.6, x + 2.6, 45, Palet.HOUT, {"toon": 3, "rond": 1.2})
-		t.bk(x - 3.4, 37.4, x + 3.4, 42.4, Palet.GEEL, {"toon": 2, "rond": 1})
-		t.bk(x - 1.6, 39.0, x + 1.6, 40.8, [Palet.HOUT[4]], {"lijn": false})
+	t.slinger([[7, 22], [8, 11], [17, 4.4], [30, 2.6], [43, 4.4], [52, 11], [53, 22]], 3.6, Palet.HOUT, {"toon": 3})
+	t.vh([[4.6, 16], [55.4, 16], [57.4, 46], [54.6, 53.6], [5.4, 53.6], [2.6, 46]], Palet.MINT, {"toon": 4})
+	t.vh([[3.6, 14], [56.4, 14], [57.2, 38], [54, 45.6], [6, 45.6], [2.8, 38]], Palet.MINT, {"toon": 3})
+	t.vh([[4.8, 15.2], [55.2, 15.2], [55.8, 37.6], [53.2, 44.4], [6.8, 44.4], [4.2, 37.6]], Palet.MINT, {"toon": 2, "op": true, "glad": true})
+	for i in 14: t.st([[6.0 + i * 3.6, 42.8], [7.6 + i * 3.6, 42.8]], 0.9, [Palet.MINT[0]], {"lijn": false})      # een stiksel
+	for x: float in [14, 46]:
+		t.bk(x - 2.6, 40.6, x + 2.6, 51.4, Palet.HOUT, {"toon": 3, "rond": 1.2})
+		t.bk(x - 3.4, 44.8, x + 3.4, 49.8, Palet.GEEL, {"toon": 2, "rond": 1})
+		t.bk(x - 1.6, 46.4, x + 1.6, 48.2, [Palet.HOUT[4]], {"lijn": false})
 
-## Vier plekken voor een speldje op de flap, de eerste rechts: [x, y, b, h] in het plaatje van tas/tas.
-const SPELDJES := [[41, 16, 10, 15], [29, 16, 10, 15], [17, 16, 10, 15], [5, 16, 10, 15]]
+## Vier plekken voor een speldje op de flap, twee naast elkaar en dan de rij eronder; de eerste zit rechtsboven: [x, y, b, h] in het plaatje van tas/tas.
+const SPELDJES := [[31, 16, 23, 12], [6, 16, 23, 12], [31, 29, 23, 11], [6, 29, 23, 11]]
 
 # ------------------------------------------------------------------ knopjes
 

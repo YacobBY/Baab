@@ -5,7 +5,7 @@ extends RefCounted
 ##   tas/pet  tas/verf  tas/thee      28 x 28        tas/vak    een leeg vakje, 36 x 36: daar past zo'n ding in        tas/tas    de schoudertas
 ##   knop/<naam>                      24 x 24, zie beeld1/spullen.gd
 ##   mic                              een groot mens en een kind kijken samen naar een telefoon, 150 x 110 (beeld1/samen.gd)
-## `speldjes`: waar de letters op de flap van tas/tas komen, de eerste rechts.
+## `speldjes`: waar de vier letters op de flap van tas/tas komen, de eerste rechtsboven. Het plaatje `mic` is onderaan recht af: zet het op de rand van een vak.
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 const Spullen := preload("res://beeld1/spullen.gd")

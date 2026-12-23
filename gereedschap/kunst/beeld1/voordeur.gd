@@ -43,7 +43,7 @@ static func bouw(stand := 0.0, gloed := 0.0) -> Image:
 	if stand > 0.0:
 		Uitzicht.teken(d, Rect2i(81, TOP, 108, ONDER - TOP), func(x: int, y: int) -> bool: return diep(x, y) > DAG)
 		_blad_open(d, stand)
-	else: _blad(d)
+	else: _blad(d, gloed)
 	_straat(d)
 	_stoep(d)
 	_muizendeur(d)
@@ -180,18 +180,18 @@ static func _dagkant(d: Doek) -> void:
 
 # ------------------------------------------------------------------ de deur
 
-static func _blad(d: Doek) -> void:
+static func _blad(d: Doek, gloed := 0.0) -> void:
 	d.vul(Rect2i(81, TOP, 108, ONDER - TOP), R.DEUR, func(x: int, y: int):
 		var a := diep(x, y)
 		return _toon(x, y, a) if a > DAG else null)
 	for y in range(255, 300):
 		for x in range(90, 180):
 			var q = _glas(x + 0.5, y + 0.5)
-			if q is Color: d.kleur(x, y, q)
+			if q is Color: d.kleur(x, y, q if gloed <= 0.0 else GLAS[maxi(0, GLAS.find(q) - 1)])
 			elif q != null: d.zet(x, y, R.DEUR, q)
 	_beslag(d)
 	# het licht erachter piept langs de rechterkant en onderlangs
-	for y in range(296, ONDER): d.kleur(184, y, GLAS[1 if y > 330 else 2 if y > 310 else 4])
+	for y in range(296, ONDER): d.kleur(184, y, GLAS[(1 if y > 330 else 2 if y > 310 else 4) - int(gloed > 0.0)])
 	for x in range(86, 185): d.kleur(x, ONDER - 1, GLAS[0 if absi(x - 135) < 30 else 1 if absi(x - 135) < 42 else 2])
 
 ## Naar binnen open; het scharnier zit links. Alles wat op het blad staat schuift in perspectief mee.
