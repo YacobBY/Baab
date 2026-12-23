@@ -1,6 +1,8 @@
 # Stemmen van internet
 
-Twee dingen: opnames van echte sprekers die vrij genoeg zijn voor **in het spel**, en **oefenstemmen** waar het oor mee gemeten wordt. Het eerste staat in `spel/stem/ar/` (wie er spreekt staat in `HERKOMST.md` daar), het tweede komt nooit in git.
+Twee dingen: opnames van echte sprekers die vrij genoeg zijn voor **in het spel**, en **oefenstemmen** waar het oor mee gemeten wordt. Het tweede komt nooit in git.
+
+**Sinds 23 december zegt Stip het Arabisch zelf** (`../mond.py`, `spel/stem/ar/HERKOMST.md`). De opnames van mensen zitten niet meer in het spel. Ze zijn nog wel de maat waar haar uitspraak naast gelegd wordt, en de weg terug: `knip.py` hieronder maakt er weer de opnames van het spel van.
 
 Nodig: `ffmpeg`, en een Python-omgeving met `numpy scipy soundfile pyloudnorm praat-parselmouth pyarrow`. De luisteraars vragen ook `torch transformers` of `faster-whisper`.
 
