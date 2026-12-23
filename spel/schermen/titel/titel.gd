@@ -8,16 +8,20 @@ const HOOFDSTUKKEN := 5
 const ANTWOORD_S := 8.0
 
 var _f := 1.0                          ## eenheden per kunstpixel
-var _y := 0.0                          ## waar de bovenkant van het plaatje komt
+var _x := 0.0                          ## waar het plaatje begint
+var _y := 0.0
 var _open := false
 var _bezig := false
 var _zinnen := {}
-var _bord := Opschrift.maak("baab", {"midden": [135, 180], "breed": 70, "hoog": 30, "helling": 0.0})
+var _bord := Bord.new()
+var _kier := -1                        ## de deur gaat open: 0 tot 2, dan is hij open
 var _jij := Stipje.maak("konijn", 2)
 var _stip := Stipje.maak("muis", 0)
 var _deur := Button.new()
 var _mic := TextureButton.new()
-var _ballon := Ballon.maak("", 0.3, false)
+var _mic_vak := Panel.new()
+var _muisdeur := Button.new()          ## een grapje: wie er klopt
+var _ballon := Ballon.maak("", 0.75, false)
 var _beurt := 0
 var _t := 0.0
 
@@ -25,18 +29,33 @@ func begin(_g: Dictionary) -> void:
 	_zinnen = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"]
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_deur.name = "deur"
-	_deur.flat = true
-	_deur.focus_mode = Control.FOCUS_NONE
-	for w: String in ["normal", "hover", "pressed", "focus", "disabled"]: _deur.add_theme_stylebox_override(w, StyleBoxEmpty.new())
+	for k: Button in [_deur, _muisdeur]:
+		k.flat = true
+		k.focus_mode = Control.FOCUS_NONE
+		for w: String in ["normal", "hover", "pressed", "focus", "disabled"]: k.add_theme_stylebox_override(w, StyleBoxEmpty.new())
 	_deur.pressed.connect(_op_deur)
 	_mic.name = "mic"
 	_mic.ignore_texture_size = true
 	_mic.stretch_mode = TextureButton.STRETCH_SCALE
 	_mic.hide()
+	_mic_vak.position = Vector2(-10, -10)
+	_mic_vak.show_behind_parent = true
+	_mic_vak.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mic.add_child(_mic_vak)
+	_muisdeur.name = "muisdeur"
+	_muisdeur.size = Vector2(52, 56)
+	_muisdeur.pressed.connect(func() -> void:
+		if _bezig: return
+		Geluid.speel("klop")
+		_stip.hup_naar(_muisdeur.position.x - 6.0)
+		_stip.doe("blij", 0.9))
 	_ballon.hide()
-	_bord.goud = 1.0
+	_bord.ondertitel = "geen"
+	_bord.tikbaar = false
+	_bord.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_jij.hupt = false
-	for n: Node in [_bord, _jij, _stip, _deur, _mic, _ballon]: add_child(n)
+	for n: Node in [_bord, _jij, _stip, _muisdeur, _deur, _mic]: add_child(n)
+	_bord.zet("baab", ["goud", "goud", "goud"])
 	if not Staat.gegevens["klaar"].is_empty(): _zet_raampjes()
 	var groot := Paneel.Knopje.maak("groot", "groot")
 	groot.pressed.connect(func() -> void:
@@ -44,40 +63,47 @@ func begin(_g: Dictionary) -> void:
 		Geluid.speel("tik")
 		Hoofd.nu.leg_op("ouder"))
 	add_child(groot)
+	add_child(_ballon)                                      # boven alles
 	resized.connect(_leg)
 	_leg()
 
-func _vlak(naam: String, anders: Rect2) -> Rect2:
-	var v: Array = Platen._json("res://beeld/titel.json").get("vlak", {}).get(naam, [anders.position.x, anders.position.y, anders.size.x, anders.size.y])
-	return Rect2(v[0] * _f, _y + v[1] * _f, v[2] * _f, v[3] * _f)
+## Een vlak uit titel.json, op het scherm.
+func _vlak(naam: String, nr := -1) -> Rect2:
+	var v: Array = Platen._json("res://beeld/titel.json")["vlak"][naam]
+	if nr >= 0: v = v[nr]
+	return Rect2(_x + v[0] * _f, _y + v[1] * _f, v[2] * _f, v[3] * _f)
 
+## Het plaatje vult het scherm: zo breed als het scherm, of hoger als dat nodig is. Het midden ervan is altijd in beeld.
 func _leg() -> void:
-	_f = size.x / 270.0
+	_f = maxf(size.x / 270.0, size.y / HOOG)
+	_x = roundf((size.x - 270.0 * _f) * 0.5)
 	_y = roundf((size.y - HOOG * _f) * 0.5)
-	var d := _vlak("deur", Rect2(75, 210, 120, 190))
-	var b := _vlak("bord", Rect2(95, 160, 80, 36))
-	_deur.position = Vector2(minf(d.position.x, b.position.x), b.position.y)
-	_deur.size = Vector2(maxf(d.end.x, b.end.x), d.end.y) - _deur.position
-	_bord.position = b.get_center()
-	_bord.scale = Vector2(_f, _f)
-	_bord.gegevens = {"midden": [0, 0], "breed": b.size.x / _f, "hoog": b.size.y / _f, "helling": 0.0}
-	_bord.queue_redraw()
-	var s := _vlak("stoep", Rect2(40, 405, 190, 40))
-	_jij.position = Vector2(s.position.x + s.size.x * 0.68, s.get_center().y).round()
-	_stip.position = Vector2(s.position.x + s.size.x * 0.3, s.end.y - 6.0).round()
+	var d := _vlak("deur")
+	var b := _vlak("bord")
+	_bord.position = b.position.round()
+	_bord.size = b.size.round()
+	_bord.zet("baab", ["goud", "goud", "goud"])
+	_deur.position = Vector2(b.position.x, b.position.y)
+	_deur.size = Vector2(b.size.x, d.end.y - b.position.y)
+	var s := _vlak("stoep")
+	_jij.position = Vector2(s.position.x + s.size.x * 0.14, s.end.y + 2.0).round()
+	_stip.position = Vector2(s.position.x + s.size.x * 0.84, s.end.y - 2.0).round()
 	for i in HOOFDSTUKKEN:
 		var k := get_node_or_null("raam%d" % (i + 1)) as Control
 		if k == null: continue
-		var r := _vlak("raam%d" % (i + 1), Rect2(43 + i * 38, 124, 32, 36))
+		var r := _vlak("raampjes", i)
 		var g := Vector2(maxf(48.0, r.size.x), maxf(48.0, r.size.y))
 		k.position = r.get_center() - g * 0.5
 		k.size = g
-	var m := Vector2(minf(size.x - 40.0, 300.0), 0.0)
-	m.y = m.x * 0.73
+	var m := Vector2(minf(size.x - 48.0, 300.0), 0.0)
+	m.y = m.x * 110.0 / 150.0
 	_mic.size = m
-	_mic.position = Vector2((size.x - m.x) * 0.5, maxf(veilig().position.y + 12.0, _deur.position.y))
+	_mic.position = Vector2((size.x - m.x) * 0.5, veilig().position.y + 26.0).round()      # bovenin: Stip en haar ballon blijven vrij
+	_mic_vak.size = m + Vector2(20, 20)
+	var muis := Rect2(_x + 231.0 * _f, _y + 415.0 * _f, 22.0 * _f, 34.0 * _f)
+	_muisdeur.position = muis.get_center() - Vector2(26, 28)
 	var h: Control = get_node_or_null("groot")
-	if h != null: h.position = Vector2(veilig().end.x - 56.0, veilig().end.y - 56.0)
+	if h != null: h.position = Vector2(veilig().position.x + 10.0, veilig().end.y - 58.0)
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -85,15 +111,14 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("232a52"))
-	var naam := "open" if _open else "dicht"
-	if Platen.heeft("titel", naam): draw_texture_rect(Platen.plaat("titel", naam).tex, Rect2(0.0, _y, size.x, HOOG * _f), false)
-	else:
-		draw_rect(_vlak("deur", Rect2(75, 210, 120, 190)), Color("f6e6b8") if _open else Color("3f6f9a"))
-		draw_rect(_vlak("bord", Rect2(95, 160, 80, 36)), Color("6b4a33"))
-	if _bezig or Hoofd.rust: return
-	var b := _vlak("bord", Rect2(95, 160, 80, 36)).get_center()                # het bord gloeit: tik hier
-	for i in 4: draw_circle(b, (34.0 + i * 13.0 + 3.0 * sin(_t * 2.2)) * _f * 0.75, Color(1.0, 0.86, 0.5, 0.05))
+	_plaat("open" if _open else "dicht")
+	if _open: return
+	if _kier >= 0: _plaat("kier#%d" % _kier)
+	elif not Hoofd.rust: _plaat("gloed", 0.5 + 0.5 * sin(_t * 1.7))              # achter de deur is licht, en het ademt: tik hier
+
+func _plaat(naam: String, a := 1.0) -> void:
+	var q := Platen.plaat("titel", naam)
+	draw_texture_rect(q.tex, Rect2(Vector2(_x, _y) + q.schuif * _f, q.maat() * _f), false, Color(1, 1, 1, a))
 
 # ------------------------------------------------------------------ de raampjes
 
@@ -114,11 +139,9 @@ class Raam extends Button:
 	func _draw() -> void:
 		var af: bool = nr in Staat.gegevens["klaar"]
 		var naam := "raam#open" if af else "raam#nu" if is_er(nr) else "raam#dicht"
-		var f := get_parent_control().size.x / 270.0
-		if Platen.heeft("titel", naam):
-			var q := Platen.plaat("titel", naam)
-			draw_texture_rect(q.tex, Rect2((size - q.maat() * f) * 0.5, q.maat() * f), false)
-		else: draw_rect(Rect2(size * 0.5 - Vector2(14, 17), Vector2(28, 34)), Color("ffe08a") if af else Color("3a4377"))
+		var f: float = get_parent()._f
+		var q := Platen.plaat("titel", naam)
+		draw_texture_rect(q.tex, Rect2(size * 0.5 - Vector2(12, 14) * f + q.schuif * f, q.maat() * f), false)
 	static func is_er(nr_: int) -> bool: return ResourceLoader.exists("res://verhaal/hoofdstuk%d.gd" % nr_)
 
 func _op_raam(nr: int) -> void:
@@ -147,7 +170,7 @@ func _kennismaken() -> void:
 		Staat.vlag("kent_stip")
 		return
 	await _zeg(["mag_ik_luisteren"])
-	if Platen.heeft("spul", "mic"): _mic.texture_normal = Platen.plaat("spul", "mic").tex
+	_mic.texture_normal = Platen.plaat("spul", "mic").tex
 	_mic.show()
 	await _zeg(["haal_een_groot_mens", "die_leest_de_vraag"])
 	var mag: bool = await Oor.vraag_microfoon()
@@ -166,13 +189,19 @@ func _kennismaken() -> void:
 func _naar_binnen(nr: int) -> void:
 	_bezig = true
 	Geluid.speel("deur_titel")
-	_open = true
 	_ballon.hide()
 	if not Hoofd.rust:
-		_stip.hup_naar(size.x * 0.5 - 26.0)
-		await get_tree().create_timer(0.35).timeout
-		_jij.hup_naar(size.x * 0.5 + 22.0)
-		await get_tree().create_timer(0.6).timeout
+		for k in 3:
+			_kier = k
+			await get_tree().create_timer(0.13).timeout
+			if not is_inside_tree(): return
+	_open = true
+	if not Hoofd.rust:
+		var m := _vlak("deur").get_center().x
+		_stip.hup_naar(m + 20.0)
+		await get_tree().create_timer(0.4).timeout
+		_jij.hup_naar(m - 24.0)
+		await get_tree().create_timer(0.75).timeout
 	if is_inside_tree(): Hoofd.nu.speel(nr)
 
 ## Stip zegt iets; de ballon staat boven haar.
@@ -180,11 +209,9 @@ func _zeg(ids: Array) -> void:
 	_beurt += 1
 	var b := _beurt
 	for id: String in ids:
-		_ballon.zeg(str(_zinnen[id]["tekst"]))
-		_ballon.custom_minimum_size.x = minf(size.x - 32.0, 250.0)
 		_ballon.show()
-		_ballon.reset_size()
-		_ballon.position = Vector2(clampf(_stip.position.x - _ballon.size.x * 0.3, 14.0, size.x - _ballon.size.x - 14.0), _stip.position.y - 74.0 - _ballon.size.y)
+		_ballon.pas(str(_zinnen[id]["tekst"]), minf(size.x - 60.0, 230.0))
+		_ballon.position = Vector2(clampf(_stip.position.x - _ballon.size.x * 0.75, 14.0, size.x - _ballon.size.x - 14.0), _stip.position.y - 74.0 - _ballon.size.y)
 		_stip.houding = "praat"
 		_stip._even = 0.0
 		var klaar := [false]

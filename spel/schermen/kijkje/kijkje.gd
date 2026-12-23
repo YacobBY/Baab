@@ -33,7 +33,7 @@ func _plek(i: int) -> Vector2: return Vector2(size.x * (i + 1.0) / (_letters.siz
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("232a52"))
-	if Platen.heeft("kijkje", "plein"): draw_texture_rect(Platen.plaat("kijkje", "plein").tex, Rect2(0.0, _y, size.x, 360.0 * _f), false)
+	draw_texture_rect(Platen.plaat("kijkje", "plein").tex, Rect2(0.0, _y, size.x, 360.0 * _f), false)
 	if _donker > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.12, 0.28, 0.62 * _donker))
 
 func _wacht(s: float) -> bool:

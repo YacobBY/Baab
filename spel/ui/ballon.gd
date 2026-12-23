@@ -41,6 +41,22 @@ func zeg(tekst: String) -> void:
 func tekst() -> String:
 	return _tekst.text
 
+## Zet de tekst in regels van hoogstens `breed`, en maakt de ballon precies zo groot. Een Label dat zelf afbreekt weet zijn hoogte pas een paar beelden later.
+func pas(tekst_: String, breed: float) -> void:
+	var f := _tekst.get_theme_font("font")
+	var maat := _tekst.get_theme_font_size("font_size")
+	var uit := ""
+	var regel := ""
+	for w in tekst_.split(" "):
+		var nieuw := w if regel == "" else regel + " " + w
+		if regel != "" and f.get_string_size(nieuw, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x > breed:
+			uit += regel + "\n"
+			regel = w
+		else: regel = nieuw
+	_tekst.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_tekst.text = uit + regel
+	reset_size()
+
 ## Belletjes op de rand, groot en klein door elkaar; niet waar de punt zit.
 func _teken_belletjes(p: float) -> void:
 	var om := 2.0 * (size.x + size.y)
