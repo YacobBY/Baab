@@ -61,6 +61,7 @@
   "hoi_alif_kijken": {"wie": "stip", "tekst": "Hoi Alif! Kom je kijken?", "gevoel": "blij"},
   "hoi_baa_kijken": {"wie": "stip", "tekst": "Hoi Baa! Kom je kijken?", "gevoel": "blij"},
   "bord_wacht_op_baa": {"wie": "stip", "tekst": "Dit bord wacht nog op Baa."},
+  "bord_wacht_op_alif": {"wie": "stip", "tekst": "Dit bord wacht nog op Alif."},
 
   "kruk_van_nabil": {"wie": "stip", "tekst": "De kruk van Nabil. Leeg."},
   "he_zijn_pet": {"wie": "stip", "tekst": "Hé, zijn pet!", "gevoel": "blij"},

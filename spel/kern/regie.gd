@@ -528,7 +528,7 @@ func _andere(soort: String, letter: String) -> void:
 			_gluur(letter)
 			await zeg_nu([])
 			await klank("naam_" + letter)
-			if not gestopt: await zeg(["hoi_%s_kijken" % letter, "bord_wacht_op_baa"])
+			if not gestopt: await zeg(["hoi_%s_kijken" % letter, "bord_wacht_op_%s" % str(_wacht["wat"])] if _wacht["soort"] == "schrijf" else ["hoi_%s_kijken" % letter])
 
 ## Een letter kijkt om de hoek van het tekenvlak en duikt weer weg.
 func _gluur(letter: String) -> void:
@@ -702,7 +702,7 @@ func lees(woord: String, voorgedaan: bool) -> String:
 	if hoe == "hand": await _schrijf_de_eerste(woord)
 	if gestopt: return ""
 	Staat.tel("lees_" + hoe)
-	if hoe == "stem": for l: Dictionary in Woorden.woord(woord)["letters"]: Staat.las(str(l["wie"]))
+	if hoe == "stem" or not Oor.kan(): for l: Dictionary in Woorden.woord(woord)["letters"]: Staat.las(str(l["wie"]))
 	await zeg_woord()
 	return hoe
 

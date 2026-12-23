@@ -129,3 +129,26 @@ func test_verder_waar_je_was() -> void:
 	await _tot("kijkje")
 	gelijk(Staat.gegevens["gebleven"], {}, "uitgespeeld: de volgende keer van voren af aan")
 	_eind()
+
+## Schrijft het kind een andere letter dan er op het bord hoort, dan komt die kijken, en Stip noemt de letter waar het bord op wacht.
+func test_een_andere_letter_op_het_bord() -> void:
+	await _begin({"kent_stip": true, "film_gezien": true})
+	h.speel(1)
+	if not await _tot("bord_alif", "schrijf"): return
+	var v := h.regie.vlak
+	while h.regie._spreekt != "": await _beeld()
+	zinnen.clear()
+	var k := Schrijver.kader(Schrijver.romp("baa_los"))
+	var past := Transform2D(0.0, Vector2.ONE * 200.0 / k.size.x, 0.0, v.size * 0.5 - k.get_center() * 200.0 / k.size.x)
+	for lijn: PackedVector2Array in Schrijver.romp("baa_los") + [PackedVector2Array([Vector2(k.get_center().x, k.end.y + 34.0)])]:
+		v._neer(past * lijn[0], 0)
+		for p in lijn: v._sleep(past * p)
+		v._op()
+	for i in 1200:
+		await _beeld()
+		var z: String = h.regie.stand()["zin"]
+		if z != "" and (zinnen.is_empty() or zinnen[-1] != z): zinnen.append(z)
+		if z == "" and "bord_wacht_op_alif" in zinnen: break
+	gelijk(zinnen.slice(0, 3), ["naam_baa", "hoi_baa_kijken", "bord_wacht_op_alif"], "Baa komt kijken, en het bord wacht op Alif")
+	waar(is_instance_valid(h.regie.vlak) and h.regie.stand()["wacht"] == {"soort": "schrijf", "wat": "alif"}, "en het kind mag het gewoon nog eens proberen")
+	_eind()

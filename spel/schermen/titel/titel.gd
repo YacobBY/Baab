@@ -147,7 +147,9 @@ class Raam extends Button:
 func _op_raam(nr: int) -> void:
 	if _bezig: return
 	Geluid.speel("tik")
-	if Raam.is_er(nr): _naar_binnen(nr)
+	if Raam.is_er(nr):
+		if not Oor.kan(): Oor.vraag_microfoon()          # bij elk hoofdstukje nog eens: mocht hij al, dan merkt niemand er iets van
+		_naar_binnen(nr)
 	else: _zeg(["die_komt_later"])
 
 # ------------------------------------------------------------------ de deur

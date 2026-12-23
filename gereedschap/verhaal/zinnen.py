@@ -7,7 +7,7 @@ from pathlib import Path
 W = Path(__file__).resolve().parents[2]
 z = json.loads((W / "spel/verhaal/zinnen.json").read_text())["zinnen"]
 verhaal = set(re.findall(r"«([^»]*)»", (W / "docs/VERHAAL.md").read_text()))
-ERBIJ = {"Hoi Alif! Kom je kijken?", "Hoi Baa! Kom je kijken?", "Dit bord wacht nog op Baa."}
+ERBIJ = {"Hoi Alif! Kom je kijken?", "Hoi Baa! Kom je kijken?", "Dit bord wacht nog op Baa.", "Dit bord wacht nog op Alif."}
 fout = 0
 for i, r in z.items():
     if not re.fullmatch(r"[a-z0-9_]+", i): print("FOUT  id:", i); fout += 1

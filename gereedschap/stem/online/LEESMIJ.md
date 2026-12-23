@@ -17,7 +17,7 @@ Nodig: `ffmpeg`, en een Python-omgeving met `numpy scipy soundfile pyloudnorm pr
 | `verstaan.py` | Whisper schrijft op welk woord het hoort |
 | `klanken.py` | schrijft op welke **klanken** erin zitten: `b aa <` is "baa" met een hikje, `b aa` zonder. Alleen zo zie je of een letternaam klopt |
 
-Een nieuwe opname gaat zo: lees de licentie bij de bron zelf (CC0, publiek domein, CC BY of CC BY-SA; niet NC, niet ND), zet hem in `recept.json`, knip, laat `klanken.py` en `verstaan.py` er blind naar luisteren, en kijk naar de duur: een letternaam is kort (de aa ongeveer 0,2 s), een stukje lang (0,5 s). Vergelijk met een andere spreker. Twijfel je, laat hem weg: dan neemt de computerstem het over.
+Een nieuwe opname gaat zo: lees de licentie bij de bron zelf (CC0, publiek domein, CC BY of CC BY-SA; niet NC, niet ND), zet hem in `recept.json`, knip, laat `klanken.py` en `verstaan.py` er blind naar luisteren, en kijk naar de duur: een letternaam is kort (de aa ongeveer 0,2 s), een stukje lang (0,5 s). Vergelijk met een andere spreker. Twijfel je, laat hem weg: dan blijft het in het spel stil, en dat is beter dan verkeerd.
 
 Let op bij de luisteraars: een zachte sis (th, f) schrijven ze graag op als s. Meet dan zelf hoe hard de ruis is naast een echte s van dezelfde spreker.
 

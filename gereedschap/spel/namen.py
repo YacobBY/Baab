@@ -24,7 +24,7 @@ if lijst:
 zinnen = json.loads((S / "verhaal/zinnen.json").read_text())["zinnen"]
 alles = "\n".join(t for p, t in code.items())
 woorden = set(re.findall(r'"([a-z0-9_]+)"', alles))
-fout += [f"zin '{i}' wordt nergens gebruikt" for i, z in zinnen.items() if "vanaf" not in z and i not in woorden and not re.fullmatch(r"hoi_\w+_kijken", i)]
+fout += [f"zin '{i}' wordt nergens gebruikt" for i, z in zinnen.items() if "vanaf" not in z and i not in woorden and not re.fullmatch(r"hoi_\w+_kijken|bord_wacht_op_\w+", i)]
 for p in (S / "verhaal").glob("*.gd"):
     for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor)\(([^)]*)\)", p.read_text()): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
 for i, z in zinnen.items():

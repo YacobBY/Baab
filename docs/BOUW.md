@@ -50,7 +50,7 @@ r.klaar()                                  het hoofdstukje is uit, en bewaard. D
 Gaat het kind weg, dan is `r.gestopt` waar en houdt elke `await r. ...` meteen op. Raak je daarna zelf nog iets aan (een bootje, het bord), kijk er dan eerst naar.
 
 - **Een nieuw hoofdstukje** vraagt: het script (dan gaat zijn raampje op het beginscherm vanzelf open), zijn borden in de tabel bovenin `gereedschap/woorden/spel.py`, zijn zinnen, wie er praat in `figuren` in `ui/portret.gd`, de proeven onderaan, en een plek met `<plek>.json`. Zet in `plek.json` bij `staan` voor elk ding dat Stip aanwijst een plekje `stip_<ding>`, waar ze niets bedekt.
-- **Vast op hoofdstukje 1 staan nog:** `kijkje.gd` (altijd het plein, en "nog eens" speelt altijd hoofdstukje 1) en de zin `bord_wacht_op_baa` in `regie.gd`.
+- **Vast op hoofdstukje 1 staan nog:** `kijkje.gd` (altijd het plein, en "nog eens" speelt altijd hoofdstukje 1). Elke letter die op een bord gevraagd wordt heeft een zin nodig: `hoi_<letter>_kijken` en `bord_wacht_op_<letter>`.
 - **Nog niet in de regie:** zelf een letter herkennen (`[roepen]` in `VERHAAL.md`), kiezen tussen bootjes, een dier dat in het Arabisch groet, en een gleuf zonder gaatje voor het lichtje (de deur van Baba).
 
 ### Schermen (`hoofd.gd`, `kern/scherm.gd`)

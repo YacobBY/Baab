@@ -57,7 +57,7 @@ Alles is mono gemaakt, 24 kHz Ogg Vorbis, -20 LUFS, met een in- en uitloop van e
 
 ## Niet gevonden, of niet goed genoeg
 
-Daar neemt de computerstem het over.
+Daar blijft het in het spel stil, en staat de naam alleen in gewone letters in de ballon.
 
 | klank | waarom niet |
 |---|---|
