@@ -12,7 +12,7 @@ uniform float heet = 0.0;                  // ... zo heet
 uniform bool inkt = false;                 // TEXTURE: rood = hoe dicht bij het midden van de lijn, groen = hoe ver langs de lijn
 uniform sampler2D waas : filter_linear;    // dezelfde lijn, vier keer zo klein: de gloed eromheen
 uniform float rijp = 0.0;                  // van 0 naar 1 als de romp er staat: de lijn wordt even wit en dan goudgeel
-uniform float helder = 1.0;                // 0 = de lijn is weg
+uniform float helder = 1.0;                // minder dan 1: een zachte lijn van licht; 0 = weg
 
 uniform sampler2D veld : filter_nearest;   // tekenvlak_veld.gdshader
 uniform sampler2D stand : filter_linear;   // per punt van de letter: rood = 1 min hoe ver het licht nog weg is (in drie keer `straal`), groen = hoe vers het is
@@ -21,7 +21,8 @@ uniform float gat = 17.0;                  // straal van het gat van een puntje
 uniform float vanaf = 1000.0;              // vanaf dit nummer zijn het puntjes
 uniform float stap = 3.0;                  // pixels van punt naar punt
 uniform float gleuf = 1.0;                 // is de gleuf te zien?
-uniform float schim = 0.0;                 // de hele letter licht zacht op
+uniform float schim = 0.0;                 // de hele letter licht op
+uniform float schijn = 1.0;                // hoe sterk de gloed eromheen is
 uniform float goud = -20.0;                // zo ver is het goud al, vanaf `midden`
 uniform vec2 midden;
 uniform vec3 bodem : source_color;         // de kleuren van de gleuf
@@ -89,9 +90,9 @@ void fragment() {
 		} else if (st.r > 0.0) gloed = exp(-(weg - straal) / 8.0) * smoothstep(0.0, 0.3, st.r);
 		if (schim > 0.0) {
 			if (d < r) {
-				c = mix(c * dicht, d < r - 2.0 ? LICHT : VOL, schim * 0.75);
-				dicht = max(dicht, schim * 0.75);
-			} else gloed = max(gloed, schim * 0.7 * exp(-(d - r) / 8.0));
+				dicht = schim * 0.9;
+				c = stroom(d / r, nr * stap, 0.35);
+			} else gloed = schim * exp(-(d - r) / 8.0);
 		}
 		// goud: van binnen naar buiten
 		float rest = distance(p, midden) - goud;
@@ -107,5 +108,6 @@ void fragment() {
 		if (goud > 0.0 && d < r + 3.0) c = mix(c, WIT, exp(-abs(rest) / 5.0));
 	}
 	gloed = floor(gloed * 14.0 + 0.5) / 14.0;                            // in trapjes, dat past bij de pixels
-	COLOR = vec4(c * dicht + GLOED * gloed * 0.55 * (1.0 - dicht), dicht) * (inkt ? helder : 1.0);
+	COLOR = vec4(c * dicht + GLOED * gloed * 0.55 * schijn * (1.0 - dicht), dicht);
+	if (helder < 1.0) COLOR = vec4(COLOR.rgb * helder * vec3(1.0, 0.78, 0.55), 0.0);             // half licht telt op bij het hout eronder
 }

@@ -23,7 +23,8 @@ ALIF = 150.0                    # zo hoog is Alif, in letterhonderdsten; de rest
 FIJN = 3.0                      # net als in schrijver.gd
 RASTER = 3                      # beeldpunten per letterhonderdste
 SPITS = 7.0                     # een punt van de pen is dun, een vinger niet: zoveel korter begint en eindigt de streek
-RUIM = {2: 1.55, 3: 1.45}       # twee puntjes zitten in het lettertype tegen elkaar aan; hier komen ze zoveel keer verder uit elkaar
+ROND = 60                       # zo vaak strijken we de middellijn glad: een vinger neemt een hoek ruimer dan een pen
+RUIM = {"los": 1.5, "begin": 1.0}       # twee puntjes zitten in het lettertype tegen elkaar aan. Een losse letter staat in het vlak kleiner, dus daar moeten ze verder uit elkaar
 
 # sleutel: (letter, staart van de vorm, waar je begint, waar je ophoudt, hoeveel de streek van de middellijn af mag)
 ROMPEN = {
@@ -94,7 +95,7 @@ class Vlek:
         return np.ptp(y[x == rand]) / RASTER
 
     def middellijn(self, van, tot):
-        """De weg van `van` naar `tot` die het verst van de randen blijft (Dijkstra)."""
+        """De weg van `van` naar `tot` die het verst van de randen blijft (Dijkstra): precies, en gladgestreken."""
         begin, eind = self.punt(van), self.punt(tot)
         duur = np.where(self.is_, (self.ver.max() / np.maximum(self.ver, 0.7)) ** 3, np.inf)
         kost, vorige, rij = {begin: 0.0}, {}, [(0.0, begin)]
@@ -110,8 +111,8 @@ class Vlek:
                     if nieuw < kost.get(q, np.inf): kost[q] = nieuw; vorige[q] = p; heapq.heappush(rij, (nieuw, q))
         weg = [eind]
         while weg[-1] != begin: weg.append(vorige[weg[-1]])
-        lijn = strijk(np.array(weg[::-1]) / RASTER + self.nul, 9)
-        return inkorten(lijn, 0.0 if van in ("links", "rechts") else SPITS, 0.0 if tot in ("links", "rechts") and self._dik(tot) > 5.0 else SPITS)
+        lijn = np.array(weg[::-1]) / RASTER + self.nul
+        return [inkorten(strijk(lijn, keer), 0.0 if van in ("links", "rechts") else SPITS, 0.0 if tot in ("links", "rechts") and self._dik(tot) > 5.0 else SPITS) for keer in (9, ROND)]
 
 
 def strijk(lijn, keer):
@@ -186,7 +187,7 @@ def puntjes(naam, dx=0.0, dy=0.0):
 
 def zet_puntjes(sleutel):
     p = np.array(puntjes(teken_van[ord(PUNTJES[sleutel])] + STAART[sleutel.split("_")[1]]))
-    p = p.mean(0) + (p - p.mean(0)) * RUIM.get(len(p), 1.0)
+    p = p.mean(0) + (p - p.mean(0)) * RUIM[sleutel.split("_")[1]]
     return sorted(np.round(p).tolist(), key=lambda q: (round(q[1] / 12), -q[0]))
 
 
@@ -196,7 +197,7 @@ def tekst(p): return " ".join("%g,%g" % tuple(q) for q in np.atleast_2d(p))
 def maak():
     rompen = {}
     for sleutel, (c, staart, van, tot, mag) in ROMPEN.items():
-        vlek = Vlek(omtrek(teken_van[ord(c)] + staart)); lijn = vlek.middellijn(van, tot); p = punten(lijn, mag)
+        vlek = Vlek(omtrek(teken_van[ord(c)] + staart)); lijn, rond = vlek.middellijn(van, tot); p = punten(rond, mag)
         rompen[sleutel] = p
         f = fout(p, lijn); print("%-15s %d punten, van de middellijn af: gemiddeld %.1f, hoogstens %.1f; halve dikte van de letter %.1f" % (sleutel, len(p), f.mean(), f.max(), np.median([vlek.ver[tuple(((q - vlek.nul) * RASTER).astype(int))] for q in verdeel(lijn, 40)]) / RASTER))
     uit = {}

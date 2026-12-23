@@ -33,18 +33,20 @@ const BOCHT := 1.0
 const SMAL := 0.8                      ## zoveel smaller of breder schuift vanzelf recht (macht van e), en wat het kost
 const SCHEEL := 0.35
 const KROM := 0.25                     ## wat rekken en scheef trekken kost
-const ZEKER := 0.38                    ## onder deze score is hij goed, als geen andere romp beter past
+const ZEKER := 0.38                    ## onder deze score is hij goed ...
+const MARGE := 0.08                    ## ... als geen andere romp zoveel beter past
 const GAT := 0.13                      ## zo'n groot stuk mag er niet ontbreken
 const VEEL := 2.2                      ## zoveel keer de lijn die nodig is: dat is gekras, geen letter die iemand nog eens overtrok ...
 const EXTRA := 0.3                     ## ... en zoveel kost de lijn daarvoor (macht van e, boven een kwart te veel)
 const NAAST := 17.0                    ## zo ver ernaast hoort het er nog bij ...
-const BIJNA := 0.4                     ## ... en gemiddeld niet meer dan dit
+const BIJNA := 0.4                     ## ... en gemiddeld niet meer dan dit; en als het ook op een andere letter lijkt ...
+const PRECIES := 0.13                  ## ... dan dit
 
 ## Knoppen van de puntjes, in letterhonderdsten van de tekening. Ruim in waar een puntje staat, streng in hoeveel het er zijn.
 const VRIJ := 13.0                     ## een puntje komt nergens zo dicht bij de romp ...
 const LANG := 62.0                     ## ... en is nooit zo groot, ook niet als er twee een streepje werden
 const VER := 75.0                      ## zo ver van de romp en de andere puntjes was het een hand op het glas
-const BEGIN := 24.0                    ## een tikje voor de romp er stond, zo dicht bij het begin: de vinger zocht nog
+const EIND := 24.0                     ## zo dicht bij een eind van de romp: een streek is dan een vervolg, en een tikje van ervoor was zoeken
 const SAMEN := 10.0                    ## twee tikjes zo dicht op elkaar zijn er een
 const DIK := 11.0                      ## zo dik is een puntje; een streepje dat drie keer zo lang is als dik, zijn er twee
 
@@ -115,38 +117,41 @@ static func oordeel(teken: String, lijnen: Array, plek := Transform2D()) -> Dict
 	uit["puntjes"] = s["puntjes"]
 	var boven := 0
 	for p: Vector2 in s["puntjes"]: boven += int(is_boven(p, s["romp"]))
-	var wie := _welke(teken, maak(s["romp"]), boven, s["puntjes"].size() - boven)
-	if wie == "":
-		uit["mist"] = _mist(_van(teken)["maak"], maak(s["romp"]), plek)
-		uit["soort"] = "anders" if uit["mist"].is_empty() else "stuk"
+	var onder: int = s["puntjes"].size() - boven
+	var d := maak(s["romp"])
+	var wie := _welke(teken, d, boven, onder)
+	uit["letter"] = letter_van(wie, boven, onder)
+	if wie != "" and familie(wie) == familie(teken):
+		uit["romp"] = true
+		uit["horen"] = horen(teken, s["romp"])
+		uit["soort"] = "goed" if uit["letter"] == letter(teken) else "ander" if uit["letter"] != "" else "wacht" if boven + onder == 0 else "zoekt"
 		return uit
-	var eigen := familie(wie) == familie(teken)
-	uit["romp"] = eigen
-	if eigen: uit["horen"] = horen(teken, s["romp"])
-	uit["letter"] = letter_van(wie, boven, s["puntjes"].size() - boven)
-	if uit["letter"] == letter(teken): uit["soort"] = "goed" if eigen else "anders"      # dezelfde letter in een andere vorm
-	elif uit["letter"] != "": uit["soort"] = "ander"
-	elif not eigen: uit["soort"] = "anders"                          # de romp van een ander, en zonder zijn puntjes weet niemand wie
-	else: uit["soort"] = "wacht" if s["puntjes"].is_empty() else "zoekt"
+	if uit["letter"] == "" or boven + onder == 0:                   # een halve Baa lijkt op een Raa: is het precies een stuk van deze letter, dan gaat dat voor
+		uit["mist"] = _mist(_van(teken)["maak"], d, plek, BIJNA if uit["letter"] == "" else PRECIES)
+	uit["soort"] = "stuk" if not uit["mist"].is_empty() else "anders" if uit["letter"] in ["", letter(teken)] else "ander"      # dezelfde letter in een andere vorm is het ook niet
 	return uit
 
-## Welke romp staat er? Eerst die van `teken`: ruim goed is goed, tenzij een andere veel beter past. "" = geen.
+## Welke romp staat er? Goed is goed, tenzij een andere duidelijk beter past. "" = geen.
 static func _welke(teken: String, d: Vorm, boven: int, onder: int) -> String:
 	if d == null: return ""
-	var eigen := leg_op(_van(teken)["maak"], d)
-	var goed: bool = eigen["gat"] < GAT and d.lang < eigen["lang"] * VEEL
-	if goed and eigen["score"] < ZEKER * 0.25: return teken
+	var eigen := _past(teken, d)
+	if eigen < ZEKER * 0.25: return teken
+	var klopt := letter_van(teken, boven, onder) == letter(teken)
 	var beste := INF
 	var wie := ""
-	var klopt := letter_van(teken, boven, onder) == letter(teken)      # met deze puntjes telt een andere romp alleen mee als die er ook een letter mee is
 	for t: String in _anderen(teken):
-		var u := leg_op(_van(t)["maak"], d)
-		if u["gat"] >= GAT or d.lang >= u["lang"] * VEEL or klopt and letter_van(t, boven, onder) == "": continue
-		if u["score"] < beste:
-			beste = u["score"]
+		var x := _past(t, d) + (MARGE if klopt and letter_van(t, boven, onder) == "" else 0.0)      # de puntjes kloppen, en met die andere romp zijn ze geen letter: dan is er meer voor nodig
+		if x < beste:
+			beste = x
 			wie = t
-	if goed and eigen["score"] < ZEKER and eigen["score"] < beste + 0.08: return teken
-	return wie if beste < ZEKER * 0.7 and beste < eigen["score"] - 0.08 else ""
+	if eigen < ZEKER and eigen < beste + MARGE: return teken
+	return wie if beste < ZEKER * 0.7 and beste < eigen - MARGE else ""
+
+## Hoe slecht past deze tekening op die romp? 0 = precies; INF = er mist een stuk, of het is gekras.
+static func _past(teken: String, d: Vorm) -> float:
+	var t: Vorm = _van(teken)["maak"]
+	var u := leg_op(t, d)
+	return INF if u["gat"] >= GAT or d.lang >= t.lang * VEEL else u["score"]
 
 ## De rompen waar een kind deze mee kan verwarren, elk een keer: dezelfde vorm, en in een woord ook de losse letters. Zijn eigen andere vormen niet.
 static func _anderen(teken: String) -> Array:
@@ -158,7 +163,7 @@ static func _anderen(teken: String) -> Array:
 
 ## Wie is dit, met zoveel puntjes boven en onder? "" = zo'n letter bestaat niet.
 static func letter_van(teken: String, boven: int, onder: int) -> String:
-	for t: String in tekens(): if familie(t) == familie(teken) and _van(t)["boven"] == boven and _van(t)["onder"] == onder: return letter(t)
+	if teken != "": for t: String in tekens(): if familie(t) == familie(teken) and _van(t)["boven"] == boven and _van(t)["onder"] == onder: return letter(t)
 	return ""
 
 # ------------------------------------------------------------------ de puntjes
@@ -174,11 +179,14 @@ static func splits(teken: String, lijnen: Array, schaal := 1.0) -> Dictionary:
 	var los := []
 	for i: int in rij:                                               # de grootste streek is van de romp, en wat eraan vast zit ook
 		var l: PackedVector2Array = lijnen[i]
+		var groot := kader([l]).size.length()
 		if romp_.is_empty(): begin = i
-		elif kader([l]).size.length() < LANG * maat and _ver(l, romp_) > VRIJ * maat:
-			if lengte(l) > 4.0 * maat or i > begin or not _bij_eind(l[0], romp_, BEGIN * maat): los.append(l)      # eerst even tikken op de pijl is geen puntje
-			continue
-		elif lengte(l) < VRIJ * maat: continue                       # een tik op de lijn zelf zie je niet
+		else:
+			var eind := _bij_eind(l, romp_, EIND * maat)
+			if groot < LANG * maat and _ver(l, romp_) > VRIJ * maat and not (eind and groot > 1.5 * DIK * maat):
+				if groot > 4.0 * maat or i > begin or not eind: los.append(l)      # eerst even tikken op de pijl is geen puntje
+				continue
+			if groot < 4.0 * maat: continue                          # een tik op de lijn zelf zie je niet
 		romp_.append(l)
 		maat = clampf(kader(romp_).size.length() / hoort, 0.4, 2.0)
 	var vak := kader(romp_)
@@ -192,7 +200,8 @@ static func splits(teken: String, lijnen: Array, schaal := 1.0) -> Dictionary:
 
 static func _naast(vak: Rect2, p: Vector2) -> float: return p.distance_to(p.clamp(vak.position, vak.end))
 
-static func _bij_eind(p: Vector2, romp_: Array, ver: float) -> bool: return romp_.any(func(l: PackedVector2Array) -> bool: return minf(p.distance_to(l[0]), p.distance_to(l[-1])) < ver)
+static func _bij_eind(l: PackedVector2Array, romp_: Array, ver: float) -> bool:
+	return romp_.any(func(r: PackedVector2Array) -> bool: return minf(minf(l[0].distance_to(r[0]), l[0].distance_to(r[-1])), minf(l[-1].distance_to(r[0]), l[-1].distance_to(r[-1]))) < ver)
 
 ## Hoe dicht komt een streek bij de romp?
 static func _ver(l: PackedVector2Array, romp_: Array) -> float:
@@ -212,8 +221,7 @@ static func _tel(l: PackedVector2Array, dik: float) -> PackedVector2Array:
 	var breed := 0.0
 	for p in l: breed += 2.0 * p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) / l.size()
 	if a.distance_to(b) + dik < 3.0 * (breed + dik): return PackedVector2Array([midden])
-	var r := (b - a).normalized() * minf(dik, a.distance_to(b) * 0.25)
-	return PackedVector2Array([a + r, b - r] if a.x > b.x else [b - r, a + r])
+	return PackedVector2Array([a, b] if a.x > b.x else [b, a])
 
 ## Staat p boven de romp? Binnenin, zoals bij Noen, is ook boven.
 static func is_boven(p: Vector2, romp_: Array) -> bool:
@@ -307,7 +315,7 @@ static func glad(l: PackedVector2Array) -> PackedVector2Array:
 	return l
 
 ## Legt tekening d over romp t. Geeft {"gat": 0..1 (het langste stuk romp dat er niet is), "score" (0 = precies): hoe slecht de romp gedekt is, plus de lijn die er
-## niet hoort, plus wat het rekken kostte; "lang": hoeveel lijn er nodig is}.
+## niet hoort, plus wat het rekken kostte}.
 static func leg_op(t: Vorm, d: Vorm, rondes := 3) -> Dictionary:
 	var nt := t.punt.size()
 	var nd := d.punt.size()
@@ -399,7 +407,7 @@ static func leg_op(t: Vorm, d: Vorm, rondes := 3) -> Dictionary:
 	for j in nd: over += minf(bd[j], KAP) / nd
 	var gem := maxf((ax.x + ay.y) * 0.5, 0.1)
 	var krom := (pow(ax.x - ay.y, 2) * 0.5 + pow(ax.y + ay.x, 2) * 0.5 + pow(ax.y - ay.x, 2)) / (gem * gem) + SCHEEL * scheel * scheel + BOCHT * (rek[2].length_squared() + rek[3].length_squared() + rek[4].length_squared())
-	return {"gat": gat, "score": mist + over + krom * KROM + EXTRA * maxf(0.0, log(d.lang / t.lang) - 0.22), "lang": t.lang}
+	return {"gat": gat, "score": mist + over + krom * KROM + EXTRA * maxf(0.0, log(d.lang / t.lang) - 0.22)}
 
 ## Vijf vergelijkingen met twee antwoorden (Gauss); de antwoorden komen in de laatste twee kolommen.
 static func _los_op(m: PackedFloat64Array) -> void:
@@ -413,7 +421,7 @@ static func _los_op(m: PackedFloat64Array) -> void:
 
 ## Welke stukken mist deze halve romp? Hij wordt op de letter gelegd waar hij het best ligt: schuiven en groter of kleiner mag, rekken niet, en wat er nog
 ## niet staat telt niet mee. Leeg = wat er staat hoort niet bij deze letter. Wat veel kleiner is dan het grootste stuk dat mist blijft weg.
-static func _mist(t: Vorm, d: Vorm, plek: Transform2D) -> Array:
+static func _mist(t: Vorm, d: Vorm, plek: Transform2D, bijna: float) -> Array:
 	if d == null: return []
 	var terug := plek.affine_inverse()
 	var p := PackedVector2Array()
@@ -458,7 +466,7 @@ static func _mist(t: Vorm, d: Vorm, plek: Transform2D) -> Array:
 		if som < beste:
 			beste = som
 			ligt = Transform2D(Vector2(s, 0), Vector2(0, s), v)
-	if beste > BIJNA * q.size(): return []
+	if beste > bijna * q.size(): return []
 	var hier := ligt.affine_inverse()
 	var stukken := []
 	var n := p.size()

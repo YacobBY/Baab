@@ -195,7 +195,7 @@ func _leg() -> void:
 	_veld.size = maat
 	_veldvlak.size = maat
 	_inkt.begin(maat, roundi(_dik * 0.56 / PX))
-	_wenk.begin(maat, roundi(_dik * 0.8 / PX))
+	_wenk.begin(maat, roundi(_dik * 0.6 / PX))
 	_veeg()
 	_sterren.weg()
 	_maak_veld(maat)
@@ -214,7 +214,7 @@ func _maak_veld(maat: Vector2i) -> void:
 	_stand = Image.create_empty(256, 1, false, Image.FORMAT_RG8)
 	var c: Dictionary = KLEUR[stijl]
 	_zet(_letter, {"maat": Vector2(maat), "stand": ImageTexture.create_from_image(_stand), "straal": _dik / PX, "gat": _dik * GAT / PX, "vanaf": float(_punt.size()), "stap": Schrijver.FIJN * _schaal / PX,
-		"gleuf": float(hulp == "gleuf"), "schim": 0.0, "goud": -20.0, "midden": _midden() / PX, "bodem": c["bodem"], "schaduw": c["schaduw"], "lip": c["lip"]})
+		"gleuf": float(hulp == "gleuf"), "schim": 0.0, "schijn": 1.0, "goud": -20.0, "midden": _midden() / PX, "bodem": c["bodem"], "schaduw": c["schaduw"], "lip": c["lip"]})
 
 static func _zet(vlak_: CanvasItem, knoppen: Dictionary) -> void: for naam: String in knoppen: vlak_.material.set_shader_parameter(naam, knoppen[naam])
 
@@ -408,7 +408,7 @@ func _gloei(delta: float) -> void:
 	var nu := {"tijd": 0.0 if Hoofd.rust else _t, "heet": _warm, "vinger": _spoor / PX}
 	_zet(_letter, nu)
 	_zet(_inkt, nu)
-	if not _mist.is_empty(): _zet(_wenk, {"tijd": nu["tijd"], "helder": 0.55 if Hoofd.rust else 0.5 + 0.25 * sin(_t * 4.0)})
+	if not _mist.is_empty(): _zet(_wenk, {"tijd": nu["tijd"], "helder": 0.35 if Hoofd.rust else 0.3 + 0.12 * sin(_t * 4.0)})
 	_druppel.visible = _pen
 	if _pen: _druppel.queue_redraw()
 
@@ -525,8 +525,9 @@ func _geland(l: Lichtje) -> void:
 func _wacht_op_lichtjes() -> void:
 	if _lichtjes.is_empty() or not _lichtjes.all(func(l: Lichtje) -> bool: return l.ligt()): return
 	if hulp == "gleuf":
-		if _lichtjes.any(func(l: Lichtje) -> bool: return not l.naar in _gaten): _tel_op()
-		elif _lichtjes.size() == _gaten.size() and (_stil > 0.35 or Hoofd.rust): _gelukt()
+		if _stil > 0.4 or Hoofd.rust:
+			if _lichtjes.any(func(l: Lichtje) -> bool: return not l.naar in _gaten): _tel_op()
+			elif _lichtjes.size() == _gaten.size(): _gelukt()
 	elif _stil > TEL_NA or Hoofd.rust and _tel()["soort"] == "goed": _tel_op()
 
 func _tel() -> Dictionary:
@@ -545,7 +546,7 @@ func _tel_op() -> void:
 func _zoekt() -> void:
 	_zocht += 1
 	andere.emit("zoekt", "")
-	_lijnen = _lijnen.slice(0, _romp_tot) if hulp == "gleuf" else Schrijver.splits(teken, _lijnen, _schaal)["romp"]
+	_lijnen.assign(_lijnen.slice(0, _romp_tot) if hulp == "gleuf" else Schrijver.splits(teken, _lijnen, _schaal)["romp"])
 	if _zocht < 2:
 		_laat_los()
 		return
@@ -678,7 +679,7 @@ func spring(vak: Rect2) -> void:
 	var klein := minf(vak.size.x / k.size.x, vak.size.y / k.size.y)
 	var m := _midden()
 	var doel := get_global_transform().affine_inverse() * vak.get_center()
-	_zet(_letter, {"gleuf": 0.0})
+	_zet(_letter, {"gleuf": 0.0, "schijn": 0.0})
 	Geluid.speel("zwiep")
 	if not Hoofd.rust:
 		var klok := 0.0
@@ -784,8 +785,10 @@ func _teken_gloed() -> void:
 	if _fase != "schrijft" or _pen: return
 	if _vliegje() != Vector2.INF: _gloedvlek(_vliegje(), _dik * 1.8, 0.6)
 	if not _romp or _lichtjes.size() >= _horen.size(): return
-	var a := smoothstep(GLOEI_NA[hulp], GLOEI_NA[hulp] + 1.0, _stil) * (0.6 if Hoofd.rust else 0.45 + 0.25 * sin(_t * 3.5))
-	for g in _horen: if not _lichtjes.any(func(l: Lichtje) -> bool: return l.naar == g): _gloedvlek(g, _dik * 2.6, a)
+	var a := smoothstep(GLOEI_NA[hulp], GLOEI_NA[hulp] + 1.0, _stil) * (0.8 if Hoofd.rust else 0.75 + 0.25 * sin(_t * 3.5))
+	for g in _horen: if not _lichtjes.any(func(l: Lichtje) -> bool: return l.naar == g):
+		_gloedvlek(g, _dik * 2.8, a)
+		_gloedvlek(g, _dik * 1.3, a)
 
 func _gloedvlek(p: Vector2, r: float, a: float) -> void: _gloed.draw_texture_rect(_gloedplaat(), Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(GLOED, a))
 
