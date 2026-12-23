@@ -87,8 +87,9 @@ def pak():
     for i, r in alle.items():
         u = lees_json(f"{UIT}/{i}.json", {})
         if u.get("k") != r["k"]: continue
+        kw = KWALITEIT["ar" if i.startswith("ar/") else "nl"]
         v = hashlib.sha256(open(f"{UIT}/{i}.flac", "rb").read()).hexdigest()[:10]                                 # dezelfde poging kan anders afgewerkt zijn: dan is het toch een ander geluid
-        if G.get(i, {}).get("vinger", v) == v and G.get(i, {}).get("poging") == [u["p"], u.get("ronde", 0), (kw := KWALITEIT["ar" if i.startswith("ar/") else "nl"])] and G[i]["k"] == u["k"] and os.path.exists(WAAR(i)): continue
+        if G.get(i, {}).get("vinger", v) == v and G.get(i, {}).get("poging") == [u["p"], u.get("ronde", 0), kw] and G[i]["k"] == u["k"] and os.path.exists(WAAR(i)): continue
         if not goed(u): slecht.append(i); continue
         rand = ["-af", "adelay=10:all=1,apad=pad_dur=0.04"] if i.startswith("ar/") else []       # een tikje stilte om een losse klank, zodat de speler niets afkapt
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{UIT}/{i}.flac", *rand, "-ar", "24000", "-ac", "1", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(kw), "-f", "ogg", WAAR(i) + ".half"], check=True); os.replace(WAAR(i) + ".half", WAAR(i))

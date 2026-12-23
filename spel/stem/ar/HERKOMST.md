@@ -39,7 +39,7 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Oren": hoeveel van de drie luisteraars in h
 | `klank_noen.ogg` | نْ, aangehouden | de laatste n van نُونْ, langer gemaakt | los niet te keuren |  |
 | `klank_raa.ogg` | رْ, heel kort | het begin van rabata (hij bond vast) | los niet te keuren | korte klinker 0,06 s |
 | `stuk_ba.ogg` | بَ | het begin van baa'un | los niet te keuren | korte klinker 0,13 s |
-| `stuk_baa.ogg` | بَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,48 s, F2/F1 1,86 |
+| `stuk_baa.ogg` | بَا | het begin van baa', open uitgeklonken; uit dezelfde 96 pogingen gekozen door de naluisteraars | 3 van 3 | lange klinker 0,50 s, F2/F1 1,84 |
 | `stuk_na.ogg` | نَ | het begin van naa'un | los niet te keuren | korte klinker 0,13 s |
 | `stuk_naa.ogg` | نَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,48 s, F2/F1 1,88 |
 | `stuk_ra.ogg` | رَ | het begin van raa'un | los niet te keuren | korte klinker 0,13 s |
