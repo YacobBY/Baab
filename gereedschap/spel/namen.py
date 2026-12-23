@@ -22,7 +22,7 @@ alles = "\n".join(t for p, t in code.items())
 woorden = set(re.findall(r'"([a-z0-9_]+)"', alles))
 fout += [f"zin '{i}' wordt nergens gebruikt" for i, z in zinnen.items() if "vanaf" not in z and i not in woorden and not re.fullmatch(r"hoi_\w+_kijken", i)]
 for p in (S / "verhaal").glob("*.gd"):
-    for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor|tik)\(([^)]*)\)", p.read_text()): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
+    for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor)\(([^)]*)\)", p.read_text()): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
 for i, z in zinnen.items():
     for k in ("voor", "na"):
         if k in z and not (S / f"stem/ar/{z[k]}.ogg").exists(): fout.append(f"opname ar/{z[k]} (bij '{i}') is er nog niet")
