@@ -42,10 +42,10 @@ func speel(regie: Regie, bootjes: Array) -> void:
 	_zwerm.begin(_plekken(), top)
 	r.stap("film_nacht")
 	Geluid.speel("film_nacht")
-	await _tel(9.3)
+	await _tel(9.2)
 	r.stap("film_uit")
 	Geluid.speel("film_uit")
-	for q: Array in [["aan", 0.35], ["uit", 0.15], ["aan", 0.25], ["uit", 0.1], ["aan", 0.13], ["uit", 0.24], ["aan", 0.23], ["uit", 0.1], ["aan", 0.3], ["uit", 2.0]]:      # samen met het geknetter
+	for q: Array in [["aan", 0.35], ["uit", 0.15], ["aan", 0.25], ["uit", 0.1], ["aan", 0.13], ["uit", 0.24], ["aan", 0.23], ["uit", 0.1], ["aan", 0.3], ["uit", 1.75]]:      # samen met het geknetter
 		r.beeld("torenlamp", "torenlamp#" + str(q[0]))
 		await _tel(q[1])
 	r.stap("film_vlucht")
@@ -53,7 +53,7 @@ func speel(regie: Regie, bootjes: Array) -> void:
 	_borden_uit()
 	for b: Variant in bootjes: if is_instance_valid(b): b.wakker = false
 	_zwerm.schrik()
-	await _tel(5.4)
+	await _tel(5.2)
 	if r.op_plek(): w.toon_ding("zwerm", true)
 	_zwerm.weg()
 	await _tel(1.0)

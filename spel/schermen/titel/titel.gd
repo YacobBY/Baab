@@ -215,13 +215,16 @@ func _zeg(ids: Array) -> void:
 		_stip.houding = "praat"
 		_stip._even = 0.0
 		var klaar := [false]
-		Geluid.stem_klaar.connect(func(_i: String) -> void: klaar[0] = true, CONNECT_ONE_SHOT)
+		var af := func(uit: String) -> void: if uit == "nl/" + id: klaar[0] = true
+		Geluid.stem_klaar.connect(af)
 		Geluid.stem("nl/" + id)
 		var t := 0.0
 		while not klaar[0] and t < 9.0:
 			await get_tree().process_frame
-			if not is_inside_tree() or b != _beurt: return
+			if not is_inside_tree() or b != _beurt: break
 			t += get_process_delta_time()
+		Geluid.stem_klaar.disconnect(af)
+		if not is_inside_tree() or b != _beurt: return
 		_stip.houding = "rust"
 		if not Hoofd.rust: await get_tree().create_timer(0.2).timeout
 		if not is_inside_tree() or b != _beurt: return

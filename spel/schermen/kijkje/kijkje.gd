@@ -50,7 +50,7 @@ func _speel(zin: String) -> void:
 		_paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), str(z["tekst"]))
 		_paneel.hoofd.praat = true
 		Geluid.stem("nl/" + zin)
-		await Geluid.stem_klaar
+		while await Geluid.stem_klaar != "nl/" + zin: pass
 		if not is_inside_tree(): return
 		_paneel.hoofd.praat = false
 	if not await _wacht(1.6): return

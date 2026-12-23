@@ -164,13 +164,13 @@ func _zeg_een(id: String) -> void:
 ## Een opname, met de mond die erbij hoort.
 func _klink(id: String, b: int) -> void:
 	var klaar := [false]
-	var af := func(_id: String) -> void: klaar[0] = true
+	var af := func(uit: String) -> void: if uit == id: klaar[0] = true      # breekt deze een vorige af, dan komt eerst nog die van de vorige
+	Geluid.stem_klaar.connect(af)
 	Geluid.stem(id)
-	Geluid.stem_klaar.connect(af, CONNECT_ONE_SHOT)
 	paneel.hoofd.praat = id.begins_with("nl/")
 	if figuur != null and is_instance_valid(figuur): figuur.praat = id.begins_with("ar/")
 	await tot(func() -> bool: return klaar[0] or b != _beurt, 12.0)
-	if Geluid.stem_klaar.is_connected(af): Geluid.stem_klaar.disconnect(af)
+	Geluid.stem_klaar.disconnect(af)
 	if gestopt or b != _beurt: return
 	paneel.hoofd.praat = false
 	if figuur != null and is_instance_valid(figuur): figuur.praat = false
@@ -188,6 +188,7 @@ func klank(id: String) -> void:
 
 func _process(delta: float) -> void:
 	if gestopt or paneel == null: return
+	if bord != null and is_instance_valid(bord) and bord.tikbaar != (_spreekt == ""): bord.tikbaar = _spreekt == ""      # niet door elkaar heen praten
 	if _spreekt == "" and not _bord_praat and not _tussendoor.is_empty():
 		var id: String = _tussendoor.pop_front()
 		_zeg_een(id)
