@@ -21,6 +21,7 @@ export async function mond(page, map = '') {
       ctx ??= new AudioContext(); bron ??= ctx.createGain(); await Promise.race([ctx.resume(), new Promise((ok) => { setTimeout(ok, 500); })]);
       const uit = ctx.createMediaStreamDestination(); bron.connect(uit); return uit.stream;
     };
+    MediaDevices.prototype.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: '', groupId: '', label: '' }];
     MediaDevices.prototype.getUserMedia = vraag;                     // op het prototype: Safari vergeet wat je op navigator.mediaDevices zelf zet
     window.BaabMond = async (b64) => {
       if (!ctx) return 0;

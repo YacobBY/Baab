@@ -12,6 +12,7 @@ extends Node
 const BEURT_S := 6.0                   ## zo lang wacht het oor voor er hulp komt
 const MEEROEP_S := 3.5                 ## na het schrijven: het kind mag meeroepen, maar het hoeft niet
 const ZELF_S := 1.8                    ## zonder microfoon: zo lang heeft het kind om het zelf te zeggen
+const KORT_S := 2.5                    ## zo lang luistert het oor nog naar een kind dat al twee keer stil bleef
 const HINT_S := 10.0
 const LETTER_HOOG := 58.0              ## de letter met ogen, in eenheden
 
@@ -105,6 +106,8 @@ func _hang_op() -> void:
 	wereld.getikt.connect(_op_tik)
 	wereld.dier_getikt.connect(_op_dier)
 	wereld.eerst = _tik_eerst
+	_kon = Oor.kan()
+	Oor.toestand.connect(_op_oor)
 
 var leg_anders := Callable()           ## de film is bezig: die legt het beeld zelf
 func _leg() -> void:
@@ -348,12 +351,21 @@ func _op_paneel(wat: String) -> void:
 		"oor": _vraag_oor()
 		"speldje": _zeg_wie(wat.get_slice(":", 1), func() -> void: paneel.hup("speld/" + wat.get_slice(":", 1)))
 
-## Een tik op het oortje vraagt opnieuw om de microfoon.
+## Een tik op het oortje vraagt opnieuw om de microfoon, zodra Stip is uitgepraat.
+var _vraagt := false
 func _vraag_oor() -> void:
-	if Oor.kan() or _spreekt != "": return
+	if Oor.kan() or _vraagt: return
+	_vraagt = true
 	Geluid.speel("tik")
-	if await Oor.vraag_microfoon(): tussendoor(["ik_hoor_je"])
-	else: tussendoor(["ik_hoor_je_niet", "vraag_een_groot_mens"])
+	await tot(func() -> bool: return _spreekt == "", 6.0)
+	if not gestopt and not await Oor.vraag_microfoon(): tussendoor(["ik_hoor_je_niet", "vraag_een_groot_mens"])
+	_vraagt = false
+
+## Mag de microfoon ineens wel, ook lang nadat erom gevraagd werd, dan laat Stip dat merken.
+var _kon := false
+func _op_oor(_naam: String) -> void:
+	if Oor.kan() and not _kon and not gestopt: tussendoor(["ik_hoor_je"])
+	_kon = Oor.kan()
 
 func naar_de_deur() -> void:
 	Hoofd.nu.stop_verhaal()
@@ -415,24 +427,35 @@ func _zelf(wat: String) -> void:
 	await pauze(ZELF_S)
 	_zet_wacht("")
 
-## De letter zei net zijn naam: elke stem telt meteen, en er komt nooit een tekenvlak. Blijft het stil, dan zegt de letter het zelf nog eens.
+## Luistert naar de naam van een letter. Klonk er een stem die het oor niet kent (een andere letter, of iemand anders in de kamer), dan klinkt `nog_eens` en mag het kind
+## het nog een keer zeggen; dan telt elke stem. Een kind dat al twee keer stil bleef hoeft niet steeds zo lang te wachten.
+func _roep(letter: String, seconden: float, nog_eens: String) -> String:
+	var u := await _luister(["naam_" + letter], seconden if stil_geroepen < 2 else minf(seconden, KORT_S), letter)
+	if u["soort"] == "stem":
+		await klank(nog_eens + letter)
+		var v := await _luister(["naam_" + letter], MEEROEP_S, letter)
+		return "goed" if v["soort"] == "goed" else "stem"
+	if u["soort"] in ["goed", "stil"]: stil_geroepen = 0 if u["soort"] == "goed" else stil_geroepen + 1
+	return u["soort"]
+
+## De letter zei net zijn naam, en het kind zegt hem na. Er komt nooit een tekenvlak. Blijft het stil, dan zegt de letter het zelf nog eens.
 func nazeggen(letter: String) -> void:
 	if gestopt: return
-	var u := await _luister(["naam_" + letter], BEURT_S, letter)
+	var hoe := await _roep(letter, BEURT_S, "naam_")
 	if gestopt: return
-	if u["soort"] == "geen": await _zelf(letter)
+	if hoe == "geen": await _zelf(letter)
 	if gestopt: return
-	if u["soort"] in ["goed", "stem"]: _blij()
+	if hoe in ["goed", "stem"]: _blij()
 	await klank("naam_" + letter)
 
 ## Het kind schreef de letter net: dat telt. Het mag meeroepen; de letter roept zichzelf toch, met zijn klank erbij: daar lees je mee.
 func meeroepen(letter: String) -> void:
 	if gestopt: return
-	var u := await _luister(["naam_" + letter], MEEROEP_S, letter)
+	var hoe := await _roep(letter, MEEROEP_S, "klank_")
 	if gestopt: return
-	if u["soort"] == "geen": await _zelf(letter)
+	if hoe == "geen": await _zelf(letter)
 	if gestopt: return
-	if u["soort"] in ["goed", "stem"]: _blij()
+	if hoe in ["goed", "stem"]: _blij()
 	await naam_en_klank(letter)
 
 func _blij() -> void:
@@ -698,7 +721,8 @@ func sluit_bord() -> void:
 		var m: Node2D = wereld.dier("maatje")
 		if m != null: m.visible = true
 
-## Lezen (docs/VERHAAL.md, "Zo gaat lezen"). `voorgedaan`: het bord doet het eerst voor. Geeft hoe het ging: "stem" of "hand".
+## Lezen (docs/VERHAAL.md, "Zo gaat lezen"). `voorgedaan`: het bord doet het eerst voor. Geeft hoe het ging: "goed" (het oor hoorde het woord), "stem" (twee keer
+## een stem die het niet kende) of "hand".
 func lees(woord: String, voorgedaan: bool) -> String:
 	if gestopt: return ""
 	if voorgedaan:
@@ -707,32 +731,35 @@ func lees(woord: String, voorgedaan: bool) -> String:
 		bord.wijs_hokjes(0.9)
 		await zeg(["hieronder_staat", "nu_jij"])
 	if gestopt: return ""
-	if not Oor.kan() and stil_geroepen < 2:                  # zonder microfoon is er ook tijd om het zelf te lezen
+	if not Oor.kan():                                        # zonder microfoon is er ook tijd om het zelf te lezen
 		_zet_wacht("zelf", woord)
 		await bord.wijs_rij(1.0)
 		_zet_wacht("")
 	elif not voorgedaan: bord.wijs_rij(0.8)
-	var hulp: Array = [["stukjes"]] if voorgedaan else [["namen"], ["stukjes"]]
+	var stil := stil_geroepen >= 2                           # wie toch niet praat krijgt nog een korte kans, en dan mag de hand het doen
+	var hulp: Array = [] if stil else [["stukjes"]] if voorgedaan else [["namen"], ["stukjes"]]
 	var hoe := "hand"
 	var stemmen := 0
-	while Oor.kan() and stil_geroepen < 2 and not gestopt:
-		var u := await _luister(["woord_" + woord], BEURT_S, woord)
+	while Oor.kan() and not gestopt:
+		var u := await _luister(["woord_" + woord], KORT_S if stil else BEURT_S, woord)
 		if gestopt: return ""
 		if u["soort"] == "goed" or u["soort"] == "stem" and stemmen > 0:
-			hoe = "stem"
+			hoe = u["soort"]
 			break
-		if u["soort"] == "stem":
-			stemmen += 1
-			await bord.lees_voor(["stukjes"])
-		elif u["soort"] == "stil" and not hulp.is_empty(): await bord.lees_voor(PackedStringArray(hulp.pop_front()))
-		elif u["soort"] == "weg": continue               # het kind tikte op het bord: dat las voor, en nu mag het weer
+		if u["soort"] == "weg":                              # het kind tikte op het bord: dat las voor, en nu mag het weer
+			paneel.zeg_weer()
+			continue
+		if u["soort"] == "stem": stemmen += 1
+		elif u["soort"] == "stil" and not hulp.is_empty(): pass
 		else:
 			stil_geroepen += 1
 			break
+		await bord.lees_voor(PackedStringArray(hulp.pop_front() if u["soort"] == "stil" else ["stukjes"]))
+		await zeg("nu_jij")
 	if hoe == "hand": await _schrijf_de_eerste(woord)
 	if gestopt: return ""
-	Staat.tel("lees_" + hoe)
-	if hoe == "stem" or not Oor.kan(): for l: Dictionary in Woorden.woord(woord)["letters"]: Staat.las(str(l["wie"]))
+	Staat.tel("lees_hand" if hoe == "hand" else "lees_stem")
+	if hoe != "hand" or not Oor.kan(): for l: Dictionary in Woorden.woord(woord)["letters"]: Staat.las(str(l["wie"]))
 	await zeg_woord()
 	return hoe
 

@@ -134,7 +134,7 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
     if (s.scherm && hoofdstuk !== null && (!s.v || s.v.hoofdstuk !== hoofdstuk || s.v.stap === 'klaar') || tot && s.v?.stap === tot) { await wacht(500); await plaatje(tot || 'klaar'); break; }
     if (stappen.length > gefotografeerd) { gefotografeerd = stappen.length; if (foto) { await anders(500); const t = stappen.at(-1); gefotografeerd = stappen.length; await plaatje([t.stap, t.soort, t.wat].join(' ').trim()); } continue; }
     if (s.wisselt) await wacht(80);
-    else if (!s.v) { if (s.scherm === 'titel' && s.knoppen.deur) { if (foto && !fotos.length) await plaatje('titel'); await doe.tik({ ...s, wat: 'deur' }); } else await wacht(100); }
+    else if (!s.v) { if (s.scherm === 'titel' && s.knoppen.deur) { if (foto && !fotos.length) await plaatje('titel'); await doe.tik({ ...s, wat: s.knoppen.mic ? 'mic' : 'deur' }); } else await wacht(100); }
     else if (doe[s.soort]) await doe[s.soort](s);
     else await wacht(80);
   }

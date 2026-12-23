@@ -14,8 +14,8 @@ import { Luister } from './luister.js';
 import { Microfoon } from './microfoon.js';
 import { nep } from './nep.js';
 
-/** Zo lang na de laatste beurt blijft de microfoon nog open: opengaan duurt op een telefoon een halve tel. */
-const LOS_NA_MS = 30000;
+/** Zo lang na de laatste beurt blijft de microfoon nog open: opengaan duurt op een telefoon een halve tel, en een kind dat vlug roept is dan al klaar. */
+const LOS_NA_MS = 120000;
 /** Komt er zo lang geen antwoord op de vraag om de microfoon, dan gaat de beurt niet door. */
 const VRAAG_MS = 8000;
 /** Lukte het laden niet, dan proberen we het na zo lang nog eens, bij de volgende beurt. */
@@ -165,16 +165,19 @@ document.addEventListener('visibilitychange', () => {
   mic.sluit(true);                               // het lampje van de microfoon gaat uit
 });
 let mocht = '';
+/** Zit er een microfoon op dit toestel? Dat mag een pagina weten zonder te vragen; alleen niet welke. Weet de browser het niet, dan doen we alsof. */
+const isErEen = async () => { try { return (await navigator.mediaDevices.enumerateDevices()).some((d) => d.kind === 'audioinput'); } catch { return true; } };
 /** Mag de microfoon al, of zet een groot mens hem later aan bij het slotje: dan hoort het spel dat meteen. */
 function kijkOfHetMag() {
   navigator.permissions?.query({ name: 'microphone' }).then((m) => {
     const kijk = async () => {
       const was = mocht;
       mocht = m.state;
-      if (m.state === 'denied' && was) meld('oor.mic', { stand: 'nee', waarom: 'geweigerd' });
-      if (m.state !== 'granted' || was === 'granted') return;
-      const er = await navigator.mediaDevices?.enumerateDevices().catch(() => []);
-      if (er?.some((d) => d.kind === 'audioinput')) meld('oor.mic', { stand: 'mag' });
+      if (m.state === 'denied') { if (was !== 'denied') meld('oor.mic', { stand: 'nee', waarom: 'geweigerd' }); return; }
+      if (was === 'granted') return;
+      const er = await isErEen();
+      if (!er) meld('oor.mic', { stand: 'nee', waarom: 'geen microfoon' });      // dan hoeft er niemand gehaald te worden
+      else if (m.state === 'granted') meld('oor.mic', { stand: 'mag' });
     };
     m.onchange = kijk; kijk();
   }).catch(() => {});

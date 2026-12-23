@@ -235,7 +235,7 @@ func _bord() -> void:
 	r.beeld("poort", "poort#kier")
 	await r.pauze(0.45)
 	r.beeld("poort", "poort#open")
-	if hoe == "stem": await r.zeg("hij_hoorde_je")
+	if hoe == "goed": await r.zeg("hij_hoorde_je")
 	await r.pauze(1.2)
 
 ## Er gaat een gat open, Stip zegt wie er komt, en het kind schrijft hem met alleen de pijl. Het bord staat er zolang klein boven.

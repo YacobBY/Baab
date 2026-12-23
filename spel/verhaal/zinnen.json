@@ -5,6 +5,8 @@
   "mag_ik_luisteren": {"wie": "stip", "tekst": "Mag ik naar je luisteren?", "gevoel": "vraag"},
   "haal_een_groot_mens": {"wie": "stip", "tekst": "Haal even een groot mens."},
   "die_leest_de_vraag": {"wie": "stip", "tekst": "Die leest de vraag voor."},
+  "tik_op_het_plaatje": {"wie": "stip", "tekst": "Tik dan samen op het plaatje."},
+  "geeft_niks": {"wie": "stip", "tekst": "Geeft niks. Dan schrijf je gewoon.", "gevoel": "blij"},
   "zeg_eens_hoi": {"wie": "stip", "tekst": "Zeg eens hoi!", "gevoel": "blij"},
   "ik_hoor_je": {"wie": "stip", "tekst": "Ik hoor je!", "gevoel": "blij"},
   "ik_hoor_je_niet": {"wie": "stip", "tekst": "Ik hoor je niet."},

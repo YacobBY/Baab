@@ -71,11 +71,11 @@ Gemeten met de nagemaakte kinderhand (`gereedschap/spel/test.sh schrijver`):
 Zonder de kaartjes als verwachting was het maar 36 en 39 %: geef dus altijd mee wat er kan komen. Harder maken van zachte opnames hielp bijna niets. Verwisseld werd vooral ش met س, خ met ح, en ت met ط.
 
 ## Stemmen
-**In het spel** zitten twee soorten.
+**In het spel** zegt Stip alles.
 - **Stip** is een computerstem: VoxCPM2 (Apache-2.0), hetzelfde programma als bij Leesspel, op een eigen computer. De stem is ontworpen uit een omschrijving, dus van niemand. Hoe een zin gemaakt en nageluisterd wordt staat in `spel/stem/LEESMIJ.md`.
-- **Het Arabisch** zijn opnames van mensen, met een open licentie. Wie er spreekt, wat eraan veranderd is en wat er nog mist staat in `spel/stem/ar/HERKOMST.md`. Is er van een klank geen opname, dan blijft het daar stil en gaat het verhaal door.
+- **Het Arabisch** zegt ze ook zelf, klassiek uitgesproken: de losse letters, de stukjes, de woorden, en de namen midden in een Nederlandse zin. De eigenaar vroeg daarom (23 december 2026) en koos na het beluisteren voor deze stem. Drie dingen maakten het verschil: het programma krijgt het Arabisch met klinkertekens te lezen, een los woord wordt in een zinnetje gezegd en eruit geknipt, en drie Arabische luisterprogramma's keuren elke poging op lengte, hamza en eindklank. Daarvoor waren het opnames van mensen; die staan nog in git. Is er van een klank geen opname, dan blijft het daar stil en gaat het verhaal door.
 
-**De proef** liet dat programma ook Arabisch spreken. Whisper verstond 25 tot 28 van de 30 losse woorden letterlijk, en alle zinnetjes, maar van de 28 letternamen kwamen er maar 20 terug. Voor een spel dat letters leert moet dat kloppen: letters zegt dus altijd een mens.
+**De proef** liet dat programma ook Arabisch spreken. Whisper verstond 25 tot 28 van de 30 losse woorden letterlijk, en alle zinnetjes, maar van de 28 letternamen kwamen er maar 20 terug. Dat was los en zonder keuring; zo is het nu niet meer.
 
 **Nog te doen.** Laat iemand die van huis uit Arabisch spreekt alles naluisteren, en inspreken wat er mist. Liefst in één keer de 28 letters, de klanken met a, ie en oe, en de woorden van het eerste verhaal: ongeveer 150 korte opnames, een half uur, op een simpele opnamepagina die op het toestel blijft. Tot dan is het een probeerversie, en dat staat er overal bij.
 

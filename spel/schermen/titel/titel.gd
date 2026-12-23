@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
 ## Het beginscherm: een dichte deur met بَاب erop, en ervoor jij en Stip. Een tik op de deur, en het begint. Tot die tik is het stil: een browser geeft
-## daarvoor geen geluid. De eerste keer vraagt Stip om een groot mens en om de microfoon. Later staan er vijf raampjes boven de deur, een per hoofdstukje.
+## daarvoor geen geluid. De eerste keer vraagt Stip om een groot mens en om de microfoon; het toestel stelt zijn vraag pas na een tik op het plaatje.
+## Later staan er vijf raampjes boven de deur, een per hoofdstukje.
 
 const HOOG := 600.0                    ## kunstpixels
 const HOOFDSTUKKEN := 5
@@ -37,6 +38,10 @@ func begin(_g: Dictionary) -> void:
 	_mic.name = "mic"
 	_mic.ignore_texture_size = true
 	_mic.stretch_mode = TextureButton.STRETCH_SCALE
+	_mic.pressed.connect(func() -> void:
+		if _keus != "": return
+		Geluid.speel("tik")
+		_keus = "plaatje")
 	_mic.hide()
 	_mic_vak.position = Vector2(-10, -10)
 	_mic_vak.show_behind_parent = true
@@ -98,6 +103,7 @@ func _leg() -> void:
 	var m := Vector2(minf(size.x - 48.0, 300.0), 0.0)
 	m.y = m.x * 110.0 / 150.0
 	_mic.size = m
+	_mic.pivot_offset = m * 0.5
 	_mic.position = Vector2((size.x - m.x) * 0.5, maxf(veilig().position.y + 26.0, b.get_center().y - m.y * 0.5)).round()      # midden over het bord: Stip en haar ballon blijven vrij
 	_mic_vak.size = m + Vector2(20, 20)
 	var muis := Rect2(_x + 231.0 * _f, _y + 415.0 * _f, 22.0 * _f, 34.0 * _f)
@@ -148,40 +154,38 @@ func _op_raam(nr: int) -> void:
 	if _bezig: return
 	Geluid.speel("tik")
 	if Raam.is_er(nr):
-		if not Oor.kan(): Oor.vraag_microfoon()          # bij elk hoofdstukje nog eens: mocht hij al, dan merkt niemand er iets van
-		_naar_binnen(nr)
+		_bezig = true
+		await _kennismaken()
+		if is_inside_tree(): _naar_binnen(nr)
 	else: _zeg(["die_komt_later"])
 
 # ------------------------------------------------------------------ de deur
 
 func _op_deur() -> void:
+	if _keus == "": _keus = "verder"                         # wie niet op een groot mens wil wachten gaat gewoon naar binnen
+	elif _keus == "plaatje": Oor.laat_maar()
 	if _bezig: return
 	_bezig = true
 	Geluid.speel("tik")
 	_stip.doe("blij", 0.8)
-	if not Staat.heeft("kent_stip"): await _kennismaken()
-	elif not Oor.kan(): Oor.vraag_microfoon()                # mocht hij al eens, dan gaat dit vanzelf
+	await _kennismaken()
 	if not is_inside_tree(): return
 	var nr := int(Staat.gegevens["hoofdstuk"])
 	_naar_binnen(nr if Raam.is_er(nr) else 1)
 
-## De eerste keer: Stip stelt zich voor en vraagt om een groot mens, die de vraag van het toestel voorleest.
+## De eerste keer stelt Stip zich voor. Mag de microfoon nog niet, dan vraagt ze om een groot mens. Sommige browsers vergeten een ja: dan vraagt ze het bij het
+## volgende bezoek weer. Zei iemand nee, of ging het kind al een paar keer liever meteen verder, dan niet meer: het oortje in de hoek vraagt het later.
 func _kennismaken() -> void:
-	await _zeg(["hoi_ik_ben_stip"])
-	if Oor.nu == "geen" or Oor.kan():                        # er is niets te vragen
+	var nieuw := not Staat.heeft("kent_stip")
+	if nieuw:
+		await _zeg(["hoi_ik_ben_stip"])
 		Staat.vlag("kent_stip")
+	if Oor.nu == "geen" or Oor.kan() or Staat.heeft("zonder_mic") or int(Staat.gegevens["geteld"].get("mic_later", 0)) >= LATER: return      # er is niets te vragen
+	if nieuw: await _zeg(["mag_ik_luisteren"])
+	if not await _vraag_de_microfoon():
+		if is_inside_tree() and Oor.nu == "geen": await _zeg(["geeft_niks"])
 		return
-	await _zeg(["mag_ik_luisteren"])
-	_mic.texture_normal = Platen.plaat("spul", "mic").tex
-	_mic.show()
-	await _zeg(["haal_een_groot_mens", "die_leest_de_vraag"])
-	var mag: bool = await Oor.vraag_microfoon()
-	if not is_inside_tree(): return
-	_mic.hide()
-	Staat.vlag("kent_stip")
-	if not mag:                                              # een keer, en dan gaat het verhaal gewoon door; het oortje in de hoek vraagt het later weer
-		await _zeg(["ik_hoor_je_niet", "vraag_een_groot_mens"])
-		return
+	if not nieuw: return
 	await _zeg(["zeg_eens_hoi"])
 	_stip.doe("kijk", ANTWOORD_S)
 	var u: Dictionary = await Oor.beurt(PackedStringArray(), ANTWOORD_S)
@@ -189,6 +193,34 @@ func _kennismaken() -> void:
 	if u["soort"] in ["goed", "stem"]:
 		_stip.doe("juich", 1.2)
 		await _zeg(["ik_hoor_je"])
+
+const NOG_EENS_S := 20.0
+const LATER := 3                       ## zo vaak vraagt Stip het nog, als het kind steeds liever meteen naar binnen gaat
+var _keus := "-"                       ## "" = het plaatje staat er en er is nog niets gekozen; "plaatje" = het toestel vraagt het nu; "verder" = zonder; "-" = er is geen vraag
+## Het toestel stelt zijn vraag pas na een tik op het plaatje: zo heeft het kind alle tijd om iemand te halen. Een tik op de deur of op Stip, en het gaat zonder.
+func _vraag_de_microfoon() -> bool:
+	_mic.texture_normal = Platen.plaat("spul", "mic").tex
+	_mic.show()
+	_keus = "" if not Hoofd.rust else "plaatje"
+	_zeg(["haal_een_groot_mens", "die_leest_de_vraag", "tik_op_het_plaatje"])
+	var stil := 0.0
+	while _keus == "":
+		await get_tree().process_frame
+		if not is_inside_tree(): return false
+		stil = 0.0 if Geluid.praat() else stil + get_process_delta_time()
+		_mic.scale = Vector2.ONE * (1.0 + 0.012 * sin(_t * 4.0) * minf(1.0, stil))      # het ademt: tik hier
+		if stil > NOG_EENS_S:
+			stil = 0.0
+			_zeg(["tik_op_het_plaatje"])
+	_beurt += 1                                              # Stip is stil: iemand leest nu de vraag voor
+	Geluid.zwijg()
+	_ballon.hide()
+	var mag: bool = _keus == "plaatje" and await Oor.vraag_microfoon()
+	if not mag and Oor.nu == "geen": Staat.vlag("zonder_mic")
+	elif not mag: Staat.tel("mic_later")
+	_keus = "-"
+	if is_inside_tree(): _mic.hide()
+	return mag
 
 ## Een tik op het konijn of op Stip: die hupst en giechelt. Terwijl Stip op een antwoord wacht gaat het verhaal dan ook gewoon door, zonder microfoon.
 func _gui_input(e: InputEvent) -> void:
@@ -198,6 +230,7 @@ func _gui_input(e: InputEvent) -> void:
 		n.doe("blij", 0.6)
 		if not Geluid.praat() and Oor.nu != "luistert": Geluid.speel("giechel", -4.0)      # het oor zou dat voor een kind aanzien
 		if n == _stip:
+			if _keus == "": _keus = "verder"
 			Oor.laat_maar()
 			Oor.stop()
 		return

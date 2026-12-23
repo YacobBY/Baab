@@ -15,12 +15,13 @@ extends Node
 signal toestand(naam: String)
 signal _af(nr: int, uit: Dictionary)
 
-const VRAAG_S := 8.0                  ## zo lang wachten we op antwoord op de vraag om de microfoon
+const VRAAG_S := 90.0                 ## zo lang wachten we op antwoord op de vraag om de microfoon: een groot mens leest hem eerst. Wie niet wil wachten: laat_maar()
 const HARTSLAG_S := 12.0              ## in een beurt laat de pagina steeds iets van zich horen; blijft dat zo lang weg, dan hangt ze
 
 var nu := "uit"
 var sterkte := 0.0                    ## 0 tot 1: hoe hard het nu klinkt
 var voortgang := 0.0                  ## 0 tot 1: hoeveel er al binnen is
+var waarom := ""                      ## waarom de microfoon niet mag: "geweigerd", "geen microfoon", "bezet" of "kan niet"
 
 ## Een proef zet hier zijn eigen pagina, zijn eigen spel en een kortere klok neer.
 var stuur: Callable = func(soort: String, gegevens := {}) -> void: Brug.stuur("oor." + soort, gegevens)
@@ -123,6 +124,8 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			if b.get("stand") == "vraagt": return          # de browser laat de vraag nu zien
 			_mag = b.get("stand") == "mag"
 			_geen = not _mag
+			waarom = str(b.get("waarom", ""))
+			if _mag and Staat.heeft("zonder_mic"): Staat.vlag("zonder_mic", false)
 			_antwoord = "ja" if _mag else "nee"
 			_mis = 0
 			if not _mag: _rond("geen")

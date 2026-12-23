@@ -4,7 +4,7 @@ extends Scherm
 
 const ONDER := 74.0                    ## hier staat de knop terug
 var _lijst := VBoxContainer.new()
-var _mic_nee := false                  ## er is net om de microfoon gevraagd, en het mocht niet
+var _kon := false                      ## of de microfoon mocht toen de bladzijde gevuld werd
 var _zeker := 0                        ## wanneer er gevraagd is of het echt zo moet, in ms; 0 = nog niet
 
 func begin(_g: Dictionary) -> void:
@@ -42,6 +42,7 @@ func begin(_g: Dictionary) -> void:
 	terug_.offset_right = -m - Hoofd.randen[2]
 	terug_.offset_top = -ONDER + 8.0 - Hoofd.randen[3]
 	terug_.offset_bottom = -8.0 - Hoofd.randen[3]
+	Oor.toestand.connect(func(_n: String) -> void: if is_inside_tree() and Oor.kan() != _kon: _vul())
 	_vul()
 
 func _vul() -> void:
@@ -54,11 +55,15 @@ func _vul() -> void:
 	_keus("ondertitel", "hokjes", [["hokjes", "Hokjes die meegroeien"], ["regel", "Gewone regel"]])
 	_tekst("Hokjes hangen onder de letters en lees je met het Arabisch mee, van de groene pijl af. Kent je kind een letter, dan wordt zijn hokje kleiner.")
 	_kopje("Microfoon")
-	_tekst("Stip hoort je. Wat je zegt blijft op dit toestel." if Oor.kan() else "Stip hoort nu niets. Dat geeft niet: dan schrijft je kind wat meer.")
-	if not Oor.kan(): _knop("mic", "Vraag de microfoon", func() -> void:
-		_mic_nee = not await Oor.vraag_microfoon()
-		if is_inside_tree(): _vul())
-	if _mic_nee and not Oor.kan(): _tekst("De browser houdt de microfoon tegen. Tik op het slotje of op aA naast het adres, zet de microfoon daar aan, en probeer het nog eens.")
+	_kon = Oor.kan()
+	if _kon: _tekst("Stip hoort je. Wat je zegt blijft op dit toestel. Vraagt de browser het elke keer opnieuw? Zet de microfoon dan vast op \"toestaan\", bij het slotje of aA naast het adres.")
+	else:
+		_tekst("Stip hoort nu niets. Dat geeft niet: dan schrijft je kind wat meer.")
+		if Oor.waarom == "geen microfoon": _tekst("Er is op dit toestel geen microfoon gevonden.")
+		elif Oor.waarom == "geweigerd": _tekst("De browser houdt de microfoon tegen. Tik op het slotje of op aA naast het adres, zet de microfoon daar aan, en probeer het nog eens.")
+		_knop("mic", "Vraag de microfoon", func() -> void:
+			await Oor.vraag_microfoon()
+			if is_inside_tree(): _vul())
 	_kopje("Geluid van de zee")
 	_keus("achtergrond", true, [[true, "Aan"], [false, "Uit"]])
 	_kopje("Opnieuw beginnen")
