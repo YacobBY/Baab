@@ -159,7 +159,7 @@ try {
     eis(m[0].stand === 'nee' && m[1].hoe === 'geen', JSON.stringify(m)); return JSON.stringify(m[0].waarom);
   });
   /** Een klok die lange wachttijden tien keer zo vlug laat gaan. */
-  const VLUG = '{ const echt = window.setTimeout; window.setTimeout = (f, ms, ...a) => echt(f, ms >= 8000 ? ms / 10 : ms, ...a); }';
+  const VLUG = '{ const echt = window.setTimeout; window.setTimeout = (f, ms, ...a) => echt(f, ms >= 60000 ? ms / 40 : ms >= 8000 ? ms / 10 : ms, ...a); }';
   await proef('niemand beantwoordt de vraag', { vooraf: VLUG + 'navigator.mediaDevices.getUserMedia = () => new Promise(() => {});' }, async ({ page }) => {
     const u = await page.evaluate(() => beurt(['naam_baa'])); eis(u.hoe === 'geen', JSON.stringify(u));
   });

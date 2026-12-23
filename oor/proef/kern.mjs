@@ -30,6 +30,23 @@ export function plak(...stukken) {
   return uit;
 }
 
+/** Een klank die iemand lang aanhoudt: `keer` zo lang, en even hoog. Stukjes van 40 ms, half over elkaar, elk op de plek waar de golf aansluit. */
+export function rek(x, keer) {
+  const n = 640, half = n / 2, eind = x.length - n, uit = new Float32Array(Math.round(x.length * keer) + n), bol = Float32Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n));
+  for (let t = 0, vorig = 0; t + n < uit.length; t += half) {
+    const daar = Math.min(eind, Math.round(t / keer));
+    let b = daar, top = -Infinity;
+    for (let q = Math.max(0, daar - 160); t && q <= Math.min(eind, daar + 160); q++) {
+      let s = 0;
+      for (let i = 0; i < n; i += 4) s += x[q + i] * (x[vorig + half + i] ?? 0);
+      if (s > top) { top = s; b = q; }
+    }
+    for (let i = 0; i < n; i++) uit[t + i] += x[b + i] * bol[i];
+    vorig = b;
+  }
+  return uit;
+}
+
 /**
  * Een beurt met `pcm` als wat de microfoon hoort. Geeft { soort, wie, na, tijd, vragen: [{ duur, ms, uit }] }.
  * traag: de herkenner doet er zoveel keer zo lang over als hier; reken: of gewoon zoveel s. bij: { s: (l) => ... } doet iets na zoveel s geluid.

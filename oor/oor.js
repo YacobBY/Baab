@@ -26,7 +26,7 @@ let beurt = null;                                // { nr, open: loopt de microfo
 let losNa = 0, weg = 0;                          // weg = hoe vaak de app al uit beeld was
 let spel = false, zweeg = -1e9;                  // zegt het spel nu iets, en wanneer hield het op
 const mic = new Microfoon((pcm) => blok(pcm));
-const luister = fetch(new URL('kaartjes.json', import.meta.url)).then((r) => r.json()).catch(() => ({ leeg: 1, vast: [], kaart: {} }))      // zonder kaartjes telt elke stem
+const luister = fetch(new URL('kaartjes.json', import.meta.url)).then((r) => r.json()).catch(() => ({ leeg: 1, kaart: {} }))      // zonder kaartjes telt elke stem
   .then((k) => new Luister(k));
 let l = null;
 luister.then((x) => { l = x; });

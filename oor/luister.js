@@ -9,7 +9,7 @@
 //   if (l.vraag) ...                     // { nr, pcm, woorden } voor de herkenner; zijn antwoord:  l.antwoord(nr, { leeg, past })
 //   if (l.uitslag) ...                   // { nr, soort: 'goed' | 'stem' | 'stil', wie, na }        na = s sinds het eind van de stem
 //   l.dicht(true); ... l.dicht(false);   // het spel zegt zelf iets
-import { gezegd, kies, woordenVan } from './kaart.js';
+import { begonnen, gezegd, kies, woordenVan } from './kaart.js';
 
 export const BLOK = 512, HZ = 16000, BLOK_S = BLOK / HZ;
 const blokken = (s) => Math.max(1, Math.round(s / BLOK_S));
@@ -36,18 +36,23 @@ export const EIND_S = 0.26;
 export const VOOR_S = 0.2;
 /** Wie zo lang doorroept krijgt alvast antwoord, en wat nog langer doorgaat is geen roepen meer. */
 export const LANG_S = 1.5, MAX_S = 3.5;
-/** Was het niets bekends, dan mag het kind nog even: "eh... baa". Pas zo lang na zijn stem is het klaar. */
-export const NOG_S = 0.6;
+/** Was het niets bekends, dan mag het kind nog even: "eh... baa", of eerst een ouder die "toe maar" zegt. Pas zo lang na die stem is het klaar. */
+export const NOG_S = 1.5;
 /** Rekent dit toestel er zo lang over, dan telt de stem gewoon als goed. */
 export const GEDULD_S = 1.4;
 /** Zo lang na het laatste woord van het spel is het oor dicht. */
 export const DICHT_S = 0.5;
 /** Een stem die in die tijd al begon telt ook, als er na het spel eerst zo lang niets klonk: dat is een kind dat vlug antwoordt, geen nagalm. */
 export const ECHO_S = 0.2;
+/** Het laatste geluid van het spel kan heel kort zijn ("b"), en uit een luidspreker komt het later terug dan het klonk. Een stem telt daarom pas zo lang nadat dat
+ *  geluid begon. Gemeten: tot een halve tel vertraging hoort het spel zichzelf dan niet. */
+export const NA_BEGIN_S = 0.65;
+/** Roept een kind vlak na het spel, dwars door de nagalm heen, dan springt het geluid ineens zoveel keer (15 dB) boven het zachtste van net uit: dat is een nieuwe stem. */
+const SPRONG = 5.6, SPRONG_HARD = 0.01;
 /** Zoveel eerder dan de beurt mag een stem beginnen. */
 const VOORAF_S = 0.6;
-/** Een beurt duurt nooit langer dan dit, wat er ook klinkt. */
-const LANGST_S = 30;
+/** Een beurt duurt nooit langer dan dit, wat er ook klinkt: een tv praat door. */
+const LANGST_S = 8;
 /** Zo hard gaat alles naar de herkenner (-20 dB), en zoveel keer harder maken mag. */
 const STERK = 0.1, MEER = 40;
 
@@ -66,7 +71,8 @@ export class Luister {
     this._ruis = 0.01;             // een gok: harder dan dit is meteen een stem, ook in het eerste blok
     this._stem = null;             // de stem die nu klinkt
     this._bezig = 0;               // het nummer van de vraag waar de herkenner nu mee bezig is
-    this._spel = false; this._zweeg = -1e9;
+    this._spel = false; this._zweeg = -1e9; this._begon = -1e9;      // het spel: zegt het nu iets, wanneer hield het op, en wanneer begon het laatste geluid
+    this._dal = null;              // het zachtste sinds het spel zweeg
     this._gehad = -1e9;            // stemmen van voor dit blok hoorden bij een vorige beurt
     this._vraagnr = 0;
   }
@@ -79,8 +85,8 @@ export class Luister {
     this.uitslag = this.vraag = null;
     this._bezig = 0;
     if (zweeg !== undefined) this._zweeg = this.n - Math.round(zweeg / BLOK_S);
-    // stemmen = wat er klonk en nog niet beslist is; mis = de laatste stem die nergens op leek
-    this.beurt = { nr, verwacht, seconden: blokken(seconden), begin: this.n, stil: 0, open: 0, stemmen: [], mis: null };
+    // stemmen = wat er klonk en nog niet beslist is; mis = de laatste stem die nergens op leek; half = het kind zei al het begin van het woord
+    this.beurt = { nr, verwacht, seconden: blokken(seconden), begin: this.n, stil: 0, open: 0, stemmen: [], mis: null, half: null };
   }
 
   stop() { this.beurt = this.vraag = this.uitslag = null; this._gehad = this.n; }
@@ -88,8 +94,9 @@ export class Luister {
   /** Het spel begint of stopt met praten. */
   dicht(ja) {
     if (this._spel && !ja) this._zweeg = this.n;
+    if (ja && !this._spel) this._begon = this.n;
     this._spel = ja;
-    if (ja && this.beurt) { this.beurt.stemmen = []; this.beurt.mis = this.vraag = null; this._bezig = 0; }      // wat er half klonk telt niet
+    if (ja && this.beurt) { this.beurt.stemmen = []; this.beurt.mis = this.beurt.half = this.vraag = null; this._bezig = 0; }      // wat er half klonk telt niet
   }
 
   get open() { return !!this.beurt && !this._spel && this.n - this._zweeg >= blokken(DICHT_S); }
@@ -97,12 +104,14 @@ export class Luister {
   blok(pcm, kans) {
     let som = 0;
     for (let i = 0; i < pcm.length; i++) som += pcm[i] * pcm[i];
-    const kracht = Math.sqrt(som / pcm.length), s = this._stem;
+    const kracht = Math.sqrt(som / pcm.length);
+    let s = this._stem;
     this.n++;
     this._ruis = Math.max(0.0005, Math.min(this._ruis * 1.006, kracht));             // het zachtste van de laatste tijd, en langzaam weer omhoog
     const luid = kracht > Math.max(LUID, LUIDER * this._ruis);
     const stem = kans === null ? kracht > Math.max(HARD, KEER * this._ruis) : luid || kans > (s ? UIT : AAN) && kracht > ZACHT;
     this.praat = stem;
+    if (stem && s && this._doorheen(kracht, s)) { s.uit = true; s = this._stem = null; }
     this.sterkte = Math.min(1, Math.max(4 * kracht, 0.8 * this.sterkte));
     this._geluid.push({ pcm, kracht, stem });
     if (this._geluid.length > blokken(LANG_S + 2)) this._geluid.shift();
@@ -111,6 +120,15 @@ export class Luister {
       else { s.laatst = this.n; s.blokken++; s.zeker += (kans ?? 1) >= BIJNA; s.top = Math.max(s.top, kans ?? 1); }
     } else if (s && this.n - s.laatst >= blokken(EIND_S)) { s.uit = true; this._stem = null; }
     this._kijk();
+  }
+
+  /** Praat er iemand dwars door de nagalm van het spel heen? Alleen in de halve tel erna, en alleen als wat er klinkt nog bij het spel hoort. */
+  _doorheen(kracht, s) {
+    const sinds = this.n - this._zweeg;
+    if (this._spel || sinds <= 0 || sinds > blokken(DICHT_S)) { this._dal = null; return false; }
+    const sprong = this._dal !== null && kracht > SPRONG * this._dal && kracht > SPRONG_HARD && s.van < this._zweeg + blokken(ECHO_S);
+    this._dal = Math.min(this._dal ?? 1, Math.max(kracht, ZACHT));
+    return sprong;
   }
 
   /** van, laatst = nummers van blokken; blokken, zeker = zoveel met stem, en zoveel waar dat bijna zeker was; top = de grootste kans; uit = het is stil geworden;
@@ -126,7 +144,7 @@ export class Luister {
     b.open++;
     let s = this._stem;
     if (s && !b.stemmen.includes(s)) {
-      if (s.van >= Math.max(this._zweeg + blokken(ECHO_S), this._gehad, b.begin - blokken(VOORAF_S))) b.stemmen.push(s);
+      if (s.van >= Math.max(this._zweeg + blokken(ECHO_S), this._begon + blokken(NA_BEGIN_S), this._gehad, b.begin - blokken(VOORAF_S))) b.stemmen.push(s);
       // Die klonk al voor het oor openging. Gaat hij nog lang door, dan is het niet het spel dat naklinkt.
       else if (this.n - Math.max(this._zweeg + blokken(DICHT_S), this._gehad, b.begin) >= blokken(DICHT_S)) b.stemmen.push(s = this._stem = this._nieuw());
     }
@@ -134,9 +152,12 @@ export class Luister {
     for (const x of b.stemmen) if (x.blokken >= blokken(KORT_S) && this.beurt) this._volg(b, x);
     if (!this.beurt) return;
     if (b.stemmen.length) b.stil = 0;
-    else if (b.mis) { if (this.n - b.mis.laatst >= blokken(NOG_S)) this._klaar('stem', '', b.mis); }
+    else if (b.mis || b.half) {
+      const laatst = Math.max(b.mis?.laatst ?? 0, b.half?.laatst ?? 0);
+      if (this.n - laatst >= blokken(NOG_S)) { if (b.half && b.mis?.laatst > b.half.laatst) this._klaar('goed', b.verwacht[0], b.half); else this._klaar('stem', '', b.mis ?? b.half); }
+    }
     else if (++b.stil >= b.seconden) this._klaar('stil');
-    if (this.beurt && b.open >= blokken(LANGST_S)) { const x = b.stemmen.find((y) => this._echt(y)); this._klaar(x ? 'stem' : 'stil', '', x); }
+    if (this.beurt && b.open >= Math.max(blokken(LANGST_S), b.seconden + blokken(2))) { const x = b.stemmen.find((y) => this._echt(y)) ?? b.mis ?? b.half; this._klaar(x ? 'stem' : 'stil', '', x); }
   }
 
   /** Er klinkt een stem, of hij klonk net: is het al duidelijk wat het was? */
@@ -175,6 +196,7 @@ export class Luister {
     this._bezig = 0;
     const b = this.beurt, s = b?.stemmen.find((x) => x.wacht === nr);
     if (!s) return;
+    if (uit && begonnen(this.kaartjes, b.verwacht[0], uit)) { if (s.heel) { this._weg(b, s); if (!b.half) b.half = s; else b.mis = s; } return; }
     const wie = uit ? kies(this.kaartjes, b.verwacht, uit) : b.verwacht[0];
     if (wie) this._klaar('goed', wie, s, uit);
     else if (s.heel) { this._weg(b, s); if (this._echt(s, uit)) b.mis = s; }

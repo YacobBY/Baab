@@ -2,31 +2,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // De proeven van het oor zonder browser: de regels van een beurt met nagedane stemmen, en daarna met de echte rekenkern en opnames.  node oor/proef/los.mjs
 import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { Luister, BLOK, BLOK_S, KORT_S, EIND_S, NOG_S, GEDULD_S, DICHT_S } from '../luister.js'; import { kies, past, woordenVan } from '../kaart.js'; import { Omreken } from '../omreken.js';
-import { OOR, beurt, geluid, herkenner, kaartjes, plak, stem, stilte } from './kern.mjs';
+import { Luister, BLOK, BLOK_S, KORT_S, EIND_S, NOG_S, GEDULD_S, DICHT_S, NA_BEGIN_S } from '../luister.js'; import { begonnen, kies, past, woordenVan } from '../kaart.js'; import { Omreken } from '../omreken.js';
+import { OOR, beurt, geluid, herkenner, kaartjes, plak, rek, stem, stilte } from './kern.mjs';
 
 let n = 0, mis = 0;
 async function proef(naam, doe) {
   n++;
   try { const zegt = await doe(); console.log(`  goed  ${naam}${zegt ? '  ' + zegt : ''}`); } catch (e) { mis++; console.log(`  FOUT  ${naam}\n        ${String(e.message).split('\n').slice(0, 6).join('\n        ')}`); }
 }
-const K = { leeg: -1, vast: ['v1', 'v2', 'v3'], kaart: { a: { zo: ['a', 'aa'], grens: -6 }, b: { zo: ['b'], grens: -9 }, v1: { zo: ['v'], grens: -9 }, v2: { zo: ['w'], grens: -9 }, v3: { zo: ['x'], grens: -9 } } };
-const uit = (g, leeg = -3) => ({ leeg, past: { a: -20, aa: -20, b: -20, v: -20, w: -20, x: -20, ...g } });
+const K = { leeg: -1, kaart: { a: { zo: ['a', 'aa'], grens: -6, naast: { n: 1, b: -2 } }, b: { zo: ['b'], grens: -9, naast: { a: 0 } } } };
+const uit = (g, leeg = -3) => ({ leeg, past: { a: -20, aa: -20, b: -20, n: -20, ...g } });
 
 await proef('de kaartjes: wat gaat er mee, en wat past er', () => {
-  assert.deepEqual(woordenVan(K, ['a']), ['a', 'aa', 'v', 'w']);
-  assert.deepEqual(woordenVan(K, ['v1', 'b']), ['v', 'b', 'w', 'x'], 'is een vast woord zelf aan de beurt, dan gaat het volgende mee');
-  assert.deepEqual(woordenVan(K, []), ['v', 'w']);
+  assert.deepEqual(woordenVan(K, ['a']), ['a', 'aa', 'n', 'b']);
+  assert.deepEqual(woordenVan(K, ['a', 'b']), ['a', 'aa', 'n', 'b'], 'niets dubbel');
+  assert.deepEqual(woordenVan(K, ['onbekend']), []);
   assert.equal(kies(K, ['a'], uit({ a: -5.9 })), 'a');
   assert.equal(kies(K, ['a'], uit({ a: -6.5, aa: -6.5 })), 'a', 'twee schrijfwijzen tellen op');
   assert.equal(kies(K, ['a'], uit({ a: -6.5 })), '');
-  assert.equal(kies(K, ['a'], uit({ a: -4.5 }, -0.1)), '', 'waarschijnlijk werd er niets gezegd: dan moet het beter passen');
-  assert.equal(kies(K, ['a'], uit({ a: -3.5 }, -0.1)), 'a');
-  assert.equal(kies(K, ['a'], uit({ a: -5, v: -1 })), '', 'een vast woord paste beter');
-  assert.equal(kies(K, ['a', 'b'], uit({ a: -5, b: -7 })), 'b', 'het meest boven zijn eigen grens');
+  assert.equal(kies(K, ['a'], uit({ a: -5.5 }, -0.1)), '', 'waarschijnlijk werd er niets gezegd: dan moet het beter passen');
+  assert.equal(kies(K, ['a'], uit({ a: -4.5 }, -0.1)), 'a');
+  assert.equal(kies(K, ['a'], uit({ a: -4, n: -4.5 })), '', 'wat erop lijkt paste bijna even goed');
+  assert.equal(kies(K, ['a'], uit({ a: -4, n: -5.1 })), 'a');
+  assert.equal(kies(K, ['a'], uit({ a: -4, b: -2.1 })), 'a', 'onder nul: iets slechter dan dat mag ook');
+  assert.equal(kies(K, ['a', 'b'], uit({ a: -4, b: -2.1 })), 'b', 'maar is b er ook, dan was het b');
+  assert.equal(kies(K, ['a', 'b'], uit({ a: -4, b: -6 })), 'a');
+  assert.equal(kies(K, ['a', 'b'], uit({ a: -3, b: -2.9 })), 'a', 'allebei genoeg: dan wat het meest boven zijn eigen lat uitkomt');
+  assert.equal(kies(K, ['a'], uit({ a: -Infinity, aa: -Infinity, n: -Infinity, b: -Infinity })), '', 'niets past');
   assert.equal(kies(K, ['onbekend'], uit({})), 'onbekend', 'een kaartje dat we niet kennen: elke stem telt');
   assert.deepEqual(past(K, ['a'], uit({ a: -4 })).map(Math.round), [2]);
-  assert.equal(kies({ leeg: 1, vast: [], kaart: {} }, ['a'], uit({})), 'a', 'helemaal geen kaartjes: elke stem telt');
+  assert.equal(kies({ leeg: 1, kaart: {} }, ['a'], uit({})), 'a', 'helemaal geen kaartjes: elke stem telt');
+  for (const [id, k] of Object.entries(kaartjes().kaart)) {
+    assert.ok(k.zo.length && k.grens < 0 && Object.values(k.naast).every(Number.isFinite), id);
+    assert.ok(!k.zo.some((w) => w in k.naast), `${id} staat naast zichzelf`);
+  }
 });
 
 /** Speelt een rijtje [s, kans, kracht] af. `antwoord(vraag)` geeft wat de herkenner zegt; hij doet er `reken` s over. Geeft de uitslag met `t` = wanneer. */
@@ -60,6 +69,17 @@ await proef('een stem die nergens op lijkt: een vraag alvast, een met het eind e
 });
 await proef('de laatste b hoort er pas bij de tweede vraag bij', () => { const u = speel([[1, 0.01], [0.4, 0.9], [3, 0.01]], { antwoord: (v, i) => uit({ a: i === 2 ? -1 : -20 }) }); assert.equal(u.soort, 'goed'); assert.ok(u.na < EIND_S + 0.2, `na ${u.na}`); });
 await proef('"eh... baa": het kind mag het afmaken', () => { const u = speel([[1, 0.01], [0.3, 0.9], [0.4, 0.01], [0.4, 0.9], [2, 0.01]], { antwoord: (v, i) => uit({ a: i > 2 ? -1 : -20 }) }); assert.deepEqual([u.soort, u.vragen.length], ['goed', 3]); });
+await proef('alleen het begin van een woord ("baa..." bij baab): het kind mag het afmaken', () => {
+  const W2 = { leeg: -1, kaart: { ab: { zo: ['ab'], grens: -6, begin: 'a' }, a: { zo: ['a'], grens: -6, naast: { n: 1 } } } }, half = uit({ a: -1, ab: -9 }), heel = uit({ a: -3, ab: -2 }), niets = uit({ ab: -20 });
+  assert.deepEqual(woordenVan(W2, ['ab']), ['ab', 'a', 'n']); assert.ok(begonnen(W2, 'ab', half) && !begonnen(W2, 'ab', heel) && !begonnen(W2, 'ab', niets) && !begonnen(W2, 'a', half));
+  const zeg = (rij, zegt) => speel(rij, { l: new Luister(W2), verwacht: ['ab'], antwoord: (v, i) => zegt[Math.min(i, zegt.length) - 1] }), een = [[1, 0.01], [0.4, 0.9]], twee = [...een, [0.5, 0.01], [0.2, 0.9], [4, 0.01]];
+  const u = zeg([...een, [4, 0.01]], [half]); assert.equal(u.soort, 'stem', 'er kwam niets meer achter'); assert.ok(u.na >= NOG_S - 0.04 && u.na < NOG_S + 0.15, `na ${u.na}`);
+  assert.deepEqual([zeg(twee, [half, half, niets]).soort, zeg(twee, [half, half, niets]).wie], ['goed', 'ab'], 'er kwam nog een b achter');
+  assert.equal(zeg(twee, [half, half, heel]).soort, 'goed', 'of het hele woord'); assert.equal(zeg(twee, [niets]).soort, 'stem', 'twee keer iets anders is geen woord');
+});
+await proef('een tv die maar doorpraat houdt de beurt niet eeuwig op', () => {
+  const tv = Array.from({ length: 60 }, () => [[0.5, 0.9], [0.4, 0.01]]).flat(), u = speel(tv, { antwoord: () => uit({ b: -1 }), seconden: 5 }); assert.equal(u.soort, 'stem'); assert.ok(u.t < 8.3, `na ${u.t}`);
+});
 await proef('te kort, of niet zeker een stem: niets', () => {
   assert.equal(speel([[1, 0.01], [0.064, 0.9], [2, 0.01], [0.064, 0.95], [6, 0.01]], { seconden: 4 }).vragen.length, 0, `korter dan ${KORT_S} s`);
   const u = speel([[1, 0.01], [0.3, 0.35], [6, 0.01]], { seconden: 4, antwoord: () => uit({}, -0.05) });
@@ -93,6 +113,14 @@ await proef('zolang het spel praat is het oor dicht, en nog een halve tel erna',
   const na = praat([[0.3, 0.01], [0.85, 0.9], [9, 0.01]]); assert.equal(na.soort, 'stil', 'en zijn nagalm'); assert.ok(Math.abs(na.t - 1 - DICHT_S - 3) < 0.15, `het stil zijn telt pas daarna: ${na.t}`);
   const vlug = praat([[1.3, 0.01], [0.35, 0.9], [9, 0.01]]); assert.equal(vlug.soort, 'goed', 'een kind dat na 0,3 s al roept'); assert.ok(vlug.t >= 1 + DICHT_S);
   const lang = praat([[0.8, 0.01], [2.5, 0.9], [9, 0.01]]); assert.equal(lang.soort, 'goed', 'begonnen door het spel heen, en nog lang bezig');
+});
+await proef('een heel kort geluid van het spel, dat later uit de luidspreker komt', () => {
+  const kort = (rij) => { const l = new Luister(K); return speel(rij, { l, seconden: 3, bij: { 1: dicht, 1.13: open } }); };
+  assert.equal(kort([[1.4, 0.01], [0.13, 0.9], [9, 0.01]]).soort, 'stil', 'de "b" van Baa zelf, 0,4 s later te horen'); assert.equal(kort([[1.1 + NA_BEGIN_S, 0.01], [0.3, 0.9], [9, 0.01]]).soort, 'goed', 'maar dit was het kind');
+});
+await proef('een kind dat roept dwars door de nagalm heen', () => {
+  const galm = [[0.96, 0.9, 0.1], [0.1, 0.6, 0.03], [0.1, 0.5, 0.012], [0.1, 0.4, 0.006]], met = (rij) => { const l = new Luister(K); l.dicht(true); return speel(rij, { l, seconden: 3, bij: { 1: open } }); };
+  assert.equal(met([...galm, [9, 0.01]]).soort, 'stil', 'alleen nagalm'); assert.equal(met([...galm, [0.35, 0.9, 0.1], [9, 0.01]]).soort, 'goed', 'ineens veel harder: dat is een nieuwe stem');
 });
 await proef('midden in een beurt zegt het spel iets', () => {
   const u = speel([[1, 0.01], [0.4, 0.9], [5, 0.01]], { seconden: 2, bij: { 1.2: dicht, 2: open } }); assert.equal(u.soort, 'stil', 'wat er half klonk telt niet'); assert.ok(Math.abs(u.t - 2 - DICHT_S - 2) < 0.15, `na ${u.t}`);
@@ -133,9 +161,11 @@ if (!fs.existsSync(OOR + 'modellen/ar.tzf.gz')) console.log('  het model is er n
 else for (const kern of ['tinyasr-relaxed', 'tinyasr']) await proef(`echte beurten met ${kern}.wasm`, async () => {
   const o = { kaarten: kaartjes(), stem: st, hoor: await herkenner(kern) }, ms = [];
   const zeg = (x, verwacht) => { const u = beurt(o, plak(stilte(1), x, stilte(8)), { verwacht, reken: 0.1, seconden: 3 }); ms.push(...u.vragen.map((v) => v.ms)); return [u.soort, u.wie].join(' ').trim(); };
-  for (const [w, id] of [['baa', 'naam_baa'], ['baa_man', 'naam_baa'], ['alif', 'naam_alif'], ['noen', 'naam_noen'], ['raa', 'naam_raa'], ['baab', 'woord_baab']]) { assert.equal(zeg(W[w], [id]), 'goed ' + id); assert.equal(zeg(W.qamar, [id]), 'stem', 'qamar is geen ' + w); }
+  const ZEGT = { baa: 'naam_baa', baa_man: 'naam_baa', alif: 'naam_alif', noen: 'naam_noen', raa: 'naam_raa', baab: 'woord_baab', qamar: 'woord_qamar' };
+  for (const [w, id] of Object.entries(ZEGT)) for (const ander of ['naam_baa', 'naam_alif', 'naam_noen', 'naam_raa', 'woord_baab']) assert.equal(zeg(W[w], [ander]), id === ander ? 'goed ' + id : 'stem', `${w}, en gevraagd was ${ander}`);
+  for (const w of ['baa', 'alif', 'baab']) for (const keer of [2, 4]) assert.equal(zeg(rek(W[w], keer), [ZEGT[w]]), 'goed ' + ZEGT[w], `${w}, ${keer} keer zo lang aangehouden`);
   for (const w of ['baa', 'alif', 'noen']) assert.equal(zeg(W[w], ['naam_alif', 'naam_noen', 'naam_baa']), `goed naam_${w}`, 'bootjes');
-  assert.equal(zeg(W.alif, ['naam_baa']), 'stem'); assert.equal(zeg(stilte(1), ['naam_baa']), 'stil');
+  assert.equal(zeg(stilte(1), ['naam_baa']), 'stil');
   return `rekenen: midden ${ms.sort((a, b) => a - b)[ms.length >> 1].toFixed(0)} ms, langst ${ms.at(-1).toFixed(0)} ms`;
 });
 console.log(mis ? `\n${mis} van de ${n} FOUT` : `\n${n} proeven goed`);
