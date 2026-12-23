@@ -475,6 +475,7 @@ func toon_bord(woord: String, standen: Array) -> void:
 	bord.praat.connect(func(ja: bool) -> void:
 		_bord_praat = ja
 		if ja: Oor.stop())
+	bord.zegt.connect(func(latijn: String) -> void: if latijn != "": paneel.zeg_klank(latijn))      # zolang het bord het woord zegt staat het in de ballon
 	stip = Stipje.maak("muis", 3)
 	_boven.add_child(stip)
 	stip.position = Vector2(bord.position.x + bord.size.x - 34.0, _stip_y())
@@ -555,7 +556,7 @@ func lees(woord: String, voorgedaan: bool) -> String:
 	if gestopt: return ""
 	Staat.tel("lees_" + hoe)
 	if hoe == "stem": for l: Dictionary in Woorden.woord(woord)["letters"]: Staat.las(str(l["wie"]))
-	await zeg_woord(woord)
+	await zeg_woord()
 	return hoe
 
 func _schrijf_de_eerste(woord: String) -> void:
@@ -569,11 +570,9 @@ func _schrijf_de_eerste(woord: String) -> void:
 	sluit_vlak()
 	await bord_klein(false)
 
-## Het bord zegt het woord, en zolang staat het in de ballon, in de kleur van de hokjes.
-func zeg_woord(woord: String) -> void:
+## Het bord zegt het woord; zijn plaatje van licht komt vanzelf.
+func zeg_woord() -> void:
 	if gestopt: return
-	paneel.zeg_klank(str(Woorden.woord(woord)["latijn"]))
-	bord.toon_plaatje(str(Woorden.woord(woord).get("plaatje", Woorden.woord(woord)["nl"])))
 	await bord.lees_voor(["woord"])
 	await pauze(0.4)
 
