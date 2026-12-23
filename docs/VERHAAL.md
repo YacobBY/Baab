@@ -520,7 +520,7 @@ De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren 
 
 ### Nederlandse zinnen
 
-269, hints en grapjes meegeteld: Stip 192, Baba 43, Nabil 18, Rana 16. In het verhaal zelf klinken er 206: 45, 48, 40, 41 en 32 per hoofdstukje. Elke zin is hoogstens negen woorden. Alles wat hoofdstukje 1 nodig heeft is ingesproken (`spel/stem/nl/`).
+270, hints en grapjes meegeteld: Stip 193, Baba 43, Nabil 18, Rana 16. In het verhaal zelf klinken er 206: 45, 48, 40, 41 en 32 per hoofdstukje. Elke zin is hoogstens negen woorden. Alles wat hoofdstukje 1 nodig heeft is ingesproken (`spel/stem/nl/`).
 
 ### Geluid
 
