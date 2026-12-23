@@ -96,6 +96,15 @@ Oor.nu, signal toestand(naam)          uit laadt klaar luistert geen      Oor.st
 ```
 Is het model nog niet geladen, dan telt elke stem als `goed`. In een proef: `?oor=nep` (de proefspeler zegt wat er klonk) en `?oor=geen`.
 
+### Brug (autoload) en de pagina
+Een kanaal per richting, met een JSON-tekst per bericht: `Brug.stuur("soort", {...})` naar de pagina, `signal Brug.bericht(soort, gegevens)` terug. In de pagina heet het `window.BaabBrug`.
+- Alles wat met `oor.` begint is van het oor: `brug.js` geeft het door aan `oor/oor.js`, dat pas geladen wordt als het nodig is: `ontvang(bericht, meld)`, en `meld("oor.uitslag", {...})` gaat terug naar het spel.
+- `Brug.uit_adres("oor")` leest `?oor=` uit het adres. Bij `?oor=nep` zet het oor `window.BaabNepOor` neer: `zeg("goed" | "stem" | "stil")` beantwoordt de beurt die nu loopt.
+- De opslag heeft eigen namen (`baab-...`), want op een GitHub-adres delen spellen hun opslag.
+
+### Stand, voor de proefspeler
+`Hoofd.stand()` geeft wat er in beeld is, met `knoppen`: naam -> [x, y, breed, hoog] in pixels van het canvas. Loopt er een verhaal, dan staat er ook `verhaal`: `{"hoofdstuk": 1, "stap": "<naam>", "wacht": {"soort": "tik" | "schrijf" | "roep" | "", "wat": "<ding, letter of woord>"}}`. Bij `tik` staat het ding onder `knoppen`; bij `schrijf` staan daar `pen_van` en `pen_naar`: de volgende haal; bij `roep` zegt het nep-oor iets.
+
 ### Kade (`plekken/kade/`)
 `plek.json` zoals elke plek, met de dingen `zwerm torenlamp schildpad sloep paal meeuw poort (poort#dicht, poort#open) poortbord stadsbord kruk pet kist krab`, en `kade.json` met de punten die het verhaal nodig heeft (kunstpixels): de top en het raam van de toren, waar de letters op de borden horen, waar bootjes wachten en liggen, waar de letter boven de sloep en de paal zweeft, en waar de camera op inzoomt. Bootjes komen uit `beeld/bootjes` (`boot/<lading>#n`, voetpunt op de waterlijn).
 
