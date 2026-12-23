@@ -2,17 +2,17 @@
 class_name KinderHand
 extends RefCounted
 ## Een nagemaakte kinderhand, om het oordeel van kern/schrijver.gd te meten: dezelfde letter, maar wiebelig, scheef, te groot, in stukjes, van de andere
-## kant, of met links. En wat niet goed is: een halve letter en gekrabbel. Alles in de maten van Schrijver.streken().
+## kant, of met links; en met puntjes die ernaast staan, uitgesmeerd zijn of een streepje werden. En wat niet goed is: een halve letter en gekrabbel. Alles in
+## letterhonderdsten.
 ##   var h := KinderHand.new(zaad)
-##   h.teken("r")  h.half("r")  h.krabbel()      -> Array[PackedVector2Array]
-##   h.teken("r", "stukjes")                     een ding tegelijk; zonder: van alles wat
+##   h.teken("baa_los")  h.half("baa_los")  h.krabbel()      -> Array[PackedVector2Array]
+##   h.teken("baa_los", "stukjes")                           een ding tegelijk; zonder: van alles wat
 
-const SOORTEN := ["wiebel", "scheef", "groot", "stukjes", "andersom", "links", "haast"]
-## Van deze blijft een halve herkenbaar dezelfde letter, of een letter die er net zo uitziet.
-const HALF_IS_HEEL := "lI1cCoO0sSvV"
+const SOORTEN := ["wiebel", "scheef", "groot", "stukjes", "andersom", "links", "haast", "slordig", "streepje"]
 
 var r := RandomNumberGenerator.new()
 var soort := ""
+var slof := 1.0                        ## hoe slordig: bij 2 is alles twee keer zo erg
 
 func _init(zaad := 1) -> void:
 	r.seed = zaad
@@ -22,31 +22,13 @@ func _kan(s: String, kans: float) -> bool:
 
 func teken(letter: String, soort_ := "") -> Array[PackedVector2Array]:
 	soort = soort_
-	var anders: Array = Schrijver.bron()["anders"].get(letter, [])
-	var kies: String = Schrijver.bron()["letters"][letter]
-	if not anders.is_empty() and r.randf() < 0.25: kies = anders[r.randi() % anders.size()]
-	return hand(Schrijver.lees(kies))
+	return hand(Schrijver.romp(letter), Schrijver.puntjes(letter))
 
+## Een halve romp, met zijn puntjes al wel.
 func half(letter: String) -> Array[PackedVector2Array]:
 	soort = ""
-	var l := Schrijver.streken(letter)
-	var stip := l.filter(func(s: PackedVector2Array) -> bool: return s.size() == 1)
-	if not stip.is_empty(): return hand([l[0]] if letter == "i" or r.randf() < 0.5 else [_deel(l[0], 0.0, r.randf_range(0.3, 0.5))])      # de stip vergeten; een korte i met een stip is gewoon een i
-	if l.size() > 1 and r.randf() < 0.5:
-		var weg := r.randi() % l.size()
-		if Schrijver.lengte(l[weg]) > 60.0:
-			l.remove_at(weg)
-			return hand(l)
-	var totaal := 0.0
-	for s in l: totaal += Schrijver.lengte(s)
-	var mag := totaal * r.randf_range(0.35, 0.48 if letter == "u" else 0.6)              # de u loopt aan het eind over zichzelf terug
-	var uit: Array[PackedVector2Array] = []
-	for s in l:
-		var n := Schrijver.lengte(s)
-		if mag < 4.0: break
-		uit.append(_deel(s, 0.0, minf(1.0, mag / n)))
-		mag -= n
-	return hand(uit)
+	var l := Schrijver.romp(letter)
+	return hand([_deel(l[0], 0.0, r.randf_range(0.3, 0.6))] if r.randf() < 0.5 else [_deel(l[0], r.randf_range(0.4, 0.7), 1.0)], Schrijver.puntjes(letter))
 
 func krabbel() -> Array[PackedVector2Array]:
 	var l := PackedVector2Array()
@@ -78,40 +60,33 @@ func krabbel() -> Array[PackedVector2Array]:
 	return [Schrijver.verdeel(l, maxi(20, l.size() * 2))]
 
 func _deel(l: PackedVector2Array, van: float, tot: float) -> PackedVector2Array:
-	var f := Schrijver.verdeel(l, 60)
-	return f.slice(int(van * 59.0), maxi(int(tot * 59.0) + 1, int(van * 59.0) + 2))
+	return Schrijver.verdeel(l, 60).slice(int(van * 59.0), int(tot * 59.0) + 1)
 
-## Dezelfde streken, maar door een kind.
-func hand(lijnen: Array) -> Array[PackedVector2Array]:
+## Dezelfde streken en puntjes, maar door een kind.
+func hand(lijnen: Array, puntjes := PackedVector2Array()) -> Array[PackedVector2Array]:
 	var uit: Array[PackedVector2Array] = []
+	var klein := slof * sqrt(Schrijver.kader(lijnen).size.length() / 180.0)      # een kleine letter staat groter in het vlak, dus daar trilt de hand minder
 	var links := _kan("links", 0.12)
-	var draai := deg_to_rad(r.randf_range(-7, 7))
-	var schuin := r.randf_range(-0.08, 0.16)
-	if links: schuin = r.randf_range(-0.35, 0.0)
+	var draai := deg_to_rad(r.randf_range(-7, 7)) * slof
+	var schuin := r.randf_range(-0.08, 0.16) * slof
+	if links: schuin = r.randf_range(-0.35, 0.0) * slof
 	if _kan("scheef", 0.25):
-		draai = deg_to_rad(r.randf_range(-16, 16))
-		schuin = r.randf_range(-0.3, 0.4)
-	var rek := exp(r.randf_range(-0.16, 0.16))
+		draai = deg_to_rad(r.randf_range(-16, 16)) * slof
+		schuin = r.randf_range(-0.3, 0.4) * slof
+	var rek := exp(r.randf_range(-0.16, 0.16) * slof)
 	var groot := exp(r.randf_range(-0.2, 0.3))
 	if _kan("groot", 0.2):
 		groot = exp(r.randf_range(-0.9, 0.9))
 		rek = exp(r.randf_range(-0.3, 0.3))
 	var beeld := Transform2D(draai, Vector2.ZERO) * Transform2D(Vector2(groot * rek, 0), Vector2(-schuin * groot, groot / rek), Vector2(r.randf_range(-30, 30), r.randf_range(-30, 30)))
-	var golf := r.randf_range(1.5, 5.0)
-	var tril := r.randf_range(0.2, 1.2)
+	var golf := r.randf_range(1.5, 5.0) * klein
+	var tril := r.randf_range(0.2, 1.2) * klein
 	if _kan("wiebel", 0.3):
-		golf = r.randf_range(5.0, 9.0)
-		tril = r.randf_range(1.0, 2.4)
-	var los := r.randf_range(1.0, 5.0)
+		golf = r.randf_range(5.0, 9.0) * klein
+		tril = r.randf_range(1.0, 2.4) * klein
+	var los := r.randf_range(1.0, 5.0) * klein
 	var haast := _kan("haast", 0.2)
 	for l: PackedVector2Array in lijnen:
-		if l.size() == 1:                                      # de stip: een tik, een rondje of een streepje
-			var m := l[0] + _ruis(los * 1.4)
-			var s := PackedVector2Array([beeld * m])
-			var hoe := r.randi() % 3
-			if hoe > 0: for i in 5: s.append(beeld * (m + (Vector2.from_angle(i * 1.3) * 5.0 if hoe == 1 else Vector2(i * 2.0, i * 1.2))))
-			uit.append(s)
-			continue
 		var lang := Schrijver.lengte(l)
 		var n := maxi(8, roundi(lang / r.randf_range(3.0, 9.0)))
 		var f := Schrijver.verdeel(l, n)
@@ -129,18 +104,40 @@ func hand(lijnen: Array) -> Array[PackedVector2Array]:
 		var eind := lang * r.randf_range(-0.05, 0.05)
 		if eind > 0.0 and f.size() > 3: f.append(f[-1] + (f[-1] - f[-3]).normalized() * eind)
 		elif f.size() > 14 and r.randf() < 0.5: f = f.slice(0, f.size() - 1)
-		var plat := absf(l[0].y - l[-1].y) < 8.0 and absf(l[0].x - l[-1].x) > 40.0
-		if links and plat or _kan("andersom", 0.12): f.reverse()
-		if l[0].distance_to(l[-1]) < 3.0 and r.randf() < 0.5:      # een rondje begint overal
-			var b := r.randi() % f.size()
-			f = f.slice(b) + f.slice(0, b)
+		if _kan("andersom", 0.12): f.reverse()
+		if r.randf() < 0.05: uit.append(PackedVector2Array([beeld * (f[0] + _ruis(8.0 * klein))]))      # eerst even tikken op de plek waar je begint
 		var stukken: Array[PackedVector2Array] = [f]
 		if f.size() > 12 and _kan("stukjes", 0.12):
 			var k := r.randi_range(4, f.size() - 5)
 			stukken = [f.slice(0, k + r.randi_range(0, 2)), f.slice(k + r.randi_range(0, 1))]
 		for s in stukken: uit.append(beeld * s)
+	for s in _puntjes(puntjes, klein): uit.append(beeld * s)
 	if _kan("andersom", 0.15): uit.shuffle()
-	if r.randf() < 0.04: uit.append(PackedVector2Array([beeld * (lijnen[0][0] + _ruis(25.0))]))      # een vinger raakte het scherm even
+	return uit
+
+## De puntjes: een tik, een rondje, een veeg of een krasje, en nooit precies op hun plek. Twee naast elkaar worden soms een streepje.
+func _puntjes(p: PackedVector2Array, klein: float) -> Array[PackedVector2Array]:
+	var uit: Array[PackedVector2Array] = []
+	var ernaast := _ruis((12.0 if _kan("slordig", 0.25) else 5.0) * klein)
+	if p.size() > 1:                                           # dichter bij elkaar, maar zo dat je ze los ziet
+		var m := (p[0] + p[1]) * 0.5
+		var dicht := r.randf_range(0.55, 1.1)
+		for i in p.size(): p[i] = m + (p[i] - m) * dicht
+		if _kan("streepje", 0.2):
+			var half := Vector2(r.randf_range(15.0, 25.0), r.randf_range(-4.0, 4.0))
+			uit.append(PackedVector2Array([m + ernaast + half, m + ernaast + _ruis(1.5), m + ernaast - half]))
+			p = p.slice(2)
+	for q in p:
+		q += ernaast + _ruis(2.0 * klein)
+		var s := PackedVector2Array([q])
+		var hoe := r.randi() % 4
+		var dik := r.randf_range(3.0, 8.0) * klein
+		var kant := Vector2.from_angle(r.randf() * TAU)
+		if hoe == 1: for i in 6: s.append(q + Vector2.from_angle(i * 1.3) * dik)
+		elif hoe == 2: for i in 5: s.append(q + kant * i * dik * 0.4)
+		elif hoe == 3: for i in 8: s.append(q + _ruis(dik * 0.4))
+		uit.append(s)
+		if r.randf() < 0.06: uit.append(PackedVector2Array([q + _ruis(2.0 * klein)]))      # nog eens op dezelfde plek
 	return uit
 
 func _ruis(s: float) -> Vector2:
