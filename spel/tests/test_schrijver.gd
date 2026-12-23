@@ -204,6 +204,32 @@ func test_gleuf() -> void:
 	v.free()
 	ruim_op()
 
+## Alleen tikken vult niets, en van de andere kant of halverwege beginnen ook niet: dan doet het vuurvliegje het meteen voor. Van de pijl af loopt het licht mee,
+## ook als de vinger zo snel gaat dat er maar een paar punten binnenkomen.
+func test_gleuf_van_de_pijl_af() -> void:
+	await hoofd()
+	for letter: String in ["alif", "baa"]:
+		var v := _vlak(letter, "los", "gleuf")
+		v.niets.connect(func() -> void: _zei.append("niets"))
+		var l := Schrijver.romp(letter + "_los")[0]
+		var om := l.duplicate()
+		om.reverse()
+		for i in 30: _tik(v, l[mini(i * 4, l.size() - 1)])
+		gelijk([v._raak.count(1), v.beurt().x, _zei.count("niets"), _zei.size()], [0, 0, 30, 30], letter + ": tikken is geen schrijven")
+		waar(v._stil >= TekenVlak.GIDS_NA["gleuf"], "het vuurvliegje doet het voor")
+		_zei.clear()
+		_schrijf(v, [om.slice(0, om.size() * 3 / 5)])
+		gelijk([v._raak.count(1), _zei], [0, ["niets"]], letter + ": van de andere kant")
+		_zei.clear()
+		_schrijf(v, [l.slice(l.size() / 2)])
+		gelijk([v._raak.count(1), _zei], [0, ["niets"]], letter + ": halverwege begonnen")
+		_zei.clear()
+		_schrijf(v, [Schrijver.verdeel(l, 9)])
+		_wacht(v, 0.1)
+		gelijk(_zei, ["klaar alif gleuf 1"] if letter == "alif" else ["romp"], letter + ": snel, van de pijl af")
+		v.free()
+	ruim_op()
+
 func test_gleuf_puntje_op_een_andere_plek() -> void:
 	await hoofd()
 	var v := _vlak("baa", "los", "gleuf")

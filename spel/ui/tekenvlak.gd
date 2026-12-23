@@ -17,6 +17,7 @@ signal klaar(uit: Dictionary)
 signal raak()                          ## hij is het: nu wordt hij goud, en straks komt `klaar`
 signal romp_af()                       ## de romp staat er, en er hoort nog een lichtje bij
 signal lichtje_geland(nr: int)         ## een lichtje kwam aanvliegen en landde; het eerste is 0
+signal niets()                         ## het kind tikte in de gleuf, of begon ergens anders dan bij de pijl: er liep geen licht mee
 signal andere(soort: String, letter: String)      ## het kind schreef iets anders: "bekend" (een letter uit `kent`), "later" (een letter van later), "zoekt" (zo'n letter bestaat niet)
 signal _beeld(delta: float)            ## elk beeld. Wie hierop wacht houdt vanzelf op als het vlak weg is
 
@@ -24,6 +25,8 @@ const PX := PixelVak.PX
 const GLEUF := 0.058                   ## halve breedte van de gleuf, als deel van het vlak: 20 eenheden op een telefoon
 const RUIM := 1.5                      ## zo ver mag een vinger naast het midden, in halve gleuven
 const DWARS := 0.6                     ## en als hij er dwars overheen gaat
+const VOORUIT := 2.4                   ## in de gleuf loopt het licht alleen verder vanaf waar het al is: zo ver mag een vinger vooruit zijn, in halve gleuven
+const SCHUIF := 12.0                   ## tikken is geen schrijven: pas als een vinger zo ver schoof loopt er licht mee, in eenheden
 const GAATJE := 30.0                   ## zo'n stukje overslaan mag, in eenheden
 const GROOTST := 4.0                   ## eenheden per letterhonderdste
 const MARGE := 20.0
@@ -82,6 +85,8 @@ var _romp := false                     ## de romp staat er; nu de lichtjes
 var _romp_tot := 0                     ## bij de gleuf: wat hierna komt zijn puntjes
 var _horen := PackedVector2Array()     ## waar de lichtjes horen, in wat het kind schreef
 var _pen := false
+var _schoof := false                   ## deze vinger schoof al een stukje ...
+var _liep := false                     ## ... en er liep licht mee
 var _vinger := -1
 var _stil := 0.0                       ## s zonder vinger
 var _stap := 0                         ## 1 = er is gekeken · 2 = en er is iets mee gedaan
@@ -263,6 +268,8 @@ func _neer(p: Vector2, vinger: int) -> void:
 		_lijnen.pop_back()
 		if hulp != "gleuf": _inkt.teken(_lijnen)
 	_pen = true
+	_schoof = false
+	_liep = false
 	_vinger = vinger
 	_stap = 0
 	_lijnen.append(PackedVector2Array([p]))
@@ -299,6 +306,9 @@ func _op() -> void:
 	elif hulp == "gleuf" and beurt().x < 0:
 		if _geklad(): _mislukt()
 		else: _romp_klaar(_gaten)
+	elif hulp == "gleuf" and not _liep:                                   # dan doet het vuurvliegje meteen voor waar je begint
+		doe_voor()
+		niets.emit()
 
 ## Licht uit de vinger. In de gleuf loopt het vanzelf waar het moet; zonder gleuf blijft het staan als een lijn.
 func _giet(a: Vector2, b: Vector2) -> void:
@@ -312,21 +322,39 @@ func _klim(db: float) -> void:
 	_toon += 1
 	Geluid.toon("tinkel", TOON[mini(_toon, TOON.size() - 1)], db)
 
-## Welke punten van de romp kwam de vinger langs? Daar loopt de gleuf vol.
+## Welke punten van de romp kwam de vinger langs? Daar loopt de gleuf vol, van de pijl af: wie achteraan begint of alleen tikt krijgt geen licht mee.
 func _raken(a: Vector2, b: Vector2) -> void:
-	var nieuw := false
+	var gleuf := hulp == "gleuf"
 	var l := _lijnen[-1]
+	if gleuf and not _schoof:
+		if l[0].distance_to(b) < SCHUIF: return
+		_schoof = true
+		a = l[0]
 	var k := l.size() - 1
 	while k > 0 and l[k].distance_to(b) < 12.0: k -= 1
 	var heen := (b - l[k]).normalized()                                  # nul bij een tik: dan telt alles wat eronder ligt
-	for i in _punt.size():
-		var mee := heen == Vector2.ZERO or absf(heen.dot(_langs[i])) > 0.45                   # dwars eroverheen vult alleen wat er vlak onder ligt
-		if _raak[i] == 1 or Geometry2D.get_closest_point_to_segment(_punt[i], a, b).distance_to(_punt[i]) > _dik * (RUIM if mee else DWARS): continue
-		nieuw = true
-		_vul(i)
+	var nieuw := false
+	var verder := true
+	while verder:                                                        # elk stukje licht maakt weer een stukje verder vrij
+		verder = false
+		var mag := _vrij_stuk() if gleuf else Vector2i(0, _punt.size() - 1)
+		for i in range(mag.x, mag.y + 1):
+			var mee := heen == Vector2.ZERO or absf(heen.dot(_langs[i])) > 0.45           # dwars eroverheen vult alleen wat er vlak onder ligt
+			if _raak[i] == 1 or Geometry2D.get_closest_point_to_segment(_punt[i], a, b).distance_to(_punt[i]) > _dik * (RUIM if mee else DWARS): continue
+			nieuw = true
+			verder = gleuf
+			_vul(i)
 	if not nieuw: return
-	if hulp == "gleuf" and _toon < roundi(_raak.count(1) * (TOON.size() - 1.0) / _punt.size()): _klim(-13.0)
+	_liep = true
+	if gleuf and _toon < roundi(_raak.count(1) * (TOON.size() - 1.0) / _punt.size()): _klim(-13.0)
 	for nr in _streek[-1] + 1: if _open(nr).x < 0: for i in _punt.size(): if _streek[i] == nr and _raak[i] == 0: _vul(i)
+
+## Het stuk van de streek die aan de beurt is waar nu licht bij mag: van zijn begin tot een eindje voorbij het licht.
+func _vrij_stuk() -> Vector2i:
+	var o := beurt()
+	if o.x < 0: return Vector2i(0, -1)
+	var van := _streek.find(_streek[o.x])
+	return Vector2i(van, mini(van + _streek.count(_streek[o.x]) - 1, o.x + ceili(VOORUIT * _dik / (Schrijver.FIJN * _schaal))))
 
 func _vul(i: int) -> void:
 	_raak[i] = 1
@@ -756,9 +784,9 @@ func _schijn(delta: float) -> void:
 	_druppel.visible = _pen
 	for n: Node2D in [_druppel, _gloed, _wijzer]: n.queue_redraw()
 
-## De groene pijl waar je begint, en het vuurvliegje.
+## De groene pijl waar je begint, en het vuurvliegje. In de gleuf blijft de pijl staan tot er licht loopt.
 func _teken_wijzer() -> void:
-	if _fase != "schrijft" or _pen or _romp: return
+	if _fase != "schrijft" or _pen and (_liep or hulp != "gleuf") or _romp: return
 	if hulp != "hoofd": for nr in _streek[-1] + 1:
 		var o := _open(nr)
 		if o.x < 0 or hulp == "pijlen" and _lijnen.size() > nr: continue
