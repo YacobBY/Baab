@@ -6,7 +6,7 @@ import glob, json, os, re, subprocess, sys, warnings
 import numpy as np, soundfile as sf
 M = sys.argv[1] if len(sys.argv) > 1 else "spel/stem/ar"; mis = []
 tekst = open(M + "/HERKOMST.md", encoding="utf-8").read(); namen = sorted(os.path.basename(p)[:-4] for p in glob.glob(M + "/*.ogg"))
-LANG = {"naam": (.35, 1.0), "klank": (.08, .8), "stuk": (.2, 1.0), "woord": (.35, 1.0)}
+LANG = {"naam": (.35, 1.0), "klank": (.08, .8), "stuk": (.2, 1.0), "woord": (.35, 1.3)}
 def luid(a, sr):
     import pyloudnorm
     s = np.flatnonzero(np.abs(a) > .002); a = a[s[0]:s[-1] + 1]                          # zonder het randje stilte, anders lijkt een heel korte klank te zacht
