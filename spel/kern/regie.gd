@@ -59,7 +59,7 @@ func stop() -> void:
 	Geluid.zwijg()
 	get_tree().create_timer(4.0).timeout.connect(queue_free)      # wie nog op een tel wacht ziet dan dat het klaar is
 
-func stand() -> Dictionary: return {"hoofdstuk": nummer, "stap": _stap, "wacht": _wacht, "zegt": _spreekt}
+func stand() -> Dictionary: return {"hoofdstuk": nummer, "stap": _stap, "wacht": _wacht, "zin": _spreekt}
 
 func vlakken() -> Dictionary:
 	if vlak == null or not is_instance_valid(vlak) or _wacht["soort"] != "schrijf": return {}
@@ -683,6 +683,7 @@ func spring_in_het_bord(i: int) -> void:
 ## Het hoofdstukje is uit: bewaren.
 func klaar() -> void:
 	if gestopt: return
+	stap("klaar")
 	if not nummer in Staat.gegevens["klaar"]: Staat.gegevens["klaar"].append(nummer)
 	Staat.gegevens["hoofdstuk"] = maxi(int(Staat.gegevens["hoofdstuk"]), nummer + 1)
 	Staat.tel("keer_%d" % nummer)
