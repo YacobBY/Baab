@@ -11,7 +11,7 @@ var boot_alif: Bootje
 func speel(regie: Regie) -> void:
 	r = regie
 	_van_voren_af_aan()
-	var film: bool = not Staat.heeft("film_gezien")
+	var film: bool = not Staat.heeft("film_gezien") and Brug.uit_adres("film") != "nee"
 	await r.begin("kade", {"avond": true, "speler": "", "maatje": ""} if film else {"staplek": "speler"})
 	if r.gestopt: return
 	_zet_klaar()

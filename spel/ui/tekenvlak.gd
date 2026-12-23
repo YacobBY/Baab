@@ -107,7 +107,6 @@ var _warm := 0.0                       ## zo heet is het licht onder de vinger
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_veld.disable_3d = true
 	_veld.add_child(_veldvlak)
 	add_child(_veld)
 	for q: Array in [[_letter, LETTER], [_veldvlak, VELD], [_inkt, LETTER], [_wenk, LETTER]]:
