@@ -2,7 +2,7 @@
 
 **بَاب**, je zegt "baab". Het betekent deur.
 
-Een avontuur om in rond te lopen, waarin kinderen van groep 3 de Arabische letters leren zeggen, schrijven en lezen. Je schrijft een letter met je vinger, roept zijn naam, en het spel luistert mee. Zonder internet, zonder account, en je stem blijft op je eigen toestel.
+Een avontuur om in rond te lopen, waarin kinderen van groep 3 de Arabische letters leren zeggen, schrijven en lezen. Je schrijft een letter met je vinger, roept zijn naam, en het spel luistert mee. Er is geen account nodig, na het eerste bezoek werkt het ook zonder internet, en je stem blijft op je eigen toestel.
 
 Het is het zusje van [Leesspel](https://github.com/YacobBY/Leesspel), en leent daar veel van.
 
