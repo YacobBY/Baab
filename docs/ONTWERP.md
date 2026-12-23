@@ -413,7 +413,7 @@ Elk zinnetje zegt drie dingen tegelijk: de klank, hoeveel puntjes, en waar ze zi
 
 ## 8. Roepen, het oor, en spelen zonder microfoon
 
-**Wat er gemeten is** (`TECHNIEK.md`): het oor hoort bij echte kinderen ongeveer negen van de tien keer meteen het goede (thuis spreken ze Arabisch; een kind dat het nieuw leert is niet gemeten), en keurt iets heel anders in 12 tot 30 % van de gevallen ook goed. Dat is goed genoeg om te antwoorden, en nooit genoeg om iets van te laten afhangen. Daar is alles hieronder op gebouwd.
+**Wat er gemeten is** (`TECHNIEK.md`): het oor hoort bij echte kinderen ongeveer negen van de tien keer meteen het goede (thuis spreken ze Arabisch; een kind dat het nieuw leert is niet gemeten), en bij juffen en meesters die het klassiek uitspreken bijna altijd. Iets anders keurt het bij Alif, Baa en *baab* ook nog goed in 2 tot 13 % van de gevallen, en bij Raa vaker. Dat is goed genoeg om te antwoorden, en nooit genoeg om iets van te laten afhangen. Daar is alles hieronder op gebouwd.
 
 **Zo gaat roepen.** Is een letter of bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip: haar hoofd komt omhoog, en boven haar oren lopen golfjes. (Krijgt ze haar eigen tekenwerk, dan gaan ook haar oren rechtop en houdt ze een poot achter haar oor.)
 
@@ -428,7 +428,7 @@ Elk zinnetje zegt drie dingen tegelijk: de klank, hoeveel puntjes, en waar ze zi
 
 - **Hoort het spel je stem niet, dan doet je hand het.** Er is geen knop Klaar. Wie niet roept, schrijft. Wachten helpt dus niet, en vastzitten kan niet.
 - **Niemand schrijft dubbel of wacht lang.** Is de letter nieuw, dan volgt het gieten toch al, en dat telt. Schreef het kind de letter net, dan telt dat. In een rijtje (letters wekken, bootjes) schrijft een stil kind één letter. En wie in een hoofdstukje al twee keer stil bleef, krijgt het tekenvlak er meteen bij.
-- **De kaartjes.** Het oor krijgt altijd mee wat het kan verwachten: wat er aan de beurt is, en twee vaste woorden die er niet op lijken (شَمْس en قَمَر; is een van die twee zelf het leeswoord, dan فِيل). Elk antwoord telt voor wat er aan de beurt is. Het kind hoeft dus nooit tussen twee gelijkende klanken te kiezen.
+- **De kaartjes.** Het oor krijgt altijd mee wat het kan verwachten: wat er aan de beurt is. Bij elk kaartje staan een paar klanken die erop lijken (bij Baa bijvoorbeeld taa en *baab*). Past een daarvan duidelijk beter, dan is het "een stem" en niet "goed": de letter zegt zijn klank nog eens, en de tweede stem telt altijd. Zo leert een kind de goede klank zonder ooit te horen dat iets fout was, en het hoeft nooit zelf tussen twee gelijkende klanken te kiezen.
 - **Alleen bij bootjes kiest het oor**, tussen de letters op de zeilen: het bootje dat het hoorde vaart binnen. Deze liggen daarom nooit samen op zee: ه en ح, ت en ط, س en ص, د en ض, ز en ظ, س en ش, خ en ح.
 - Niemand zegt ooit dat een klank fout was.
 - Kiezen doet het kind met zijn hand, door te schrijven (hoofdstuk 9), nooit met zijn stem.
@@ -595,7 +595,7 @@ Voor wie het naloopt. Er heeft nog geen moedertaalspreker gekeken.
 - **ج** is hier dj; in Egypte is het een g, in de Levant vaak zj. **ظ** is deftig een dikke dh, maar veel sprekers zeggen een dikke z; het script kiest de z.
 - **مَنَارَة** kan ook de toren van een moskee zijn. Met een vuurtoren aan zee in beeld is dat geen misverstand; فَنَار betekent alleen vuurtoren en staat ook in de woordenbank.
 - **De streken:** volgorde en richting van elke letter, en of de Alif achteraan van onder naar boven gaat.
-- **De kaartjes voor het oor:** in `oor/kaartjes.json` staat hoe het oor "baa", "noen" en "raa" zelf opschrijft. Dat is gemeten, en niet door een mens nagekeken.
+- **De kaartjes voor het oor:** in `oor/kaartjes.json` staat hoe het oor "baa", "noen" en "raa" zelf opschrijft, en wat het ernaast legt. Dat is gemeten, ook aan juffen en meesters met een nette uitspraak, en niet door een mens nagekeken.
 - Wat al bekend is over grove woorden en streektalen staat in `gereedschap/woorden/WEGGELATEN.md` en `NAGEKEKEN.md`; wat met andere puntjes naar wordt in `grof.txt`.
 
 ## 16. Bronnen
