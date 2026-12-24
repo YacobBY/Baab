@@ -14,6 +14,7 @@ LUIDHEID = {"knop": -30.0, "grap": -23.0, "dier": -23.0, "ding": -24.0, "natuur"
     "licht": -25.0, "slaap": -24.5, "film": -22.5}
 SCHERP = {False: -28.0, True: -30.5}          # LUFS in 2,5 tot 6 kHz; strenger voor een toon (True) dan voor geruis
 LIJST = {}          # naam -> (soort, uitleg, keer, functie)
+ZAAD = {"glinster": 1242319262}      # hij heette eerst anders; met dit getal blijft hij precies zoals hij in het spel zit
 
 def klank(naam, soort, uitleg, keer=1):
     def zet(f):
@@ -24,7 +25,7 @@ def klank(naam, soort, uitleg, keer=1):
 
 def maak(naam, i=0):
     soort, _, keer, f = LIJST[naam]
-    x = f(*(toeval("%s_%d" % (naam, i)), i)[:f.__code__.co_argcount])      # een recept met (r, i) weet ook de hoeveelste het is
+    x = f(*(np.random.default_rng(ZAAD[naam]) if naam in ZAAD else toeval("%s_%d" % (naam, i)), i)[:f.__code__.co_argcount])      # een recept met (r, i) weet ook de hoeveelste het is
     x = filter_(x, 'high', 45)
     a = np.abs(x); stil = np.nonzero(a > a.max() * 10 ** (-52 / 20))[0]
     x = x[0 if soort == 'film' else max(0, stil[0] - n_(0.002)):stil[-1] + n_(0.004)]      # geen stilte ervoor of erna; bij de film telt de tijd vanaf het begin

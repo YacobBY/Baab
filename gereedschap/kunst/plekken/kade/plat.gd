@@ -153,6 +153,24 @@ static func pet(_p := {}) -> Art.Plaat:
 	t.ov(21.5, 17.4, 3.1, 3.1, goud, {"toon": 1, "bol": true})
 	return Art.Plaat.new(t.klaar(), -21, -22)
 
+# ------------------------------------------------------------------ ver weg, in de laatste nacht
+
+## Op de heuvel aan de overkant glimt een tweede deur, heel klein. Drie beeldjes: het licht wordt sterker en zwakker. Voetpunt: midden onder de deur.
+static func heuveldeur(p := {}) -> Art.Plaat:
+	const R := 10
+	var sterk: float = [0.55, 0.75, 1.0][p.get("beeld", 0)]
+	var img := Image.create_empty(R * 2 + 1, R * 2, false, Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var a := snappedf(0.8 * sterk * (1.0 - Vector2(x - R, (y - R - 1) * 1.1).length() / R) + (0.03 if (x + y) & 1 else -0.03), 0.11)
+			if a > 0.0: img.set_pixel(x, y, Color(Palet.LICHT_D, minf(a, 0.66)))
+	for y in 7:
+		for x in 5:
+			if y == 0 and x in [0, 4]: continue                                    # bovenin is hij rond
+			var rand := x in [0, 4] or y == 0 or y == 1 and x in [1, 3]
+			img.set_pixel(R - 2 + x, R - 3 + y, Palet.LICHT_D if rand else Palet.LICHT)
+	return Art.Plaat.new(img, -R, -R - 3)
+
 # ------------------------------------------------------------------ vooraan
 
 ## Een tak met citroenen, van heel dichtbij, die links onder het beeld in steekt. Voetpunt: de hoek linksonder.

@@ -46,10 +46,41 @@
   "film_vlucht": ["film", 1],
   "film_ochtend": ["film", 1],
   "vondst": ["deun", 1],
-  "einde": ["deun", 1]
+  "einde": ["deun", 1],
+  "toeter_pfff": ["grap", 1],
+  "toeter_kort": ["deun", 1],
+  "toeter_lang": ["deun", 1],
+  "ketel_rammel": ["ding", 1],
+  "ketel_fluit": ["ding", 1],
+  "ketel_vol": ["natuur", 1],
+  "lucifer": ["ding", 1],
+  "vuur_aan": ["ding", 1],
+  "thee_schenk": ["natuur", 1],
+  "fontein_spuit": ["natuur", 1],
+  "papier": ["ding", 1],
+  "wapper": ["ding", 1],
+  "blub": ["grap", 1],
+  "kwast_streek": ["ding", 2],
+  "deur_schuur": ["ding", 1],
+  "luik_open": ["ding", 1],
+  "luik_dicht": ["ding", 1],
+  "kast_open": ["ding", 1],
+  "poort_toe": ["ding", 1],
+  "roets": ["grap", 1],
+  "slurf": ["dier", 1],
+  "hap": ["grap", 1],
+  "gaap": ["dier", 1],
+  "snurk": ["dier", 1],
+  "roepbord_dreun": ["deun", 1],
+  "lantaarn": ["licht", 1],
+  "lichtjes_sliert": ["licht", 1]
  },
  "sfeer": {
-  "zee": 16.0
+  "zee": 16.0,
+  "plein": 16.0,
+  "binnen": 16.0,
+  "dak": 16.0,
+  "nacht": 16.0
  },
  "sfeer_db": -13.0
 }

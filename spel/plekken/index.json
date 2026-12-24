@@ -1,3 +1,6 @@
 {"plekken":{
- "kade":{"naam":"De kade","gebied":"water","binnen":false,"maat":[270,360],"uitgangen":[],"avond":true,"voor":true,"dingen":true}
+ "dak":{"naam":"Het dak","gebied":"stad","binnen":false,"maat":[270,360],"uitgangen":["werkplaats"],"avond":true,"voor":false,"dingen":true},
+ "kade":{"naam":"De kade","gebied":"water","binnen":false,"maat":[270,360],"uitgangen":["plein"],"avond":true,"voor":true,"dingen":true},
+ "plein":{"naam":"Het plein","gebied":"stad","binnen":false,"maat":[270,360],"uitgangen":["kade","werkplaats"],"avond":false,"voor":true,"dingen":true},
+ "werkplaats":{"naam":"De werkplaats","gebied":"dorp","binnen":true,"maat":[270,360],"uitgangen":["plein","dak"],"avond":false,"voor":true,"dingen":true}
 }}

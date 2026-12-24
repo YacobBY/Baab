@@ -155,6 +155,10 @@ def _kweeg(x, hz=HZ):
     s2 = bq(1, -2, 1, 1 + K / Q + K * K, 2 * (K * K - 1), 1 - K / Q + K * K); s2[:3] = [1, -2, 1]
     return signal.sosfilt([s1, s2], x)
 
+def luid_golf(x, hz=HZ):
+    """De golf zoals een oor hem weegt: laag telt minder, hoog iets meer."""
+    return _kweeg(x, hz)
+
 def luid_kort(x, venster=0.12, hz=HZ):
     """De luidste `venster` s, in LUFS: maat voor korte geluiden."""
     k = _kweeg(np.pad(x, n_(0.01)), hz) ** 2; w = min(len(k), int(venster * hz))

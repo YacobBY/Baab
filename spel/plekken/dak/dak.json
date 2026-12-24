@@ -1,0 +1,46 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_dak.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [22, 168], "raam": [22, 183]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt hier recht: helling 0. Is een bord wakker, zet er dan in de nacht ook <bord>#licht bij: hutbord#licht, roepbord#licht.",
+ "borden": {
+  "hut": {"midden": [24.5, 258], "breed": 32, "hoog": 21, "helling": 0},
+  "roepbord": {"midden": [236, 229], "breed": 48, "hoog": 25, "helling": 0},
+  "leitje": {"midden": [196.5, 248.5], "breed": 20, "hoog": 18, "helling": 0}
+ },
+ "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over het nest, met zijn puntje op het ei.",
+ "nest": {"hoog": 58, "letter": [150, 206], "vak": [81, 194, 46, 56]},
+ "boot_uitleg": "Zoals in kade.json, maar ver weg: maat = zo klein is alles, ook het zeil. wacht = de voetpunten op zee (overdag de eerste twee, 's nachts alle vier, met lading nacht), vaart = de weg naar de haven, lig = daar liggen ze, achter de huizen, en zie je alleen hun zeil nog, met de hele letter: ook het puntje van Baa. Alles achter de stad: z_index 2 tot 5. Van rechts naar links zijn het de plekken 0, 2, 3 en 1, op zee en in de haven: let op welk woord de zeilen samen zijn, en zet nooit Raa met Baa erachter.",
+ "boot": {
+  "maat": 0.5,
+  "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24,
+  "doek": [0, -16],
+  "deint": [0, -1, -1, 0], "ms": 500,
+  "wacht": [[158, 199], [56, 199], [124, 195], [90, 195]],
+  "lig": [[158, 216], [52, 216], [132, 213], [78, 216]],
+  "vaart": [
+   [[158, 199], [160, 204], [160, 210], [158, 216]],
+   [[56, 199], [52, 204], [50, 210], [52, 216]],
+   [[124, 195], [127, 202], [131, 208], [132, 213]],
+   [[90, 195], [84, 201], [79, 209], [78, 216]]
+  ]
+ },
+ "punt_uitleg": "De punten voor een los stukje van iemand (Kijkgat): [x, y, laag, kant]. laag = de rij waarop hij meetelt voor wat er voor hem staat en wat erachter (anders is dat y); kant -1 = gespiegeld.",
+ "rand_uitleg": "Het vrije stuk muurtje. hoofd = daar komt Nabil erbovenuit: het midden van zijn kop, op de bovenkant van het muurtje, voor de stad en achter het muurtje. slurf = daar komt zijn slurf eroverheen, en hij buigt naar het midden: aan de andere kant staat de toeter. vrij = [van x, tot x]: daar staat niets voor.",
+ "rand": {"hoofd": [150, 246], "slurf": [163, 246, 246, -1], "vrij": [130, 171]},
+ "hut_uitleg": "oren = daar steken Rana's oren boven het losse laken uit. kussens = daar komt haar kop uit de kussens, of ligt ze opgerold. Wie in de hut zit staat op rana_hut: voor de deken en achter het laken.",
+ "hut": {"oren": [34, 226, 282], "kussens": [56, 293, 296]},
+ "luik_uitleg": "gat = [x, y, breed, hoog] van het open trapgat. Wie naar boven komt zie je alleen boven de onderkant daarvan (y + hoog).",
+ "luik": {"gat": [210, 271, 52, 15]},
+ "theeblad": {"letter": [112, 288], "landt": [112, 297]},
+ "lucht_uitleg": "[x, y, breed, hoog]: de lege lucht, hier komt de letter die het kind schrijft. Snij hem af op wat er in beeld is: op een tablet schuift het toneel een stukje omhoog, en een telefoon heeft boven een rand. Het vlak om op te schrijven mag groter.",
+ "lucht": [36, 0, 192, 180],
+ "stad_uitleg": "Per letter zes huizen in de stad met zo'n letter op hun bord. Komt hij 's nachts thuis, zet er dan letterlicht/<letter>#0 tot #2 op (beeldjes van deze plek, zonder nachtkleur). Ze staan zo ver uit elkaar, en in deze volgorde, dat er nergens per ongeluk een naar of heilig woord staat, ook niet als er pas een paar letters aan zijn.",
+ "stad": {
+  "baa": [[262, 184], [229, 196], [149, 208], [135, 216], [51, 210], [150, 222]],
+  "alif": [[254, 194], [241, 195], [199, 205], [167, 206], [64, 212], [135, 206]],
+  "noen": [[234, 186], [266, 194], [208, 195], [179, 206], [167, 216], [77, 208]],
+  "raa": [[219, 187], [247, 185], [190, 214], [150, 238], [38, 212], [4, 209]]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld. Hier staat alles laag, dus dat moet ook op een telefoon.",
+ "zoom": {"hut": [43, 2.0, 168, 170], "roepbord": [203, 2.0, 160, 140], "toeter": [203, 2.0, 164, 146], "zee": [107, 2.0, 112, 100], "thee": [112, 2.0, 176, 176], "rand": [150, 2.0, 150, 128]}
+}

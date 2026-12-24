@@ -1,0 +1,18 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_plein.gd vergelijkt ze met het beeld.",
+ "toren_uitleg": "top = hier komen de lichtjes vandaan: de vuurtoren, ver weg boven het dak van de bakker.",
+ "toren": {"top": [238, 53]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst; helling = hoeveel omlaag per pixel naar rechts (het bord ligt op de muur). langs = hier lopen dieren voorlangs: dan gaat dit ding zolang achter ze, met zijn letters.",
+ "borden": {
+  "deur": {"midden": [34, 140], "breed": 50, "hoog": 18, "helling": -0.5},
+  "raam": {"midden": [85, 114.5], "breed": 32, "hoog": 14, "helling": -0.5},
+  "bakker": {"midden": [184, 126], "breed": 38, "hoog": 14, "helling": 0.5},
+  "fontein": {"midden": [211, 243.5], "breed": 28, "hoog": 14, "helling": -0.5, "langs": "fonteinbord"}
+ },
+ "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over het nest, met zijn puntje op het ei.",
+ "nest": {"hoog": 58, "letter": [101, 60], "vak": [34, 18, 50, 61]},
+ "raam_uitleg": "wie = waar Baba naar buiten leunt: midden voor het raam, op de rand van de bloembak. Hij zit er dan voor, ook voor de bloemen, en zijn oren blijven onder de letters van het bord.",
+ "raam": {"wie": [84, 158]},
+ "zoom_uitleg": "[x, vergroting, op]: x komt in het midden, vanaf de bovenrand gerekend. op = op een tablet schuiven er boven zoveel kunstpixels uit beeld.",
+ "zoom": {"deur": [67.5, 2.0, 62], "nest": [67.5, 2.0, 5], "plein": [135, 1.0]}
+}

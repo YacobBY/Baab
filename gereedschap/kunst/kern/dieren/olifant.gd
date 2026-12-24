@@ -39,6 +39,10 @@ const DOET := {
 	"niesA": ["krul"], "niesB": ["toet"], "verlegenA": ["wang"], "verlegenB": ["wang"],
 }
 
+## Hoe dik hij is, om te veranderen in _init() van wie van hem erft: halve lengte, hoogte en breedte van de ton, hoe hoog die hangt, hoe dik zijn benen zijn, hoe ver
+## ze uit elkaar staan, en hoe groot zijn slagtanden zijn.
+var bouw := {"lang": 11.2, "hoog": 9.2, "breed": 9.4, "y": 16.0, "been": 1.0, "wijd": 4.5, "tand": 1.0}
+
 func _init() -> void: groot = 0.95            ## de grootste van allemaal, maar hij moet wel naast een kraam passen
 
 func gegevens() -> Dictionary:
@@ -75,9 +79,9 @@ func model() -> void:
 	elif p.get("zweef", 0): lijf = lijf.translated(Vector3(0, 0.7, 0))
 	# romp: een grote ronde ton, de schoft loopt vloeiend over in de kop
 	_T = lijf
-	_bol(Vector3(10.2, 16.0 + adem * 0.5, 7.5), Vector3(11.2, 9.2 + adem, 9.4), C["b"], "lijf")
-	_bol(Vector3(17.0, 17.4, 7.5), Vector3(7.0, 7.6, 7.6), C["b"], "lijf", 5.0)
-	_wijs("rug", Vector3(7, 25.2, 7.5))
+	_bol(Vector3(10.2, bouw["y"] + adem * 0.5, 7.5), Vector3(bouw["lang"], bouw["hoog"] + adem, bouw["breed"]), C["b"], "lijf")
+	_bol(Vector3(17.0, 17.4, 7.5), Vector3(7.0, 7.6, minf(7.6, bouw["breed"])), C["b"], "lijf", 5.0)
+	_wijs("rug", Vector3(7, bouw["y"] + bouw["hoog"], 7.5))
 	_staart()
 	_benen(lijf, til)
 	_kop(lijf, til)
@@ -88,7 +92,8 @@ func _benen(lijf: Transform3D, til: float) -> void:
 	for i in 4:
 		var voor := i >= 2
 		var kant := -1.0 if i % 2 == 0 else 1.0
-		var z := 7.5 + kant * 4.5
+		var z: float = 7.5 + kant * bouw["wijd"]
+		var dik: float = bouw["been"]
 		var heup: Vector3 = lijf * Vector3(16.8 if voor else 4.6, 11.0, z)
 		var voet: Vector3 = grond * Vector3((17.4 if voor else 4.4) + int(duw[i]) * 2.6, 0.0, z)
 		if int(duw[i]) > 0 or p.get("zweef", 0) and i in [0, 3]: voet.y += 1.0
@@ -105,9 +110,9 @@ func _benen(lijf: Transform3D, til: float) -> void:
 			_teentjes(Vector3(voet.x + 1.2, 2.6, voet.z), 2.9, i)
 			continue
 		if voor and til > 0.0: voet = heup + Vector3(2.4 + til * 6.0, -10.0, kant * 0.8)
-		_staf(heup, voet + Vector3(0, 3.2, 0), 4.4, 3.6, C["b"], g)
-		_bus(voet + Vector3(0, 1.6, 0), 1.7, 4.0, 3.5, C["b"], g, 1.1)
-		_teentjes(voet + Vector3(0, 1.0, 0), 4.0, i)
+		_staf(heup, voet + Vector3(0, 3.2, 0), 4.4 * dik, 3.6 * dik, C["b"], g)
+		_bus(voet + Vector3(0, 1.6, 0), 1.7, 4.0 * dik, 3.5 * dik, C["b"], g, 1.1)
+		_teentjes(voet + Vector3(0, 1.0, 0), 4.0 * dik, i)
 
 ## Waar de drie teentjes van voet i komen (getekend in _gezicht).
 func _teentjes(m: Vector3, r: float, i: int) -> void:
@@ -143,7 +148,8 @@ func _kop(lijf: Transform3D, til: float) -> void:
 	var open: float = {1: 1.2, 3: 2.0}.get(int(p["mond"]), 0.0)
 	if open > 0.0: _bol(Vector3(26.6, 13.6, 7.5), Vector3(3.5, 1.9, 4.2), MOND, "kop")
 	_bol(Vector3(26.0, 13.2 - open, 7.5), Vector3(3.9, 1.7, 4.4), C["l"], "kop", 0.6)
-	for kant: float in [-1.0, 1.0]: _staf(Vector3(27.4, 15.6, 7.5 + kant * 4.6), Vector3(30.8, 13.6, 7.5 + kant * 5.4), 1.1, 0.7, C["t"], "tand%d" % kant)
+	var tand: float = bouw["tand"]
+	for kant: float in [-1.0, 1.0]: _staf(Vector3(27.4, 15.6, 7.5 + kant * 4.6), Vector3(27.4 + 3.4 * tand, 15.6 - 2.0 * tand, 7.5 + kant * (4.6 + 0.8 * tand)), 1.1 * tand, 0.7 * tand, C["t"], "tand%d" % kant)
 	_wijs("strik", Vector3(24.5, 11.6, 14.5))
 	_oren()
 	_hoed()
@@ -167,8 +173,11 @@ func _oren() -> void:
 		var plat := b.z if b.z.x > 0.0 else -b.z
 		_vlek.append([(_T * Transform3D(b, m + plat * 1.4 - dwars * 0.3)).affine_inverse(), Vector3(6.4, 5.0, 1.6), C["e"], g])
 
+## De punten van een stand van de slurf; wie van de olifant erft kan er zelf standen bij maken.
+func _slurfstand(naam: String) -> Array: return SLURF[naam]
+
 func _slurf(K: Transform3D) -> void:
-	var q: Array = SLURF[p["slurf"]]
+	var q := _slurfstand(p["slurf"])
 	var pt: Array[Vector3] = []
 	for i in q.size(): pt.append(K * Vector3(q[i][0], q[i][1], q[i][2]))
 	_T = Transform3D.IDENTITY

@@ -26,15 +26,16 @@ static func dier(id: String, map: String) -> void:
 	var anker := {}
 	var beeld := {}
 	for h: String in d.houdingen():
-		for r in 4:
+		for r in ([0, 3] if h in d.geg.get("alleen_voor", []) else [0, 1, 2, 3]):
 			var p = d.plaat(h, r)
 			at.zet("%s/%s/%d" % [id, h, r], p.img, p.dx, p.dy)
 			beeld["%s/%d" % [h, r]] = p
 		if d._kas[1]["ogen"].has(null): push_error("%s: geen ogen bij '%s'; zet ze in model() met ogen(y, ver, dicht)" % [id, h])
 		var w: Dictionary = d.ankerpunten(h)
 		if not w.is_empty(): anker["%s/%s" % [id, h]] = w
-	for h: String in Dier.OOK:
-		for r in 4: at.ook("%s/%s/%d" % [id, h, r], "%s/%s/%d" % [id, Dier.OOK[h], r])
+	var ook: Dictionary = d.geg.get("ook", {})
+	for h: String in Dier.OOK.merged(ook):
+		for r in 4: at.ook("%s/%d" % [h if "/" in h else "%s/%s" % [id, h], r], "%s/%s/%d" % [id, ook.get(h, Dier.OOK.get(h)), r])
 	_kijk_na(id, beeld)
 	at.bewaar(map, id, 768, {"rollen": {id: {"dier": id, "pak": "", "loop": Maat.loop(d.geg["loop"])}}, "anker": anker})
 

@@ -63,7 +63,8 @@ func bewaar(uit: String, atlas: String, breed: int, erbij := {}) -> void:
 	var at := Teken.atlas(platen, breed)
 	var kleuren := {}
 	for c in (at[0] as Image).get_data().to_int32_array(): kleuren[c] = true
-	_png(at[0], "%s/%s.png" % [uit, atlas])
+	if kleuren.size() <= 256: Teken.bewaar(at[0], "%s/%s.png" % [uit, atlas])      # dan past het precies in een vast palet: geen beeldpunt anders, en ruim een kwart kleiner
+	else: _png(at[0], "%s/%s.png" % [uit, atlas])
 	var s := "{\n"
 	for k: String in erbij:
 		s += " %s:{\n" % JSON.stringify(k)
@@ -83,7 +84,7 @@ func bewaar(uit: String, atlas: String, breed: int, erbij := {}) -> void:
 	f.close()
 	print("MELDING %s: %d namen, %d platen, %d x %d, %d kleuren" % [atlas, _namen.size(), _beeld.size(), at[0].get_width(), at[0].get_height(), kleuren.size()])
 
-## PNG met alle kleuren. Teken.bewaar gaat terug naar 256 kleuren; met zoveel verschillende vachten worden wit en creme dan groenig.
+## PNG met alle kleuren, voor een vel met meer dan 256: Teken.bewaar gaat terug naar 256, en dan worden wit en creme groenig.
 static func _png(img: Image, pad: String) -> void:
 	var data := img.get_data()
 	var b := img.get_width() * 4

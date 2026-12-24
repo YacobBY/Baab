@@ -4,6 +4,7 @@ extends "res://kern/plekbouw.gd"
 ## komt bij de poort. Van achter naar voren: lucht, zee, de vuurtoren op zijn rots, de stadsmuur met de poort, de kade.
 ## De punten die het verhaal nodig heeft staan in spel/plekken/kade/kade.json: verschuif je hier iets, kijk die dan ook na (test_kade.gd).
 ## Beeldjes voor het verhaal, naast die van de grapjes: poort#open, poort#kier, torenlamp#aan, poortbord#licht, stadsbord#licht, meeuw#glijdt.
+## Pas te zien als het verhaal erom vraagt: krukbord (en krukbord#licht), het bord van Nabil op de muur boven zijn kruk; en heuveldeur, ver weg in de nacht.
 const Water := preload("res://texturen/water.gd")
 const Zee := preload("res://texturen/zee.gd")
 const Toren := preload("toren.gd")
@@ -20,6 +21,8 @@ const SLOEP := Vector2i(238, 202)
 const PAAL := Vector2i(173, 199)
 const KIST := Vector2i(238, 284)
 const KRUK := Vector2i(34, 268)
+const HEUVEL := Vector2i(262, 77)
+const LATER := ["niets", "krukbord", "krukbord#licht", "heuveldeur#0", "heuveldeur#1", "heuveldeur#2"]      ## platen die er na hoofdstukje 1 bij kwamen
 
 func gegevens() -> Dictionary:
 	return {
@@ -27,18 +30,20 @@ func gegevens() -> Dictionary:
 		"vloer": [[5, 6], [72, 6], [129, 63], [71, 120], [5, 54]],
 		# Niemand staat lager dan rij 262: op een tablet ligt daar de balk met Stip en de tas, en zo blijft bovenin de toren te zien.
 		"staan": {"speler": [66, 28, 3], "maatje": [48, 40, 0], "midden": [50, 53, 3], "paal": [48, 32, 0], "sloep": [70, 26, 1],
-			"stip_sloep": [56, 18, 0], "poort": [24, 49, 1], "stip_poort": [27, 29, 3]},
+			"stip_sloep": [56, 18, 0], "poort": [24, 49, 1], "stip_poort": [27, 29, 3],
+			# Nabil zit op zijn kruk: zijn voetpunt is dat van de kruk, en hij staat er net voor
+			"nabil_kruk": [33, 75, 0, 0, 1], "stip_kruk": [41, 61, 3], "stip_plein": [27, 29, 3]},
 		# hier staat nooit een ander dier tegelijk ("midden", "sloep", "paal"), of alleen Stip ("stip_poort", naast wie er op "poort" staat, en "stip_sloep",
 		# waar ze de sloep aanwijst en niets bedekt): dichterbij mag
-		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal"],
-		# De poort zelf is het grapje; de uitgang is er voor wie door de poort komt of gaat. Zonder "naar" krijgt hij geen pijl.
-		"uitgangen": [{"id": "plein", "naar": "", "vlak": [58, 128, 50, 66], "loop": [7, 19], "richting": "deur"}],
+		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal", "nabil_kruk", "stip_kruk", "stip_plein"],
+		# De poort zelf is het grapje; de uitgang is er voor wie door de poort komt of gaat. In hoofdstukje 1 is hij dicht: de regie laat er dan geen pijl zien.
+		"uitgangen": [{"id": "plein", "naar": "plein", "vlak": [58, 128, 50, 66], "loop": [7, 19], "richting": "deur"}],
 		"grapjes": [
 			{"id": "sloep", "ding": "sloep", "vlak": [206, 168, 64, 50], "geluid": "plonsje",
 				"doet": [{"beeld": "sloep#schommelt0", "ms": 220}, {"beeld": "sloep#0", "ms": 90}, {"beeld": "sloep#schommelt1", "ms": 220}, {"deeltjes": "druppel"}, {"beeld": "sloep#0", "ms": 90},
 					{"beeld": "sloep#schommelt0", "ms": 200}, {"beeld": "sloep#0", "ms": 90}, {"beeld": "sloep#schommelt1", "ms": 200}, {"beeld": "sloep#0", "ms": 100}]},
 			# ze roept, vliegt een rondje over zee en landt weer
-			{"id": "meeuw", "ding": "meeuw", "vlak": [151, 96, 44, 37], "geluid": "meeuw",
+			{"id": "meeuw", "ding": "meeuw", "vlak": [151, 96, 44, 37], "geluid": "krijs",
 				"doet": [{"beeld": "meeuw#roept", "ms": 620}, {"geluid": "vleugels"}, {"beeld": "meeuw#vliegt0", "schuif": [-10, -14], "ms": 170}, {"beeld": "meeuw#vliegt1", "schuif": [-14, -10], "ms": 170},
 					{"beeld": "meeuw#vliegt0", "schuif": [-8, -4], "ms": 160}, {"beeld": "meeuw#vliegt_r0", "schuif": [10, -6], "ms": 160}, {"beeld": "meeuw#vliegt_r1", "schuif": [24, -2], "ms": 180}, {"beeld": "meeuw#vliegt_r0", "schuif": [26, 4], "ms": 180},
 					{"beeld": "meeuw#vliegt_r1", "schuif": [16, 8], "ms": 170}, {"beeld": "meeuw#vliegt1", "schuif": [-20, 6], "ms": 180}, {"beeld": "meeuw#vliegt0", "schuif": [-24, 18], "ms": 220}, {"beeld": "meeuw#kijkt", "ms": 500}, {"beeld": "meeuw#0", "ms": 100}]},
@@ -120,6 +125,10 @@ func bouw() -> void:
 	w = voxel(KRUK.x, KRUK.y)
 	ding("kruk", "kruk", w.x, w.y)
 	_los("pet", KRUK - Vector2i(-1, 23), {"": {}}, {"d": 30})
+	# --- wat er later pas is: tot dan staat er niets. Met zet_beeld("krukbord", "krukbord") verschijnt het
+	beeldje("niets", "niets")
+	_straks("krukbord", pixel(1, 35, 34), {"": {}, "licht": {"licht": true}})
+	_straks("heuveldeur", HEUVEL, _reeks(3), true)
 	vooraan("tak", 0, 360)
 
 # ------------------------------------------------------------------ dingen neerzetten
@@ -135,6 +144,47 @@ func _los(id_: String, px: Vector2i, beelden: Dictionary, op := {}) -> void:
 	for i in namen.size(): beeldje(namen[i], op.get("model", id_), beelden.values()[i])
 	var w := voxel(px.x, px.y)
 	dingen.append({"id": id_, "plaat": namen[0], "x": w.x, "z": w.y, "y": 0, "d": op.get("d", 0), "ver": op.get("ver", false), "beeld": [namen[0]], "ms": 200, "lus": false})
+
+## Een ding dat er nog niet is: zijn plek staat klaar, en het verhaal zet het neer.
+func _straks(id_: String, px: Vector2i, beelden: Dictionary, ver := false) -> void:
+	_los(id_, px, beelden, {"ver": ver})
+	dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
+
+## Wat er later bij kwam mag aan de rest geen beeldpunt veranderen. Een vel heeft hoogstens 256 kleuren, en het vel van hoofdstukje 1 zat al vol: daarom krijgen eerst
+## de oude platen hun kleuren, precies zoals toen, en nemen de nieuwe daaruit wat er het meest op lijkt.
+func naar_voren(vloer: Array, avond_ = null) -> void:
+	super(vloer, avond_)
+	var later := {}
+	for n: String in LATER:
+		later[n] = platen[n]
+		platen.erase(n)
+	var at := Teken.atlas(platen)
+	Teken.bewaar(at[0], "user://kade.png")
+	var vel := Image.new()
+	vel.load_png_from_buffer(FileAccess.get_file_as_bytes("user://kade.png"))
+	vel.convert(Image.FORMAT_RGBA8)
+	var palet := {}
+	for c in vel.get_data().to_int32_array(): palet[c] = true
+	for n: String in platen: platen[n] = Art.Plaat.new(vel.get_region(Rect2i(at[1][n].x, at[1][n].y, at[1][n].b, at[1][n].h)), platen[n].dx, platen[n].dy)
+	for n: String in later:
+		var img: Image = later[n].img.duplicate()
+		img.convert(Image.FORMAT_RGBA8)
+		for y in img.get_height(): for x in img.get_width(): if img.get_pixel(x, y).a > 0.0: img.set_pixel(x, y, _dichtst(img.get_pixel(x, y), palet))
+		platen[n] = Art.Plaat.new(img, later[n].dx, later[n].dy)
+
+var _dicht := {}
+func _dichtst(k: Color, palet: Dictionary) -> Color:
+	var sl := k.to_abgr32()
+	if palet.has(sl if sl < 0x80000000 else sl - 0x100000000): return k
+	if not _dicht.has(sl):
+		var beste := INF
+		for c: int in palet:
+			var p := Color8(c & 255, c >> 8 & 255, c >> 16 & 255, c >> 24 & 255)
+			var af := Vector4(k.r - p.r, k.g - p.g, k.b - p.b, (k.a - p.a) * 2.0).length()
+			if af < beste:
+				beste = af
+				_dicht[sl] = p
+	return _dicht[sl]
 
 ## Laat een ding uit zichzelf bewegen: de beeldjes `rij` om de beurt.
 func _lus(id_: String, rij: Array, ms: int) -> void:

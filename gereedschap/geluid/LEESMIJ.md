@@ -6,21 +6,32 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
     gereedschap/geluid/maak.py               # alles opnieuw -> spel/geluid/ en lijst.json; een paar tellen. Twee keer maken geeft dezelfde bestanden
     gereedschap/geluid/maak.py plop brom     # alleen deze
     gereedschap/geluid/keur.py               # meet de bestanden na, tekent ze, en maakt tmp/geluid/luister.html: een vel om te luisteren
+    gereedschap/geluid/oren.py plop          # twee modellen luisteren mee: waar lijkt dit op? (eerst een keer: oren.py haal; wat het nodig heeft staat bovenin)
+    gereedschap/geluid/meng.py <map>         # hoe het klinkt als er gespeeld wordt, alles door elkaar: op een opname van gereedschap/spel/speel.mjs --geluid <map>
 
 | bestand | wat |
 |---|---|
 | `klank.py` | de bouwstenen: toon, geruis, stem, snaar, galm, luidheid, wegschrijven. Van Leesspel |
 | `effecten.py` | de korte geluidjes die Baab van Leesspel leent, met dezelfde recepten |
 | `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de meeuw, de lichtjes, de poort, de bootjes, de film, het slot |
-| `sfeer.py` | de laag die rondloopt: de zee |
+| `huis.py` | wat er klinkt op het plein, in de werkplaats en op het dak: de toeter, de ketel, vuur en thee, de fontein, deuren en luiken, de slurf, lichtjes boven de daken |
+| `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, en `nacht` (het dak en de kade als het donker is) |
 
-**Een geluid erbij:** een recept in `stad.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
+**Een geluid erbij:** een recept in `stad.py` of `huis.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
+**Luisteren** doe je op het vel dat `keur.py` maakt: elk geluid los, en bovenaan knoppen voor de toeter en het roepbord met de stem erbij, en elke laag zo zacht als in het spel.
+**Een laag erbij:** hetzelfde in `sfeer.py`. Het spel zet de laag van een plek zelf aan (`geluid` in `plek.json`); wordt het daar nacht, dan zegt het verhaal `Geluid.sfeer("nacht")`.
 
 ## De tonen van de letters
 
 Alif b4, Baa d5, Noen e5, Raa g5: `Geluid.speel("letter_baa")`. Zo na elkaar (lang, kort, kort, lang) zijn ze het begin van het liedje van de stad. Dat liedje zit ook in de
 titeldeur, de film en het slot van een hoofdstukje. Elk woord krijgt vanzelf zijn eigen wijsje; baabaa is de roep waarmee elk kind zijn papa roept. Alles staat in dezelfde
 gewone ladder (g a b d e), dus een letter past ook over een lichtje of het akkoord van de poort heen.
+
+## De toeter en het roepbord
+
+`toeter_kort` en `toeter_lang` zijn dezelfde hoorn op dezelfde toon (d4 met g3 eronder), en altijd even hoog: alleen de lengte verschilt, want dat is wat het a-streepje en Alif leren. Ze zijn gemaakt om
+onder een stem te klinken, samen met `stuk_ra` of `stuk_naa`; hoe hard, en dat ze op de klinker beginnen, staat in `docs/BOUW.md`, bij Geluid. Is die opname er niet, dan klinkt alleen de hoorn. Zonder streepje: `toeter_pfff`.
+`roepbord_dreun` heeft twee stoten, 0,45 s na elkaar, zoals *baa-baa*, en daarna drie keer de echo van het plein. Hij gaat nergens omlaag: een koperen toon die zakt klinkt als "mis".
 
 ## De film van het begin
 
@@ -41,12 +52,14 @@ Slaat een kind de film over: `Geluid.demp(true)`, een kwart tel wachten, `Geluid
 - **Niets is schel:** `tem` haalt van elk geluidje het deel tussen 2,5 en 6 kHz terug.
 - **Ook op een telefoon te horen:** een kleine luidspreker geeft onder 400 Hz bijna niets.
 - **Geen klik** aan het begin of het eind, en elke noot klopt op een paar honderdste na.
-- **Zonder de zee samen onder 400 kB.** Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner.
+- **Niemand schrikt.** Niets springt in een vijftigste tel meer dan 24 dB omhoog. Zo hoog kwam alleen `klik` uit hoofdstukje 1; wat er daarna bij kwam blijft onder de 15. Wat met een bons eindigt (een luik, de kast, de poort) hoor je
+  aankomen: eerst het scharnier of de zwiep, dan pas de bons.
+- **Zonder de lagen samen onder 650 kB.** Hoofdstukje 1 had 390 kB, alle vijf samen 614. Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner. Een laag is 55 tot 60 kB.
 - **Een ander aantal puntjes klinkt nooit als iets dat mis is:** `lichtje_op` gaat omhoog en blijft hangen, als een vraag.
 
 ## Waarom het zo gemaakt is
 
-Er kon bij het maken niemand luisteren. Daarom luisterden er twee modellen mee die geluid herkennen (AST en CLAP). Of het MOOI is moet een mens nog zeggen. Wat ze leerden:
+Er kon bij het maken niemand luisteren. Daarom luisterden er twee modellen mee die geluid herkennen (AST en CLAP; `oren.py`). Of het MOOI is moet een mens nog zeggen. Wat ze leerden:
 
 | geluid | klonk eerst als | nu |
 |---|---|---|
@@ -55,3 +68,14 @@ Er kon bij het maken niemand luisteren. Daarom luisterden er twee modellen mee d
 | water | geruis: ruis met een golf erin | stromend water: honderden kleine belletjes per tel, elk met een eigen toon |
 | een lichtje dat vliegt | een kat: een toon die op en neer glijdt | glinsteren: een rijtje kleine klokjes |
 | de meeuw | gekrijs, en van ver een kraai | een meeuw die "aaa!" roept, vlakbij (`krijs`) en ver weg (`meeuw`) dezelfde |
+| water dat in de ketel of een glas loopt | een kikker: een smalle toon die klimt | gieten: 200 losse bellen per tel, met de klimmende toon er heel zacht onder |
+| de ketel die fluit | een spook: een toon die langzaam omhoog glijdt en trilt | een stoomfluitje: een kort fuut, en dan een vaste toon |
+| de ketel die rammelt | een telefoon: veertien tikken in een vaste maat | blik: acht tikken, geen twee even ver uit elkaar |
+| een laken in de wind | schoten: losse klappen | wup, wup: de wind die harder en zachter blaast, zonder een klap |
+| een lucifer | een zweep: een korte zwiep | eerst een derde tel krassen, dan pas het vlammetje |
+| een briefje dat openvouwt | een fototoestel: een paar losse klikken | gekraak: negentig kleine knakjes in drie golven |
+| iemand die snurkt | een rits of een windvlaag | een keel die zo'n zeventig keer per tel klappert, nooit gelijk, en een fluitje eruit |
+| het roepbord | "fout": twee koperen tonen die zakken | een open akkoord op hout |
+
+De laatste acht zijn van 24 december 2026. De getallen in die recepten zijn gezocht: tientallen tot honderden pogingen per geluid, en de twee modellen kozen. Van het laken, de slurf, de lantaarn en het smakken weten
+ze nog steeds niet wat het is: luister die het eerst na.

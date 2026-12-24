@@ -25,7 +25,8 @@ const GATHOOG := 28
 static func tabel() -> Dictionary:
 	return {"poorthuis": poorthuis, "stadsmuur": stadsmuur, "poort": poort, "bord": bord, "toren": Toren.toren, "torenrots": Toren.rots,
 		"sloep": Plat.sloep, "paal": Plat.paal, "torenlamp": Toren.lamp, "zwerm": Toren.zwerm, "schildpad": Toren.schildpad,
-		"meeuw": meeuw, "krab": krab, "kist": kist, "dichte_kist": dichte_kist, "kruk": kruk, "pet": Plat.pet, "bloempol_roze": bloempol_roze, "tak": Plat.tak}
+		"meeuw": meeuw, "krab": krab, "kist": kist, "dichte_kist": dichte_kist, "kruk": kruk, "pet": Plat.pet, "bloempol_roze": bloempol_roze, "tak": Plat.tak,
+		"niets": niets, "krukbord": krukbord, "heuveldeur": Plat.heuveldeur}
 
 # ------------------------------------------------------------------ de muur en de poort
 
@@ -186,6 +187,22 @@ static func _bord_licht(p: Dictionary) -> Art.Plaat:
 			if a > 0.0: img.set_pixel(x, y, Color(Palet.LICHT_D, a))
 	img.blend_rect(pl.img, Rect2i(Vector2i.ZERO, pl.img.get_size()), Vector2i(R, R))
 	return Art.Plaat.new(img, pl.dx - R, pl.dy - R)
+
+## Iets dat er nog niet is.
+static func niets(_p := {}) -> Art.Plaat: return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
+
+## Het bord van Nabil: op twee paaltjes op de lage muur, boven zijn kruk, met de zee erachter. Voetpunt: de bovenkant van de muur, rechts.
+static func krukbord(p := {}) -> Art.Plaat:
+	const OP := 2
+	var pl := _bord_licht({"breed": 24, "hoog": 12}) if p.get("licht", false) else Art.bak(_bord({"breed": 24, "hoog": 12}))
+	var v: Array = []
+	for x: int in [3, 19]: Vorm.bx(v, x, 0, 0, 2, OP + 1, 1, HOUT[5])
+	var poot := Art.bak(Vorm.draai(v))
+	var r := Rect2i(pl.dx, pl.dy - OP * 2, pl.img.get_width(), pl.img.get_height()).merge(Rect2i(poot.dx, poot.dy, poot.img.get_width(), poot.img.get_height()))
+	var img := Image.create_empty(r.size.x, r.size.y, false, Image.FORMAT_RGBA8)
+	img.blend_rect(poot.img, Rect2i(Vector2i.ZERO, poot.img.get_size()), Vector2i(poot.dx, poot.dy) - r.position)
+	img.blend_rect(pl.img, Rect2i(Vector2i.ZERO, pl.img.get_size()), Vector2i(pl.dx, pl.dy - OP * 2) - r.position)
+	return Art.Plaat.new(img, r.position.x, r.position.y)
 
 # ------------------------------------------------------------------ de beesten
 

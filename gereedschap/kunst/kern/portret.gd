@@ -20,8 +20,9 @@ const TONG := Color("#EE93A0")
 const BLOS := Color("#F4A3AB")
 
 const GEVOEL := ["neutraal", "blij", "sip", "schrik", "denkt", "boos", "lacht"]
-## Wie er in zijn slaap praat (aflevering 4) heeft een achtste gevoel, `slaap`: de kop van `neutraal`, ogen dicht, een klein mondje.
-const SLAAP := ["gans@dons", "kangoeroe@bakker", "konijn@knol", "hond@postbode", "vos@schipper", "poes@dommel", "beer", "beer@wiel", "wasbeer", "olifant", "leeuw",
+## Wie met zijn ogen dicht praat heeft een achtste gevoel, `slaap`: de kop van `neutraal`, ogen dicht, een klein mondje. In Baab is dat Baba, als hij de trap naar het dak op
+## komt; de rest is van Leesspel.
+const SLAAP := ["baba", "gans@dons", "kangoeroe@bakker", "konijn@knol", "hond@postbode", "vos@schipper", "poes@dommel", "beer", "beer@wiel", "wasbeer", "olifant", "leeuw",
 	"schaap", "schaap@dot", "konijn@schatzoeker", "poes@molenaar", "uil@sterrenkijker", "mol"]
 ## Per gevoel: hoeveel de kop zakt, wat de oren doen.
 const STAND := {

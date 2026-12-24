@@ -3,14 +3,15 @@
 #   keur.sh <plek>       fouten en waarschuwingen, en tmp/keur/<plek>.png (vel) en <plek>-telefoon.png (toneel op ware grootte)
 #   keur.sh dier <hond|poes|konijn|gans|vos|muis>[@rol] [houding ...]    snel kijken (een tel of tien): tmp/keur/dier-<id>.png (portretten, telefoonmaat, 1x),
 #                        -3x-<n>.png (alle houdingen, vier richtingen) en -rollen.png (in alle kostuums). Het spel blijft zoals het is.
-#   keur.sh dier <id>    bakt een nieuw dier en zijn portret, en maakt tmp/keur/dier-<id>.png
+#   keur.sh dier <id> [houding ...]    bakt een nieuw dier en zijn portret (kern/dieren/), en maakt tmp/keur/dier-<id>.png en -3x-<n>.png. Met houdingen
+#                        erbij: alleen die, na een tel, in dier-<id>-snel.png, en het spel blijft zoals het is
 #   keur.sh sjabloon     hetzelfde als een plek, voor het sjabloon
 #   keur.sh alles        alle plekken (KEUR_TEGELIJK=8)
 # KEUR_BAK=nee slaat het bakken over. `jaar <plek>` (herfst, winter en lente) is van Leesspel en hier niet in gebruik.
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
-[ $# -ge 1 ] || { sed -n '2,9p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,10p' "$0"; exit 2; }
 WAT="$1"
 if [ "$WAT" = dier ] && ls "$HIER/kern/gast/" | grep -qx "$(echo "${2:-}" | sed 's/@.*//').gd"; then export KUNST_HIER=ja; fi      # dat duurt maar even
 if [ "$WAT" = alles ]; then
@@ -58,6 +59,13 @@ if [ "$WAT" = dier ]; then
 	fi
 	BEELD="$WORTEL/spel/beeld"; if [[ "$ID" = _* ]]; then BEELD="$WORTEL/tmp/kunst/beeld"; fi
 	mkdir -p "$WORTEL/tmp/keur" "$WORTEL/tmp/kunst"
+	if [ $# -gt 2 ]; then                                        # alleen deze houdingen, groot, en het spel blijft zoals het is
+		WERK="$(mktemp -d "$WORTEL/tmp/kunst/snel-$ID-XXXXXX")"
+		trap 'rm -rf "$WERK"' EXIT
+		XDG_DATA_HOME="$WERK" XDG_CONFIG_HOME="$WERK" XDG_CACHE_HOME="$WERK" timeout -k 5 90 "${GODOT:-godot}" --headless --path "$HIER" --script res://kern/dier_snel.gd -- "$ID" "$WERK/snel.png" "${@:3}" >"$WERK/log" 2>&1 || true
+		if grep -qE 'SCRIPT ERROR|^ERROR|Parse Error' "$WERK/log" || ! grep -q '^KLAAR' "$WERK/log"; then echo "$ID: FOUT" >&2; grep -v '^$' "$WERK/log" | head -20 >&2; exit 1; fi
+		mv -f "$WERK/snel.png" "$WORTEL/tmp/keur/dier-$ID-snel.png"; echo "bekijk: $WORTEL/tmp/keur/dier-$ID-snel.png"; exit 0
+	fi
 	if [ "${KEUR_BAK:-ja}" != nee ]; then
 		"$HIER/bak.sh" dier "$ID" & A=$!
 		"$HIER/bak.sh" portret "$ID" & B=$!
@@ -68,8 +76,9 @@ if [ "$WAT" = dier ]; then
 	export XDG_DATA_HOME="$WERK" XDG_CONFIG_HOME="$WERK" XDG_CACHE_HOME="$WERK"
 	timeout -k 5 90 "${GODOT:-godot}" --headless --path "$HIER" --script res://kern/dier_vel.gd -- "$ID" "$WERK/vel.png" "$BEELD" "$WORTEL/spel/plekken" >"$WERK/log" 2>&1 || true
 	if grep -qE 'SCRIPT ERROR|^ERROR|Parse Error' "$WERK/log" || ! grep -q '^KLAAR' "$WERK/log"; then echo "$ID: het kijkvel is mislukt" >&2; grep -v '^$' "$WERK/log" | head -20 >&2; exit 1; fi
-	mv -f "$WERK/vel.png" "$WORTEL/tmp/keur/dier-$ID.png"
-	echo "bekijk: $WORTEL/tmp/keur/dier-$ID.png"
+	rm -f "$WORTEL/tmp/keur/dier-$ID"{,-3x-?}.png
+	for f in "$WERK"/vel*.png; do mv -f "$f" "$WORTEL/tmp/keur/dier-$ID${f#"$WERK/vel"}"; done
+	ls "$WORTEL/tmp/keur/dier-$ID"{,-3x-?}.png | sed "s/^/bekijk: /"
 	exit 0
 fi
 [ "${KEUR_BAK:-ja}" = nee ] || "$HIER/bak.sh" "$WAT"

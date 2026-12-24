@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## De zeilbootjes van de letters: spel/beeld/bootjes.png + .json. Van opzij, met een groot leeg zeil waar het spel de letter op tekent.
-##   boot/<lading>#0..3    leeg doek verf thee bananen kist lucifers laarzen knijpers kussens; vier beeldjes om te deinen
-##   boot/nacht#0..3       leeg, met een brandende lantaarn op de achtersteven
+##   boot/<lading>#0..3    leeg doek verf thee bananen kist krab lucifers laarzen knijpers kussens; vier beeldjes om te deinen. krab = de lege kist, met de krab erin
+##   boot/nacht#0..3       in het donker, met een brandende lantaarn op de achtersteven. De nacht zit er al in: geef hem in het spel geen tint. Het zeil staat in
+##                         het licht, dus daar komt gewoon een letter op
+##   boot/ver#0..3         een heel eind weg, 30 breed: zo zie je hem van het dak. boot/nacht_ver#0..3 is dezelfde in het donker. Ook daar past een letter op (VER)
 ## Voetpunt: midden onder de romp, op de waterlijn. Waar het zeil en de lading daarvandaan liggen, en hoeveel alles per beeldje op en neer
 ## gaat, staat in spel/plekken/kade/kade.json bij "boot": zo deint de letter mee.
 const Art := preload("res://kern/art.gd")
@@ -10,7 +12,7 @@ const Teken := preload("res://kern/teken.gd")
 const Palet := preload("res://kern/palet.gd")
 const Penseel := preload("res://tas/penseel.gd")
 
-const LADING := ["leeg", "doek", "verf", "thee", "bananen", "kist", "lucifers", "laarzen", "knijpers", "kussens", "nacht"]
+const LADING := ["leeg", "doek", "verf", "thee", "bananen", "kist", "krab", "lucifers", "laarzen", "knijpers", "kussens", "nacht"]
 const OP := [0, 1, 1, 0]             ## zoveel pixels ligt alles in elk beeldje hoger
 const B := 70
 const H := 84
@@ -23,9 +25,51 @@ const SCHUIM := Color(0.96, 1.0, 0.99, 0.9)
 static func bak(uit: String) -> void:
 	var platen := {}
 	for l: String in LADING: for k in 4: platen["boot/%s#%d" % [l, k]] = boot(l, k)
+	for k in 4:
+		platen["boot/ver#%d" % k] = ver(k)
+		platen["boot/nacht_ver#%d" % k] = ver(k, true)
 	var at := Teken.atlas(platen, 500)
 	Teken.bewaar(at[0], uit + "/bootjes.png")
-	load("res://kern/bak.gd")._schrijf(uit + "/bootjes.json", {"platen": at[1]})
+	load("res://kern/bak.gd")._schrijf(uit + "/bootjes.json", {"platen": at[1], "ver": VER})
+
+## Wat `boot` in de .json van een plek zegt (zie kade.json), voor de verre bootjes: waar het zeil en de letter zitten en hoe ze deinen.
+const VER := {"zeil": [1, -16], "zeil_breed": 16, "zeil_hoog": 13, "doek": [0, -6], "deint": [0, -1, -1, 0], "ms": 700}
+
+## Een bootje in de verte, kleiner getekend en niet verkleind: zo blijft elke pixel even groot.
+static func ver(k: int, nacht := false) -> Art.Plaat:
+	const V := Vector2(14, 32)
+	var ho: Array = Palet.HOUT
+	var p := func(l: Array) -> Array: return l.map(func(q: Array) -> Array: return [V.x + q[0], V.y - q[1]])
+	var t := Penseel.new(30, 37)
+	t.schuif = Vector2(0, -OP[k])
+	t.st(p.call([[1, 5], [1, 29]]), 1.8, ho, {"toon": 3, "glad": true})
+	t.stip([[V.x - 1, V.y - 29], [V.x - 2, V.y - 29], [V.x - 3, V.y - 29], [V.x - 1, V.y - 28], [V.x - 2, V.y - 28]].map(func(q: Array) -> Array: return [int(q[0]), int(q[1])]), Palet.BLAUW[4])
+	t.vh(p.call([[-11.6, 7.4], [-6, 5.4], [0, 4.8], [7, 5.2], [11.6, 7], [10, 1], [8, -2], [-8, -2], [-10, 1]]), ROMP, {"toon": 1})
+	t.st(p.call([[-10.6, 4.6], [-6, 2.8], [0, 2.2], [7, 2.6], [10.6, 4]]), 1.0, DOEK, {"toon": 1, "glad": true, "op": true, "lijn": false})
+	t.vh(p.call([[-7.4, 22.4], [1, 24.6], [9, 26.4], [9.4, 18], [9, 10], [1, 9], [-7, 10], [-6.6, 16]]), DOEK, {"toon": 1, "glad": true})
+	t.vh(p.call([[1, 24.6], [9, 26.4], [9.4, 18], [9, 11]]), DOEK, {"toon": 0, "glad": true, "lijn": false})
+	t.st(p.call([[-8.8, 22.2], [10, 27.2]]), 1.5, ho, {"toon": 2})
+	if nacht:
+		t.bk(V.x + 10, V.y - 12, V.x + 12, V.y - 6, ho, {"toon": 4, "glad": true})
+		t.bk(V.x + 9, V.y - 13, V.x + 13, V.y - 9, [Palet.LICHT], {"glad": true})
+	var img := t.klaar()
+	for y in range(int(V.y), 37): for x in 30: img.set_pixel(x, y, Color(0, 0, 0, 0))
+	for x in range(-12, 12): if (x + k * 3) % 7 != 0: img.set_pixel(int(V.x) + x, int(V.y) + (1 if absi(x) < 9 and (x + k) % 5 < 2 else 0), SCHUIM)
+	if nacht: _donker_ver(img, V, k)
+	return Art.Plaat.new(img, -int(V.x), -int(V.y))
+
+static func _donker_ver(img: Image, v: Vector2, k: int) -> void:
+	var m := Vector2(v.x + 11.0, v.y - 11.0 - OP[k])
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.is_equal_approx(Palet.LICHT): continue
+			var af := Vector2(x + 0.5, y + 0.5).distance_to(m)
+			if c.a == 0.0:
+				if af < 6.0: img.set_pixel(x, y, Color(Palet.LICHT_D, 0.3 if af < 4.0 else 0.1))
+			elif c in DOEK and y < v.y - 8 - OP[k]: img.set_pixel(x, y, VAN_LICHT[clampi(floori(af / 9.0), 0, 2)])
+			else: img.set_pixel(x, y, _nachtkleur(c, 0.5 if af < 6.0 else 0.25 if af < 10.0 else 0.0))
+	for r in 3: img.set_pixel(int(m.x) + [0, 1, 0, -1][(r + k) % 4], int(v.y) + 2 + r, Color(Palet.LICHT_D, 0.8))
 
 ## Een punt van het bootje (x naar rechts, y omhoog vanaf de waterlijn) op het doek.
 static func _p(x: float, y: float) -> Array: return [VOET.x + x, VOET.y - y]
@@ -52,8 +96,8 @@ static func boot(lading: String, k := 0) -> Art.Plaat:
 	_zeil(t)
 	if lading == "nacht": _lantaarn(t)
 	var img := t.klaar()
-	if lading == "nacht": _gloed(img, Vector2(VOET.x + LANTAARN.x, VOET.y - LANTAARN.y - OP[k]))
 	_waterlijn(img, k)
+	if lading == "nacht": _donker(img, k)
 	return Art.Plaat.new(img, -VOET.x, -VOET.y)
 
 ## Het zeil aan een schuine ra: licht en leeg, een beetje bol.
@@ -127,20 +171,41 @@ static func _laad(t: Penseel, lading: String) -> void:
 			blok.call(-12, 8, 12, 18, Palet.BLAUW, {"toon": 3})
 			t.vh(_ps([[-3.4, 11.4], [-3, 14.6], [0, 17], [3, 14.6], [3.4, 11.4], [0, 10.4]]), Palet.GEEL, {"toon": 2, "glad": true, "lijn": false})
 			t.stip([_p(-0.5, 12.4), _p(0.5, 12.4), _p(0.5, 13.4)], Palet.HERFST[3])
-		"laarzen":
-			for q in [[-12.5, 10.5, Palet.GEEL], [3.6, 10.5, Palet.GEEL], [-4.6, 13.5, Palet.MINT]]:
-				blok.call(q[0], 8, q[0] + 5, q[1] + 11, q[2], {"toon": 2, "rond": 1.0})
-				blok.call(q[0], q[1] - 0.5, q[0] + 8.4, q[1] + 4.4, q[2], {"toon": 2, "rond": 2.0})
-				blok.call(q[0], q[1] + 7.6, q[0] + 5, q[1] + 9, Palet.WITHOUT, {"toon": 0, "glad": true, "lijn": false})
-		"knijpers":
-			for i in 7: t.st(_ps([[-8.4 + i * 2.9, 16], [-9.6 + i * 3.2, 22.6 + [0, 1.6, 0.4, 1.8, 0.2, 1.4, 0.4][i]]]), 2.2, [Palet.ROZE, Palet.GEEL, Palet.BLAUW, Palet.MINT, Palet.ROOD, Palet.LILA, Palet.GEEL][i], {"toon": 2})
-			t.vh(_ps([[-12.4, 18.6], [12.4, 18.6], [10, 7], [-10, 7]]), ho, {"toon": 1})
-			t.verf(Rect2i(VOET.x - 13, VOET.y - 18, 26, 11), func(x: int, y: int, c: Color) -> Color: return ho[3] if c == ho[1] and (x + (y / 2) * 2) % 4 < 2 and y % 2 == 0 else c)
+		"laarzen":                                            # allemaal voor dezelfde voet
+			for q in [[-13.0, Palet.GEEL], [-4.4, Palet.MINT], [4.2, Palet.ROZE]]:
+				var x: float = q[0]
+				t.vh(_ps([[x, 25.4], [x + 5.2, 25.4], [x + 5.2, 18.0], [x + 7.8, 17.0], [x + 8.8, 15.0], [x + 8.8, 12.0], [x, 12.0]]), q[1], {"toon": 2})
+				blok.call(x, 22.4, x + 5.2, 24.2, Palet.WITHOUT, {"toon": 0, "glad": true, "lijn": false})
+				blok.call(x, 11.0, x + 8.8, 12.8, Palet.GROT, {"toon": 3, "glad": true, "lijn": false})
+		"knijpers":                                           # in een mand, met hun bekjes omhoog
+			for i in 4:
+				var x := -9.0 + i * 6.0
+				var y: float = [23.6, 25.2, 24.4, 25.4][i]
+				var kl: Array = [Palet.ROZE, Palet.GEEL, Palet.BLAUW, Palet.MINT][i]
+				t.vh(_ps([[x - 2.6, y], [x - 0.6, y], [x - 0.6, 19.4], [x + 0.6, 19.4], [x + 0.6, y], [x + 2.6, y], [x + 2.0, 14], [x - 2.0, 14]]), kl, {"toon": 2, "glad": true})
+				t.st(_ps([[x + 1.6, y - 1.0], [x + 1.6, 16]]), 1.0, [kl[1]], {"op": true, "glad": true, "lijn": false})
+			t.vh(_ps([[-12.4, 17.6], [12.4, 17.6], [10, 7], [-10, 7]]), ho, {"toon": 1})
+			t.verf(Rect2i(VOET.x - 13, VOET.y - 17, 26, 10), func(x: int, y: int, c: Color) -> Color: return ho[3] if c == ho[1] and (x + (y / 2) * 2) % 4 < 2 and y % 2 == 0 else c)
 		"kussens":
-			blok.call(-12.5, 7, 1, 16.6, Palet.BLAUW, {"toon": 2, "rond": 3.4})
-			blok.call(0, 7, 13, 16.6, Palet.GEEL, {"toon": 1, "rond": 3.4})
-			blok.call(-7.4, 15, 7.4, 24.4, Palet.ROZE, {"toon": 1, "rond": 3.8})
-			t.stip([_p(-0.5, 20), _p(0.5, 20)], Palet.ROZE[3])
+			for q in [[-6.6, 12.4, Palet.BLAUW, 2], [7.0, 12.4, Palet.GEEL, 1], [0.0, 20.0, Palet.ROZE, 1]]: _kussen(t, q[0], q[1], q[2], q[3])
+		"krab":
+			blok.call(-11.5, 8, 11.5, 17.4, ho, {"toon": 6})
+			for s: float in [-1.0, 1.0]:
+				t.vh(_ps([[s * 6.6, 16.0], [s * 10.2, 17.0], [s * 12.2, 20.4], [s * 11.6, 23.6], [s * 9.8, 21.6], [s * 8.4, 23.4], [s * 6.8, 20.6]]), KRAB, {"toon": 1})
+				t.st(_ps([[s * 3.0, 17.0], [s * 3.2, 20.0]]), 1.6, KRAB, {"toon": 2})
+				t.ov(_p(s * 3.2, 0)[0], _p(0, 21.6)[1], 2.6, 2.6, Palet.WITHOUT, {"toon": 0, "glad": true})
+				blok.call(s * 3.2 - 0.6, 20.0, s * 3.2 + 1.4, 23.0, [Color("#4A3540")], {"lijn": false, "glad": true})
+			t.vh(_ps([[-6.0, 15.0], [-5.0, 18.0], [0, 19.0], [5.0, 18.0], [6.0, 15.0]]), KRAB, {"toon": 1})
+			blok.call(-11.5, 8, 11.5, 16.4, ho, {"toon": 2})
+			for y in [12.6]: t.st(_ps([[-11, y], [11, y]]), 1.0, ho, {"toon": 4, "glad": true, "op": true, "lijn": false})
+
+const KRAB := [Color("#F2A08A"), Color("#E9826E"), Color("#C95F58"), Color("#A34A4E")]
+
+## Een kussen: rond, met een kwastje aan elke hoek en een knoop in het midden.
+static func _kussen(t: Penseel, x: float, y: float, rij: Array, toon: int) -> void:
+	for q in [[-1, -1], [-1, 1], [1, -1], [1, 1]]: t.ov(_p(x + q[0] * 6.4, 0)[0], _p(0, y + q[1] * 4.2)[1], 1.3, 1.3, rij, {"toon": mini(rij.size() - 1, toon + 2)})
+	t.bk(VOET.x + x - 7.0, VOET.y - y - 4.8, VOET.x + x + 7.0, VOET.y - y + 4.8, rij, {"toon": toon, "rond": 3.6})
+	t.stip([_p(x - 0.9, y), _p(x + 0.1, y)], rij[mini(rij.size() - 1, toon + 2)])
 
 ## Een lantaarn op een stokje, op de achtersteven: daar blijft hij te zien als er bootjes naast elkaar liggen.
 const LANTAARN := Vector2(21.0, 24.5)
@@ -152,13 +217,37 @@ static func _lantaarn(t: Penseel) -> void:
 	blok.call(4.0, 3.5, 5.5, Palet.GROT, 4)
 	blok.call(3.0, -4.9, -3.5, Palet.GROT, 4)
 
-## Een zachte warme gloed om de lantaarn, over wat er staat heen.
+## De nacht over het hele bootje, zoals op de kade, met het licht van de lantaarn: het zeil staat er helemaal in, de romp aan zijn kant. Wat zelf licht geeft blijft helder.
+const TINT := Vector3(0.36, 0.43, 0.70)      ## dezelfde als `tint` in plekken/kade/plek.gd
+const VAN_LICHT: Array = [Color("#FFF2CC"), Color("#FFEAB6"), Color("#F3D19C"), Color("#CBAA98"), Color("#9490AC")]
+static func _donker(img: Image, k: int) -> void:
+	var m := Vector2(VOET.x + LANTAARN.x, VOET.y - LANTAARN.y - OP[k])
+	for y in H:
+		for x in B:
+			var c := img.get_pixel(x, y)
+			if c.a == 0.0 or c.is_equal_approx(Palet.LICHT): continue
+			var p := Vector2(x + 0.5, y + 0.5)
+			var korrel := ((x + y) % 2) * 0.34
+			if c in DOEK and p.y < VOET.y - 24 - OP[k]:
+				var ver := ((p - Vector2(VOET.x + 5.0, VOET.y - 38.0 - OP[k])) / Vector2(28.0, 23.0)).length()
+				img.set_pixel(x, y, VAN_LICHT[clampi(floori((ver - 0.8) * 7.0 + korrel) + 1, 0, 4)])
+				continue
+			var t := ceilf(clampf(1.0 - p.distance_to(m) / 30.0, 0.0, 1.0) * 3.0 + korrel) / 4.0 if c.a == 1.0 and p.distance_to(m) < 30.0 else 0.0
+			img.set_pixel(x, y, _nachtkleur(c, t))
+	for r in 7: for x in range(-2 + r / 3, 3 - r / 3): if (r + x) % 3 != 0: img.set_pixel(VOET.x + int(LANTAARN.x) + x + [0, 1, 0, -1][(r + k) % 4], VOET.y + 2 + r, Color(Palet.LICHT_D, 0.8 if r < 4 else 0.5))      # zijn spiegelbeeld
+	_gloed(img, m)
+
+## Een kleur in de nacht; t = hoeveel licht van de lantaarn erop valt. Afgerond op weinig kleuren, want alle bootjes samen passen in een vel van 256.
+static func _nachtkleur(c: Color, t: float) -> Color:
+	var uit := Color(c.r * TINT.x + 0.04, c.g * TINT.y + 0.03, c.b * TINT.z + 0.094).lerp(Color(c.r, c.g * 0.87, c.b * 0.62), t)
+	return Color(snappedf(uit.r, 0.08), snappedf(uit.g, 0.08), snappedf(uit.b, 0.08), 1.0 if c.a == 1.0 else snappedf(c.a, 0.3))
+
+## Een zachte warme gloed om de lantaarn, in de lucht.
 static func _gloed(img: Image, m: Vector2) -> void:
 	for y in H:
 		for x in B:
 			var d := Vector2(x + 0.5, y + 0.5).distance_to(m)
-			if d > 12.0 or (absf(x + 0.5 - m.x) < 4.0 and absf(y + 0.5 - m.y) < 5.5): continue
+			if d > 12.0 or img.get_pixel(x, y).a > 0.0: continue
 			var a := snappedf(0.5 * (1.0 - d / 12.0) + (0.02 if (x + y) & 1 else -0.02), 0.1)
 			if a <= 0.0: continue
-			var c := img.get_pixel(x, y)
-			img.set_pixel(x, y, Color(Palet.LICHT_D, a) if c.a == 0.0 else c.lerp(Palet.LICHT_D, a))
+			img.set_pixel(x, y, Color(Palet.LICHT_D, a))

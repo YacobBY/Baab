@@ -295,6 +295,8 @@ static func _zeef(lijn: Dictionary, min_: int) -> void:
 
 # --------------------------------------------------------- ogen, neus en mond, in pixels
 
+var oogkaart := {}                 ## eigen ogen, zoals in gasten_oog.gd: {stand van p.oog: [dichtbij, ver]}; wat er niet in staat is als bij de muis
+
 func _pix(naam: String, z: Dictionary, o: Vector2i, spiegel: bool) -> Vector2i:
 	var q := _naar(_punt[naam], 0)
 	return Vector2i(floori(-q.x if spiegel else q.x), floori(q.y)) - o
@@ -326,7 +328,7 @@ func _ogen_erop(img: Image, z: Dictionary, o: Vector2i, spiegel: bool) -> void:
 		var q := _pix(naam, z, o, spiegel)
 		ogen.append([q.x, q.y])
 	var ogen_img: Image = img.duplicate()
-	if int(p["oog"]) != 4: Ogen.teken(ogen_img, "muis", p, C.merged({"b": geg.get("huid", C["b"])}, true), ogen)
+	if int(p["oog"]) != 4: Ogen.teken(ogen_img, "muis", p, C.merged({"b": geg.get("huid", C["b"])}, true), ogen, [], oogkaart)
 	for y in range(2, mini(img.get_height(), z["h"] + 2)):          # wat voor het oog zit blijft ervoor
 		for x in range(2, z["b"] + 2):
 			var i: int = (y - 2) * z["b"] + (z["b"] + 1 - x if spiegel else x - 2)

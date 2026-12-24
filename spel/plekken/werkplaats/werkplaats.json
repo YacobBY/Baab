@@ -1,0 +1,22 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_werkplaats.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst, waar de letters komen; helling = hoeveel omlaag per pixel naar rechts. De achterwand is plat, dus de woorden staan recht; drie borden hangen een beetje scheef. woord = wat erop hoort: de lijst van het bord is er al naar gemaakt (een boek, de zee, een boot, een kopje, een lamp, een bed, een rivier, een winkel).",
+ "borden": {
+  "wand_1": {"woord": "kitaab", "midden": [112, 21], "breed": 38, "hoog": 18, "helling": 0},
+  "wand_2": {"woord": "bahr", "midden": [160, 21.5], "breed": 28, "hoog": 19, "helling": 0.05},
+  "wand_3": {"woord": "qaarib", "midden": [159, 54], "breed": 32, "hoog": 26, "helling": 0},
+  "wand_4": {"woord": "findjaan", "midden": [110.5, 52], "breed": 41, "hoog": 20, "helling": -0.045},
+  "wand_5": {"woord": "misbaah", "midden": [110, 85.5], "breed": 46, "hoog": 23, "helling": 0},
+  "wand_6": {"woord": "sarier", "midden": [64.5, 24], "breed": 35, "hoog": 20, "helling": 0},
+  "wand_7": {"woord": "nahr", "midden": [158.5, 90.5], "breed": 25, "hoog": 21, "helling": -0.055},
+  "wand_8": {"woord": "doekkaan", "midden": [206, 39.5], "breed": 32, "hoog": 23, "helling": 0},
+  "fornuis": {"woord": "naar", "midden": [32, 84], "breed": 24, "hoog": 26, "helling": 0}
+ },
+ "letter_uitleg": "letter = hier zweeft de letter (het midden): voor het grote bord op de ezel. hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over de leuning.",
+ "leuning": {"letter": [109, 132], "vak": [133.6, 94, 62.7, 77.3], "hoog": 58},
+ "glijbaan_uitleg": "Zo glijdt Rana naar beneden: haar voetpunt, van boven aan de leuning tot het eind, en met een boogje op de vloer. klim = haar voeten op de treden, van de vloer tot in de opening.",
+ "glijbaan": [[182, 96], [183, 106], [186, 118], [190, 128], [187, 138], [184, 144], [179, 150], [174, 155], [168, 159], [161, 161], [153, 161], [146, 159], [140, 158], [130, 162], [121, 180], [114, 206]],
+ "klim": [[207, 204], [207, 183], [207, 172], [207, 162], [207, 152], [207, 141], [207, 130], [207, 120]],
+ "zoom_uitleg": "[x, vergroting, op]: x komt in het midden, vanaf de bovenrand gerekend. op = op een tablet schuiven er boven zoveel kunstpixels uit beeld. Bij de wand passen alle acht borden erin.",
+ "zoom": {"wand": [135, 1.4], "fornuis": [68, 2.0, 50], "trap": [188, 2.0, 52]}
+}

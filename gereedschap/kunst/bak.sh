@@ -3,7 +3,8 @@
 #   bak.sh <plek>            bakt plekken/<plek>/ naar spel/plekken/<plek>/ en werkt spel/plekken/index.json bij
 #   bak.sh dier <id>         bakt kern/dieren/<id>.gd naar spel/beeld/dieren/<id>.png + .json (alleen dat dier)
 #   bak.sh portret <id>      bakt kern/dieren/<id>_portret.gd naar spel/beeld/portretten/<id>.png + .json
-#   bak.sh <onderdeel>       bakt onderdelen/<onderdeel>.gd naar spel/beeld/ (bootjes, kijkje, licht, spul, titel)
+#   bak.sh <onderdeel>       bakt onderdelen/<onderdeel>.gd naar spel/beeld/ (bootjes, licht, spul, titel)
+#   bak.sh kijkje            maakt een foto van het echte plein, gezien door de poort (heeft xvfb-run nodig)
 #   bak.sh sjabloon          proef: bakt het sjabloon naar tmp/kunst/sjabloon/ (niet in het spel)
 #   bak.sh index | lijst     alleen de index | LIJST.md en lijst/*.png van alle gedeelde texturen en voorwerpen
 # BAK_UIT=<map> schrijft ergens anders heen. BAK_TIJD=60 is de tijdslimiet in seconden.
@@ -14,7 +15,7 @@ WORTEL="$(cd "$HIER/../.." && pwd)"
 PLEKKEN="$WORTEL/spel/plekken"
 KLAD="$WORTEL/tmp/kunst"
 GODOT="${GODOT:-godot}"
-[ $# -ge 1 ] || { sed -n '2,10p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,11p' "$0"; exit 2; }
 WAT="$1"
 mkdir -p "$KLAD" "$PLEKKEN" "$WORTEL/spel/beeld"
 
@@ -27,6 +28,7 @@ index() {
 JAREN="$WORTEL/spel/jaargetijden"
 
 if [ "$WAT" = index ]; then index; exit; fi
+if [ "$WAT" = kijkje ]; then exec "$WORTEL/gereedschap/spel/foto.sh" "$HIER/onderdelen/kijkje.gd" 270x520; fi      # dat draait in het spel zelf
 if [ "$WAT" = alles ]; then
 	{ find "$HIER/plekken" -mindepth 2 -maxdepth 2 -name plek.gd -printf '%h\n' | sed 's#.*/##'
 	  find "$HIER/kern/dieren" -name '[!_]*.gd' -printf '%f\n' | sed -E 's#^(.*)_portret\.gd$#portret \1#; t; s#^(.*)\.gd$#dier \1#'

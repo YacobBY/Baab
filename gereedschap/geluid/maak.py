@@ -7,7 +7,7 @@ Daarna: keur.py (meet de gemaakte bestanden na, tekent ze, en maakt een vel om t
 """
 import json, os, sys
 from multiprocessing import Pool
-import effecten, sfeer, stad
+import effecten, huis, sfeer, stad
 from klank import *
 
 UIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../spel/geluid')
@@ -33,7 +33,7 @@ if __name__ == '__main__':
     # Wat het spel moet weten: van elk geluid de soort en hoeveel er van zijn; van elke laag de ronde.
     regels = lambda d: '{\n%s\n }' % ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in d)
     with open(os.path.join(UIT, 'lijst.json'), 'w') as f:
-        f.write('{\n "geluiden": %s,\n "sfeer": %s,\n "sfeer_db": %s\n}\n' % (regels((n, [s, k]) for n, (s, _, k, _) in effecten.LIJST.items()), regels((n, ronde) for n, (_, ronde, _) in sfeer.LIJST.items()), sfeer.IN_SPEL))
+        f.write('{\n "geluiden": %s,\n "sfeer": %s,\n "sfeer_db": %s\n}\n' % (regels((n, [s, k]) for n, (s, _, k, _) in effecten.LIJST.items()), regels((n, l[1]) for n, l in sfeer.LIJST.items()), sfeer.IN_SPEL))
     goed = {w[0] + '.ogg' for w in alles}                   # wat niet meer in de lijst staat gaat weg
     for map_, _, bestanden in os.walk(UIT):
         for b in bestanden:

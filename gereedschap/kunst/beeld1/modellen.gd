@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## Eigen modellen van het plein achter de poort (beeld1/plein.gd): het huis van de bordenschilder, het huis van de bakker, de fontein, een ladder, verre huisjes.
+## Modellen uit de eerste tekening van het plein: het huis van de bordenschilder, het huis van de bakker, de fontein, een ladder, verre huisjes. Het plein van nu staat in
+## plekken/plein/, en gebruikt hiervan alleen nog `huisje`.
 ## Het huis van de schilder kijkt naar +x (rechtsonder), dat van de bakker naar +z (linksonder).
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")

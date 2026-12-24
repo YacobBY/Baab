@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## De atlas spel/beeld/licht.png + .json: plaatjes van licht, 90 x 90, die boven een bord zweven als het woord gelezen is. Het midden ligt op (0, 0).
-##   deur   slagtand   vlam        gouden lijnen met een gloed en sterretjes; de rest is doorzichtig
-## Een nieuw plaatje: een functie met die naam die lijnen geeft (rijen punten op een vel van 90 x 90), en de naam in ALLE.
+##   deur   slagtand   vlam   rana   baba      gouden lijnen met een gloed en sterretjes; de rest is doorzichtig
+## Een nieuw plaatje: een functie met die naam die lijnen geeft (rijen punten op een vel van 90 x 90), en de naam in ALLE. Is er een ding aan waar je het aan herkent
+## (een slagtand, een strik, een schort), maak dat dan helemaal van licht: de naam ook in VOL, en een functie <naam>_vol die veelhoeken geeft.
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 
@@ -11,7 +12,15 @@ const ALLE := {
 	"deur": [[9, 24, 4], [80, 16, 5], [83, 45, 3], [7, 52, 5], [18, 8, 3], [70, 5, 2], [80, 66, 4], [11, 71, 2]],
 	"slagtand": [[8, 74, 4], [10, 24, 5], [22, 8, 3], [58, 5, 2], [80, 74, 5], [52, 78, 4], [5, 38, 2], [66, 84, 2]],
 	"vlam": [[14, 30, 4], [78, 24, 5], [80, 58, 3], [10, 60, 5], [26, 10, 3], [68, 6, 2], [72, 80, 4], [18, 82, 2]],
+	"rana": [[9, 11, 4], [84, 38, 3], [12, 78, 4], [81, 78, 3], [49, 11, 3], [83, 14, 2]],
+	"baba": [[6, 26, 3], [5, 68, 2], [45, 9, 3], [82, 12, 4], [85, 40, 3], [85, 70, 2]],
 }          ## de sterretjes erbij: x, y, grootte
+const VOL := ["slagtand", "rana", "baba"]
+## Volle stippen: een oog, een knop. [x, y, straal]
+const STIPPEN := {
+	"slagtand": [[38.5, 29.5, 1.6]], "deur": [[58.0, 61.5, 1.9]],
+	"rana": [[40.5, 45.5, 1.5], [64.5, 45.5, 1.5]],
+}
 const KERN: Array = [Color("#FFFEEE"), Color("#FFF0A8"), Color("#FFD55E"), Color("#EFA53A")]
 const GLOED := Color("#FFBE4A")
 
@@ -41,12 +50,36 @@ static func slagtand() -> Array:
 		_krom([Vector2(37, 75), Vector2(30, 72), Vector2(28, 62), Vector2(32, 50)]), _krom([Vector2(40, 53), Vector2(47, 60), Vector2(58, 63)]),
 		_krom([Vector2(53, 20), Vector2(66, 13), Vector2(79, 21), Vector2(83, 38), Vector2(77, 55), Vector2(66, 65), Vector2(57, 56), Vector2(52, 40), Vector2(53, 20)])]
 
-static func slagtand_vol() -> PackedVector2Array:
-	return PackedVector2Array(_krom([Vector2(35, 42), Vector2(27, 50), Vector2(16, 53), Vector2(5, 48)]) + _krom([Vector2(5, 48), Vector2(13, 60), Vector2(27, 63), Vector2(40, 57), Vector2(43, 49)]))
+static func slagtand_vol() -> Array:
+	return [_krom([Vector2(35, 42), Vector2(27, 50), Vector2(16, 53), Vector2(5, 48)]) + _krom([Vector2(5, 48), Vector2(13, 60), Vector2(27, 63), Vector2(40, 57), Vector2(43, 49)])]
 
 static func vlam() -> Array:
 	return [_krom([Vector2(45, 6), Vector2(50, 22), Vector2(62, 36), Vector2(68, 54), Vector2(61, 72), Vector2(45, 80), Vector2(29, 72), Vector2(22, 55), Vector2(28, 40), Vector2(34, 46), Vector2(38, 30), Vector2(45, 6)]),
 		_krom([Vector2(46, 42), Vector2(54, 56), Vector2(54, 68), Vector2(45, 74), Vector2(36, 68), Vector2(36, 58), Vector2(46, 42)])]
+
+## Het gezicht van Rana, zoals op haar portret: een smal kopje, grote ogen, en een scheve strik bij haar oor. De strik is helemaal van licht.
+static func rana() -> Array:
+	return [_krom([Vector2(24, 38), Vector2(23, 50), Vector2(28, 64), Vector2(39, 74), Vector2(50, 76), Vector2(61, 74), Vector2(72, 64), Vector2(77, 50), Vector2(76, 38)]),
+		[Vector2(28, 24), Vector2(30, 8), Vector2(40, 25)], _krom([Vector2(40, 25), Vector2(50, 24), Vector2(60, 25)]), _krom([Vector2(60, 25), Vector2(65, 15), Vector2(71, 7), Vector2(75, 22), Vector2(76, 38)]),
+		_boog(38, 48, 6.5, 8.5, 0, 360), _boog(62, 48, 6.5, 8.5, 0, 360), [Vector2(48, 58), Vector2(52, 58), Vector2(50, 60), Vector2(48, 58)],
+		_krom([Vector2(50, 60), Vector2(48, 65), Vector2(44, 66), Vector2(41, 63)]), _krom([Vector2(50, 60), Vector2(52, 65), Vector2(56, 66), Vector2(59, 63)]),
+		[Vector2(26, 57), Vector2(14, 55)], [Vector2(27, 62), Vector2(16, 65)], [Vector2(74, 57), Vector2(84, 55)], [Vector2(73, 62), Vector2(82, 65)]]
+static func rana_vol() -> Array:
+	var strik := func(l: Array) -> Array: return _krom(l.map(func(q: Vector2) -> Vector2: return Vector2(25, 31) + q.rotated(-0.42)))
+	return [strik.call([Vector2(0, -3), Vector2(-8, -7), Vector2(-17, -8), Vector2(-18, 0), Vector2(-17, 8), Vector2(-8, 6), Vector2(0, 3), Vector2(0, -3)]),
+		strik.call([Vector2(0, -3), Vector2(8, -7), Vector2(17, -8), Vector2(18, 0), Vector2(17, 8), Vector2(8, 6), Vector2(0, 3), Vector2(0, -3)]),
+		strik.call([Vector2(0, -5), Vector2(4, -4), Vector2(5, 0), Vector2(4, 4), Vector2(0, 5), Vector2(-4, 4), Vector2(-5, 0), Vector2(-4, -4), Vector2(0, -5)])]
+
+## Het gezicht van Baba, zoals op zijn portret: brede wangen, strepen op zijn voorhoofd, wenkbrauwen, en zijn schort. Het schort is helemaal van licht.
+static func baba() -> Array:
+	return [_krom([Vector2(19, 34), Vector2(18, 43), Vector2(14, 50), Vector2(16, 59), Vector2(25, 65), Vector2(35, 68), Vector2(45, 69), Vector2(55, 68), Vector2(65, 65), Vector2(74, 59), Vector2(76, 50), Vector2(72, 43), Vector2(71, 34)]),
+		_krom([Vector2(19, 34), Vector2(20, 20), Vector2(23, 6), Vector2(29, 13), Vector2(34, 21)]), _krom([Vector2(34, 21), Vector2(45, 20), Vector2(56, 21)]), _krom([Vector2(56, 21), Vector2(61, 13), Vector2(67, 6), Vector2(70, 20), Vector2(71, 34)]),
+		[Vector2(45, 21), Vector2(45, 31)], [Vector2(38, 21), Vector2(38, 27)], [Vector2(52, 21), Vector2(52, 27)],
+		_krom([Vector2(26, 45), Vector2(32, 38), Vector2(38, 45)]), _krom([Vector2(52, 45), Vector2(58, 38), Vector2(64, 45)]),
+		_krom([Vector2(45, 54), Vector2(42, 59), Vector2(37, 60), Vector2(33, 57)]), _krom([Vector2(45, 54), Vector2(48, 59), Vector2(53, 60), Vector2(57, 57)]), [Vector2(42, 51), Vector2(48, 51), Vector2(45, 54), Vector2(42, 51)],
+		_krom([Vector2(22, 69), Vector2(14, 76), Vector2(10, 88)]), _krom([Vector2(68, 69), Vector2(76, 76), Vector2(80, 88)])]
+static func baba_vol() -> Array:
+	return [[Vector2(25, 69), Vector2(31, 70), Vector2(33, 78), Vector2(57, 78), Vector2(59, 70), Vector2(65, 69), Vector2(69, 89), Vector2(21, 89)]]
 
 static func maak(naam: String) -> Image:
 	var lijnen: Array = load("res://onderdelen/licht.gd").call(naam)
@@ -60,9 +93,8 @@ static func maak(naam: String) -> Image:
 				var p := Vector2(x + 0.5, y + 0.5)
 				af[y * MAAT + x] = minf(af[y * MAAT + x], p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) + dun)
 	for l: Array in lijnen: for i in l.size() - 1: raak.call(l[i] + Vector2(0.5, 0.5), l[i + 1] + Vector2(0.5, 0.5), 0.0)
-	var vol := slagtand_vol() if naam == "slagtand" else PackedVector2Array()
-	if naam == "slagtand": raak.call(Vector2(38.5, 29.5), Vector2(38.5, 29.5), -1.6)      # het oog
-	if naam == "deur": raak.call(Vector2(58, 61.5), Vector2(58, 61.5), -1.9)             # de knop
+	var vol: Array = load("res://onderdelen/licht.gd").call(naam + "_vol") if naam in VOL else []
+	for s: Array in STIPPEN.get(naam, []): raak.call(Vector2(s[0], s[1]), Vector2(s[0], s[1]), -float(s[2]))
 	for s: Array in ALLE[naam]:
 		var m := Vector2(s[0] + 0.5, s[1] + 0.5)
 		for q: Vector2 in [Vector2(1, 0), Vector2(0, 1)]: raak.call(m - q * float(s[2]), m + q * float(s[2]), 1.0)
@@ -71,11 +103,11 @@ static func maak(naam: String) -> Image:
 	for y in MAAT:
 		for x in MAAT:
 			var a := af[y * MAAT + x]
-			if not vol.is_empty():
+			for v: Array in vol:
 				var p := Vector2(x + 0.5, y + 0.5)
 				var rand := 99.0
-				for i in vol.size(): rand = minf(rand, p.distance_to(Geometry2D.get_closest_point_to_segment(p, vol[i], vol[(i + 1) % vol.size()])))
-				if Geometry2D.is_point_in_polygon(p, vol): a = 0.0 if rand > 1.0 else 1.5
+				for i in v.size(): rand = minf(rand, p.distance_to(Geometry2D.get_closest_point_to_segment(p, v[i], v[(i + 1) % v.size()])))
+				if Geometry2D.is_point_in_polygon(p, PackedVector2Array(v)): a = 0.0 if rand > 1.0 else 1.5
 				elif rand < 1.3: a = 2.0
 				elif rand < 5.0: a = minf(a, 2.5 + rand * 0.5)
 			var k := Color.TRANSPARENT

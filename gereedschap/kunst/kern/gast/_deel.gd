@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## DE ZES DIEREN VAN HET REKENSPEL (hond poes konijn gans vos muis): elk een bestand kern/gast/<dier>.gd, en hier wat ze delen.
-## Wie aan een dier werkt raakt alleen dat ene bestand aan. Kijken: `./keur.sh dier hond` (LEESMIJ.md, "Een van de zes verbeteren").
+## Wie aan een dier werkt raakt alleen dat ene bestand aan. Kijken: `./keur.sh dier hond` (LEESMIJ.md, "Een van de zes in het spel").
 ##
 ## Raster: x = van achteren (0) naar voren (29), y = hoogte (0 = vloer), z = opzij (0..15, hart op 7.5; z 15 is de kant die je ziet).
 ## Het voetpunt is (13, 0, 7.5). Kern/gasten_maat.gd bouwt het daarna opnieuw op, op 3/4.

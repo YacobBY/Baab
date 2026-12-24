@@ -42,6 +42,10 @@ var _kas := ["", {}]              ## vier richtingen achter elkaar: een keer bou
 ## kleding   stukken uit gasten_kostuum.gd, bijvoorbeeld [["sjaal", {"kl": ..., "streep": ...}]]; leeg = teken het zelf in model()
 ## staat     "vier": zitten, liggen en steigeren gaan vanzelf; "twee": model() doet dat zelf (kijk naar p.zit, p.lig, p.adem)
 ## eigen     eigen houdingen: {"gaapA": {...}, "gaapB": {...}}; wat je niet noemt is als bij "rust". Een grapje heet <naam>A en <naam>B.
+## ook       andere namen voor een houding: {"gaap": "gaapA"}. Met een @ erin is het alsof hij iets anders aanheeft: {"baba@theepot/loopA": "theepot_loopA"}; het spel
+##           laat dan `baba@theepot` lopen, praten en knipperen zoals elk ander dier
+## alleen_voor   houdingen die niemand van achteren ziet: [...]
+## los       houdingen als bij `eigen` die niet in het vel van het dier komen: voor een losse plaat (onderdelen/figuren.gd)
 ## plek      de plek op het kijkvel (moet drie staplekken hebben)
 func gegevens() -> Dictionary: return {}
 
@@ -161,10 +165,10 @@ static func alle() -> Array:
 	uit.sort()
 	return uit
 
-func houdingen() -> Array: return HOUDINGEN + geg.get("eigen", {}).keys()
+func houdingen() -> Array: return HOUDINGEN + geg.get("eigen", {}).keys().filter(func(h: String) -> bool: return not h in HOUDINGEN)
 
 func houding(naam: String) -> Dictionary:
-	var eigen: Dictionary = geg.get("eigen", {})
+	var eigen: Dictionary = geg.get("eigen", {}).merged(geg.get("los", {}))
 	if not eigen.has(naam): return Gasten.pose_van(naam)
 	return Gasten.POSE["rust"].merged(eigen[naam], true)
 

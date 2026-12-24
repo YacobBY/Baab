@@ -18,7 +18,8 @@ var S := {}                       ## de stand, zie _stand()
 func plaat(naam: String, rot: int) -> Art.Plaat: return super(naam + ("~" if rot in [1, 2] else ""), rot)
 
 func houding(naam: String) -> Dictionary:
-	var q := Gasten.pose_van(naam.trim_suffix("~")).merged({"naam": naam.trim_suffix("~"), "achter": naam.ends_with("~")}, true)
+	var kort := naam.trim_suffix("~")
+	var q := super(kort).merged({"naam": kort, "achter": naam.ends_with("~")}, true)
 	if "slaperig" in trek and int(q["oog"]) == 0: q["oog"] = 2
 	return q
 
@@ -252,12 +253,20 @@ func _poot(i: int) -> void:
 	_staf(van_, enkel, 1.7 if voor else 1.35, 1.3, C["b"], g, 0.3)
 	_bol(voet + Vector3(0.6, 1.25, 0), Vector3(2.2, 1.35, 1.75), C["l"], g, 0.5)
 
-## Een lange dunne staart door de punten, met ringen en een licht puntje.
+const DEEL := 20                  ## in zoveel stukjes ligt de staart
+var _staartlijn: Array[Vector3] = []     ## waar elk stukje ophoudt, van heup naar punt
+
+## De kleur van stukje i: ringen, en een licht puntje.
+func _staartkleur(i: int) -> Color:
+	if i >= DEEL - 4: return C["l"]
+	return C["d"] if i in [3, 4, 8, 9, 13, 14] and not "effen" in trek else C["b"]
+
+## Een lange dunne staart door de punten.
 func _staart(l: Array, dik: float) -> void:
 	_T = Transform3D.IDENTITY
 	var n := l.size() - 1
-	const DEEL := 20
 	var vorig: Vector3 = l[0]
+	_staartlijn = [vorig]
 	var borstel := dik > 2.0
 	for i in DEEL:
 		var t := (i + 1.0) / DEEL * n
@@ -272,11 +281,9 @@ func _staart(l: Array, dik: float) -> void:
 		else:
 			r0 = lerpf(dik * 1.08, dik * 0.86, float(i) / DEEL)
 			r1 = lerpf(dik * 1.08, dik * 0.86, u)
-		var k: Color = C["b"]
-		if i >= DEEL - 4: k = C["l"]
-		elif i in [3, 4, 8, 9, 13, 14] and not "effen" in trek: k = C["d"]
-		_staf(vorig, w, r0, r1, k, "staart", 0.2)
+		_staf(vorig, w, r0, r1, _staartkleur(i), "staart", 0.2)
 		vorig = w
+		_staartlijn.append(w)
 
 # -------------------------------------------------------------------------------- de kop
 
