@@ -14,7 +14,7 @@ Nodig: `ffmpeg`, en een Python-omgeving met `numpy scipy soundfile pyloudnorm pr
 | `bronnen.py` | haalt de bronnen uit het recept op |
 | `knip.py` | maakt er de opnames van, en de tabel voor `HERKOMST.md`. Met `--bron` maakt het wav met stilte eromheen: de bron waar Stip het van nadoet |
 | `../keurder.py` | **is het klassiek?** Vijf luisteraars schrijven de klanken op, en er wordt gemeten: is de aa lang en licht, gaat de keel dicht, heeft de laatste b stem. Draai dit over elke nieuwe opname |
-| `naluisteren.py` | **is het echt die letter?** Drie andere luisteraars, die bij het kiezen niet meededen, op haar eigen toon en lager. Met `--kies` zetten ze een map vol pogingen op volgorde. Draai dit over elke nieuwe letter van Stip: zo kwam uit dat ze bij ث een s zei en bij ذ een z |
+| `naluisteren.py` | **is het echt die letter?** Drie andere luisteraars, die bij het kiezen niet meededen, op haar eigen toon en lager. Met `--kies` zetten ze een map vol pogingen op volgorde. Draai dit over elke nieuwe letter van Stip: zo kwam uit dat ze bij ث een s zei en bij ذ een z. Bij de keuze van *baa* (24 december) luisterden er nog twee mee: `rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final` en `ctaguchi/wav2vec2-large-xlsr-japlmthufielta-ipa1000-ns` |
 | `keur.py` | kijkt of alles in orde is: vorm, volume, randen, en of elke opname in `HERKOMST.md` staat |
 | `luister.py` | zet opnames achter elkaar in een mp3, om in een halve minuut te horen of ze kloppen |
 | `commons.py` | zoekt en haalt opnames op Wikimedia Commons, zo rustig als Wikimedia het van een script vraagt |

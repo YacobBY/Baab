@@ -17,11 +17,11 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Oren": hoeveel van de drie luisteraars in h
 | bestand | zegt | hoe gemaakt | oren | gemeten |
 |---|---|---|---|---|
 | `naam_alif.ogg` | أَلِفْ | uit een zinnetje geknipt | 3 van 3 |  |
-| `naam_baa.ogg` | بَاءْ | gezegd met -an erachter; daarvan blijft alleen het tikje waarmee de keel loslaat. Uit 96 pogingen gekozen door de naluisteraars | 3 van 3 | lange klinker 0,40 s, F2/F1 1,86, hamza gehoord bij 20 van de 20 keer luisteren |
+| `naam_baa.ogg` | بَاءْ | gezegd met -an erachter; daarvan blijft alleen het tikje waarmee de keel loslaat. Uit 96 pogingen gekozen door de naluisteraars | 3 van 3 | lange klinker 0,40 s, F2/F1 1,86, hamza gehoord door 3 van 3, en door 2 van de 5 naluisteraars (de andere drie schrijven hem ook bij een mens niet op) |
 | `naam_taa.ogg` | تَاءْ | gezegd met -an erachter; daarvan blijft alleen het tikje waarmee de keel loslaat | 3 van 3 | lange klinker 0,35 s, F2/F1 1,97, hamza gehoord door 2 van 3 |
 | `naam_djiem.ogg` | جِيمْ | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,38 s |
 | `naam_chaa.ogg` | خَاءْ | gezegd met -an erachter; daarvan blijft alleen het tikje waarmee de keel loslaat | 3 van 3 | lange klinker 0,37 s, hamza gehoord door 3 van 3 |
-| `naam_daal.ogg` | دَالْ | gezegd met -un erachter; het staartje is eraf | 3 van 3 | lange klinker 0,38 s |
+| `naam_daal.ogg` | دَالْ | gezegd met -oen erachter; het staartje is eraf | 3 van 3 | lange klinker 0,38 s |
 | `naam_raa.ogg` | رَاءْ | gezegd met -an erachter; daarvan blijft alleen het tikje waarmee de keel loslaat | 3 van 3 | lange klinker 0,38 s, hamza gehoord door 3 van 3 |
 | `naam_sien.ogg` | سِينْ | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,38 s |
 | `naam_sjien.ogg` | شِينْ | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,31 s |
@@ -38,16 +38,16 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Oren": hoeveel van de drie luisteraars in h
 | `klank_baa.ogg` | بْ, heel kort | het begin van bada'a (hij begon) | los niet te keuren | korte klinker 0,06 s |
 | `klank_noen.ogg` | نْ, aangehouden | de laatste n van نُونْ, langer gemaakt | los niet te keuren |  |
 | `klank_raa.ogg` | رْ, heel kort | het begin van rabata (hij bond vast) | los niet te keuren | korte klinker 0,06 s |
-| `stuk_ba.ogg` | بَ | het begin van baa'un | los niet te keuren | korte klinker 0,13 s |
+| `stuk_ba.ogg` | بَ | het begin van baa'oen | los niet te keuren | korte klinker 0,13 s |
 | `stuk_baa.ogg` | بَا | het begin van baa', open uitgeklonken; uit dezelfde 96 pogingen gekozen door de naluisteraars | 3 van 3 | lange klinker 0,50 s, F2/F1 1,84 |
-| `stuk_na.ogg` | نَ | het begin van naa'un | los niet te keuren | korte klinker 0,13 s |
+| `stuk_na.ogg` | نَ | het begin van naa'oen | los niet te keuren | korte klinker 0,13 s |
 | `stuk_naa.ogg` | نَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,48 s, F2/F1 1,88 |
-| `stuk_ra.ogg` | رَ | het begin van raa'un | los niet te keuren | korte klinker 0,13 s |
+| `stuk_ra.ogg` | رَ | het begin van raa'oen | los niet te keuren | korte klinker 0,13 s |
 | `stuk_raa.ogg` | رَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,48 s |
-| `woord_baab.ogg` | بَابْ | gezegd met -un erachter; het staartje is eraf, op het nastootje na | 3 van 3 | lange klinker 0,38 s, F2/F1 1,91 |
+| `woord_baab.ogg` | بَابْ | gezegd met -oen erachter; het staartje is eraf, op het nastootje na | 3 van 3 | lange klinker 0,38 s, F2/F1 1,91 |
 | `woord_naar.ogg` | نَارْ | uit een zinnetje geknipt | 3 van 3 |  |
 | `woord_ranaa.ogg` | رَنَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,33 s |
-| `woord_naab.ogg` | نَابْ | gezegd met -un erachter; het staartje is eraf, op het nastootje na | 3 van 3 | lange klinker 0,38 s, F2/F1 1,92 |
+| `woord_naab.ogg` | نَابْ | gezegd met -oen erachter; het staartje is eraf, op het nastootje na | 3 van 3 | lange klinker 0,38 s, F2/F1 1,92 |
 | `woord_baabaa.ogg` | بَابَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,38 s, F2/F1 1,81 |
 
 ## Wat je moet weten
@@ -55,8 +55,8 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Oren": hoeveel van de drie luisteraars in h
 - **De hamza aan het eind** (baa') laat het programma weg als het woord alleen staat. Daarom zegt het *baa'an*: daar horen de luisteraars de hamza. Het geluid stopt waar de keel dicht zit, en na een tiende tel komt heel zacht het tikje waarmee hij weer loslaat. Zo is het ook te zien in een opname van een mens. Zonder dat tikje hoorden de meeste luisteraars de hamza niet; nu bijna zo goed als bij een mens. Of het natuurlijk klinkt moet iemand horen.
 - **Hoe licht de aa is.** Bij vrouwen met een nette uitspraak ligt F2 van "baa" 1,9 tot 2,7 keer zo hoog als F1 (midden 2,1). Bij Stip is dat 1,8 tot 2,0: lichter dan haar Nederlandse aa (1,6 tot 1,8), maar aan de donkere kant van wat een lerares doet.
 - **De naam van ث en die van ذ ontbreken.** Stip zegt daar een s en een z. De drie luisteraars telden dat eerst niet als fout; nu wel. Tot er een goede is staat hun naam alleen in de ballon.
-- **Heel korte stukjes** (`stuk_ba`, `stuk_na`, `stuk_ra`, `klank_baa`, `klank_raa`) en een losse n kunnen deze drie luisteraars niet keuren. De korte stukjes zijn wel nageluisterd (hieronder). Knip ze niet uit een woord waar meteen een d of b op volgt: dan klinkt "ba" als "bat".
-- **Nageluisterd door wie niet meekoos.** Op 23 en 24 december luisterden negen andere programma's naar elk geluid, op haar eigen toon en lager, en daarna nog eens vijf bij de keuze van `naam_baa`. In de zinnen horen ze de goede naam 107 van de 117 keer (bij haar oude Nederlandse uitspraak 102), en Nabil 8 van de 9 keer (eerst nooit). Een hoge stem alleen lager afspelen is niet genoeg: een b die op haar eigen toon op een d lijkt valt dan niet op. `oren.py` luistert nu ook op haar eigen toon.
+- **Heel korte stukjes** (`stuk_ba`, `stuk_na`, `stuk_ra`, `klank_baa`, `klank_raa`) en een losse n kunnen deze drie luisteraars niet keuren. De negen naluisteraars (hieronder) horen ze lager afgespeeld goed: bij `stuk_ba` schrijven 7 van de 9 een b, bij `klank_baa` 8. Op haar eigen toon maakt ongeveer de helft er een d van. Dit zijn dus de minst zekere van hoofdstukje 1: laat wie Arabisch spreekt hier beginnen. Knip ze niet uit een woord waar meteen een d of b op volgt: dan klinkt "ba" als "bat".
+- **Nageluisterd door wie niet meekoos.** Op 23 en 24 december luisterden negen andere programma's naar elk geluid, op haar eigen toon en lager, en daarna nog eens vijf bij de keuze van `naam_baa`. In de zinnen horen ze de goede naam 107 van de 117 keer (bij haar oude Nederlandse uitspraak 102), en Nabil 8 van de 9 keer (eerst nooit). Daarna zijn drie van die zinnen ("Hoi Alif!", "Hoi Baa!" en "Dit bord wacht nog op Alif") en `stuk_baa` nog vervangen; die hoorden er geen negen meer, maar drie. Een hoge stem alleen lager afspelen is niet genoeg: een b die op haar eigen toon op een d lijkt valt dan niet op. `oren.py` luistert nu ook op haar eigen toon.
 
 ## Tot 23 december: opnames van mensen
 

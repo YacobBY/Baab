@@ -42,6 +42,7 @@ try {
   await page.goto(`${url}?${new URLSearchParams({ ...(oor !== 'echt' && { oor }), ...Object.fromEntries(new URLSearchParams(adres)) })}`, { waitUntil: 'commit' });
   if (eerst) { const w = await wachtspel(page, spel.tik); console.log(`het spelletje op het wachtvel: ${w.tikken} tikken, ${w.thuis} lichtjes thuis, ${w.goud} letters goud; een tik wachtte hoogstens ${w.traagst} ms`); }
   await spel.tot((s) => s.scherm && !s.wisselt, 120000, 'het spel is begonnen');
+  await page.waitForSelector('#wacht', { state: 'detached' });                            // het wachtvel gaat rustig weg; tot dan ligt het nog over de deur
   console.log(`${naam} ${browser.version()}: de titel staat er na ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   await speel(spel, { oor, foto, breed, zeg: console.log });
 } catch (e) { reden = e.message.split('\n')[0]; if (foto) await spel.foto(path.join(foto, '999-FOUT.png')).catch(() => {}); }

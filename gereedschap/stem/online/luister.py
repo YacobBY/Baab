@@ -4,7 +4,7 @@
   luister.py uit.mp3 spel/stem/ar naam_baa klank_baa naam_alif ...       een cijfer ertussen (0.4) is een eigen pauze in tellen
   luister.py uit.mp3 spel/stem/ar hoofdstukje1                            alles van hoofdstukje 1, in de volgorde van het verhaal"""
 import subprocess, sys, os, numpy as np, soundfile as sf
-RIJ = {"hoofdstukje1": "naam_baa klank_baa  naam_alif klank_alif  naam_baa 0.5 naam_alif 0.5 naam_baa  stuk_baa 0.5 klank_baa  woord_baab  naam_taa naam_thaa".split()}
+RIJ = {"hoofdstukje1": "naam_baa klank_baa  naam_alif klank_alif  naam_baa 0.5 naam_alif 0.5 naam_baa  stuk_baa 0.5 klank_baa  woord_baab  naam_taa".split()}
 if len(sys.argv) < 4: sys.exit(__doc__)
 uit, bron, rij = sys.argv[1], sys.argv[2], RIJ.get(sys.argv[3], sys.argv[3:]); a, sr, tijd, wacht = [np.zeros(12000)], 24000, .5, None
 for i, n in enumerate(rij):

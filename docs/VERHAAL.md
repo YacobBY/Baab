@@ -505,11 +505,11 @@ Deze acht zijn er, uit het lettertype van de borden (`gereedschap/streken/`). He
 
 ### Arabische opnames (33)
 
-Er zijn er nu 23, allemaal met de computerstem van Stip (`spel/stem/ar/HERKOMST.md`). Er missen er nog 10: de groeten, want die zeggen Baba, Rana en Nabil. Laat ze nalopen door iemand die van huis uit Arabisch spreekt, en liefst in dezelfde zitting alle letters met hun klanken: dan zijn het er ongeveer 150 (`TECHNIEK.md`).
+Er zijn er nu 22, allemaal met de computerstem van Stip (`spel/stem/ar/HERKOMST.md`). Er missen er nog 11: de naam van Thaa (Stip zegt daar een s), en de tien groeten, want die zeggen Baba, Rana en Nabil. Laat ze nalopen door iemand die van huis uit Arabisch spreekt, en liefst in dezelfde zitting alle letters met hun klanken: dan zijn het er ongeveer 150 (`TECHNIEK.md`).
 
 | wat | welke | aantal |
 |---|---|---|
-| de naam, kort en met een hikje aan het eind | baa, alif, noen, raa | 4 |
+| de naam, met een hikje aan het eind | baa, alif, noen, raa | 4 |
 | de klank | b, aa, n, r | 4 |
 | stukjes, open en lang | ba, baa, na, naa, ra, raa | 6 |
 | woorden | بَاب, نَاب, نَار, رَنَا, بَابَا | 5 |
@@ -522,7 +522,7 @@ De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren 
 
 ### Nederlandse zinnen
 
-270, hints en grapjes meegeteld: Stip 193, Baba 43, Nabil 18, Rana 16. In het verhaal zelf klinken er 206: 45, 48, 40, 41 en 32 per hoofdstukje. Elke zin is hoogstens negen woorden. Alles wat hoofdstukje 1 nodig heeft is ingesproken (`spel/stem/nl/`).
+273, hints en grapjes meegeteld: Stip 196, Baba 43, Nabil 18, Rana 16. In het verhaal zelf klinken er 208: 47, 48, 40, 41 en 32 per hoofdstukje. Elke zin is hoogstens negen woorden. Alles wat hoofdstukje 1 nodig heeft is ingesproken (`spel/stem/nl/`).
 
 ### Geluid
 

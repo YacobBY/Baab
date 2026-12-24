@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Arabische oren: zegt de stem een Arabisch woord zoals een leraar het voorzegt? Drie luisteraars die klanken opschrijven (geen woorden), en een paar metingen.
     klanken("بَابْ")  ->  ["b", "aa", "b", "Q"]                  O = Oren(); O.keur(geluid16k, klanken("بَابْ"), hz=285)  ->  {"goed": 3, "marge": 3.1, "hoort": {...}, "fout": {...}}
-De luisteraars: mu31 en ua zijn geleerd op klassieke voordracht, mm op schooltaal; alle drie van een andere maker (MIT, MIT, Apache-2.0). De nieuwere muaalem v3_2 heeft een eigen licentie met extra voorwaarden: die gebruiken we niet.
+De luisteraars: mu31 en ua zijn geleerd op klassieke voordracht, mm op schooltaal; alle drie van een andere maker (MIT, MIT, Apache-2.0). De nieuwere muaalem v3_2 heeft een eigen licentie met extra voorwaarden: die gebruikt dit script niet.
 Schrift: ' = hamza (de keel gaat dicht), a i u kort, aa ii uu lang, ee = een aa die naar è gaat, AA = een donkere aa, Q = het nastootje van een b of d aan het eind, H kh gh 3 th dh sh dj S D T Z.
 Een luisteraar vindt het goed als de goede klanken beter passen dan elke bekende fout: korte en lange klinkers verwisseld, geen hamza, een b die p of t wordt ("baap"), een klank die erop lijkt.
 Zo zijn ze geijkt (23 december 2026): een hoge stem wordt eerst lager en trager afgespeeld, met een vloertje ruis eronder. Anders horen ze in een los "baa" een d; zo horen ze "baap" en "taa" van een Nederlandse stem

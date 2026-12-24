@@ -134,16 +134,17 @@ function thuis({ l, g }) {
   if (--l.mist) return;
   l.e.classList.add('af');
   if (uit || letters.some((q) => q.mist)) return;
-  letters.forEach((q, i) => {                                                             // alle drie goud: een sprongetje, na de naam van de laatste
-    klok(LADDER[[2, 3, 5][i]], 0.95 + i * 0.14, 0.09);
-    if (!rustig) q.e.animate([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: 380, delay: 950 + i * 140, easing: 'ease-out' });
+  const na = Math.max(0.95, oor ? praat - oor.currentTime : 0);                            // alle drie goud: een sprongetje, na de naam van de laatste. Wie vlug tikt hoort er soms nog twee achter elkaar
+  letters.forEach((q, i) => {
+    klok(LADDER[[2, 3, 5][i]], na + i * 0.14, 0.09);
+    if (!rustig) q.e.animate([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: 380, delay: na * 1000 + i * 140, easing: 'ease-out' });
   });
   setTimeout(() => {
     if (uit) return;
     const oud = letters;
     oud.forEach((q) => q.e.classList.add('weg'));
     setTimeout(() => { oud.forEach((q) => q.e.remove()); if (!uit) nieuweRonde(); }, 450);
-  }, 2000);
+  }, na * 1000 + 1050);
 }
 
 vel.addEventListener('pointerdown', (e) => {
@@ -180,5 +181,5 @@ schil.wachtspelKlaar = async () => {
     lichtjes.forEach((q, i) => setTimeout(() => vlieg(q, 0.08, 420), i * 50));
     await wacht(over ? 420 + 50 * over + 200 : 250);
   }
-  setTimeout(() => oor?.close().catch(() => {}), 1500);
+  setTimeout(() => oor?.close().catch(() => {}), Math.max(1500, oor ? (praat - oor.currentTime) * 1000 + 100 : 0));      // de laatste naam mag uitklinken
 };
