@@ -1,0 +1,94 @@
+{
+ "uitleg": "De stemmen van de dieren. wie = een dier, zoals `wie` in zinnen.json. gekozen = de stem die in het spel zit; stemmen = waaruit gekozen is: hoe ze klinken, hun gewone toonhoogte (hz), hoe natuurlijk ze gemiddeld scoren (mos; een kinderstem scoort altijd laag, dus vergelijk alleen met zichzelf), waar ze moesten zitten (toonhoogte), en waar ze vandaan komen (omschrijving en zaad; tempo = hoeveel rustiger het voorbeeld gemaakt is). anker = wat het voorbeeldfragment (ankers/<stem>.flac) zegt; het model doet de stem en het ritme daarvan na. snel = hoe vlot het mag, in lettergrepen per seconde zoals ritme.py ze telt. top = boven zoveel Hz wordt het piepen. helder = zoveel dB meer boven de 600 Hz, en harder = zoveel dB harder dan de anderen: een lage stem valt anders weg uit het speakertje van een telefoon. kind = een kinderstem: de Arabische luisteraars zijn geleerd op volwassenen en horen bij haar in Baba van alles, dus bij haar beslissen de Nederlandse luisteraars, en kiezen de Arabische alleen mee. proef = de zinnen waarmee een nieuwe stem gekeurd wordt, luister = de zinnen die elke stem zegt om te vergelijken. zoek = de omschrijvingen waarmee gezocht is (Engels, dat snapt het model het best). Verder voor iedereen: zin = een hele zin die het model anders te lezen krijgt (met een punt zegt Stip haar naam duidelijker, en met een komma plakt het woord ervoor niet aan een naam), spreek = een woord; de tekst in beeld verandert niet. Arabische namen staan in arabisch.json. gelijk = wat een luisteraar anders opschrijft maar hetzelfde klinkt. klank = rijtjes met lastige Nederlandse klanken: daar kan een luisteraar niets raden.",
+ "wie": {
+  "stip": {
+   "gekozen": "stip-1", "snel": [3.4, 4.8], "top": 385,
+   "anker": "Hoi! Fijn dat je er bent. Kijk eens, daar ligt een heel klein bootje. Zie je het? Klein is leuk. Kom, dan gaan we samen kijken.",
+   "stemmen": {
+    "stip-1": {"wat": "een jonge vrouw: licht, warm, levendig", "hz": 286, "mos": 3.7, "toonhoogte": [240, 300], "omschrijving": "A wise little mouse in a children's audiobook, woman with a low warm voice, dry humour, calm, precise, slow and clear, clear recording", "zaad": 1009, "tempo": 0.9},
+    "stip-2": {"wat": "meisjesachtig: hoger, zonnig", "hz": 355, "mos": 3.5, "toonhoogte": [320, 385], "omschrijving": "A wise dry-witted woman with a deep low alto voice narrating a children's audiobook, calm, amused, slow and clear, natural, clear recording", "zaad": 1011, "tempo": 0.84},
+    "stip-3": {"wat": "droger en wijzer: lager, met een glimlach", "hz": 230, "mos": 3.7, "toonhoogte": [170, 238], "omschrijving": "A wise dry-witted woman with a deep low alto voice narrating a children's audiobook, calm, amused, slow and clear, natural, clear recording", "zaad": 1000, "tempo": 0.87}
+   },
+   "proef": ["hoi_ik_ben_stip", "lichtjes_weg", "zie_je_die_boot", "een_onder", "stip", "klein_is_niet_niks", "thee_baba", "het_wacht_tot"],
+   "luister": ["hoi_ik_ben_stip", "lichtjes_weg", "zie_je_die_boot", "een_onder", "stip", "klein_is_niet_niks", "thee_baba"],
+   "zoek": [
+    "A wise dry-witted woman with a deep low alto voice narrating a children's audiobook, calm, amused, slow and clear, natural, clear recording",
+    "A wise little mouse in a children's audiobook, voiced by an older woman with a low warm husky voice, dry humour, patient, slow and clear, clear recording",
+    "A clever old field mouse in a children's audiobook, female, soft low dry voice, wise, amused, patient, slow, natural, clear recording",
+    "A wise little mouse in a children's audiobook, woman with a low warm voice, dry humour, calm, precise, slow and clear, clear recording",
+    "A clever old field mouse in a children's audiobook, female, soft dry voice, wise, amused, patient, natural, clear recording",
+    "A young woman voicing a small quick mouse in a children's audiobook, warm medium-pitched voice, playful, self-assured, speaks slowly and clearly, natural, clear recording",
+    "A young woman voicing a small dignified mouse in a children's audiobook, light clear voice, crisp, confident, dry humour, warm, unhurried",
+    "A young woman voicing a small quick mouse in a children's audiobook, light clear voice, warm, playful, self-assured, natural, clear recording"]
+  },
+  "baba": {
+   "gekozen": "baba-1", "snel": [2.8, 4.3], "top": 260,
+   "anker": "Zo, daar ben je. Ga zitten, ga maar rustig zitten. Ik schilder borden, de hele dag door. Maar eerst een glas thee. Kijk, dat bord voor het huis is nog nat. Dat ruik je goed.",
+   "stemmen": {
+    "baba-1": {"wat": "een man van rond de vijftig: warm, rustig, met veel melodie", "hz": 136, "mos": 3.7, "toonhoogte": [122, 150], "omschrijving": "A wise old tomcat in a children's audiobook, man with a low warm voice, dry humour, calm, precise, slow and clear, clear recording", "zaad": 1008, "tempo": 0.78},
+    "baba-2": {"wat": "even oud: lager en trager, wat droger", "hz": 114, "mos": 3.7, "toonhoogte": [100, 128], "omschrijving": "A wise old tomcat in a children's audiobook, man with a low warm voice, dry humour, calm, precise, slow and clear, clear recording", "zaad": 1003, "tempo": 0.97},
+    "baba-3": {"wat": "iets jonger en opgewekter: een verteller", "hz": 124, "mos": 3.8, "toonhoogte": [112, 138], "omschrijving": "A wise dry-witted craftsman in his fifties narrating a children's audiobook, man, warm baritone voice, calm, amused, slow and clear, natural, clear recording", "zaad": 1004, "tempo": 0.81}
+   },
+   "proef": ["baba_honderd_borden", "baba_zo_werkt", "baba_eerst_thee", "baba_stad_blijft_donker", "baba_kan_er_niet_uit", "baba_is_het_hoog", "baba_het_dak_hm", "baba_eerst_slapen", "baba_nieuw"],
+   "luister": ["baba_honderd_borden", "baba_eerst_thee", "baba_is_het_hoog", "baba_mijn_leerling"],
+   "zoek": [
+    "A wise dry-witted craftsman in his fifties narrating a children's audiobook, man, warm baritone voice, calm, amused, slow and clear, natural, clear recording",
+    "A relaxed old ginger cat who paints signs, in a children's audiobook, male, warm slightly husky voice, dry humour, patient, slow and clear, clear recording",
+    "A proud gentle father in a children's audiobook, man in his fifties, warm rounded voice, unhurried, deadpan humour, kind, natural, clear recording",
+    "A cosy tea-loving shopkeeper in a children's audiobook, older man, warm grainy medium voice, wry, smiling, slow, precise, clear recording",
+    "A kind uncle telling a story to a small child, man in his fifties, mellow warm voice, dry wit, takes his time, natural, clear recording",
+    "A calm master craftsman, older man with a soft warm voice and a smile in it, dry humour, few words, slow and clear, children's audiobook, clear recording",
+    "A wise old tomcat in a children's audiobook, man with a low warm voice, dry humour, calm, precise, slow and clear, clear recording"]
+  },
+  "nabil": {
+   "gekozen": "nabil-1", "snel": [2.8, 4.3], "top": 200, "helder": 3, "harder": 1,
+   "anker": "O, hallo. Neem me niet kwalijk, ik ben nogal groot. Ik wacht hier op de bootjes. Ze komen elke ochtend, een voor een. Dan til ik ze leeg. Heel voorzichtig, want ik wil niets stuk maken.",
+   "stemmen": {
+    "nabil-1": {"wat": "een grote man die zacht praat: laag, rond, beleefd", "hz": 95, "mos": 3.7, "toonhoogte": [80, 104], "omschrijving": "A large modest man with a hushed low velvety bass voice narrating a children's audiobook, humble, friendly, slow and clear, natural, clear recording", "zaad": 1002, "tempo": 0.82},
+    "nabil-2": {"wat": "iets ouder en stiller", "hz": 98, "mos": 3.8, "toonhoogte": [88, 108], "omschrijving": "A kind heavy man with a deep dark bass voice narrating a children's audiobook, quiet, humble, slow and clear, natural, clear recording", "zaad": 1004, "tempo": 1.0},
+    "nabil-3": {"wat": "de laagste, met wat meer bas", "hz": 88, "mos": 3.7, "toonhoogte": [72, 96], "omschrijving": "A big calm man with an extremely deep soft bass voice narrating a children's audiobook, gentle, courteous, slow, natural, clear recording", "zaad": 1006, "tempo": 0.8}
+   },
+   "proef": ["nabil_kan_niet_weg", "nabil_kijk_wat_hier_staat", "nabil_slagtand_twee", "nabil_ze_bedoelen_mij", "nabil_waar_is_mijn_pet", "nabil_roep_jij_ze", "nabil_laarzen", "nabil_niemand_schreef", "nabil_schrijf_je_slagtand"],
+   "luister": ["nabil_slagtand_twee", "nabil_kan_niet_weg", "nabil_waar_is_mijn_pet", "nabil_roep_jij_ze"],
+   "zoek": [
+    "A shy gentle giant in a children's audiobook, man with a very deep soft bass voice, polite, kind, slow and clear, clear recording",
+    "A big gentle elephant in a children's audiobook, male, deep low resonant voice, soft-spoken, courteous, careful, slow and clear, clear recording",
+    "A large modest man with a hushed low velvety bass voice narrating a children's audiobook, humble, friendly, slow and clear, natural, clear recording",
+    "A polite harbour master in a children's audiobook, man with a very low warm bass voice, soft, formal, unhurried, natural, clear recording",
+    "A gentle giant, deep low rounded voice, warm, slow, kind and a little sad, natural, children's audiobook, clear recording",
+    "A big man who is afraid to be too loud, deep soft bass voice, tender, polite, slow and clear, children's audiobook, clear recording",
+    "A wise calm man with a deep low bass voice narrating a children's audiobook, soft, patient, slow and clear, natural, clear recording",
+    "An old gentle man with a very deep bass voice narrating a children's audiobook, soft, polite, slow and clear, natural, clear recording",
+    "A big calm man with an extremely deep soft bass voice narrating a children's audiobook, gentle, courteous, slow, natural, clear recording",
+    "A kind heavy man with a deep dark bass voice narrating a children's audiobook, quiet, humble, slow and clear, natural, clear recording"]
+  },
+  "rana": {
+   "gekozen": "rana-1", "snel": [3.6, 5.2], "top": 430, "kind": true,
+   "anker": "Hoi. Ik zit hier, hier boven. Kom je ook? Ik weet een heel goed plekje. Maar niet doorvertellen, hoor, want het is geheim. Kijk, zo glijd je naar beneden. Leuk, hè?",
+   "stemmen": {
+    "rana-1": {"wat": "een kind van een jaar of zeven: helder, vrolijk, een beetje brutaal", "hz": 295, "mos": 2.9, "toonhoogte": [270, 320], "omschrijving": "A little girl with a small warm voice playing a cheeky kitten in a children's audiobook, quick, amused, natural, clear recording", "zaad": 1009, "tempo": 1.0},
+    "rana-2": {"wat": "een jonger kind: kleiner en hoger", "hz": 338, "mos": 2.7, "toonhoogte": [310, 360], "omschrijving": "A little girl with a small warm voice playing a cheeky kitten in a children's audiobook, quick, amused, natural, clear recording", "zaad": 1007, "tempo": 1.0},
+    "rana-3": {"wat": "een jonge vrouw die een klein meisje speelt: vlug en licht", "hz": 350, "mos": 3.0, "toonhoogte": [330, 380], "omschrijving": "A young woman with a small light voice voicing a cheeky kitten in a children's audiobook, amused, warm, natural, clear recording", "zaad": 1010, "tempo": 0.96}
+   },
+   "proef": ["rana_mijn_hut", "rana_nog_een_keer", "rana_niet_weggaan", "rana_mijn_knijpers", "rana_niemand_weet", "rana_niet_verder_vertellen", "rana_ja_ja_ja", "rana_daar_varen_de_bootjes", "rana_thee_op_het_dak"],
+   "luister": ["rana_mijn_hut", "rana_nog_een_keer", "rana_niet_weggaan", "rana_niemand_weet"],
+   "zoek": [
+    "A witty little girl with a low soft voice narrating a children's audiobook, calm, amused, clear, natural, clear recording",
+    "A clever small kitten in a children's audiobook, girl with a warm low slightly husky voice, playful, sure of herself, natural, clear recording",
+    "A cheeky ten-year-old girl narrating a children's audiobook, medium-low clear voice, dry humour, amused, natural, clear recording",
+    "A young woman with a small light voice voicing a cheeky kitten in a children's audiobook, amused, warm, natural, clear recording",
+    "A wise-cracking little girl in a children's audiobook, soft medium voice, relaxed, smiling, self-assured, natural, clear recording",
+    "A dry-witted woman voicing a naughty little kitten in a children's audiobook, light young voice, calm, amused, natural, clear recording",
+    "A twelve-year-old girl reading a children's audiobook, clear natural medium voice, confident, playful, smiling, clear recording",
+    "A little girl telling a funny secret in a children's audiobook, soft low child voice, amused, unhurried, natural, clear recording",
+    "A small girl of seven with a light clear voice playing a cheeky kitten in a children's audiobook, amused, warm, natural, clear studio recording",
+    "A clever small kitten in a children's audiobook, seven-year-old girl with a warm voice, playful, sure of herself, natural, clear recording",
+    "A little girl with a small warm voice playing a cheeky kitten in a children's audiobook, quick, amused, natural, clear recording",
+    "A young woman with a small light child-like voice playing a cheeky little kitten in a children's audiobook, amused, warm, quick, natural, clear recording"]
+  }
+ },
+ "klank": ["Bij, huis, deur, weg, meel.", "Mij, kuiken, neus, goed, schip.", "Tijd, uil, vuur, dag, boot.", "Klein, muis, sleutel, gieter, zee."],
+ "zin": {"Stip!": "Stip.", "Tik op Rana.": "Tik op, Rana.", "Bij Baba.": "Bij, Baba.", "Knijpers. Voor Rana.": "Knijpers. Voor, Rana."},
+ "spreek": {"meeuw": "mee-uw", "roetsj": "roetch", "Roetsj": "Roetch"},
+ "gelijk": [["hoi", "hoy", "hoei"], ["hij", "hi"], ["he", "hé", "hè", "heh", "hee", "hey"], ["baa", "ba", "bah"], ["alif", "allif", "alief", "aliff", "allief", "aliv"], ["baba", "baaba", "baabaa", "babá"], ["nabil", "nabiel", "nabiël"], ["thee", "tee", "t"], ["je", "ye", "juh"], ["zeilbootje", "zijlbootje"], ["o", "oh", "ooh"], ["slagtand", "slachtand", "slag tand", "slacht tand", "slachttand", "slachthand"], ["roetsj", "roetch", "roetje", "roets", "roetsch", "roetsh", "rutsch", "rutsj", "rooch"], ["tjonge", "chonge", "djonge"], ["landde", "landen", "lande", "land de"], ["ei", "ij"], ["sjouw", "sjou"], ["voor", "for"], ["rana", "ranna", "raana"]]
+}

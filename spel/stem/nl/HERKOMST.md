@@ -1,9 +1,18 @@
-# De stem van Stip
+# De Nederlandse stemmen
 
-**Dit is geen mens.** De stem is door een computer gemaakt met VoxCPM2 van OpenBMB (code en gewichten Apache-2.0), op een eigen computer. Ze is ontworpen uit een omschrijving ("een jonge vrouw, licht, warm, levendig"): er is niemand voor opgenomen, en er is geen bestaande stem nagedaan.
+**Dit zijn geen mensen.** Alle stemmen zijn door een computer gemaakt met VoxCPM2 van OpenBMB (code en gewichten Apache-2.0), op een eigen computer. Ze zijn ontworpen uit een omschrijving: er is niemand voor opgenomen, en er is geen bestaande stem nagedaan.
 
-In de aftiteling hoort: "De stem van Stip: VoxCPM2 (OpenBMB, Apache-2.0), door een computer."
+| wie | hoe ze klinkt |
+|---|---|
+| Stip, het maatje | een jonge vrouw: licht, warm, levendig |
+| Baba, de bordenschilder | een man van rond de vijftig: warm, rustig, met veel melodie |
+| Rana, zijn dochter | een kind van een jaar of zeven: helder, vrolijk, een beetje brutaal |
+| Nabil, de havenmeester | een grote man die zacht praat: laag, rond, beleefd |
 
-De Arabische namen in haar zinnen (Baa, Alif, Baba, Nabil) zegt ze ook zelf, in het Arabisch van school: `../ar/HERKOMST.md`.
+Van welke omschrijving elke stem komt staat in `gereedschap/stem/stemmen.json`.
+
+In de aftiteling hoort: "De stemmen van Stip, Baba, Rana en Nabil: VoxCPM2 (OpenBMB, Apache-2.0), door een computer."
+
+Deze stemmen zeggen de Nederlandse woorden. Een letter of een Arabisch woord midden in een zin ("Hij heet Baa.") zegt de Arabische stem: `../ar/HERKOMST.md`. Zo'n zin zit hier in stukjes: `hij_heet_baa-1.ogg` is "Hij heet". Alleen de namen Baba, Nabil en Rana zeggen ze zelf, op zijn Arabisch, in het Arabisch van school.
 
 Hoe elke zin gemaakt en nageluisterd is staat in `../LEESMIJ.md`; de getallen per zin staan in `gereedschap/stem/gemaakt.json`. De opnames zelf vallen onder de licentie van het spel (GPL-3.0-or-later).

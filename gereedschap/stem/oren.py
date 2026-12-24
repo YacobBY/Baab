@@ -112,9 +112,9 @@ class Oren:
         """Zoals de luisteraars het gewend zijn: een volwassen stem, met een beetje kamer eromheen. -> (geluid, hoeveel trager)"""
         import librosa
         r = anders * (min(1., max(.75, LAAG / hz)) if hz else .85); a = np.asarray(a16, np.float32); a = librosa.resample(a, orig_sr=16000 * r, target_sr=16000) if r < .99 else a; x = np.pad(a / max(1e-6, np.abs(a).max()) * .5, int(RAND * 16000)); return (x + np.random.default_rng(1).normal(0, .0022, len(x))).astype(np.float32), 1 / r
-    def keur(s, a16, K, hz=0, tot=None, keer=1):
-        """-> goed = hoeveel van de drie de goede klanken het liefst horen, marge = hoeveel liever (gemiddeld, in log-kans, per luisteraar hoogstens 6), fout = wat hij anders liever hoort. keer=3: drie keer luisteren, net iets lager en hoger afgespeeld; dan hangt het niet van een toevalletje af."""
-        F = fout_kan(K, tot); hoort, marge, fout = {}, {}, {}; A = [s.bied(a16, hz, x)[0] for x in (1., .94, 1.06)[:keer]]
+    def keur(s, a16, K, hz=0, tot=None, keer=1, laat=()):
+        """-> goed = hoeveel van de drie de goede klanken het liefst horen, marge = hoeveel liever (gemiddeld, in log-kans, per luisteraar hoogstens 6), fout = wat hij anders liever hoort. keer=3: drie keer luisteren, net iets lager en hoger afgespeeld; dan hangt het niet van een toevalletje af. laat = fouten waar niet op gelet wordt ("n wordt m")"""
+        F = {x: y for x, y in fout_kan(K, tot).items() if not x.startswith(tuple(laat) or "-")}; hoort, marge, fout = {}, {}, {}; A = [s.bied(a16, hz, x)[0] for x in (1., .94, 1.06)[:keer]]
         for n, o in s.o.items():
             L = [o.kans(a) for a in A]; g = np.mean([o.past(k, K) for k in L]); f = {x: float(np.mean([o.past(k, y) for k in L])) for x, y in F.items()}; x = max(f, key=f.get); hoort[n], marge[n], fout[n] = o.lees(L[0]), round(float(g - f[x]), 1), x
         return dict(goed=sum(m > 0 for m in marge.values()), marge=round(float(np.mean([min(6, max(-12, m)) for m in marge.values()])), 1), per=marge, hoort=hoort, fout={n: x for n, x in fout.items() if marge[n] <= 0})
@@ -170,17 +170,17 @@ def klinkers(w, sr, val=14):
         if (j - i) * STAP > .04: r.append([i * STAP, j * STAP])
         i = j + 1
     return r
-def tonen(w, sr, van, tot):
-    """F1 en F2 in het midden van een klinker. Een lichte, open aa: F1 hoog, en F2 bijna twee keer zo hoog."""
+def tonen(w, sr, van, tot, hz=286):
+    """F1 en F2 in het midden van een klinker. Een lichte, open aa: F1 hoog, en F2 bijna twee keer zo hoog. hz = hoe hoog de stem is: bij een man liggen ze lager, en dan zoek je lager."""
     import parselmouth; s = parselmouth.Sound(np.asarray(w, np.float64), sr); b = None; t = np.linspace(van + .3 * (tot - van), van + .7 * (tot - van), 11)
-    for hoog in range(5000, 6800, 250):
+    for hoog in range(5000, 6800, 250) if hz > 165 else range(4000, 5600, 250):
         f = s.to_formant_burg(time_step=.005, max_number_of_formants=5, maximum_formant=hoog, window_length=.025); q = np.array([[f.get_value_at_time(n, x) for x in t] for n in (1, 2)])
         if not np.isnan(q).any() and (b is None or (v := np.var(np.log(q), 1).sum()) < b[0]): b = (np.var(np.log(q), 1).sum(), *np.median(q, 1))
     return (round(float(b[1])), round(float(b[2]))) if b else (0, 0)
-def rek(w, sr, van, tot, keer):
+def rek(w, sr, van, tot, keer, hz=286):
     """Alleen dit stukje langer of korter, trilling voor trilling; toon en klank blijven (Praat, overlap-add)."""
     import parselmouth; from parselmouth.praat import call, run
-    run("random_initializeWithSeedUnsafelyButPredictably (1)"); s = parselmouth.Sound(np.asarray(w, np.float64), sr); m = call(s, "To Manipulation", .005, 100, 650); d = call(m, "Extract duration tier"); e = .0005
+    run("random_initializeWithSeedUnsafelyButPredictably (1)"); s = parselmouth.Sound(np.asarray(w, np.float64), sr); m = call(s, "To Manipulation", .005, *((100, 650) if hz > 200 else (max(45, .5 * hz), 3.2 * hz))); d = call(m, "Extract duration tier"); e = .0005
     for t, f in ((0., 1.), (max(e, van - e), 1.), (van, keer), (tot, keer), (tot + e, 1.)): call(d, "Add point", t, f)
     call([m, d], "Replace duration tier"); return call(m, "Get resynthesis (overlap-add)").values[0]
 def randen(w, sr, in_=.004, uit_=.010):

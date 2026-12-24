@@ -4,6 +4,7 @@
   naluisteren.py spel/stem/ar                       elke klank: hoe vaak horen ze precies de goede medeklinkers, en wat schrijven ze op
   naluisteren.py --kies naam_baa <map met pogingen>  verschillende pogingen van een klank op volgorde: de duidelijkste eerst
 Elk geluid klinkt vijf keer, net iets anders (ruis, stilte, tempo), en dat op haar eigen toon en nog eens lager. Lager zijn ze gewend, maar een b die op een d lijkt hoor je alleen op haar eigen toon.
+Een klank die niet in de lijst DOEL staat kan hij niet beoordelen: die noemt hij, en dan eindigt hij met een fout. Zet hem er dan eerst bij.
 Een luisteraar is geen mens. Een th schrijven ze ook bij een lerares vaak op als s of f, en een losse n of een heel korte klank zegt ze weinig. Haalt iets hier weinig, leg er dan een opname van een mens naast.
 Nodig: torch, transformers, soundfile, scipy en ffmpeg; de eerste keer haalt het 3,5 GB aan modellen op (HF_HOME = waar ze komen). Met een grafische kaart kost een klank twee tellen, zonder tien."""
 import glob, json, math, os, re, subprocess, sys, unicodedata, warnings; warnings.filterwarnings("ignore")
@@ -14,8 +15,10 @@ WIE = {"ipa": ("facebook/wav2vec2-lv-60-espeak-cv-ft", "ae45363bf3413b374fecd9dc
 DOEL = {"naam_alif": "l f", "naam_baa": "b", "naam_taa": "t", "naam_thaa": "th", "naam_djiem": "dj m", "naam_chaa": "kh", "naam_daal": "d l", "naam_dhaal": "dh l", "naam_raa": "r", "naam_zaaj": "z y", "naam_sien": "s n", "naam_sjien": "sh n", "naam_ghajn": "gh y n",
         "naam_qaaf": "q f", "naam_kaaf": "k f", "naam_laam": "l m", "naam_miem": "m m", "naam_noen": "n n", "naam_waaw": "w w", "naam_jaa": "y", "klank_alif": "", "klank_baa": "b", "klank_noen": "n", "klank_raa": "r", "stuk_ba": "b", "stuk_baa": "b", "stuk_na": "n", "stuk_naa": "n",
         "stuk_ra": "r", "stuk_raa": "r", "woord_baab": "b b", "woord_naar": "n r", "woord_naab": "n b", "woord_ranaa": "r n", "woord_baabaa": "b b"}      # alleen de medeklinkers: daar gaat het mis. Een w of j telt alleen bij de letters die zo klinken
+HIKJE = {f"naam_{x}" for x in "baa taa thaa chaa raa jaa".split()}      # deze eindigen op een hamza; bij al het andere hoort het geluid open te eindigen
 BUCKWALTER = {"^": "th", "v": "th", "j": "dj", "x": "kh", "*": "dh", "$": "sh", "&": "D", "E": "3", "g": "gh", **{k: k for k in "bptHdrzsSDTZfqklmnhwy"}}
-IPA = [("d͡ʒ", "dj"), ("dʒ", "dj"), ("ɟ", "dj"), ("t͡ʃ", "tsj"), ("tʃ", "tsj"), ("ʒ", "zj"), ("θ", "th"), ("ð", "dh"), ("χ", "kh"), ("x", "kh"), ("ç", "kh"), ("ɣ", "gh"), ("ʁ", "gh"), ("ʃ", "sh"), ("ʂ", "sh"), ("ɕ", "sh"), ("ħ", "H"), ("ɖ", "d"), ("ŋ", "n"), ("ɳ", "n"), ("ɾ", "r"), ("ɹ", "r"), ("ɻ", "r"), ("j", "y"), *((k, k) for k in "bpdtkqgfvszlmnrhw")]
+# wat er van een teken overblijft na het ontleden: van ç een c
+IPA = [("d͡ʒ", "dj"), ("dʒ", "dj"), ("ɟ", "dj"), ("t͡ʃ", "tsj"), ("tʃ", "tsj"), ("ʒ", "zj"), ("θ", "th"), ("ð", "dh"), ("χ", "kh"), ("x", "kh"), ("c", "kh"), ("ɣ", "gh"), ("ʁ", "gh"), ("ʃ", "sh"), ("ʂ", "sh"), ("ɕ", "sh"), ("ħ", "H"), ("ɖ", "d"), ("ʈ", "t"), ("ɡ", "g"), ("ŋ", "n"), ("ɳ", "n"), ("ɾ", "r"), ("ɹ", "r"), ("ɻ", "r"), ("j", "y"), *((k, k) for k in "bpdtkqgfvszlmnrhw")]
 VERSIES = ((.25, -55, 1.), (.4, -50, 1.), (.6, -60, 1.), (.3, -50, .95), (.5, -55, 1.05))      # stilte eromheen (s), ruis (dB), tempo
 LAAG = .72
 
@@ -26,8 +29,9 @@ def medeklinkers(wie, tekst):
     while i < len(t): a, b = next(((a, b) for a, b in IPA if t.startswith(a, i)), (t[i], None)); uit += [b] if b else []; i += len(a)
     return uit
 def goed(klank, wie, tekst):
-    """Precies de goede medeklinkers? Een w of j halverwege telt niet: die schrijven ze vaak bij een lange oe of ie."""
-    wens, r = DOEL[klank].split(), medeklinkers(wie, tekst); los = lambda l: [k for k in l if k not in ("w", "y")]; return los(r) == los(wens) and (not wens or r[:1] == wens[:1])
+    """Precies de goede medeklinkers? Een w of j halverwege telt niet: die schrijven ze vaak bij een lange oe of ie. Aan het eind van zaaj en waaw wel, of een ie of oe die er zo klinkt."""
+    wens, r = DOEL[klank].split(), medeklinkers(wie, tekst); los = lambda l: [k for k in l if k not in ("w", "y")]; eind = len(wens) < 2 or wens[-1] not in ("w", "y") or r[1:] and r[-1] == wens[-1] or tekst.replace(" ", "").endswith({"y": ("i", "iː", "ɪ", "ii"), "w": ("u", "uː", "ʊ", "uu")}[wens[-1]])
+    return los(r) == los(wens) and (not wens or r[:1] == wens[:1]) and eind
 def hamza(wie, tekst): return tekst.rstrip().endswith({"ipa": "ʔ", "klank": "<", "letter": "'"}[wie])
 def lees(pad, laag):
     hz = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=sample_rate", "-of", "csv=p=0", pad], capture_output=True, text=True, check=True).stdout)
@@ -47,8 +51,8 @@ class Luisteraar:
 
 if __name__ == "__main__":
     A = sys.argv[1:]; kies = A.pop(1) if A[:1] == ["--kies"] else None; A = A[1:] if kies else A
-    B = [p for a in A for p in (sorted(q for x in ("ogg", "wav", "flac") for q in glob.glob(f"{a}/*.{x}")) if os.path.isdir(a) else [a])]; id_ = lambda p: kies or os.path.splitext(os.path.basename(p))[0]; B = [p for p in B if id_(p) in DOEL]
-    if not B: sys.exit(__doc__)
+    B = [p for a in A for p in (sorted(q for x in ("ogg", "wav", "flac") for q in glob.glob(f"{a}/*.{x}")) if os.path.isdir(a) else [a])]; id_ = lambda p: kies or os.path.splitext(os.path.basename(p))[0]; weg = [p for p in B if id_(p) not in DOEL]; B = [p for p in B if id_(p) in DOEL]
+    if not B and not weg: sys.exit(__doc__)
     G = {(p, laag): lees(p, laag) for p in B for laag in (0, 1)}; R = {p: dict(goed=[0, 0], hamza=0, zegt=[]) for p in B}; n = len(WIE) * len(VERSIES)
     for w in WIE:
         o = Luisteraar(w)
@@ -56,4 +60,5 @@ if __name__ == "__main__":
             t = [o.hoor(versie(x, k)) for k in range(len(VERSIES))]; R[p]["goed"][laag] += sum(goed(id_(p), w, y) for y in t); R[p]["hamza"] += sum(hamza(w, y) for y in t); R[p]["zegt"].append(f"{w}{' laag' * laag} {Counter(t).most_common(1)[0][0]}")
         del o
     print(f"{'':28} goed van de {n}: op haar toon, en lager;  een hamza aan het eind, van {2 * n}")
-    for p, r in sorted(R.items(), key=lambda q: -(sum(q[1]["goed"]) + .3 * q[1]["hamza"]) if kies else (sum(q[1]["goed"]), q[0])): print(f"{os.path.splitext(os.path.basename(p))[0]:28} {r['goed'][0]:2} {r['goed'][1]:2}   {r['hamza']:2}   " + " | ".join(r["zegt"]))
+    for p, r in sorted(R.items(), key=lambda q: -(sum(q[1]["goed"]) + (.3 if kies in HIKJE else -.3) * q[1]["hamza"]) if kies else (sum(q[1]["goed"]), q[0])): print(f"{os.path.splitext(os.path.basename(p))[0]:28} {r['goed'][0]:2} {r['goed'][1]:2}   {r['hamza']:2}   " + " | ".join(r["zegt"]))
+    if weg: sys.exit("NIET BELUISTERD, want deze staan niet in DOEL (bovenin dit script): " + " ".join(sorted(os.path.basename(p) for p in weg)))
