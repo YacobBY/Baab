@@ -2,7 +2,7 @@
 extends RefCounted
 ## Bakt een nieuw dier (kern/dieren/<id>.gd) naar een eigen vel, en kijkt het na. `bak.sh dier <id>` en `bak.sh portret <id>`.
 ##   dieren/<id>.png + .json      platen <id>/<houding>/<richting 0..3>, rollen en anker van dat dier
-##   portretten/<id>.png + .json  platen <id>/<gevoel>/<mond 0|1|2|dicht>
+##   portretten/<id>.png + .json  platen <id>/<gevoel>/<mond 0|1|2|dicht>, en `anker` als het portret een `static func ankers()` heeft
 ## Het spel vindt ze vanzelf (Platen zoekt op naam; onderdelen/dieren.gd maakt dezelfde vellen voor de dieren uit gasten_rollen.gd).
 const Dier := preload("res://kern/dier.gd")
 const Portret := preload("res://kern/dier_portret.gd")
@@ -37,7 +37,7 @@ static func dier(id: String, map: String) -> void:
 	for h: String in Dier.OOK.merged(ook):
 		for r in 4: at.ook("%s/%d" % [h if "/" in h else "%s/%s" % [id, h], r], "%s/%s/%d" % [id, ook.get(h, Dier.OOK.get(h)), r])
 	_kijk_na(id, beeld)
-	at.bewaar(map, id, 768, {"rollen": {id: {"dier": id, "pak": "", "loop": Maat.loop(d.geg["loop"])}}, "anker": anker})
+	at.bewaar(map, id, 768, {"rollen": {id: {"dier": id, "pak": "", "loop": Maat.loop(d.geg["loop"])}.merged(d.geg.get("rol", {}))}, "anker": anker})
 
 static func portret(id: String, map: String) -> void:
 	var at := Atlas.new()
@@ -53,7 +53,8 @@ static func portret(id: String, map: String) -> void:
 	if bron.get_script_method_list().any(func(f: Dictionary) -> bool: return f["name"] == "op"):
 		var op: Dictionary = bron.op()
 		for stuk: String in op: at.zet("%s/op/%s" % [id, stuk], op[stuk][0], op[stuk][1], op[stuk][2])
-	at.bewaar(map, id, 88 * 7 + 8)
+	var anker: Dictionary = bron.ankers() if bron.get_script_method_list().any(func(f: Dictionary) -> bool: return f["name"] == "ankers") else {}
+	at.bewaar(map, id, 88 * 7 + 8, {"anker": anker} if not anker.is_empty() else {})
 
 ## De fouten die je op een vel makkelijk over het hoofd ziet.
 static func _kijk_na(id: String, beeld: Dictionary) -> void:

@@ -9,7 +9,7 @@ const Gasten := preload("res://kern/gasten.gd")
 const Bouw := preload("res://kern/plekbouw.gd")
 const PAPIER := Color("#FFF7EC")
 const DIEREN := ["konijn", "kangoeroe", "gans", "hond", "poes"]      ## wie er tegenover de vos staat, per plek een ander
-const MAATJE := "muis"
+const MAATJE := "stip"
 
 var j := {}
 var platen := {}
@@ -90,8 +90,13 @@ func _hoogte(l: Array) -> int:
 	for q: Image in l: h = maxi(h, q.get_height())
 	return h
 
+## Stip komt uit het spel zelf (haar model staat in kern/dieren/), een ander dier uit gasten.gd.
 func _dier(soort: String, houding: String, rot: int) -> Art.Plaat:
 	var sl := "%s/%s/%d" % [soort, houding, rot]
+	if not dieren.has(sl) and soort == MAATJE:
+		var pad := ProjectSettings.globalize_path("res://").path_join("../../spel/beeld/dieren/" + soort)
+		var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pad + ".json")).platen[sl]
+		dieren[sl] = Art.Plaat.new(_laad(pad + ".png").get_region(Rect2i(q.x, q.y, q.b, q.h)), q.dx, q.dy)
 	if not dieren.has(sl): dieren[sl] = Gasten.plaat(soort, houding, rot)
 	return dieren[sl]
 

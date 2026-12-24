@@ -45,6 +45,7 @@ var _kas := ["", {}]              ## vier richtingen achter elkaar: een keer bou
 ## ook       andere namen voor een houding: {"gaap": "gaapA"}. Met een @ erin is het alsof hij iets anders aanheeft: {"baba@theepot/loopA": "theepot_loopA"}; het spel
 ##           laat dan `baba@theepot` lopen, praten en knipperen zoals elk ander dier
 ## alleen_voor   houdingen die niemand van achteren ziet: [...]
+## rol       wat er in de .json bij hem moet staan, behalve hoe hij loopt: {"uiterlijk": "A"}
 ## los       houdingen als bij `eigen` die niet in het vel van het dier komen: voor een losse plaat (onderdelen/figuren.gd)
 ## plek      de plek op het kijkvel (moet drie staplekken hebben)
 func gegevens() -> Dictionary: return {}

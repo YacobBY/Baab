@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/kijkvel.gd"
 ## Het kijkvel van een nieuw dier, uit wat er gebakken is. Aangeroepen door `keur.sh dier <id>`:  -- <id> <uit.png> <map beeld> <map plekken>
-## Op een echte plek met het konijn en de muis erbij, alle portretten (gevoel x mond), naast de andere dieren, en alle houdingen in vier richtingen, op 1x en 2x. En in
+## Op een echte plek met het konijn en Stip erbij, alle portretten (gevoel x mond), naast de andere dieren, en alle houdingen in vier richtingen, op 1x en 2x. En in
 ## <uit>-3x-<nr>.png alle houdingen op 3x: daar zie je elk beeldpunt.
 const Dier := preload("res://kern/dier.gd")
 const Portret := preload("res://kern/dier_portret.gd")
@@ -17,7 +17,7 @@ func _uit(a: Dictionary, naam: String) -> Art.Plaat:
 	var q: Dictionary = a.platen[naam]
 	return Art.Plaat.new(a.vel.get_region(Rect2i(q.x, q.y, q.b, q.h)), q.dx, q.dy)
 
-## Op de plek: het nieuwe dier op de plek van de speler, konijn en muis op de twee staplekken het dichtst daarbij.
+## Op de plek: het nieuwe dier op de plek van de speler, konijn en Stip op de twee staplekken het dichtst daarbij.
 func _bezetting() -> Array:
 	var namen: Array = j.staan.keys()
 	var kern := "speler" if j.staan.has("speler") else str(namen[0])
@@ -25,7 +25,7 @@ func _bezetting() -> Array:
 	namen.sort_custom(func(a, b): return Vector2(j.staan[a][0] - j.staan[kern][0], j.staan[a][1] - j.staan[kern][1]).length() < Vector2(j.staan[b][0] - j.staan[kern][0], j.staan[b][1] - j.staan[kern][1]).length())
 	for n: String in [kern] + namen.slice(0, 2): j.staan[n][2] = {1: 0, 2: 3}.get(int(j.staan[n][2]), int(j.staan[n][2]))       # van voren
 	var uit := [[kern, id]]
-	for i in mini(2, namen.size()): uit.append([namen[i], ["konijn", "muis"][i]])
+	for i in mini(1 if id == MAATJE else 2, namen.size()): uit.append([namen[i], ["konijn", MAATJE][i]])
 	return uit
 
 func _maak(id_: String, uit: String) -> void:
@@ -53,7 +53,8 @@ func _maak(id_: String, uit: String) -> void:
 	var vh := (doos.size.y + 4) * M
 	var pb: int = plek.get_width() * M
 	var ph: int = plek.get_height() * M
-	var breed := 8 + pb + 8 + 7 * (88 * M + 4) + 8
+	var gevoel := Portret.gevoelens(id)
+	var breed := 8 + pb + 8 + gevoel.size() * (88 * M + 4) + 8
 	var per := maxi(1, (breed - 8) / (4 * vb + 12))
 	var top := 26 + maxi(ph, 4 * (97 * M + 12)) + 8
 	var rij := 90 * M
@@ -65,16 +66,17 @@ func _maak(id_: String, uit: String) -> void:
 	img.fill(PAPIER)
 	Teken.schrijf(img, id, 8, 6, Color("#4A3F47"), 2)
 	_groot(img, plek, 8, 26)
-	for g in Portret.GEVOEL.size():
+	for g in gevoel.size():
 		for m in 4:
 			var x := 16 + pb + g * (88 * M + 4)
 			var y := 26 + m * (97 * M + 12)
 			img.fill_rect(Rect2i(x, y, 88 * M, 97 * M), Color("#FBEAD4"))
-			_groot(img, _uit(po, "%s/%s/%s" % [id, Portret.GEVOEL[g], ["0", "1", "2", "dicht"][m]]).img, x, y)
-			Teken.schrijf(img, "%s %s" % [Portret.GEVOEL[g], ["0", "1", "2", "dicht"][m]], x + 2, y + 2)
+			_groot(img, _uit(po, "%s/%s/%s" % [id, gevoel[g], ["0", "1", "2", "dicht"][m]]).img, x, y)
+			Teken.schrijf(img, "%s %s" % [gevoel[g], ["0", "1", "2", "dicht"][m]], x + 2, y + 2)
 	# naast de andere dieren
 	img.fill_rect(Rect2i(8, top, breed - 16, rij), GRAS)
-	var stand := [["poes", 3], ["konijn", 0], [id, 0], [id, 3], ["muis", 0], ["vos", 3], ["konijn", 1], [id, 1], [id, 2], ["muis", 2], ["hond", 3]]
+	var stand := [["poes", 3], ["konijn", 0], [id, 0], [id, 3], [MAATJE, 0], ["vos", 3], ["konijn", 1], [id, 1], [id, 2], [MAATJE, 2], ["hond", 3]]
+	if id == MAATJE: stand = stand.filter(func(q: Array) -> bool: return q[0] != MAATJE) + [[id, 0], [id, 3], [id, 1], [id, 2]]
 	for i in stand.size():
 		var p := _dier(stand[i][0], "rust", stand[i][1])
 		_groot(img, p.img, 8 + int((i + 0.5) * (breed - 16) / stand.size()) + p.dx * M, top + 74 * M + p.dy * M)

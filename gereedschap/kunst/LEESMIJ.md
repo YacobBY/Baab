@@ -21,7 +21,8 @@ bekijken. Nodig: Godot 4.7.2 en Node. Het gereedschap komt uit Leesspel; hier st
 | `beeld/dieren/baba.*` `rana.*` `nabil.*` `nabil@kaal.*`, en dezelfde namen in `beeld/portretten/` | Baba, Rana, en Nabil met en zonder pet | `./keur.sh dier baba` (`kern/dieren/baba.gd` en `baba_portret.gd`, enzovoort) |
 | `beeld/figuren.*` | losse platen van die drie: Nabils hoofd boven een rand, zijn slurf eroverheen, Baba in zijn raam, Rana's oren en staart ... | `./bak.sh figuren` |
 | `beeld/dieren/olifant.*` | de olifant van Leesspel, waar Nabil op voortbouwt | `./bak.sh dier olifant` |
-| `beeld/dieren/konijn.*` en `muis.*`, `beeld/portretten/muis.*` | jij en Stip | komen uit Leesspel: zie "Een van de zes in het spel" |
+| `beeld/dieren/stip.*`, `beeld/portretten/stip.*` | Stip, de springmuis, met een gouden stip aan haar staart | `./keur.sh dier stip` (`kern/dieren/stip.gd` en `stip_portret.gd`) |
+| `beeld/dieren/konijn.*` | jij | komt uit Leesspel: zie "Een van de zes in het spel" |
 | `beeld/gemeen.*` | sterretjes, blaadjes, druppels, en de schaduw onder iets dat ligt | komt uit Leesspel. Opnieuw bakken lukt hier niet: `onderdelen/gemeen.gd` wil de map `kleren/`, en die is daar gebleven |
 
 - **Twee keer bakken geeft precies dezelfde bestanden.** Zegt git daarna dat er iets veranderd is dat jij niet veranderde, zoek dan eerst uit waarom.
@@ -45,7 +46,7 @@ cp -r sjabloon plekken/<id>      # een kale kamer die al goedgekeurd wordt; voor
 ./keur.sh <id>                   # bakt, keurt, en maakt tmp/keur/<id>.png en <id>-telefoon.png; een paar tellen
 ```
 
-**Bekijk beide plaatjes echt**, verbeter, en herhaal tot `keur.sh` GOED zegt en je er zelf in zou willen rondlopen. Op het vel staan een vos, nog een dier en een muis in plaats van wie er straks
+**Bekijk beide plaatjes echt**, verbeter, en herhaal tot `keur.sh` GOED zegt en je er zelf in zou willen rondlopen. Op het vel staan een vos, nog een dier en Stip, in plaats van wie er straks
 loopt. Alles mag tegelijk met anderen draaien; `./keur.sh alles` doet alle plekken. Wat gedeeld is staat in **`LIJST.md`**: kijk daar eerst, met `texturen.png`, `voorwerpen-erf.png`,
 `voorwerpen-hout.png`, `voorwerpen-bomen.png` en `voorwerpen-natuur.png` ernaast.
 
@@ -60,7 +61,7 @@ loopt. Alles mag tegelijk met anderen draaien; `./keur.sh alles` doet alle plekk
 - Het beeld is 270 x 360 kunstpixels (breder mag: 405 of 540, dan schuift het beeld mee). Op een telefoon is een kunstpixel 4/3 eenheid: ongeveer 4 x 4 echte pixels.
 - Voxel (x, y, z): x gaat naar rechtsonder, z naar linksonder, y omhoog. Pixel = `o + ((x - z) * 2, x + z - 2y)`.
 - Terug: voor een pixel (px, py) op de grond is `s = py - o.y`, `d = (px - o.x) / 2`, en dan `x = (s + d) / 2`, `z = (s - d) / 2`. In `plek.gd` doen `pixel()` en `voxel()` dat voor je.
-- Het konijn is in rust 49 x 58 kunstpixels, Stip 39 x 41, Baba 46 x 64, Rana 42 x 43, en Nabil 74 x 61: die is de helft breder dan jij, en met zijn slurf vooruit nog wat meer. Een deur is 14 tot 20 voxels breed en ongeveer 28 hoog, een boom 45 tot 60 hoog.
+- Het konijn is in rust 49 x 58 kunstpixels, Stip 45 x 41 met haar staart (in een sprong 57 breed), Baba 46 x 64, Rana 42 x 43, en Nabil 74 x 61: die is de helft breder dan jij, en met zijn slurf vooruit nog wat meer. Een deur is 14 tot 20 voxels breed en ongeveer 28 hoog, een boom 45 tot 60 hoog.
 - **Waar je op tikt is minstens 36 x 36 kunstpixels** (48 x 48 eenheden). Is het ding kleiner, geef het grapje dan een eigen `vlak`. `keur.sh` is daar minder streng in; een proef meet het (`spel/tests/test_kade.gd`).
 - **Laat vier pixels tussen twee tikvlakken:** het spel maakt elk vlak rondom twee pixels ruimer.
 - **Op een staande tablet** ligt de balk met Stip en de tas over ruim een kwart van de plek, onderaan. Zet dus niemand lager dan rij 262.
@@ -214,10 +215,11 @@ Dat duurt een tel of tien, en voor een rond dier als de olifant ruim een halve m
 twee, naar `spel/beeld/dieren/<id>.png + .json` en `spel/beeld/portretten/<id>.png + .json`. Wie er praat staat in `figuren` in `spel/ui/portret.gd`: `"nabil": {"naam": "Nabil", "portret": "<id>",
 "plaat": "<id>"}`. Het spel laadt een vel pas als het dier in beeld komt.
 
-**Voortbouwen op een dier dat er al is** scheelt het meeste werk: laat het nieuwe bestand ervan erven, en verander alleen wat anders is. Drie voorbeelden:
+**Voortbouwen op een dier dat er al is** scheelt het meeste werk: laat het nieuwe bestand ervan erven, en verander alleen wat anders is. Vier voorbeelden:
 - `rana.gd` is de poes, kleiner gebouwd, met een grotere kop en een strik. Alle houdingen erft ze;
 - `nabil.gd` is de olifant met een ander lijf (`bouw`), een pet in plaats van een hoed (`_hoed()`), en een paar eigen houdingen. `nabil@kaal.gd` erft weer van hem en laat de pet weg;
-- `baba.gd` heeft de kop, de oren en de staart van de poes, op een eigen lijf dat rechtop staat (`_stand()`, `_lijf()`, `_arm()`, `_been()`).
+- `baba.gd` heeft de kop, de oren en de staart van de poes, op een eigen lijf dat rechtop staat (`_stand()`, `_lijf()`, `_arm()`, `_been()`);
+- `stip.gd` gebruikt van `muis_rond.gd` alleen hoe een kop knikt en waar de ogen, de neus en de mond zitten; al het andere is van haarzelf. Moet een gezicht in elke houding even scherp blijven, kijk dan naar `_kopstand()`: de kop schuift alleen hele beeldpunten op.
 
 - **Het lijf** (`<id>.gd`): `gegevens()` = kleuren, looptempo, ogen, kleding, eigen grapje; `model()` bouwt het lijf op het raster van de hond: x van staart naar
   neus (0 tot 29), y omhoog, z opzij (hart 7,5), voetpunt (13, 0, 7,5). Bouwstenen: `ell` (bol), `bx` (blok), `staaf`, `blad` (oor, vleugel), `hals`, `poten`,
@@ -246,26 +248,26 @@ twee, naar `spel/beeld/dieren/<id>.png + .json` en `spel/beeld/portretten/<id>.p
   in `dieren/olifant_portret.gd`; voor een snavel naar `_snavel` en `_vogel` in `kern/portret.gd`. Maak dan zelf `_mond` en `_poot`.
 - **Maat**: een dier is ongeveer 50 x 47 px in rust, rechtop hoogstens 70 hoog. Groot of klein maak je door het model groter of kleiner te bouwen, niet met een schaal.
 - **Kijk op het vel**: is hij in een oogopslag een ander dier dan zijn buren; zie je de ogen in elke houding; komen de voeten op dezelfde hoogte als die van het konijn;
-  is hij van achteren ook herkenbaar; past het portret bij het lijf? `LET OP` in de uitvoer noemt gelijke beeldjes en voeten naast het voetpunt.
+  is hij van achteren ook herkenbaar, en staat hij ook daar op al zijn voeten, recht boven zijn schaduw (Stip stond er eerst op een been); past het portret bij het lijf? `LET OP` in de uitvoer noemt gelijke beeldjes en voeten naast het voetpunt.
 - `"plek"` in `gegevens()` kiest de plek op het vel; bestaat die hier niet, dan wordt het de kade. Namen met een `_` ervoor (het sjabloon) komen niet in het spel maar in `tmp/kunst/beeld/`.
 
 ## Een van de zes in het spel (hond, poes, konijn, gans, vos, muis)
 
-Jij bent het konijn, Stip is de muis, Baba en Rana zijn een poes. Deze zes zijn ronde dieren (`kern/dier_rond.gd`), elk met een eigen bestand in `kern/gast/`: `konijn_rond.gd`, `muis_rond.gd`,
-`poes_rond.gd`, `hond_rond.gd`, `vos_glad.gd` en `gans.gd`. Ze komen uit Leesspel; het konijn en de muis in het spel zijn nog precies die van daar.
+Jij bent het konijn, Baba en Rana zijn een poes, en Stip gebruikt de houdingen van de muis voor haar kop. Deze zes zijn ronde dieren (`kern/dier_rond.gd`), elk met een eigen bestand in `kern/gast/`: `konijn_rond.gd`, `muis_rond.gd`,
+`poes_rond.gd`, `hond_rond.gd`, `vos_glad.gd` en `gans.gd`. Ze komen uit Leesspel; het konijn in het spel is nog precies dat van daar.
 
 **Zo zet je er een in het spel:** maak er een nieuw dier van, dat van hem erft. Dan geldt alles van hierboven ("Een dier maken"), en hoef je nergens een lijst bij te houden.
 
 ```gdscript
-# kern/dieren/stip.gd
+# kern/dieren/<id>.gd
 extends "res://kern/gast/muis_rond.gd"
 func gegevens() -> Dictionary: return super().merged({"loop": [1.5, 0.28, 1.8]}, true)      # wat je hier niet verandert is zoals bij de muis
 ```
 
-Het portret is net zo'n bestand (`kern/dieren/stip_portret.gd`): kijk in `rana_portret.gd` hoe die de poes uit `kern/portret.gd` gebruikt (`kind = "poes"`, dan kloppen neus en mond). Dat dit
-echt hetzelfde dier geeft is nagekeken: 112 platen van de muis en 120 van het konijn kwamen er zo tot op het beeldpunt uit zoals ze nu in het spel zitten.
+Het portret is net zo'n bestand (`kern/dieren/<id>_portret.gd`): kijk in `rana_portret.gd` hoe die de poes uit `kern/portret.gd` gebruikt (`kind = "poes"`, dan kloppen neus en mond). Dat dit
+echt hetzelfde dier geeft is nagekeken op het konijn: 120 platen kwamen er zo tot op het beeldpunt uit zoals ze nu in het spel zitten.
 
-**Verander je het dier zelf** (`poes_rond.gd`), dan verandert het voor iedereen die ervan erft: Baba en Rana. Bak die daarna allebei opnieuw. Zo kijk je naar de poes zonder schort of strik:
+**Verander je het dier zelf** (`poes_rond.gd`), dan verandert het voor iedereen die ervan erft: Baba en Rana. Bak die daarna allebei opnieuw. (`muis_rond.gd` en de mond en de blos van `muis` in `portret.gd`: Stip.) Zo kijk je naar de poes zonder schort of strik:
 
 ```bash
 cd gereedschap/kunst
@@ -280,7 +282,10 @@ cd gereedschap/kunst
 - **Een houding** is waar heup, kop, armen en voeten zijn. Bij de muis staat dat in `DOE`, bij de poes in `_stand()`, bij het konijn in `skelet()`; de rest komt uit `POSE` in `kern/gasten.gd`. Van achteren draait de kop een beetje van je weg
   (`achter`): zo zie je allebei de oren.
 - **Neus, ogen en snorharen** zijn losse pixels over het lijf heen: `_gezicht()`.
-- **Stip wordt een springmuis**: haar achterpoten zitten in `_benen()`, haar staart in `_staart()`, haar oren in `_oren()`. Nu draagt ze nog de sjaal en de knapzak van Komma (`_sjaal()` en `_knapzak()`).
+- **Stip** (`kern/dieren/stip.gd`) heeft een eigen tabel: `DOET`, met haar heup, armen, achterpoten en staart in elke houding, en wat daar niet staat is als in `RUST`. Lopen is bij haar springen: vier beeldjes, `hupA` tot `hupD`,
+  en de stip aan haar staart komt er steeds een beeldje achteraan (`na1` tot `na4` in `STAARTEN`). `spel/kern/hup.gd` zegt wanneer welk beeldje te zien is. Een gevoel erbij op een portret, zoals haar `luistert`: `ERBIJ` in `kern/portret.gd`.
+  Hoe ze eruitziet staat in een tabel, `UITERLIJKEN`. Onder een bord hangt haar staart achter haar plank: daarvoor zijn er platen zonder staart (`plank_<houding>`, uit `OP_DE_PLANK`), en de staart apart in vijf standen
+  (`plank_staart0` tot `4`). Waar haar stip in elke houding is komt vanzelf als `anker` in `stip.json`: het spel laat hem daar oplichten, en houdt hem van de letters af.
 - `PAK` (`kern/gasten_kostuum.gd`) en `ROLLEN` (`kern/gasten_rollen.gd`) zijn de kostuums en de bijfiguren van Leesspel. Baab gebruikt ze niet: wat Baba, Rana en Nabil dragen staat in hun eigen bestand.
 
 ## Wat er uit een plek komt (voor wie het spel bouwt)

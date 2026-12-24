@@ -48,7 +48,7 @@ for (let a = 0; a < rij.length; a++) for (let b = a + 1; b < rij.length; b++) {
   const nodig = [rij[a][0], rij[b][0]].includes('maatje') ? BIJ_MAATJE : BIJ_DIER;
   if (Math.round(d) < nodig) fout(`staplekken ${rij[a][0]} en ${rij[b][0]} liggen ${d.toFixed(0)} voxels uit elkaar; het moeten er minstens ${nodig} zijn (anderhalf dier), dan staan ze niet tegen elkaar aan`);
 }
-// --- zicht: staat er niets voor? (gemeten door kijkvel.gd met een hond, of een muis op "maatje")
+// --- zicht: staat er niets voor? (gemeten door kijkvel.gd met een hond, of met Stip op "maatje")
 const BEDEKT = 0.15;
 if (zicht && existsSync(zicht)) for (const r of readFileSync(zicht, 'utf8').trim().split('\n')) {
   const [wat, n, deel, door] = r.split(' ');

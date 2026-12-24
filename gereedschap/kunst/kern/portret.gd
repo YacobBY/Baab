@@ -24,10 +24,13 @@ const GEVOEL := ["neutraal", "blij", "sip", "schrik", "denkt", "boos", "lacht"]
 ## komt; de rest is van Leesspel.
 const SLAAP := ["baba", "gans@dons", "kangoeroe@bakker", "konijn@knol", "hond@postbode", "vos@schipper", "poes@dommel", "beer", "beer@wiel", "wasbeer", "olifant", "leeuw",
 	"schaap", "schaap@dot", "konijn@schatzoeker", "poes@molenaar", "uil@sterrenkijker", "mol"]
+## En wat er verder nog per dier bij komt. Stip luistert: haar oren rechtop, en een poot achter haar oor.
+const ERBIJ := {"stip": ["luistert"]}
 ## Per gevoel: hoeveel de kop zakt, wat de oren doen.
 const STAND := {
 	"neutraal": {"dy": 0, "oor": "rust"}, "blij": {"dy": -1, "oor": "perk"}, "sip": {"dy": 3, "oor": "hang"},
 	"schrik": {"dy": -2, "oor": "perk"}, "denkt": {"dy": 0, "oor": "scheef"}, "boos": {"dy": 2, "oor": "plat"}, "lacht": {"dy": -2, "oor": "perk"},
+	"luistert": {"dy": 0, "oor": "recht"},
 }
 ## oog = [afstand tot het midden, rij, halve breedte, halve hoogte]; mond = [rij, halve breedte];
 ## hoed = [rij van de rand, halve breedte van de kop daar]; hals = [rij, halve breedte]; wang = [afstand, rij].
@@ -78,7 +81,7 @@ func _in_slaap() -> void:
 	slaapt = gevoel == "slaap"
 	if slaapt: gevoel = "neutraal"; dicht = true
 
-static func gevoelens(wie: String) -> Array: return GEVOEL + ["slaap"] if wie in SLAAP else GEVOEL
+static func gevoelens(wie: String) -> Array: return GEVOEL + (["slaap"] if wie in SLAAP else []) + ERBIJ.get(wie, [])
 
 func _bouw(kleren: Array, zak: float) -> void:
 	var m: Dictionary = MATEN[kind]
@@ -259,6 +262,10 @@ func _muis(m: Dictionary) -> void:
 		if oor == "scheef" and s > 0: p = [22, 33, 15]
 		d.bol(44 + s * p[0], p[1], p[2], p[2], C["b"], {"rand": 0.4})
 		d.bol(44 + s * p[0], p[1] + 1, p[2] - 5, p[2] - 5, C["e"], {"op": true, "plat": 0.3})
+	_muisgezicht(m)
+
+## Zonder haar oren: Stip zet ze soms anders.
+func _muisgezicht(m: Dictionary) -> void:
 	d.bol(44, 60, 23, 20, C["b"], {"e": 2.3, "val": 3})
 	for s: float in [-1.0, 1.0]: d.bol(44 + s * 13, 69, 11, 8, C["b"], {"e": 2.3, "plat": 0.5})
 	_kuif(44, 41, C["b"])
