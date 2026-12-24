@@ -35,7 +35,12 @@ const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 16
 
 const ZIT: Array[String] = ["zit", "lig", "slaapt", "slaaptA"]
 ## Midden tussen de ogen, in kunstpixels vanaf de voet, als het dier naar rechts kijkt.
-const OGEN := {"konijn": Vector2(14, -17), "stip": Vector2(2, -18), "baba": Vector2(3, -33), "rana": Vector2(13, -15), "nabil": Vector2(13, -21)}
+const OGEN := {"konijn": Vector2(14, -17), "stip": Vector2(2, -18), "baba": Vector2(3, -33), "rana": Vector2(13, -15), "nabil": Vector2(13, -21), "noera": Vector2(12, -13), "yara": Vector2(12, -13), "tuinman": Vector2(7, -26)}
+
+## Voor verhaal 2: ook de zusjes hebben een kleine schaduw (zoals KLEIN); nog een paar houdingen (zoals MS); en hoe lang het duurt voor een dier uit zichzelf iets doet. Yara staat nooit stil, Noera en de tuinman bijna altijd; de rest is 1.
+const KLEIN_2: Array[String] = ["noera", "yara"]
+const MS_2 := {"jojo": 340, "giet": 170, "wiebelt": 260, "schud": 110}
+const RUSTIG := {"yara": 0.45, "noera": 1.7, "tuinman": 1.5}
 
 static var _schaduwen := {}
 
@@ -115,7 +120,7 @@ func _begin(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt
 	_gangmaat = LOOP[soort] if LOOP.has(soort) else Platen.loop(_wie, Platen.loop(soort, LOOP["hond"]))
 	_hupt = Hup.kan(_wie)
 	name = wie_
-	_schaduw.texture = _maak_schaduw(SCHADUW.get(plaat, SCHADUW.get(soort, Vector2i(22, 9) if soort in KLEIN else Vector2i(36, 15))))
+	_schaduw.texture = _maak_schaduw(SCHADUW.get(plaat, SCHADUW.get(soort, Vector2i(22, 9) if soort in KLEIN or soort in KLEIN_2 else Vector2i(36, 15))))
 	_schaduw.z_as_relative = false
 	_schaduw.z_index = 1
 	add_child(_schaduw)
@@ -252,7 +257,7 @@ func doe(naam: String, ms := 900) -> void:
 	if not beide and not heeft(naam):
 		_rij.append(["rust", ms, 5.0])          # dan maar een sprongetje
 		return
-	var stap: int = MS.get(naam, 180) if beide else ms
+	var stap: int = MS.get(naam, MS_2.get(naam, 180)) if beide else ms
 	for i in maxi(1, roundi(float(ms) / stap)):
 		_rij.append([naam + ("AB"[i % 2] if beide else ""), stap, 5.0 if naam in ["blij", "juich", "schrik"] else 0.0])
 
@@ -267,7 +272,7 @@ func _toon_houding() -> void:
 ## De houding als er niets bijzonders is; houdingen met A en B wisselen.
 func _stil() -> String:
 	if houding == "": return "rust"
-	if heeft(houding + "A") and heeft(houding + "B"): return houding + "AB"[int(_klok * 1000.0 / MS.get(houding, 180)) % 2]
+	if heeft(houding + "A") and heeft(houding + "B"): return houding + "AB"[int(_klok * 1000.0 / MS.get(houding, MS_2.get(houding, 180))) % 2]
 	return houding
 
 func _leef(delta: float) -> void:
@@ -284,7 +289,7 @@ func _leef(delta: float) -> void:
 	if _rij.is_empty():
 		_beeld(_stil())
 		if houding == "" and _klok > _volgende:
-			_volgende = _klok + randf_range(1.6, 4.2)
+			_volgende = _klok + randf_range(1.6, 4.2) * float(RUSTIG.get(soort, 1.0))
 			_iets()
 	if not _druk: _lijf.position = Vector2(0.0, -roundf(wip)) + offset_lucht.round()
 	if _wolk != null: _wolk.position.y = vlak().position.y - position.y - 5.0 + (1.0 if fmod(_klok, 1.2) < 0.6 else 0.0)

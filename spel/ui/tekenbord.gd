@@ -5,10 +5,12 @@ extends Bord
 ## vinger erin past. Past het woord er zo niet helemaal op, dan schuift het bord mee, van letter naar letter.
 ##   var b := TekenBord.new()     b.stijl = "hout"     b.size = ..     b.zet("naar", ["dof", "dof", "dof"])      stijl: ui/tekengrond.gd
 ##   b.schrijft = [0]             deze letters worden geschreven: die moeten passen. b.ook = ["noen_begin"]: en die letter ook, met zijn lichtje
-##   b.kijk_naar(1)               schuift tot letter 1 goed ligt; kijk_naar(1, true) = tot je de plek van zijn a-streepje ziet. `schuift` = het is nog bezig
+##   b.kijk_naar(1)               schuift tot letter 1 goed ligt; kijk_naar(1, true) = tot je de plek van zijn klinkerteken ziet. `schuift` = het is nog bezig
+##                                De oe-krul is boven een letter kleiner dan een vingertop: daar komt het bord dichterbij, tot de krul zo groot is als een letter
 ##   b.past(1)                    van letterhonderdsten (kern/letters.json) naar eenheden op dit bord: zo ligt een streek precies over letter 1
-##   b.past(1, true)              hetzelfde voor zijn a-streepje
+##   b.past(1, true)              hetzelfde voor zijn klinkerteken
 ##   b.tussen(licht, true)        dit beeld komt tussen het hout en de letters te liggen; onwaar = erbovenop
+##   b.erbij = ["krul"]           en zoveel plaats is er ook voor deze klinkertekens bij letter 0: op de toeter kiest het kind zelf
 
 const RUIM := 13.0                     ## kunstpixels: zo ver blijft een letter van de rand
 const GROOTST := 330                   ## lettermaat: groter hoeft niet, dan zie je zijn buren niet meer ...
@@ -18,6 +20,10 @@ const RIJ := 7                         ## kunstpixels van nerf tot nerf ...
 const TEGEL := 420                     ## ... en zo breed is het hout voor het zich herhaalt
 const PLANK := 92                      ## zo hoog is een plank
 const RAND_THEE := 3.0                 ## kunstpixels: zo ver blijft een glas thee van de bovenrand
+const KRUL_HOOG := 0.6                 ## zo'n deel van het bord wordt de oe-krul hoog als het kind hem schrijft ...
+const KRUL_GROOT := 4.0                ## ... maar nooit groter dan dit, in eenheden per letterhonderdste
+const KRUL_KOP := 0.07                 ## en zoveel van de letter eronder blijft in beeld, in delen van de lettermaat: zo zie je waar hij hoort
+const SNIPPER := 0.16                  ## steekt er onderin minder dan dit deel van het beeld van een letter uit, dan kijkt het bord zoveel hoger dat hij weg is: een snipper in de hoek zegt niets
 
 var stijl := "hout"
 var lijn := true                       ## de regel waar je op schrijft
@@ -26,11 +32,17 @@ var toon_pijl := false                 ## rechts van het woord wijst de groene p
 var schrijft: Array = []
 var ook: Array = []
 var heel := false                      ## het hele woord moet erop passen
+var erbij: Array = []
 var _naar := 0                         ## bij deze letter kijken we ...
-var _erboven := false                  ## ... en bij zijn a-streepje
+var _erboven := false                  ## ... en bij zijn klinkerteken
+var _mag_dichterbij := true
 var _van := Vector2.ZERO
 var _doel := Vector2.ZERO
 var _klok := 0.0
+var _dichtbij := Vector3(0.0, 0.0, 1.0)      ## hoeveel het bord dichterbij is (z), en waar het dan ligt (x en y, in eenheden); (0, 0, 1) = gewoon
+var _dicht_van := Vector3(0.0, 0.0, 1.0)
+var _dicht_doel := Vector3(0.0, 0.0, 1.0)
+var _midden := Vector2.ZERO            ## het punt van het woord waar het omheen groter wordt, in delen van de lettermaat
 
 func _init() -> void:
 	super()
@@ -41,17 +53,28 @@ func _init() -> void:
 
 # ------------------------------------------------------------------ waar het ligt
 
-## Dit moet in beeld: letter i met zijn lichtjes, of de plek van zijn a-streepje met zijn lichtjes en zijn kop. In delen van de lettermaat.
+## Dit moet in beeld: letter i met zijn lichtjes, of de plek van zijn klinkerteken met het stuk van de letter dat daar het dichtst bij zit. In delen van de lettermaat.
 func _deel(i: int, erboven := false) -> Rect2:
 	var r := _s.vlak(i)
-	if i in schrijft: for t: String in ook: r = r.merge(Schrijver.kader([Transform2D(0.0, _s.nul(i) * Schrift.HONDERD) * Schrijver.puntjes(t)]).grow(TekenLicht.DIK * 1.4) * Transform2D(0.0, Vector2.ONE * Schrift.HONDERD, 0.0, Vector2.ZERO))
+	if i in schrijft: for t: String in ook:
+		var k := Schrijver.kader([Transform2D(0.0, _s.nul(i) * Schrift.HONDERD) * Schrijver.puntjes(t)]).grow(TekenLicht.DIK * 1.4)
+		r = r.merge(Rect2(k.position / Schrift.HONDERD, k.size / Schrift.HONDERD))
 	if not erboven or _s.letters[i]["tekens"].is_empty(): return r
-	return _s.vlak_streepje(i).merge(Rect2(r.position, Vector2(r.size.x, minf(r.size.y, 0.36))))
+	var stuk := minf(r.size.y, 0.36)
+	return _s.vlak_streepje(i).merge(Rect2(r.position + Vector2(0.0, r.size.y - stuk if klinker(i) == "istreepje" else 0.0), Vector2(r.size.x, stuk)))
+
+## Alles wat er kan staan, in delen van de lettermaat.
+func _alles() -> Rect2:
+	var r := _s.kader()
+	for t: String in erbij:
+		var s := Schrift.van(Schrift.klank(str(letter(0)["wie"]), aantal() > 1, t))
+		r = r.merge(Rect2(s.vlak_streepje(0).position + _s.nul(0) - s.nul(0), s.vlak_streepje(0).size))
+	return r
 
 func _leg() -> void:
 	if _s == null or size.x < 60.0: return
 	var b := (size / PX).floor() - Vector2.ONE * 2.0 * RUIM
-	var alles := _s.kader().size
+	var alles := _alles().size
 	var maat := float(GROOTST) if not heel else 0.0
 	for i: int in schrijft:
 		maat = minf(maat, minf(b.x / _deel(i).size.x, b.y / _deel(i).size.y))
@@ -59,15 +82,14 @@ func _leg() -> void:
 	_maat = floori(maxf(maat, minf(b.x / alles.x, b.y / alles.y)))
 	_pijl = Rect2(0, 0, 36, 27)
 	_doel = _kijkplek(Vector2.INF)
-	_nul = _doel
-	schuift = false
-	for n: Node2D in _lagen.values(): n.queue_redraw()
+	_dicht_doel = _hoe_dichtbij()
+	_ligt()
 
 ## Waar de schrijfregel rechts begint als er goed gekeken wordt: zo min mogelijk omhoog of omlaag vanaf `nu`, en nooit voorbij het woord.
 func _kijkplek(nu: Vector2) -> Vector2:
 	var b := (size / PX).floor()
 	var r := _deel(_naar, _erboven)
-	var alles := _s.kader()
+	var alles := _alles()
 	if toon_pijl and _naar == 0: alles.size.x += 52.0 / _maat      # rechts van het woord moet ook de groene pijl nog passen ...
 	if drinkt_thee(_letters.size() - 1): alles = alles.grow_individual(26.0 / _maat, 0.0, 0.0, 0.0)      # ... en links een glas thee
 	var uit := Vector2.ZERO
@@ -80,24 +102,70 @@ func _kijkplek(nu: Vector2) -> Vector2:
 			uit.y = hoogst if laagst < hoogst else (hoogst + laagst) * 0.5 if nu.y == INF else clampf(nu.y, hoogst, laagst)
 	return uit.round()
 
-func kijk_naar(i: int, erboven := false, meteen := false) -> void:
+## `dichterbij`: mag het bord dichterbij komen als daar een oe-krul hoort? Alleen nodig als het kind hem schrijft.
+func kijk_naar(i: int, erboven := false, meteen := false, dichterbij := true) -> void:
 	_naar = i
 	_erboven = erboven
+	_mag_dichterbij = dichterbij
 	_van = _nul
 	_doel = _kijkplek(_nul)
+	_dicht_van = _dichtbij
+	_dicht_doel = _hoe_dichtbij()
 	_klok = 0.0
-	schuift = _van != _doel and not meteen and not Hoofd.rust
-	if not schuift: _nul = _doel
-	for n: Node2D in _lagen.values(): n.queue_redraw()
+	schuift = (_van != _doel or _dicht_van != _dicht_doel) and not meteen and not Hoofd.rust
+	if not schuift: _ligt()
+
+func _ligt() -> void:
+	schuift = false
+	_nul = _doel
+	_dichtbij = _dicht_doel
+	_klaar_om_te_tekenen()
+
+## Kijken we naar de plek van een oe-krul, dan komt het bord dichterbij: tot hij met een randje van zijn letter mooi in beeld is.
+func _hoe_dichtbij() -> Vector3:
+	if not _erboven or not _mag_dichterbij or not erbij.is_empty() or klinker(_naar) != "krul": return Vector3(0.0, 0.0, 1.0)
+	var krul := _s.vlak_streepje(_naar)
+	var kop := _s.vlak(_naar).position.y
+	var samen := krul.merge(Rect2(krul.position.x, kop, krul.size.x, KRUL_KOP)) if kop > krul.position.y else krul
+	var px := _maat * PX                                     # zoveel eenheden is een hele lettermaat nu
+	var keer := maxf(1.0, minf(minf(KRUL_HOOG * size.y / (krul.size.y * px), KRUL_GROOT / (px / Schrift.HONDERD)), minf(0.9 * size.y / (samen.size.y * px), 0.8 * size.x / (samen.size.x * px))))
+	_midden = samen.get_center() - Vector2(0.0, _snipper(samen.get_center(), size / (px * keer)))
+	var hier := size * 0.5 - (_doel + _midden * _maat) * PX * keer
+	return Vector3(hier.x, hier.y, keer)
+
+## Kijkt het bord naar dit punt, en is er zoveel te zien: steekt er dan onderin nog net een puntje van een letter uit (de linkerarm van Baa)? Dan zoveel hoger, en anders 0.
+func _snipper(midden: Vector2, hoeveel: Vector2) -> float:
+	var hier := Rect2(midden - hoeveel * 0.5, hoeveel)
+	var dik := TekenLicht.DIK / Schrift.HONDERD
+	var uit := 0.0
+	for i in aantal():
+		var t := "%s_%s" % [letter(i)["wie"], letter(i)["vorm"]]
+		if Schrijver.bron().has(t): for l: PackedVector2Array in Schrijver.romp(t): for p in l:
+			var q := _s.nul(i) + p / Schrift.HONDERD
+			if q.x > hier.position.x - dik and q.x < hier.end.x + dik: uit = maxf(uit, hier.end.y - q.y + dik)
+	return uit if uit < SNIPPER * hoeveel.y else 0.0
+
+## De lagen gaan mee als het bord dichterbij komt.
+func _klaar_om_te_tekenen() -> void:
+	for n: Node2D in _lagen.values():
+		n.position = Vector2(_dichtbij.x, _dichtbij.y)
+		n.scale = Vector2.ONE * _dichtbij.z
+		n.queue_redraw()
 
 ## Het kind begint al: dan ligt het bord er meteen.
-func lig_stil() -> void: if schuift: kijk_naar(_naar, _erboven, true)
+func lig_stil() -> void: if schuift: kijk_naar(_naar, _erboven, true, _mag_dichterbij)
 
-func schaal() -> float: return _maat * PX / Schrift.HONDERD
+## De krul staat er: het bord gaat weer terug, en dan ligt hij op zijn plek boven de letter.
+func ga_terug() -> void: if _dicht_doel.z > 1.0: kijk_naar(_naar, true, false, false)
+
+func schaal() -> float: return _maat * PX / Schrift.HONDERD * _dicht_doel.z
+
+## Van kunstpixels vanaf het begin van het woord naar eenheden op dit bord, als het stilligt.
+func _op_het_bord(p: Vector2) -> Vector2: return (_doel + p) * PX * _dicht_doel.z + Vector2(_dicht_doel.x, _dicht_doel.y)
 
 func past(i: int, streepje := false) -> Transform2D:
 	var p := _s.nul_streepje(i) if streepje else _s.nul(i)
-	return Transform2D(0.0, Vector2.ONE * schaal(), 0.0, position + (_doel + p * _maat) * PX)
+	return Transform2D(0.0, Vector2.ONE * schaal(), 0.0, position + _op_het_bord(p * _maat))
 
 ## Waar de letter na deze begint: daar steekt hij zijn arm heen. Vector2.INF = hij houdt niemand vast. In letterhonderdsten vanaf letter i.
 func hand(i: int) -> Vector2:
@@ -106,15 +174,20 @@ func hand(i: int) -> Vector2:
 	var t := "%s_%s" % [ls[i + 1]["wie"], ls[i + 1]["vorm"]]
 	return Schrijver.romp(t)[0][0] + (_s.nul(i + 1) - _s.nul(i)) * Schrift.HONDERD if Schrijver.bron().has(t) else Vector2.INF
 
+## Past letter i met zijn klinkerteken in een keer in beeld?
+func samen_in_beeld(i: int) -> bool: return heeft_streepje(i) and _s.vlak(i).merge(_s.vlak_streepje(i)).size.y * _maat <= size.y / PX - RUIM
+
 func letter(i: int) -> Dictionary: return _w["letters"][i]
 func aantal() -> int: return _letters.size()
 func heeft_streepje(i: int) -> bool: return _s.nul_streepje(i) != Vector2.INF
+## Welk klinkerteken hoort er bij letter i: "streepje", "krul", "istreepje" of "".
+func klinker(i: int) -> String: return Schrift.klinker(_w, i)
 ## Houdt deze letter nooit iemand links vast? Dan heeft hij daar een glas thee.
 func drinkt_thee(i: int) -> bool: return not Schrijver.bron().has(str(_w["letters"][i]["wie"]) + "_begin")
 ## Waar letter i ligt als het bord stilligt, in eenheden op dit bord.
 func vlak_van(i: int) -> Rect2:
 	var r := _s.vlak(i)
-	return Rect2((_doel + r.position * _maat) * PX, r.size * _maat * PX)
+	return Rect2(_op_het_bord(r.position * _maat), r.size * _maat * PX * _dicht_doel.z)
 
 ## Dit beeld ligt onder de letters en op het hout (een gleuf), of erbovenop (wat het kind schrijft).
 func tussen(wat: Node, onder: bool) -> void:
@@ -126,9 +199,15 @@ func tussen(wat: Node, onder: bool) -> void:
 func _process(delta: float) -> void:
 	if schuift:
 		_klok = minf(1.0, _klok + delta / SCHUIF_S)
-		_nul = _van.lerp(_doel, smoothstep(0.0, 1.0, _klok)).round()
+		var ver := smoothstep(0.0, 1.0, _klok)
+		_nul = _van.lerp(_doel, ver).round()
+		if _dicht_van != _dicht_doel:                        # het midden gaat in een rechte lijn, en het bord wordt daar omheen groter of kleiner
+			var keer := lerpf(_dicht_van.z, _dicht_doel.z, ver)
+			var m := func(waar: Vector2, d: Vector3) -> Vector2: return (waar + _midden * _maat) * PX * d.z + Vector2(d.x, d.y)
+			var hier: Vector2 = (m.call(_van, _dicht_van) as Vector2).lerp(m.call(_doel, _dicht_doel), ver) - (_nul + _midden * _maat) * PX * keer
+			_dichtbij = Vector3(hier.x, hier.y, keer)
 		schuift = _klok < 1.0
-		for n: Node2D in _lagen.values(): n.queue_redraw()
+		_klaar_om_te_tekenen()
 	super(delta)
 
 ## Het hout schuift mee met de letters: de nerven liggen vast aan het woord.
@@ -136,19 +215,20 @@ func _teken_hout() -> void:
 	if _s == null or size.x < 60.0: return
 	var n: Node2D = _lagen["hout"]
 	var kleur: Dictionary = TekenGrond.KLEUR[stijl]
-	var b := (size / PX).ceil()
+	var a := (-Vector2(_dichtbij.x, _dichtbij.y) / _dichtbij.z / PX).floor()      # van dichtbij zie je maar een stuk, en soms net over de rand
+	var b := a + (size / PX / _dichtbij.z).ceil() + Vector2.ONE * float(_dichtbij.z > 1.0)
 	var lot := RandomNumberGenerator.new()
 	if stijl == "lei": TekenGrond.vegen(n, Rect2(Vector2.ZERO, size))
-	else: for rij in range(floori(-_nul.y / RIJ) - 1, ceili((b.y - _nul.y) / RIJ) + 1):
+	else: for rij in range(floori((a.y - _nul.y) / RIJ) - 1, ceili((b.y - _nul.y) / RIJ) + 1):
 		lot.seed = hash(rij) + 11
 		var y := rij * RIJ + lot.randi_range(0, 2)
-		if posmod(rij * RIJ + 40, PLANK) < RIJ: _streep(n, 0.0, b.x, y, kleur["naad"])
+		if posmod(rij * RIJ + 40, PLANK) < RIJ: _streep(n, a.x, b.x - a.x, y, kleur["naad"])
 		for k in 3:
 			var lang := lot.randi_range(10, 64)
 			var x := floorf(_nul.x) + lot.randi_range(0, TEGEL - 1)
 			x = fposmod(x, TEGEL) - lang
 			if x < b.x and lot.randf() < 0.8: _streep(n, x, lang, y, kleur["nerf"])
-	if lijn: for k in range(-1, ceili(b.x / 9.0) + 1): _streep(n, k * 9.0 + fposmod(_nul.x, 9.0), 5.0, 0.0, kleur["regel"])
+	if lijn: for k in range(floori(a.x / 9.0) - 1, ceili(b.x / 9.0) + 1): _streep(n, k * 9.0 + fposmod(_nul.x, 9.0), 5.0, 0.0, kleur["regel"])
 
 func _streep(n: Node2D, x: float, lang: float, y: float, met: Color) -> void: n.draw_rect(Rect2(x * PX, (_nul.y + y) * PX, lang * PX, PX), met)
 
@@ -163,6 +243,12 @@ func _stijl(i: int) -> String:
 ## Zijn alle letters goud, dan geeft het gewone bord licht. Hier niet: dat kost van zo dichtbij veel, en het gewone bord hangt erboven.
 func _is_goud(_ls: Array) -> bool: return false
 
+## Met een krul boven zijn kop zou een letter tegen de bovenrand springen: dan springt hij maar zo hoog als er plaats is.
+func _springt_zo_hoog(i: int) -> float:
+	if klinker(i) != "krul" or _letters[i].stand != "goud": return 1.0
+	var kop := -minf(_s.vlak(i).position.y, _s.vlak_streepje(i).position.y) * _maat
+	return clampf((_nul.y - kop - 2.0) / (0.22 * kop + 9.0), 0.0, 1.0)
+
 func _teken_hokjes() -> void: pass
 func _teken_plaatje() -> void: pass
 
@@ -172,7 +258,10 @@ func _teken_pijl(n: Node2D) -> void:
 	super(n)
 
 ## Schuift het bord op naar de volgende letter, dan valt de kop van Alif er boven uit. Zijn glas houdt hij dan wat lager: zo blijft dat heel in beeld.
-func _glas_plek(i: int) -> Vector2: return (_thee_plek(i) + Vector2(-15.0, 2.0)).max(Vector2(-INF, RAND_THEE))
+func _glas_plek(i: int) -> Vector2:
+	var k := ["groot", i, _maat, woord]
+	if not _thee_waar.has(k): _thee_waar[k] = _hoger_als_het_moet(i, _naast_de_kop(i) - _nul + Vector2(-15.0, 2.0), Vector2(GLAS[0].length(), GLAS.size()) * 2.0)
+	return (_nul + _thee_waar[k]).max(Vector2(-INF, RAND_THEE))
 
 ## Van zo dichtbij is een glas thee twee keer zo groot. Tussen de dubbele stippen worden de schuine kanten weer glad gemaakt.
 static var _groot_glas: Array = []

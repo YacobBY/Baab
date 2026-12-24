@@ -4,6 +4,7 @@ extends Node2D
 ## Een letter die leeft: hij heeft ogen, kijkt rond, stuitert en rekt. Hij heeft de vorm die het kind schrijft (kern/letters.json), en zijn puntjes zijn lichtjes.
 ## Zijn kop zit waar je begint met schrijven.
 ##   var l := LetterFiguur.maak("baa", 60.0)     hoog = hoe hoog een letter zonder stok is, in eenheden; het midden van de letter ligt op (0, 0)
+##   LetterFiguur.maak("taa", 44.0, "begin")     smal, zoals hij vooraan in een woord staat
 ##   l.goud = false   l.lichtjes = false          nog bleek, met een leeg rondje waar zijn lichtje hoort
 ##   l.doe("stuiter")   l.kijk_naar(p)   l.praat = true   await l.vlieg(naar, 0.6)
 
@@ -11,10 +12,14 @@ const PX := PixelVak.PX
 const DIK := 10.5                      ## halve dikte van zijn lijn, in letterhonderdsten: net zo dik als in het tekenvlak
 const DUUR := {"stuiter": 1.0, "rek": 1.1, "wiebel": 0.9, "zwaai": 1.4}
 const EIGEN := {"alif": "rek"}         ## wat een letter uit zichzelf doet; de anderen stuiteren
+## Zijn ogen zitten waar je begint met schrijven, en zijn mond daaronder. Bij Waaw zitten ze boven op zijn dikke kop, en is zijn mond onder het gat erin; bij Daal en Jaa zou zijn mond achter een oog
+## zitten. Zover langs zijn lijn: [ogen, mond].
+const KOP := {"waaw_los": [0.22, 0.05], "daal_los": [0.1, 0.36], "jaa_los": [0.045, 0.15]}
 const OOG := Color("fffdf6")
 const PUPIL := Color("3d2a38")
 
 var letter := ""
+var vorm := "los"
 var hoog := 60.0
 var vrij_boven := INF                  ## zoveel plaats is er boven hem, in eenheden. Is dat weinig, dan stuitert en rekt hij minder hoog: zijn ogen blijven in beeld
 var praat := false
@@ -46,9 +51,10 @@ var _doel := Vector2.INF               ## ... of naar dit punt op het scherm
 
 static var _streken := {}
 
-static func maak(letter_: String, hoog_ := 60.0) -> LetterFiguur:
+static func maak(letter_: String, hoog_ := 60.0, vorm_ := "los") -> LetterFiguur:
 	var l := LetterFiguur.new()
 	l.letter = letter_
+	l.vorm = vorm_
 	l.hoog = hoog_
 	l.add_to_group("letterfiguur")                       # zo weet de regie waar er letters in beeld staan
 	l._bouw()
@@ -96,7 +102,7 @@ static var _gemaakt := {}              ## "baa 110" -> wat er voor die letter in
 
 ## Uitrekenen duurt op een trage telefoon een tiende tel per letter. Dus maar een keer: daarna, of als `vooruit()` van een hoofdstukje het al deed, staat hij er meteen.
 func _bouw() -> void:
-	var sleutel := "%s %s" % [letter, hoog]
+	var sleutel := "%s %s" % [letter, hoog] if vorm == "los" else "%s %s %s" % [letter, hoog, vorm]
 	if not _gemaakt.has(sleutel):
 		_reken_uit()
 		_gemaakt[sleutel] = {"_om": _om, "_platen": _platen, "_dicht": _dicht, "_punten": _punten, "_kop": _kop, "_mond": _mond, "_dik": _dik}
@@ -105,62 +111,64 @@ func _bouw() -> void:
 ## De letter zoals je hem schrijft; heeft hij (nog) geen streken, dan de letter uit het lettertype, wat dikker.
 func _reken_uit() -> void:
 	if _streken.is_empty(): _streken = JSON.parse_string(FileAccess.get_file_as_string("res://kern/letters.json"))["letters"]
-	var vorm: Array[Rect2i] = []
-	if _streken.has(letter + "_los"):
+	var stukjes: Array[Rect2i] = []
+	var teken := "%s_%s" % [letter, vorm if _streken.has("%s_%s" % [letter, vorm]) else "los"]
+	if _streken.has(teken):
 		var s := hoog / 102.0 / PX
 		var lijn := PackedVector2Array()                     # langs de eerste streek, elke kunstpixel een punt
 		_dik = maxi(3, roundi(DIK * s))
-		for l in Schrijver.lees(_streken[letter + "_los"]):
+		for l in Schrijver.lees(_streken[teken]):
 			if l.size() == 1:
 				_punten.append(l[0] * s)
 				continue
 			var k := Schrijver.kader([l])
 			for i in l.size(): l[i] = Vector2(k.get_center().x if k.size.x < 8.0 else l[i].x, l[i].y) * s      # Alif staat kaarsrecht
 			var p := Schrijver.verdeel(l, maxi(2, ceili(Schrijver.lengte(l))))
-			for q in p: _stip(vorm, q)
+			for q in p: _stip(stukjes, q)
 			if lijn.is_empty(): lijn = p
 		var kop := roundi(_dik * 1.4)
 		while kop < mini(_dik * 3, lijn.size() - 1) and _raakt(lijn[kop]): kop += 1      # zijn ogen zitten niet voor een lichtje
-		_kop = lijn[mini(kop, lijn.size() - 1)]
-		_mond = lijn[mini(kop + roundi(_dik * 2.3), lijn.size() - 1)]
+		var plek: Array = [kop, kop + roundi(_dik * 2.3)] if not KOP.has(teken) else KOP[teken].map(func(d: float) -> int: return roundi(lijn.size() * d))
+		_kop = lijn[mini(plek[0], lijn.size() - 1)]
+		_mond = lijn[mini(plek[1], lijn.size() - 1)]
 	else:
 		var s := Schrift.letter(letter)
 		var maat := roundi(hoog * 1.7 / PX)
 		_dik = maxi(3, roundi(DIK * hoog / 102.0 / PX))
-		for r in s.strepen(0, maat): vorm.append(r.grow(1))
+		for r in s.strepen(0, maat): stukjes.append(r.grow(1))
 		_punten = s.lichtjes(0, maat)
-		var top := vorm[0]
-		for r in vorm: if r.end.x - r.position.y * 1.5 > top.end.x - top.position.y * 1.5: top = r
-		_kop = _midden_op(vorm, top.get_center().x, top.position.y + _dik)
-		_mond = _midden_op(vorm, _kop.x, _kop.y + _dik * 2.3)
-	_om = vorm[0]
-	for r in vorm: _om = _om.merge(r)
+		var top := stukjes[0]
+		for r in stukjes: if r.end.x - r.position.y * 1.5 > top.end.x - top.position.y * 1.5: top = r
+		_kop = _midden_op(stukjes, top.get_center().x, top.position.y + _dik)
+		_mond = _midden_op(stukjes, _kop.x, _kop.y + _dik * 2.3)
+	_om = stukjes[0]
+	for r in stukjes: _om = _om.merge(r)
 	for p in _punten: _om = _om.merge(Rect2i(Vector2i(p.floor()), Vector2i.ONE).grow(_dik + 2))
 	_om = _om.grow(2)
 	var ruim := _om.grow(9)
 	for soort: String in ["goud", "bleek"]:
-		var b := Schrift.relief(vorm, ruim, Schrift.STIJL[soort])
+		var b := Schrift.relief(stukjes, ruim, Schrift.STIJL[soort])
 		b[0].blit_rect_mask(b[1], b[1], Rect2i(Vector2i.ZERO, ruim.size), Vector2i.ZERO)
 		_platen[soort] = ImageTexture.create_from_image(b[0])
 		if soort == "goud":
 			_dicht = BitMap.new()
 			_dicht.create_from_image_alpha(b[0], 0.5)
-	_platen["gloed"] = ImageTexture.create_from_image(Schrift.gloed(vorm, ruim))
+	_platen["gloed"] = ImageTexture.create_from_image(Schrift.gloed(stukjes, ruim))
 
 func _raakt(kop: Vector2) -> bool:
 	for p in _punten: if absf(p.x - kop.x) < _dik * 3 + 5 and absf(p.y - kop.y) < _dik * 2 + 5: return true
 	return false
 
 ## Het midden van de letter op regel y, zo dicht mogelijk bij x.
-static func _midden_op(vorm: Array[Rect2i], x: float, y: float) -> Vector2:
+static func _midden_op(stukjes: Array[Rect2i], x: float, y: float) -> Vector2:
 	var uit := Vector2(INF, y)
-	for r in vorm: if y >= r.position.y and y < r.end.y and absf(r.get_center().x - x) < absf(uit.x - x): uit.x = r.get_center().x
+	for r in stukjes: if y >= r.position.y and y < r.end.y and absf(r.get_center().x - x) < absf(uit.x - x): uit.x = r.get_center().x
 	return uit if uit.x != INF else Vector2(x, y)
 
-func _stip(vorm: Array[Rect2i], p: Vector2) -> void:
+func _stip(stukjes: Array[Rect2i], p: Vector2) -> void:
 	for y in range(-_dik, _dik + 1):
 		var half := int(sqrt((_dik + 0.35) * (_dik + 0.35) - y * y))
-		vorm.append(Rect2i(int(floorf(p.x)) - half, int(floorf(p.y)) + y, 2 * half + 1, 1))
+		stukjes.append(Rect2i(int(floorf(p.x)) - half, int(floorf(p.y)) + y, 2 * half + 1, 1))
 
 # ------------------------------------------------------------------ bewegen
 

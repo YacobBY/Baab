@@ -10,7 +10,7 @@ extends RefCounted
 ##   s.plaat(0, m, "goud")                       zijn plaatjes in een stijl: teken eerst van elke letter `rand`, dan van elke letter `vul`, op `plek`
 ##   s.beeld(m, ["dof", "goud", "weg"])          het hele woord in een plaatje, voor een bordje in de wereld: teken het om zijn midden heen. Ook: s.beeld(m, "dof")
 ##   s.nul(1)   s.nul_streepje(1)                waar de pennenstreken van letter 1 en van zijn a-streepje beginnen (kern/letters.json): zo ligt een streek over zijn letter
-##   Schrift.klank("noen", true)                 "naa", zoals een woord uit woorden.json: voor de toeter. Schrift.van(dat) tekent hem
+##   Schrift.klank("noen", true)                 "naa", zoals een woord uit woorden.json: voor de toeter. Schrift.van(dat) tekent hem      Schrift.klank("baa", false, "krul")   "boe"
 ## Een lettermaat is in kunstpixels. (0, 0) = rechts van het woord, op de schrijfregel; x loopt naar links terug, y omlaag.
 
 const VORMMAAT := 256                ## hierop wordt gevormd: precies genoeg, en het kost maar even 2 MB
@@ -29,7 +29,6 @@ const STIJL := {
 }
 const GLOED := [[8, 0.16], [5, 0.34], [3, 0.6]]      ## hoe ver, en hoe sterk
 const LICHT := Color("fff6c8")
-const A_STREEPJE := "\u064e"
 
 var letters: Array[Dictionary] = []  ## per letter, in delen van de lettermaat: romp en tekens ([[nummer in het lettertype, plek], ...]), lichtjes, vlak, en links en rechts (x)
 var _strepen := {}
@@ -45,18 +44,41 @@ static func van(w: Dictionary) -> Schrift:
 	if not _bekend.has(w["teken"]): _bekend[w["teken"]] = Schrift.new(w["teken"], w["letters"])
 	return _bekend[w["teken"]]
 
-## Een letter met zijn a-streepje, en met `lang` een Alif erachter: wat de toeter zegt. Hetzelfde formaat als een woord uit kern/woorden.json.
-static func klank(letter_: String, lang := false) -> Dictionary:
-	var hand := lang and Schrijver.bron().has(letter_ + "_begin")      # een theedrinker houdt Alif niet vast
+## De klinkertekens: hoe ze eruitzien, wat ze kort zeggen, en wie ze lang maakt: [die letter, wat je dan leest, de opname van het stukje, zijn eigen opname]. Een lange oe schrijf je
+## in onze letters net als een korte; de opname heet anders.
+const KLINKER := {"streepje": "\u064e", "krul": "\u064f", "istreepje": "\u0650"}
+const KORT := {"streepje": "a", "krul": "oe", "istreepje": "i"}
+const LANG := {"streepje": ["alif", "aa", "aa", "klank_alif"], "krul": ["waaw", "oe", "oeoe", "stuk_oeoe"], "istreepje": ["jaa", "ie", "ie", "stuk_ie"]}
+
+## Een letter met zijn klinkerteken, en met `lang` de letter erachter die daarbij hoort: wat de toeter zegt. Hetzelfde formaat als een woord uit kern/woorden.json.
+static func klank(letter_: String, lang := false, teken_ := "streepje") -> Dictionary:
+	var hand := lang and Schrijver.bron().has(letter_ + "_begin")      # een theedrinker houdt de volgende niet vast
 	var l := Woorden.letter(letter_)
-	var zegt := str(l["hokje"]) + "a"
-	var teken := str(l["ar"]) + A_STREEPJE + ("ـ" if hand else "")
-	var ls := [{"wie": letter_, "vorm": "begin" if hand else "los", "van": 0, "tot": teken.length() - 1, "zegt": "stuk_" + zegt}]
+	var kort := str(l["hokje"]) + str(KORT[teken_])
+	var teken := str(l["ar"]) + str(KLINKER[teken_]) + ("ـ" if hand else "")
+	var ls := [{"wie": letter_, "vorm": "begin" if hand else "los", "van": 0, "tot": teken.length() - 1, "zegt": "stuk_" + kort, "klinker": teken_, "tekst": kort}]
+	var zegt := kort
+	var op := "stuk_" + kort
 	if lang:
-		ls.append({"wie": "alif", "vorm": "eind" if hand else "los", "van": teken.length(), "tot": teken.length(), "zegt": "klank_alif"})
-		teken += str(Woorden.letter("alif")["ar"])
-		zegt += "a"
-	return {"ar": teken.replace("ـ", ""), "teken": teken, "latijn": zegt, "nl": "", "leesbaar": true, "letters": ls, "hokjes": [{"tekst": zegt, "letters": range(ls.size()), "klank": "stuk_" + zegt, "dik": false}], "plaatje": ""}
+		var q: Array = LANG[teken_]
+		ls.append({"wie": q[0], "vorm": "eind" if hand else "los", "van": teken.length(), "tot": teken.length(), "zegt": q[3], "klinker": "", "tekst": q[1]})
+		teken += str(Woorden.letter(q[0])["ar"])
+		zegt = str(l["hokje"]) + str(q[1])
+		op = "stuk_" + str(l["hokje"]) + str(q[2])
+	return {"ar": teken.replace("ـ", ""), "teken": teken, "latijn": zegt, "nl": "", "leesbaar": true, "letters": ls, "hokjes": [{"tekst": zegt, "letters": range(ls.size()), "klank": op, "dik": false}], "plaatje": ""}
+
+## Welk klinkerteken hoort er bij letter i van dit woord? "" = geen (of een dat het kind nog niet kent).
+static func klinker(w: Dictionary, i: int) -> String:
+	var l: Dictionary = w["letters"][i]
+	if l.has("klinker"): return str(l["klinker"])
+	for c in range(int(l["van"]), int(l["tot"]) + 1): for k: String in KLINKER: if str(w["teken"])[c] == KLINKER[k]: return k
+	return ""
+
+## En wat letter i daar zegt, in gewone letters, zoals het in de ballon staat: "ba", "b", "oe".
+static func zegt_hier(w: Dictionary, i: int) -> String:
+	var l: Dictionary = w["letters"][i]
+	if l.has("tekst"): return str(l["tekst"])
+	return Woorden.zo_zeg_je(str(l["zegt"]))
 
 static func letter(id: String) -> Schrift:
 	if not _bekend.has("*" + id): _bekend["*" + id] = Schrift.new(Woorden.letter(id)["ar"], [{"van": 0, "tot": 0}])

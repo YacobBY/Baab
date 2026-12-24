@@ -77,6 +77,7 @@ var _plaatje_aan := 0.0
 var _plaatje_over := 0.0               ## s: zo lang blijft het nog
 var _straks := {}                      ## letter -> s: die gaat zo ook aan
 var _thee := {}                        ## letter -> hoe ver zijn glas er al is, 0 tot 1
+var _thee_waar := {}                   ## en waar het staat
 var _t := 0.0
 var _tik := 0
 var _nr := 0                           ## de hoeveelste keer het bord iets zegt: wat er nog liep houdt dan op
@@ -211,6 +212,9 @@ func _vlak(i: int) -> Rect2:
 	var r := _s.vlak(i)
 	return Rect2((_nul + r.position * _maat) * PX, r.size * _maat * PX)
 
+## Midden onder het hele woord: daar staat Stip als het klinkt.
+func midden() -> float: return (_nul.x + _s.kader().get_center().x * _maat) * PX
+
 ## Waar letter i staat, op het scherm.
 func vak(i: int) -> Rect2: return get_global_transform() * _vlak(i)
 
@@ -344,7 +348,7 @@ func _wijs_alles() -> void:
 	wijs_niets()
 	for q: Stuk in _letters + _hokjes: q.doel = 1.0
 	if not Hoofd.rust: for q in _letters: q.over = HUP       # het springt als een geheel: de letters laten elkaar niet los
-	_wijs((_nul.x + _s.kader().get_center().x * _maat) * PX)
+	_wijs(midden())
 	_zeg_erbij(str(_w["latijn"]))
 
 ## In de ballon staat wat er nu klinkt.
@@ -435,7 +439,7 @@ func _zeg_letter(i: int, los: bool) -> void:
 	_af(nr)
 
 ## Wat letter i op zijn plek zegt, in gewone letters, bij de opname die daar klinkt: "ba" met zijn a-streepje, "b" zonder, en "aa" voor Alif.
-func _zegt_hier(i: int) -> String: return Woorden.zo_zeg_je(str(_w["letters"][i]["zegt"]))
+func _zegt_hier(i: int) -> String: return Schrift.zegt_hier(_w, i)
 
 ## De namen van de letters boven een breed hokje, en dan wat ze samen zeggen.
 func _zeg_stuk(k: int) -> void:
@@ -585,19 +589,40 @@ func _zet_neer(n: Node2D, i: int) -> Vector2:
 	var q := _letters[i]
 	var voet := Vector2(roundf(_s.vlak(i).get_center().x * _maat), 0.0)
 	var x := 1.0 - minf(1.0, q.over / HUP)
-	var s := 1.0 + (GROEI - 1.0) * q.aan + 0.22 * sin(x * PI) * (1.0 - x)
-	var op := -9.0 * absf(sin(x * TAU)) * (1.0 - x)
+	var hoog := _springt_zo_hoog(i)
+	var s := 1.0 + (GROEI - 1.0) * q.aan + 0.22 * hoog * sin(x * PI) * (1.0 - x)
+	var op := -9.0 * hoog * absf(sin(x * TAU)) * (1.0 - x)
 	if q.brom > 0.0: op += [-1.0, 1.0][_tik % 2] * minf(1.5, q.brom * 3.0)
 	elif q.stand == "dof" and not Hoofd.rust and int(_t / BEURT) % _letters.size() == i and fmod(_t, BEURT) < 0.5: op += [0.0, 1.0][_tik % 2]
 	n.draw_set_transform((_nul + voet + Vector2(0.0, op)).round() * PX, 0.0, Vector2(s, s) * PX)
 	return voet
 
+## 1 = een gewone sprong; minder als er boven hem geen plaats is.
+func _springt_zo_hoog(_i: int) -> float: return 1.0
+
 func _teken_pijl(n: Node2D) -> void:
 	var duw := 0.0 if Hoofd.rust else roundf(maxf(0.0, sin(_t * 5.0)) * 3.0 * _pijl_stuk.aan)      # hij duwt de kant op die je gaat
 	for laag: ImageTexture in _pijl_plaat(int(_pijl.size.x)): n.draw_texture(laag, _pijl.position - Vector2(2.0 + duw, 2.0))
 
-## Links naast de kop van de letter: daar houdt hij niemand vast. In kunstpixels.
+## Links naast de kop van de letter: daar houdt hij niemand vast. Staat daar iets van zijn buur (de Taa van toet), dan houdt hij zijn glas wat hoger. In kunstpixels.
 func _thee_plek(i: int) -> Vector2:
+	var k := [i, _maat, woord]
+	if not _thee_waar.has(k): _thee_waar[k] = _hoger_als_het_moet(i, _naast_de_kop(i) - _nul, Vector2(GLAS[0].length(), GLAS.size()))
+	return _nul + _thee_waar[k]
+
+const HOOGST := 34                     ## zoveel kunstpixels mag dat zijn
+func _hoger_als_het_moet(i: int, p: Vector2, maat: Vector2) -> Vector2:
+	var dichtbij: Array[Rect2] = []
+	for k in _letters.size():
+		if k == i: continue
+		for s in _s.strepen(k, _maat) + _s.strepen(k, _maat, "tekens"): if s.end.x > p.x - 2.0 and s.position.x < p.x + maat.x + 2.0: dichtbij.append(Rect2(s))
+		for q in _s.lichtjes(k, _maat): dichtbij.append(Rect2(q, Vector2.ZERO).grow(_s.straal_lichtje(_maat) + 2.0))
+	for op in range(0, HOOGST + 1, 2):
+		var hier := Rect2(p - Vector2(0.0, op), maat).grow(1.0)
+		if not dichtbij.any(func(s: Rect2) -> bool: return hier.intersects(s)): return p - Vector2(0.0, op)
+	return p
+
+func _naast_de_kop(i: int) -> Vector2:
 	var x := _s.vlak(i).position.x * _maat
 	if _w["letters"][i]["wie"] != "alif":                    # Raa heeft zijn kop rechts, en zijn staart loopt onder het glas door
 		var kop := _s.vlak(i).position.y * _maat + _maat * 0.12

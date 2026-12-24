@@ -17,6 +17,7 @@ var _bij_het_lichtje: Array = []       ## wat Stip zegt als de romp er staat en 
 var _gevraagd: Array = []              ## wat Stip in de lucht vroeg
 var _groot: Array = []                 ## en wat er klinkt als het kind daar te klein schreef
 var _erbij: Node2D                     ## wie of wat er naast het kleine bord staat: een letter, of een plaatje van licht
+var _op_de_rand := false               ## hij zit op de rand van het tekenvlak
 
 func _init(regie: Regie) -> void: r = regie
 
@@ -26,6 +27,9 @@ func _init(regie: Regie) -> void: r = regie
 ##         streepje  "" = het a-streepje springt vanzelf op zijn plek; anders schrijft het kind het zelf na de letter, met deze hulp
 ##         zinnen    per letter wat Stip zegt terwijl het kind al mag beginnen
 ##         al        zoveel letters staan er al (wie halverwege wegging gaat daar verder). Allemaal: dan hoeft er niets meer geschreven, en komt het bord alleen in beeld
+##         wie       per letter wie hem zet: "kind" · "tas" = hij springt van de tas, met zijn klinkerteken (een paar naast elkaar springen samen) · "er" = hij stond er al ·
+##                   "teken" = hij staat er al, en het kind schrijft alleen zijn klinkerteken. Laat je het weg, dan schrijft het kind alles
+##         erbij     "taa": deze letter springt eerst van de tas, en gaat smal op de rand van het bord zitten kijken
 ##         na        func(i): letter i staat erop, met alles erbij. Om te bewaren
 ##         kwast     "blauw": schilderen, op leeg hout; bewaard als `eigen` ("nabil")
 ##         plaatje   "slagtand": dit licht zolang op naast het kleine bord (beeld/licht)
@@ -36,20 +40,34 @@ func schrijf_bord(woord: String, hoe := {}) -> bool:
 	var al := int(hoe.get("al", 0))
 	var kleur := str(hoe.get("kwast", ""))
 	var eigen: Streken = Streken.leeg(_woord, EigenBord.KLEUR[kleur]) if kleur != "" else null
-	var standen: Array = range(_woord["letters"].size()).map(func(i: int) -> String: return "goud" if i < al else "dof" if eigen == null else "weg")
+	var wie: Array = range(_woord["letters"].size()).map(func(i: int) -> String: return "er" if i < al else str(_per(hoe.get("wie", "kind"), i)))
+	var standen: Array = wie.map(func(w: String) -> String: return {"er": "goud", "teken": "kaal"}.get(w, "dof" if eigen == null else "weg"))
 	if r.bord == null or not is_instance_valid(r.bord) or r.bord.woord != woord: await toon(woord, standen)
 	if r.gestopt: return false
 	if eigen != null: _zet(r.bord, eigen, standen)
-	for i in al: _geef_thee(i)
+	for i in standen.size(): if wie[i] in ["er", "teken"]: _geef_thee(i)
 	if al >= standen.size(): return true
 	var v := await _open_vlak(standen, {"letters": eigen} if eigen != null else {}, EigenBord.KLEUR.get(kleur, {}))
+	if v == null: return false
 	if hoe.has("plaatje"): laat_zien(str(hoe["plaatje"]))
-	for i in al: _geef_thee(i)                                   # nu ook onder de hand
+	for i in standen.size(): if wie[i] in ["er", "teken"]: _geef_thee(i)      # nu ook onder de hand
+	if hoe.has("erbij"): await _gaat_op_de_rand_zitten(str(hoe["erbij"]))
 	_bord_fluistert(true)
-	for i in range(al, standen.size()):
-		if r.gestopt: return false
-		if not await _letter(v, i, _per(hoe.get("hulp", "gleuf"), i), str(_per(hoe.get("streepje", ""), i)), _rij(hoe.get("zinnen", []), i)): return false
-		if hoe.has("na"): hoe["na"].call(i)
+	if wie[al] == "tas": await r.pauze(0.3)                      # het tekenvlak komt nog tevoorschijn
+	var i := al
+	while i < standen.size():
+		if _is_weg(v): return false
+		var tot := i + 1
+		var teken := str(_per(hoe.get("streepje", ""), i))
+		match wie[i]:
+			"er": pass
+			"tas":
+				while tot < standen.size() and wie[tot] == "tas": tot += 1
+				if not await _springen(v, i, tot, _rij(hoe.get("zinnen", []), i)): return false
+			"teken": if not await _streepje(v, i, teken if teken != "" else "pijlen", _rij(hoe.get("zinnen", []), i)): return false
+			_: if not await _letter(v, i, _per(hoe.get("hulp", "gleuf"), i), teken, _rij(hoe.get("zinnen", []), i)): return false
+		if wie[i] != "er" and hoe.has("na"): for k in range(i, tot): hoe["na"].call(k)
+		i = tot
 	if eigen != null: EigenBord.bewaar(str(hoe.get("eigen", "eigen")), eigen, kleur)
 	await r.pauze(0.35)
 	r.sluit_vlak()
@@ -57,6 +75,99 @@ func schrijf_bord(woord: String, hoe := {}) -> bool:
 	_bord_fluistert(false)
 	await r.bord_klein(false)
 	return not r.gestopt
+
+# ------------------------------------------------------------------ van de tas in het bord
+
+const SPRONG_S := 0.55
+const NA_ELKAAR_S := 0.22              ## s: springen er twee samen, dan net na elkaar: zo zie je wie er eerst staat
+
+## Is het kind weg? Dan is het scherm ook weg, met dit vlak en het bord erbij, en loopt het verhaal nog even leeg. Zonder type: een ding dat er niet meer is mag je niet doorgeven als TekenVlak.
+func _is_weg(v: Variant) -> bool: return r.gestopt or not is_instance_valid(v) or v.bord == null or r.bord == null or not is_instance_valid(r.bord)
+
+## De letters `van` tot `tot` springen van de tas in het bord, elk met zijn klinkerteken: groot onder de hand, en ook in het kleine bord. Daarna zegt het bord wat erbij kwam: het hele
+## stukje als dat nu af is ("raa"), en anders wat die letter daar zegt ("toe"). false = gestopt.
+func _springen(v: TekenVlak, van: int, tot: int, zinnen: Array = []) -> bool:
+	await r.tot(r._vrij)
+	if _is_weg(v) or not await _bord_schuift(v, van, v.bord.samen_in_beeld(van)): return false
+	r.zeg(zinnen)
+	var over := [tot - van]
+	for i in range(van, tot):
+		if _is_weg(v): return false
+		var een := func() -> void:
+			await _springt(v, i)
+			over[0] -= 1
+		een.call()
+		if i + 1 < tot: await r.pauze(NA_ELKAAR_S)
+	await r.tot(func() -> bool: return over[0] <= 0, 4.0)
+	for i in range(van, tot):                                # en hun klinkertekens springen mee
+		if _is_weg(v): return false
+		if not v.bord.heeft_streepje(i): continue
+		if not await _bord_schuift(v, i, true): return false
+		for b: Bord in [r.bord, v.bord]: b.zet_letter(i, "goud")
+		r.hoor("tik")
+		await r.pauze(Bord.STREEP + 0.1)
+	if r.gestopt or r.bord == null: return false
+	for h: Dictionary in _woord["hokjes"]:
+		var mijn: Array = h["letters"].filter(func(i: int) -> bool: return i >= van and i < tot)
+		if mijn.is_empty(): continue
+		if h["letters"].all(func(i: int) -> bool: return r.bord.letter_stand(i) == "goud"): await zeg_stuk(h)
+		else: for i: int in mijn: await _klinkt(str(_woord["letters"][i]["zegt"]), Schrift.zegt_hier(_woord, i))
+		if r.gestopt: return false
+	return true
+
+func _springt(v: TekenVlak, i: int) -> void:
+	var wie := str(_woord["letters"][i]["wie"])
+	r.paneel.hup("speld/" + wie)
+	r.hoor("zwiep")
+	if not Hoofd.rust:
+		var s := Vlieger.new(v.bord, i)
+		r._boven.add_child(s)
+		var tas := r.paneel.vakje("speld/" + wie)
+		var a: Vector2 = tas.get_global_rect().get_center() if tas != null else Vector2(r.wereld.size.x * 0.5, r.paneel.position.y)
+		var b: Vector2 = v.bord.global_position + v.bord.vlak_van(i).get_center()
+		var top := Vector2((a.x + b.x) * 0.5, minf(a.y, b.y) - 40.0)
+		var klein := minf(1.0, 30.0 / v.bord.vlak_van(i).size.y)      # zo groot als op zijn speldje
+		var t := s.create_tween()
+		t.tween_method(func(d: float) -> void:
+			s.global_position = a.lerp(top, d).lerp(top.lerp(b, d), d)
+			s.scale = Vector2.ONE * PixelVak.PX * lerpf(klein, 1.0, d * d), 0.0, 1.0, SPRONG_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		await r.tot(func() -> bool: return not t.is_running(), 1.2)
+		if is_instance_valid(s): s.queue_free()
+	if _is_weg(v): return
+	var heeft := v.bord.heeft_streepje(i)
+	for b: Bord in [r.bord, v.bord]: b.zet_letter(i, "kaal" if heeft else "goud")
+	v.pakt_een_hand(i)
+	r.hoor("plop", -6.0)
+	r.hoor("letter_" + wie)
+	_geef_thee(i)
+	await r.pauze(0.2)
+
+## Een letter van het bord onder de hand, los, zonder zijn klinkerteken: zo vliegt hij van de tas naar zijn plek. Het zijn de plaatjes waarmee het bord hem straks ook tekent: dat kost niets
+## extra, en je ziet niet waar het een in het ander overgaat. (0, 0) is zijn midden.
+class Vlieger extends Node2D:
+	var _s: Schrift
+	var _maat := 0
+	var _i := 0
+
+	func _init(bord: TekenBord, i: int) -> void:
+		_s = bord.schrift()
+		_maat = bord._maat
+		_i = i
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	func _draw() -> void:
+		var m := (_s.vlak(_i).get_center() * _maat).round()
+		var p := _s.plaat(_i, _maat, "kaal")
+		for deel: String in ["rand", "vul"]: draw_texture(p[deel], p["plek"] - m)
+		for q in _s.lichtjes(_i, _maat): Schrift.teken_lichtje(self, q.floor() - m, _s.straal_lichtje(_maat), 0.0)
+
+## Het bord onder de hand schuift tot letter i goed ligt, of zijn klinkerteken. false = gestopt.
+func _bord_schuift(v: TekenVlak, i: int, erboven: bool) -> bool:
+	if r.gestopt or not is_instance_valid(v) or v.bord == null: return false
+	v.bord.kijk_naar(i, erboven, false, false)
+	var hier := [v]
+	await r.tot(func() -> bool: return not is_instance_valid(hier[0]) or hier[0].bord == null or not hier[0].bord.schuift, 1.5)
+	return not r.gestopt and is_instance_valid(v) and v.bord != null
 
 func _bord_fluistert(ja: bool) -> void:
 	if r.bord == null or not is_instance_valid(r.bord) or r.bord.getikt.is_connected(_op_het_kleine_bord) == ja: return
@@ -116,15 +227,16 @@ func _luister_naar(v: TekenVlak) -> TekenVlak:
 	v.kent = PackedStringArray(Staat.gegevens["thuis"])
 	v.eigen_hulp = true
 	var gezegd := [false, -INF]
-	_bij_het_lichtje = ["en_zijn_lichtje"]
+	_bij_het_lichtje = []
 	v.romp_af.connect(func() -> void:
 		gezegd[0] = false
-		r.zeg_nu(_bij_het_lichtje))
-	v.lichtje_geland.connect(func(_nr: int) -> void:
-		if gezegd[0] or not v.klopt(): return
+		r.zeg_nu(_bij_het_lichtje if not _bij_het_lichtje.is_empty() else Schrijver.vraag_om_lichtjes(v.teken)))
+	v.lichtje_geland.connect(func(nr: int) -> void:
+		if gezegd[0] or not v.klopt() or nr + 1 < v.hoeveel_lichtjes(): return
 		gezegd[0] = true
-		r.zeg_nu("stip"))
+		r.zeg_nu("stip" if nr == 0 else "stip_stip"))
 	v.andere.connect(_andere)
+	v.ander_teken.connect(_ander_teken)
 	v.te_klein.connect(func() -> void: r.zeg_nu(_groot))     # er kwam een lichtje kijken, en dat zag niets
 	v.niets.connect(func() -> void:                          # het vuurvliegje doet het al voor
 		var nu := Time.get_ticks_msec() / 1000.0
@@ -136,6 +248,9 @@ func _luister_naar(v: TekenVlak) -> TekenVlak:
 ## Een andere letter komt dag zeggen, en zijn plek is weer leeg (docs/VERHAAL.md, "Zo gaat een andere letter"). Is het geen bord dat op iemand wacht, maar de lucht of de muur, dan vraagt
 ## Stip het daarna nog eens. En is er geen rand waar hij overheen kan kijken (in de lucht, of bij de toeter: daar staat de hoorn), dan komt hij van achter de balk.
 func _andere(soort: String, letter: String) -> void:
+	if soort == "bekend" and _op_de_rand and is_instance_valid(_erbij) and (_erbij as LetterFiguur).letter == letter:
+		await _zegt_hallo_van_de_rand(_erbij)
+		return
 	var op: String = r.vlak.stijl
 	if soort == "zoekt" or op in ["hout", "kaal"]:
 		await r._andere(soort, letter)                       # `return r._andere(...)` zonder await is een motorfout
@@ -146,6 +261,18 @@ func _andere(soort: String, letter: String) -> void:
 	await r.zeg_nu([])
 	await r.klank("naam_" + letter)
 	if not r.gestopt: await r.zeg(["die_komt_later"] if soort == "later" else ["hoi_%s_kijken" % letter] + _gevraagd)
+
+## Schrijft het kind de letter die op de rand zit te kijken (Taa, bij de naam van Yara), dan hoeft hij nergens vandaan te komen: hij springt op, en zegt hallo.
+func _zegt_hallo_van_de_rand(hij: LetterFiguur) -> void:
+	Staat.tel("andere_bekend")
+	var letter := hij.letter
+	var wacht := str(r._wacht["wat"])
+	hij.doe("stuiter")
+	await r.zeg_nu([])
+	if is_instance_valid(hij): hij.praat = true
+	await r.klank("naam_" + letter)
+	if is_instance_valid(hij): hij.praat = false
+	if not r.gestopt: await r.zeg(["hoi_%s_kijken" % letter, "bord_wacht_op_%s" % wacht])
 
 func _komt_boven_de_balk(letter: String) -> void:
 	if Hoofd.rust: return
@@ -163,7 +290,7 @@ func _komt_boven_de_balk(letter: String) -> void:
 func _letter(v: TekenVlak, i: int, hulp: String, streepje: String, zinnen: Array) -> bool:
 	var l: Dictionary = _woord["letters"][i]
 	var wie := str(l["wie"])
-	if hulp != "hoofd": r.bord.zet_letter(i, "gat")              # uit het hoofd: dan licht alleen de plek op, en niet de vorm
+	if hulp != "hoofd" and v.kwast.is_empty(): r.bord.zet_letter(i, "gat")      # uit het hoofd licht alleen de plek op, en niet de vorm. Op leeg hout ook: daar staat nog geen letter
 	r.bord.licht_vak(i)
 	v.vraag_letter(i, hulp)
 	r.zeg(zinnen)
@@ -172,12 +299,13 @@ func _letter(v: TekenVlak, i: int, hulp: String, streepje: String, zinnen: Array
 	Staat.schreef(wie, str(u["hulp"]))
 	var heeft := v.bord.heeft_streepje(i)
 	await _landt(v, i, "kaal" if heeft else "goud")
+	if _is_weg(v): return false
 	r.hoor("letter_" + wie)
 	if v.kwast.is_empty(): _geef_thee(i)                         # met de kwast staat er alleen wat het kind zelf schreef
 	if heeft and streepje == "":
 		r.bord.zet_letter(i, "goud")
 		await v.streepje_erbij(i)
-	if r.gestopt: return false
+	if _is_weg(v): return false
 	if heeft and streepje != "": return await _streepje(v, i, streepje)
 	if _al_lang(i, streepje): await zeg_stuk(_hokje(i))
 	else: await r.klank("klank_" + wie)
@@ -188,24 +316,70 @@ func _geef_thee(i: int) -> void:
 	if Schrijver.bron().has(str(_woord["letters"][i]["wie"]) + "_begin"): return
 	for b: Variant in [r.bord, r.vlak.bord if is_instance_valid(r.vlak) else null]: if is_instance_valid(b): b.geef_thee(i)
 
-## Het kind schrijft het a-streepje zelf, boven de letter die er net staat. Dan zegt het bord wat er nu staat: "ra".
-func _streepje(v: TekenVlak, i: int, hulp: String) -> bool:
+## Welke klinkertekens kent het kind? (kern/staat.gd)
+func kent_tekens() -> Array: return Staat.tekens()
+
+## Het kind schrijft het klinkerteken zelf, bij de letter die er staat. Dan zegt het bord wat er nu staat: "ra". Stond de rest van het stukje er al, dan dat hele stukje: "rie".
+func _streepje(v: TekenVlak, i: int, hulp: String, zinnen: Array = []) -> bool:
 	var l: Dictionary = _woord["letters"][i]
 	r.bord.licht_vak(i)
 	v.vraag_streepje(i, hulp)
+	if not zinnen.is_empty(): r.zeg(zinnen)
 	var kort := str(l["zegt"])
-	var u := await _tot_klaar(v, str(l["wie"]), func() -> void: _klinkt(kort, Woorden.zo_zeg_je(kort)))
+	var leest := Schrift.zegt_hier(_woord, i)
+	var u := await _tot_klaar(v, str(l["wie"]), func() -> void: _klinkt(kort, leest))
 	if u.is_empty(): return false
-	Staat.schreef("streepje", str(u["hulp"]))
+	Staat.schreef(v.bord.klinker(i), str(u["hulp"]))
 	r.bord.zet_letter(i, "goud")
 	r.bord.licht_vak(-1)
-	await _klinkt(kort, Woorden.zo_zeg_je(kort))
+	var h := _hokje(i)
+	if h["letters"].size() > 1 and h["letters"].all(func(k: int) -> bool: return r.bord.letter_stand(k) == "goud"): await zeg_stuk(h)
+	else: await _klinkt(kort, leest)
 	return not r.gestopt
 
-## Maakt deze letter de klank van zijn buurman lang (Alif)? En schreef het kind het streepje zelf, dan hoort het nu het hele stukje: "naa".
+## Het kind zette een ander klinkerteken dan er hoort. Dat is nooit fout. Op de toeter klinkt wat er staat ("ba!"), en bij een teken dat het kind nog niet kent komt er lucht uit; dan springt
+## het er weer af. Op een bord waait het weg, en zegt het bord nog eens wat daar hoort. (In verhaal 1 is er maar een teken: daar blijft het zoals het was.)
+func _ander_teken(klinker: String) -> void:
+	var ken := kent_tekens()
+	if ken.size() < 2 or r.gestopt: return
+	Staat.tel("ander_teken")
+	var v := r.vlak
+	if not is_het_leitje(v):
+		_klinkt(str(_woord["letters"][v._i]["zegt"]), Schrift.zegt_hier(_woord, v._i))
+		return
+	var wie := str(v.bord.letter(0)["wie"])
+	var hoort := v.bord.klinker(0)
+	var lang := v.bord.aantal() > 1
+	var keus := _toeter.keus
+	_toeter.zet(wie, false, ["goud"], klinker, keus)
+	if klinker in ken: await _stoot()
+	else: await toeter_pfff()
+	if r.gestopt or r.vlak != v or not is_instance_valid(v): return
+	_teken_springt_eraf(v, klinker)
+	_toeter.zet(wie, lang, ["kaal", "goud"], hoort, keus)
+	v.vraag_streepje_weer(0)
+
+func _teken_springt_eraf(v: TekenVlak, klinker: String) -> void:
+	r.hoor("zwiep", -6.0)
+	if Hoofd.rust: return
+	var s := Sprite2D.new()
+	var teken: String = Schrijver.KLINKERS[klinker]
+	s.texture = TekenVlak.plaat(teken, v.bord.schaal() * 100.0)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.scale = Vector2.ONE * PixelVak.PX
+	r._boven.add_child(s)
+	var a: Vector2 = v.global_position + v.bord.past(0, true) * Schrijver.kader(Schrijver.romp(teken)).get_center()
+	s.global_position = a
+	var t := s.create_tween()
+	t.tween_method(func(d: float) -> void: s.global_position = a + Vector2(90.0 * d, -150.0 * sin(d * PI * 0.62) + 60.0 * d * d), 0.0, 1.0, 0.6)
+	t.parallel().tween_property(s, "modulate:a", 0.0, 0.2).set_delay(0.4)
+	t.tween_callback(s.queue_free)
+
+## Maakt deze letter de klank van zijn buurman lang (Alif, Waaw, Jaa)? En schreef het kind het klinkerteken zelf, of kent het er al meer dan een, dan hoort het nu het hele stukje: "naa".
 func _al_lang(i: int, streepje: String) -> bool:
 	var h := _hokje(i)
-	return streepje != "" and h.get("letters", []).size() > 1 and h["letters"][-1] == i
+	if h.get("letters", []).size() < 2 or h["letters"][-1] != i: return false
+	return streepje != "" or kent_tekens().size() > 1 and Schrift.klinker(_woord, i - 1) in kent_tekens()
 
 func _hokje(i: int) -> Dictionary:
 	for h: Dictionary in _woord["hokjes"]: if i in h["letters"]: return h
@@ -254,7 +428,7 @@ func kies_puntje(woord: String, i: int, hoe: Dictionary) -> int:
 	elif r.bord.woord != woord or r.bord.stand()["standen"] != standen: await _hupt_eraf(standen, i)
 	var ook: Array = anders.keys().map(func(a: String) -> String: return "%s_%s" % [a, l["vorm"]])
 	while not r.gestopt:
-		var v := await _open_vlak(standen, {"schrijft": [i], "ook": ook})
+		var v := await _open_vlak(standen, {"schrijft": [i], "ook": ook, "heel": true})      # het hele woord past erop: dan zie je ook de letters ernaast, met hun lichtjes
 		if v == null: break
 		v.gaatje = false
 		v.wenk = keer >= 3
@@ -333,16 +507,18 @@ func _zweeft_mee(v: TekenVlak, i: int) -> void:
 
 const LUCHT := 0.62                    ## zo'n deel van de plek is lucht om in te schrijven, als de plek het zelf niet zegt; en nooit minder: het moet groot
 const SCHEMER := 0.58                  ## overdag wordt de lucht zolang wat donkerder
+const REGEL := 0.57                    ## op dit deel van de hoogte loopt de lijn waar de letters op staan, als de plek er een wil (`lucht_lijn`): zo past Jaa erboven, en zijn kom eronder
 
 ## Groot, over de lucht van de plek (`lucht` in <plek>.json), zonder hout: `letters` = wat goed is, de eerste is waar Stip om vraagt. Het kind mag overal schrijven. Geeft welke het
 ## werd; "" = gestopt. De letter blijft staan tot r.sluit_vlak(), of tot de volgende.
 ##   await r.schrijf_een_van(["baa", "noen", "raa", "alif"], "hoofd", "lucht", ["eerst_baa"])
 ## `waar`: "lucht", of een ondergrond van TekenGrond op de gewone plek van het tekenvlak: "hout", "muur". `lichtje`: wat Stip zegt als de romp er staat. `groot`: wat er klinkt als het
 ## kind in de lucht te klein schreef om het van ver te zien ("Schrijf groot!"); leeg = de vraag nog eens.
-func schrijf_een_van(letters: Array, hulp := "hoofd", waar := "lucht", zinnen: Array = [], lichtje: Array = ["en_zijn_lichtje"], groot: Array = []) -> String:
+func schrijf_een_van(letters: Array, hulp := "hoofd", waar := "lucht", zinnen: Array = [], lichtje: Array = [], groot: Array = []) -> String:
 	if r.gestopt: return ""
 	var v: TekenVlak = r.vlak
 	if v == null or not is_instance_valid(v) or v.stijl != waar or v.bord != null:
+		if waar == "lucht" and bool(r.kade.get("lucht_lijn", false)) and not await _kijk_omhoog(): return ""
 		v = _maak_vlak(waar)
 		if waar == "lucht":
 			v.vlak = false
@@ -367,6 +543,14 @@ func schrijf_een_van(letters: Array, hulp := "hoofd", waar := "lucht", zinnen: A
 	r.eigen_geluid(str(u["letter"]))
 	return str(u["letter"])
 
+## Staan de letters op een lijn boven de haven, dan moet die hele lucht te zien zijn. Op een tablet kijkt het beeld daarvoor eerst omhoog, en dat blijft zo tot deze taak uit is (wachten.gd):
+## tussen twee letters gaat het niet steeds op en neer. false = gestopt.
+func _kijk_omhoog() -> bool:
+	if not r.op_plek(): return false
+	r.wereld.kijk_omhoog()
+	await r.tot(func() -> bool: return not r.op_plek() or r.wereld.omhoog() < 1.5, 1.5)
+	return r.op_plek()
+
 ## De andere letters, en alles in de vorm die hij vooraan in een woord heeft: die kent het kind ook.
 static func _ook_goed(letters: Array) -> Array:
 	return letters.slice(1).map(func(l: String) -> String: return l + "_los") + letters.map(func(l: String) -> String: return l + "_begin").filter(func(t: String) -> bool: return Schrijver.bron().has(t))
@@ -382,6 +566,7 @@ func _leg_lucht() -> void:
 	var l: Array = r.kade.get("lucht", [0, 0, 270, 0])
 	var tot: float = maxf(r.wereld.op_scherm(Vector2(l[0], l[1] + l[3])).y, veilig.position.y + (onder - veilig.position.y) * LUCHT)
 	v.binnen = Rect2(veilig.position, Vector2(veilig.size.x, tot - veilig.position.y))
+	v.regel = REGEL if bool(r.kade.get("lucht_lijn", false)) else 0.0
 	var p: Array = r.kade.get("toren", {}).get("top", [38, 24])
 	v.vandaan = r.wereld.op_scherm(Vector2(p[0], p[1]))
 	v._herleg()
@@ -425,15 +610,24 @@ func strooi(punten: Array, toren := false, landt := Callable()) -> void:
 	if is_instance_valid(ster): ster.queue_free()
 
 ## Voor `vooruit()` van een hoofdstukje (docs/BOUW.md): wat er anders pas klaargezet wordt als het kind gaat schrijven, en waar een gewone telefoon dan op blijft hangen. `wat` = de woorden
-## die het kind schrijft, en "toeter" of "kwast" als dat erin zit.
+## die het kind schrijft, en "toeter" of "kwast" als dat erin zit. "toeter:baa:krul" = met die letter en dat klinkerteken, en ook wie er straks zelf achter kruipt (toeter_lang()).
 static func vooruit(wat: Array) -> Array[Callable]:
 	var uit: Array[Callable] = []
 	for w: String in wat:
-		if w == "toeter": uit.append(func(bij: Control) -> void:
-			var t := Toeter.new()
-			t.size = _maat_toeter(Rect2(0.0, Hoofd.randen[1], bij.size.x - Hoofd.randen[0] - Hoofd.randen[2], 0.0), Regie.maten(bij.size)["vlak"].end.y)
-			bij.add_child(t)
-			t.zet("raa"))
+		if w.begins_with("toeter"):
+			var hoe := w.split(":")
+			var toeter_ := func(bij: Control) -> Toeter:
+				var t := Toeter.new()
+				t.size = _maat_toeter(Rect2(0.0, Hoofd.randen[1], bij.size.x - Hoofd.randen[0] - Hoofd.randen[2], 0.0), Regie.maten(bij.size)["vlak"].end.y)
+				bij.add_child(t)
+				return t
+			if hoe.size() < 3: uit.append(func(bij: Control) -> void: toeter_.call(bij).zet("raa"))
+			else:
+				uit.append(func(bij: Control) -> void: toeter_.call(bij).zet(hoe[1], false, ["kaal"], hoe[2]))
+				uit.append(func(bij: Control) -> void:
+					var t: Toeter = toeter_.call(bij)
+					t.zet(hoe[1], true, ["goud", "weg"], hoe[2])
+					LetterFiguur.maak(Schrift.LANG[hoe[2]][0], KRUIPT_HOOG * t.vlak.bord.schaal()).free())
 		else: uit.append(func(bij: Control) -> void:
 			var v := TekenVlak.new()
 			v.size = Regie.maten(bij.size)["vlak"].size.round()
@@ -447,11 +641,12 @@ static func vooruit(wat: Array) -> Array[Callable]:
 
 var _toeter: Toeter
 
-## De toeter komt naar je toe (ui/toeter.gd), met deze letter op zijn leitje, nog zonder a-streepje. Is hij er al, dan wisselt alleen wat erop staat. `lang` = met Alif erachter.
-func toeter(letter: String, lang := false) -> void:
+## De toeter komt naar je toe (ui/toeter.gd), met deze letter op zijn leitje, nog zonder klinkerteken. Is hij er al, dan wisselt alleen wat erop staat. `lang` = met de letter erachter
+## die lang maakt. `klinker` = welk teken het kind straks zet: "streepje", "krul" of "istreepje".
+func toeter(letter: String, lang := false, klinker := "streepje") -> void:
 	if r.gestopt: return
 	_toeter_komt()
-	_toeter.zet(letter, lang)
+	_toeter.zet(letter, lang, ["kaal", "goud"], klinker)
 	r.hoor("blad")
 
 ## Hij staat er, om naar te wijzen; null = hij is er niet.
@@ -488,7 +683,7 @@ func toeter_pfff() -> void:
 	_toeter.pfff()
 	await r.pauze(0.9)
 
-## Het kind schrijft het a-streepje boven de letter op het leitje, en de toeter zegt wat er nu staat: kort, of lang met Alif erachter. false = gestopt.
+## Het kind schrijft het klinkerteken bij de letter op het leitje, en de toeter zegt wat er nu staat: kort, of lang als er al een letter achter staat. false = gestopt.
 func toeter_streepje(hulp: String, zinnen: Array = []) -> bool:
 	if r.gestopt or _toeter == null: return false
 	var v := _toeter.vlak
@@ -499,9 +694,109 @@ func toeter_streepje(hulp: String, zinnen: Array = []) -> bool:
 	var u := await _tot_klaar(v, wie, func() -> void: r.klank("naam_" + wie))
 	r.vlak = null
 	if u.is_empty(): return false
-	Staat.schreef("streepje", str(u["hulp"]))
+	Staat.schreef(v.bord.klinker(0), str(u["hulp"]))
 	await _stoot()
 	return not r.gestopt
+
+## De letter die lang maakt komt erachter (Alif, Waaw of Jaa, bij het teken dat er staat), en de toeter toetert lang. Zonder `hulp` kruipt hij er zelf achter; anders schrijft het kind hem.
+## false = gestopt.
+func toeter_lang(hulp := "", zinnen: Array = []) -> bool:
+	if r.gestopt or toeter_in_beeld() == null: return false
+	var v := _toeter.vlak
+	var klinker := v.bord.klinker(0)
+	var lange: String = Schrift.LANG[klinker][0]
+	_toeter.zet(str(v.bord.letter(0)["wie"]), true, ["goud", "weg"], klinker)      # hij maakt plaats
+	r.zeg(zinnen)
+	if hulp == "": await _kruipt_erachter(v, lange)
+	else:
+		r.vlak = v
+		v.vraag_letter(1, hulp)
+		var u := await _tot_klaar(v, lange, func() -> void: r.klank("naam_" + lange))
+		r.vlak = null
+		if u.is_empty(): return false
+		Staat.schreef(lange, str(u["hulp"]))
+		r.hoor("letter_" + lange)
+	if r.gestopt or toeter_in_beeld() == null: return false
+	await _stoot()
+	return not r.gestopt
+
+const KRUIPT_HOOG := 102.0             ## letterhonderdsten: dan is hij met zijn ogen net zo groot als de letters op het leitje
+
+## Hij komt van de tas, landt links op het leitje, en kruipt over de regel tot achter de letter die er staat. Die pakt zijn hand.
+func _kruipt_erachter(v: TekenVlak, lange: String) -> void:
+	r.paneel.hup("speld/" + lange)
+	r.hoor("zwiep")
+	if not Hoofd.rust:
+		var hij := LetterFiguur.maak(lange, KRUIPT_HOOG * v.bord.schaal())
+		r._boven.add_child(hij)
+		var teken := "%s_%s" % [lange, v.bord.letter(1)["vorm"]]
+		var doel: Vector2 = v.global_position + v.bord.past(1) * Schrijver.kader(Schrijver.romp(teken)).get_center()
+		var rand := Vector2(v.global_position.x + hij.vlak().size.x * 0.5 + 4.0, doel.y)
+		var tas := r.paneel.vakje("speld/" + lange)
+		hij.position = tas.get_global_rect().get_center() if tas != null else rand + Vector2(0.0, 200.0)
+		hij.scale = Vector2.ONE * 0.3
+		hij.create_tween().tween_property(hij, "scale", Vector2.ONE, 0.45)
+		await _vliegt(hij, rand, 0.5)
+		if r.gestopt or not is_instance_valid(hij): return
+		r.hoor("plop", -6.0)
+		await r.pauze(0.25)
+		if r.gestopt or not is_instance_valid(hij): return
+		var t := hij.create_tween()
+		var stappen := maxi(2, roundi((doel.x - rand.x) / 26.0))
+		t.tween_method(func(d: float) -> void:                 # als een rups: krimpen, en weer lang worden
+			var golf := sin(d * stappen * PI)
+			hij.position = rand.lerp(doel, (floorf(d * stappen) + smoothstep(0.0, 1.0, fposmod(d * stappen, 1.0))) / stappen) - Vector2(0.0, 5.0 * absf(golf))
+			hij.scale = Vector2(1.0 - 0.1 * absf(golf), 1.0 + 0.12 * absf(golf)), 0.0, 0.999, 0.26 * stappen)
+		await r.tot(func() -> bool: return not t.is_running(), 4.0)
+		if is_instance_valid(hij): hij.queue_free()
+	if r.gestopt or not is_instance_valid(v) or v.bord == null: return
+	v.bord.zet_letter(1, "goud")
+	v.pakt_een_hand(1)
+	r.hoor("letter_" + lange)
+	await r.pauze(0.35)
+
+## Een glas thee naast de letter die net op het tekenvlak goud werd: hij houdt de volgende niet vast. Het gaat met de letter mee weg.
+func glas_thee() -> void:
+	if r.gestopt or r.vlak == null or not is_instance_valid(r.vlak): return
+	var g: Array = Bord.GLAS
+	var beeld := Image.create_empty(str(g[0]).length(), g.size(), false, Image.FORMAT_RGBA8)
+	for y in g.size(): for x in str(g[y]).length(): if g[y][x] != ".": beeld.set_pixel(x, y, Bord.THEE[g[y][x]])
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(beeld)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.scale = Vector2.ONE * PixelVak.PX * 2.0
+	s.position = r.vlak.naast_de_letter(s.texture.get_size() * s.scale)
+	r.vlak.add_child(s)
+	r.hoor("plop")
+	if Hoofd.rust: return
+	var t := s.create_tween()
+	t.tween_property(s, "scale", s.scale, 0.25).from(s.scale * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Alleen deze letters van dit ene bord in de plek worden goud, een voor een, met hun toon. 0 is de eerste letter, de meest rechtse. Hun lichtjes komen van de toren, zoals bij r.wek.
+func wek_op(waar: String, nummers: Array) -> void:
+	var o: Variant = r._opschriften.get(waar)
+	if not r.op_plek() or not is_instance_valid(o): return
+	var slaapt := nummers.filter(func(i: int) -> bool: return not o.is_wakker(i))
+	if Hoofd.rust: for i: int in slaapt: o.wek(i)
+	if Hoofd.rust or slaapt.is_empty(): return
+	var van: Vector2 = r.roep._toren()
+	var lucht := Roepen.Lichtjes.new()
+	lucht.z_index = 4040
+	r.wereld.toneel().add_child(lucht)
+	var over := [slaapt.size(), o]
+	for k in slaapt.size():
+		var i: int = slaapt[k]
+		var land := func() -> void:
+			over[0] -= 1
+			if not is_instance_valid(over[1]) or r.gestopt: return
+			over[1].wek(i)
+			r.wereld.deeltjes().strooi("ster", over[1].midden(i), 5, 6.0)
+			r.hoor("letter_" + str(over[1].letters[i]), -3.0)
+		var plekken: Array[Vector2] = o.lichtjes(i)
+		for n in plekken.size(): lucht.stuur(van, plekken[n], k * Roepen.NA_S + n * 0.08, land if n == plekken.size() - 1 else Callable())
+		if plekken.is_empty(): lucht.stuur(o.midden(i), o.midden(i), k * Roepen.NA_S - Roepen.LICHT_S + 0.15, land)
+	if not o.lichtjes(slaapt[0]).is_empty(): r.hoor("lichtje_vlieg")
+	await r.tot(func() -> bool: return over[0] <= 0, 6.0)
 
 ## Het kind knijpt in de bal: wat er op het leitje staat klinkt nog eens. Staat er nog geen streepje, dan komt er alleen lucht uit.
 func _knijp() -> void:
@@ -512,14 +807,17 @@ func _knijp() -> void:
 
 ## Wat er op het leitje staat klinkt: de stem, met de hoorn eroverheen. Is er geen opname, dan alleen de hoorn.
 func _stoot() -> void:
+	if not is_instance_valid(_toeter): return
 	var b := _toeter.vlak.bord
 	var lang := b.aantal() > 1 and b.letter_stand(1) == "goud"                    # is er alleen nog plaats voor Alif, dan is het nog kort
-	var w: String = Schrift.klank(str(b.letter(0)["wie"]), lang)["latijn"]
+	var k := Schrift.klank(str(b.letter(0)["wie"]), lang, b.klinker(0))
+	var w: String = k["latijn"]
+	var op: String = k["hokjes"][0]["klank"]
 	await r.tot(func() -> bool: return r._spreekt == "" and not r._bord_praat)
 	if r.gestopt or _toeter == null or not is_instance_valid(_toeter): return
-	var stem := ResourceLoader.exists("res://stem/ar/stuk_%s.ogg" % w)
+	var stem := ResourceLoader.exists("res://stem/ar/%s.ogg" % op)
 	_toeter.stoot(w, lang, 6.0 if stem else 0.0, Geluid.KLINKER_S if stem else 0.0)
-	var klinkt := _klinkt.bind("stuk_" + w, w, Toeter.ZACHT_STEM if _toeter.zacht else 0.0)
+	var klinkt := _klinkt.bind(op, w, Toeter.ZACHT_STEM if _toeter.zacht else 0.0)
 	klinkt.call()
 	await r.pauze(1.7 if lang else 0.9)
 
@@ -543,8 +841,9 @@ func toeter_weg() -> void:
 		t.vlak.dekking = d, 1.0, 0.0, 0.18)
 	tw.tween_callback(t.queue_free)
 
-## Het kind speelt met de toeter, zo lang het wil: een leeg leitje. Het schrijft een letter die het kent, met een streepje erboven: "ba!" Schrijft het Alif erachter, dan "baaa!" Een
-## nieuwe letter begint opnieuw, een kneep in de bal is nog een keer, en een tik op het vinkje is klaar. Het verhaal wacht intussen gewoon. Loopt het kind weg, dan is het ook klaar.
+## Het kind speelt met de toeter, zo lang het wil: een leeg leitje. Het schrijft een letter die het kent, met een klinkerteken dat het kent: "ba!" Schrijft het de letter erachter die
+## daarbij hoort (Alif bij het a-streepje, Waaw bij de oe-krul, Jaa bij het i-streepje), dan "baaa!" Een nieuwe letter begint opnieuw, een kneep in de bal is nog een keer, en een tik op
+## het vinkje is klaar. Het verhaal wacht intussen gewoon. Loopt het kind weg, dan is het ook klaar.
 ## Doet het er niets mee, dan gaat hij na een tijdje vanzelf weg, en helpt Stip weer: niet elk kind snapt het vinkje.
 const UITGESPEELD_S := 20.0
 var _speelt := false
@@ -568,30 +867,40 @@ func toeter_vrij() -> void:
 	var wacht_er_iets: bool = r._wacht["soort"] != ""
 	if not wacht_er_iets: r._zet_wacht("schrijf", ken[0])        # het verhaal wacht op het kind; anders lijkt het alsof er niets meer gebeurt
 	var los: Array = ken.map(func(l: String) -> String: return l + "_los")
+	var tekens: Array = kent_tekens()
+	if tekens.is_empty(): tekens = ["streepje"]
 	var letter := ""
-	while _speelt and not r.gestopt and _nog_op(hier):
+	while _speelt_nog(hier):                                 # na elk wachten opnieuw gevraagd: het kind kan intussen weg zijn
 		if letter == "":                                     # een leeg leitje
 			v.vraag(ken[0], "los", "hoofd")
 			v.ook = los.slice(1)
 			letter = str((await _speel_door(v, hier)).get("letter", ""))
-			if letter == "": continue
-		_toeter.zet(letter)                                  # die letter, en waar is zijn streepje?
+			if letter == "" or not _speelt_nog(hier): continue
+		_toeter.zet(letter, false, ["kaal"], tekens[0], tekens if tekens.size() > 1 else [])      # die letter, en waar is zijn klinkerteken?
 		_toeter.pfff()
 		v.vraag_streepje(0, "hoofd")
+		v.tekens = tekens
 		v.ook = los
 		var wat := str((await _speel_door(v, hier)).get("letter", ""))
-		if wat != "streepje":
+		if not _speelt_nog(hier): break
+		if not wat in Schrijver.KLINKERS:
 			letter = wat
 			continue
-		Staat.schreef("streepje", "hoofd")
+		Staat.schreef(wat, "hoofd")
 		await _stoot()
-		if not _speelt or r.gestopt: break
-		_toeter.zet(letter, true, ["goud", "weg"])           # hij maakt plaats, want er kan nog iemand achter
-		v.vraag_letter(1, "hoofd")
-		v.ook = ["alif_los"] + los
-		wat = str((await _speel_door(v, hier)).get("letter", ""))
-		letter = wat if wat != "alif" else ""
-		if wat != "alif": continue
+		if not _speelt_nog(hier): break
+		var lange: String = Schrift.LANG[wat][0]
+		_toeter.zet(letter, true, ["goud", "weg"], wat)      # hij maakt plaats, want er kan nog iemand achter
+		wat = "alif"
+		while wat == "alif" and _speelt_nog(hier):
+			v.vraag_letter(1, "hoofd")
+			v.ook = [lange + "_los", "alif_los"].slice(0, 1 if lange == "alif" else 2) + los.filter(func(t: String) -> bool: return t != lange + "_los")
+			wat = str((await _speel_door(v, hier)).get("letter", ""))
+			if wat != "alif" or lange == "alif": break
+			r.hoor("zwiep", -6.0)                            # Alif hoort bij het a-streepje: hij hupt er weer af, en de toeter zegt het korte stukje nog eens
+			await _stoot()
+		letter = wat if wat != lange else ""
+		if wat != lange: continue
 		await _stoot()
 		await r.pauze(1.2)
 	_speelt = false
@@ -600,6 +909,7 @@ func toeter_vrij() -> void:
 	toeter_weg()
 
 func _nog_op(plek: int) -> bool: return is_instance_valid(r.wereld) and r.wereld.get_instance_id() == plek
+func _speelt_nog(plek: int) -> bool: return _speelt and not r.gestopt and is_instance_valid(_toeter) and _nog_op(plek)
 
 ## Wacht tot er iets geschreven is; {} = het kind is klaar met spelen. Zolang het speelt komen er geen hints van het verhaal.
 func _speel_door(v: TekenVlak, hier: int) -> Dictionary:
@@ -636,6 +946,33 @@ func komt_kijken(letter: String) -> void:
 	await hij.vlieg(hier, 0.6)
 	if is_instance_valid(hij): hij.doe("stuiter")
 
+## Een letter die het kind al heeft springt van de tas, en gaat smal op de rand van het bord onder de hand zitten: zo ziet het hem naast de letter die het schrijft.
+func _gaat_op_de_rand_zitten(letter: String) -> void:
+	niemand_kijkt()
+	await r.pauze(0.25)                                      # het tekenvlak komt nog omhoog
+	if r.gestopt or r.bord == null: return
+	var hij := LetterFiguur.maak(letter, 44.0, "begin")
+	_erbij = hij
+	_op_de_rand = true
+	r._boven.add_child(hij)
+	leg()
+	var hier := hij.position
+	var tas := r.paneel.vakje("speld/" + letter)
+	hij.position = tas.get_global_rect().get_center() if tas != null else hier
+	r.paneel.hup("speld/" + letter)
+	r.hoor("zwiep")
+	await _vliegt(hij, hier, 0.7)
+	if r.gestopt or not is_instance_valid(hij): return
+	hij.doe("stuiter")
+	r.hoor("plop", -6.0)
+	await r.pauze(0.3)
+
+## Een letter met ogen vliegt ergens heen. Gaat het kind intussen weg, dan is hij er niet meer, en houdt het wachten ook op.
+func _vliegt(hij: LetterFiguur, naar: Vector2, s: float) -> void:
+	hij.vlieg(naar, s)
+	var wie := [hij]
+	await r.tot(func() -> bool: return not is_instance_valid(wie[0]) or wie[0].position.distance_to(naar) < 0.5, s + 0.3)
+
 ## Midden in de ruimte rechts van het kleine bord.
 func _naast_het_bord() -> Vector2:
 	var p := r._bord_plek(true)
@@ -660,13 +997,22 @@ func leg() -> void:
 	if r.gestopt or r.bord == null or not is_instance_valid(r.bord) or _erbij == null or not is_instance_valid(_erbij): return
 	var hier := _naast_het_bord()
 	var rand: float = r.wereld.veilig().end.x
-	if _erbij is LetterFiguur: hier.x = minf(hier.x, rand - (_erbij as LetterFiguur).ruimte().end.x - 2.0)
-	else: _erbij.scale = Vector2.ONE * minf(PixelVak.PX, (rand - hier.x) * 2.0 / (_erbij as Sprite2D).texture.get_width())
+	if _erbij is LetterFiguur:
+		hier.x = minf(hier.x, rand - (_erbij as LetterFiguur).ruimte().end.x - 2.0)
+		if _op_de_rand and r.vlak != null and is_instance_valid(r.vlak): hier.y = r.vlak.position.y + 8.0 - (_erbij as LetterFiguur).vlak().end.y
+	else:                                                        # met acht letters op je tas is er boven het tekenvlak minder plaats: dan wordt het plaatje kleiner
+		var maat := (_erbij as Sprite2D).texture.get_size()
+		var van: float = r.wereld.veilig().position.y + 1.0
+		var tot := r._vlak_top() - 1.0
+		var s := minf(minf(PixelVak.PX, (rand - hier.x) * 2.0 / maat.x), (tot - van) / maat.y)
+		_erbij.scale = Vector2.ONE * s
+		hier.y = clampf(hier.y, van + maat.y * s * 0.5, tot - maat.y * s * 0.5)
 	_erbij.position = hier
 
 func niemand_kijkt() -> void:
 	if _erbij != null and is_instance_valid(_erbij): _erbij.queue_free()
 	_erbij = null
+	_op_de_rand = false
 
 # ------------------------------------------------------------------ wachten tot het geschreven is
 

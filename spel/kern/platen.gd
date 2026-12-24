@@ -179,6 +179,10 @@ static func plaat(atlas: String, naam: String) -> Plaat:
 static func heeft(atlas: String, naam: String) -> bool:
 	return _atlas(_vel(atlas, naam)).has(naam)
 
+## Wat bij verhaal 2 hoort staat in een eigen vel, met een 2 erachter (licht2, spul2 ...): de eerste vellen zitten in het eerste bezoek, en blijven zo klein. Wie iets vraagt merkt
+## er niets van: `Platen.plaat("licht", "moerbeien")` vindt het zelf. Een dier kan ook zo'n tweede vel hebben, met houdingen die er later bij kwamen (dieren/baba2).
+const TWEEDE: Array[String] = ["licht", "spul", "bootjes", "figuren"]
+
 ## In welk vel een naam staat: dat van het dier in dit pak, dat van het dier zelf, of het gewone (de beestjes).
 static func _vel(atlas: String, naam: String) -> String:
 	var pad := "res://beeld/" + atlas
@@ -186,9 +190,10 @@ static func _vel(atlas: String, naam: String) -> String:
 		var nu := "res://beeld/afl%d" % Dal.nummer()
 		if _atlas(nu).has(naam): return nu
 	if atlas == "leesding" and not _atlas(pad).has(naam): return "res://beeld/dal_leesding"      # wat alleen latere afleveringen gebruiken
+	if atlas in TWEEDE and not _atlas(pad).has(naam) and _atlas(pad + "2").has(naam): return pad + "2"
 	if not atlas in ["dieren", "portretten"]: return pad
 	var wie := naam.get_slice("/", 0)
-	for eigen: String in [pad + "/" + wie, pad + "/" + wie.get_slice("@", 0)]: if _atlas(eigen).has(naam): return eigen
+	for eigen: String in [pad + "/" + wie, pad + "/" + wie + "2", pad + "/" + wie.get_slice("@", 0)]: if _atlas(eigen).has(naam): return eigen
 	return pad
 
 ## Een punt op een plaat, zoals het in de .json bij `anker` staat: anker("dieren", "stip/rust", "stip", 3) is waar haar stip is als ze naar links kijkt, in kunstpixels vanaf haar
@@ -212,7 +217,7 @@ static func loop(soort: String, anders: Array) -> Array:
 static func vergeet_dieren(houd: Array = []) -> void:
 	for d: Dictionary in [_atlassen, _texturen]:
 		for k: String in d.keys():
-			var wie := k.get_file().get_basename()
+			var wie := k.get_file().get_basename().trim_suffix("2")      # het tweede vel hoort bij het eerste
 			if (k.begins_with("res://beeld/dieren/") or k.begins_with("res://beeld/portretten/")) and not wie in houd and not _blijft.has(wie): d.erase(k)
 
 static var _blijft := {}         ## plekken en dieren die in het geheugen blijven, ook als ze even niet in beeld zijn

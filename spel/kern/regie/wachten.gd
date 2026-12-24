@@ -10,7 +10,7 @@ extends RefCounted
 ## Een taak heeft een naam, een plek, hoe hij begint, wat er dan gebeurt (een functie van het script; mag wachten) en de hints. Is hij klaar, dan is hij `r.af(naam)`
 ## en alles bewaard. Gaat het kind er middenin weg uit het spel, dan begint hij straks opnieuw.
 ##   hoe    "tik:ketel" een ding    "dier:baba" een dier    "geef:pet>nabil" een dier, met dat ding in de tas    "bootje:baa" een zeilbootje
-##          "vanzelf" zodra het kind op die plek is    een lijst: een van deze; het eerste gloeit, en daar wijst Stip naar
+##          "tas:briefje" iets in de tas (ook: await r.tik("tas:briefje"))    "vanzelf" zodra het kind op die plek is    een lijst: een van deze; het eerste gloeit, en daar wijst Stip naar
 ##   .na("ketel")          pas als dat stuk af is (een naam uit de lijst, of iets wat eerder af was)
 ##   .zegt("wie_heeft_er_een_boven")      de vraag van Stip: die zegt ze nog eens als ze het aanwijst, en als het kind terugkomt in het spel
 ##   .gloeit()             het ding gloeit zacht zolang het verhaal erop wacht. Anders pas als Stip het aanwijst: dan mag het kind zoeken
@@ -27,7 +27,7 @@ extends RefCounted
 ## Een kind zit nooit vast, ook niet als er in een script iets misgaat. Blijft een stuk steken, dan gaat het verhaal na STIL_S zonder dat stuk verder. Is wat het kind moet
 ## aantikken niet te zien, dan gaat het beeld weer gewoon, en helpt dat niet, dan gebeurt het vanzelf. Elke keer staat er een fout in de console: de proeven vinden hem.
 
-const SOORTEN: Array[String] = ["tik", "dier", "geef", "bootje", "vanzelf"]
+const SOORTEN: Array[String] = ["tik", "dier", "geef", "bootje", "tas", "vanzelf"]
 const WENS_S := 5.0                    ## zo lang blijft je dier in de deur staan als het verhaal nog even bezig is
 const STIL_S := 25.0                   ## zo lang klinkt er niets, loopt er niemand en wacht er niets: dan is het script blijven steken
 const ZOEK_S := 0.5                    ## zo vaak kijkt de regie of het kind ergens bij kan ...
@@ -131,6 +131,7 @@ func doe(lijst: Array) -> void:
 		hervat = false                                       # wat er nu gebeurt zegt zelf wel waar het verhaal was
 		r.stap(t.naam)
 		await _speel(t)
+		if r.op_plek(): r.wereld.kijk_omhoog(false)          # schreef het kind in de lucht, dan zie je nu weer wie er staat
 		if not r.gestopt: r.af(t.naam)
 
 func _speel(t: Taak) -> void:
@@ -154,17 +155,17 @@ func _speel(t: Taak) -> void:
 func tik(dingen: Array, hints: Array, vraag: String) -> String:
 	var t := Taak.new().zegt(vraag).gloeit()
 	t.plek = r.reis.plek
-	t.hoe = dingen.map(func(d: String) -> String: return "tik:" + d)
+	t.hoe = dingen.map(func(d: String) -> String: return d if d.begins_with("tas:") else "tik:" + d)
 	t.hints = hints
 	return _op if await _kies([t]) != null else ""
 
-## Het kind tikte ergens op ("tik", "dier" of "bootje"). true = daar wachtte het verhaal op.
+## Het kind tikte ergens op ("tik", "dier", "bootje" of "tas"). true = daar wachtte het verhaal op.
 func getikt(soort: String, id: String) -> bool:
 	if not wacht_nu: return false
 	if _raak != null or _door != "": return true             # er gebeurt al iets: een tweede tik hoort daarbij
 	for t in kan(): if t.plek == r.reis.plek and t.hoort(soort + ":" + id):
 		_raak = t
-		_op = id
+		_op = id if soort != "tas" else "tas:" + id
 		return true
 	return false
 
@@ -203,7 +204,7 @@ func is_af(t: Taak) -> bool: return t.naam != "" and r.is_af(t.naam) or t.al.is_
 
 func _mag(t: Taak) -> bool:
 	if is_af(t) or not t.eerst.all(func(n: String) -> bool: return r.is_af(n) or _lijst.any(func(q: Taak) -> bool: return q.naam == n and is_af(q))): return false
-	return t.hoe.any(func(h: String) -> bool: return not h.begins_with("geef:") or h.substr(5).get_slice(">", 0) in Staat.tas)
+	return t.hoe.any(func(h: String) -> bool: return not h.get_slice(":", 0) in ["geef", "tas"] or h.get_slice(":", 1).get_slice(">", 0) in Staat.tas)
 
 ## Alles wat het verhaal nu van het kind kan gebruiken, op welke plek ook. Er is altijd iets, zolang er nog iets moet.
 func kan() -> Array:
@@ -250,7 +251,7 @@ func _hints(t: Taak) -> Array:
 func mogelijk() -> Array[String]:
 	var uit: Array[String] = []
 	if not wacht_nu: return uit
-	for t: Taak in kan(): if t.plek == r.reis.plek: for h: String in t.hoe: if h != "vanzelf": uit.append("dier:" + h.get_slice(">", 1) if h.begins_with("geef:") else h.replace("tik:", "ding:"))
+	for t: Taak in kan(): if t.plek == r.reis.plek: for h: String in t.hoe: if h != "vanzelf" and (not h.begins_with("tas:") or h.substr(4) in Staat.tas): uit.append("dier:" + h.get_slice(">", 1) if h.begins_with("geef:") else h.replace("tik:", "ding:"))
 	for u: Dictionary in Platen.plek(r.reis.plek).get("uitgangen", []): if r.reis.is_open(str(u.get("naar", ""))): uit.append("uitgang:" + str(u["id"]))
 	return uit
 
@@ -298,6 +299,7 @@ func _kies(lijst: Array) -> Taak:
 	if is_instance_valid(r.wereld):
 		r.wereld.gegevens["tikbaar"] = []
 		r.wereld.gloei([])
+		r.paneel.gloei([])
 		r.wereld.wijk(true)                                  # er gebeurt iets: dan kan het kind even niet weg, en hangt er geen pijl
 	return _raak if not r._uit else null                     # null: het verhaal is uit, of alles wat moest is al gedaan
 
@@ -342,10 +344,13 @@ func _leg_klaar() -> void:
 	_hoofd = hoofd
 	var dingen: Array = []
 	var licht: Array = []
+	var in_de_tas: Array = []
 	for t: Taak in alles: if t.plek == r.reis.plek:
 		var zijn := t.hoe.filter(func(h: String) -> bool: return h.begins_with("tik:")).map(func(h: String) -> String: return h.substr(4))
 		dingen.append_array(zijn)
 		if t.licht: licht.append_array(zijn.slice(0, 1))
+		if t.licht: in_de_tas.append_array(t.hoe.filter(func(h: String) -> bool: return h.begins_with("tas:")).map(func(h: String) -> String: return h.substr(4)))
+	r.paneel.gloei(in_de_tas)
 	r.wereld.gegevens["tikbaar"] = dingen
 	if r.wereld._gloeit != licht: r.wereld.gloei(licht)
 	r.wereld.wijk(alles.any(func(t: Taak) -> bool: return t.plek == r.reis.plek and "vanzelf" in t.hoe and not t.is_los))      # begint hier zo iets, dan flitst er geen pijl op
@@ -398,6 +403,7 @@ func _leeft() -> bool:
 	return r.op_plek() and r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt())
 
 func _te_tikken(wat: String) -> bool:
+	if wat.begins_with("tas:"): return r.paneel.vakje(wat.replace(":", "/")) != null
 	if wat.begins_with("bootje:"): return r.bootjes.any(func(b: Variant) -> bool: return is_instance_valid(b) and b.letter == wat.get_slice(":", 1))
 	var v: Dictionary = r.wereld.vlakken()
 	var k := wat if ":" in wat else "ding:" + wat

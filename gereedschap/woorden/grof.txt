@@ -16,6 +16,8 @@
 خول	scheldwoord (Egypte)	W
 علق	scheldwoord (Egypte)	W
 عرص	scheldwoord (Egypte, Levant)	W
+ديوث	scheldwoord voor een bedrogen man	W
+ديوت	hetzelfde scheldwoord, met de t van de spreektaal	E
 قحبة	scheldwoord	W
 خرا	poep, grof	W
 خراء	poep, grof	W

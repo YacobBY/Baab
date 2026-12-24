@@ -5,6 +5,7 @@ extends Node2D
 ##   var o := Opschrift.maak("baab", {"midden": [62, 118], "breed": 40, "hoog": 14, "helling": -0.5})      ook een losse letter: maak("raa", ...)
 ##   o.brom()      o.wakker()      o.dof()           het hele woord
 ##   for i in o.waar("baa"): o.wek(i)                letter voor letter: deze wordt goud, met zijn lichtje      o.is_wakker(i)
+##   o.wacht = [1]                                   letter 1 wacht nog op zijn klinkerteken: wordt hij wakker, dan zonder ("kaal"). Met o.wakker() heeft hij het
 ##   o.midden(i)   o.lichtjes(i)                     waar letter i staat, en waar zijn lichtjes horen, in kunstpixels van de plek
 ## Een letter die slaapt heeft geen lichtje en geen klinkerteken. Klinkertekens nemen veel plaats in: op een bord om letters op te wekken staan ze er daarom alleen
 ## bij als de letters er niet kleiner van worden. Een leeswoord heeft ze altijd.
@@ -12,7 +13,8 @@ extends Node2D
 var woord := ""
 var gegevens := {}
 var letters: Array[String] = []        ## wie er staan, van rechts naar links: ["baa", "alif", "baa"]
-var standen: Array[String] = []        ## en hoe: "dof" of "goud"
+var standen: Array[String] = []        ## en hoe: "dof", "goud", of "kaal": goud, maar zijn klinkerteken mist nog
+var wacht: Array = []                  ## de nummers van wie nog op zijn klinkerteken wacht
 var zelf := false                      ## dit bord schrijft het kind straks zelf: het slaapt door als er letters gewekt worden
 var _was: Array[String] = []           ## zo stonden ze er net nog bij ...
 var _deel := 1.0:                      ## ... en zo ver zijn ze al, 0 tot 1
@@ -40,6 +42,12 @@ const KLEIN := {
 	"baabaa": {"maat": [38, 17], "letters": [["tand", -1, [29, 14], [-1, 0]], ["alif", -1, [], []], ["tand", -20, [10, 14], [-20, 0]], ["alif", -20, [], []]]},
 }
 const GENOEG := 24                     ## vanaf deze lettermaat zijn de lijnen van het lettertype zelf dik genoeg
+## Klinkertekens zijn op zo'n bordje een vlekje van vijf kunstpixels: ook die zijn met de hand getekend. De krul met zijn lus open, net een kleine Waaw. Tot en met deze lettermaat.
+const TEKENTJES := {
+	"streepje": [23, ["...##", ".###.", "##..."]],
+	"istreepje": [23, ["...##", ".###.", "##..."]],
+	"krul": [27, ["..##.", ".#..#", ".#..#", "..###", "....#", "...#.", "###.."]],
+}
 const OPZIJ: Array[float] = [0.125, -0.125, 0.25, -0.25, 0.375, -0.375, 0.5]      ## kunstpixels: zoveel mag een letter opschuiven om heel te blijven, het minste eerst
 const GROOT := 64                      ## op deze lettermaat is elke tand te zien: zoveel horen het er te zijn
 const ALS_EERST := ["manaara"]         ## het stadsbord staat online: dat blijft precies zoals het was
@@ -64,12 +72,14 @@ static func maak(woord_: String, gegevens_: Dictionary) -> Opschrift:
 
 ## Welke letters van dit woord zijn deze? `alleen_dof`: en slapen nog.
 func waar(letter: String, alleen_dof := false) -> Array: return range(letters.size()).filter(func(i: int) -> bool: return letters[i] == letter and (not alleen_dof or standen[i] == "dof"))
-func is_wakker(i := -1) -> bool: return standen[i] == "goud" if i >= 0 else not "dof" in standen
+func is_wakker(i := -1) -> bool: return standen[i] != "dof" if i >= 0 else not "dof" in standen
 
 func brom() -> void: if not is_wakker(): _bromt = 1.6
-func wakker(meteen := false) -> void: _zet(range(letters.size()), "goud", 0.0 if meteen else TOT)
+func wakker(meteen := false) -> void:
+	wacht = []
+	_zet(range(letters.size()), "goud", 0.0 if meteen else TOT)
 func dof() -> void: _zet(range(letters.size()), "dof", 0.35)
-func wek(i: int, meteen := false) -> void: _zet([i], "goud", 0.0 if meteen else EEN)
+func wek(i: int, meteen := false) -> void: _zet([i], "kaal" if i in wacht else "goud", 0.0 if meteen else EEN)
 
 func _zet(wie: Array, stand: String, s: float) -> void:
 	if _gaat != null: _gaat.kill()                       # wat nog bezig was is er dan meteen
@@ -84,7 +94,7 @@ func _zet(wie: Array, stand: String, s: float) -> void:
 func maak_klaar(erbij: Array) -> void:
 	var zo := standen.duplicate()
 	for l: String in [""] + erbij:
-		for i in letters.size(): if letters[i] == l: zo[i] = "goud"
+		for i in letters.size(): if letters[i] == l: zo[i] = "kaal" if i in wacht else "goud"
 		_beeld(woord, int(gegevens["breed"]), int(gegevens["hoog"]), float(gegevens["helling"]), zo)
 
 func _process(delta: float) -> void:
@@ -162,13 +172,18 @@ static func _beeld(woord_: String, breed: int, hoog: int, helling: float, stande
 	var k := [woord_, breed, hoog, helling, " ".join(standen_)]
 	if not _kas.has(k):
 		var h := _past(woord_, breed, hoog)
-		var recht := _met_de_hand(woord_, standen_) if h["klein"] else _schrift(woord_).teken(h["maat"], standen_) if woord_ in ALS_EERST else _uit_het_lettertype(_schrift(woord_), h["maat"], standen_, h["met"])
+		var recht := _met_de_hand(woord_, standen_) if h["klein"] else _schrift(woord_).teken(h["maat"], standen_) if woord_ in ALS_EERST else _uit_het_lettertype(_schrift(woord_), h["maat"], standen_, h["met"], _klinkers(woord_))
 		var b := recht.get_width()
 		var op := ceili(absf(helling) * b)
 		var uit := Image.create_empty(b, recht.get_height() + op, false, Image.FORMAT_RGBA8)
 		for x in b: uit.blit_rect(recht, Rect2i(x, 0, 1, recht.get_height()), Vector2i(x, roundi(x * helling) + (op if helling < 0.0 else 0)))
 		_kas[k] = ImageTexture.create_from_image(uit)
 	return _kas[k]
+
+## Per letter zijn klinkerteken. De leeswoorden van verhaal 1 hebben hun eigen tekening: die blijven zoals ze zijn.
+static func _klinkers(woord_: String) -> Array:
+	if KLEIN.has(woord_) or not Woorden.woord(woord_).get("leesbaar", false): return []
+	return range(Woorden.woord(woord_)["letters"].size()).map(func(i: int) -> String: return Schrift.klinker(Woorden.woord(woord_), i))
 
 static func _met_de_hand(woord_: String, standen_: Array) -> Image:
 	var k: Dictionary = KLEIN[woord_]
@@ -179,13 +194,26 @@ static func _met_de_hand(woord_: String, standen_: Array) -> Image:
 	var lagen := []
 	for i in ls.size(): if standen_[i] != "weg": lagen.append(Schrift.relief(_vorm(ls[i], standen_[i] == "goud"), om, Schrift.STIJL[standen_[i]], samen))
 	var uit := _op_elkaar(lagen, om)
-	for i in ls.size(): if standen_[i] == "goud" and not ls[i][2].is_empty(): _stip(uit, Vector2i(ls[i][2][0], ls[i][2][1]) - om.position)
+	for i in ls.size(): if standen_[i] in ["goud", "kaal"] and not ls[i][2].is_empty(): _stip(uit, Vector2i(ls[i][2][0], ls[i][2][1]) - om.position)
 	return uit
 
 ## De romp van een letter, en als hij wakker is zijn a-streepje.
 static func _vorm(l: Array, wakker_: bool) -> Array[Rect2i]:
 	var uit := _romp(l)
 	if wakker_ and not l[3].is_empty(): uit.append_array(_rechthoeken("streepje", l[3][0], l[3][1]))
+	return uit
+
+## Het klinkerteken van letter i, als liggende streepjes. Op een klein bord komt een met de hand getekend tekentje op dezelfde plek; onderaan net zo hoog, want daaronder zitten soms
+## lichtjes.
+static func _tekentje(s: Schrift, i: int, maat: int, klinker: String) -> Array[Rect2i]:
+	var gewoon := s.strepen(i, maat, "tekens")
+	if gewoon.is_empty() or not TEKENTJES.has(klinker) or maat > int(TEKENTJES[klinker][0]): return gewoon
+	var om := gewoon[0]
+	for q in gewoon: om = om.merge(q)
+	var vorm: Array = TEKENTJES[klinker][1]
+	var hoek := Vector2i(roundi(om.position.x + (om.size.x - str(vorm[0]).length()) * 0.5), om.end.y - vorm.size())
+	var uit: Array[Rect2i] = []
+	for y in vorm.size(): for x in str(vorm[y]).length(): if vorm[y][x] == "#": uit.append(Rect2i(hoek + Vector2i(x, y), Vector2i.ONE))
 	return uit
 
 ## De streepjes van een letter, in een stuk en met al zijn tanden. Zo klein valt een dunne bocht soms net tussen twee kunstpixels: dan ligt de kom van Noen los van zijn arm, of ligt er
@@ -234,21 +262,21 @@ static func _stukken(l: Array[Rect2i]) -> int:
 	return uit.size()
 
 ## `met`: een letter die wakker is heeft ook zijn klinkerteken.
-static func _uit_het_lettertype(s: Schrift, maat: int, standen_: Array, met: bool) -> Image:
+static func _uit_het_lettertype(s: Schrift, maat: int, standen_: Array, met: bool, klinkers: Array = []) -> Image:
 	var k := _kader(s, met)
 	var om := Rect2i(Rect2(k.position * maat, k.size * maat).grow(2.0))
 	var vormen := []
 	var samen: Array[Rect2i] = []
 	for i in s.letters.size():
 		var vorm := _heel(s, i, maat).duplicate()
-		if met and standen_[i] == "goud": vorm.append_array(s.strepen(i, maat, "tekens"))
+		if met and standen_[i] == "goud": vorm.append_array(_tekentje(s, i, maat, str(klinkers[i]) if i < klinkers.size() else ""))
 		vormen.append(vorm)
 		samen.append_array(vorm)
 	var lagen := []
 	for i in s.letters.size(): if standen_[i] != "weg": lagen.append(Schrift.relief(vormen[i], om, Schrift.STIJL[standen_[i]], samen))
 	var uit := _op_elkaar(lagen, om)
 	var groot := stip(maat)
-	for i in s.letters.size(): if standen_[i] == "goud": for p in s.lichtjes(i, maat): _stip(uit, Vector2i((p - Vector2(groot - 1, groot - 1) * 0.5).floor()) - om.position, groot)
+	for i in s.letters.size(): if standen_[i] in ["goud", "kaal"]: for p in s.lichtjes(i, maat): _stip(uit, Vector2i((p - Vector2(groot - 1, groot - 1) * 0.5).floor()) - om.position, groot)
 	return uit
 
 ## Zoveel kunstpixels is een lichtje breed bij deze lettermaat.
@@ -272,8 +300,8 @@ func _plak(standen_: Array, dekking: float, wip := 0.0) -> void:
 
 func _draw() -> void:
 	if _bromt > 0.0 and _deel >= 1.0:                      # alleen wie slaapt bromt
-		_plak(standen.map(func(s: String) -> String: return "weg" if s == "dof" else s), 1.0 if "goud" in standen else 0.0)
-		_plak(standen.map(func(s: String) -> String: return "weg" if s == "goud" else s), 1.0, roundf(sin(_t * 30.0) * 0.8))
+		_plak(standen.map(func(s: String) -> String: return "weg" if s == "dof" else s), 1.0 if standen.any(func(s: String) -> bool: return s != "dof") else 0.0)
+		_plak(standen.map(func(s: String) -> String: return "weg" if s != "dof" else s), 1.0, roundf(sin(_t * 30.0) * 0.8))
 		return
 	_plak(_was, 1.0 - _deel)
 	_plak(standen, _deel)

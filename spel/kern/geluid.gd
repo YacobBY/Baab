@@ -5,6 +5,7 @@ extends Node
 ##   Geluid.toon("tinkel", 7, -14.0)  hetzelfde geluid, zeven halve tonen hoger
 ##   Geluid.stap()                    een voetstap; "grond" in plek.json zegt waarop: "steen" (ook als er niets staat) of "hout"
 ##   Geluid.sfeer("zee")              wat er op een plek doorklinkt; "" = niets. De instelling "achtergrond" zet het uit
+##   Geluid.lus("vuurtje")            iets dat blijft klinken, over de laag van de plek heen, tot lus("") of tot het verhaal stopt. Ook een laag uit geluid/sfeer/
 ##   Geluid.stem("nl/stip")           de opname stem/nl/stip.ogg; true = die is er. Er klinkt er hoogstens een, en al het andere zakt dan. stem("") = zwijg()
 ##                                    stem("ar/klank_baa", -8.0) = zacht: een letter die voorzegt, of een ding dat fluistert
 ##   Geluid.demp(true)                het oor luistert: alles is in ZAKT s stil. demp(false): de zee komt terug, wat nog naklonk niet (zo stopt ook de film)
@@ -116,6 +117,8 @@ var _spelers: Array[AudioStreamPlayer] = []
 var _sterft: Array[AudioStreamPlayer] = []      ## en deze zakken nu weg
 var _beurt := 0
 var _laag := Band.new()
+var _lus: Band                    ## wat er over de laag van de plek heen blijft klinken; er is er pas een als iemand erom vraagt
+var _lus_wil := ""
 var _plek_laag := ""
 var _bus := 0
 var _rest := 1.0                  ## de kraan van alles behalve de stem
@@ -185,6 +188,9 @@ func _stap(dt: float) -> void:
 		AudioServer.set_bus_volume_db(_bus, linear_to_db(_rest))
 	_laag.wil = _plek_laag if _laag_er and Staat.instelling("achtergrond", true) else ""
 	_laag.stap(dt, 1.0 if _hoofd > 0.0 else 0.0, TERUG, WEG if _hoofd > 0.0 else 0.001)
+	if _lus == null: return
+	_lus.wil = _lus_wil if Staat.instelling("achtergrond", true) else ""
+	_lus.stap(dt, 1.0 if _hoofd > 0.0 else 0.0, TERUG, WEG if _hoofd > 0.0 else 0.001)
 
 # ------------------------------------------------------------------ losse geluidjes, en de zee
 
@@ -204,6 +210,19 @@ func sfeer(naam: String) -> void:
 	if naam != "" and not _laag.ronden.has(naam): _mist(naam)
 	_plek_laag = naam if _laag.ronden.has(naam) else ""
 	_zoek_laag()
+
+## Een vuurtje: het klinkt tot je `""` zegt, of tot het verhaal stopt. `db`: harder of zachter dan de laag van een plek.
+func lus(naam: String, db := 0.0) -> void:
+	if naam != "" and not (_laag.ronden.has(naam) and ResourceLoader.exists(MAP + "sfeer/%s.ogg" % naam)):
+		_mist(naam)
+		naam = ""
+	_lus_wil = naam
+	if naam == "": return
+	if _lus == null:
+		_lus = Band.new()
+		_lus.ronden = _laag.ronden
+		add_child(_lus)
+	_lus.db = _laag.db + db
 
 ## Het geluid van het plein zit in het tweede pakket (kern/straks.gd), en je hoort het al aan het eind van hoofdstukje 1. Is dat pakket nog onderweg, dan blijft het zolang stil.
 var _laag_er := true
@@ -291,6 +310,7 @@ func praat() -> bool: return _id != ""
 func stop_geluidjes() -> void:
 	for p in _spelers: if p.playing and not p in _sterft: _sterft.append(p)
 	_straks = []
+	_lus_wil = ""
 
 func zwijg() -> void:
 	if _id == "": return

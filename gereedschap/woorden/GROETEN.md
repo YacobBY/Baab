@@ -6,19 +6,22 @@ Om te laten **horen**, niet om te lezen: de meeste zijn te lang of hebben letter
 
 ## In het spel
 
-Wat de dieren van verhaal 1 in het Arabisch zeggen (`docs/VERHAAL.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt.
+Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md`, en vanaf de tuinman `docs/VERHAAL-2.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt.
 
 | woord | zeg | betekenis | wie zegt het | bron |
 |---|---|---|---|---|
-| مَرْحَبًا | marhaban | hallo | Nabil, Baba | W, O, P (zie hieronder) |
+| مَرْحَبًا | marhaban | hallo | Nabil, Baba, de zusjes | W, O, P (zie hieronder) |
 | آسِف | aasif | sorry | Nabil | W: "sorry", ook zo in Egypte, Syrie, Libanon en het westen van Saoedi-Arabie. Zo zegt een man of een jongen het; een vrouw zegt آسِفَة (aasifa) |
-| شُكْرًا | sjoekran | dank je | Nabil | W, O, P (zie hieronder) |
+| شُكْرًا | sjoekran | dank je | Nabil, de zusjes | W, O, P (zie hieronder) |
 | يَا سَلَام | jaa salaam | tjonge! | Baba | arabic.desert-sky.net (lijstje met Egyptisch): "Wow!", een uitroep van verbazing, letterlijk "o vrede". Op Wiktionary staat hij niet. **Laat dit nakijken:** as-Salaam (de vrede) is ook een van de namen van God, en een site over geloof zegt dat de uitroep daarvandaan komt. Klinkt hij voor sommige mensen als bidden, neem dan een andere |
 | أَنَا هُنَا | anaa hoenaa | ik ben hier! | Rana | W, de twee woorden (`woorden.tsv`) |
-| يَا بَابَا | jaa baabaa | papa! | Rana | W, de twee woorden: يَا om iemand te roepen (`woorden.tsv`) |
-| هَيَّا | hajjaa | kom op! | Rana | W (zie hieronder) |
-| لَا | laa | nee | Rana | W (`woorden.tsv`) |
+| يَا بَابَا | jaa baabaa | papa! | Rana, de zusjes | W, de twee woorden: يَا om iemand te roepen (`woorden.tsv`) |
+| هَيَّا | hajjaa | kom op! | Rana, de zusjes | W (zie hieronder) |
+| لَا | laa | nee | Rana, de zusjes | W (`woorden.tsv`) |
 | أَنَا رَنَا | anaa ranaa | ik ben Rana | Rana | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
+| أَهْلًا وَسَهْلًا | ahlan wasahlan | welkom | de tuinman | W, O, P (zie hieronder, bij أَهْلًا) |
+| أَنَا نُورَا | anaa noeraa | ik ben Noera | Noera | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
+| أَنَا يَارَا | anaa jaaraa | ik ben Yara | Yara | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
 
 ## Twaalf om te gebruiken
 

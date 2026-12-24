@@ -3,17 +3,18 @@
 """Legt pennenstreken over de letters van het lettertype en maakt daar spel/kern/letters.json van. Verander dat bestand nooit met de hand.
   streken.py                maakt letters.json
   streken.py --vel vel.png  tekent ook een vel: grijs = de letter uit het lettertype, goud = de streek, zoals het kind hem schrijft
+  streken.py --alleen-vel vel.png      alleen dat vel, van de streken die er al zijn
 Nodig: fontTools, numpy, scipy en Pillow. Zie LEESMIJ.md.
 
 De romp van een letter is een vlek. Daar loopt een lijn midden doorheen (de middellijn): van waar je op school begint tot waar je ophoudt, zo ver mogelijk van
-de randen. Op die lijn komen een paar punten, net genoeg om met Schrijver.lees() weer dezelfde bocht te krijgen. Waar de puntjes horen
-staat in spel/letters/lichtjes.json."""
+de randen. Moet hij onderweg ergens langs (omhoog en terug, of rond een gat), dan staat dat erbij. Op die lijn komen een paar punten, net genoeg om met Schrijver.lees()
+weer dezelfde bocht te krijgen. Waar de puntjes horen staat in spel/letters/lichtjes.json."""
 import heapq, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import distance_transform_edt, label
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 SPEL = os.path.join(HIER, "..", "..", "spel")
@@ -26,9 +27,11 @@ FIJN = 3.0                      # net als in schrijver.gd
 RASTER = 3                      # beeldpunten per letterhonderdste
 SPITS = 7.0                     # een punt van de pen is dun, een vinger niet: zoveel korter begint en eindigt de streek
 ROND = 60                       # zo vaak strijken we de middellijn glad: een vinger neemt een hoek ruimer dan een pen
-RUIM = {"los": 1.5, "begin": 1.0}       # twee puntjes zitten in het lettertype tegen elkaar aan. Een losse letter staat in het vlak kleiner, dus daar moeten ze verder uit elkaar
+KRAP = 24                       # ... maar minder als hij ergens langs moet: anders verdwijnt het tandje
+LUS = 10                        # ... en een lus nog minder: die loopt anders dicht
+RUIM = {"los": 1.5, "begin": 1.0, "midden": 1.0, "eind": 1.0}      # twee puntjes zitten in het lettertype tegen elkaar aan. Een losse letter staat in het vlak kleiner, dus daar moeten ze verder uit elkaar
 
-# sleutel: (letter, staart van de vorm, waar je begint, waar je ophoudt, hoeveel de streek van de middellijn af mag)
+# sleutel: (letter, staart van de vorm, waar je begint, waar je ophoudt, hoeveel de streek van de middellijn af mag). Een begin of eind mag ook een punt zijn, in letterhonderdsten.
 ROMPEN = {
     "alif_los": ("ا", "", "hoog", "laag", 5.0),             # een rechte streep: het lettertype wiegt een beetje, een kind niet
     "alif_eind": ("ا", ".fina", "rechts", "hoog", 1.8),     # komt van zijn buur, en gaat dan omhoog
@@ -37,14 +40,39 @@ ROMPEN = {
     "noen_los": ("ں", "", "hoog rechts", "hoog links", 1.8),
     "raa_los": ("ر", "", "hoog", "links", 1.8),
     "streepje_boven": ("\u064e", "", "rechts hoog", "links laag", 4.0),      # ook recht: het is een streepje
+    "baa_midden": ("ٮ", ".medi", "rechts", "links", 2.0),    # komt van zijn buur, omhoog, en langs dezelfde weg terug
+    "raa_eind": ("ر", ".fina", "rechts", "links", 2.2),
+    "waaw_los": ("و", "", (64, 24), "links", 2.5),           # begint op de regel, onder aan zijn kop: met de klok mee rond, en door in de staart
+    "waaw_eind": ("و", ".fina", "rechts", "links", 2.5),     # zijn arm komt op datzelfde punt binnen
+    "daal_los": ("د", "", "hoog", "links", 2.2),             # schuin omlaag, en scherp de hoek om
+    "daal_eind": ("د", ".fina", "rechts", (18, 38), 2.2),    # langs de regel, omhoog, en langs dezelfde weg terug
+    "jaa_los": ("ى", "", "rechts", (30, 58), 2.2),           # een bocht, en door in de kom
+    "jaa_eind": ("ى", ".fina", "rechts", "hoog links", 2.2),
+    "krul_boven": ("\u064f", "", (46, 170), "links", 2.0),    # als een kleine Waaw
+    "istreepje_onder": ("\u0650", "", "rechts", "links", 4.0),
+}
+# Hier vindt de middellijn de weg niet zelf: hij gaat langs deze punten.
+LANGS = {
+    "baa_midden": [(41, 42)],
+    "daal_los": [(79, 28)],
+    "daal_eind": [(100, 30), (83, 104), (86, 60), (70, 22)],
+}
+# Een lus zou hij onder het gat door afsnijden: die leggen we met de hand, van het begin af. Van het laatste punt af is het weer de middellijn.
+MET_DE_HAND = {
+    "waaw_los": [(52, 20), (42, 30), (43, 48), (52, 63), (64, 64), (74, 52), (79, 32), (79, 8)],
+    "waaw_eind": [(62, 14), (46, 17), (39, 29), (44, 46), (56, 60), (67, 52), (73, 32), (71, 6)],
+    "krul_boven": [(29, 180), (15, 193), (18, 207), (32, 214), (40, 202), (36, 187), (24, 171)],
 }
 # wie op dezelfde romp staat: alleen de puntjes verschillen
 PUNTJES = {
     "baa_los": "ب", "taa_los": "ت", "thaa_los": "ث", "noen_los": "ن", "zaaj_los": "ز",
     "baa_begin": "ب", "taa_begin": "ت", "thaa_begin": "ث", "noen_begin": "ن", "jaa_begin": "ي",
+    "baa_midden": "ب", "noen_midden": "ن", "taa_midden": "ت", "jaa_midden": "ي", "thaa_midden": "ث",
+    "jaa_los": "ي", "jaa_eind": "ي", "dhaal_los": "ذ",
 }
-OP = {"taa_los": "baa_los", "thaa_los": "baa_los", "zaaj_los": "raa_los", "taa_begin": "baa_begin", "thaa_begin": "baa_begin", "noen_begin": "baa_begin", "jaa_begin": "baa_begin"}
-STAART = {"los": "", "begin": ".init", "midden": ".medi", "eind": ".fina"}
+OP = {"taa_los": "baa_los", "thaa_los": "baa_los", "zaaj_los": "raa_los", "taa_begin": "baa_begin", "thaa_begin": "baa_begin", "noen_begin": "baa_begin", "jaa_begin": "baa_begin",
+    "noen_midden": "baa_midden", "taa_midden": "baa_midden", "jaa_midden": "baa_midden", "thaa_midden": "baa_midden", "dhaal_los": "daal_los"}
+STAART = {"los": "", "begin": ".init", "midden": ".medi", "eind": ".fina", "boven": "", "onder": ""}
 
 font = TTFont(LETTERTYPE)
 teken_van, lichtjes = font.getBestCmap(), json.load(open(LICHTJES))
@@ -77,11 +105,31 @@ class Vlek:
         self.maat = np.ceil((alles.max(0) + 4.0 - self.nul) * RASTER).astype(int)
         beeld = Image.new("1", tuple(self.maat)); d = ImageDraw.Draw(beeld)
         for v in vlakken: d.polygon([tuple(p) for p in (v - self.nul) * RASTER], fill=1)
-        self.is_ = np.array(beeld).T                                          # [x, y], y omhoog
+        self.is_ = np.array(beeld).T & ~self._gaten(vlakken)                  # [x, y], y omhoog
         self.ver = distance_transform_edt(self.is_)
 
+    def _gaten(self, vlakken):
+        """Het gat in de kop van Waaw, en dat in de oe-krul: het ligt midden in de letter, en de omtrek draait er niet omheen (per beeldlijn geteld). Een lijn die over zichzelf heen loopt,
+        zoals de krul doet, draait twee keer: daar is gewoon letter."""
+        breed, hoog = self.maat; draait = np.zeros((breed + 1, hoog), int)
+        for v in vlakken:
+            q = (v - self.nul) * RASTER
+            for a, b in zip(q, np.roll(q, -1, 0)):
+                laag, top = sorted((a[1], b[1]))
+                for y in range(int(np.ceil(laag - 0.5)), int(np.ceil(top - 0.5))):
+                    x = a[0] + (y + 0.5 - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+                    draait[int(np.clip(np.ceil(x - 0.5), 0, breed)), y] += 1 if b[1] > a[1] else -1
+        leeg = label(np.cumsum(draait, 0)[:breed] == 0)[0]
+        return (leeg > 0) & (leeg != leeg[0, 0])                              # buiten de letter is het ook leeg, maar dat is geen gat
+
+    def bij(self, p):
+        """Het punt van de vlek dat het dichtst bij p ligt (in letterhonderdsten)."""
+        x, y = np.nonzero(self.is_); q = (np.array(p, float) - self.nul) * RASTER
+        i = int(np.argmin((x - q[0]) ** 2 + (y - q[1]) ** 2)); return int(x[i]), int(y[i])
+
     def punt(self, waar):
-        """Een uiteinde: `hoog rechts` = het hoogste punt van de rechterhelft; alleen `links` of `rechts` = midden op die rand (daar zit een buur vast)."""
+        """Een uiteinde: `hoog rechts` = het hoogste punt van de rechterhelft; alleen `links` of `rechts` = midden op die rand (daar zit een buur vast). Of een punt in letterhonderdsten."""
+        if not isinstance(waar, str): return self.bij(waar)
         x, y = np.nonzero(self.is_)
         if waar in ("links", "rechts") and self._dik(waar) > 5.0:
             rand = x.min() + 2 if waar == "links" else x.max() - 2
@@ -96,9 +144,8 @@ class Vlek:
         x, y = np.nonzero(self.is_); rand = x.min() + 2 if waar == "links" else x.max() - 2
         return np.ptp(y[x == rand]) / RASTER
 
-    def middellijn(self, van, tot):
-        """De weg van `van` naar `tot` die het verst van de randen blijft (Dijkstra): precies, en gladgestreken."""
-        begin, eind = self.punt(van), self.punt(tot)
+    def weg(self, begin, eind):
+        """De weg tussen twee punten van het raster die het verst van de randen blijft (Dijkstra)."""
         duur = np.where(self.is_, (self.ver.max() / np.maximum(self.ver, 0.7)) ** 3, np.inf)
         kost, vorige, rij = {begin: 0.0}, {}, [(0.0, begin)]
         while rij:
@@ -113,8 +160,20 @@ class Vlek:
                     if nieuw < kost.get(q, np.inf): kost[q] = nieuw; vorige[q] = p; heapq.heappush(rij, (nieuw, q))
         weg = [eind]
         while weg[-1] != begin: weg.append(vorige[weg[-1]])
-        lijn = np.array(weg[::-1]) / RASTER + self.nul
-        return [inkorten(strijk(lijn, keer), 0.0 if van in ("links", "rechts") else SPITS, 0.0 if tot in ("links", "rechts") and self._dik(tot) > 5.0 else SPITS) for keer in (9, ROND)]
+        return weg[::-1]
+
+    def middellijn(self, van, tot, langs=(), met_de_hand=()):
+        """Van `van` naar `tot`, midden door de letter: precies, en gladgestreken. `langs`: punten waar hij onderweg langs moet. `met_de_hand`: eerst met een bocht door deze punten."""
+        los = lambda p: np.array(p) / RASTER + self.nul
+        begin, eind, eerst = self.punt(van), self.punt(tot), np.zeros((0, 2))
+        if met_de_hand:
+            eerst = bocht([los(begin)] + list(met_de_hand)); begin = self.bij(met_de_hand[-1])
+        haltes = [begin] + [self.bij(p) for p in langs] + [eind]; weg = [haltes[0]]
+        for a, b in zip(haltes, haltes[1:]): weg += self.weg(a, b)[1:]
+        lijn = np.concatenate([eerst, los(weg)])
+        if langs or met_de_hand: lijn = verdeel(lijn, int(langs_(lijn)[-1] * 2))      # overal even fijn: anders strijkt hij het ene stuk gladder dan het andere
+        kort = lambda waar: 0.0 if waar in ("links", "rechts") and self._dik(waar) > 5.0 or not isinstance(waar, str) and waar == van else SPITS
+        return [inkorten(strijk(lijn, keer), kort(van), kort(tot)) for keer in ((4, LUS) if met_de_hand else (9, KRAP if langs else ROND))]
 
 
 def strijk(lijn, keer):
@@ -123,16 +182,16 @@ def strijk(lijn, keer):
     return lijn
 
 
-def langs(lijn): return np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(lijn, axis=0), axis=1))])
+def langs_(lijn): return np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(lijn, axis=0), axis=1))])
 
 
 def verdeel(lijn, n):
-    s = langs(lijn); t = np.linspace(0, s[-1], n)
+    s = langs_(lijn); t = np.linspace(0, s[-1], n)
     return np.stack([np.interp(t, s, lijn[:, 0]), np.interp(t, s, lijn[:, 1])], 1)
 
 
 def inkorten(lijn, voor, na):
-    s = langs(lijn); return lijn[(s >= voor) & (s <= s[-1] - na)]
+    s = langs_(lijn); return lijn[(s >= voor) & (s <= s[-1] - na)]
 
 
 def bocht(p):
@@ -187,7 +246,7 @@ def tekst(p): return " ".join("%g,%g" % tuple(q) for q in np.atleast_2d(p))
 def maak():
     rompen = {}
     for sleutel, (c, staart, van, tot, mag) in ROMPEN.items():
-        vlek = Vlek(omtrek(teken_van[ord(c)] + staart)); lijn, rond = vlek.middellijn(van, tot); p = punten(rond, mag)
+        vlek = Vlek(omtrek(teken_van[ord(c)] + staart)); lijn, rond = vlek.middellijn(van, tot, LANGS.get(sleutel, ()), MET_DE_HAND.get(sleutel, ())); p = punten(rond, mag)
         rompen[sleutel] = p
         f = fout(p, lijn); print("%-15s %d punten, van de middellijn af: gemiddeld %.1f, hoogstens %.1f; halve dikte van de letter %.1f" % (sleutel, len(p), f.mean(), f.max(), np.median([vlek.ver[tuple(((q - vlek.nul) * RASTER).astype(int))] for q in verdeel(lijn, 40)]) / RASTER))
     uit = {}
@@ -201,10 +260,10 @@ def vel(streken, pad):
     k, vak, per = 3.0, (720, 660), 4
     beeld = Image.new("RGB", (vak[0] * per, vak[1] * -(-len(streken) // per)), "#fffaf0"); d = ImageDraw.Draw(beeld, "RGBA")
     for nr, (sleutel, tekst_) in enumerate(streken.items()):
-        o = np.array([nr % per * vak[0] + 90, nr // per * vak[1] + 480 if sleutel != "streepje_boven" else nr // per * vak[1] + 850])
+        o = np.array([nr % per * vak[0] + 90, nr // per * vak[1] + {"boven": 890, "onder": 60}.get(sleutel.split("_")[1], 480)])
         naar = lambda p: [tuple(q) for q in np.atleast_2d(p) * (k, -k) + o]
         letter, vorm = sleutel.rsplit("_", 1)
-        glyf_ = teken_van[ord(PUNTJES.get(sleutel) or ROMPEN[sleutel][0])] + ("" if letter == "streepje" else STAART[vorm])
+        glyf_ = teken_van[ord(PUNTJES.get(sleutel) or ROMPEN[sleutel][0])] + STAART[vorm]
         d.line([(o[0] - 70, o[1]), (o[0] + 600, o[1])], fill="#c9b9e6", width=2)
         for v in omtrek(glyf_): d.polygon(naar(v), fill="#8a8490")
         for i, deel in enumerate(tekst_.split(" / ")):
@@ -222,6 +281,7 @@ def vel(streken, pad):
 
 
 if __name__ == "__main__":
+    if "--alleen-vel" in sys.argv: vel(json.load(open(UIT))["letters"], sys.argv[-1]); sys.exit()
     streken = maak()
     with open(UIT, "w") as f: f.write('{"letters": {\n' + ",\n".join(' "%s": "%s"' % s for s in streken.items()) + "\n}}\n")
     print("letters.json: %d vormen" % len(streken))

@@ -19,6 +19,8 @@ const ALLES := 1000             ## alle stukken van vooruit()
 const ARABISCH := preload("res://letters/Bordletter-Bold.ttf")
 ## Scripts die pas vanaf hoofdstukje 2 nodig zijn. Elk een eigen stuk, van klein naar groot: anders komen ze in een keer mee met het hoofdstukje, en staat het beeld dan te lang stil.
 const DAARNA: Array[String] = ["res://plekken/dak/kijkgat.gd", "res://ui/eigenbord.gd", "res://ui/toeter.gd", "res://kern/regie/bordwerk.gd"]
+## En pas vanaf hoofdstukje 6, het tweede verhaal. Wat er in deze uitgave niet is wordt overgeslagen.
+const VERHAAL_2: Array[String] = ["res://plekken/dak/stadslichtjes.gd", "res://plekken/tuinhuis/avondzon.gd", "res://plekken/tuinhuis/verre_lantaarn.gd", "res://ui/kleintje.gd", "res://ui/damp.gd", "res://ui/letterplant.gd", "res://kern/regie/tuinwerk.gd"]
 
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.
@@ -27,6 +29,8 @@ static var randen: Array[float] = [0.0, 0.0, 0.0, 0.0]
 static var rust := false
 ## Mag de proefspeler meekijken? Altijd in een debug-export, met ?proef=1 ook in de gewone.
 static var proef := OS.is_debug_build()
+## Voor dit hoofdstukje wordt er nu klaargezet, of het laatst: `Reis.vooruit()` legt daarmee de letters van het goede verhaal klaar.
+static var klaar_voor := 1
 ## Een proef legt hier zijn eigen hoofdstukjes neer: nummer -> script.
 static var boek := {}
 
@@ -41,7 +45,8 @@ var _wisselt := false
 var _haalt := false             ## het kind wacht op een hoofdstukje dat nog onderweg is
 var _dicht := false             ## het doek is al dicht: ga() hoeft het niet nog eens te trekken
 var _beelden: Array[float] = []
-var _vast: Array = []           ## scripts die alvast geladen zijn; zonder dit gaan ze weer weg
+var _met_gegevens := false      ## de proefspeler wil bij elke stap ook weten wat er bewaard is (speel.mjs --bewaar)
+var _vast := {}                 ## scripts die alvast geladen zijn: pad -> script. Zonder dit gaan ze weer weg
 var _gelezen := {}              ## nummer -> true: het script van dit hoofdstukje is ingelezen
 var _leest_traag := Brug.aan()  ## in de browser van een trage telefoon duurt dat een halve tel, en al die tijd staat alles stil
 
@@ -67,6 +72,7 @@ func _ready() -> void:
 	Brug.bericht.connect(_op_bericht)
 	rust = rust or Brug.uit_adres("rust") == "1"
 	proef = proef or Brug.uit_adres("proef") == "1"
+	_met_gegevens = OS.is_debug_build() and Brug.uit_adres("bewaar") == "1"
 	await ga("titel")
 	var nr := achter_de_deur()
 	var eerst := eerst_klaar(nr)
@@ -86,8 +92,20 @@ func _exit_tree() -> void:
 static func hoofdstuk(nr: int) -> String: return boek.get(nr, "res://verhaal/hoofdstuk%d.gd" % nr)
 static func ligt_klaar(nr: int) -> bool: return ResourceLoader.exists(hoofdstuk(nr))
 static func is_er(nr: int) -> bool: return ligt_klaar(nr) or Straks.heeft(nr)
-## Naar dit hoofdstukje gaat de deur op het beginscherm: waar het kind was. Is dat er nog niet, of is alles uit, dan weer het eerste.
-static func achter_de_deur() -> int: return Staat.waar_verder() if is_er(Staat.waar_verder()) else 1
+## In welk verhaal het kind is: dat staat op de deur van het beginscherm. Is dat verhaal er nog niet, dan het laatste dat er wel is.
+static func verhaal_nu() -> int:
+	var v := Staat.verhaal(Staat.waar_verder())
+	while v > 1 and not is_er(eerste_van(v)): v -= 1
+	return v
+static func eerste_van(v: int) -> int: return (v - 1) * Staat.PER_VERHAAL + 1
+
+## Naar dit hoofdstukje gaat de deur op het beginscherm: waar het kind was. Is dat er nog niet, of is alles uit, dan weer het eerste. Met `v` de deur van dat verhaal: is het kind
+## daar nu niet in, dan het eerste hoofdstukje dat nog niet uit is.
+static func achter_de_deur(v := verhaal_nu()) -> int:
+	var nr := Staat.waar_verder()
+	if is_er(nr) and Staat.verhaal(nr) == v: return nr
+	for n in Staat.PER_VERHAAL: if is_er(eerste_van(v) + n) and not eerste_van(v) + n in Staat.gegevens["klaar"]: return eerste_van(v) + n
+	return eerste_van(v)
 
 ## Zoveel stukken van `vooruit()` horen klaar te staan voor het beginscherm te zien is. Een kind dat hier voor het eerst komt wacht al op alles wat er binnen moet komen: wat het
 ## achter de deur niet meteen nodig heeft komt daarom als het al naar de deur kijkt. Van de tik op de deur tot het binnen is duurt bijna vier tellen, en dat is ruim genoeg.
@@ -102,7 +120,7 @@ func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
 	if rust or not is_er(nr): return
 	var hier := [Staat.plek, scherm, regie]
 	var verder := func() -> bool: return rustig > 0.0 and (_wisselt or scherm != hier[1] or regie != hier[2])
-	if not ligt_klaar(nr) and rustig <= 0.0: await Straks.kom()
+	if not ligt_klaar(nr) and rustig <= 0.0: await Straks.kom(nr)
 	while not ligt_klaar(nr) and rustig > 0.0 and not verder.call(): await _beeld
 	if rustig > 0.0: await _adem(ADEM_S)                     # het script zelf inlezen duurt op een trage telefoon een kwart tel: eerst de knoppen van het slot in beeld
 	if not ligt_klaar(nr) or verder.call(): return
@@ -114,11 +132,13 @@ func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
 	achter.add_child(onder)
 	add_child(achter)
 	var klinkt: String = Geluid._plek_laag
-	if nr > 1 and _vast.is_empty(): for pad in DAARNA:
-		_vast.append(load(pad))
+	for pad: String in (DAARNA if nr > 1 else []) + (VERHAAL_2 if Staat.verhaal(nr) > 1 else []):
+		if _vast.has(pad) or not ResourceLoader.exists(pad): continue
+		_vast[pad] = load(pad)
 		if rustig > 0.0: await _adem(rustig)
 		else: await _beeld
 	var script: GDScript = load(hoofdstuk(nr))
+	klaar_voor = nr
 	_gelezen[nr] = true
 	var stukken: Array = script.call("vooruit") if script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "vooruit") else []
 	for stuk: Callable in stukken.slice(van, tot):
@@ -265,7 +285,7 @@ func _haal(nr: int) -> bool:
 	_wisselt = true
 	await _trek(0.0, 1.0)
 	await Straks.vel(true)
-	var er := await Straks.kom()
+	var er := await Straks.kom(nr)
 	if er: await laad_vooruit(nr)
 	await Straks.vel(false)
 	_haalt = false
@@ -291,6 +311,7 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			randen_veranderd.emit()
 		"ga": if OS.is_debug_build(): ga(str(b.get("naam")), b.get("gegevens", {}))
 		"speel": if OS.is_debug_build():
+			if b.get("gegevens") is Dictionary: Staat.neem(b["gegevens"])      # de proefspeler begint waar hij eerder was (speel.mjs --vanaf)
 			Staat.gegevens["hoofdstuk"] = maxi(int(Staat.gegevens["hoofdstuk"]), int(b.get("hoofdstuk", 1)))      # wie weggaat komt daar dan ook weer uit, en niet bij hoofdstukje 1
 			speel(int(b.get("hoofdstuk", 1)))
 		"straks": Straks.op_bericht(b)
@@ -324,6 +345,7 @@ func stand() -> Dictionary:
 	ms.sort()
 	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt, "oor": Oor.nu, "debug": OS.is_debug_build(), "knoppen": {},
 		"beeld_ms": {"midden": ms[ms.size() / 2], "p95": ms[int(ms.size() * 0.95)]} if not ms.is_empty() else {}}
+	if _met_gegevens: uit["gegevens"] = Staat.gegevens
 	if OS.is_debug_build():                                  # MB in gebruik, en hoeveel er is: groeit dat steeds door, dan blijft er iets hangen
 		var g := func(wat: int) -> float: return Performance.get_monitor(wat)
 		uit["geheugen"] = {"motor": g.call(Performance.MEMORY_STATIC) / 1e6, "hoogste": g.call(Performance.MEMORY_STATIC_MAX) / 1e6, "beeld": g.call(Performance.RENDER_TEXTURE_MEM_USED) / 1e6,
@@ -333,8 +355,9 @@ func stand() -> Dictionary:
 	if top != null and top != scherm: uit.merge(top.stand(), true)
 	if top != null and not _wisselt:
 		_zoek_knoppen(top, uit["knoppen"])
-		for id: String in top.vlakken(): _vlak(uit["knoppen"], id, top, top.vlakken()[id])
-		if regie != null and is_instance_valid(regie): for id: String in regie.vlakken(): _vlak(uit["knoppen"], id, self, regie.vlakken()[id])
+		var hier := {top: top.vlakken()}                     # een keer vragen: bij een letter met een lus is het veel werk
+		if regie != null and is_instance_valid(regie): hier[self] = regie.vlakken()
+		for van: Control in hier: for id: String in hier[van]: _vlak(uit["knoppen"], id, van, hier[van][id])
 	return uit
 
 func _zoek_knoppen(n: Node, uit: Dictionary) -> void:

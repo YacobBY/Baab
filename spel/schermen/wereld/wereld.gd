@@ -63,6 +63,7 @@ const RUIM := 9.0                  ## kunstpixels: zo ver naast iets kleins telt
 const LOKT := [3.0, 5.5]           ## s tussen twee wiebels van een ding met een verrassing
 const LOKT_KEER := 4               ## en daarna is het stil tot de volgende tik
 const LEES_MIJ := [5.0, 7.5]       ## s tussen twee schitteringen van een bord dat nog niet gelezen is
+const THUIS := 5.0                 ## voxels: zo ver van zijn staplek staat een dier er nog; wie praat stapt er ruim vier naar voren (kern/regie/praten.gd)
 const RAND := 30.0                 ## kunstpixels: zo ver van de rand van het beeld blijft een dier staan, anders is het half weg
 const DICHT := 0.07                ## wie een plek zoekt, neemt er een waar hoogstens dit deel van een dier achter een ding staat
 const DICHT_MAG := 0.17            ## wie ergens al staat of heen wil, zoekt pas iets anders als er zoveel van hem weg is
@@ -259,6 +260,7 @@ func _wat_er_is(p: Dictionary) -> Dictionary:
 	return uit
 
 func _er_nu(q: Dictionary) -> bool:
+	if q.has("naar") and gegevens.has("uitgangen") and not q["id"] in gegevens["uitgangen"]: return false      # twee uitgangen op een plaats: de regie koos welke er is (kern/regie/reis.gd)
 	if q.has("van") and int(q["van"]) > Dal.nummer(): return false
 	if q.has("naar") and Verhaal.nu != null and Verhaal.nu.afl != null and Verhaal.nu.afl.verdwenen(str(q["naar"])): return false      # de heg is weggereden: dan ook geen pijl erheen
 	return not q.has("als") or Verhaal.nu == null or Verhaal.nu.afl == null or Verhaal.nu.afl.klopt(q["als"])
@@ -456,6 +458,14 @@ func zet_vrij(y: float, ballon := INF) -> void:
 	if y == _vrij_tot: return
 	_vrij_tot = y
 	if not plek.is_empty(): _leg()
+
+## Kijk omhoog: op een tablet komt de bovenkant van de plek in beeld, en wat voorin staat zakt zolang achter de balk. `false` = weer gewoon; loopt je dier, dan gaat dat vanzelf. Past de
+## hele plek op het scherm (een telefoon), dan verandert er niets. Zelf kijkt het kind ook wel eens omhoog, met zijn vinger: daar blijft `false` van af.
+var _omhoog := false
+func kijk_omhoog(ja := true) -> void:
+	if not ja and not _omhoog: return
+	_omhoog = ja
+	_zak_hand = 0.0 if ja else -1.0
 
 ## Hoeveel het toneel omhoog moet als het hoger is dan de vrije ruimte: zo weinig dat het hoogste dat te tikken is in beeld blijft, en zo veel dat je
 ## ziet waar je kunt staan. Je eigen dier gaat voor.
@@ -1153,7 +1163,7 @@ func _tik_ding(id: String) -> void:
 func _plek_bij(n: Node2D, l: Node2D) -> Vector2:
 	for s: String in plek.get("bij", {}):
 		var waar := _staplek(s)
-		if not waar.is_empty() and Vector2(waar[0], waar[1]).distance_to(n.voxel) < 3.0: return Vector2(plek["bij"][s][0], plek["bij"][s][1])
+		if not waar.is_empty() and Vector2(waar[0], waar[1]).distance_to(n.voxel) < THUIS: return Vector2(plek["bij"][s][0], plek["bij"][s][1])
 	return _plek_naast(n.voet(), 64.0, [l, _volger()], l.voet())
 
 func _tik_dier(id: String) -> void:
@@ -1459,8 +1469,9 @@ func _stip_vrij(p: Vector2) -> bool:
 		var af: Vector2 = _volger().stip_af("rust", kant)
 		return af == Vector2.INF or not _bij_een_bord(p + af, Dier.laag(v.x + v.y)) and not _bij_een_letter(p + af))
 
-## Mag haar gouden stip hier hangen, op dit punt van het scherm? Dat vraagt ze als ze op haar plank onder een bord staat: daarachter zie je de borden van de plek ook nog.
-func stip_mag(p: Vector2) -> bool: return not _bij_een_bord(_naar_px(p))
+## Mag haar gouden stip hier hangen, op dit punt van het scherm? Dat vraagt ze als ze op haar plank onder een bord staat: daarachter zie je de borden van de plek ook nog. En over de balk
+## hangt hij ook niet: daar zitten de speldjes.
+func stip_mag(p: Vector2) -> bool: return p.y < _vrij_tot - 6.0 and not _bij_een_bord(_naar_px(p))
 
 const STIP_KRAP := 6.0                      ## kunstpixels: zoveel plaats heeft haar stip zelf nodig (dat is hij half, met zijn rand) ...
 const STIP_RUIM := 11.0                     ## ... en zoveel is er nodig om haar staart ergens anders te hangen terwijl zij blijft staan: meer dan een bootje deint
@@ -1557,6 +1568,7 @@ func _kom_kijken(r: Rect2) -> void:
 # ------------------------------------------------------------------ komen en gaan
 
 func _buiten(u: Dictionary) -> Vector2:
+	if u.has("buiten"): return Vector2(u["buiten"][0], u["buiten"][1])      # de uitgang zegt zelf waar je verdwijnt (op de heuvel achter de tuinman langs, en niet over zijn hoed)
 	var v: Array = u["vlak"]
 	var l := Platen.op_plek(plek, u["loop"][0], u["loop"][1])
 	var d := Vector2(v[0] + v[2] * 0.5, v[1] + v[3] * 0.5) - l
@@ -1655,8 +1667,9 @@ func _kom_binnen(van: String, staplek: String) -> void:
 		# van buiten beeld naar binnen, een eindje de plek op
 		var deur := Vector2(u["loop"][0], u["loop"][1])
 		var weg := PackedVector2Array([deur])
-		var rest := 38.0
-		for p in _vloer.route(deur, Vector2(speler[0], speler[1])):
+		var binnen: Array = u.get("binnen", speler)          # zegt de uitgang zelf tot waar je doorloopt, dan helemaal tot daar (op de heuvel sta je halverwege voor het leitje)
+		var rest := 38.0 if not u.has("binnen") else INF
+		for p in _vloer.route(deur, Vector2(binnen[0], binnen[1])):
 			var stap := minf(rest, weg[-1].distance_to(p))
 			if stap <= 0.0: break
 			weg.append(weg[-1].move_toward(p, stap))

@@ -97,7 +97,13 @@ class ProefSpel(unittest.TestCase):
             b = spel.bord(w, "", True)
             with self.subTest(w): self.assertEqual((b["teken"], latijn(b["teken"]), vormen(b["teken"]), b["letters"][-1]["tot"]), (unicodedata.normalize("NFC", goed), latijn(w), vormen(w), len(b["teken"]) - 1))
     def test_lang_is_iets_anders_dan_kort(self): self.assertEqual([spel.tekens(w) for w in ("بَاب", "رَنَا", "نُور", "كِتَاب", "دُبّ", "بَيْت", "شُكْرًا")], [{"aa"}, {"a", "aa"}, {"lange oe"}, {"i", "aa"}, {"oe", "dubbel"}, {"a", "stil"}, {"oe", "stil", "an"}])
-    def test_wat_een_letter_zegt(self): self.assertEqual([[l["zegt"] for l in spel.bord(w, "", True)["letters"]] for w in ("نُور", "فِيل", "بِنْت")], [["stuk_noe", "stuk_oe", "klank_raa"], ["stuk_fi", "stuk_ie", "klank_laam"], ["stuk_bi", "klank_noen", "klank_taa"]])
+    def test_wat_een_letter_zegt(self): self.assertEqual([[l["zegt"] for l in spel.bord(w, "", True)["letters"]] for w in ("نُور", "فِيل", "بِنْت")], [["stuk_noe", "stuk_oeoe", "klank_raa"], ["stuk_fi", "stuk_ie", "klank_laam"], ["stuk_bi", "klank_noen", "klank_taa"]])
+    def test_een_lange_oe_is_een_andere_opname(self):
+        """toe en toeoe lees je allebei als toe: de opname zegt hoe lang hij is, en tekst wat er in de ballon staat"""
+        b = spel.bord("تُوت", "", True)
+        self.assertEqual([(h["tekst"], h["klank"]) for h in b["hokjes"]], [("toe", "stuk_toeoe"), ("t", "klank_taa")])
+        self.assertEqual([(l["zegt"], l["tekst"], l["klinker"]) for l in b["letters"]], [("stuk_toe", "toe", "krul"), ("stuk_oeoe", "oe", ""), ("klank_taa", "t", "")])
+        self.assertEqual([(l["tekst"], l["klinker"]) for l in spel.bord("بَرِيد", "", True)["letters"]], [("ba", "streepje"), ("ri", "istreepje"), ("ie", ""), ("d", "")])
     def test_stopt_als_het_niet_mag(self):
         for lees, reden in {"بَار":"staat niet in", "دَار":"letter daal", "نُور":"letter waaw", "باب":"geen klinkerteken", "بَنَات":"letter taa"}.items():
             with self.subTest(lees): self.assertTrue(any(reden in f for f in self.fouten(lees)), self.fouten(lees))
@@ -105,7 +111,7 @@ class ProefSpel(unittest.TestCase):
         self.assertEqual(self.fouten("", "1.1", "بَيْت"), [], "een dof bord mag elke letter hebben"); self.assertTrue(self.fouten("", "1.1", "بيت"), "maar wel met alle tekens")
     def test_groeten(self):
         g, fout = spel.groeten(); self.assertEqual(fout, [])
-        self.assertEqual(" ".join(g), "marhaban aasif sjoekran jaa_salaam anaa_hoenaa jaa_baabaa hajjaa laa anaa_ranaa")
+        self.assertEqual(" ".join(g), "marhaban aasif sjoekran jaa_salaam anaa_hoenaa jaa_baabaa hajjaa laa anaa_ranaa ahlan_wasahlan anaa_noeraa anaa_jaaraa")
         self.assertEqual(g["jaa_salaam"], {"ar": unicodedata.normalize("NFC", "يَا سَلَام"), "latijn": "jaa salaam", "nl": "tjonge!"})
         self.assertIn("groet_marhaban", spel.opnames(spel.maak()[0]))
     def test_een_groet_die_niet_klopt(self):

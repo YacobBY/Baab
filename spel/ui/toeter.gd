@@ -5,6 +5,8 @@ extends Control
 ## ("ra!"), met Alif erachter een lange ("naaa!"). Zonder streepje komt er alleen lucht uit.
 ##   var t := Toeter.new()      t.size = ..       add_child(t)
 ##   t.zet("raa")                                 Raa op het leitje, nog zonder streepje     t.zet("noen", true) = Noen met Alif erachter     t.maak_leeg() = niets
+##   t.zet("baa", false, ["kaal"], "krul")        hetzelfde met een ander klinkerteken: de oe-krul (met Waaw erachter) of het i-streepje (met Jaa)
+##   t.zet("baa", false, ["kaal"], "streepje", ["streepje", "krul"])      het kind kiest zelf: er is plaats voor allebei
 ##   t.vlak.vraag_streepje(0, "gleuf")            het leitje is een tekenvlak (ui/tekenvlak.gd)
 ##   t.pfff()      t.stoot("ra", false)           alleen het beeld en het geluid van de hoorn; de stem doet de regie
 signal getikt()                        ## een tik op de hoorn of de bal
@@ -23,6 +25,7 @@ const ZACHT := -9.0                    ## dB: 's nachts knijpt het kind zachtjes
 const ZACHT_STEM := -5.0               ## ... en wat hij zegt klinkt ook zachter, maar je verstaat het nog
 
 var vlak := TekenVlak.new()
+var keus: Array = []                   ## uit deze klinkertekens kiest het kind zelf
 var zacht := false                     ## het is nacht
 var _hoorn := Node2D.new()
 var _stoot := 0.0                      ## s: zo lang toetert hij nog ...
@@ -52,8 +55,9 @@ func _leg() -> void:
 func hoorn_hoog() -> float: return clampf(size.y - 330.0, 84.0, HOORN.y * PX * 1.5 + 6.0)
 func _maat() -> float: return (hoorn_hoog() - 6.0) / HOORN.y
 
-func zet(letter: String, lang := false, standen := ["kaal", "goud"]) -> void:
-	vlak.leg_bord(Schrift.klank(letter, lang), standen.slice(0, 2 if lang else 1), {"heel": true})
+func zet(letter: String, lang := false, standen := ["kaal", "goud"], klinker := "streepje", keus_: Array = []) -> void:
+	keus = keus_
+	vlak.leg_bord(Schrift.klank(letter, lang, klinker), standen.slice(0, 2 if lang else 1), {"heel": true, "klinkers": keus})
 
 func maak_leeg() -> void: vlak.haal_bord_weg()
 

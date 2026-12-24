@@ -9,6 +9,7 @@ extends Schrift
 ## Lijnen en puntjes staan in letterhonderdsten van het hele woord: (0, 0) = rechts, op de schrijfregel, y omlaag. s.van_letter(1) brengt de streken van een letter daarheen.
 
 const DIK := 10.5                      ## halve dikte van een streek, in letterhonderdsten: net als in het tekenvlak
+const DIK_KRUL := 7.0                  ## die van de oe-krul: met de gewone dikte loopt zijn lus dicht
 const GAT := 1.12                      ## een lichtje is iets dikker
 
 var woord_ := ""                       ## welk woord dit is (woorden.json)
@@ -16,7 +17,8 @@ var gewoon: Schrift                    ## hetzelfde woord uit het lettertype: da
 var verf := {}                         ## de kleur van de letters, zoals in STIJL; leeg = goud, met dezelfde glans als in het tekenvlak
 var vormen: Array = []                 ## per letter: los begin midden eind
 var lijnen: Array = []                 ## per letter: [streek, ...]
-var tekens: Array = []                 ## per letter: de streken van zijn a-streepje
+var tekens: Array = []                 ## per letter: de streken van zijn klinkerteken ...
+var klinkers: Array = []               ## ... en welk dat is: "streepje", "krul", "istreepje" of ""
 var _oud: Array = []                   ## plaatjes van net: een bord dat ze nog in beeld heeft tekent pas straks opnieuw
 
 func _init(w: Dictionary) -> void:
@@ -28,6 +30,7 @@ func _init(w: Dictionary) -> void:
 		vormen.append(w["letters"][i]["vorm"])
 		lijnen.append([])
 		tekens.append([])
+		klinkers.append(Schrift.klinker(w, i))
 
 static func van_woord(w: Dictionary) -> Schrift:
 	var sleutel := "~" + str(w["teken"])
@@ -41,7 +44,7 @@ static func van_woord(w: Dictionary) -> Schrift:
 			if i + 1 < ls.size() and ls[i]["vorm"] in ["begin", "midden"]:      # hij steekt zijn arm uit tot aan zijn buur
 				l[-1].append(s.van_letter(i + 1) * Schrijver.romp("%s_%s" % [ls[i + 1]["wie"], ls[i + 1]["vorm"]])[0][0])
 			s.zet(i, l, s.van_letter(i) * Schrijver.puntjes(t))
-			if s.nul_streepje(i) != Vector2.INF: s.zet_streepje(i, [s.van_letter(i, true) * Schrijver.romp("streepje_boven")[0]])
+			if s.klinkers[i] != "": s.zet_streepje(i, [s.van_letter(i, true) * Schrijver.romp(Schrijver.KLINKERS[s.klinkers[i]])[0]])
 		_bekend[sleutel] = s
 	return _bekend[sleutel]
 
@@ -50,7 +53,7 @@ static func leeg(w: Dictionary, verf_: Dictionary) -> Streken:
 	s.verf = verf_
 	return s
 
-## Van de streken van letter i (kern/letters.json), of van zijn a-streepje, naar het hele woord.
+## Van de streken van letter i (kern/letters.json), of van zijn klinkerteken, naar het hele woord.
 func van_letter(i: int, streepje := false) -> Transform2D: return Transform2D(0.0, (gewoon.nul_streepje(i) if streepje else gewoon.nul(i)) * HONDERD)
 
 func zet(i: int, l: Array, puntjes := PackedVector2Array()) -> void:
@@ -83,8 +86,8 @@ func geef_hand(i: int) -> void:
 		if buur.distance_to(arm) > DIK * 1.2: lijnen[a].append(PackedVector2Array([arm, buur]))
 	_vergeet()
 
-static func _maat_van(l: Array) -> Rect2:
-	var k := Schrijver.kader(l).grow(DIK)
+static func _maat_van(l: Array, dik := DIK) -> Rect2:
+	var k := Schrijver.kader(l).grow(dik)
 	return Rect2(k.position / HONDERD, k.size / HONDERD)
 
 func kader() -> Rect2:
@@ -94,9 +97,10 @@ func kader() -> Rect2:
 		if not letters[i]["tekens"].is_empty(): r = r.merge(vlak_streepje(i))
 	return r
 
-func vlak_streepje(i: int) -> Rect2: return _maat_van(tekens[i]) if not tekens[i].is_empty() else gewoon.vlak_streepje(i)
+func vlak_streepje(i: int) -> Rect2: return _maat_van(tekens[i], _dik_teken(i)) if not tekens[i].is_empty() else gewoon.vlak_streepje(i)
+func _dik_teken(i: int) -> float: return DIK_KRUL if klinkers[i] == "krul" else DIK
 
-static func straal(maat: int) -> int: return maxi(1, roundi(DIK * maat / HONDERD))
+static func straal(maat: int, dik := DIK) -> int: return maxi(1, roundi(dik * maat / HONDERD))
 func straal_lichtje(maat: int) -> int: return maxi(1, roundi(DIK * GAT * maat / HONDERD))
 
 # ------------------------------------------------------------------ van streek naar kunstpixels
@@ -104,7 +108,7 @@ func straal_lichtje(maat: int) -> int: return maxi(1, roundi(DIK * GAT * maat / 
 ## Alle kunstpixels waar de kwast langs kwam, als liggende streepjes.
 func strepen(i: int, maat: int, wat := "romp") -> Array[Rect2i]:
 	var k := [i, maat, wat]
-	if not _strepen.has(k): _strepen[k] = _langs(lijnen[i] if wat == "romp" else tekens[i], maat, straal(maat))
+	if not _strepen.has(k): _strepen[k] = _langs(lijnen[i], maat, straal(maat)) if wat == "romp" else _langs(tekens[i], maat, straal(maat, _dik_teken(i)))
 	return _strepen[k]
 
 ## De omtrek van elke streek, met ronde einden, en die gevuld: dat gaat veel vlugger dan stip voor stip.
@@ -129,18 +133,27 @@ func _beelden(i: int, maat: int, stijl_: String, om: Rect2i) -> Array[Image]:
 ## Rond en glanzend, zoals de gouden letter van het tekenvlak (ui/tekenlicht.gd).
 const DOF := {"rand": Color("54486a"), "diep": Color("756b8d"), "vol": Color("8d84a3"), "licht": Color("a199b6")}
 func _glans(i: int, maat: int, stijl: String, om: Rect2i, buren: String) -> Array[Image]:
-	var r := straal(maat)
 	var kleur: Dictionary = DOF if stijl == "dof" else TekenLicht.GOUD
-	var alle: Array = (lijnen[i] if stijl != "streepje" else []) + (tekens[i] if stijl in ["goud", "streepje"] else [])
-	var hand_in_hand := alle.duplicate()                     # de glans loopt door in de arm van zijn buur: zo zie je geen naad
-	if stijl != "streepje" and "1" in buren and i > 0 and _houdt_vast(i - 1): hand_in_hand.append_array(lijnen[i - 1])
-	if stijl != "streepje" and "2" in buren and i + 1 < lijnen.size() and _houdt_vast(i): hand_in_hand.append_array(lijnen[i + 1])
-	var glans := _leeg(om.size, kleur["vol"])
-	for q: Array in [[r - 1, "diep", Vector2i.ZERO], [r - 2, "vol", Vector2i(0, -1)], [r / 2 - 1, "licht", Vector2i(-r / 6, -r / 4)]]:
-		for s: Rect2i in _langs(hand_in_hand, maat, maxi(1, q[0])): glans.fill_rect(Rect2i(s.position + q[2] - om.position, s.size), kleur[q[1]])
+	var teken_: Array = tekens[i] if stijl in ["goud", "streepje"] else []
+	var delen := []                                          # [streken, met de arm van zijn buren erbij, straal]: het klinkerteken apart als dat dunner is
+	if stijl != "streepje":
+		var erbij: Array = teken_ if _dik_teken(i) == DIK else []
+		var alle: Array = lijnen[i] + erbij
+		var hand_in_hand := alle.duplicate()                 # de glans loopt door in de arm van zijn buur: zo zie je geen naad
+		if "1" in buren and i > 0 and _houdt_vast(i - 1): hand_in_hand.append_array(lijnen[i - 1])
+		if "2" in buren and i + 1 < lijnen.size() and _houdt_vast(i): hand_in_hand.append_array(lijnen[i + 1])
+		delen.append([alle, hand_in_hand, straal(maat)])
+	if not teken_.is_empty() and (stijl == "streepje" or _dik_teken(i) != DIK): delen.append([teken_, teken_, straal(maat, _dik_teken(i))])
+	var rand := _leeg(om.size, kleur["rand"])
 	var vul := _leeg(om.size, kleur["vol"])
-	vul.blit_rect_mask(glans, _stempel(_langs(alle, maat, maxi(1, r - 1)), om, kleur["vol"]), _heel(vul), Vector2i.ZERO)
-	return [_stempel(_langs(alle, maat, r), om, kleur["rand"]), vul]
+	for d: Array in delen:
+		var r: int = d[2]
+		var glans := _leeg(om.size, kleur["vol"])
+		for q: Array in [[r - 1, "diep", Vector2i.ZERO], [r - 2, "vol", Vector2i(0, -1)], [r / 2 - 1, "licht", Vector2i(-r / 6, -r / 4)]]:
+			for s: Rect2i in _langs(d[1], maat, maxi(1, q[0])): glans.fill_rect(Rect2i(s.position + q[2] - om.position, s.size), kleur[q[1]])
+		vul.blit_rect_mask(glans, _stempel(_langs(d[0], maat, maxi(1, r - 1)), om, kleur["vol"]), _heel(vul), Vector2i.ZERO)
+		for s: Rect2i in _langs(d[0], maat, r): rand.fill_rect(Rect2i(s.position - om.position, s.size), kleur["rand"])
+	return [rand, vul]
 
 ## Houdt letter i de volgende vast?
 func _houdt_vast(i: int) -> bool: return vormen[i] in ["begin", "midden"]

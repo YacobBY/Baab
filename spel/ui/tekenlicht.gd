@@ -13,6 +13,9 @@ const LICHT := [Color("d9861c"), Color("ffc94d"), Color("ffe99a"), Color("fffdf0
 const STER := [Color("ffffff"), Color("ffffff"), Color("fff0b8"), Color("ffdc7a"), Color("ffc14a")]
 const GROEN := [Color("23482a"), Color("6cc05a"), Color("a9e88c")]
 
+## Zo dik is dit teken, in letterhonderdsten: de oe-krul is dunner, anders loopt zijn lus dicht.
+static func dik(teken: String) -> float: return Streken.DIK_KRUL if teken == "krul_boven" else DIK
+
 # ------------------------------------------------------------------ plaatjes, elk een keer gemaakt
 
 # Er wordt gerekend met beelden in het geheugen, en pas wat klaar is gaat naar de grafische kaart. Een beeld daar weer uit teruglezen kost in de browser zoveel tijd dat het
@@ -26,7 +29,7 @@ static func goud(teken: String, hoog := 40.0, lichtjes := true) -> ImageTexture:
 static func goud_beeld(teken: String, hoog := 40.0, lichtjes := true) -> Image:
 	var s := hoog / 100.0 / PX
 	var gaten := Schrijver.puntjes(teken)
-	var r := maxi(2, roundi(DIK * s))
+	var r := maxi(2, roundi(dik(teken) * s))
 	var rond := maxi(2, roundi(DIK * GAT * s))
 	var om := int(r <= 3)                                  # klein getekend krijgt een puntje ook een rand, en blijft het los van de letter en van elkaar: juist het puntje telt
 	if om == 1 and gaten.size() > 1:

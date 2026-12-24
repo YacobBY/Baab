@@ -9,6 +9,8 @@ extends RefCounted
 ##   await r.begin("kade")                                 hier begint het. Wie halverwege wegging komt terug waar hij was
 ##   await r.naar("kade")                                  het verhaal brengt jou en Stip er zelf heen. Ben je er al, dan gebeurt er niets
 ##   r.af("ketel")   r.is_af("ketel")                      dit stuk is af, en alles is bewaard zoals het er nu bij staat
+##   r.zet("zusjes", "heuvel/muur")                        Noera en Yara samen: op noera_muur en yara_muur. Ook r.loopt, r.houding en r.weg; naar een uitgang gaan ze allebei
+##   await r.springt("rana", "karretje", "rana_muur")      met een boog van een dier, een ding of een punt (kunstpixels) naar een staplek
 ## Wat je met r.zet, r.weg, r.loopt, r.houding, r.beeld, r.gewoon, r.toon_ding, r.sluit en r.open doet onthoudt de reis: komt het kind terug, vandaag of volgende
 ## week, dan staat het weer zo. Wat je rechtstreeks met `r.wereld` doet vergeet hij.
 
@@ -16,9 +18,16 @@ signal aangekomen(plek: String)        ## er staat een andere plek in beeld; het
 
 const SPELERS := {"speler": "konijn", "maatje": Stipje.PLAAT}
 const BINNEN_S := 1.6                  ## zo lang mag je dier erover doen om binnen te lopen voor het verhaal verdergaat
+const SAMEN := {"zusjes": ["noera", "yara"]}      ## wie bij elkaar horen: een naam voor allebei. Hun staplekken heten naar wie er staat: noera_muur, yara_muur
+const SPRING_HOOG := [14.0, 34.0]      ## kunstpixels: zo hoog gaat een sprong, naar hoe ver hij is ...
+const SPRING_S := [0.36, 0.7]          ## ... zo lang duurt hij hoogstens en minstens (s) ...
+const SPRING_VLUG := 190.0             ## ... en zo hard gaat hij daartussen (kunstpixels per s)
+const SAMEN_S := 15.0                  ## s: zo lang wacht `samen` hoogstens
+const NA_ELKAAR_S := 0.22              ## s: en zoveel na de een gaat de ander lopen; precies tegelijk is net een plaatje
 
 ## De zin die zegt dat je op een andere plek moet zijn: de eerste hint, als het kind er niet is.
-var waar_zin := {"kade": "hint_op_de_kade", "plein": "hint_op_het_plein", "werkplaats": "hint_in_de_werkplaats", "dak": "hint_op_het_dak"}
+var waar_zin := {"kade": "hint_op_de_kade", "plein": "hint_op_het_plein", "werkplaats": "hint_in_de_werkplaats", "dak": "hint_op_het_dak",
+	"heuvel": "hint_bij_de_poort", "tuinhuis": "hint_bij_het_huis", "tuin": ""}
 
 var r: Regie
 var plek := ""                         ## hier is het kind nu
@@ -104,7 +113,7 @@ func _hoe_het_staat(waar: String) -> Dictionary:
 	for id: String in dieren: if dieren[id].get("plek", "") == waar: hier.append(_dier(id))
 	var toestanden := {}
 	for k: String in beelden: if k.get_slice("/", 0) == waar: toestanden[k.get_slice("/", 1)] = {"beeld": beelden[k][0], "lus": beelden[k].size() > 1 and beelden[k][1]}
-	return {"dieren": hier, "toestanden": toestanden, "dicht": _dichte_uitgangen(waar), "avond": avond}
+	return {"dieren": hier, "toestanden": toestanden, "uitgangen": uitgangen(waar).map(func(u: Dictionary) -> String: return u["id"]), "dicht": _dichte_uitgangen(waar), "avond": avond}
 
 ## Het doek gaat even dicht, en jij en Stip staan ergens anders. Is er een uitgang heen, dan lopen jullie eerst die kant op.
 func naar(waar: String) -> void:
@@ -144,7 +153,8 @@ static func vooruit(plekken_: Array, dieren_: Array = [], nacht := false) -> Arr
 	for d: String in dieren_:
 		for soort: String in ["dieren", "portretten"]: uit.append(func(bij: Control) -> void: toon.call(bij, Platen._textuur("res://beeld/%s/%s.png" % [soort, d])))
 		uit.append(func(_bij: Control) -> void: if Platen._textuur("res://beeld/dieren/%s.png" % d) != null: tikbaar.call(Platen._textuur("res://beeld/dieren/%s.png" % d)))
-	for l: String in Staat.BEGIN[Staat.BEGIN.size()]["thuis"]: uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak(l, Slot.HOOG)))      # aan het eind zwaaien ze allemaal
+	var laatste: int = Staat.verhaal(Hoofd.klaar_voor) * Staat.PER_VERHAAL
+	for l: String in Staat.BEGIN[laatste]["thuis"]: uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak(l, Slot.hoog(bij.size.x, Staat.verhaal(Hoofd.klaar_voor)))))      # aan het eind zwaaien ze allemaal
 	uit.append(func(bij: Control) -> void:
 		var w := Hoofd._maak("wereld")
 		w.size = bij.size
@@ -154,13 +164,24 @@ static func vooruit(plekken_: Array, dieren_: Array = [], nacht := false) -> Arr
 
 # ------------------------------------------------------------------ uitgangen
 
+## De uitgangen van een plek. Hebben er twee hetzelfde vlak (de poort op de kade: in het ene verhaal ligt het plein erachter, in het andere de heuvel), dan is er maar een: die
+## naar een plek die dit hoofdstukje kent, en anders de eerste.
+func uitgangen(van: String) -> Array:
+	var alle: Array = Platen.plek(van).get("uitgangen", [])
+	var kent := func(u: Dictionary) -> bool: return plekken.has(u.get("naar", "")) or dicht.has(u.get("naar", ""))
+	return alle.filter(func(u: Dictionary) -> bool:
+		var samen_: Array = alle.filter(func(q: Dictionary) -> bool: return q["vlak"] == u["vlak"])
+		var bekend: Array = samen_.filter(kent)
+		return is_same(u, (bekend if not bekend.is_empty() else samen_)[0]))
+
+## Langs welke uitgang kom je van hier daar? Ook als er op die plaats nu een andere in beeld is.
 func _uitgang(van: String, waar: String) -> Dictionary:
 	for u: Dictionary in Platen.plek(van).get("uitgangen", []): if u.get("naar", "") == waar: return u
 	return {}
 
 ## Waar gaat deze uitgang heen? "" = nergens in dit hoofdstukje.
 func naar_van(uitgang: String) -> String:
-	for u: Dictionary in Platen.plek(plek).get("uitgangen", []): if u["id"] == uitgang: return str(u.get("naar", ""))
+	for u: Dictionary in uitgangen(plek): if u["id"] == uitgang: return str(u.get("naar", ""))
 	return ""
 
 func is_open(waar: String) -> bool: return plekken.has(waar) and not dicht.has(waar)
@@ -175,7 +196,7 @@ func bij_dichte_deur(ding: String, uitgang := "") -> bool:
 	return true
 
 func _dichte_uitgangen(van: String) -> Array:
-	return Platen.plek(van).get("uitgangen", []).filter(func(u: Dictionary) -> bool: return not is_open(str(u.get("naar", "")))).map(func(u: Dictionary) -> String: return u["id"])
+	return uitgangen(van).filter(func(u: Dictionary) -> bool: return not is_open(str(u.get("naar", "")))).map(func(u: Dictionary) -> String: return u["id"])
 
 func sluit(waar: String, zinnen: Variant = []) -> void:
 	dicht[waar] = zinnen if zinnen is Array else [zinnen]
@@ -194,7 +215,7 @@ func weg_naar(waar: String) -> String:
 	while not rij.is_empty():
 		var hier: String = rij.pop_front()
 		if hier == waar: return eerste[hier]
-		for u: Dictionary in Platen.plek(hier).get("uitgangen", []):
+		for u: Dictionary in uitgangen(hier):
 			var n := str(u.get("naar", ""))
 			if eerste.has(n) or not is_open(n): continue
 			eerste[n] = u["id"] if hier == plek else eerste[hier]
@@ -212,8 +233,17 @@ func _dier(id: String) -> Dictionary:
 	if d.has("kijkt"): uit["kijkt"] = int(d["kijkt"])
 	return uit
 
+## Wie bij deze naam horen, elk met zijn eigen staplek: "zusjes" en "heuvel/muur" -> [["noera", "heuvel/noera_muur"], ["yara", "heuvel/yara_muur"]]. Een gewoon dier is er een.
+func _elk(id: String, waar := "") -> Array:
+	if not SAMEN.has(id): return [[id, waar]]
+	var q := _plek_en(waar)
+	return SAMEN[id].map(func(wie: String) -> Array: return [wie, "%s/%s_%s" % [q[0], wie, q[1]] if waar != "" else ""])
+
 ## Zet een dier ergens neer, hier of op een andere plek. Zonder staplek blijft het waar het is, en verandert alleen wat erbij staat: een houding, of een ander vel.
 func zet(id: String, waar := "", erbij := {}) -> void:
+	if SAMEN.has(id):
+		for q: Array in _elk(id, waar): zet(q[0], q[1], erbij)
+		return
 	var d: Dictionary = dieren.get(id, {}).duplicate() if waar == "" else _kaal(id)
 	if waar != "": d.merge({"plek": _plek_en(waar)[0], "staplek": _plek_en(waar)[1]})
 	d.merge(erbij, true)
@@ -228,13 +258,21 @@ func zet(id: String, waar := "", erbij := {}) -> void:
 func _kaal(id: String) -> Dictionary: return {"plaat": dieren[id]["plaat"]} if dieren.get(id, {}).has("plaat") else {}
 
 func weg(id: String) -> void:
+	if SAMEN.has(id):
+		for wie: String in SAMEN[id]: weg(wie)
+		return
 	dieren[id] = _kaal(id)
 	if r.op_plek(): r.wereld.haal_weg(id)
 
 ## Loopt naar een staplek. Heet een uitgang zo, dan loopt hij daardoor het beeld uit, en is hij weg tot r.zet() zegt waar hij is.
 func loopt(id: String, waarheen: String) -> void:
+	var deur: Array = uitgangen(plek).filter(func(u: Dictionary) -> bool: return u["id"] == waarheen)
+	if SAMEN.has(id):
+		await samen(SAMEN[id].map(func(wie: String) -> Callable: return func() -> void:
+			if wie != SAMEN[id][0]: await r.pauze(NA_ELKAAR_S)
+			await loopt(wie, waarheen if not deur.is_empty() else "%s_%s" % [wie, waarheen])))
+		return
 	if not dieren.has(id) or dieren[id].get("plek", "") != plek: return
-	var deur: Array = Platen.plek(plek).get("uitgangen", []).filter(func(u: Dictionary) -> bool: return u["id"] == waarheen)
 	if r.op_plek() and r.wereld.dier(id) != null: r.wereld.dier(id).houding = ""
 	dieren[id] = _kaal(id)
 	if not deur.is_empty():
@@ -244,9 +282,61 @@ func loopt(id: String, waarheen: String) -> void:
 	if r.op_plek(): await r.wereld.loop(id, waarheen)
 
 func houding(id: String, naam: String) -> void:
+	if SAMEN.has(id):
+		for wie: String in SAMEN[id]: houding(wie, naam)
+		return
 	if not dieren.has(id): return
 	dieren[id]["houding"] = naam
 	if dieren[id].get("plek", "") == plek and r.op_plek() and r.wereld.dier(id) != null: r.wereld.dier(id).houding = naam
+
+## Deze stukken tegelijk; verder als ze allemaal uit zijn.
+func samen(stukken: Array) -> void:
+	var over := [stukken.size()]
+	for f: Callable in stukken:
+		var een := func() -> void:
+			await f.call()
+			over[0] -= 1
+		een.call()
+	await r.tot(func() -> bool: return over[0] <= 0, SAMEN_S)
+
+## Met een boog van een dier, een ding of een punt (kunstpixels) naar een staplek, hier. Stond het dier er nog niet, dan staat het er nu.
+func springt(id: String, van: Variant, waar: String) -> void:
+	if SAMEN.has(id):
+		await samen(_elk(id, waar).map(func(q: Array) -> Callable: return func() -> void:
+			if q[0] != SAMEN[id][0]: await r.pauze(NA_ELKAAR_S)
+			await springt(q[0], van, q[1])))
+		return
+	var uit := _sprong_van(id, van) if r.op_plek() else Vector2.INF
+	zet(id, waar)                                        # zo staat het er straks ook, als het kind nu weggaat
+	var d: Node2D = r.wereld.dier(id) if r.op_plek() else null
+	if d == null or uit == Vector2.INF or Hoofd.rust: return
+	var af: Vector2 = uit - d.voet()
+	var hoog := clampf(af.length() * 0.4, SPRING_HOOG[0], SPRING_HOOG[1])
+	var stond := [d.houding, d.kijkt]
+	var vlieg := func(q: float) -> void: d.offset_lucht = af * (1.0 - q) + Vector2(0.0, -sin(q * PI) * hoog)
+	vlieg.call(0.0)
+	d.lijf().position = d.offset_lucht.round()             # meteen: anders staat hij een beeld lang al waar hij heen springt
+	d.zet_schaduw(false)
+	d.draai(d.richting(-af, d.kijkt, 99.0))
+	d.houding = "springt" if d.heeft("springt") else "juich"
+	r.hoor("zwiep", -8.0)
+	var t := d.create_tween()
+	t.tween_method(vlieg, 0.0, 1.0, clampf(af.length() / SPRING_VLUG, SPRING_S[0], SPRING_S[1]))
+	await r.tot(func() -> bool: return not t.is_running(), 2.0)      # gaat het dier weg, dan houdt zijn tween ook op
+	if not is_instance_valid(d): return
+	d.offset_lucht = Vector2.ZERO
+	d.zet_schaduw(true)
+	d.houding = stond[0]
+	if not r.gestopt: d.draai(stond[1])
+
+## Waar een sprong begint: de voeten van een dier, het midden van een ding (daar zit het in, of achter), of dit punt. INF = dat is er niet: dan staat het er meteen.
+func _sprong_van(id: String, van: Variant) -> Vector2:
+	if van is Vector2: return van
+	var wie: Node2D = r.wereld.dier(str(van))
+	if wie != null: return wie.voet() if str(van) == id else wie.vlak().get_center()
+	if r.wereld.ding(str(van)).is_empty(): return Vector2.INF
+	var v: Rect2 = r.wereld.vlak_van(str(van))
+	return Vector2(v.get_center().x, v.position.y + v.size.y * 0.5)
 
 # ------------------------------------------------------------------ dingen
 
@@ -268,9 +358,10 @@ func toon_ding(ding: String, ja: bool) -> void:
 
 # ------------------------------------------------------------------ de tas
 
-## Waar iets is, op het scherm: een dier, een ding, of een punt in kunstpixels.
+## Waar iets is, op het scherm: een dier, een ding, een punt in kunstpixels, of "zusjes".
 func _op_scherm(wat: Variant) -> Vector2:
 	if wat is Vector2: return r.wereld.op_scherm(wat)
+	if SAMEN.has(str(wat)): return SAMEN[str(wat)].reduce(func(som: Vector2, wie: String) -> Vector2: return som + _op_scherm(wie), Vector2.ZERO) / SAMEN[str(wat)].size()      # tussen de zusjes in
 	var n: Node2D = r.wereld.dier(str(wat))
 	return r.wereld.op_scherm(n.vlak().get_center()) if n != null else r.wereld.ding_vlak(str(wat)).get_center()
 
@@ -313,7 +404,7 @@ func wijsplek(wat: String) -> Array[Vector2]:
 			doel = w.dier(id).vlak().get_center()
 			voet = w.dier(id).voet()
 		"bootje": for b in r.bootjes: if is_instance_valid(b) and b.letter == id: doel = b.zeil()
-		"uitgang": for u: Dictionary in Platen.plek(plek).get("uitgangen", []): if u["id"] == id:
+		"uitgang": for u: Dictionary in uitgangen(plek): if u["id"] == id:
 			doel = Vector2(u["vlak"][0] + u["vlak"][2] * 0.5, u["vlak"][1] + u["vlak"][3] * 0.5)
 			voet = Platen.op_plek(w.plek, u["loop"][0], u["loop"][1])
 	var waar: Vector2 = w.staplek("stip_" + id)

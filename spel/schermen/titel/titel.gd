@@ -3,9 +3,13 @@ extends Scherm
 ## Het beginscherm: een dichte deur met بَاب erop, en ervoor jij en Stip. Een tik op de deur, en het begint. Tot die tik is het stil: een browser geeft
 ## daarvoor geen geluid. De eerste keer vraagt Stip om een groot mens en om de microfoon; het toestel stelt zijn vraag pas na een tik op het plaatje.
 ## Later staan er vijf raampjes boven de deur, een per hoofdstukje. De deur gaat naar waar het kind was; een raampje naar dat hoofdstukje, ook als het al uit is.
+## Elk verhaal heeft zijn eigen woord op de deur, en zijn eigen vijf raampjes. Is het eerste verhaal uit, dan hangt onder de lamp een klein bordje met het woord van het andere:
+## een tik, en ze ruilen van plaats.
 
 const HOOG := 600.0                    ## kunstpixels
-const HOOFDSTUKKEN := 5
+const HOOFDSTUKKEN := Staat.PER_VERHAAL
+const WOORD := {1: "baab", 2: "toet"}  ## wat er op de deur staat, per verhaal
+const BORDJE := Rect2(5, 257, 56, 46)  ## hier hangt het kleine bordje, in kunstpixels: onder de lamp
 const ANTWOORD_S := 8.0
 
 var _f := 1.0                          ## eenheden per kunstpixel
@@ -14,6 +18,9 @@ var _y := 0.0
 var _open := false
 var _bezig := false
 var _bord := Bord.new()
+var _verhaal := 1                      ## dit verhaal staat er nu op de deur ...
+var _bordje: Bordje                    ## ... en dit is het bordje van het andere; null = er is er nog maar een
+var _ander := Button.new()
 var _kier := -1                        ## de deur gaat open: 0 tot 2, dan is hij open
 var _jij := Stipje.maak("konijn", 2)
 var _stip := Stipje.maak(Stipje.PLAAT, 0)
@@ -28,7 +35,7 @@ var _t := 0.0
 func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt als het kind hier terugkomt
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_deur.name = "deur"
-	for k: Button in [_deur, _muisdeur]:
+	for k: Button in [_deur, _muisdeur, _ander]:
 		k.flat = true
 		k.focus_mode = Control.FOCUS_NONE
 		for w: String in ["normal", "hover", "pressed", "focus", "disabled"]: k.add_theme_stylebox_override(w, StyleBoxEmpty.new())
@@ -57,8 +64,12 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 	_bord.tikbaar = false
 	_bord.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_jij.hupt = false
-	for n: Node in [_bord, _jij, _stip, _muisdeur, _deur, _mic]: add_child(n)
-	_bord.zet("baab", ["goud", "goud", "goud"])
+	_verhaal = Hoofd.verhaal_nu()
+	_ander.name = "ander_verhaal"
+	_ander.pressed.connect(_ruil)
+	_ander.hide()
+	for n: Node in [_bord, _jij, _stip, _muisdeur, _deur, _ander, _mic]: add_child(n)
+	if int(Staat.gegevens["hoofdstuk"]) > HOOFDSTUKKEN and Hoofd.is_er(HOOFDSTUKKEN + 1): _hang_bordje()
 	if not Staat.gegevens["klaar"].is_empty(): _zet_raampjes()
 	var groot := Paneel.Knopje.maak("groot", "groot")
 	groot.pressed.connect(func() -> void:
@@ -86,14 +97,20 @@ func _leg() -> void:
 	var b := _vlak("bord")
 	_bord.position = b.position.round()
 	_bord.size = b.size.round()
-	_bord.zet("baab", ["goud", "goud", "goud"])
+	_schrijf_op(_bord, _verhaal)
+	if _bordje != null:
+		_bordje.position = Vector2(_x, _y) + BORDJE.get_center() * _f
+		_bordje.scale = Vector2.ONE * _f
+		_bordje.woord = WOORD[_ander_verhaal()]
+		_ander.position = Vector2(_x, _y) + BORDJE.position * _f
+		_ander.size = BORDJE.size * _f
 	_deur.position = Vector2(b.position.x, b.position.y)
 	_deur.size = Vector2(b.size.x, d.end.y - b.position.y)
 	var s := _vlak("stoep")
 	_jij.position = Vector2(s.position.x + s.size.x * 0.14, s.end.y + 2.0).round()
 	_stip.position = Vector2(s.position.x + s.size.x * 0.84, s.end.y - 2.0).round()
 	for i in HOOFDSTUKKEN:
-		var k := get_node_or_null("raam%d" % (i + 1)) as Control
+		var k := get_node_or_null("raam%d" % (Hoofd.eerste_van(_verhaal) + i)) as Control
 		if k == null: continue
 		var r := _vlak("raampjes", i)
 		var g := Vector2(maxf(48.0, r.size.x), maxf(48.0, r.size.y))
@@ -130,10 +147,11 @@ func _plaat(naam: String, a := 1.0) -> void:
 func _zet_raampjes() -> void:
 	for i in HOOFDSTUKKEN:
 		var k := Raam.new()
-		k.name = "raam%d" % (i + 1)
-		k.nr = i + 1
-		k.pressed.connect(_op_raam.bind(i + 1))
+		k.nr = Hoofd.eerste_van(_verhaal) + i
+		k.name = "raam%d" % k.nr
+		k.pressed.connect(_op_raam.bind(k.nr))
 		add_child(k)
+		move_child(k, _mic.get_index() + 1)              # ook na het ruilen achter de ballon
 
 class Raam extends Button:
 	var nr := 1
@@ -147,6 +165,63 @@ class Raam extends Button:
 		var f: float = get_parent()._f
 		var q := Platen.plaat("titel", "raam#" + hoe())
 		draw_texture_rect(q.tex, Rect2(size * 0.5 - Vector2(12, 14) * f + q.schuif * f, q.maat() * f), false)
+
+# ------------------------------------------------------------------ het andere verhaal
+
+func _ander_verhaal() -> int: return 2 if _verhaal == 1 else 1
+
+func _schrijf_op(b: Bord, v: int) -> void: b.zet(WOORD[v], Woorden.woord(WOORD[v])["letters"].map(func(_l: Dictionary) -> String: return "goud"))
+
+func _hang_bordje() -> void:
+	_bordje = Bordje.new()
+	add_child(_bordje)
+	move_child(_bordje, _bord.get_index())
+	_ander.show()
+
+## Een klein bordje van hetzelfde hout, op de kunstpixels van het plaatje: zo klein kan het grote bord niet.
+class Bordje extends Node2D:
+	var woord := "":
+		set(w):
+			if w == woord: return
+			woord = w
+			for k in get_children(): k.free()
+			var o := Opschrift.maak(w, {"midden": [0, 0], "breed": BORDJE.size.x - 12.0, "hoog": BORDJE.size.y - 12.0, "helling": 0.0})
+			o.z_index = 0
+			o.wakker(true)
+			add_child(o)
+	func _draw() -> void:
+		var h := Bord.HOUT
+		var vak := func(erin: float, kleur: String, bij := Rect2()) -> void: draw_rect(Rect2(-BORDJE.size * 0.5, BORDJE.size).grow(-erin) if not bij.has_area() else Rect2(bij.position - BORDJE.size * 0.5, bij.size), h[kleur])
+		var b := BORDJE.size
+		draw_rect(Rect2(-b * 0.5 + Vector2(2, 3), b), h["schaduw"])
+		vak.call(0, "om")
+		vak.call(1, "lijst")
+		vak.call(0, "lijst_licht", Rect2(1, 1, b.x - 2, 1))
+		vak.call(0, "lijst_donker", Rect2(1, b.y - 2, b.x - 2, 1))
+		vak.call(4, "om")
+		vak.call(5, "vlak")
+		for y: float in [17.0, 30.0]: vak.call(0, "naad", Rect2(5, y, b.x - 10, 1))
+		for q: Array in [[9, 10, 11], [31, 13, 9], [20, 23, 14], [40, 26, 8], [8, 36, 9], [33, 38, 13]]: vak.call(0, "nerf", Rect2(q[0], q[1], q[2], 1))
+		for x: float in [2.0, b.x - 4.0]: vak.call(0, "beslag", Rect2(x, 2, 2, 2))      # twee spijkertjes
+
+## De bordjes ruilen van plaats, en de raampjes horen nu bij het andere verhaal. De Arabische stem zegt wat er op de deur staat.
+func _ruil() -> void:
+	if _bezig: return
+	_verhaal = _ander_verhaal()
+	Geluid.speel("tik")
+	Geluid.stem("ar/woord_" + WOORD[_verhaal])
+	for i in range(get_child_count() - 1, -1, -1):
+		var k := get_child(i)
+		if k is Raam:
+			remove_child(k)
+			k.queue_free()
+	_zet_raampjes()
+	_leg()
+	if Hoofd.rust: return
+	_bord.pivot_offset = _bord.size * 0.5
+	for b: CanvasItem in [_bord, _bordje]:
+		var groot: Vector2 = b.get("scale") if b != _bord else Vector2.ONE
+		b.create_tween().tween_property(b, "scale", groot, 0.28).from(groot * 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _op_raam(nr: int) -> void:
 	if _bezig: return
@@ -168,7 +243,7 @@ func _op_deur() -> void:
 	_stip.doe("blij", 0.8)
 	await _kennismaken()
 	if not is_inside_tree(): return
-	_naar_binnen(Hoofd.achter_de_deur())
+	_naar_binnen(Hoofd.achter_de_deur(_verhaal))
 
 ## De eerste keer stelt Stip zich voor. Mag de microfoon nog niet, dan vraagt ze om een groot mens. Sommige browsers vergeten een ja: dan vraagt ze het bij het
 ## volgende bezoek weer. Zei iemand nee, of ging het kind al een paar keer liever meteen verder, dan niet meer: het oortje in de hoek vraagt het later.
@@ -199,6 +274,7 @@ var _keus := "-"                       ## "" = het plaatje staat er en er is nog
 func _vraag_de_microfoon() -> bool:
 	_mic.texture_normal = Platen.plaat("spul", "mic").tex
 	_mic.show()
+	if _bordje != null: for n: CanvasItem in [_bordje, _ander]: n.hide()      # het plaatje komt er half overheen; hierna gaat het kind naar binnen
 	_keus = "" if not Hoofd.rust else "plaatje"
 	_zeg(["haal_een_groot_mens", "die_leest_de_vraag", "tik_op_het_plaatje"])
 	var stil := 0.0
@@ -276,4 +352,4 @@ func _zeg(ids: Array) -> void:
 		if not is_inside_tree() or b != _beurt: return
 	if not _bezig: _ballon.hide()
 
-func stand() -> Dictionary: return {"titel": {"open": _open, "bezig": _bezig}}
+func stand() -> Dictionary: return {"titel": {"open": _open, "bezig": _bezig, "verhaal": _verhaal}}

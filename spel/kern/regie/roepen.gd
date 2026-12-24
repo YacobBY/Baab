@@ -91,7 +91,10 @@ func _moment(letters: Array) -> Array:
 	_hulp = false
 	_toon_vraag()                                        # en niet meer de naam van de vorige letter
 	_lok()
+	var w: Scherm = r.wereld
+	w.getikt.connect(_op_plant)
 	var hoe := await _luister()
+	if is_instance_valid(w): w.getikt.disconnect(_op_plant)
 	if hoe == "hand":
 		await _schrijf_in_de_lucht()
 		_schreef = true
@@ -156,6 +159,13 @@ func help_nu() -> void:
 func is_voor_stip(px: Vector2) -> bool:
 	var m: Node2D = r.wereld.dier("maatje") if _groot != "" else null
 	return m != null and m.visible and m.vlak().has_point(px)
+
+## Een tik op een plant (ui/letterplant.gd) terwijl het kind mag roepen: hij wiebelt, en is hij aan de beurt, dan helpt dat net als een tik op Stip.
+func _op_plant(ding: String) -> void:
+	var p: Variant = r._opschriften.get(ding.replace("stok_", "plant_")) if ding.begins_with("stok_") else null
+	if not is_instance_valid(p) or not p.has_method("wiebel"): return
+	p.wiebel()
+	if p.letters[0] == _nu: help_nu()
 
 func _waar() -> String: return str(r.wereld.plek.get("id", "")) if is_instance_valid(r.wereld) else ""
 

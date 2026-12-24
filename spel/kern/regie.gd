@@ -94,8 +94,10 @@ func stand() -> Dictionary: return {"hoofdstuk": nummer, "stap": _stap, "wacht":
 func vlakken() -> Dictionary:
 	var uit := roep.vlakken()
 	if op_plek() and _wacht["soort"] == "tik": for b in bootjes: if is_instance_valid(b) and "bootje:" + b.letter in wachten.mogelijk(): uit["bootje:" + b.letter] = Rect2(wereld.op_scherm(b.vlak().position), b.vlak().size * wereld.maat())
+	if op_plek() and _wacht["soort"] == "tik": for w: String in wachten.mogelijk(): if w.begins_with("tas:") and paneel.vakje(w.replace(":", "/")) != null: uit[w] = paneel.vakje(w.replace(":", "/")).get_global_rect()
 	if vlak == null or not is_instance_valid(vlak) or _wacht["soort"] != "schrijf": return uit
-	for k: String in vlak.vlakken(): uit[k] = Rect2(vlak.vlakken()[k].position + vlak.global_position, vlak.vlakken()[k].size)
+	var pen: Dictionary = vlak.vlakken()
+	for k: String in pen: uit[k] = Rect2(pen[k].position + vlak.global_position, pen[k].size)
 	return uit
 
 ## Naar de plek, met de balk eronder. `klaarzet` legt klaar wat er al moet staan; dan pas gaat het doek open. Met `r.plekken` gaat wie eerder wegging naar waar
@@ -375,6 +377,7 @@ func _wijs_aan(wat: String) -> void:
 	if not op_plek(): return
 	var m: Node2D = wereld.dier("maatje")
 	if m == null or wat == "": return
+	if wat.begins_with("tas:"): return _wijs_in_de_tas(m, paneel.vakje(wat.replace(":", "/")))
 	if not ":" in wat: wereld.gloei([wat])
 	var q := reis.wijsplek(wat)                              # waar ze gaat staan, en waar ze naar wijst
 	if q[0].is_finite(): await wereld.loop("maatje", q[0])
@@ -403,6 +406,9 @@ func _op_stip() -> void:
 func herhaal() -> void: if _laatste != "" and not Oor.nu == "luistert": tussendoor([_laatste])
 
 func _op_paneel(wat: String) -> void:
+	if wat.begins_with("tas:"):                              # iets in de tas: wacht het verhaal daar niet op, dan was het alleen een hupje
+		if wachten.getikt("tas", wat.substr(4)): _stil = 0.0
+		return
 	_stil = 0.0
 	match wat.get_slice(":", 0):
 		"ballon": _op_stip()
@@ -624,9 +630,10 @@ func _leg_vlak() -> void:
 	var p: Array = kade.get("toren", {}).get("top", [38, 24])
 	vlak.vandaan = wereld.op_scherm(Vector2(p[0], p[1]))
 
-## Het tekenvlak, tot de letter er staat. `erbij` = wat Stip zegt terwijl het kind al mag beginnen. Geeft wat het tekenvlak zegt; het vlak blijft staan
-## tot sluit_vlak() of spring_naar().
-func schrijf(letter: String, vorm: String, hulp: String, erbij: Array = [], eerste := false) -> Dictionary:
+## Het tekenvlak, tot de letter er staat. `erbij` = wat Stip zegt terwijl het kind al mag beginnen. `lichtje` = wat ze zegt als de romp er staat (["en_zijn_jojos"]); laat je het weg,
+## dan vraagt ze naar zijn lichtje, of zijn lichtjes. (true = het eerste van het spel: dan zegt ze ook waar het hoort.) Geeft wat het tekenvlak zegt; het vlak blijft staan tot
+## sluit_vlak() of spring_naar().
+func schrijf(letter: String, vorm: String, hulp: String, erbij: Array = [], lichtje: Variant = []) -> Dictionary:
 	if gestopt: return {}
 	var begon := Time.get_ticks_msec()
 	vlak = TekenVlak.new()
@@ -636,12 +643,12 @@ func schrijf(letter: String, vorm: String, hulp: String, erbij: Array = [], eers
 	_leg_vlak()
 	var v := vlak
 	var klaar := [{}]
-	v.romp_af.connect(func() -> void: zeg_nu(["en_zijn_lichtje"] + (["een_onder"] if eerste else [])))
+	v.romp_af.connect(func() -> void: zeg_nu(lichtje if lichtje is Array and not lichtje.is_empty() else Schrijver.vraag_om_lichtjes(v.teken) + (["een_onder"] if lichtje is bool and lichtje else [])))
 	var stip_gezegd := [false]
-	v.lichtje_geland.connect(func(_nr: int) -> void:
-		if stip_gezegd[0] or not v.klopt(): return
+	v.lichtje_geland.connect(func(nr: int) -> void:
+		if stip_gezegd[0] or not v.klopt() or nr + 1 < v.hoeveel_lichtjes(): return
 		stip_gezegd[0] = true
-		zeg_nu("stip"))
+		zeg_nu("stip" if nr == 0 else "stip_stip"))
 	v.andere.connect(_andere)
 	var zei := [-INF]
 	v.niets.connect(func() -> void:                          # het vuurvliegje doet het al voor; Stip zegt het af en toe nog eens
@@ -763,9 +770,9 @@ func toon_bord(woord: String, standen: Array) -> void:
 	bord.ondertitel = str(Staat.instelling("ondertitel", "hokjes"))
 	for n: Node in [plank, bord, stip]: _boven.add_child(n)
 	_leg_bord()
-	_ogen_vrij()
 	bord.zet(woord, standen)
 	_zet_hokjes(woord)
+	_ogen_vrij()
 	bord.praat.connect(func(ja: bool) -> void:
 		_bord_praat = ja
 		if ja: Oor.stop())
@@ -773,8 +780,8 @@ func toon_bord(woord: String, standen: Array) -> void:
 		if latijn == "": return
 		praten.kop_van_stip()
 		paneel.zeg_klank(latijn))
-	stip.position.x = _op_de_plank(bord.position.x + bord.size.x - 34.0, [0.0, -12.0, -24.0, -36.0, -48.0, -60.0, -72.0])
-	bord.wijst.connect(func(x: float) -> void: if is_instance_valid(stip): stip.hup_naar(_op_de_plank(x, [0.0, -10.0, 10.0, -20.0, 20.0])))
+	stip.position.x = _op_de_plank(bord.position.x + bord.size.x - 34.0, BIJ_DE_PIJL)
+	bord.wijst.connect(func(x: float) -> void: if is_instance_valid(stip): stip.hup_naar(_op_de_plank(x)))
 	var m: Node2D = wereld.dier("maatje")
 	if m != null: m.visible = false
 	for n: CanvasItem in [plank, bord, stip]: _kom_op(n, n == bord)
@@ -789,26 +796,49 @@ func _zet_hokjes(woord: String) -> void:
 			var l: Dictionary = w["letters"][i]
 			var trede := Staat.trede(str(l["wie"]))
 			if trede == 2 and int(Staat.gegevens["gelezen"].get(l["wie"], 0)) == 0: trede = 1
-			for c in range(int(l["van"]), int(l["tot"]) + 1): if str(w["teken"]).unicode_at(c) in range(0x64B, 0x653) and Staat.keer_zonder_gleuf("streepje") < 2: trede = 0
+			var klinker := Schrift.klinker(w, i)
+			if klinker != "" and Staat.keer_zonder_gleuf(klinker) < 2: trede = 0
 			s = maxf(s, [1.0, 0.5, 0.0][trede])
 		bord.zet_hokje(k, s)
 
-func _stip_y() -> float: return roundf(minf(_bord_plek(false).y + bord.size.y + 74.0 + _zakt, paneel.position.y - 14.0))
+func _stip_y() -> float: return roundf(minf(_bord_plek(false).y + bord.size.y + 74.0 + _zakt, paneel.position.y - 10.0))
 
-## Haar plank hangt voor de plek langs. Zit het hout voor iemands ogen, dan hangt hij een stukje lager ...
+## Haar plank hangt voor de plek langs. Zit het hout voor iemands ogen, of zit zij er zelf voor waar ze het meest staat (bij de pijl, en midden onder het woord), dan hangt hij een stukje
+## lager, of anders iets hoger. De eerste die goed is; is er geen, dan die waar het minst in de weg zit. Zoomt het beeld nog, dan is ieders gezicht straks ergens anders: dan telt alleen het
+## hout, en blijft hij hoog. Laat het verhaal daar dus eerst op wachten (r.roep._zoom_klaar()), als er iemand vlak bij haar plank staat ...
+const LAGER: Array[float] = [0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0, 66.0, -10.0]
 var _zakt := 0.0
 func _ogen_vrij() -> void:
-	for lager: float in [0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 0.0]:
+	var ogen := _ogen_op_het_scherm()
+	var van := _bord_plek(false).x
+	var zoomt := absf(wereld._zoom.x - wereld._zoom.z) > 0.03
+	var minst := INF
+	var beste := 0.0
+	for lager in LAGER if not zoomt else LAGER.slice(0, 7):
 		_zakt = lager
-		if not _ogen_op_het_scherm().any(func(g: Rect2) -> bool: return g.end.y > _stip_y() and g.position.y < _stip_y() + 9.0): break
+		var mis := 100 * int(ogen.any(func(g: Rect2) -> bool: return g.end.y > _stip_y() and g.position.y < _stip_y() + 9.0))
+		if not zoomt:
+			mis += 10 * int(_plek_op_de_plank(van + bord.size.x - 34.0, BIJ_DE_PIJL, ogen) == INF) + 10 * int(_plek_op_de_plank(van + bord.midden(), OPZIJ, ogen) == INF)
+			for i in bord.schrift().letters.size(): mis += int(_plek_op_de_plank(van + bord._vlak(i).get_center().x, OPZIJ, ogen) == INF)
+		if mis >= minst: continue
+		minst = mis
+		beste = lager
+		if mis < 10: break
+	_zakt = beste
 	_leg_bord()
 
 ## ... en zit zij zelf ervoor, dan staat ze een stukje opzij: het eerste uit `opzij` dat goed is.
-func _op_de_plank(x: float, opzij: Array) -> float:
-	for af: float in opzij:
+const BIJ_DE_PIJL: Array[float] = [0.0, -12.0, -24.0, -36.0, -48.0, -60.0, -72.0]
+const OPZIJ: Array[float] = [0.0, -10.0, 10.0, -20.0, 20.0, -30.0, 30.0, -40.0, 40.0, -50.0, 50.0]
+func _op_de_plank(x: float, opzij: Array[float] = OPZIJ) -> float:
+	var hier := _plek_op_de_plank(x, opzij, _ogen_op_het_scherm())
+	return hier if hier != INF else clampf(x, 30.0, wereld.size.x - 30.0)
+
+func _plek_op_de_plank(x: float, opzij: Array[float], ogen: Array) -> float:
+	for af in opzij:
 		var hier := clampf(x + af, 30.0, wereld.size.x - 30.0)
-		if not _ogen_op_het_scherm().any(func(g: Rect2) -> bool: return g.intersects(Rect2(hier - 24.0, _stip_y() - 58.0, 48.0, 58.0))): return hier
-	return clampf(x, 30.0, wereld.size.x - 30.0)
+		if not ogen.any(func(g: Rect2) -> bool: return g.intersects(Rect2(hier - 24.0, _stip_y() - 58.0, 48.0, 58.0))): return hier
+	return INF
 
 func _ogen_op_het_scherm() -> Array:
 	var zie: Array = wereld.dieren().values().filter(func(n: Node2D) -> bool: return n.visible and n.wie != "maatje" and n.gezicht().has_area())
@@ -977,7 +1007,9 @@ var _opschriften := {}
 ## De letters op een bord dat in de plek hangt. Eerst dof; met wakker() worden ze goud, en met wek() letter voor letter. `goud` = wie er al wakker is: "alles", of een
 ## lijst met letters; "zelf" = niemand, en het slaapt door bij wek(): dit bord schrijft het kind straks zelf. Wat het kind hier wakker riep weet het bord nog. Hing daar al
 ## iets, dan komt dit ervoor in de plaats.
-func opschrift(waar: String, woord: String, goud: Variant = []) -> void:
+## `goud` mag ook een rij nummers zijn: 0 is de eerste letter, de meest rechtse. `wacht` = de nummers van wie nog op zijn klinkerteken wacht: die wordt wakker zonder, en krijgt het met
+## r.wakker(waar).
+func opschrift(waar: String, woord: String, goud: Variant = [], wacht: Array = []) -> void:
 	if not op_plek(): return
 	if is_instance_valid(_opschriften.get(waar)): _opschriften[waar].queue_free()
 	var o := Opschrift.maak(woord, kade["borden"][waar])
@@ -985,9 +1017,10 @@ func opschrift(waar: String, woord: String, goud: Variant = []) -> void:
 	if kade["borden"][waar].has("langs"): wereld.laat_voorlangs(kade["borden"][waar]["langs"], o)
 	_opschriften[waar] = o
 	o.zelf = goud is String and goud == "zelf"
+	o.wacht = wacht
 	if goud is String and goud == "alles": o.wakker(true)
 	elif goud is String: pass
-	else: for l: String in goud: for i: int in o.waar(l): o.wek(i, true)
+	else: for l: Variant in goud: for i: int in (o.waar(l) if l is String else [int(l)]): o.wek(i, true)
 	roep.herinner(o)
 func borden() -> Array: return _opschriften.values().filter(func(o: Variant) -> bool: return is_instance_valid(o) and not o.is_queued_for_deletion())
 func wakker(waar: String) -> void: if op_plek() and _opschriften.has(waar): _opschriften[waar].wakker()
@@ -1040,6 +1073,20 @@ func voorop(ding: String, ja: bool) -> void:
 ## Het ding dat even een letter was staat er weer, en er zit een grapje aan.
 func toon(ding: String, stappen_: Array) -> void: if op_plek(): await wereld.toon(ding, stappen_)
 func geen_grapje(ding: String) -> void: if op_plek(): wereld.gegevens.get_or_add("zinnen", {})[ding] = {"uit": true}
+
+# --- v2: spullen (ui/kleintje.gd, en een tik op de tas) ---
+
+## Het kleintje van Waaw kruipt van hier naar daar: een dier, een ding, een plant ("plant_4"), een punt in kunstpixels, of iets op het scherm (r.toeter_in_beeld()). `krult`: daar rolt
+## het zich op tot een oe-krul. Kruipt het naar iets op de plek waar zijn eigen ding `kleintje` op zit, dan gaat het daar zitten, en blijft het er.
+func kleintje(van: Variant, waarheen: Variant, krult := false) -> void: if op_plek(): await Kleintje.kruip(self, van, waarheen, krult)
+
+## Het ligt in de tas, onder in beeld: Stip blijft staan waar ze staat, en wijst naar beneden.
+func _wijs_in_de_tas(m: Node2D, k: Control) -> void:
+	if k == null: return
+	paneel.gloei([str(k.get_meta("wat")).trim_prefix("tas/")])
+	paneel.hup(str(k.get_meta("wat")))
+	m.kijk_naar(wereld.van_scherm(k.get_global_rect().get_center()), true)
+	m.doe("wijs", 1600)
 
 ## Een letter die het kind al kent springt van zijn speldje naar zijn plek op het bord.
 func spring_uit_de_tas(letter: String, i: int) -> void:
@@ -1104,12 +1151,15 @@ func geef(ding: String, aan: Variant) -> void: if not gestopt: await reis.geef(d
 func ruil(was: String, wordt: String) -> void: if not gestopt: reis.ruil(was, wordt)
 func zet_bootje(letter: String, lading: String, nr: int, doek := true) -> Bootje: return reis.haven.zet_bootje(letter, lading, nr, doek)
 func vaart_binnen(letter: String, nr: int, s := Haven.VAART_S) -> Bootje: return await reis.haven.vaart_binnen(letter, nr, s)
-func uitladen(b: Variant) -> void: await reis.haven.uitladen(b)
+func uitladen(b: Variant, naar := "") -> void: await reis.haven.uitladen(b, naar)
 func taak(naam: String, plek: String, hoe: Variant, doe: Callable, hints: Array = []) -> Wachten.Taak: return wachten.taak(naam, plek, hoe, doe, hints)
 func taken(lijst: Array) -> void: if not gestopt: await wachten.doe(lijst)
 func slot(zin := "") -> void: if not gestopt: await Slot.speel(self, zin)
 func is_af(naam: String) -> bool: return naam in reis.klaar
 func van_voren() -> bool: return gebleven() == ""
+# --- v2: geraamte (kern/regie/reis.gd) ---
+func springt(id: String, van: Variant, waar: String) -> void: if not gestopt: await reis.springt(id, van, waar)
+func samen(stukken: Array) -> void: await reis.samen(stukken)
 
 ## Wat er nu klinkt of voorgelezen wordt houdt op, en wat er op het glas ligt gaat weg: het kind loopt uit een losse taak weg.
 func _houd_op() -> void:
@@ -1151,6 +1201,24 @@ func roepen(letter: String, bij: Variant = null) -> String: return await roep.ro
 func wek(letters: Array, net_geschreven := false) -> void: await roep.wek(letters, net_geschreven)
 ## Al deze letters op de borden van deze plek worden goud, zonder dat iemand roept.
 func maak_wakker(letter: String) -> void: await roep.maak_wakker(letter)
+# --- v2: spelstukken (kern/regie/tuinwerk.gd) ---
+var _tuinwerk: RefCounted
+func tuinwerk() -> RefCounted:                                # pas geladen als een hoofdstukje het nodig heeft
+	if _tuinwerk == null: _tuinwerk = load("res://kern/regie/tuinwerk.gd").new(self)
+	return _tuinwerk
+func veeg(letter: String, hoe := {}) -> bool: return await tuinwerk().veeg(letter, hoe)
+func ruit_poot() -> void: await tuinwerk().ruit_poot()
+func veeg_vrij() -> void: await tuinwerk().veeg_vrij()
+func zet_planten(hoe := {}) -> void: tuinwerk().zet_planten(hoe)
+func groei(nr: String, letter: String, hulp := "hoofd", hoe := {}) -> String: return await tuinwerk().groei(nr, letter, hulp, hoe)
+func groei_vrij(nr := "los") -> void: await tuinwerk().groei_vrij(nr)
+func ruil_lichtjes(woord: String, anders: String, hoe := {}) -> int: return await tuinwerk().ruil_lichtjes(woord, anders, hoe)
+func vul_het_gat(woord: String, i: int, hoe := {}) -> String: return await tuinwerk().vul_het_gat(woord, i, hoe)
+func wissel_letter(woord: String, i: int) -> void: await tuinwerk().wissel_letter(woord, i)
+func stap_in_het_woord(woord: String, hoe := {}) -> bool: return await tuinwerk().stap_in_het_woord(woord, hoe)
+func nat_scherm(s := 4.0) -> void: tuinwerk().nat_scherm(s)
+func druipt(wie: String, s := 8.0) -> void: tuinwerk().druipt(wie, s)
+# --- einde spelstukken ---
 ## Bootjes met een letter op het zeil (`bootjes`): welke mag er komen?
 func roep_bootjes(letters: Array) -> String: return await roep.bootjes(letters)
 
@@ -1173,13 +1241,18 @@ func bordwerk() -> RefCounted:
 	return _bordwerk
 func schrijf_bord(woord: String, hoe := {}) -> bool: return await bordwerk().schrijf_bord(woord, hoe)
 func kies_puntje(woord: String, i: int, hoe: Dictionary) -> int: return await bordwerk().kies_puntje(woord, i, hoe)
-func schrijf_een_van(letters: Array, hulp := "hoofd", waar := "lucht", erbij: Array = [], lichtje: Array = ["en_zijn_lichtje"], groot: Array = []) -> String: return await bordwerk().schrijf_een_van(letters, hulp, waar, erbij, lichtje, groot)
+func schrijf_een_van(letters: Array, hulp := "hoofd", waar := "lucht", erbij: Array = [], lichtje: Array = [], groot: Array = []) -> String: return await bordwerk().schrijf_een_van(letters, hulp, waar, erbij, lichtje, groot)
 func strooi(punten: Array, toren := false, landt := Callable()) -> void: await bordwerk().strooi(punten, toren, landt)
 func toon_eigen_bord(naam: String) -> void: bordwerk().toon_eigen(naam)
 func eigen_bord(naam: String, waar: String) -> void: bordwerk().hang_eigen_op(naam, waar)
-func toeter(letter: String, lang := false) -> void: bordwerk().toeter(letter, lang)
+func toeter(letter: String, lang := false, klinker := "streepje") -> void: bordwerk().toeter(letter, lang, klinker)
 func toeter_pfff() -> void: await bordwerk().toeter_pfff()
 func toeter_streepje(hulp: String, erbij: Array = []) -> bool: return await bordwerk().toeter_streepje(hulp, erbij)
 func toeter_vrij() -> void: await bordwerk().toeter_vrij()
 func toeter_weg() -> void: bordwerk().toeter_weg()
 func toeter_in_beeld() -> Control: return bordwerk().toeter_in_beeld()
+
+# --- v2: schrijven en borden (kern/regie/bordwerk.gd) ---
+func toeter_lang(hulp := "", erbij: Array = []) -> bool: return await bordwerk().toeter_lang(hulp, erbij)
+func glas_thee() -> void: bordwerk().glas_thee()
+func wek_op(waar: String, nummers: Array) -> void: await bordwerk().wek_op(waar, nummers)

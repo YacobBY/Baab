@@ -7,10 +7,12 @@ extends RefCounted
 ##                                                   Kwam hij al binnen, dan ligt hij aan de kade. Met false erachter ligt er geen doek over de lading
 ##   var b := await r.vaart_binnen("baa", 0)         hij vaart naar ligplaats 0, legt aan, en het doek gaat eraf. Roepen doet het hoofdstukje eerst zelf
 ##   await r.uitladen(b)                             wat er aan dek ligt vliegt naar de tas; daarna is hij leeg
+##   await r.uitladen(b, "bankje")                   ... of naar het ding `bankje` op de plek, dat er tot dan nog niet is: te groot voor de tas
 ## Ging het kind intussen weg, dan geeft vaart_binnen null, en doet uitladen niets.
 
 const VAART_S := 3.2
 const DOEK_S := 0.4                    ## s: eerst hoor en zie je het doek eraf gaan, dan pas zegt iemand wat eronder ligt
+const LAND_S := 0.75                   ## s: zo lang vliegt iets van het dek naar zijn plek aan wal
 
 var r: Regie
 var binnen := {}                       ## "kade/baa" -> {"nr", "lading"}: deze liggen aan de kade
@@ -29,10 +31,17 @@ func zet_bootje(letter: String, lading: String, nr: int, doek := true) -> Bootje
 	var p: Array = r.punten["boot"]["wacht"][nr] if ligt.is_empty() else r.punten["boot"]["lig"][int(ligt["nr"])]
 	b.position = Vector2(p[0], p[1])
 	b.z_index = 2 + nr if ligt.is_empty() else r.wereld.laag(b.position) - 1
+	_blik_op_zee()
 	r.wereld.toneel().add_child(b)
 	r.bootjes = r.bootjes.filter(func(q: Variant) -> bool: return is_instance_valid(q))
 	r.bootjes.append(b)
 	return b
+
+## Met twee rijen in de tas (vanaf verhaal 2) schuift een tablet de plek verder omhoog, en van wie achteraan op zee wacht viel dan het lichtje uit beeld. Heeft de plek daarvoor een
+## eigen blik op zee (`zoom.zee_2`), dan geldt die zolang het kind hier is.
+func _blik_op_zee() -> void:
+	var z: Dictionary = r.kade.get("zoom", {})
+	if Paneel.rijen().size() > 1 and z.has("zee_2"): r.kade = r.kade.merged({"zoom": z.merged({"zee": z["zee_2"]}, true)}, true)
 
 func vaart_binnen(letter: String, nr: int, s := VAART_S) -> Bootje:
 	var hier := r.bootjes.filter(func(q: Variant) -> bool: return is_instance_valid(q) and q.letter == letter)
@@ -55,9 +64,37 @@ func vaart_binnen(letter: String, nr: int, s := VAART_S) -> Bootje:
 	await r.pauze(DOEK_S)
 	return b if r.op_plek() and is_instance_valid(b) else null
 
-func uitladen(b: Variant) -> void:
+func uitladen(b: Variant, naar := "") -> void:
 	if not r.op_plek() or not is_instance_valid(b) or b.lading == "leeg": return
-	await r.krijg(b.lading, b.dek())
+	if naar == "": await r.krijg(b.lading, b.dek())
+	else: await _aan_wal(b, naar)
 	if not is_instance_valid(b): return
 	b.lading = "leeg"
 	if binnen.has(_sleutel(b.letter)): binnen[_sleutel(b.letter)]["lading"] = "leeg"
+
+## De lading gaat met een boog van het dek naar het ding `naar`: klein als op het bootje, en onderweg zo groot als het daar is. Dan staat het er, ook als het kind straks terugkomt.
+func _aan_wal(b: Bootje, naar: String) -> void:
+	var plek := r.reis.plek
+	var q := Platen.ding(plek, naar)
+	if not Hoofd.rust and q != null:
+		var s := Sprite2D.new()
+		s.texture = q.tex
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.z_index = r.wereld.VOOR + 5
+		s.material = r.wereld.licht_voor(false)
+		r.wereld.toneel().add_child(s)
+		var van := b.dek()
+		var tot: Vector2 = r.wereld.ding_px(naar) + q.schuif + q.maat() * 0.5
+		var klein := 24.0 / q.maat().x                       # zo breed is wat er aan dek ligt
+		b.lading = "leeg"
+		r.hoor("zwiep")
+		var t := s.create_tween()
+		t.tween_method(func(d: float) -> void:
+			s.position = (van.lerp(tot, d) - Vector2(0.0, sin(d * PI) * 34.0)).round()
+			s.scale = Vector2.ONE * lerpf(klein, 1.0, minf(1.0, d * 1.6)), 0.0, 1.0, LAND_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await r.tot(func() -> bool: return not t.is_running(), LAND_S * 3.0)
+		if not r.op_plek() or r.reis.plek != plek: return
+		s.queue_free()
+	r.beeld(naar, naar)
+	r.hoor("plof")
+	r.wereld.deeltjes().strooi("stof", r.wereld.vlak_van(naar).get_center() + Vector2(0.0, r.wereld.vlak_van(naar).size.y * 0.4), 6, 24.0)

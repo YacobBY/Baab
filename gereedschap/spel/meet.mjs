@@ -38,7 +38,7 @@ async function laden() {
     for (let i = 0; i < 40 && !spel.regels.some((q) => q.startsWith('[proef] titel ms=')); i++) await wacht(50);
     r.rekent.push(rekent(processen(profiel, 'renderer')));
     r.titel.push(+/ms=(\d+)/.exec(spel.regels.find((q) => q.startsWith('[proef] titel ms=')))[1]);
-    r.mb.push(await spel.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => !e.name.includes('straks.pck')).reduce((n, e) => n + e.transferSize, 0) / 1e6));
+    r.mb.push(await spel.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => !/(straks|verhaal2)\.pck/.test(e.name)).reduce((n, e) => n + e.transferSize, 0) / 1e6));
     const van = await nu(spel);
     await spel.tik(op((await spel.stand()).knoppen.deur));
     await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt && s.verhaal?.stap, 60000, 'het kind is binnen');
@@ -54,6 +54,10 @@ async function haperen() {
   const { traag = 4, grens = 100, maat = '360x640', oor = 'nep', zwijg, mis, hoofdstuk } = o;
   const spel = await open(bouwen[0], { maat, traag: +traag, vraag: { oor, proef: 1 }, voor: kijkMee }), gebeurt = [];
   await spel.begonnen(); await wacht(1500);
+  await spel.page.evaluate(() => {                                   // de proefspeler vraagt steeds hoe het ervoor staat. Dat doet een kind niet, dus wat dat kost telt niet mee
+    const b = window.BaabBrug, vraag = b.stand; window.__vroeg = [];
+    b.stand = (...a) => { const t = performance.now(), s = vraag.apply(b, a); window.__vroeg.push([t, performance.now() - t]); return s; };
+  });
   let bezig = true, reden = '';
   const volg = (async () => {                                        // wat is er te zien, en wat klinkt er
     for (; bezig; await wacht(100)) {
@@ -66,7 +70,8 @@ async function haperen() {
   const van = await nu(spel);
   try { await speel(spel, { oor, zwijg, mis, verder: !hoofdstuk }); } catch (e) { reden = e.message.split('\n')[0]; }
   await wacht(2500);
-  const [beelden, regels] = await spel.page.evaluate(() => [window.__beelden, window.__regels]), mijn = beelden.filter(([t]) => t > van), duur = mijn.map(([, d]) => d).sort((a, b) => a - b), lang = mijn.filter(([, d]) => d >= +grens);
+  const [beelden, regels, vroeg] = await spel.page.evaluate(() => [window.__beelden, window.__regels, window.__vroeg]);
+  const mijn = beelden.filter(([t]) => t > van).map(([t, d]) => [t, d - vroeg.filter(([s]) => s >= t && s < t + d).reduce((som, [, q]) => som + q, 0)]), duur = mijn.map(([, d]) => d).sort((a, b) => a - b), lang = mijn.filter(([, d]) => d >= +grens);
   bezig = false; await volg;
   console.log(`${traag} keer zo traag, ${s1(beelden.at(-1)[0] - van)} s gespeeld: een beeld duurt ${duur[Math.floor(duur.length / 2)].toFixed(0)} ms, 1 op de 100 langer dan ${duur[Math.floor(duur.length * 0.99)].toFixed(0)} ms; ${lang.length} langer dan ${grens} ms${reden && '; FOUT: ' + reden}`);
   for (const [t, d] of lang) {

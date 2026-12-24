@@ -18,15 +18,23 @@ TABEL = [
     ("1.2", "ن", [], "نَاب", "مَاء خُبْز نَافِذَة"),                                                                # de deur van Baba; de fontein, de bakker, het raam
     ("1.3", "ر", [], "نَار", "كِتَاب بَحْر قَارِب فِنْجَان مِصْبَاح سَرِير نَهْر دُكَّان"),                              # het fornuis; de wand
     ("1.4", "", ["a"], "رَنَا بَابَا", ""),                                                                      # de hut; het roepbord
+    ("2.1", "ت و", ["oe", "lange oe"], "تُوت", ""),                                                             # de tuindeur, en in 2.2 de moerbeiboom
+    ("2.2", "", [], "بَنَات نَبَات", ""),                                                                        # het bloembed
+    ("2.3", "د", [], "دَار نُورَا", ""),                                                                         # het tuinhuis, het bordje van Noera
+    ("2.4", "ي", ["i", "ie"], "يَد يَارَا بَرِيد", ""),                                                           # de wegwijzer, het bordje van Yara, de brievenbus
+    ("2.5", "", [], "نُور", ""),                                                                                # de lantaarn
 ]
-LATER = "ت ث ي ز"                                           # letters die in verhaal 1 alleen even om de hoek kijken
-PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba"}       # het plaatje van licht (beeld/licht) bij een woord, als dat anders heet dan wat het betekent
+LATER = "ث ز ذ"                                             # letters die nu alleen even om de hoek kijken
+# het plaatje van licht (beeld/licht en licht2) bij een woord, als dat anders heet dan wat het betekent
+PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba", "تُوت": "moerbeien", "نُورَا": "noera", "يَارَا": "yara", "نُور": "lantaarn"}
 # =================================================
 
 ANDERS = {"ء": "hamza", "ة": "marboeta"}                    # geen van de 28, wel op een bord
 PUNTJES = {c: (n, waar) for waar, n, cs in (("onder", 1, "بج"), ("onder", 2, "ي"), ("boven", 1, "نخذزضظغف"), ("boven", 2, "تقة"), ("boven", 3, "ثش")) for c in cs}
 HEET = {A: "a", I: "i", U: "oe", AN: "an", IN: "in", UN: "oen", SU: "stil", SJ: "dubbel", DOLK: "aa"}
 LANG = {"a": "aa", "i": "ie", "oe": "lange oe"}
+KLINKER = {A: "streepje", U: "krul", I: "istreepje"}         # zo heten de tekens die het kind schrijft (docs/BOUW.md)
+MAAKT_LANG = {"ا": ("klank_alif", "aa"), "ى": ("klank_alif", "aa"), "ي": ("stuk_ie", "ie"), "و": ("stuk_oeoe", "oe")}      # wat hij dan zelf zegt: de opname, en hoe je het leest
 
 def wie(c):
     """de naam van een letter in het spel: baa. Van twee letters die in het Nederlands (bijna) hetzelfde heten krijgt de dikke er _dik achter: haa (ه) en haa_dik (ح). Saad, daad en ajn
@@ -41,10 +49,10 @@ def tekens(w):
     for i, (_, t) in enumerate(d):
         for x in t: uit.add(LANG.get(HEET[x], HEET[x]) if i + 1 < len(d) and _lang(d, i + 1) else HEET[x])
     return uit
-def klank(c, t, tekst):
-    """de opname van een letter met zijn tekens: klank_baa (alleen b) of stuk_baa (baa). Een dikke letter schrijf je in het hokje hetzelfde als zijn dunne broer, maar het is
-    een andere klank en dus een andere opname: stuk_sa (س) en stuk_sa_dik (ص)"""
-    return f"stuk_{tekst}{'_dik' * (c in DIK)}" if t - {SU} else f"klank_{wie(c)}"
+def klank(c, t, tekst, lang_oe=False):
+    """de opname van een letter met zijn tekens: klank_baa (alleen b) of stuk_baa (baa). Een lange oe lees je als een korte (toe), maar het is een andere opname: stuk_toeoe.
+    Een dikke letter schrijf je in het hokje hetzelfde als zijn dunne broer, maar het is ook een andere klank: stuk_sa (س) en stuk_sa_dik (ص)"""
+    return f"stuk_{tekst}{'oe' * lang_oe}{'_dik' * (c in DIK)}" if t - {SU} else f"klank_{wie(c)}"
 def bord(w, nl, leesbaar):
     """alles wat het spel van een woord moet weten"""
     w = unicodedata.normalize("NFC", w); d = ontleed(w); vs = vormen(w); la = lamalif(w); groep = []
@@ -55,10 +63,11 @@ def bord(w, nl, leesbaar):
     ls = []
     for i, (g, (c, v)) in enumerate(zip(groep, vs)):
         van = sum(map(len, groep[:i])); ls.append({"wie": wie(c), "vorm": v, "van": van, "tot": van + len(g) - 1})
-        if leesbaar:                                         # wat hij hier zelf zegt, met zijn teken
-            ls[-1]["zegt"] = klank(c, d[i][1], latijn(g)) if not _lang(d, i) else "klank_alif" if c in "اى" else "stuk_" + {"ي": "ie", "و": "oe"}[c]
+        if leesbaar:                                         # wat hij hier zelf zegt, met zijn teken: de opname, en hoe je het leest. En welk teken het kind erbij schrijft
+            zegt, lees = MAAKT_LANG[c] if _lang(d, i) else (klank(c, d[i][1], latijn(g)), latijn(g))
+            ls[-1] |= {"zegt": zegt, "tekst": lees, "klinker": next((KLINKER[t] for t in KLINKER if t in d[i][1]), "")}
     return {"ar": w, "teken": "".join(groep), "latijn": latijn(w), "nl": nl, "leesbaar": leesbaar, "letters": ls,
-            "hokjes": [{"tekst": t, "letters": n, "klank": klank(*d[n[0]], t), "dik": dik} for t, n, dik in hokjes(w)] if leesbaar else []} | ({"plaatje": PLAATJE.get(w, nl)} if leesbaar else {})
+            "hokjes": [{"tekst": t, "letters": n, "klank": klank(*d[n[0]], t, any(d[i][0] == "و" and _lang(d, i) for i in n)), "dik": dik} for t, n, dik in hokjes(w)] if leesbaar else []} | ({"plaatje": PLAATJE.get(w, nl)} if leesbaar else {})
 def bank():
     """woord -> wat het betekent; een naam betekent zichzelf"""
     lees = lambda f: [r.split("\t") for r in (HIER / f).read_text().splitlines()[1:] if r.strip()]

@@ -18,6 +18,9 @@ static var figuren := {
 	"rana": {"naam": "Rana", "portret": "rana", "plaat": "rana"},
 	"nabil": {"naam": "Nabil", "portret": "nabil", "plaat": "nabil"},
 	"nabil@kaal": {"naam": "Nabil", "portret": "nabil@kaal", "plaat": "nabil@kaal"},      # zonder zijn pet
+	"noera": {"naam": "Noera", "portret": "noera", "plaat": "noera"},                     # met de gele strik
+	"yara": {"naam": "Yara", "portret": "yara", "plaat": "yara"},                         # met de blauwe
+	"tuinman": {"naam": "de tuinman", "portret": "tuinman", "plaat": "tuinman"},
 }
 const INVAL := "olifant"         ## wie nog geen eigen plaat heeft
 

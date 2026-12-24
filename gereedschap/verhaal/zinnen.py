@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Toetst spel/verhaal/zinnen.json:  python3 zinnen.py
-Elke zin hoogstens negen woorden, en letterlijk zo in docs/VERHAAL.md (behalve wat hieronder bij ERBIJ staat). Zegt ook welke opname er nog mist.
+Elke zin hoogstens negen woorden, en letterlijk zo in docs/VERHAAL.md of docs/VERHAAL-2.md (behalve wat hieronder bij ERBIJ staat). Zegt ook welke opname er nog mist.
 Tussen accolades staat wat de Arabische stem zegt: "Hij heet {Baa}." of "{Baab|woord_baab}. Dat is een deur." (spel/kern/zinnen.gd). Een letternaam of leeswoord die er zonder accolades in staat is een fout."""
 import json, re, sys
 from pathlib import Path
 W = Path(__file__).resolve().parents[2]
 z = json.loads((W / "spel/verhaal/zinnen.json").read_text())["zinnen"]
-verhaal = set(re.findall(r"«([^»]*)»", (W / "docs/VERHAAL.md").read_text()))
-LETTERS = "Baa Alif Noen Raa".split(); ERBIJ = {f"Hoi {l}! Kom je kijken?" for l in LETTERS} | {f"Dit bord wacht nog op {l}." for l in LETTERS}
+verhaal = {t for d in ("VERHAAL.md", "VERHAAL-2.md") for t in re.findall(r"«([^»]*)»", (W / "docs" / d).read_text())}
+LETTERS = "Baa Alif Noen Raa Taa Waaw Daal Jaa".split(); ERBIJ = {f"Hoi {l}! Kom je kijken?" for l in LETTERS} | {f"Dit bord wacht nog op {l}." for l in LETTERS}
 PLEK = re.compile(r"\{([^{}|]*)(?:\|([^{}]*))?\}"); kaal = lambda t: PLEK.sub(r"\1", t)
-LOS = re.compile(r"\b(Baa|Alif|Noen|Raa|Taa|Jaa|Thaa|Zaaj|Baab|Naab|Naa|Ra|Na)\b"); KLANK = re.compile(r"(naam|klank)_[a-z]+|(stuk|woord)_[a-z']+")
+LOS = re.compile(r"\b(Baa|Alif|Noen|Raa|Taa|Waaw|Daal|Jaa|Thaa|Zaaj|Dhaal|Baab|Naab|Naa|Ra|Na|Ri|Rie|Boe|Toet|Banaat|Nabaat|Jad|Baried|Noer)\b"); KLANK = re.compile(r"(naam|klank)_[a-z]+|(stuk|woord)_[a-z']+")
 fout = 0
 for i, r in z.items():
     if not re.fullmatch(r"[a-z0-9_]+", i): print("FOUT  id:", i); fout += 1
     t = kaal(r["tekst"])
     if len(t.split()) > 9: print("FOUT  meer dan negen woorden:", i, t); fout += 1
-    if t not in verhaal | ERBIJ and not r.get("eigen"): print("FOUT  staat niet in VERHAAL.md:", i, t); fout += 1
+    if t not in verhaal | ERBIJ and not r.get("eigen"): print("FOUT  staat niet in het verhaal:", i, t); fout += 1
     if m := LOS.search(PLEK.sub("", r["tekst"])): print(f"FOUT  {m[0]} hoort tussen accolades, dan zegt de Arabische stem hem:", i, r["tekst"]); fout += 1
     for wat, klank in PLEK.findall(r["tekst"]):
         if not KLANK.fullmatch(klank or "naam_" + wat.lower()): print("FOUT  deze opname kan niet bestaan:", i, klank or wat); fout += 1

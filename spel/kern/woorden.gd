@@ -19,7 +19,7 @@ static func zo_zeg_je(opname: String) -> String:
 	match opname.get_slice("_", 0):
 		"naam": return str(letter(wie(opname)).get("naam", ""))
 		"klank": return str(letter(wie(opname)).get("hokje", ""))
-	return wie(opname).trim_suffix("_dik")
+	return wie(opname).trim_suffix("_dik").replace("oeoe", "oe")      # een lange oe lees je als een korte, maar het is een andere opname: stuk_toeoe
 static func letter(id: String) -> Dictionary: return bron()["letters"].get(id, {})
 static func woord(id: String) -> Dictionary: return bron()["woorden"].get(id, {})
 static func groet(id: String) -> Dictionary: return bron()["groeten"].get(id, {})

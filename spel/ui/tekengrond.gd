@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name TekenGrond
 extends RefCounted
-## Waar het kind op schrijft: het hout van een bord, de nacht, het leitje van de toeter, of een muur. Alles op hele kunstpixels.
+## Waar het kind op schrijft: het hout van een bord, de nacht, het leitje van de toeter, een muur, een beslagen ruit of het bordje van een zaadje. Alles op hele kunstpixels.
 ##   TekenGrond.teken(vlak, "hout", size, y)      de hele ondergrond; y = de regel waar je op schrijft, INF = geen
+##   TekenGrond.lijst(vlak, "ruit", size)         alleen de lijst eromheen
 ##   TekenGrond.KLEUR["lei"]["vlak"]              de kleuren. bodem, schaduw en lip zijn van de gleuf (tekenvlak.gdshader)
 
 const PX := PixelVak.PX
@@ -14,20 +15,25 @@ const KLEUR := {
 	"lucht": {"vlak": Color("2a3060"), "rand": Color("8a5f3c"), "nerf": Color("56619f"), "naad": Color("2a3060"), "regel": Color("8d97cf"), "bodem": Color("12163a"), "schaduw": Color("0a0d26"), "lip": Color("7f8bd0")},
 	"lei": {"vlak": Color("39424e"), "rand": Color("a9713f"), "nerf": Color("434d5a"), "naad": Color("2f3742"), "regel": Color("6d7986"), "bodem": Color("20262f"), "schaduw": Color("151920"), "lip": Color("6f7c8a")},
 	"muur": {"vlak": Color("8f9cc0"), "rand": Color("e9e2d4"), "nerf": Color("9aa6c8"), "naad": Color("8390b5"), "steen": Color("8690b6"), "regel": Color("b7c1dc"), "bodem": Color("4d5a86"), "schaduw": Color("39446d"), "lip": Color("ccd4ea")},
+	"ruit": {"vlak": Color("dbe6ea"), "rand": Color("f1eadb"), "nerf": Color("dbe6ea"), "naad": Color("dbe6ea"), "regel": Color("dbe6ea"), "bodem": Color("b9cdd3"), "schaduw": Color("8a9a8c"), "lip": Color("f6fbfb")},
+	"bordje": {"vlak": Color("a98455"), "rand": Color("6f9c57"), "nerf": Color("9c784b"), "naad": Color("87653d"), "regel": Color("cdab76"), "bodem": Color("6c4f2e"), "schaduw": Color("523a21"), "lip": Color("ccaa74")},
 	"kaal": {"vlak": Color("a8713f"), "rand": Color("8a5a35"), "nerf": Color("9b663a"), "naad": Color("83532e"), "regel": Color("c18c59"), "bodem": Color("8a5a33"), "schaduw": Color("744826"), "lip": Color("c4915c")},
 }
 
 static func teken(op: CanvasItem, stijl: String, maat: Vector2, regel := INF, nerven := true) -> void:
-	var ci := op.get_canvas_item()
 	var c: Dictionary = KLEUR[stijl]
-	var b := Rect2(Vector2.ZERO, maat)
-	_lijst(ci, b, Stijl.RAND, 5)
-	_lijst(ci, b.grow(-PX * 2), c["rand"], 4)
-	_lijst(ci, b.grow(-PX * 6), c["schaduw"], 3)
-	b = b.grow(-PX * DIK)
-	PixelVak._vorm(ci, b, c["vlak"], 2)
+	var b := Rect2(Vector2.ZERO, maat).grow(-PX * DIK)
+	lijst(op, stijl, maat)
+	PixelVak._vorm(op.get_canvas_item(), b, c["vlak"], 2)
 	if nerven: _nerven(op, stijl, b)
 	if regel > MARGE and regel < maat.y - MARGE * 0.5: for x in range(int(MARGE), int(maat.x - MARGE), 12): op.draw_rect(Rect2(x, roundf(regel / PX) * PX, 6.0, PX), c["regel"])
+
+static func lijst(op: CanvasItem, stijl: String, maat: Vector2) -> void:
+	var ci := op.get_canvas_item()
+	var b := Rect2(Vector2.ZERO, maat)
+	_lijst(ci, b, Stijl.RAND, 5)
+	_lijst(ci, b.grow(-PX * 2), KLEUR[stijl]["rand"], 4)
+	_lijst(ci, b.grow(-PX * 6), KLEUR[stijl]["schaduw"], 3)
 
 ## Als PixelVak._vorm, maar alleen de buitenste rand: wat er toch overheen komt hoeft niet drie keer gevuld te worden. Op een groot vlak scheelt dat een traag toestel echt iets.
 static func _lijst(doek: RID, r: Rect2, kleur: Color, hoek: int) -> void:
