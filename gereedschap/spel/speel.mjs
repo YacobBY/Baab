@@ -5,15 +5,21 @@
 //     --maat 360x640     zo groot is het toestel, in css-pixels; 480x640 is een staande tablet; 360x780@3 = drie pixels per css-pixel (anders twee)
 //     --oor nep|geen|echt   nep: het kind roept, en het nagedane oor hoort het. geen: er is geen microfoon. echt: het kind roept met de opnames van het spel, en het
 //                        echte oor luistert (mond.mjs)      --stem <map>   daar staan andere opnames in: baa.wav, alif.wav, ...
+//     --hoofdstuk 3      begint daar (alleen in een debug-bouw); anders waar de deur heen gaat      --verder   speelt na het slot door, tot het laatste hoofdstukje dat er is
 //     --zwijg            het kind zegt niets
 //     --mis              het kind doet steeds eerst iets anders: het tikt ergens anders, trekt een streep dwars door de letter, zet het puntje aan de verkeerde kant, en
 //                        roept iets dat het oor niet kent
+//     --door-elkaar 7    het kind doet waar het zin in heeft: het tikt op wat het ziet, loopt heen en weer, en gaat midden in het verhaal weg en komt terug. Een ander getal is
+//                        een ander kind. Na een minuut of vier doet het wat het verhaal vraagt
 //     --foto <map>       een foto van elke stap, en alles bij elkaar op vel.png
+//     --geluid <map>     neemt op wat er uit de luidsprekers komt, met de naam van elk geluid erbij (neemop.mjs); gereedschap/geluid/meng.py meet het na
 //     --traag 4          een toestel dat vier keer zo traag is        --net 1     er komt maar 1 MB per tel binnen
 //     --wachtspel        het kind speelt eerst het spelletje op het wachtvel, tot het spel er is
 //     --tot <stap>       stop zodra het verhaal bij die stap is        --adres "rust=1"     wat er verder achter het vraagteken staat
+//     --adres "straks=nee"   het tweede pakket (hoofdstukje 2 en verder) komt nooit: zo zie je of hoofdstukje 1 echt zonder kan. Met --verder wil het kind daarna naar 2
 // Wat er moet gebeuren leest hij uit BaabBrug.stand() (docs/BOUW.md, "Stand"). Begint er geen verhaal, dan tikt hij op `deur`. Het hoofdstukje is uit als `verhaal`
-// weer weg is, als zijn stap "klaar" heet, of als er een ander hoofdstukje begint. Een zin telt als `verhaal.zin` verandert.
+// weer weg is, als zijn stap "klaar" heet, of als er een ander hoofdstukje begint. Een zin telt als `verhaal.zin` verandert. Speelt het op meer plekken, dan loopt hij
+// door de uitgang die het verhaal noemt (`uitgang:kade`).
 // Hij stopt bij elke fout in de console, als er 60 tellen niets verandert, en als iets waar het kind op moet tikken kleiner is dan 44 css-pixels.
 // Laatste regel: SPEEL GOED, of SPEEL FOUT: <waarom>.
 import fs from 'node:fs';
@@ -21,34 +27,40 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { open, opties, vel, maten, wacht, wachtspel } from './besturing.mjs';
 import { gehoord, mond } from './mond.mjs';
+import { neemop } from './neemop.mjs';
 
-const STIL_MS = 60000, KLEINST = 44, BLIJFT_MS = 180000;
+const STIL_MS = 60000, KLEINST = 44, BLIJFT_MS = 180000, GRILLIG_MS = 240000;
 const midden = ([x, y, b, h]) => [x + b / 2, y + h / 2], ver = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), s1 = (ms) => (ms / 1000).toFixed(1);
 
-/** De naam onder `knoppen` van iets uit het verhaal. In de wereld staat er ding: of dier: voor. */
-const vind = (knoppen, wat) => [wat, ...Object.keys(knoppen)].find((n) => knoppen[n] && n.split(':').pop() === wat);
+/** De naam onder `knoppen` van iets uit het verhaal: "uitgang:kade" zoals het er staat, en bij "sloep" staat er in de wereld nog ding: voor. */
+const vind = (knoppen, wat) => (knoppen[wat] ? wat : Object.keys(knoppen).find((n) => n.split(':').pop() === wat));
 
-/** Midden erop, of ernaast als daar iets anders overheen ligt. */
+/** Steeds een ander getal van 0 tot 1, en met hetzelfde zaad steeds dezelfde rij. */
+const dobbel = (zaad) => () => { zaad = (zaad + 0x6D2B79F5) | 0; let t = Math.imul(zaad ^ (zaad >>> 15), 1 | zaad); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+/** Midden erop, of ernaast als daar iets anders overheen ligt. Je eigen dier telt niet: dat laat een tik door (`Wereld._wat`). */
 function raakpunt(knoppen, naam) {
   const [x, y, b, h] = knoppen[naam], punten = [0, -0.3, 0.3].flatMap((dy) => [0, -0.3, 0.3].map((dx) => [x + b * (0.5 + dx), y + h * (0.5 + dy)]));
-  const andere = Object.entries(knoppen).filter(([n, r]) => n !== naam && !(r[0] <= x && r[1] <= y && r[0] + r[2] >= x + b && r[1] + r[3] >= y + h)).map(([, r]) => r);
+  const andere = Object.entries(knoppen).filter(([n, r]) => n !== naam && n !== 'dier:speler' && !(r[0] <= x && r[1] <= y && r[0] + r[2] >= x + b && r[1] + r[3] >= y + h)).map(([, r]) => r);
   return punten.find((p) => !andere.some((r) => p[0] > r[0] && p[0] < r[0] + r[2] && p[1] > r[1] && p[1] < r[1] + r[3])) || punten[0];
 }
 
 /** Speelt door tot het hoofdstukje uit is, of tot de stap `tot`. Geeft { stappen: [{ stap, soort, wat, ms }], zinnen, fotos }. */
-export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot = '', foto = '', breed = 360, zeg = () => {} } = {}) {
-  const t0 = Date.now(), stappen = [], zinnen = [], fotos = [], eerst = new Set();      // eerst: waar dit kind al iets anders deed
+export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot = '', foto = '', breed = 360, zeg = () => {}, elkaar = 0, verder = false } = {}) {
+  const t0 = Date.now(), stappen = [], zinnen = [], fotos = [], eerst = new Set(), plekken = [];      // eerst: waar dit kind al iets anders deed
   let vorige = '', sinds = t0, hoofdstuk = null, halen = [];
+  const lot = elkaar ? dobbel(+elkaar) : null;
   spel.page.on('domcontentloaded', () => spel.fouten.push('de pagina begon opnieuw'));
 
   const kijk = async () => {
     const s = await spel.stand() ?? {}, v = s.verhaal?.stap ? s.verhaal : null, nu = Date.now(), k = s.knoppen ?? {};
     if (spel.fouten.length) throw new Error('fout in de console: ' + spel.fouten[0]);
-    const kern = JSON.stringify([s.scherm, s.blad, v?.hoofdstuk, v?.stap, v?.wacht, v?.zin, k.pen_van, k.pen_naar]), stap = stappen.at(-1), soort = v?.wacht?.soort ?? '', wat = soort && v.wacht.wat;
+    const kern = JSON.stringify([s.scherm, s.plek, s.blad, v?.hoofdstuk, v?.stap, v?.wacht, v?.zin, k.pen_van, k.pen_naar]), stap = stappen.at(-1), soort = v?.wacht?.soort ?? '', wat = soort && v.wacht.wat;
     if (kern !== vorige) { vorige = kern; sinds = nu; }
     const waar = `stap "${v?.stap ?? s.scherm}", wacht op ${soort ? `${soort} "${wat}"` : 'niets'}; te tikken: ${Object.keys(k).join(' ') || 'niets'}`;
     if (nu - sinds > STIL_MS) throw new Error(`er verandert 60 tellen niets. ${waar}`);
     if (v?.zin && v.zin !== zinnen.at(-1)) zinnen.push(v.zin);
+    if (v && s.plek && s.plek !== plekken.at(-1)) { plekken.push(s.plek); if (plekken.length > 1) zeg(`${s1(nu - t0).padStart(6)} s  op ${s.plek}`); }
     if (v && (!stap || stap.stap !== v.stap || stap.soort !== soort || stap.wat !== wat)) {
       if (stap) stap.ms = nu - stap.t;
       stappen.push({ stap: v.stap, soort, wat, t: nu, ms: 0 }); halen = [];
@@ -71,6 +83,7 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
 
   const doe = {
     async tik(s) {
+      if (s.knoppen.toeter_klaar) { await spel.tik(midden(s.knoppen.toeter_klaar)); await wacht(500); return; }      // het kind speelde met de toeter, en is daar nu klaar mee: het vinkje
       if (mis && !eerst.has(s.v?.stap)) {
         eerst.add(s.v?.stap);
         const rond = Object.entries(s.knoppen).filter(([n]) => n.includes(':') && n !== vind(s.knoppen, s.wat)).slice(0, 2).map(([n]) => raakpunt(s.knoppen, n));
@@ -79,7 +92,8 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
       const [knoppen, naam] = await ligtStil(s.wat);
       if (!naam) { await wacht(200); return; }                       // nog niet in beeld
       const [, , b, h] = knoppen[naam];
-      if (Math.min(b, h) < KLEINST) throw new Error(`"${naam}" is ${Math.round(b)} x ${Math.round(h)} css-pixels; dat moet minstens ${KLEINST} x ${KLEINST} zijn`);
+      const klein = KLEINST * Math.min(1, breed / 360);             // op een heel klein toestel is alles kleiner, ook de tikvlakken
+      if (Math.min(b, h) < klein) throw new Error(`"${naam}" is ${Math.round(b)} x ${Math.round(h)} css-pixels; dat moet minstens ${Math.round(klein)} x ${Math.round(klein)} zijn`);
       const p = raakpunt(knoppen, naam), ligt = await spel.page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[id]')?.id, p);
       if (ligt !== 'canvas') throw new Error(`over "${naam}" ligt iets van de pagina: #${ligt}`);
       await spel.tik(p);
@@ -129,13 +143,45 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
     },
   };
 
+  /** Iets wat het verhaal niet vroeg: een tik op iets in beeld, een andere plek op, of weg en weer terug. */
+  const zomaar = async (s) => {
+    if (lot() < 0.06 && s.knoppen.deur) {
+      zeg(`${s1(Date.now() - t0).padStart(6)} s  het kind gaat weg, en komt terug`);
+      for (const eind = Date.now() + 20000; Date.now() < eind; await wacht(400)) {      // de eerste tik laat het pijltje wiebelen, de tweede gaat. Loopt het kind net een deur door, dan nog eens
+        const q = await spel.stand();
+        if (q?.scherm === 'titel') break;
+        if (q?.verhaal?.stap === 'klaar') return;                    // het hoofdstukje was net uit: daar is het pijltje weg, en staan de grote knoppen
+        if (q?.knoppen.deur && !q.wisselt) await spel.tik(midden(q.knoppen.deur));
+      }
+      await spel.tot((q) => q.scherm === 'titel' && !q.wisselt && q.knoppen.deur, 20000, 'de deur');
+      await spel.tik(midden((await spel.stand()).knoppen.deur));
+      await spel.tot((q) => q.verhaal?.stap && !q.wisselt, 30000, 'het verhaal gaat verder');
+      return;
+    }
+    const n = Object.keys(s.knoppen).filter((k) => k.includes(':') || k === 'toeter_klaar'), k = n[Math.floor(lot() * n.length)];
+    if (k) await spel.tik(raakpunt(s.knoppen, k));
+    await wacht(200 + lot() * 2500);
+  };
+
   for (let gefotografeerd = 0; ;) {
     const s = await kijk();
     if (s.v) hoofdstuk ??= s.v.hoofdstuk;
-    if (s.scherm && hoofdstuk !== null && (!s.v || s.v.hoofdstuk !== hoofdstuk || s.v.stap === 'klaar') || tot && s.v?.stap === tot) { await wacht(500); await plaatje(tot || 'klaar'); break; }
+    if (hoofdstuk !== null && s.v?.hoofdstuk < hoofdstuk) throw new Error(`het kind speelt ineens hoofdstukje ${s.v.hoofdstuk}, en het was nog bezig met ${hoofdstuk}`);
+    if (s.scherm && hoofdstuk !== null && (!s.v || s.v.hoofdstuk !== hoofdstuk || s.v.stap === 'klaar') || tot && s.v?.stap === tot) {
+      await wacht(500); await plaatje(tot || 'klaar');
+      if (tot || !verder) break;
+      const na = await spel.tot((q) => q.knoppen?.verder && !q.wisselt, 60000, 'de knop verder aan het eind');
+      await wacht(400); await plaatje('slot');
+      await spel.tik(midden(na.knoppen.verder));
+      const nu = await spel.tot((q) => !q.wisselt && (q.scherm === 'titel' || q.verhaal?.stap && q.verhaal.stap !== 'klaar'), 30000, 'het volgende hoofdstukje, of de deur');
+      if (nu.scherm === 'titel') break;
+      hoofdstuk = nu.verhaal.hoofdstuk; zeg(`hoofdstukje ${hoofdstuk}`);
+      continue;
+    }
     if (stappen.length > gefotografeerd) { gefotografeerd = stappen.length; if (foto) { await anders(500); const t = stappen.at(-1); gefotografeerd = stappen.length; await plaatje([t.stap, t.soort, t.wat].join(' ').trim()); } continue; }
     if (s.wisselt) await wacht(80);
     else if (!s.v) { if (s.scherm === 'titel' && s.knoppen.deur) { if (foto && !fotos.length) await plaatje('titel'); await doe.tik({ ...s, wat: s.knoppen.mic ? 'mic' : 'deur' }); } else await wacht(100); }
+    else if (lot && s.soort !== 'schrijf' && Date.now() - t0 < GRILLIG_MS && lot() < (s.soort === 'tik' ? 0.7 : 0.05)) await zomaar(s);
     else if (doe[s.soort]) await doe[s.soort](s);
     else await wacht(80);
   }
@@ -145,18 +191,26 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
     if (!keer) throw new Error('er werd nooit geluisterd: ' + JSON.stringify(oren.filter((b) => !/laadt/.test(b.naam)).slice(0, 6)));
     if (wat.filter((h) => h === 'goed').length < keer) throw new Error(`het kind riep in ${keer} stappen het goede; het oor vond: ${wat.join(', ')}`);
   }
-  return { stappen, zinnen, fotos };
+  return { stappen, zinnen, fotos, plekken };
+}
+
+/** Meteen naar een hoofdstukje, zonder de deur. Het oor moet dan wel eerst mogen. */
+export async function begin_bij(spel, nr, oor = 'nep') {
+  if (oor !== 'geen') { await spel.page.evaluate(() => window.BaabBrug.stuur(JSON.stringify({ soort: 'oor.mic', gegevens: {} }))); await wacht(300); }
+  await spel.page.evaluate((n) => window.BaabBrug.meld('speel', { hoofdstuk: n }), nr);
+  await spel.tot((s) => s.verhaal?.hoofdstuk === nr && s.verhaal.stap && !s.wisselt, 30000, `hoofdstukje ${nr} (is dat er, en is dit een debug-bouw?)`);
 }
 
 async function begin() {
-  const o = opties(['maat', 'oor', 'stem', 'foto', 'traag', 'net', 'tot', 'adres'], ['zwijg', 'mis', 'wachtspel']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
+  const o = opties(['maat', 'oor', 'stem', 'foto', 'geluid', 'traag', 'net', 'tot', 'adres', 'hoofdstuk', 'door-elkaar'], ['zwijg', 'mis', 'wachtspel', 'verder']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
   if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
-  let spel = null, uit = null, reden = '';
+  let spel = null, uit = null, reden = '', band = null;
   try {
     const breed = maten(maat)[0], t0 = Date.now();
     let roep;
-    spel = await open(map, { maat, traag: +traag, net: +net, vraag: { ...(oor !== 'echt' && { oor }), ...Object.fromEntries(new URLSearchParams(adres)) }, voor: async (page) => { if (oor === 'echt') roep = await mond(page, stem); } });
+    spel = await open(map, { maat, traag: +traag, net: +net, vraag: { ...(oor !== 'echt' && { oor }), ...Object.fromEntries(new URLSearchParams(adres)) }, voor: async (page) => { if (oor === 'echt') roep = await mond(page, stem); if (o.geluid) band = await neemop(page); } });
     spel.roep = roep;
+    band?.volg(spel);
     if (o.wachtspel) {
       const w = await wachtspel(spel.page, spel.tik, { foto: foto && path.join(foto, '000-wachtspel.png') });
       console.log(`het spelletje op het wachtvel: ${w.tikken} tikken, ${w.thuis} lichtjes thuis, ${w.goud} letters goud; een tik wachtte hoogstens ${w.traagst} ms`);
@@ -164,11 +218,15 @@ async function begin() {
     }
     await spel.begonnen();
     console.log(`de titel staat er na ${s1(Date.now() - t0)} s`);
-    uit = await speel(spel, { oor, zwijg, mis, tot, foto, breed, zeg: console.log });
+    if (o.hoofdstuk) await begin_bij(spel, +o.hoofdstuk, oor);
+    uit = await speel(spel, { oor, zwijg, mis, tot, foto, breed, zeg: console.log, elkaar: o['door-elkaar'], verder: o.verder });
+    const weg = spel.regels.find((r) => /Geluid: '.*' is er niet|Platen: '.*' staat niet in/.test(r));
+    if (weg) throw new Error('er ontbreekt een geluid of een plaatje: ' + weg.trim());
     const per = new Map();
     for (const { stap, soort, ms } of uit.stappen) { const p = per.get(stap) ?? { verhaal: 0, kind: 0 }; p[soort ? 'kind' : 'verhaal'] += ms; per.set(stap, p); }
     console.log(`\n${'stap'.padEnd(24)}${'verhaal'.padStart(9)}${'kind'.padStart(9)}`);
     for (const [stap, { verhaal, kind }] of per) console.log(`${stap.padEnd(24)}${(s1(verhaal) + ' s').padStart(9)}${(s1(kind) + ' s').padStart(9)}`);
+    if (new Set(uit.plekken).size > 1) console.log(`plekken: ${uit.plekken.join(', ')}`);
     console.log(`samen ${s1(uit.stappen.reduce((n, p) => n + p.ms, 0))} s in ${per.size} stappen; ${uit.zinnen.length ? `${uit.zinnen.length} zinnen` : 'zinnen niet geteld (verhaal.zin ontbreekt)'}`);
     const b = (await spel.stand())?.beeld_ms; if (b?.p95) console.log(`een beeld duurt ${b.midden.toFixed(0)} ms, 1 op de 20 langer dan ${b.p95.toFixed(0)} ms (zonder grafische kaart)`);
   } catch (e) { reden = e.message.split('\n')[0]; if (foto) await spel?.foto(path.join(foto, '999-FOUT.png')).catch(() => {}); }
@@ -176,6 +234,7 @@ async function begin() {
     const alle = fs.readdirSync(foto).filter((f) => /^\d{3}-/.test(f)).sort().map((f) => ({ bestand: path.join(foto, f), naam: f.slice(4, -4), breed: maten(maat)[0] }));
     await vel(spel, alle, path.join(foto, 'vel.png'), { schaal: Math.min(0.6, 230 / maten(maat)[0]) }).then(() => console.log('foto\'s: ' + path.join(foto, 'vel.png')), (e) => { reden ||= 'geen vel: ' + e.message; });
   }
+  if (band) { const b = await band.klaar(path.resolve(o.geluid)); console.log(`opgenomen: ${s1(b.s * 1000)} s, ${b.geluiden} geluiden; de band liep ${b.achter.toFixed(2)} s achter op de klok`); }
   await spel?.sluit();
   console.log(reden ? 'SPEEL FOUT: ' + reden : 'SPEEL GOED');
   process.exit(reden ? 1 : 0);

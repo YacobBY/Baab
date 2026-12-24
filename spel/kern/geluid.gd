@@ -6,6 +6,7 @@ extends Node
 ##   Geluid.stap()                    een voetstap; "grond" in plek.json zegt waarop: "steen" (ook als er niets staat) of "hout"
 ##   Geluid.sfeer("zee")              wat er op een plek doorklinkt; "" = niets. De instelling "achtergrond" zet het uit
 ##   Geluid.stem("nl/stip")           de opname stem/nl/stip.ogg; true = die is er. Er klinkt er hoogstens een, en al het andere zakt dan. stem("") = zwijg()
+##                                    stem("ar/klank_baa", -8.0) = zacht: een letter die voorzegt, of een ding dat fluistert
 ##   Geluid.demp(true)                het oor luistert: alles is in ZAKT s stil. demp(false): de zee komt terug, wat nog naklonk niet (zo stopt ook de film)
 ##
 ## Na elke stem() komt precies een keer stem_klaar met die id: als hij uit is, als hij afgebroken wordt, en ook als de opname er niet is, na ongeveer zo lang
@@ -15,13 +16,19 @@ extends Node
 ## uitklinkt. En elke AudioStream die ooit speelde houdt daar zijn uitgepakte geluid vast, voor altijd. De zee en de stemmen gaan daarom door een paar vaste
 ## streams, die telkens nieuwe inhoud krijgen (Band.vul).
 signal stem_klaar(id: String)
+signal begint(naam: String, db: float)      ## hier begint iets: "plop", "stem/nl/stip", "sfeer/zee". Voor een proef, en voor wie het spel opneemt (gereedschap/spel/neemop.mjs)
 
 const MAP := "res://geluid/"
 const ZAKT := 0.25                ## s tot alles stil is als het oor luistert
 const TERUG := 1.0                ## s waarin de zee daarna terugkomt
 const WEG := 0.7                  ## s waarin de laag van een plek wegzakt
 const BREEKT := 0.08              ## s waarin een afgebroken stem wegzakt: niet midden in een klank afknippen
-const ONDER_STEM := 0.4           ## zo hard klinkt al het andere onder een stem
+const UIT_S := 0.3                ## s waarin de losse geluidjes uitsterven als het verhaal stopt: het wijsje van het slot loopt dan vaak nog
+const ONDER_STEM := 0.4           ## zo hard klinkt al het andere onder een stem ...
+const ZAK_S := 0.1                ## ... en zo vlug zakt het (s van vol naar niets): voor de eerste letter goed en wel klinkt. In 0.25 s was de r van "raa" al voorbij
+const KOM_S := 0.6                ## en zo rustig komt het terug
+const KLINKER_S := 0.1            ## s: zo ver in een Arabische opname begint de klinker. Wat met opzet samen met een stem klinkt (de toeter, het roepbord) begint
+                                  ## dan pas: anders is de letter ervoor niet te horen, en om die letter gaat het
 const MARGE := 0.7                ## s: zegt de speler zo lang na het eind nog niet dat hij klaar is, dan gaat het toch door
 ## Een stem zonder opname: de naam of de klank van een letter, een ander stukje Arabisch, en een zin (aanloop en s per woord; gemeten bij Leesspel).
 const LETTER_S := 0.5
@@ -88,6 +95,7 @@ class Band extends Node:
 		_bezig = (Time.get_ticks_usec() - nu) / 1000000.0
 
 	func _speel(vanaf: float) -> void:
+		get_parent().begint.emit("sfeer/" + wat, db)
 		_spelers[_om].play(vanaf)
 		_om = 1 - _om
 
@@ -105,6 +113,7 @@ var _lijst := {}
 var _kas := {}                    ## naam -> AudioStream
 var _laatst := {}                 ## naam -> welke van de rij het laatst klonk
 var _spelers: Array[AudioStreamPlayer] = []
+var _sterft: Array[AudioStreamPlayer] = []      ## en deze zakken nu weg
 var _beurt := 0
 var _laag := Band.new()
 var _plek_laag := ""
@@ -139,6 +148,7 @@ func _ready() -> void:
 		p.stream = AudioStreamOggVorbis.new()
 		p.finished.connect(func() -> void: if p == _stem and _klinkt: _stem_af())
 	_vorige_us = Time.get_ticks_usec()
+	if OS.is_debug_build() and OS.has_feature("web"): begint.connect(func(naam: String, db: float) -> void: print("[geluid] %s %.1f" % [naam, db]))
 
 func _speler(bus: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
@@ -161,14 +171,19 @@ func _stap(dt: float) -> void:
 	if _oud.playing:
 		_oud.volume_linear = move_toward(_oud.volume_linear, 0.0, dt / BREEKT)
 		if _oud.volume_linear <= 0.0: _oud.stop()
+	for p: AudioStreamPlayer in _sterft.duplicate():
+		p.volume_linear = move_toward(p.volume_linear, 0.0, dt / UIT_S)
+		if p.volume_linear > 0.0 and p.playing: continue
+		p.stop()
+		_sterft.erase(p)
 	if _gedempt and _hoofd > 0.0:
 		_zet_hoofd(move_toward(_hoofd, 0.0, dt / ZAKT))
 		if _hoofd <= 0.0: for p in _spelers: p.stop()
 	var doel := ONDER_STEM if _klinkt else 1.0
 	if _rest != doel:
-		_rest = move_toward(_rest, doel, dt / (0.25 if doel < _rest else 0.6))
+		_rest = move_toward(_rest, doel, dt / (ZAK_S if doel < _rest else KOM_S))
 		AudioServer.set_bus_volume_db(_bus, linear_to_db(_rest))
-	_laag.wil = _plek_laag if Staat.instelling("achtergrond", true) else ""
+	_laag.wil = _plek_laag if _laag_er and Staat.instelling("achtergrond", true) else ""
 	_laag.stap(dt, 1.0 if _hoofd > 0.0 else 0.0, TERUG, WEG if _hoofd > 0.0 else 0.001)
 
 # ------------------------------------------------------------------ losse geluidjes, en de zee
@@ -188,6 +203,11 @@ func stap() -> void: speel("stap_" + str(Platen.plek(Staat.plek).get("grond", "s
 func sfeer(naam: String) -> void:
 	if naam != "" and not _laag.ronden.has(naam): _mist(naam)
 	_plek_laag = naam if _laag.ronden.has(naam) else ""
+	_zoek_laag()
+
+## Het geluid van het plein zit in het tweede pakket (kern/straks.gd), en je hoort het al aan het eind van hoofdstukje 1. Is dat pakket nog onderweg, dan blijft het zolang stil.
+var _laag_er := true
+func _zoek_laag() -> void: _laag_er = _plek_laag == "" or ResourceLoader.exists(MAP + "sfeer/%s.ogg" % _plek_laag)
 
 func bestaat(naam: String) -> bool:
 	var echt: String = OOK.get(naam, naam)
@@ -199,9 +219,11 @@ func _klink(naam: String, db: float, hoogte: float) -> void:
 	var p := _spelers[_beurt]
 	_beurt = (_beurt + 1) % _spelers.size()
 	for q in _spelers: if p.playing and not q.playing: p = q
+	_sterft.erase(p)
 	p.stream = s
 	p.volume_db = db
 	p.pitch_scale = hoogte
+	begint.emit(s.resource_path.get_file().get_basename(), db)
 	p.play()
 
 func _geluid(naam: String) -> AudioStream:
@@ -215,7 +237,8 @@ func _geluid(naam: String) -> AudioStream:
 		if i >= int(_laatst.get(echt, 0)): i += 1              # niet twee keer dezelfde achter elkaar
 		_laatst[echt] = i
 		echt += "_%d" % i
-	if not _kas.has(echt): _kas[echt] = load(MAP + echt + ".ogg")
+	if not _kas.has(echt): _kas[echt] = load(MAP + echt + ".ogg") if ResourceLoader.exists(MAP + echt + ".ogg") else null
+	if _kas[echt] == null: _mist(naam)                       # het staat wel in de lijst, maar zit in het tweede pakket (gereedschap/spel/splits.py)
 	return _kas[echt]
 
 ## Pakt een geluid alvast uit, zodat het straks meteen klinkt. In de browser gebeurt dat anders pas bij de eerste keer, en dan staat het beeld even stil.
@@ -224,6 +247,11 @@ func haal_vast(namen: Array) -> void:
 		var s := _geluid(naam)
 		if s != null and OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(s): AudioServer.register_stream_as_sample(s)
 
+## Het tweede pakket is er (kern/straks.gd): wat er eerst niet was wordt opnieuw gezocht.
+func vergeet_lege() -> void:
+	for naam: String in _kas.keys(): if _kas[naam] == null: _kas.erase(naam)
+	_zoek_laag()
+
 func _mist(naam: String) -> void:
 	if naam in mist: return
 	mist.append(naam)
@@ -231,7 +259,7 @@ func _mist(naam: String) -> void:
 
 # ------------------------------------------------------------------ stemmen
 
-func stem(id: String) -> bool:
+func stem(id: String, db := 0.0) -> bool:
 	if id == "":
 		zwijg()
 		return false
@@ -246,7 +274,8 @@ func stem(id: String) -> bool:
 	if is_er and not rust:
 		_klinkt = true
 		Band.vul(_stem.stream, pad)
-		_stem.volume_db = 0.0
+		_stem.volume_db = db
+		begint.emit("stem/" + id, db)
 		_stem.play()
 		_eind += _stem.stream.get_length()
 	elif not rust: _eind += _ongeveer(id)
@@ -258,9 +287,9 @@ func stem_duur() -> float: return maxf(0.0, _eind - _klok) if _id != "" else 0.0
 
 func praat() -> bool: return _id != ""
 
-## Alle losse geluidjes houden op: het verhaal is gestopt.
+## Alle losse geluidjes houden op: het verhaal is gestopt. Rustig: wie ze middenin afzet hoort een tik.
 func stop_geluidjes() -> void:
-	for p in _spelers: p.stop()
+	for p in _spelers: if p.playing and not p in _sterft: _sterft.append(p)
 	_straks = []
 
 func zwijg() -> void:
@@ -308,7 +337,8 @@ func demp(ja: bool) -> void:
 		return
 	if _hoofd > 0.0:                             # nog niet helemaal dicht: de zee gaat verder waar ze gebleven was
 		_laag.luid *= _hoofd
-		for p in _spelers: p.stop()
+		for p in _spelers: p.volume_linear *= _hoofd
+		stop_geluidjes()
 	_zet_hoofd(1.0)
 	if not _straks.is_empty() and _klok - float(_straks[2]) < 0.6: speel(_straks[0], _straks[1])      # net gevraagd: dat mag er nog achteraan
 

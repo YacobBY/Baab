@@ -84,6 +84,19 @@ static func gloed() -> ImageTexture:
 		_gloed = ImageTexture.create_from_image(b)
 	return _gloed
 
+static var _kwasten := {}
+## Een kwast met deze verf eraan: de punt zit linksonder, de steel wijst schuin omhoog. Zo steekt hij onder een vinger uit.
+static func kwast(verf: Color, diep: Color, rand: Color) -> ImageTexture:
+	if not _kwasten.has(verf):
+		var b := Image.create_empty(56, 62, false, Image.FORMAT_RGBA8)
+		var kant := Vector2(0.66, -0.75)
+		for laag in 3: for i in 72:                            # eerst alle randen, dan de kleur, dan het licht erop
+			var r := 1.6 + minf(i, 11.0) * 0.45 if i < 16 else 5.6 if i < 22 else 3.4 - (i - 22) * 0.035
+			var c: Array = [rand if i < 14 else Color("3f2a1f"), diep if i < 14 else Color("c99a3c") if i < 22 else Color("a5683a"), verf if i < 14 else Color("f3d47a") if i < 22 else Color("d79a5f")]
+			_stempel(b, maxi(1, roundi([r + 1.0, r, r * 0.55][laag])), c[laag], Vector2i(Vector2(4.0, 57.0) + kant * i * 0.98 - Vector2(r, r) * (0.3 if laag == 2 else 0.0)))
+		_kwasten[verf] = ImageTexture.create_from_image(b)
+	return _kwasten[verf]
+
 static var _pijlen := {}
 ## De groene pijl, in deze richting.
 static func pijl(hoek: float) -> ImageTexture:
@@ -108,10 +121,24 @@ static func _buiten_pijl(q: Vector2) -> float:
 ## Tekent een plaatje met zijn midden op p, netjes op de kunstpixels.
 static func plak(op: CanvasItem, t: Texture2D, p: Vector2, s := 1.0) -> void: op.draw_texture_rect(t, Rect2(((p / PX).round() - t.get_size() * 0.5 * s) * PX, t.get_size() * PX * s), false)
 
+## Een plaatje waar alleen een stuk van getekend wordt. Wat erbuiten ligt is leeg, en hoeft dan ook niet uitgerekend te worden: dat scheelt het meest als het hele scherm het vlak is.
+class Stuk extends Control:
+	var plaat: Texture2D
+	var keer := 1.0                            ## zoveel keer zo groot getekend
+	var vak := Rect2i():                       ## dit stuk, in beeldpunten van het plaatje
+		set(w):
+			if w == vak: return
+			vak = w
+			queue_redraw()
+
+	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void: if plaat != null and vak.has_area(): draw_texture_rect_region(plaat, Rect2(Vector2(vak.position) * keer, Vector2(vak.size) * keer), Rect2(vak))
+
 # ------------------------------------------------------------------ de lijn van licht
 
 ## Wat het kind schrijft, als kaart in kunstpixels voor tekenvlak.gdshader: rood = hoe dicht bij het midden van de lijn, groen = hoe ver langs de lijn.
-class Inkt extends TextureRect:
+class Inkt extends Stuk:
+	const GLOED := 17                          ## pixels: zo ver om de lijn heen valt zijn licht nog
 	const KANTEN := 16                         ## richtingen waarvan we de voorkant van de afdruk weten
 	const STAP := 2.5                          ## pixels van afdruk tot afdruk
 	static var _koppen := {}                   ## straal en breedte van de kaart -> [de hele afdruk, de voorkant per richting]: waar elke pixel ligt vanaf het midden, en hoe hoog
@@ -121,6 +148,7 @@ class Inkt extends TextureRect:
 	var _kop := []
 	var _waas: ImageTexture                    ## dezelfde kaart, vier keer zo klein, voor de gloed
 	var _vuil := false
+	var _waar := Rect2i()                      ## hier staat iets, zonder de gloed
 
 	## Maakt de kaart klaar voor een lijn met straal r. Geeft de knoppen van de shader.
 	func begin(maat: Vector2i, r: int) -> Dictionary:
@@ -131,10 +159,11 @@ class Inkt extends TextureRect:
 		if not _koppen.has([r, _maat.x]): _koppen[[r, _maat.x]] = range(-1, KANTEN).map(func(k: int) -> Array: return _afdruk(r, _maat.x, Vector2.ZERO if k < 0 else Vector2.from_angle(TAU * k / KANTEN)))
 		_kop = _koppen[[r, _maat.x]]
 		var b := _beeld()
-		texture = ImageTexture.create_from_image(b)
+		plaat = ImageTexture.create_from_image(b)
 		_waas = ImageTexture.create_from_image(_klein(b))
 		position = -Vector2(rand, rand)
 		size = _maat
+		_waar = Rect2i()
 		hide()
 		return {"inkt": true, "maat": Vector2(_maat), "waas": _waas, "rijp": 0.0, "helder": 1.0}
 
@@ -151,10 +180,14 @@ class Inkt extends TextureRect:
 	func leeg() -> void:
 		if visible or _vuil: _kaart.fill(0)
 		_vuil = false
+		_waar = Rect2i()
 		hide()
 
 	## Van a naar b, in kunstpixels; `langs` = hoe ver de lijn al is. Is a gelijk aan b, dan is het een druppel.
 	func lijn(a: Vector2, b: Vector2, langs: float) -> void:
+		var hier := Rect2i(Rect2(a, Vector2.ZERO).expand(b)).grow(rand + 1)
+		hier.position += Vector2i(rand, rand)
+		_waar = hier if not _waar.has_area() else _waar.merge(hier)
 		var ver := a.distance_to(b)
 		var n := ceili(ver / STAP)
 		if n == 0: _druk(b, int(langs) % 256, _kop[0])
@@ -166,6 +199,7 @@ class Inkt extends TextureRect:
 	## Alleen deze lijnen, in eenheden op het vlak. Wat er stond blijft staan tot bij(): zo is er geen beeld zonder lijn.
 	func teken(lijnen: Array) -> void:
 		_kaart.fill(0)
+		_waar = Rect2i()
 		_vuil = true
 		for l: PackedVector2Array in lijnen:
 			lijn(l[0] / PX, l[0] / PX, 0.0)
@@ -190,8 +224,9 @@ class Inkt extends TextureRect:
 		if not _vuil: return
 		_vuil = false
 		var b := _beeld()
-		(texture as ImageTexture).update(b)
+		(plaat as ImageTexture).update(b)
 		_waas.update(_klein(b))
+		vak = _waar.grow(GLOED).intersection(Rect2i(Vector2i.ZERO, _maat))
 		show()
 
 	func _beeld() -> Image: return Image.create_from_data(_maat.x, _maat.y, false, Image.FORMAT_RG8, _kaart)
@@ -213,6 +248,8 @@ class Lichtje extends Node2D:
 	var _klok := 0.0
 	var _klap := 0.0                           ## van 1 naar 0: net geland
 	var _weg := false
+	var _zweeft := Vector2.INF                 ## hier hangt het rond, tot het ergens heen mag
+	var _vast := false                         ## een vinger houdt het vast
 	var _dan := Callable()
 
 	func ligt() -> bool: return _duur == 0.0
@@ -223,8 +260,24 @@ class Lichtje extends Node2D:
 		_boog = _van.lerp(naar, 0.45) - Vector2(0.0, 40.0 + _van.distance_to(naar) * 0.22)
 		_duur = s
 		_klok = 0.0
+		_zweeft = Vector2.INF
+		_vast = false
 		_dan = dan
 		if Hoofd.rust: _land()
+
+	## Blijft rondhangen waar het nu is.
+	func zweef() -> void: _zweeft = position
+
+	## Een vinger pakt het op: het gaat mee, en waar het hing weet het nog.
+	func pak(p: Vector2) -> void:
+		_vast = true
+		_klap = 1.0
+		position = p
+
+	## Losgelaten waar het niets betekent: het springt terug naar waar het hing, en zweeft daar weer.
+	func terug() -> void:
+		var thuis := _zweeft
+		vlieg(thuis, 0.45, func(_l: Lichtje) -> void: zweef())
 
 	func ga_weg() -> void:
 		_weg = true
@@ -246,6 +299,8 @@ class Lichtje extends Node2D:
 			modulate.a = 1.0 - smoothstep(0.4, 1.1, _klok)
 			sterren.een(position, Vector2(0, 20), 1)
 			if _klok > 1.1: queue_free()
+		elif _vast: sterren.een(position, Vector2(0, 20), 1)
+		elif _zweeft != Vector2.INF: position = _zweeft + Vector2(sin(_klok * 1.1) * 9.0, sin(_klok * 1.9) * 5.0)
 		elif _duur > 0.0:
 			var t := minf(1.0, _klok / _duur)
 			t = lerpf(t, t * t * (3.0 - 2.0 * t), 0.5)
@@ -263,6 +318,31 @@ class Lichtje extends Node2D:
 		for q: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: for i in int(straal * 0.7 * stralen):
 			draw_rect(Rect2((q * (straal + 2 + i) - Vector2(0.5, 0.5)) * PX, Vector2(PX, PX)), Color(LICHT[2], maxf(0.0, 1.0 - i / (straal * 0.7))))
 		TekenLicht.plak(self, TekenLicht.bolletje(straal if ligt() else maxi(4, straal * 2 / 3)), Vector2.ZERO, 1.0 + 0.35 * _klap * sin(_klap * 9.0))
+
+## Een lichtje dat los in beeld rondzweeft, met zijn eigen sterren, buiten een tekenvlak.
+##   var z := TekenLicht.Zwever.new()     r._boven.add_child(z)     z.kom(van, naar)     z.ga_weg()
+class Zwever extends Node2D:
+	var licht := Lichtje.new()
+	var _sterren := Sterren.new()
+
+	func _init() -> void:
+		licht.straal = 10
+		licht.sterren = _sterren
+		for n: Node in [_sterren, licht]: add_child(n)
+
+	## Van hier naar daar, en dan blijft het hangen.
+	func kom(van: Vector2, naar: Vector2, s := 0.8) -> void:
+		licht.position = van
+		licht.vlieg(naar, s, func(l: Lichtje) -> void: l.zweef())
+
+	func plek() -> Vector2: return licht.position
+
+	func ga_weg() -> void:
+		licht.ga_weg()
+		if Hoofd.rust: queue_free()
+		else: get_tree().create_timer(1.6).timeout.connect(queue_free)
+
+	func _process(delta: float) -> void: _sterren.stap(delta)
 
 # ------------------------------------------------------------------ sterren
 

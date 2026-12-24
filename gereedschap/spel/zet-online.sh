@@ -10,7 +10,7 @@ ADRES="$(git remote get-url origin 2>/dev/null)" || { echo "er is nog geen plek 
 [ -z "$(git status --porcelain)" ] || { echo "er staan nog dingen die niet zijn vastgelegd" >&2; exit 1; }
 git fetch -q origin; git merge-base --is-ancestor HEAD origin/main || { echo "de bronnen van deze versie staan nog niet online: git push" >&2; exit 1; }
 MAP="${1:-}"; if [ -z "$MAP" ]; then MAP=tmp/online; gereedschap/spel/bouw.sh "$MAP" release; fi
-for f in index.html index.wasm index.pck sw.js bestanden.js; do [ -s "$MAP/$f" ] || { echo "geen bouw in $MAP ($f ontbreekt)" >&2; exit 1; }; done
+for f in index.html index.wasm index.pck straks.pck sw.js bestanden.js; do [ -s "$MAP/$f" ] || { echo "geen bouw in $MAP ($f ontbreekt)" >&2; exit 1; }; done
 # niets van deze computer, en niets van iemand die er niet om vroeg. (/home/web_user is het nagemaakte bestandssysteem van Godot zelf.)
 MIS=$(grep -raoE '/home/[A-Za-z0-9_.-]+|/Users/[A-Za-z0-9_.-]+|192\.168\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+' "$MAP" | grep -v '/home/web_user' | sort -u | head -5 || true)
 [ -z "$MIS" ] || { echo "NIET online gezet, hier staat een pad of adres van een computer in:" >&2; echo "$MIS" >&2; exit 1; }

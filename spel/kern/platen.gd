@@ -146,6 +146,13 @@ static func plek(id: String) -> Dictionary:
 		_plekken[id] = p
 	return _plekken[id]
 
+static var _punten := {}
+
+## Wat het verhaal op een plek nodig heeft (plekken/<id>/<id>.json, met de hand gemaakt): waar de letters op een bord horen, waar het beeld op inzoomt.
+static func punten(id: String) -> Dictionary:
+	if not _punten.has(id): _punten[id] = _json("res://plekken/%s/%s.json" % [id, id])
+	return _punten[id]
+
 ## Alle plekken: {id: {naam, gebied, binnen, maat, uitgangen, avond, voor, dingen}}.
 static func plekken() -> Dictionary:
 	return _json("res://plekken/index.json").get("plekken", {})
@@ -195,7 +202,21 @@ static func loop(soort: String, anders: Array) -> Array:
 static func vergeet_dieren(houd: Array = []) -> void:
 	for d: Dictionary in [_atlassen, _texturen]:
 		for k: String in d.keys():
-			if (k.begins_with("res://beeld/dieren/") or k.begins_with("res://beeld/portretten/")) and not k.get_file().get_basename() in houd: d.erase(k)
+			var wie := k.get_file().get_basename()
+			if (k.begins_with("res://beeld/dieren/") or k.begins_with("res://beeld/portretten/")) and not wie in houd and not _blijft.has(wie): d.erase(k)
+
+static var _blijft := {}         ## plekken en dieren die in het geheugen blijven, ook als ze even niet in beeld zijn
+
+## In een hoofdstukje met meer plekken loopt het kind heen en weer: dan hoeft er niet elke keer opnieuw geladen te worden. Begint er een ander hoofdstukje, dan
+## houd_alleen(): wat daar niet bij hoort mag weg.
+## `nabil@kruk` staat in het vel van `nabil`: dat blijft dan ook.
+static func houd_vast(namen: Array) -> void: for n: String in namen: for q: String in [n, n.get_slice("@", 0)]: _blijft[q] = true
+
+static func houd_alleen(namen: Array) -> void:
+	var was := _blijft.keys()
+	_blijft.clear()
+	houd_vast(namen)
+	for n: String in was: if FileAccess.file_exists("res://plekken/%s/plek.json" % n): vergeet(n)
 
 ## Vergeet elk vel in beeld/ dat zo begint: van een speelvorm die uit is ("lijn").
 static func vergeet_vel(begin: String) -> void:
@@ -225,6 +246,7 @@ static func vergeet(id := "") -> void:
 		_atlassen.clear()
 		_texturen.clear()
 		return
+	if _blijft.has(id): return
 	_plekken.erase(id)
 	for d: Dictionary in [_atlassen, _texturen]:
 		for k: String in d.keys():
@@ -232,7 +254,7 @@ static func vergeet(id := "") -> void:
 
 ## Een pakket is net open: wat er eerst niet was wordt opnieuw gezocht. Wat er wel was blijft staan.
 static func vergeet_lege() -> void:
-	for d: Dictionary in [_plekken, _atlassen]: for k: String in d.keys(): if d[k].is_empty(): d.erase(k)
+	for d: Dictionary in [_plekken, _atlassen, _punten]: for k: String in d.keys(): if d[k].is_empty(): d.erase(k)
 	for k: String in _texturen.keys(): if _texturen[k] == null or k.ends_with(".png") and jaar != "": _texturen.erase(k)
 
 # ------------------------------------------------------------------ laden

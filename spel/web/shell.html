@@ -130,7 +130,7 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 // Alles gaat slapen als de pagina weg is, als het toestel ligt, of als er in een ander raam gespeeld wordt: het geluid (van Godot en van de microfoon), en ook
 // het beeld. Anders loopt het verhaal zonder stem door achter de kaart "Draai je telefoon". Godot vraagt elk beeld opnieuw aan; dat verzoek bewaren we zolang.
 (function () {
-  var Echt = window.AudioContext, alle = [], sliep = [], waarom = {};      // Safari kent hem zonder webkit- ervoor sinds 14.1
+  var Echt = window.AudioContext, alle = [], sliep = [], waarom = {}, nakijken = [];      // Safari kent hem zonder webkit- ervoor sinds 14.1
   var beeld = window.requestAnimationFrame.bind(window), straks = [];
   window.requestAnimationFrame = function (f) { if (!Object.keys(waarom).length) return beeld(f); straks.push(f); return 0; };
   baabSchil.slaap = function (reden, ja) {
@@ -143,13 +143,31 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       sliep.forEach(function (c) { c.suspend().catch(function () {}); });
     } else {
       sliep.forEach(function (c) { if (c.state !== 'closed') c.resume().catch(function () {}); });
-      straks.splice(0).forEach(function (f) { beeld(f); });
+      nakijken.forEach(function (f) { f(); });                       // het beeld begint pas als het geluid ook weer loopt: anders mist het kind het eind van een zin
+      if (!Object.keys(waarom).length) straks.splice(0).forEach(function (f) { beeld(f); });
     }
   };
   document.addEventListener('visibilitychange', function () { baabSchil.slaap('weg', document.visibilityState === 'hidden'); });
   if (!Echt) return;
-  window.AudioContext = function (o) { var c = arguments.length ? new Echt(o) : new Echt(); alle.push(c); return c; };
+  window.AudioContext = function (o) { var c = arguments.length ? new Echt(o) : new Echt(); alle.push(c); volg(c); return c; };
   window.AudioContext.prototype = Echt.prototype;
+  // Een telefoontje, een wekker, Siri: dan pakt het toestel het geluid af terwijl het beeld gewoon doorloopt. Ook dan slaapt alles, tot het geluid er weer is: vanzelf, of bij een tik.
+  // Anders gaat het verhaal zonder stem verder, en begint alles wat er intussen gezegd werd straks tegelijk. Komt het na een tik nog niet terug, dan gaat het maar zonder geluid.
+  function volg(c) {
+    var liep = false;                                                // voor de eerste tik mag er nog niets klinken: dat is geen telefoontje
+    var kijk = function () {
+      if (!c.onstatechange || c.state === 'closed') return;          // alleen het geluid van het spel: de motor luistert daar zelf naar. De microfoon gaat met opzet aan en uit
+      if (c.state === 'running') { liep = true; baabSchil.slaap('stil', false); return; }
+      if (!liep || Object.keys(waarom).some(function (r) { return r !== 'stil'; })) return;      // wij zetten het zelf uit
+      baabSchil.slaap('stil', true);
+      if (c.state === 'suspended') c.resume().catch(function () {});      // het telefoontje is voorbij
+    };
+    c.addEventListener('statechange', kijk);
+    nakijken.push(kijk);
+    window.addEventListener('pointerup', function () {
+      if (c.onstatechange && waarom.stil) setTimeout(function () { if (waarom.stil) { liep = false; baabSchil.slaap('stil', false); } }, 1500);
+    }, true);
+  }
 }());
 // Waar het spel staat, hoe breed het is in eenheden (Hoofd neemt `eenheden` over) en hoe scherp. Godot volgt de maat van het canvas (canvas_resize_policy 0).
 //  - Rechtop: het hele venster. Een telefoon is 360 eenheden breed, een tablet (vanaf 560 css-pixels) 480, 540 of 600: dan past er meer naast elkaar.
@@ -194,8 +212,27 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 import { waker, grootUitKas } from './waker.js';
 import './brug.js';                        // zet window.BaabBrug neer; moet er zijn voor Godot start
 import './toestel.js';
+import { straks } from './straks.js';
 
 const schil = window.baabSchil, wachtvel = document.getElementById('wacht'), lichtjes = [...document.querySelectorAll('.licht')];
+/** Hoe ver het laden is, van 0 tot 1: de vijf lichtjes boven de deur. */
+schil.toonDeel = (deel) => lichtjes.forEach((l, i) => l.classList.toggle('aan', deel >= (i + 1) / lichtjes.length));
+/** Het wachtvel met het spelletje: weg, of weer terug als een kind op een hoofdstukje wacht dat nog onderweg is. Klaar als het vel er is, of begint te verdwijnen. */
+let velKlok = 0;
+schil.wachtvel = async (ja) => {
+  clearTimeout(velKlok);
+  if (!ja) {
+    await schil.wachtspelKlaar?.();
+    wachtvel.classList.add('weg');
+    velKlok = setTimeout(() => { wachtvel.hidden = true; }, 320);
+    return;
+  }
+  schil.toonDeel(0);
+  wachtvel.hidden = false;
+  schil.wachtspelBegin?.();
+  void wachtvel.offsetWidth;               // eerst neerzetten, dan pas tevoorschijn laten komen
+  wachtvel.classList.remove('weg');
+};
 const klaar = (naam) => console.log(`[proef] ${naam} ms=${Math.round(performance.now())}`);
 await waker();                             // kan de pagina een keer herladen (een nieuwe versie)
 klaar('waker');
@@ -208,15 +245,15 @@ else {
   const mislukt = (e) => schil.fout('', '', String(e?.message || e)), stil = (e) => mislukt(e.reason);
   addEventListener('unhandledrejection', stil);              // komt index.wasm niet, dan zegt Godot het alleen zo
   try {
-    await new Engine($GODOT_CONFIG).startGame({ onProgress(nu, totaal) {
+    const motor = new Engine($GODOT_CONFIG);
+    await motor.startGame({ onProgress(nu, totaal) {
       laatst = performance.now();
-      if (totaal > 0) lichtjes.forEach((l, i) => l.classList.toggle('aan', nu / totaal >= (i + 1) / lichtjes.length));
+      if (totaal > 0) schil.toonDeel(nu / totaal);
     } });
     klaar('godot');
+    straks(motor).catch((e) => console.warn('straks:', e));                  // hoofdstukje 2 en verder
     await Promise.race([window.BaabBrug.staat, new Promise((ok) => setTimeout(ok, 30000))]);     // tot de titel er echt staat, en alles erachter
-    await schil.wachtspelKlaar?.();
-    wachtvel.classList.add('weg');
-    setTimeout(() => wachtvel.remove(), 320);
+    await schil.wachtvel(false);
     klaar('titel');
   } catch (e) { mislukt(e); }
   removeEventListener('unhandledrejection', stil);

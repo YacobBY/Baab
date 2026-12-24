@@ -4,7 +4,7 @@
 //  2. een nieuwe versie klaarzetten, helemaal: ook de grote bestanden. Pas als alles er is gaat hij in, bij het openen van het spel ('wissel' van waker.js).
 //     Valt de lijn intussen weg, dan blijft de oude versie werken, ook zonder internet.
 // De koppen COOP en COEP van Leesspel zitten hier met opzet niet in: ons oor rekent met een draad en heeft ze niet nodig, en Safari weigert er een werker om.
-// De allereerste keer haalt de pagina de grote bestanden zelf (waker.js), met de voortgang in beeld. Wat groot is en van het oor, bewaart het oor.
+// De allereerste keer haalt de pagina de grote bestanden zelf (waker.js, met de voortgang in beeld, en straks.js). Wat groot is en van het oor, bewaart het oor.
 // gereedschap/spel/pagina.sh vult de lijsten in. Verandert er een bestand, dan verandert dit bestand mee, en ziet de browser een nieuwe versie.
 const KLEIN = /*KLEIN*/{};
 const GROOT = /*GROOT*/{};

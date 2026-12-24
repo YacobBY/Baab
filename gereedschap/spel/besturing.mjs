@@ -62,11 +62,11 @@ export async function open(map, { maat = '360x640', vraag = {}, traag = 1, net =
         const s = await spel.stand();
         if (s && test(s)) return s;
         if (fouten.length) throw new Error('fout in de console: ' + fouten[0]);
-        if (Date.now() > eind) throw new Error(`na ${ms / 1000} tellen nog niet: ${wat}`);
+        if (Date.now() > eind) throw new Error(`na ${ms / 1000} tellen nog niet: ${wat}. Nu: ${s ? `${s.scherm} ${s.plek ?? ''}${s.wisselt ? ', het doek is dicht' : ''}, stap "${s.verhaal?.stap ?? ''}", te tikken: ${Object.keys(s.knoppen ?? {}).join(' ')}` : 'niets'}`);
       }
     },
     /** Het spel staat er, en het wachtvel van de pagina is weg. */
-    async begonnen() { const s = await spel.tot((q) => q.scherm && !q.wisselt, 120000, 'het spel is begonnen'); await page.waitForSelector('#wacht', { state: 'detached' }); return s; },
+    async begonnen() { const s = await spel.tot((q) => q.scherm && !q.wisselt, 120000, 'het spel is begonnen'); await page.waitForSelector('#wacht', { state: 'hidden' }); return s; },
     // De vinger, in css-pixels van het venster. Hij schuift zo'n 300 per tel en wacht niet op het spel: hapert het, dan komen er minder punten binnen, zoals op een echt toestel.
     async neer(p) { plek = p; await raak('touchStart', p); },
     async naar(p) {

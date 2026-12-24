@@ -50,7 +50,7 @@ func _vul() -> void:
 		_lijst.remove_child(k)
 		k.queue_free()
 	_kop("Voor grote mensen")
-	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. Nu nog alleen de eerste twee: Baa en Alif. Speel de eerste keer even samen.")
+	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. In dit eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. Het heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen. Speel de eerste keer even samen.")
 	_kopje("Onder het Arabisch")
 	_keus("ondertitel", "hokjes", [["hokjes", "Hokjes die meegroeien"], ["regel", "Gewone regel"]])
 	_tekst("Hokjes hangen onder de letters en lees je met het Arabisch mee, van de groene pijl af. Kent je kind een letter, dan wordt zijn hokje kleiner.")
@@ -64,7 +64,7 @@ func _vul() -> void:
 		_knop("mic", "Vraag de microfoon", func() -> void:
 			await Oor.vraag_microfoon()
 			if is_inside_tree(): _vul())
-	_kopje("Geluid van de zee")
+	_kopje("Geluid op de achtergrond")
 	_keus("achtergrond", true, [[true, "Aan"], [false, "Uit"]])
 	_kopje("Opnieuw beginnen")
 	_knop("opnieuw", "Zeker weten? Tik nog eens" if _zeker > 0 else "Begin helemaal opnieuw", func() -> void:
@@ -83,12 +83,20 @@ func _vul() -> void:
 	var g: Dictionary = Staat.gegevens["geteld"]
 	if not g.is_empty():
 		_kopje("Geteld op dit toestel")
-		_tekst("Hoofdstukje 1: %d keer gespeeld, de laatste keer in %s. Letters geschreven: %d, een andere letter dan bedoeld: %d. Geroepen en meteen gehoord: %d, een stem: %d, stil: %d." % [
-			int(g.get("keer_1", 0)), _duur(int(g.get("duur_1", 0))), int(g.get("schrijf_keer", 0)), int(g.get("andere_zoekt", 0)) + int(g.get("andere_later", 0)) + int(g.get("andere_bekend", 0)),
-			int(g.get("oor_goed", 0)), int(g.get("oor_stem", 0)), int(g.get("oor_stil", 0))])
+		var regels: PackedStringArray = []
+		for n in range(1, Staat.BEGIN.size() + 1): if int(g.get("keer_%d" % n, 0)) > 0: regels.append("Hoofdstukje %d: %d keer gespeeld, de laatste keer in %s." % [n, int(g["keer_%d" % n]), _duur(int(g.get("duur_%d" % n, 0)))])
+		for l: String in ["baa", "alif", "noen", "raa", "streepje"]:
+			var q: Dictionary = Staat.gegevens["geschreven"].get(l, {})
+			var hoofd_ := int(q.get("hoofd", 0))
+			var keer := int(q.get("gleuf", 0)) + int(q.get("pijlen", 0)) + hoofd_
+			if keer > 0: regels.append("%s: %d keer geschreven%s." % ["Het streepje" if l == "streepje" else l.capitalize(), keer, ", waarvan %d uit het hoofd" % hoofd_ if hoofd_ > 0 else ""])
+		if not regels.is_empty(): _tekst("\n".join(regels))
+		var anders := 0                                      # ook wie op de deur van Baba het puntje eerst boven zette
+		for soort: String in ["zoekt", "later", "bekend", "puntje"]: anders += int(g.get("andere_" + soort, 0))
+		_tekst("Een andere letter dan bedoeld: %d. Geroepen en meteen gehoord: %d, een stem: %d, stil: %d." % [anders, int(g.get("oor_goed", 0)), int(g.get("oor_stem", 0)), int(g.get("oor_stil", 0))])
 		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het rekent ook wel eens iets heel anders goed.")
 	_kopje("Wie er meedeed")
-	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL).")
+	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New en Andika (SIL) en Nunito, alle drie OFL.")
 	_tekst("De stemmen van Stip, Baba, Rana en Nabil: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: SILMA TTS (Apache-2.0). Allebei uit de computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT).")
 	_tekst("Luisterprogramma's hebben de uitspraak van het Arabisch nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
@@ -118,6 +126,7 @@ func _maak_knop(naam: String, tekst: String, doe: Callable, aan := false) -> But
 	b.text = tekst
 	b.theme_type_variation = "Gekozen" if aan else "Zacht"
 	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS           # de knoppen zijn zo breed als de bladzijde: wie erop begint te vegen rolt hem ook
 	b.custom_minimum_size.y = 48.0
 	b.pressed.connect(func() -> void: Geluid.speel("tik"))
 	b.pressed.connect(doe)

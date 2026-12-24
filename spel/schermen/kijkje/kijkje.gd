@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
-## Het slot van een hoofdstukje: wat je door de poort ziet, en wie daar staat. Dan wordt het rustig en zwaaien de letters die thuis zijn.
+## Het slot van hoofdstukje 1: wat je door de poort ziet, en wie daar staat. Dan wordt het rustig en zwaaien de letters die thuis zijn. Is hoofdstukje 2 er, dan gaat `verder`
+## daar meteen heen. (De andere hoofdstukjes eindigen op de plek zelf: kern/regie/slot.gd.)
 ##   Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar", "straks": "die_komt_later"})      straks: zolang het volgende hoofdstukje er niet is
 
 var _f := 1.0
@@ -51,6 +52,7 @@ func _wacht(s: float) -> bool:
 
 func _speel(zin: String) -> void:
 	if not await _wacht(0.9): return
+	Geluid.sfeer("plein")                                    # de kade is weg; nu hoor je de fontein achter de poort
 	while _praat: if not await _wacht(0.1): return
 	if zin != "" and not await _zeg(zin): return
 	if not await _wacht(1.6): return
@@ -73,13 +75,14 @@ func _speel(zin: String) -> void:
 		while _praat: if not await _wacht(0.1): return
 		if not await _zeg(straks): return
 	_paneel.toon_weg(false)                                  # de grote knoppen nemen het over
-	for q: Array in [["nogeens", "nogeens"], ["verder", "terug"]]:
+	for q: Array in [["nogeens", "nogeens"], ["verder", "verder" if Hoofd.is_er(2) else "terug"]]:
 		var b := Paneel.Knopje.maak(q[0], q[1])
 		b.custom_minimum_size = Vector2(64, 64)
 		b.size = Vector2(64, 64)
 		b.pressed.connect(_kies.bind(q[0]))
 		add_child(b)
 	_leg()
+	Hoofd.nu.laad_vooruit(2, 0.15)
 
 ## Stip zegt een zin. false = dit scherm is intussen weg.
 func _zeg(zin: String) -> bool:
@@ -131,10 +134,12 @@ func _zeg_wie(letter: String, beweeg: Callable) -> void:
 func _exit_tree() -> void:
 	Geluid.zwijg()
 	Geluid.stop_geluidjes()
+	if Hoofd.nu == null or Hoofd.nu.naam != "wereld": Geluid.sfeer("")      # een plek heeft haar eigen geluid dan al aangezet
 
 func _kies(wat: String) -> void:
 	Geluid.speel("tik")
 	if wat == "nogeens": Hoofd.nu.speel(1)
+	elif Hoofd.is_er(2): Hoofd.nu.speel(2)
 	else: Hoofd.nu.ga("titel")
 
 func stand() -> Dictionary: return {"kijkje": {"klaar": get_node_or_null("verder") != null}}

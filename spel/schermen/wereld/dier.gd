@@ -22,13 +22,14 @@ const LOOP := {
 	"hond": [1.13, 0.35, 1.6], "poes": [1.13, 0.35, 1.6], "konijn": [1.3, 0.20, 3.8], "gans": [0.87, 0.45, 1.0], "vos": [1.21, 0.41, 1.2],
 	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.25, 0.26, 5.0], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
 }
-const KLEIN: Array[String] = ["egel", "muis", "vogel", "uil"]
+const KLEIN: Array[String] = ["egel", "muis", "vogel", "uil", "rana"]
+const SCHADUW := {"nabil": Vector2i(60, 23), "nabil@kruk": Vector2i(36, 15)}      ## wie te groot is voor de gewone schaduw
 const TEMPO := 2.42               ## vlotter dan in het rekenspel: een hond haalt 41 voxels per seconde
 const HOOGSTENS := 1.9            ## s: een lange weg gaat in draf
 const HARDST := 2.0
 const PAS := 1.35                 ## zoveel langer zijn de passen daarbij, anders trippelen ze
 ## Hoe lang een beeldje van een houding duurt (ms), voor houdingen met A en B
-const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90, "dut": 600}
+const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90, "dut": 600, "schildert": 420, "verlegen": 900}
 
 const ZIT: Array[String] = ["zit", "lig", "slaapt", "slaaptA"]
 
@@ -96,7 +97,7 @@ func _begin(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt
 	if drager != "": Kleren.nu.veranderd.connect(_omgekleed)
 	_gangmaat = LOOP[soort] if LOOP.has(soort) else Platen.loop(_wie, Platen.loop(soort, LOOP["hond"]))
 	name = wie_
-	_schaduw.texture = _maak_schaduw(soort in KLEIN)
+	_schaduw.texture = _maak_schaduw(SCHADUW.get(plaat, SCHADUW.get(soort, Vector2i(22, 9) if soort in KLEIN else Vector2i(36, 15))))
 	_schaduw.z_as_relative = false
 	_schaduw.z_index = 1
 	add_child(_schaduw)
@@ -538,16 +539,16 @@ func _omgekleed(wie_: String) -> void:
 	_lijf.set_meta("beeld", "")
 	_beeld(_naam)
 
-static func _maak_schaduw(klein: bool) -> Texture2D:
-	if not _schaduwen.has(klein):
-		var b := 22 if klein else 36
-		var h := 9 if klein else 15
+static func _maak_schaduw(maat: Vector2i) -> Texture2D:
+	if not _schaduwen.has(maat):
+		var b := maat.x
+		var h := maat.y
 		var img := Image.create_empty(b, h, false, Image.FORMAT_RGBA8)
 		for y in h:
 			for x in b:
 				if Vector2((x + 0.5) / b * 2.0 - 1.0, (y + 0.5) / h * 2.0 - 1.0).length() < 1.0: img.set_pixel(x, y, Color(0.29, 0.23, 0.36, 0.26))
-		_schaduwen[klein] = ImageTexture.create_from_image(img)
-	return _schaduwen[klein]
+		_schaduwen[maat] = ImageTexture.create_from_image(img)
+	return _schaduwen[maat]
 
 static func _maak_wolk() -> Texture2D:
 	if not _schaduwen.has("wolk"):

@@ -3,6 +3,7 @@
 // aan, en het vliegt naar de letter waar het hoort. Heeft een letter ze allemaal, dan wordt hij goud en zegt hij zijn naam; zijn ze alle drie goud, dan komen er andere.
 // Er is niets te lezen, te winnen of te verliezen. Kijkt een kind alleen maar, dan vliegt er af en toe een uit zichzelf: zo zie je wat er kan. Een tik op de deur klopt aan, en een tik in de
 // nacht geeft een sterretje.
+// Wacht een kind later op een hoofdstukje dat nog onderweg is, dan komt het vel terug, en begint het spelletje opnieuw (wachtspelBegin).
 // shell.html haalt dit los van de rest op, dus het is er al voor de motor binnen is. Start die, dan kan de pagina soms een seconde niets doen. Daarom bewegen de lichtjes met
 // transform en opacity (dat gaat dan gewoon door), en krijgt een toon zijn tijd al bij de tik.
 import { GAT, LETTERS, LICHT, PLAAT, VAK } from './wachtletters.js';
@@ -12,6 +13,9 @@ const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NACHT = [[30, 262], [241, 300], [28, 372], [243, 412], [92, 488], [182, 496]];      // hier zweven ze, in kunstpixels van #plaat: naast de deur en eronder
 const VLIEGT_MS = 650, STIL_MS = 6000, MIS = 26;                             // MIS: zoveel css-pixels mag een kleine vinger ernaast zitten
 const RUIMTE = 70, BOVEN = 178;                                                           // tussen twee letters; en waar de vijf lichtjes van het laden beginnen
+// Welke drie er na elkaar hangen, van rechts naar links: wie Arabisch leest, leest ze samen als een woord (meisje, huis, olie, snor, en twee keer niets). Daarom een vaste rij: zomaar
+// door elkaar stond er een op de zes keer iets grofs. gereedschap/woorden/arabisch_proef.py kijkt het na.
+const RIJTJES = ['baa noen taa', 'jaa zaaj sjien', 'baa jaa taa', 'noen zaaj sjien', 'zaaj jaa taa', 'sjien noen baa'];
 const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms)), hussel = (l) => l.map((q) => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
 
 // ---------------------------------------------------------------- tekenen
@@ -88,8 +92,7 @@ const wek = () => { try { oor ||= new AudioContext(); if (oor.state === 'suspend
 let letters = [], lichtjes = [], ronde = 0, getikt = 0, stil = performance.now(), uit = false;
 
 function nieuweRonde() {
-  drie = ronde < 2 ? LETTERS.slice(ronde * 3, ronde * 3 + 3) : hussel(LETTERS).slice(0, 3);
-  ronde++;
+  drie = RIJTJES[ronde++ % RIJTJES.length].split(' ').map((naam) => LETTERS.find((l) => l.naam === naam));
   leg();
   tree = 0;
   letters = drie.map((l, i) => {                                                          // de eerste hangt rechts: zo lees je Arabisch
@@ -139,9 +142,9 @@ function thuis({ l, g }) {
     klok(LADDER[[2, 3, 5][i]], na + i * 0.14, 0.09);
     if (!rustig) q.e.animate([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: 380, delay: na * 1000 + i * 140, easing: 'ease-out' });
   });
+  const oud = letters;
   setTimeout(() => {
-    if (uit) return;
-    const oud = letters;
+    if (uit || oud !== letters) return;
     oud.forEach((q) => q.e.classList.add('weg'));
     setTimeout(() => { oud.forEach((q) => q.e.remove()); if (!uit) nieuweRonde(); }, 450);
   }, na * 1000 + 1050);
@@ -165,11 +168,21 @@ vel.addEventListener('pointerdown', (e) => {
   klok(LADDER[Math.floor(Math.random() * 6)] * 2, 0, 0.04, 0.4);
   setTimeout(() => s.remove(), 600);
 });
-addEventListener('pointerup', wek);                                                       // een iPhone geeft pas geluid als de vinger weer los is
-
 addEventListener('resize', () => setTimeout(leg));
-nieuweRonde();
-const zelf = setInterval(() => { if (lichtjes.length && performance.now() - stil > STIL_MS) { stil = performance.now(); vlieg(lichtjes[0], 0.05); } }, 500);
+
+let zelf = 0, dicht = 0;
+schil.wachtspelBegin = () => {
+  clearTimeout(dicht);
+  uit = false;
+  getikt = 0;
+  rij.replaceChildren();
+  plaat.querySelectorAll('.zweef, .vliegt').forEach((e) => e.remove());
+  addEventListener('pointerup', wek);                                                     // een iPhone geeft pas geluid als de vinger weer los is
+  nieuweRonde();
+  clearInterval(zelf);
+  zelf = setInterval(() => { if (lichtjes.length && performance.now() - stil > STIL_MS) { stil = performance.now(); vlieg(lichtjes[0], 0.05); } }, 500);
+};
+if (!vel.hidden && !vel.classList.contains('weg')) schil.wachtspelBegin();                // was dit bestand er later dan het spel zelf, dan hangt het vel er al niet meer
 
 /** Het spel is binnen. Speelde er net een kind, dan vliegen de laatste lichtjes eerst nog snel naar huis; anders hoeft er niemand te wachten. */
 schil.wachtspelKlaar = async () => {
@@ -181,5 +194,5 @@ schil.wachtspelKlaar = async () => {
     lichtjes.forEach((q, i) => setTimeout(() => vlieg(q, 0.08, 420), i * 50));
     await wacht(over ? 420 + 50 * over + 200 : 250);
   }
-  setTimeout(() => oor?.close().catch(() => {}), Math.max(1500, oor ? (praat - oor.currentTime) * 1000 + 100 : 0));      // de laatste naam mag uitklinken
+  dicht = setTimeout(() => { oor?.close().catch(() => {}); oor = null; praat = 0; }, Math.max(1500, oor ? (praat - oor.currentTime) * 1000 + 100 : 0));      // de laatste naam mag uitklinken
 };

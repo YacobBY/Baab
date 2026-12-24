@@ -27,7 +27,8 @@ async function naarOor(bericht) {
   }
 }
 
-const doe = {
+/** Wat de pagina doet bij een bericht van het spel. straks.js zet er zijn eigen bij. */
+export const doe = {
   staat() { staatEr(); },
   scherm({ naam }) { document.documentElement.dataset.scherm = naam; },      // op een telefoon is er alleen bij de titel plaats voor de knop "volledig scherm"
 };

@@ -16,6 +16,7 @@ const PUPIL := Color("3d2a38")
 
 var letter := ""
 var hoog := 60.0
+var vrij_boven := INF                  ## zoveel plaats is er boven hem, in eenheden. Is dat weinig, dan stuitert en rekt hij minder hoog: zijn ogen blijven in beeld
 var praat := false
 var lichtjes := true:                  ## heeft hij zijn lichtje al
 	set(w):
@@ -82,8 +83,18 @@ func vlieg(naar: Vector2, s: float) -> void:
 
 # ------------------------------------------------------------------ de vorm
 
-## De letter zoals je hem schrijft; heeft hij (nog) geen streken, dan de letter uit het lettertype, wat dikker.
+static var _gemaakt := {}              ## "baa 110" -> wat er voor die letter in die maat uitgerekend is
+
+## Uitrekenen duurt op een trage telefoon een tiende tel per letter. Dus maar een keer: daarna, of als `vooruit()` van een hoofdstukje het al deed, staat hij er meteen.
 func _bouw() -> void:
+	var sleutel := "%s %s" % [letter, hoog]
+	if not _gemaakt.has(sleutel):
+		_reken_uit()
+		_gemaakt[sleutel] = {"_om": _om, "_platen": _platen, "_punten": _punten, "_kop": _kop, "_mond": _mond, "_dik": _dik}
+	for naam: String in _gemaakt[sleutel]: set(naam, _gemaakt[sleutel][naam])
+
+## De letter zoals je hem schrijft; heeft hij (nog) geen streken, dan de letter uit het lettertype, wat dikker.
+func _reken_uit() -> void:
 	if _streken.is_empty(): _streken = JSON.parse_string(FileAccess.get_file_as_string("res://kern/letters.json"))["letters"]
 	var vorm: Array[Rect2i] = []
 	if _streken.has(letter + "_los"):
@@ -171,9 +182,9 @@ func _houding() -> Array:
 		"stuiter":
 			var h := absf(sin(x * PI * 3.0)) * sqrt(weg)
 			var plat := (1.0 - absf(sin(x * PI * 3.0))) * weg
-			return [-h * hoog * 0.42, Vector2(1.0 + plat * 0.16, 1.0 - plat * 0.2), 0.0]
+			return [-minf(h * hoog * 0.42, vrij_boven / PX), Vector2(1.0 + plat * 0.16, 1.0 - plat * 0.2), 0.0]
 		"rek":
-			var r := sin(minf(1.0, x * 1.5) * PI) * 0.34 - sin(maxf(0.0, x - 0.66) * PI * 6.0) * 0.07 * weg * 3.0
+			var r := minf(sin(minf(1.0, x * 1.5) * PI) * 0.34 - sin(maxf(0.0, x - 0.66) * PI * 6.0) * 0.07 * weg * 3.0, vrij_boven / PX / _om.size.y)
 			return [0.0, Vector2(1.0 - r * 0.3, 1.0 + r), 0.0]
 		"wiebel": return [op, Vector2.ONE, sin(x * TAU * 3.0) * 0.17 * weg]
 	return [op, Vector2.ONE, sin(x * TAU * 2.0) * 0.24 * sin(x * PI)]

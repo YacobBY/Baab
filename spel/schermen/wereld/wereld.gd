@@ -39,6 +39,8 @@ signal dier_getikt(id: String)          ## ook "speler" en "maatje"
 signal gepakt(id: String)
 ## Wie eerst mag kijken of een tik voor hem is: f(kunstpixels, op_een_ding) -> bool. op_een_ding = de vinger ligt echt op een ding van de plek, niet er alleen dichtbij.
 var eerst := Callable()
+## Mag het kind nu door deze uitgang: f(id) -> bool. Zegt hij nee, dan blijft je dier in de deur staan. Voor een uitgang die dicht is wordt het niet gevraagd.
+var mag_weg := Callable()
 signal gebruikt(voorwerp: String, doel: String)
 signal gesprekje_getikt(id: String)     ## het wolkje tussen twee bewoners (formaat 2)
 
@@ -74,6 +76,7 @@ const LOS := {
 	"pijlbord": ["klop", "stof", true], "viskrat": ["plonsje", "druppel", true], "nethoop": ["touw", "druppel", true], "tros": ["touw", "stof", true],
 	"vlinder": ["", "ster", true], "koolwit": ["", "ster", true], "libel": ["", "ster", true], "bij": ["bij", "ster", true], "vliegers": ["vlag", "", true],
 }
+const DICHTE_PIJL := 0.0           ## bij een uitgang die dicht is hangt geen pijl
 const LOS_NIET: Array[String] = ["loopplank", "vliering", "balk", "rimpel", "glans"]      ## daar loop je op, of het is water
 const LANG := 0.45                 ## s: zo lang op een lege plek drukken en alles wat iets doet glinstert even
 const SLEEP := 10.0                ## eenheden: verder schuiven met je vinger is slepen
@@ -92,6 +95,7 @@ const DOF: Array[String] = ["hooiwagen", "molenslak", "was", "schoof", "stroman"
 const LAMP_BLOEM := 34.0           ## het licht van een bloem die de draak blaast
 const WAKKER_NA := 2.1             ## s dat je nog ligt te slapen als je op een staplek met een hoogte binnenkomt (het bed)
 const STAP_MS := 270               ## hoogstens zo vaak een voetstap; vaker klinkt als getik
+const NET_BINNEN := [700.0, 2600.0]      ## ms: zo lang na het binnenkomen wacht de pijl van die deur, minstens en hoogstens
 
 static var _keren := {}            ## "<plek>/<grapje>" -> hoe vaak het al speelde
 static var _pijl_kas := {}         ## richting -> Texture2D
@@ -118,6 +122,7 @@ var _dieren := {}                  ## id -> Dier
 var _ligt := {}                    ## id -> {plaat, s, schaduw, px, t}
 var _vlucht := {}                  ## id -> true: onderweg naar de tas
 var _pijlen := {}                  ## uitgang-id -> Sprite2D
+var _net_door := ""                ## door deze uitgang kwam je net binnen
 var _materiaal: ShaderMaterial      ## het avondlicht; null overdag
 var _materiaal_dier: ShaderMaterial              ## hetzelfde, maar minder donker: dieren en wat er ligt moet je goed zien
 var _materiaal_ding: ShaderMaterial              ## hetzelfde, maar lampen en ramen blijven helder
@@ -209,6 +214,7 @@ func begin(g: Dictionary) -> void:
 	resized.connect(_leg)
 	_leg()                                               # eerst de maat, dan pas kan de camera iemand opzoeken
 	_kom_binnen(str(g.get("van", "")), str(g.get("staplek", "speler")))
+	for p: Sprite2D in _pijlen.values(): if _loopt_langs(p.get_meta("px")): p.modulate.a = 0.0
 	if g.get("straks", false): for id_: String in ["speler", "maatje"]: if _dieren.has(id_): _dieren[id_].visible = false      # ze komen zo pas aan, op de slee (stap `zit`)
 	Platen.vergeet_dieren(_dieren.values().map(func(n: Node2D) -> String: return n.plaat))
 	_vlug = false
@@ -456,7 +462,7 @@ func _zak_schuift() -> bool:
 func _zoek_rand() -> Vector3:
 	var hoogst := HOOG
 	var laagst := 0.0
-	var ding: Array = plek.get("grapjes", []).map(func(g: Dictionary) -> Rect2: return _vlak_ding(g["id"])) + _tikbaar().map(func(id: String) -> Rect2: return _vlak_ding(id))
+	var ding: Array = plek.get("grapjes", []).filter(_is_er_al).map(func(g: Dictionary) -> Rect2: return _vlak_ding(g["id"])) + _tikbaar().map(func(id: String) -> Rect2: return _vlak_ding(id))
 	for r: Rect2 in ding:
 		if not r.has_area(): continue
 		hoogst = minf(hoogst, r.get_center().y - 10.0)
@@ -768,13 +774,15 @@ func _process(delta: float) -> void:
 		if _wind_over < 0.0:
 			_wind_over = randf_range(0.03, 0.10)
 			_deel.waai(Vector2(_cam - 8.0, randf_range(HOOG * 0.12, HOOG * 0.9)), _wind)
+	_wie_loopt_voorlangs()
 	var hup := roundf(sin(_tijd / 1000.0 * TAU / 1.1) * 1.6)
 	var laat := _laat_zien(Hoofd.nu.blad() if Hoofd.nu != null else null).has_area()
 	var dicht_: Array = gegevens.get("dicht", [])                # een deur kan opengaan terwijl je ernaast staat
 	for id: String in _pijlen:
 		var p: Sprite2D = _pijlen[id]
 		p.position = p.get_meta("px") + p.get_meta("wijst") * hup
-		p.modulate.a = move_toward(p.modulate.a, 0.0 if laat else 0.5 if id in dicht_ else p.get_meta("vol"), delta * (5.0 if laat else 1.5))      # het gaat nu om iets wat hier staat
+		var weg := laat or _wijkt or _loopt_langs(p.get_meta("px")) or _loopt_eronder(id)      # het gaat nu om iets wat hier staat, of er komt iemand door die deur
+		p.modulate.a = move_toward(p.modulate.a, 0.0 if weg else DICHTE_PIJL if id in dicht_ else p.get_meta("vol"), delta * (5.0 if weg else 1.5))
 		var onder := minf(_vrij_tot, _ballon_tot)
 		if onder < INF:                                     # de tas of een ballon ligt over de onderrand: de pijl naar voren blijft erboven, en links ook boven het maatje
 			p.position.y = minf(p.position.y, (_zak + onder - (76.0 if _vrij_tot < INF and (p.position.x - _cam) * _f < 100.0 else 0.0)) / _f - 14.0 + hup)
@@ -900,6 +908,7 @@ func _wat(p: Vector2) -> String:
 	if onder_.is_empty(): return _vlakbij(v, p)
 	if onder_.size() > 1: onder_.erase("dier:speler")      # je eigen dier staat vaak voor iets: het vangt alleen een tik die nergens anders voor kan zijn
 	if onder_.any(func(id: String) -> bool: return id.begins_with("uitgang:")): onder_.erase("dier:maatje")      # Komma in de deuropening
+	for u: Dictionary in plek.get("uitgangen", []): if "uitgang:" + str(u["id"]) in onder_ and not _dicht(u): onder_ = onder_.filter(_niet_de_deur.bind(u))
 	if onder_.size() == 1: return onder_[0]
 	var beste := ""
 	var score := INF
@@ -918,6 +927,14 @@ func _wat(p: Vector2) -> String:
 			beste = id
 	return beste
 
+## Een tik op een open deur is voor de uitgang, en niet voor de deur zelf: false voor een ding dat in de uitgang ligt. Vraagt het verhaal om dat ding, dan wel.
+func _niet_de_deur(id: String, u: Dictionary) -> bool: return not id.begins_with("ding:") or id.substr(5) in _tikbaar() or uitgang_van(id.substr(5)) != u["id"]
+
+## Bij welke uitgang dit ding hoort: de deur die erin staat. "" = bij geen.
+func uitgang_van(ding_: String) -> String:
+	for u: Dictionary in plek.get("uitgangen", []): if Rect2(u["vlak"][0], u["vlak"][1], u["vlak"][2], u["vlak"][3]).has_point(_vlak_ding(ding_).get_center()): return u["id"]
+	return ""
+
 ## De z_index van wat hier echt te zien is; -1 = je vinger ligt er alleen dichtbij.
 func _geraakt(id: String, p: Vector2, af: float) -> int:
 	var naam := id.substr(id.find(":") + 1)
@@ -925,7 +942,7 @@ func _geraakt(id: String, p: Vector2, af: float) -> int:
 	match id.get_slice(":", 0):
 		"schuif": return VOOR + 100
 		"praatje": return VOOR + 5 if _praatwolk.vlak().grow(2.0).has_point(px) else -1
-		"uitgang": return VOOR + 4 if _pijlen.has(naam) and px.distance_to(_pijlen[naam].get_meta("px")) < 13.0 else -1
+		"uitgang": return VOOR + 4 if _pijlen.has(naam) and _pijlen[naam].modulate.a > 0.1 and px.distance_to(_pijlen[naam].get_meta("px")) < 13.0 else -1      # een pijl die je niet ziet vangt geen tik
 		"voorwerp": return VOOR + 3 if _vlak_ligt(_ligt[naam]).grow(3.0).has_point(px) else -1      # half achter iets, en het verhaal heeft het nodig
 		"dier":
 			var n: Node2D = _dieren[naam]
@@ -949,10 +966,19 @@ static func _dekking(vel: Texture2D) -> BitMap:
 	var k := vel.resource_path if vel.resource_path != "" else str(vel.get_instance_id())
 	if not _dekt.has(k):
 		_dekt[k] = BitMap.new()
-		_dekt[k].create_from_image_alpha(vel.get_image(), 0.5)
+		_dekt[k].create_from_image_alpha(_uit_bestand(vel), 0.5)
 	return _dekt[k]
 
-## Het beeld moet daarvoor even uit de grafische kaart, en dat duurt bij de eerste tik te lang: dan dus liever vooraf (Hoofd._laad_vooruit).
+## Het beeld zoals het in het bestand zit (een .ctex: 56 bytes, en dan een webp). Teruglezen uit de grafische kaart kan ook, maar daar staat een browser op te wachten:
+## zonder grafische kaart een halve tel per vel.
+static func _uit_bestand(vel: Texture2D) -> Image:
+	if vel is CompressedTexture2D:
+		var b := FileAccess.get_file_as_bytes((vel as CompressedTexture2D).load_path)
+		var i := Image.new()
+		if b.size() > 60 and b.slice(56, 60).get_string_from_ascii() == "RIFF" and i.load_webp_from_buffer(b.slice(56)) == OK: return i
+	return vel.get_image()
+
+## Dat uitrekenen duurt bij de eerste tik te lang: dan dus liever vooraf (Hoofd.laad_vooruit).
 func maak_tikbaar() -> void:
 	for d: Dictionary in _dingen.values(): if d["s"].texture is AtlasTexture: _dekking(d["s"].texture.atlas)
 	for n: Node2D in _dieren.values(): if n.lijf().texture is AtlasTexture: _dekking(n.lijf().texture.atlas)
@@ -1198,7 +1224,7 @@ func _volger() -> Node2D:
 func _route(n: Node2D, doel: Vector2) -> PackedVector2Array:
 	var druk: Array[Rect2i] = []
 	for a: Node2D in _dieren.values():
-		if a != n and a != _volger() and a != _leider(): druk.append(Rect2i(Vector2i(a.voxel.round()) - Vector2i(10, 10), Vector2i(20, 20)))
+		if a != n and a != _volger() and (a != _leider() or n != _volger()): druk.append(Rect2i(Vector2i(a.voxel.round()) - Vector2i(10, 10), Vector2i(20, 20)))
 	return _vloer.route(n.voxel, doel, druk)
 
 ## Een vrije plek naast een punt: aan de kant waar je vandaan komt, op dezelfde rij, niet boven op een ander. Eerst dichtbij, dan verder weg;
@@ -1261,6 +1287,22 @@ func _in_zicht(v: Vector2) -> Vector2:
 		if beste != Vector2.INF: return beste
 	return v
 
+## Dit ding ligt voor zijn plaats (`d` in plek.json): zo zoekt iedereen een plek om stil te staan waar het vrij blijft. Loopt er iemand voorlangs, dan ligt het zolang waar het
+## echt staat, met wat eraan vastzit (de letters op een bord). Anders verdwijnt zijn hoofd erachter.
+var _voorlangs := {}                   ## ding -> [wat eraan vastzit, hoe hoog dat ligt]
+func laat_voorlangs(ding_: String, erop: CanvasItem) -> void: if _dingen.has(ding_): _voorlangs[ding_] = [erop, erop.z_index]
+
+func _ligt_op(id: String) -> int: return Dier.laag(Platen.diepte(_dingen[id]["g"]["x"], _dingen[id]["g"]["z"], _dingen[id]["g"].get("d", 0)))
+
+func _wie_loopt_voorlangs() -> void:
+	for id: String in _voorlangs:
+		var d: Dictionary = _dingen[id]
+		var echt := Dier.laag(Platen.diepte(d["g"]["x"], d["g"]["z"]))
+		var vak := Rect2(d["px"] + d["s"].offset, d["s"].texture.get_size())
+		var langs := _dieren.values().any(func(n: Node2D) -> bool: return n.loopt() and n.z_index > echt and n.vlak().intersects(vak))
+		d["s"].z_index = echt if langs else _ligt_op(id)
+		if is_instance_valid(_voorlangs[id][0]): _voorlangs[id][0].z_index = echt if langs else _voorlangs[id][1]
+
 ## Zou een dier hier voor een flink deel achter een ding staan? Telt echte pixels: van een boom is maar een stukje dicht.
 func _verstopt(p: Vector2, mag := DICHT) -> bool:
 	return _bedekt(p) > (0.3 if _vlug else mag)
@@ -1270,9 +1312,10 @@ func _bedekt(p: Vector2) -> float:
 	var z := Dier.laag(v.x + v.y)
 	var lijf := Rect2(p + Vector2(-20, -40), Vector2(40, 42))
 	var ervoor: Array[Sprite2D] = []
-	for d: Dictionary in _dingen.values():
+	for id: String in _dingen:
+		var d: Dictionary = _dingen[id]
 		var s: Sprite2D = d["s"]
-		if s.z_index > z and s.texture != null and s.visible and Rect2(d["px"] + s.offset, s.texture.get_size()).intersects(lijf): ervoor.append(s)
+		if (_ligt_op(id) if _voorlangs.has(id) else s.z_index) > z and s.texture != null and s.visible and Rect2(d["px"] + s.offset, s.texture.get_size()).intersects(lijf): ervoor.append(s)
 	if ervoor.is_empty(): return 0.0
 	if _vlug:                                             # de plaat uit de grafische kaart halen kost op een telefoon 50 ms; niet bij het binnenkomen
 		var op := 0.0
@@ -1340,11 +1383,14 @@ func _schik() -> void:
 		await l.ga(_route(l, beter))
 		if o != _opdracht or not is_instance_valid(l): return
 		l.kijk_naar(kijk)
-	if m != null and is_instance_valid(m) and (_over_elkaar(m.voet(), l.voet()) or _in_zicht(m.voxel) != m.voxel):
+	if m != null and is_instance_valid(m) and (_over_elkaar(m.voet(), l.voet()) or not _wijst_ze(m) and _in_zicht(m.voxel) != m.voxel):
 		await m.ga(_route(m, _plek_naast(l.voet(), 42.0, [m, l], m.voet(), NAAST)))
 		if o != _opdracht or not is_instance_valid(m): return
 		m.kijk_naar(kijk)
 	_stil = -1.0                                         # deze stappen tellen niet: anders blijft het schuifelen
+
+## Staat het maatje op een plekje om iets aan te wijzen (`stip_<ding>` in plek.json)? Dat is daarvoor uitgezocht: daar blijft ze, ook als er vlakbij iemand staat.
+func _wijst_ze(m: Node2D) -> bool: return plek.get("staan", {}).keys().any(func(s: String) -> bool: return s.begins_with("stip_") and staplek(s).distance_to(m.voxel) < 0.5)
 
 ## Er gebeurt iets verderop: loop er wat dichter naartoe en kijk. Blijf op afstand, anders sta je ervoor.
 func _kom_kijken(r: Rect2) -> void:
@@ -1392,7 +1438,7 @@ func _haal_vooruit(id: String) -> void:
 	if _vooruit != "": Platen.vergeet(_vooruit)
 	_vooruit = id
 	var dingen := "res://plekken/%s/dingen" % id
-	for stuk: Callable in [Platen.plek.bind(id), Platen._atlas.bind(dingen), Platen.beeld.bind(id, "avond" if avond else "achter"), Platen._textuur.bind(dingen + ".png")]:
+	for stuk: Callable in [Platen.plek.bind(id), Platen._atlas.bind(dingen), Platen.beeld.bind(id, "avond" if avond else "achter"), Platen.beeld.bind(id, "voor"), Platen._textuur.bind(dingen + ".png")]:
 		await get_tree().process_frame
 		if not is_inside_tree() or _vooruit != id: return
 		stuk.call()
@@ -1401,13 +1447,15 @@ func _dicht(u: Dictionary) -> bool:
 	if _alle.is_empty(): _alle = Platen.plekken()
 	return u["id"] in gegevens.get("dicht", []) or not _alle.has(u.get("naar", ""))
 
+## Loopt hier net iemand langs, door de deur? Dan hangt er zolang geen pijl: die zou over zijn gezicht vallen.
+func _loopt_langs(px: Vector2) -> bool: return _dieren.values().any(func(n: Node2D) -> bool: return n.loopt() and n.vlak().grow(4.0).has_point(px))
+
 ## Het verhaal speelt iets voor: de pijlen zijn zolang weg, want daar kun je nu toch niet heen.
-func wijk(ja: bool) -> void:
-	if _vorm != null: return
-	for p: Node2D in _pijlen.values(): create_tween().tween_property(p, "self_modulate:a", 0.0 if ja else 1.0, 0.25)
+func wijk(ja: bool) -> void: _wijkt = ja
+var _wijkt := false
 
 func _ga_weg(u: Dictionary) -> void:
-	if Verhaal.nu != null and Verhaal.nu.bezig():         # er gebeurt net iets: blijven staan, en niet het beeld uit lopen en weer terug
+	if not _dicht(u) and mag_weg.is_valid() and not mag_weg.call(u["id"]):         # er gebeurt net iets: blijven staan, en niet het beeld uit lopen en weer terug
 		_bezig = ""
 		if _leider() != null: _leider().doe("kijk", 900)
 		return
@@ -1491,8 +1539,20 @@ func _kom_binnen(van: String, staplek: String) -> void:
 			_volger().zet_neer(_buiten(u))
 			if Hoofd.rust: _volger().zet_neer(_plek_naast(eind, 42.0, [l, _volger()], eind, NAAST))
 		l.ga(weg)
-		if not Hoofd.rust: _verder_naar_binnen(deur, weg[-1], o)
+		if Hoofd.rust: return
+		if _pijlen.has(u["id"]):
+			_net_door = u["id"]
+			_pijlen[_net_door].modulate.a = 0.0
+		_verder_naar_binnen(deur, weg[-1], o)
 		return
+
+## De pijl van de deur waar je net door komt wacht tot jullie eronderuit gelopen zijn: anders hangt hij over je gezicht.
+func _loopt_eronder(uitgang_: String) -> bool:
+	if uitgang_ != _net_door: return false
+	var pijl: Vector2 = _pijlen[uitgang_].get_meta("px")
+	if _tijd < NET_BINNEN[0] or _tijd < NET_BINNEN[1] and [_leider(), _volger()].any(func(n: Node2D) -> bool: return n != null and n.vlak().grow(6.0).has_point(pijl)): return true
+	_net_door = ""
+	return false
 
 ## Je lag te slapen: nog een paar belletjes, en dan zit je rechtop.
 func _word_wakker(n: Node2D) -> void:
@@ -2169,13 +2229,16 @@ func vlakken() -> Dictionary:
 	for u: Dictionary in plek.get("uitgangen", []): _erbij(uit, "uitgang:" + u["id"], Rect2(u["vlak"][0], u["vlak"][1], u["vlak"][2], u["vlak"][3]))
 	# Een tweede grapje van iets dat zelf al te tikken is speelt alleen als het verhaal het vraagt (["grapje", "moeras/hut_klem"]).
 	var zelf: Array = _tikbaar() + plek.get("grapjes", []).map(func(g: Dictionary) -> String: return g["id"])
-	for g: Dictionary in plek.get("grapjes", []): if g.get("ding", g["id"]) == g["id"] or not g["ding"] in zelf: _erbij(uit, "ding:" + g["id"], _vlak_ding(g["id"]))
+	for g: Dictionary in plek.get("grapjes", []): if _is_er_al(g) and (g.get("ding", g["id"]) == g["id"] or not g["ding"] in zelf): _erbij(uit, "ding:" + g["id"], _vlak_ding(g["id"]))
 	for id: String in _tikbaar(): if _dingen.has(id): _erbij(uit, "ding:" + id, _vlak_ding(id))
 	for id: String in _dieren: _erbij(uit, "dier:" + id, _dieren[id].vlak().grow_individual(-6, -4, -6, 0))
 	for id: String in _ligt: _erbij(uit, "voorwerp:" + id, _vlak_ligt(_ligt[id]))
 	if _praatwolk != null and is_instance_valid(_praatwolk): _erbij(uit, "praatje:" + _praatwolk.id, _praatwolk.vlak())
 	for k: String in _schuif: if _schuif[k].visible: uit["schuif:" + k] = _schuif[k].get_rect().grow(8.0)
 	return uit
+
+## Wat het verhaal pas later neerzet heeft tot dan het beeld "niets": daar valt nog niets aan te tikken.
+func _is_er_al(g: Dictionary) -> bool: return _dingen.get(g.get("ding", ""), {}).get("naam", "") != "niets"
 
 ## Ruim genoeg voor een kindervinger, en alleen het deel dat te zien is.
 func _erbij(uit: Dictionary, id: String, r: Rect2) -> void:
@@ -2235,8 +2298,8 @@ func _zet_pijl(u: Dictionary) -> void:
 	s.position = px.round()
 	s.z_index = VOOR + 4
 	var dicht_ := _dicht(u)
-	s.set_meta("vol", 1.0 if _alle.has(u["naar"]) else 0.5)
-	s.modulate.a = 0.5 if dicht_ else 1.0
+	s.set_meta("vol", 1.0 if _alle.has(u["naar"]) else DICHTE_PIJL)
+	s.modulate.a = DICHTE_PIJL if dicht_ else 1.0
 	_toneel.add_child(s)
 	_pijlen[u["id"]] = s
 

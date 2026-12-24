@@ -9,14 +9,19 @@ extends RefCounted
 ##   s.vlak(0) * m   s.lichtjes(0, m)            waar een letter staat, en waar zijn lichtjes horen
 ##   s.plaat(0, m, "goud")                       zijn plaatjes in een stijl: teken eerst van elke letter `rand`, dan van elke letter `vul`, op `plek`
 ##   s.beeld(m, ["dof", "goud", "weg"])          het hele woord in een plaatje, voor een bordje in de wereld: teken het om zijn midden heen. Ook: s.beeld(m, "dof")
+##   s.nul(1)   s.nul_streepje(1)                waar de pennenstreken van letter 1 en van zijn a-streepje beginnen (kern/letters.json): zo ligt een streek over zijn letter
+##   Schrift.klank("noen", true)                 "naa", zoals een woord uit woorden.json: voor de toeter. Schrift.van(dat) tekent hem
 ## Een lettermaat is in kunstpixels. (0, 0) = rechts van het woord, op de schrijfregel; x loopt naar links terug, y omlaag.
 
 const VORMMAAT := 256                ## hierop wordt gevormd: precies genoeg, en het kost maar even 2 MB
 const FIJN := 2048                   ## zoveel stapjes gaan er in een lettermaat van het lettertype
 const LICHTJE := 0.066               ## straal van een lichtje, in delen van de lettermaat
+const HONDERD := 217.56              ## zoveel letterhonderdsten (kern/letters.json, Alif is er 150) gaan er in een lettermaat
 const RUIM := 1.22                   ## twee lichtjes van een letter zitten in het lettertype tegen elkaar aan: iets verder uit elkaar
 const STIJL := {
 	"goud": {"rand": Color("7a3f18"), "licht": Color("fff2b0"), "vol": Color("ffd04a"), "diep": Color("ee9d22")},
+	"kaal": {"rand": Color("7a3f18"), "licht": Color("fff2b0"), "vol": Color("ffd04a"), "diep": Color("ee9d22")},
+	"streepje": {"rand": Color("7a3f18"), "licht": Color("fff2b0"), "vol": Color("ffd04a"), "diep": Color("ee9d22")},
 	"dof": {"rand": Color("54486a"), "licht": Color("aaa2bd"), "vol": Color("8d84a3"), "diep": Color("746a8c")},
 	"gat": {"rand": Color("4f2f1c"), "vol": Color("6f4629"), "lip": Color("d7a26a")},
 	"bleek": {"rand": Color("7d6f8e"), "licht": Color("ffffff"), "vol": Color("ece5f0"), "diep": Color("cbbfd6")},
@@ -24,6 +29,7 @@ const STIJL := {
 }
 const GLOED := [[8, 0.16], [5, 0.34], [3, 0.6]]      ## hoe ver, en hoe sterk
 const LICHT := Color("fff6c8")
+const A_STREEPJE := "\u064e"
 
 var letters: Array[Dictionary] = []  ## per letter, in delen van de lettermaat: romp en tekens ([[nummer in het lettertype, plek], ...]), lichtjes, vlak, en links en rechts (x)
 var _strepen := {}
@@ -33,9 +39,24 @@ static var _bekend := {}
 static var _romp := {}               ## nummer van een letter met puntjes -> zijn romp en de plek van zijn lichtjes
 static var _lijn := {}               ## nummer -> zijn omtrek
 
-static func woord(id: String) -> Schrift:
-	if not _bekend.has(id): _bekend[id] = Schrift.new(Woorden.woord(id)["teken"], Woorden.woord(id)["letters"])
-	return _bekend[id]
+static func woord(id: String) -> Schrift: return van(Woorden.woord(id))
+
+static func van(w: Dictionary) -> Schrift:
+	if not _bekend.has(w["teken"]): _bekend[w["teken"]] = Schrift.new(w["teken"], w["letters"])
+	return _bekend[w["teken"]]
+
+## Een letter met zijn a-streepje, en met `lang` een Alif erachter: wat de toeter zegt. Hetzelfde formaat als een woord uit kern/woorden.json.
+static func klank(letter_: String, lang := false) -> Dictionary:
+	var hand := lang and Schrijver.bron().has(letter_ + "_begin")      # een theedrinker houdt Alif niet vast
+	var l := Woorden.letter(letter_)
+	var zegt := str(l["hokje"]) + "a"
+	var teken := str(l["ar"]) + A_STREEPJE + ("ـ" if hand else "")
+	var ls := [{"wie": letter_, "vorm": "begin" if hand else "los", "van": 0, "tot": teken.length() - 1, "zegt": "stuk_" + zegt}]
+	if lang:
+		ls.append({"wie": "alif", "vorm": "eind" if hand else "los", "van": teken.length(), "tot": teken.length(), "zegt": "klank_alif"})
+		teken += str(Woorden.letter("alif")["ar"])
+		zegt += "a"
+	return {"ar": teken.replace("ـ", ""), "teken": teken, "latijn": zegt, "nl": "", "leesbaar": true, "letters": ls, "hokjes": [{"tekst": zegt, "letters": range(ls.size()), "klank": "stuk_" + zegt, "dik": false}], "plaatje": ""}
 
 static func letter(id: String) -> Schrift:
 	if not _bekend.has("*" + id): _bekend["*" + id] = Schrift.new(Woorden.letter(id)["ar"], [{"van": 0, "tot": 0}])
@@ -88,9 +109,16 @@ func kader() -> Rect2:
 ## Een letter met zijn lichtjes, zonder klinkerteken, in delen van de lettermaat.
 func vlak(i: int) -> Rect2: return letters[i]["vlak"]
 
+## Waar de streken van letter i hun nulpunt hebben (zijn verbindingsstreepje ligt links van hem), en die van zijn a-streepje; Vector2.INF = hij heeft er geen.
+func nul(i: int) -> Vector2: return letters[i]["romp"][-1][1]
+func nul_streepje(i: int) -> Vector2: return letters[i]["tekens"][0][1] if not letters[i]["tekens"].is_empty() else Vector2.INF
+func vlak_streepje(i: int) -> Rect2: return _om(letters[i]["tekens"])
+
 func past(ruimte: Vector2) -> int:
 	var k := kader().size
 	return floori(minf(ruimte.x / k.x, ruimte.y / k.y))
+
+func straal_lichtje(maat: int) -> int: return int(LICHTJE * maat)
 
 func lichtjes(i: int, maat: int) -> PackedVector2Array:
 	var uit := PackedVector2Array()
@@ -137,24 +165,27 @@ static func _lijnen(nr: int) -> Array[PackedVector2Array]:
 
 ## De tekens op ware grootte, als liggende streepjes van een kunstpixel hoog: alles waarvan het midden binnen de omtrek ligt.
 static func _vul(tekens: Array, maat: int) -> Array[Rect2i]:
+	var vlakken: Array[PackedVector2Array] = []
+	for t: Array in tekens: for l in _lijnen(t[0]): vlakken.append(Transform2D(0.0, Vector2(maat, maat), 0.0, t[1] * maat) * l)
+	return vul_vlakken(vlakken)
+
+## Hetzelfde voor veelhoeken die al op ware grootte zijn. Waar er een paar over elkaar liggen is het vol.
+static func vul_vlakken(vlakken: Array[PackedVector2Array]) -> Array[Rect2i]:
 	var rijen := {}
-	for t: Array in tekens:
-		var plek: Vector2 = t[1]
-		for l in _lijnen(t[0]):
-			var a := (l[-1] + plek) * maat
-			for p in l:
-				var b := (p + plek) * maat
-				var hoog := a if a.y < b.y else b
-				var laag := b if a.y < b.y else a
-				var y0 := ceili(hoog.y - 0.5)
-				var y1 := ceili(laag.y - 0.5)
-				if y1 > y0:
-					var schuin := (laag.x - hoog.x) / (laag.y - hoog.y)
-					var kant := 1.0 if a.y < b.y else -1.0
-					for y in range(y0, y1):
-						if not rijen.has(y): rijen[y] = PackedVector2Array()
-						rijen[y].append(Vector2(hoog.x + (y + 0.5 - hoog.y) * schuin, kant))
-				a = b
+	for l in vlakken:
+		var a := l[-1]
+		for b in l:
+			var hoog := a if a.y < b.y else b
+			var laag := b if a.y < b.y else a
+			var y0 := ceili(hoog.y - 0.5)
+			var y1 := ceili(laag.y - 0.5)
+			if y1 > y0:
+				var schuin := (laag.x - hoog.x) / (laag.y - hoog.y)
+				var kant := 1.0 if a.y < b.y else -1.0
+				for y in range(y0, y1):
+					if not rijen.has(y): rijen[y] = PackedVector2Array()
+					rijen[y].append(Vector2(hoog.x + (y + 0.5 - hoog.y) * schuin, kant))
+			a = b
 	for y: int in rijen:
 		var rij: PackedVector2Array = rijen[y]
 		rij.sort()
@@ -246,6 +277,7 @@ static func schijf(r: int, kleur: Color) -> Image:
 
 ## De plaatjes van een letter in een stijl: {"rand", "vul"} (ImageTexture) en "plek" (hun linkerbovenhoek).
 ##   goud, dof    een letter die op het hout ligt      gat    zijn vorm, uitgespaard in het hout      gloed, gloed_kaal    het licht eromheen
+##   kaal         goud, maar nog zonder zijn klinkerteken      streepje    alleen dat teken
 ## Een klinkerteken hoort alleen bij goud, en bij gloed.
 func plaat(i: int, maat: int, stijl: String) -> Dictionary:
 	var k := [i, maat, stijl]
@@ -270,13 +302,13 @@ func teken(maat: int, standen: Array) -> Image:
 	var lagen := []
 	for i in letters.size(): if standen[i] != "weg": lagen.append(_beelden(i, maat, standen[i], om))
 	for laag in 2: for b: Array in lagen: uit.blit_rect_mask(b[laag], b[laag], _heel(uit), Vector2i.ZERO)
-	for i in letters.size(): if standen[i] == "goud": for p in lichtjes(i, maat):
-		var r := maxi(1, int(LICHTJE * maat))
+	for i in letters.size(): if standen[i] in ["goud", "kaal"]: for p in lichtjes(i, maat):
+		var r := maxi(1, straal_lichtje(maat))
 		for s: Image in [schijf(r + 1, STIJL["goud"]["rand"]), schijf(r, LICHT)]: uit.blit_rect_mask(s, s, _heel(s), Vector2i(p.floor()) - om.position - s.get_size() / 2)
 	return uit
 
 func _strepen_van(i: int, maat: int, stijl: String) -> Array[Rect2i]:
-	return strepen(i, maat, "romp") + strepen(i, maat, "tekens") if stijl in ["goud", "gloed"] else strepen(i, maat, "romp")
+	return strepen(i, maat, "romp") + strepen(i, maat, "tekens") if stijl in ["goud", "gloed"] else strepen(i, maat, "tekens" if stijl == "streepje" else "romp")
 
 func _om_heen(i: int, maat: int, stijl: String) -> Rect2i:
 	var alle := _strepen_van(i, maat, stijl)

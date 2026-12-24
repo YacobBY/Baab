@@ -36,7 +36,7 @@ ROMPEN = {
     "baa_begin": ("ٮ", ".init", "hoog", "links", 1.8),
     "noen_los": ("ں", "", "hoog rechts", "hoog links", 1.8),
     "raa_los": ("ر", "", "hoog", "links", 1.8),
-    "streepje_boven": ("\u064e", "", "rechts hoog", "links laag", 1.5),
+    "streepje_boven": ("\u064e", "", "rechts hoog", "links laag", 4.0),      # ook recht: het is een streepje
 }
 # wie op dezelfde romp staat: alleen de puntjes verschillen
 PUNTJES = {

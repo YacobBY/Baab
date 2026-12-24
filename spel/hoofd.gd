@@ -5,13 +5,20 @@ extends Control
 ##   await Hoofd.nu.ga("wereld", {"plek": "kade"})        ander scherm
 ##   var u: Dictionary = await Hoofd.nu.vraag("ouder")    een blad eroverheen, tot het klaar is
 ##   Hoofd.nu.scherm   Hoofd.nu.blad()                    wat er nu staat
+##   Hoofd.nu.speel(3)   Hoofd.is_er(3)                   een hoofdstukje spelen; is het er in deze uitgave? Is het nog onderweg (kern/straks.gd), dan wacht speel() erop
+##   await Hoofd.nu.laad_vooruit(3)                       zet alvast klaar wat daar in beeld komt, stukje voor stukje, zonder dat je er iets van ziet
 
 signal gewisseld(naam: String)
 signal randen_veranderd()
+signal _beeld()                 ## elk beeld een keer; is het hoofd er niet meer, dan komt dit ook niet meer
 
 const OVERGANG := 0.14          ## s dicht en s open
 const STAPPEN := 4              ## in vier treden, dat past bij de pixels
+const ADEM_S := 0.4             ## zo lang na het begin van een slot begint het klaarzetten van het volgende hoofdstukje
+const ALLES := 1000             ## alle stukken van vooruit()
 const ARABISCH := preload("res://letters/Bordletter-Bold.ttf")
+## Scripts die pas vanaf hoofdstukje 2 nodig zijn. Elk een eigen stuk, van klein naar groot: anders komen ze in een keer mee met het hoofdstukje, en staat het beeld dan te lang stil.
+const DAARNA: Array[String] = ["res://plekken/dak/kijkgat.gd", "res://ui/eigenbord.gd", "res://ui/toeter.gd", "res://kern/regie/bordwerk.gd"]
 
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.
@@ -20,6 +27,8 @@ static var randen: Array[float] = [0.0, 0.0, 0.0, 0.0]
 static var rust := false
 ## Mag de proefspeler meekijken? Altijd in een debug-export, met ?proef=1 ook in de gewone.
 static var proef := OS.is_debug_build()
+## Een proef legt hier zijn eigen hoofdstukjes neer: nummer -> script.
+static var boek := {}
 
 var scherm: Scherm
 var naam := ""
@@ -29,7 +38,10 @@ var _onder := Control.new()
 var _boven := Control.new()
 var _doek := ColorRect.new()
 var _wisselt := false
+var _haalt := false             ## het kind wacht op een hoofdstukje dat nog onderweg is
+var _dicht := false             ## het doek is al dicht: ga() hoeft het niet nog eens te trekken
 var _beelden: Array[float] = []
+var _vast: Array = []           ## scripts die alvast geladen zijn; zonder dit gaan ze weer weg
 
 func _ready() -> void:
 	nu = self
@@ -54,10 +66,13 @@ func _ready() -> void:
 	rust = rust or Brug.uit_adres("rust") == "1"
 	proef = proef or Brug.uit_adres("proef") == "1"
 	await ga("titel")
-	await _laad_vooruit()
+	var nr := achter_de_deur()
+	var eerst := eerst_klaar(nr)
+	if Brug.aan(): await laad_vooruit(nr, 0.0, 0, eerst)
 	print("[proef] spel staat versie=%s ms=%d" % [ProjectSettings.get_setting("application/config/version"), Time.get_ticks_msec()])
 	Brug.stuur("staat")          # de pagina haalt haar wachtvel weg
 	Oor.laad()
+	if Brug.aan() and eerst < ALLES: laad_vooruit(nr, 0.15, eerst)
 
 func _exit_tree() -> void:
 	if nu == self:
@@ -66,23 +81,65 @@ func _exit_tree() -> void:
 
 # ------------------------------------------------------------------ alvast laden
 
-## Zet klaar wat er achter de deur ligt, terwijl het wachtvel van de pagina er nog voor hangt. Elk stuk staat een beeld lang onder de titel: dan is het ingelezen,
-## uitgerekend en door de grafische kaart klaargezet, en blijft het spel er straks niet op hangen. Wat dat is weet het hoofdstukje zelf: `vooruit()`.
-## Alleen in de browser; op een computer is alles er meteen.
-func _laad_vooruit() -> void:
-	var h := "res://verhaal/hoofdstuk%d.gd" % int(Staat.gegevens["hoofdstuk"])
-	if rust or not Brug.aan() or not ResourceLoader.exists(h): return
+static func hoofdstuk(nr: int) -> String: return boek.get(nr, "res://verhaal/hoofdstuk%d.gd" % nr)
+static func ligt_klaar(nr: int) -> bool: return ResourceLoader.exists(hoofdstuk(nr))
+static func is_er(nr: int) -> bool: return ligt_klaar(nr) or Straks.heeft(nr)
+## Naar dit hoofdstukje gaat de deur op het beginscherm: waar het kind was. Is dat er nog niet, of is alles uit, dan weer het eerste.
+static func achter_de_deur() -> int: return Staat.waar_verder() if is_er(Staat.waar_verder()) else 1
+
+## Zoveel stukken van `vooruit()` horen klaar te staan voor het beginscherm te zien is. Een kind dat hier voor het eerst komt wacht al op alles wat er binnen moet komen: wat het
+## achter de deur niet meteen nodig heeft komt daarom als het al naar de deur kijkt. Van de tik op de deur tot het binnen is duurt bijna vier tellen, en dat is ruim genoeg.
+static func eerst_klaar(nr: int) -> int: return load(hoofdstuk(nr)).get_script_constant_map().get("EERST_KLAAR", ALLES) if ligt_klaar(nr) else ALLES
+
+## Zet klaar wat er in een hoofdstukje in beeld komt: terwijl het wachtvel van de pagina er nog voor hangt (dan is het wat er achter de deur ligt), en het volgende tijdens
+## het slot. Elk stuk staat een beeld lang achter wat er nu te zien is: dan is het ingelezen, uitgerekend en door de grafische kaart klaargezet, en blijft het spel er straks
+## niet op hangen. Wat dat is weet het hoofdstukje zelf: `vooruit()`. `rustig`: s tussen twee stukken, als er intussen iets te zien is. Gaat het kind al verder, dan houdt
+## het op. Is het hoofdstukje nog onderweg, dan begint het zodra dat er is. `van`, `tot`: alleen deze stukken.
+func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
+	if rust or not is_er(nr): return
+	var hier := [Staat.plek, scherm, regie]
+	var verder := func() -> bool: return rustig > 0.0 and (_wisselt or scherm != hier[1] or regie != hier[2])
+	if not ligt_klaar(nr) and rustig <= 0.0: await Straks.kom()
+	while not ligt_klaar(nr) and rustig > 0.0 and not verder.call(): await _beeld
+	if rustig > 0.0: await _adem(ADEM_S)                     # het script zelf inlezen duurt op een trage telefoon een kwart tel: eerst de knoppen van het slot in beeld
+	if not ligt_klaar(nr) or verder.call(): return
+	var achter := CanvasLayer.new()                          # een eigen laag: de dingen in een wereld hebben een hoge z_index, en zouden er anders voor staan
+	achter.layer = -1
 	var onder := Control.new()
 	onder.size = _onder.size
-	_onder.add_child(onder)
-	_onder.move_child(onder, 0)
-	for stuk: Callable in load(h).vooruit():
+	onder.theme = theme
+	achter.add_child(onder)
+	add_child(achter)
+	var klinkt: String = Geluid._plek_laag
+	if nr > 1 and _vast.is_empty(): for pad in DAARNA:
+		_vast.append(load(pad))
+		if rustig > 0.0: await _adem(rustig)
+		else: await _beeld
+	var script: GDScript = load(hoofdstuk(nr))
+	var stukken: Array = script.call("vooruit") if script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "vooruit") else []
+	for stuk: Callable in stukken.slice(van, tot):
+		if verder.call(): break                              # het kind is al ergens anders: dan zou dit stuk de plek en het geluid van daarnet terugzetten
 		var t := Time.get_ticks_usec()
 		stuk.call(onder)
 		var t2 := Time.get_ticks_usec()
-		await get_tree().process_frame
+		if rustig > 0.0 or _haalt:                           # een wereld zet zijn eigen plek en geluid: hier blijven die van nu. Ook op dezelfde plek: 's nachts klinkt die anders
+			if Staat.plek != hier[0]: Platen.houd_vast([Staat.plek])
+			Staat.plek = hier[0]
+			if Geluid._plek_laag != klinkt: Geluid.sfeer(klinkt)
+		await _beeld
 		if proef: print("[proef] vooruit %d + %d ms" % [(t2 - t) / 1000, (Time.get_ticks_usec() - t2) / 1000])
-	onder.queue_free()
+		if rustig > 0.0: await _adem(rustig)
+	achter.queue_free()
+	if rustig <= 0.0: return
+	await _beeld                                             # nu gaat de wereld weg die daar hing, en die doet het licht en het geluid uit
+	if not _wisselt and scherm == hier[1] and Geluid._plek_laag != klinkt: Geluid.sfeer(klinkt)
+
+## Zoveel tellen, beeld voor beeld. Niet met een timer van de boom: is het hoofd er intussen niet meer, dan geeft die een fout.
+func _adem(s: float) -> void:
+	var t := 0.0
+	while t < s:
+		await _beeld
+		t += minf(get_process_delta_time(), 0.05)            # een beeld dat lang duurde is geen adem: anders komen twee zware stukken vlak achter elkaar, en staat alles een halve tel stil
 
 # ------------------------------------------------------------------ schermen
 
@@ -103,16 +160,20 @@ func ga(naam_: String, gegevens := {}, klaarzet := Callable()) -> Scherm:
 	var nieuw := _maak(naam_)
 	if nieuw == null: return null
 	_wisselt = true
-	if scherm != null: await _trek(0.0, 1.0)
+	var eerste := scherm == null                             # dan hangt het wachtvel van de pagina er nog voor: niemand ziet het doek opengaan
+	if not eerste and not _dicht: await _trek(0.0, 1.0)
+	_dicht = false
 	for b in _boven.get_children(): _weg(b)
 	if scherm != null: _weg(scherm)
 	scherm = nieuw
 	naam = naam_
+	var t := Time.get_ticks_usec()
 	_hang(_onder, nieuw)
 	nieuw.begin(gegevens)
 	if klaarzet.is_valid(): klaarzet.call(nieuw)
+	if proef: print("[proef] %s %s in %d ms" % [naam, gegevens.get("plek", ""), (Time.get_ticks_usec() - t) / 1000])
 	Brug.stuur("scherm", {"naam": naam})
-	await _trek(1.0, 0.0)
+	if not eerste: await _trek(1.0, 0.0)
 	_wisselt = false
 	gewisseld.emit(naam_)
 	return nieuw
@@ -168,12 +229,33 @@ func _trek(van: float, naar: float) -> void:
 
 # ------------------------------------------------------------------ het verhaal
 
-## Speel een hoofdstukje, van voren af aan.
-func speel(hoofdstuk: int) -> void:
+## Speel een hoofdstukje: verder waar het kind was, en anders van voren af aan.
+func speel(nr: int) -> void:
+	if _haalt: return
 	stop_verhaal()
+	if not ligt_klaar(nr) and is_er(nr) and not await _haal(nr): return
 	regie = load("res://kern/regie.gd").new()
 	add_child(regie)
-	regie.speel(hoofdstuk)
+	regie.speel(nr)
+
+## Dit hoofdstukje is nog onderweg. Het doek gaat dicht, en de pagina hangt haar wachtvel met het spelletje ervoor tot het er is, en klaarstaat. Komt het nu niet (er is geen
+## internet), dan staat het kind weer voor de deur, en zegt Stip dat het later komt.
+func _haal(nr: int) -> bool:
+	_haalt = true
+	Straks.weg = false
+	while _wisselt: await gewisseld
+	_wisselt = true
+	await _trek(0.0, 1.0)
+	await Straks.vel(true)
+	var er := await Straks.kom()
+	if er: await laad_vooruit(nr)
+	await Straks.vel(false)
+	_haalt = false
+	_dicht = true
+	_wisselt = false
+	gewisseld.emit(naam)
+	if not er: ga("titel", {"zin": "die_komt_later"})
+	return er
 
 func stop_verhaal() -> void:
 	if regie != null and is_instance_valid(regie): regie.stop()
@@ -190,7 +272,11 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			for i in 4: randen[i] = float(b.get("vier", [0, 0, 0, 0])[i]) * f
 			randen_veranderd.emit()
 		"ga": if OS.is_debug_build(): ga(str(b.get("naam")), b.get("gegevens", {}))
-		"speel": if OS.is_debug_build(): speel(int(b.get("hoofdstuk", 1)))
+		"speel": if OS.is_debug_build():
+			Staat.gegevens["hoofdstuk"] = maxi(int(Staat.gegevens["hoofdstuk"]), int(b.get("hoofdstuk", 1)))      # wie weggaat komt daar dan ook weer uit, en niet bij hoofdstukje 1
+			speel(int(b.get("hoofdstuk", 1)))
+		"straks": Straks.op_bericht(b)
+		"wacht": Straks.op_vel(b)
 		"ping": Brug.stuur("pong", {"nr": b.get("nr", 0)})
 
 ## Een tablet rechtop is breder dan 360 eenheden; elk scherm volgt daarna vanzelf zijn eigen maat.
@@ -199,7 +285,8 @@ func _zet_breed(b: int) -> void:
 
 ## De terugknop: eerst het blad, dan het scherm, en anders naar de titel. Het spel sluit nooit.
 func terug() -> void:
-	if _wisselt: return
+	if _haalt: Straks.weg = true
+	if _wisselt or _haalt: return
 	var b := blad()
 	if b != null: b.terug()
 	elif is_instance_valid(regie) and not regie.gestopt and is_instance_valid(regie.paneel): regie.paneel.vraag_weg(regie.naar_de_deur)      # net als het pijltje: pas de tweede keer gaat het kind weg
@@ -210,14 +297,19 @@ func terug() -> void:
 func _process(delta: float) -> void:
 	_beelden.append(delta * 1000.0)
 	if _beelden.size() > 240: _beelden.pop_front()
+	_beeld.emit()
 
 ## Wat er nu in beeld is. `knoppen`: naam -> [x, y, b, h] in pixels van het canvas, alleen wat NU te tikken is.
 func stand() -> Dictionary:
 	var top: Scherm = blad() if blad() != null else scherm
 	var ms := _beelden.duplicate()
 	ms.sort()
-	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt, "oor": Oor.nu, "knoppen": {},
+	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt, "oor": Oor.nu, "debug": OS.is_debug_build(), "knoppen": {},
 		"beeld_ms": {"midden": ms[ms.size() / 2], "p95": ms[int(ms.size() * 0.95)]} if not ms.is_empty() else {}}
+	if OS.is_debug_build():                                  # MB in gebruik, en hoeveel er is: groeit dat steeds door, dan blijft er iets hangen
+		var g := func(wat: int) -> float: return Performance.get_monitor(wat)
+		uit["geheugen"] = {"motor": g.call(Performance.MEMORY_STATIC) / 1e6, "hoogste": g.call(Performance.MEMORY_STATIC_MAX) / 1e6, "beeld": g.call(Performance.RENDER_TEXTURE_MEM_USED) / 1e6,
+			"dingen": int(g.call(Performance.OBJECT_COUNT)), "knopen": int(g.call(Performance.OBJECT_NODE_COUNT)), "wezen": int(g.call(Performance.OBJECT_ORPHAN_NODE_COUNT))}
 	if regie != null and is_instance_valid(regie): uit["verhaal"] = regie.stand()
 	if scherm != null: uit.merge(scherm.stand())
 	if top != null and top != scherm: uit.merge(top.stand(), true)

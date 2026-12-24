@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Maakt spel/kern/woorden.json: de letters en de borden van het spel (het formaat staat in docs/BOUW.md).
-  spel.py            -> schrijft het bestand, en zegt welke opnames de borden kunnen vragen
-Een letter of een bord erbij: in de tabel hieronder, nooit in het json-bestand. Het stopt als een woord niet in woorden.tsv of namen.tsv staat, als het kind er een letter
-of een klinkerteken in tegenkomt dat nog niet aan de beurt was, of als er een klinkerteken mist."""
-import json, sys, unicodedata
+"""Maakt spel/kern/woorden.json: de letters, de borden en de groeten van het spel (het formaat staat in docs/BOUW.md).
+  spel.py            -> schrijft het bestand, en zegt welke opnames de borden en de dieren kunnen vragen
+Een letter of een bord erbij: in de tabel hieronder, nooit in het json-bestand. Een groet erbij: in GROETEN.md, bij "In het spel", met bron. Het stopt als een woord niet in
+woorden.tsv of namen.tsv staat, als het kind er een letter of een klinkerteken in tegenkomt dat nog niet aan de beurt was, of als er een klinkerteken mist."""
+import json, re, sys, unicodedata
 from pathlib import Path
 from arabisch import A, AN, DOLK, I, IN, NAAM, SJ, SPELLING, SU, TEKENS, U, UN, hokjes, lamalif, latijn, letters, mist, ontleed, vormen
 HIER = Path(__file__).resolve().parent
@@ -61,9 +61,17 @@ def bank():
     """woord -> wat het betekent; een naam betekent zichzelf"""
     lees = lambda f: [r.split("\t") for r in (HIER / f).read_text().splitlines()[1:] if r.strip()]
     return {unicodedata.normalize("NFC", r[0]): r[n] for f, n in (("woorden.tsv", 4), ("namen.tsv", 2)) for r in lees(f)}
+def groeten(tekst=None):
+    """wat de dieren in het Arabisch zeggen, uit de tabel "In het spel" van GROETEN.md: (id -> {ar, latijn, nl}, wat er niet klopt). Het kind leest ze niet: elke letter mag"""
+    tekst = tekst or (HIER / "GROETEN.md").read_text().split("## In het spel")[1].split("\n## ")[0]; uit = {}; fout = []
+    for r in [[c.strip() for c in r.strip("| ").split(" | ")] for r in tekst.splitlines() if r.startswith("| ")][1:]:
+        w, zeg, nl, _, bron = (r + [""] * 5)[:5]; w = unicodedata.normalize("NFC", w); l = latijn(w)
+        fout += [f"groet {w} ({l}): letter {n} ({c}): {x}" for n, c, x in mist(w)] + [f"groet {w}: zo zeg je hem niet: {zeg}, maar {l}"] * (zeg != l) + [f"groet {w} ({l}): hier staat geen bron bij"] * (not bron)
+        uit[re.sub("[^a-z]+", "_", l)] = {"ar": w, "latijn": l, "nl": nl}
+    return uit, fout
 def maak(tabel=TABEL, later=LATER):
     """(wat er in het json-bestand komt, wat er niet klopt)"""
-    b = bank(); ken = set(); kent = set(); uit = {"letters": {}, "woorden": {}}; fout = []; opname = {}
+    b = bank(); ken = set(); kent = set(); fout = []; opname = {}; uit = {"letters": {}, "woorden": {}, "groeten": {}}; uit["groeten"], mis = groeten(); fout += mis
     for waar, nieuw, teken, lees, dof in tabel:
         ken |= set(nieuw.split()); kent |= set(teken)
         for w, leesbaar in [(x, True) for x in lees.split()] + [(x, False) for x in dof.split()]:
@@ -82,15 +90,15 @@ def maak(tabel=TABEL, later=LATER):
         n, waar = PUNTJES.get(c, (0, "")); uit["letters"][wie(c)] = {"ar": c, "naam": NAAM[c].strip("*"), "hokje": SPELLING.get(c, "aa"), "puntjes": n, "waar": waar}
     return uit, fout
 def opnames(uit):
-    """alles wat een bord aan Geluid.stem vraagt, zonder ar/ ervoor"""
+    """alles wat een bord of een dier aan Geluid.stem vraagt, zonder ar/ ervoor"""
     ws = [(k, w) for k, w in uit["woorden"].items() if w["leesbaar"]]
-    return sorted({"naam_" + k for k in uit["letters"]} | {l["zegt"] for _, w in ws for l in w["letters"]} | {h["klank"] for _, w in ws for h in w["hokjes"]} | {"woord_" + k for k, _ in ws})
+    return sorted({"groet_" + k for k in uit["groeten"]} | {"naam_" + k for k in uit["letters"]} | {l["zegt"] for _, w in ws for l in w["letters"]} | {h["klank"] for _, w in ws for h in w["hokjes"]} | {"woord_" + k for k, _ in ws})
 def tekst(uit):
-    """een regel per letter en per woord: zo zie je in git wat er veranderde"""
+    """een regel per letter, per woord en per groet: zo zie je in git wat er veranderde"""
     return "{\n" + ",\n".join(f' "{k}": {{\n' + ",\n".join(f"  {json.dumps(n)}: {json.dumps(x, ensure_ascii=False)}" for n, x in v.items()) + "\n }" for k, v in uit.items()) + "\n}\n"
 
 if __name__ == "__main__":
     uit, fout = maak()
     if fout: sys.exit("\n".join(fout))
     UIT.write_text(tekst(uit)); o = opnames(uit)
-    print(f"{len(uit['letters'])} letters, {len(uit['woorden'])} borden ({sum(w['leesbaar'] for w in uit['woorden'].values())} om te lezen); {len(o)} opnames:", *o)
+    print(f"{len(uit['letters'])} letters, {len(uit['woorden'])} borden ({sum(w['leesbaar'] for w in uit['woorden'].values())} om te lezen), {len(uit['groeten'])} groeten; {len(o)} opnames:", *o)

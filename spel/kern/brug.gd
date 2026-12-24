@@ -16,6 +16,7 @@ var _js: JavaScriptObject = null
 var _hoor: JavaScriptObject = null        # wie een callback niet bewaart, is hem meteen kwijt, zonder melding
 var _kijk: JavaScriptObject = null
 var _rij: Array[String] = []
+var _wacht := false                       # berichten blijven in de rij tot het hoofd er is: dat komt pas na een tel of wat (start.gd), en eerder luistert er niemand
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -24,6 +25,7 @@ func _ready() -> void:
 	if _js == null:
 		push_warning("Brug: window.BaabBrug bestaat niet; het spel gaat verder zonder pagina")
 		return
+	_wacht = true
 	_hoor = JavaScriptBridge.create_callback(_van_js)
 	_kijk = JavaScriptBridge.create_callback(_geef_stand)
 	_js.verbind(_hoor, _kijk)
@@ -47,6 +49,7 @@ func breed() -> int:
 func _van_js(args: Array) -> void: _rij.append(str(args[0]))
 
 func _process(_delta: float) -> void:
+	if _wacht and not stand_van.is_valid(): return
 	while not _rij.is_empty(): ontvang(_rij.pop_front())
 
 ## Een bericht van de pagina: {"soort": "randen", "gegevens": {...}}. Is het onleesbaar, dan gaat het weg; het spel loopt door.

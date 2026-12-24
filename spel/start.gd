@@ -4,10 +4,10 @@ extends Node
 ## In een keer kan de pagina op een trage telefoon vijf tellen lang niets, en juist dan speelt een kind op het wachtvel (web/wachtspel.js). Samen duurt het even lang.
 
 ## Van klein naar groot: wat een stuk zelf nodig heeft staat ervoor, want anders komt dat in een keer mee. Een nieuw script hoeft hier niet bij: dan is het stuk
-## dat erom vraagt alleen wat groter.
+## dat erom vraagt alleen wat groter. Wat hoofdstukje 1 niet nodig heeft hoort hier niet: dat laadt Hoofd.laad_vooruit (DAARNA).
 const STUKKEN: Array[String] = [
 	"res://ui/stijl.gd", "res://kern/scherm.gd", "res://hoofd.gd", "res://kern/schrijver.gd", "res://kern/schrift.gd", "res://ui/tekenlicht.gd", "res://ui/tekenvlak.gd",
-	"res://ui/bord.gd", "res://ui/letterfiguur.gd", "res://ui/bootje.gd", "res://ui/opschrift.gd", "res://ui/paneel.gd", "res://kern/regie.gd",
+	"res://ui/bord.gd", "res://ui/letterfiguur.gd", "res://ui/bootje.gd", "res://ui/opschrift.gd", "res://ui/paneel.gd", "res://kern/regie/haven.gd", "res://kern/regie/reis.gd", "res://kern/regie/wachten.gd", "res://kern/regie/slot.gd", "res://kern/regie/praten.gd", "res://kern/regie/roepen.gd", "res://kern/regie.gd",
 	"res://beeld/titel.png", "res://beeld/dieren/konijn.png", "res://beeld/dieren/muis.png", "res://schermen/titel/titel.tscn",
 	"res://plekken/kade/dingen.png", "res://schermen/wereld/deeltjes.gd", "res://schermen/wereld/dier.gd", "res://schermen/wereld/wereld.tscn", "res://verhaal/hoofdstuk1.gd"]
 const EVEN_MS := 30                    ## zo lang mag een stuk duren voor er weer een beeld tussen komt

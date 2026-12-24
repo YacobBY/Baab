@@ -2,7 +2,7 @@
 extends Scherm
 ## Het beginscherm: een dichte deur met بَاب erop, en ervoor jij en Stip. Een tik op de deur, en het begint. Tot die tik is het stil: een browser geeft
 ## daarvoor geen geluid. De eerste keer vraagt Stip om een groot mens en om de microfoon; het toestel stelt zijn vraag pas na een tik op het plaatje.
-## Later staan er vijf raampjes boven de deur, een per hoofdstukje.
+## Later staan er vijf raampjes boven de deur, een per hoofdstukje. De deur gaat naar waar het kind was; een raampje naar dat hoofdstukje, ook als het al uit is.
 
 const HOOG := 600.0                    ## kunstpixels
 const HOOFDSTUKKEN := 5
@@ -25,7 +25,7 @@ var _ballon := Ballon.maak("", 0.75, false)
 var _beurt := 0
 var _t := 0.0
 
-func begin(_g: Dictionary) -> void:
+func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt als het kind hier terugkomt
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_deur.name = "deur"
 	for k: Button in [_deur, _muisdeur]:
@@ -69,6 +69,7 @@ func begin(_g: Dictionary) -> void:
 	add_child(_ballon)                                      # boven alles
 	resized.connect(_leg)
 	_leg()
+	if g.has("zin"): _zeg([g["zin"]])
 
 ## Een vlak uit titel.json, op het scherm.
 func _vlak(naam: String, nr := -1) -> Rect2:
@@ -140,18 +141,17 @@ class Raam extends Button:
 		focus_mode = Control.FOCUS_NONE
 		flat = true
 		for w: String in ["normal", "hover", "pressed", "focus"]: add_theme_stylebox_override(w, StyleBoxEmpty.new())
+	## open = uitgespeeld · nu = dit is aan de beurt · dicht = komt nog
+	func hoe() -> String: return "open" if nr in Staat.gegevens["klaar"] else "nu" if nr == int(Staat.gegevens["hoofdstuk"]) and Hoofd.is_er(nr) else "dicht"
 	func _draw() -> void:
-		var af: bool = nr in Staat.gegevens["klaar"]
-		var naam := "raam#open" if af else "raam#nu" if is_er(nr) else "raam#dicht"
 		var f: float = get_parent()._f
-		var q := Platen.plaat("titel", naam)
+		var q := Platen.plaat("titel", "raam#" + hoe())
 		draw_texture_rect(q.tex, Rect2(size * 0.5 - Vector2(12, 14) * f + q.schuif * f, q.maat() * f), false)
-	static func is_er(nr_: int) -> bool: return ResourceLoader.exists("res://verhaal/hoofdstuk%d.gd" % nr_)
 
 func _op_raam(nr: int) -> void:
 	if _bezig: return
 	Geluid.speel("tik")
-	if Raam.is_er(nr):
+	if Hoofd.is_er(nr):
 		_bezig = true
 		await _kennismaken()
 		if is_inside_tree(): _naar_binnen(nr)
@@ -168,8 +168,7 @@ func _op_deur() -> void:
 	_stip.doe("blij", 0.8)
 	await _kennismaken()
 	if not is_inside_tree(): return
-	var nr := int(Staat.gegevens["hoofdstuk"])
-	_naar_binnen(nr if Raam.is_er(nr) else 1)
+	_naar_binnen(Hoofd.achter_de_deur())
 
 ## De eerste keer stelt Stip zich voor. Mag de microfoon nog niet, dan vraagt ze om een groot mens. Sommige browsers vergeten een ja: dan vraagt ze het bij het
 ## volgende bezoek weer. Zei iemand nee, of ging het kind al een paar keer liever meteen verder, dan niet meer: het oortje in de hoek vraagt het later.

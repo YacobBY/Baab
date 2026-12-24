@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests voor arabisch.py:  python3 arabisch_proef.py"""
-import unicodedata, unittest
+import json, re, unicodedata, unittest
 from pathlib import Path
 from arabisch import *
 import spel
@@ -70,6 +70,18 @@ class Proef(unittest.TestCase):
         from volgorde import ontleed_volgorde
         self.assertEqual(ontleed_volgorde("ابدر | و ن"), [list("ابدر"), list("ون")])
         with self.assertRaises(SystemExit): ontleed_volgorde("ا ب | ب x")
+class ProefToeval(unittest.TestCase):
+    """Losse letters die ergens naast elkaar hangen lees je samen ook als een woord. Dat mag nooit iets uit grof.txt zijn."""
+    GROF = {r.split("\t")[0] for r in (Path(__file__).parent / "grof.txt").read_text().splitlines() if r.strip() and r[0] != "#"}
+    LETTER = {spel.wie(c): c for c in NAAM}
+    def test_het_wachtvel(self):
+        web = Path(__file__).resolve().parents[2] / "spel/web"
+        rijtjes = re.findall(r"'([a-z_ ]+)'", re.search(r"RIJTJES = \[(.*?)\]", (web / "wachtspel.js").read_text(), re.S)[1])
+        er = {l["naam"] for l in json.loads(re.search(r"LETTERS = (\[.*?\]);\n", (web / "wachtletters.js").read_text())[1])}
+        self.assertGreater(len(rijtjes), 3); self.assertEqual({n for r in rijtjes for n in r.split()}, er)
+        for r in rijtjes:
+            w = "".join(self.LETTER[n] for n in r.split())
+            with self.subTest(r): self.assertEqual((len(w), len(set(w)), [g for g in self.GROF if g in w]), (3, 3, []))
 class ProefSpel(unittest.TestCase):
     """spel.py, dat spel/kern/woorden.json maakt"""
     def fouten(self, lees, waar="1.4", dof=""): return spel.maak([r if r[0] != waar else r[:3] + (lees, dof) for r in spel.TABEL])[1]
@@ -91,6 +103,14 @@ class ProefSpel(unittest.TestCase):
             with self.subTest(lees): self.assertTrue(any(reden in f for f in self.fouten(lees)), self.fouten(lees))
         self.assertTrue(any("'a' is dan nog niet" in f for f in self.fouten("رَنَا", "1.3")), "de korte a komt pas na de toeter")
         self.assertEqual(self.fouten("", "1.1", "بَيْت"), [], "een dof bord mag elke letter hebben"); self.assertTrue(self.fouten("", "1.1", "بيت"), "maar wel met alle tekens")
+    def test_groeten(self):
+        g, fout = spel.groeten(); self.assertEqual(fout, [])
+        self.assertEqual(" ".join(g), "marhaban aasif sjoekran jaa_salaam anaa_hoenaa jaa_baabaa hajjaa laa anaa_ranaa")
+        self.assertEqual(g["jaa_salaam"], {"ar": unicodedata.normalize("NFC", "يَا سَلَام"), "latijn": "jaa salaam", "nl": "tjonge!"})
+        self.assertIn("groet_marhaban", spel.opnames(spel.maak()[0]))
+    def test_een_groet_die_niet_klopt(self):
+        for rij, reden in {"مرحبا | marhaban | hallo | Nabil | W": "geen klinkerteken", "مَرْحَبًا | marhaba | hallo | Nabil | W": "zo zeg je hem niet", "مَرْحَبًا | marhaban | hallo | Nabil |": "geen bron"}.items():
+            with self.subTest(reden): self.assertTrue(any(reden in f for f in spel.groeten(f"| woord | zeg | betekenis | wie | bron |\n|---|---|---|---|---|\n| {rij} |")[1]))
     def test_twee_letters_met_een_opname(self):
         fout = spel.maak([("1.1", "ت م ر ط ب ل", ["a", "stil"], "تَمْر طَبْل", "")])[1]
         self.assertEqual(len(fout), 1); self.assertIn("stuk_ta is al van taa, en dit is taa_dik", fout[0])

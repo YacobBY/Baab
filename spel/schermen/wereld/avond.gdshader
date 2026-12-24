@@ -101,7 +101,8 @@ void fragment() {
 	bool donker = dieper.b < 1.0;
 	bool gloei = false;
 	vec3 zelf = klaar ? uit : c;
-	for (int i = 0; i < 14 && gloeit && (!klaar || donker) && !gloei; i++) {
+	bool lamp = gloeit && (!klaar || donker) && zelf.r > 0.80 && zelf.r - zelf.b > 0.14;      // de meeste kleuren vallen hier al af: dat scheelt veel op een trage telefoon
+	for (int i = 0; i < 14 && lamp && !gloei; i++) {
 		vec3 af = abs(zelf * 255.0 - GLOEI[i]);
 		if (max(af.r, max(af.g, af.b)) < 2.6) {
 			uit = zelf;

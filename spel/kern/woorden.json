@@ -27,5 +27,16 @@
   "doekkaan": {"ar": "دُكَّان", "teken": "دُكَّـان", "latijn": "doekkaan", "nl": "winkeltje", "leesbaar": false, "letters": [{"wie": "daal", "vorm": "los", "van": 0, "tot": 1}, {"wie": "kaaf", "vorm": "begin", "van": 2, "tot": 5}, {"wie": "alif", "vorm": "eind", "van": 6, "tot": 6}, {"wie": "noen", "vorm": "los", "van": 7, "tot": 7}], "hokjes": []},
   "ranaa": {"ar": "رَنَا", "teken": "رَنَـا", "latijn": "ranaa", "nl": "Rana", "leesbaar": true, "letters": [{"wie": "raa", "vorm": "los", "van": 0, "tot": 1, "zegt": "stuk_ra"}, {"wie": "noen", "vorm": "begin", "van": 2, "tot": 4, "zegt": "stuk_na"}, {"wie": "alif", "vorm": "eind", "van": 5, "tot": 5, "zegt": "klank_alif"}], "hokjes": [{"tekst": "ra", "letters": [0], "klank": "stuk_ra", "dik": false}, {"tekst": "naa", "letters": [1, 2], "klank": "stuk_naa", "dik": false}], "plaatje": "rana"},
   "baabaa": {"ar": "بَابَا", "teken": "بَـابَـا", "latijn": "baabaa", "nl": "papa", "leesbaar": true, "letters": [{"wie": "baa", "vorm": "begin", "van": 0, "tot": 2, "zegt": "stuk_ba"}, {"wie": "alif", "vorm": "eind", "van": 3, "tot": 3, "zegt": "klank_alif"}, {"wie": "baa", "vorm": "begin", "van": 4, "tot": 6, "zegt": "stuk_ba"}, {"wie": "alif", "vorm": "eind", "van": 7, "tot": 7, "zegt": "klank_alif"}], "hokjes": [{"tekst": "baa", "letters": [0, 1], "klank": "stuk_baa", "dik": false}, {"tekst": "baa", "letters": [2, 3], "klank": "stuk_baa", "dik": false}], "plaatje": "baba"}
+ },
+ "groeten": {
+  "marhaban": {"ar": "مَرْحَبًا", "latijn": "marhaban", "nl": "hallo"},
+  "aasif": {"ar": "آسِف", "latijn": "aasif", "nl": "sorry"},
+  "sjoekran": {"ar": "شُكْرًا", "latijn": "sjoekran", "nl": "dank je"},
+  "jaa_salaam": {"ar": "يَا سَلَام", "latijn": "jaa salaam", "nl": "tjonge!"},
+  "anaa_hoenaa": {"ar": "أَنَا هُنَا", "latijn": "anaa hoenaa", "nl": "ik ben hier!"},
+  "jaa_baabaa": {"ar": "يَا بَابَا", "latijn": "jaa baabaa", "nl": "papa!"},
+  "hajjaa": {"ar": "هَيَّا", "latijn": "hajjaa", "nl": "kom op!"},
+  "laa": {"ar": "لَا", "latijn": "laa", "nl": "nee"},
+  "anaa_ranaa": {"ar": "أَنَا رَنَا", "latijn": "anaa ranaa", "nl": "ik ben Rana"}
  }
 }

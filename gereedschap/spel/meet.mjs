@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Hoe vlug en hoe licht is een bouw? In een browser zonder scherm, met het nagedane kind van speel.mjs. De getallen in docs/TECHNIEK.md komen hiervandaan.
+//   node gereedschap/spel/meet.mjs laden <bouw> [nog een bouw ...] [--net 1.5,3,10] [--traag 1,4] [--keer 5]
+//        hoe lang duurt het eerste bezoek tot het beginscherm er staat, en dan van de tik op de deur tot het kind binnen is? Leg de uitgave die online staat ernaast. De bouwen gaan
+//        om de beurt, dan is het eerlijk als de computer ook iets anders doet; je krijgt het midden van alle keren
+//   node gereedschap/spel/meet.mjs haperen <bouw> [--hoofdstuk 3] [--traag 4] [--grens 100] [--maat 360x640] [--oor nep|geen] [--zwijg] [--mis]
+//        elk beeld dat langer duurt dan de grens (ms), met wat er toen gebeurde. Zonder --hoofdstuk alles achter elkaar, zoals een kind het speelt. Neem een gewone bouw: een debug-bouw
+//        is zelf al trager. Meteen naar een hoofdstukje kan alleen met een debug-bouw
+//   node gereedschap/spel/meet.mjs geheugen <debug-bouw> [--lopen 40]
+//        MB na elk hoofdstukje, en hoeveel dingen er in het spel hangen. --lopen: het kind loopt in hoofdstukje 3 zo vaak heen en weer; dan hoort er niets te groeien. Alleen op Linux
+// Traag 4 = de processor doet er vier keer zo lang over: een gewone telefoon. Tekent de computer zonder grafische kaart, dan duurt elk beeld langer dan op een telefoon.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { open, opties, wacht } from './besturing.mjs';
+import { begin_bij, speel } from './speel.mjs';
+
+const o = opties(['net', 'traag', 'keer', 'hoofdstuk', 'grens', 'maat', 'oor', 'lopen'], ['zwijg', 'mis']), [wat, ...bouwen] = o._, lijst = (t) => t.split(',').map(Number);
+const midden = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)], op = ([x, y, b, h]) => [x + b / 2, y + h / 2], s1 = (ms) => (ms / 1000).toFixed(1);
+/** De pagina schrijft elk beeld op: wanneer het begon en hoe lang het duurde. */
+const kijkMee = (page) => page.addInitScript(() => {
+  let was = performance.now(); window.__beelden = []; window.__regels = [];
+  const f = () => { const nu = performance.now(); window.__beelden.push([was, nu - was]); was = nu; requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+  const log = console.log.bind(console); console.log = (...a) => { window.__regels.push([performance.now(), a.join(' ')]); log(...a); };
+});
+const nu = (spel) => spel.page.evaluate(() => performance.now()), rij = (kolommen) => console.log(kolommen.map((k, i) => (i ? String(k).padStart(15) : String(k).padEnd(28))).join(''));
+
+async function laden() {
+  const uit = new Map();
+  for (let keer = 0; keer < +(o.keer ?? 5); keer++) for (const net of lijst(o.net ?? '1.5,3,10')) for (const traag of lijst(o.traag ?? '1,4')) for (const bouw of bouwen) {
+    const naam = `${net} MB, traag ${traag}  ${path.basename(bouw)}`, r = uit.get(naam) ?? { titel: [], binnen: [], lang: [], mb: [] };
+    uit.set(naam, r);
+    const spel = await open(bouw, { traag, net, vraag: { oor: 'geen', proef: 1 }, voor: kijkMee });
+    await spel.begonnen();
+    for (let i = 0; i < 40 && !spel.regels.some((q) => q.startsWith('[proef] titel ms=')); i++) await wacht(50);
+    r.titel.push(+/ms=(\d+)/.exec(spel.regels.find((q) => q.startsWith('[proef] titel ms=')))[1]);
+    r.mb.push(await spel.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => !e.name.includes('straks.pck')).reduce((n, e) => n + e.transferSize, 0) / 1e6));
+    const van = await nu(spel);
+    await spel.tik(op((await spel.stand()).knoppen.deur));
+    await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt && s.verhaal?.stap, 60000, 'het kind is binnen');
+    r.binnen.push(await nu(spel) - van);
+    r.lang.push(Math.max(...(await spel.page.evaluate(() => window.__beelden)).filter(([t]) => t > van).map(([, d]) => d)));
+    await spel.sluit();
+  }
+  rij(['lijn per tel', 'MB vooraf', 'beginscherm s', 'dan binnen s', 'langst beeld ms']);
+  for (const [naam, r] of uit) rij([naam, midden(r.mb).toFixed(1), s1(midden(r.titel)), s1(midden(r.binnen)), Math.round(midden(r.lang))]);
+}
+
+async function haperen() {
+  const { traag = 4, grens = 100, maat = '360x640', oor = 'nep', zwijg, mis, hoofdstuk } = o;
+  const spel = await open(bouwen[0], { maat, traag: +traag, vraag: { oor, proef: 1 }, voor: kijkMee }), gebeurt = [];
+  await spel.begonnen(); await wacht(1500);
+  let bezig = true, reden = '';
+  const volg = (async () => {                                        // wat is er te zien, en wat klinkt er
+    for (; bezig; await wacht(100)) {
+      const s = await spel.stand(), v = s?.verhaal, t = await nu(spel).catch(() => 0);
+      const wat = [v && `hoofdstukje ${v.hoofdstuk}`, s?.plek && v ? s.plek : s?.scherm, s?.wisselt && 'het doek is dicht', v?.stap, v?.wacht?.soort && `${v.wacht.soort} ${v.wacht.wat}`, v?.zin && `"${v.zin}"`].filter(Boolean).join(', ');
+      if (wat !== gebeurt.at(-1)?.[1]) gebeurt.push([t, wat]);
+    }
+  })();
+  if (hoofdstuk > 1) await begin_bij(spel, +hoofdstuk, oor);         // meteen erheen, zonder de deur: dat is niet klaargezet, dus de eerste beelden tellen niet mee
+  const van = await nu(spel);
+  try { await speel(spel, { oor, zwijg, mis, verder: !hoofdstuk }); } catch (e) { reden = e.message.split('\n')[0]; }
+  await wacht(2500);
+  const [beelden, regels] = await spel.page.evaluate(() => [window.__beelden, window.__regels]), mijn = beelden.filter(([t]) => t > van), duur = mijn.map(([, d]) => d).sort((a, b) => a - b), lang = mijn.filter(([, d]) => d >= +grens);
+  bezig = false; await volg;
+  console.log(`${traag} keer zo traag, ${s1(beelden.at(-1)[0] - van)} s gespeeld: een beeld duurt ${duur[Math.floor(duur.length / 2)].toFixed(0)} ms, 1 op de 100 langer dan ${duur[Math.floor(duur.length * 0.99)].toFixed(0)} ms; ${lang.length} langer dan ${grens} ms${reden && '; FOUT: ' + reden}`);
+  for (const [t, d] of lang) {
+    const bij = gebeurt.filter(([s]) => s <= t + d + 30).at(-1)?.[1] ?? '', erbij = regels.filter(([s, q]) => s >= t - 5 && s <= t + d + 40 && q.startsWith('[proef]')).map(([, q]) => q.slice(8));
+    console.log(`${s1(t - van).padStart(8)} s ${String(Math.round(d)).padStart(5)} ms  ${bij}${erbij.length ? `  (${erbij.join(' | ')})` : ''}`);
+  }
+  await spel.sluit();
+}
+
+/** MB per soort proces van deze browser, zoals Linux het telt: wat twee processen delen telt half. */
+function processen(profiel) {
+  const lees = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return ''; } };
+  const alle = fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d)).map((pid) => ({ pid, regel: lees(`/proc/${pid}/cmdline`), ouder: /^PPid:\s+(\d+)/m.exec(lees(`/proc/${pid}/status`))?.[1] }));
+  const mijn = new Set(alle.filter((p) => p.regel.includes(profiel)).map((p) => p.pid));
+  for (let n = -1; n !== mijn.size;) { n = mijn.size; for (const p of alle) if (mijn.has(p.ouder)) mijn.add(p.pid); }
+  const mb = (soort) => alle.filter((p) => mijn.has(p.pid) && p.regel.includes('--type=' + soort)).reduce((n, p) => n + (+/^Pss:\s+(\d+)/m.exec(lees(`/proc/${p.pid}/smaps_rollup`))?.[1] || 0) / 1024, 0);
+  return [mb('renderer'), mb('gpu-process')];
+}
+
+async function geheugen() {
+  const profiel = fs.mkdtempSync(path.join(os.tmpdir(), 'baab-geheugen-')), spel = await open(bouwen[0], { maat: o.maat ?? '360x780@3', profiel, vraag: { oor: 'nep' } });
+  const cdp = await spel.ctx.newCDPSession(spel.page);
+  const meet = async (naam) => {
+    await wacht(4000); await cdp.send('HeapProfiler.collectGarbage'); await wacht(300);
+    const [pagina, tekenaar] = processen(profiel), g = (await spel.stand()).geheugen;
+    if (!g) throw new Error('dit kan alleen met een debug-bouw');
+    rij([naam, `${Math.round(pagina + tekenaar)} MB`, `${g.motor.toFixed(0)} MB`, `${g.beeld.toFixed(0)} MB`, g.dingen, g.knopen, g.wezen]);
+  };
+  rij(['', 'de browser', 'het spel', 'beeld', 'dingen', 'in beeld', 'losgeraakt']);
+  await spel.begonnen(); await meet('het beginscherm');
+  if (!o.lopen) for (const nr of [1, 2, 3, 4, 5]) { await begin_bij(spel, nr); await speel(spel); await meet(`hoofdstukje ${nr} is uit`); }
+  else {
+    await begin_bij(spel, 3); await speel(spel, { tot: 'ketel' }); await meet('het kind mag rondlopen');
+    for (let i = 1; i <= +o.lopen; i++) {
+      const naar = i % 2 ? 'plein' : 'werkplaats';
+      for (const eind = Date.now() + 30000; ; await wacht(150)) {
+        const s = await spel.stand(), k = s.knoppen[`uitgang:${naar}`];
+        if (s.plek === naar && !s.wisselt) break;
+        if (Date.now() > eind) throw new Error(`het kind komt niet op ${naar}`);
+        if (k && !s.wisselt) { await spel.tik(op(k)); await wacht(1500); }
+      }
+      if (i % 20 === 0 || i === +o.lopen) await meet(`${i} keer een plek op`);
+    }
+  }
+  await spel.sluit(); fs.rmSync(profiel, { recursive: true, force: true });
+}
+
+const doe = { laden, haperen, geheugen }[wat];
+if (!doe || !bouwen.length) { console.error('zo:  node gereedschap/spel/meet.mjs laden|haperen|geheugen <map van een bouw>'); process.exit(2); }
+await doe().then(() => process.exit(0), (e) => { console.log('MEET FOUT: ' + e.message.split('\n')[0]); process.exit(1); });

@@ -5,18 +5,20 @@ extends RefCounted
 ## kern/letters.json en komen uit het lettertype (gereedschap/streken/). Een sleutel is letter en vorm: "baa_los", "alif_eind".
 ##   Schrijver.romp("baa_los")             de streken van de romp: x naar rechts, y omlaag, 0 = de regel, Alif is 150 hoog (letterhonderdsten)
 ##   Schrijver.puntjes("baa_los")          waar zijn lichtjes horen, van rechts naar links
-##   Schrijver.oordeel("baa_los", lijnen)  wat staat er? {"soort", "letter", "romp" (staat deze romp er?), "puntjes", "horen", "mist"}
-##       goed    het is deze letter
+##   Schrijver.oordeel("baa_los", lijnen)  wat staat er? {"soort", "teken", "letter", "romp" (staat deze romp er?), "puntjes", "horen", "mist"}
+##       goed    het is deze letter, of een van `ook`: `teken` zegt welke
 ##       wacht   de romp staat er, er is nog geen lichtje
 ##       ander   het is een andere letter: `letter` ("noen", "taa")
 ##       zoekt   de romp staat er, maar met zulke puntjes bestaat er geen letter
 ##       stuk    er mist een stuk van de romp: `mist`, als lijnen op de plek waar ze in deze tekening horen
 ##       anders  dit is geen letter      leeg   er staat nog (bijna) niets
+##   Schrijver.streepje(lijnen, vak, 1.0)  staat er een a-streepje boven de letter in `vak`? "goed" "onder" "anders" "leeg"
 ## `lijnen` = per keer dat de vinger neer was een PackedVector2Array, y omlaag; een tikje is een lijn van een punt. Hoe groot en waar maakt niet uit.
 ##
 ## Eerst gaan de kleine losse streken eruit: dat zijn de puntjes. De rest is de romp. Romp en tekening krijgen dezelfde maat, worden over elkaar gelegd en een
 ## beetje gerekt en gekanteld tot ze zo goed mogelijk passen. Dan telt: is elk stuk van de romp er, en is er niet veel dat er niet bij hoort? Volgorde, richting
-## en het aantal streken doen niet mee. De puntjes worden geteld. Een ander aantal is geen fout, het is een andere letter.
+## en het aantal streken doen niet mee. De puntjes worden geteld. Een ander aantal is geen fout, het is een andere letter. Vast aan een buur mag de arm zo lang zijn
+## als het kind wil: die telt niet mee.
 
 const BESTAND := "res://kern/letters.json"
 const N := 36                          ## punten per vorm
@@ -51,6 +53,17 @@ const VER := 75.0                      ## zo ver van de romp en de andere puntje
 const EIND := 24.0                     ## zo dicht bij een eind van de romp: een streek is dan een vervolg, en een tikje van ervoor was zoeken
 const SAMEN := 10.0                    ## twee tikjes zo dicht op elkaar zijn er een
 const DIK := 11.0                      ## zo dik is een puntje; een streepje dat drie keer zo lang is als dik, zijn er twee
+
+## De arm waarmee een letter zijn buur vasthoudt, naast de hoogte van de letter.
+const ARM := {"begin": 1.0, "midden": 1.0, "eind": 0.5}      ## breder dan dit is het arm ...
+const PLAT := 0.42                     ## ... als wat er dan nog uitsteekt niet hoger komt dan dit, van onderen af
+
+## Knoppen van het a-streepje, in letterhonderdsten.
+const STREEP_KORT := 13.0              ## korter is het een tikje
+const STREEP_LANG := 160.0
+const STREEP_RECHT := 0.72             ## zo recht is een streepje: van begin tot eind, naast hoe lang het is
+const STREEP_STEIL := 0.94             ## rechter overeind dan dit is het een Alif (sinus van de hoek)
+const STREEP_OPZIJ := 90.0             ## zo ver naast de letter mag het staan: boven zijn buur is ook goed, want er is er maar een aan de beurt
 
 ## Een romp of een tekening, klaar om te vergelijken: midden op 0, spreiding 1.
 class Vorm:
@@ -112,27 +125,81 @@ static func lees(tekst: String) -> Array[PackedVector2Array]:
 
 # ------------------------------------------------------------------ het oordeel
 
-## `plek` = waar de letter ongeveer verwacht werd: van de maat van romp() naar die van `lijnen`.
-static func oordeel(teken: String, lijnen: Array, plek := Transform2D()) -> Dictionary:
-	var uit := {"soort": "leeg", "letter": "", "romp": false, "puntjes": PackedVector2Array(), "horen": PackedVector2Array(), "mist": []}
+## `plek` = waar de letter ongeveer verwacht werd: van de maat van romp() naar die van `lijnen`. `ook` = wat ook goed is, als sleutels: een andere letter ("noen_los"),
+## of deze letter in een andere vorm ("alif_los" bij "alif_eind"). Een smalle vorm telt daar pas als zijn puntjes er ook staan: anders is een halve Baa er al een.
+static func oordeel(teken: String, lijnen: Array, plek := Transform2D(), ook: Array = []) -> Dictionary:
+	var uit := {"soort": "leeg", "teken": teken, "letter": "", "romp": false, "puntjes": PackedVector2Array(), "horen": PackedVector2Array(), "mist": []}
 	var s := splits(teken, lijnen, plek.get_scale().x)
 	if kader(s["romp"]).size.length() < 0.3 * _van(teken)["groot"] * plek.get_scale().x: return uit
 	uit["puntjes"] = s["puntjes"]
 	var boven := 0
 	for p: Vector2 in s["puntjes"]: boven += int(is_boven(p, s["romp"]))
 	var onder: int = s["puntjes"].size() - boven
-	var d := maak(s["romp"])
+	var romp_ := zonder_arm(teken, s["romp"])
+	var d := maak(romp_)
 	var wie := _welke(teken, d, boven, onder)
 	uit["letter"] = letter_van(wie, boven, onder)
 	if wie != "" and familie(wie) == familie(teken):
 		uit["romp"] = true
-		uit["horen"] = horen(teken, s["romp"])
+		uit["horen"] = horen(teken, romp_)
 		uit["soort"] = "goed" if uit["letter"] == letter(teken) else "ander" if uit["letter"] != "" else "wacht" if boven + onder == 0 else "zoekt"
+		if uit["soort"] in ["goed", "wacht"]: return uit
+	var een := _een_van(ook, maak(s["romp"]), boven, onder) if not ook.is_empty() else ""
+	if een != "":
+		uit.merge({"teken": een, "letter": letter(een), "romp": true, "horen": horen(een, s["romp"]), "soort": "goed" if letter_van(een, boven, onder) == letter(een) else "wacht"}, true)
+		if boven + onder == 0: uit["mist"] = _mist(_van(teken)["vorm"], d, plek, PRECIES)      # of is het toch een begin van wat er gevraagd was?
 		return uit
+	if uit["romp"]: return uit
 	if uit["letter"] == "" or boven + onder == 0:                   # een halve Baa lijkt op een Raa: is het precies een stuk van deze letter, dan gaat dat voor
 		uit["mist"] = _mist(_van(teken)["vorm"], d, plek, BIJNA if uit["letter"] == "" else PRECIES)
 	uit["soort"] = "stuk" if not uit["mist"].is_empty() else "anders" if uit["letter"] in ["", letter(teken)] else "ander"      # dezelfde letter in een andere vorm is het ook niet
 	return uit
+
+## Welke van deze sleutels past het best? "" = geen.
+static func _een_van(ook: Array, d: Vorm, boven: int, onder: int) -> String:
+	var beste := ZEKER
+	var wie := ""
+	if d == null: return wie
+	for t: String in ook:
+		var klopt := letter_van(t, boven, onder) == letter(t)
+		if not klopt and (boven + onder > 0 or vorm(t) != "los"): continue
+		var x := _past(t, d) + (0.0 if klopt else MARGE)
+		if x < beste:
+			beste = x
+			wie = t
+	return wie
+
+## De romp zonder de arm naar zijn buur: vooraan en in het midden gaat die naar links, en achteraan komt hij van rechts.
+static func zonder_arm(teken: String, romp_: Array) -> Array:
+	var v := vorm(teken)
+	var k := kader(romp_)
+	if not ARM.has(v) or k.size.x <= ARM[v] * k.size.y: return romp_
+	var rechts := v == "eind"
+	var grens: float = k.position.x + ARM[v] * k.size.y if rechts else k.end.x - ARM[v] * k.size.y
+	var uit := []
+	for l: PackedVector2Array in romp_:
+		var deel := PackedVector2Array()
+		for p in l:
+			if p.x > grens if rechts else p.x < grens:
+				if p.y < k.end.y - PLAT * k.size.y: return romp_             # wat daar uitsteekt gaat omhoog: dat hoort bij de letter, zoals bij een losse Baa
+				if deel.size() > 1: uit.append(deel)
+				deel = PackedVector2Array()
+			else: deel.append(p)
+		if deel.size() > 1: uit.append(deel)
+	return uit if not uit.is_empty() else romp_
+
+## Staat er een a-streepje boven de letter? `vak` = waar die letter staat, `schaal` = hoeveel een letterhonderdste daar is. Schuin, plat, dun of wat krom: het is allemaal
+## goed, als het maar een streepje is, en erboven.
+static func streepje(lijnen: Array, vak: Rect2, schaal := 1.0) -> String:
+	var l := PackedVector2Array()
+	for x: PackedVector2Array in lijnen: if lengte(x) > lengte(l): l = x
+	var lang := lengte(l) / schaal
+	if lang < STREEP_KORT: return "leeg"
+	var k := kader([l])
+	var ver := l[0].distance_to(l[-1]) / schaal
+	if lang > STREEP_LANG or ver < STREEP_RECHT * lang or absf(l[-1].y - l[0].y) / schaal > STREEP_STEIL * ver: return "anders"
+	if absf(k.get_center().x - vak.get_center().x) > vak.size.x * 0.5 + STREEP_OPZIJ * schaal: return "anders"
+	return "goed" if k.get_center().y < vak.position.y + vak.size.y * 0.35 else "onder" if k.get_center().y > vak.end.y - vak.size.y * 0.2 else "anders"
 
 ## Welke romp staat er? Goed is goed, tenzij een andere duidelijk beter past. "" = geen.
 static func _welke(teken: String, d: Vorm, boven: int, onder: int) -> String:

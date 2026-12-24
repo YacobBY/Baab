@@ -3,16 +3,35 @@ class_name PratendPortret
 extends Control
 ## Het hoofd van wie er praat: de mond beweegt zolang `praat` waar is, het knippert en ademt, en `hop()` laat het opspringen.  (Naar Leesspel.)
 ##   p.zet("stip", "blij")
+##   p.zet_ding(Platen.ding("werkplaats", "fornuis#uit"))      een ding dat iets fluistert: het staat er zelf, en trilt een beetje als het praat
+##   PratendPortret.plaat("nabil")                             zijn vel in beeld/dieren; is dat er (nog) niet, dan dat van de olifant
 
 const MONDEN := [1, 2, 1, 0, 2, 1, 0]
 const MOND_S := 0.11
 const BREED := 88
 const HOOG := 97
 
-## Wie is wie: id -> {"naam", "portret" (vel in beeld/portretten), "plaat" (vel in beeld/dieren)}.
+## Wie is wie: id -> {"naam", "portret" (vel in beeld/portretten), "plaat" (vel in beeld/dieren)}. Achter een @ staat hoe hij er nu uitziet.
 static var figuren := {
 	"stip": {"naam": "Stip", "portret": "muis", "plaat": "muis"},
+	"baba": {"naam": "Baba", "portret": "baba", "plaat": "baba"},
+	"rana": {"naam": "Rana", "portret": "rana", "plaat": "rana"},
+	"nabil": {"naam": "Nabil", "portret": "nabil", "plaat": "nabil"},
+	"nabil@kaal": {"naam": "Nabil", "portret": "nabil@kaal", "plaat": "nabil@kaal"},      # zonder zijn pet
 }
+const INVAL := "olifant"         ## wie nog geen eigen plaat heeft
+
+## Zijn vel in beeld/dieren: dat van hoe hij er nu uitziet, anders zijn gewone, en anders zolang de olifant.
+static func plaat(id: String) -> String:
+	var p := str(figuren.get(id, {}).get("plaat", id))
+	for q: String in [p, p.get_slice("@", 0)]: if Platen.heeft("dieren", q + "/rust/0"): return q
+	return INVAL
+
+## Zijn vel in beeld/portretten; "" = er is geen portret van hem, en dan staat er niemand naast de ballon.
+static func portret(id: String) -> String:
+	var p := str(figuren.get(id, {}).get("portret", ""))
+	for q: String in [p, p.get_slice("@", 0)]: if q != "" and Platen.heeft("portretten", q + "/neutraal/0"): return q
+	return ""
 
 var wie := ""
 var gevoel := "neutraal"
@@ -22,6 +41,7 @@ var praat := false:
 		praat = w
 ## Er wordt geluisterd: het hoofd komt een stukje omhoog en houdt de ogen open.
 var luistert := false
+var _ding: Platen.Plaat           ## geen hoofd maar een ding
 var _plaat := TextureRect.new()
 var _rek := 0.0
 var _tijd := 0.0
@@ -42,6 +62,12 @@ func _init() -> void:
 func zet(wie_: String, gevoel_ := "neutraal") -> void:
 	wie = wie_
 	gevoel = gevoel_
+	_ding = null
+	_teken()
+
+func zet_ding(q: Platen.Plaat) -> void:
+	wie = ""
+	_ding = q
 	_teken()
 
 func maat(pixel: float) -> void:
@@ -63,9 +89,10 @@ func _process(delta: float) -> void:
 	_teken()
 
 func _teken() -> void:
-	var n := str(figuren.get(wie, {}).get("portret", ""))
-	_plaat.visible = n != "" and Platen.heeft("portretten", n + "/neutraal/0")
+	var n := portret(wie) if _ding == null else ""
+	_plaat.visible = n != "" or _ding != null
 	if not _plaat.visible: return
+	if _ding != null: return _teken_ding()
 	var stand: Variant = 0
 	if praat: stand = MONDEN[int(_mond / MOND_S) % MONDEN.size()]
 	elif _knipper < 0.0: stand = "dicht"
@@ -76,3 +103,10 @@ func _teken() -> void:
 	_plaat.size = q.maat() * _pixel
 	var adem := 1.0 if (stand is int and stand > 0) or (not praat and fmod(_tijd, 2.4) > 1.5) else 0.0
 	_plaat.position = Vector2(0, 7.0 - roundf(_op + adem + _rek)) * _pixel
+
+## Midden in het vak, met zijn voet onderaan. Is het hoger, dan zie je de bovenkant.
+func _teken_ding() -> void:
+	_plaat.texture = _ding.tex
+	_plaat.size = _ding.maat() * _pixel
+	var tril := roundf(absf(sin(_tijd * 11.0)) * 2.0) if praat and not Hoofd.rust else 0.0
+	_plaat.position = Vector2(roundf((size.x - _plaat.size.x) * 0.5), maxf(2.0, size.y - _plaat.size.y - 3.0) - tril - _op)

@@ -6,12 +6,24 @@ extends Node
 ##   Staat.thuis("baa")   Staat.is_thuis("baa")             letters die thuis zijn: een speldje op de tas
 ##   Staat.stel_in("ondertitel", "regel")                   instellingen, voor "Voor grote mensen"
 ##   Staat.tel("roep_meteen")                               tellen voor de maker, alleen op dit toestel
+##   Staat.begin_van(3)                                     hoofdstukje 3 van voren af aan: de letters thuis en de tas zoals ze daar beginnen
+##   Staat.leg_vast({...})   Staat.kies(3)                  waar het kind is midden in een hoofdstukje (kern/regie/reis.gd), en dat weer tevoorschijn halen
 signal veranderd()
 signal instelling_veranderd(naam: String, waarde: Variant)
 
 const BESTAND := "user://baab.json"
 const VERSIE := 1
-const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis": [], "geschreven": {}, "gelezen": {}, "instellingen": {}, "geteld": {}, "vlaggen": {}, "gebleven": {}, "laatst": 0}
+const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis": [], "geschreven": {}, "gelezen": {}, "instellingen": {}, "geteld": {}, "vlaggen": {}, "gebleven": {}, "bewaard": {}, "laatst": 0}
+
+## Wat er aan het begin van elk hoofdstukje al is (docs/VERHAAL.md). `over` = wat er nog in de tas mag zitten van eerder: de pet als het kind hem vond, bananen
+## die niemand opat.
+const BEGIN := {
+	1: {"thuis": [], "tas": [], "over": []},
+	2: {"thuis": ["baa", "alif"], "tas": ["verf", "thee"], "over": ["pet"]},
+	3: {"thuis": ["baa", "alif", "noen"], "tas": ["thee", "kwast"], "over": ["bananen"]},
+	4: {"thuis": ["baa", "alif", "noen", "raa"], "tas": ["kwast"], "over": ["bananen"]},
+	5: {"thuis": ["baa", "alif", "noen", "raa"], "tas": ["kwast"], "over": ["bananen"]},
+}
 
 var plek := ""                    ## waar je nu bent (de wereld zet dit)
 var gegevens := LEEG.duplicate(true)
@@ -30,11 +42,32 @@ func laad() -> void:
 	if json.parse(FileAccess.get_file_as_string(BESTAND)) != OK or not json.data is Dictionary:
 		push_warning("Staat: %s is onleesbaar; het spel begint opnieuw" % BESTAND)
 		return
-	gegevens = LEEG.duplicate(true).merged(json.data, true)
+	var al: Dictionary = json.data
+	for k: String in HOORT: if al.has(k) and not _past(al[k], HOORT[k]):
+		push_warning("Staat: '%s' in %s ziet er vreemd uit; dat stuk begint opnieuw" % [k, BESTAND])
+		al.erase(k)
+	gegevens = LEEG.duplicate(true).merged(al, true)
 	gegevens["hoofdstuk"] = int(gegevens["hoofdstuk"])
 	var klaar := {}                                      # uit een bestand komt 1 terug als 1.0, en dan is `1 in klaar` niet waar
 	for nr: Variant in gegevens["klaar"]: klaar[int(nr)] = true
 	gegevens["klaar"] = klaar.keys()
+	var g: Dictionary = gegevens["gebleven"]             # de eerste uitgaven schreven bij hoofdstukje 1 niet op wat er in de tas zat en wie er thuis was: dat was toen wat er nu staat
+	if not g.is_empty(): for soort: String in ["tas", "thuis"]: if not g.has(soort): g[soort] = gegevens[soort].duplicate()
+
+## Zo hoort het bestand eruit te zien, als voorbeeld. Een half bestand, of een van een andere uitgave: wat niet past is er dan niet, en de rest blijft. Anders loopt het spel er
+## straks op vast, midden in het verhaal.
+const MIDDENIN := {"hoofdstuk": 1.0, "tot": "", "s": 1.0, "af": [""], "plek": "", "tas": [""], "thuis": [""], "dieren": {"": {}}, "beelden": {"": ["", true]}, "dicht": {"": [""]}, "boten": {"": {"nr": 1.0, "lading": ""}}}
+const HOORT := {"versie": 1.0, "hoofdstuk": 1.0, "klaar": [1.0], "tas": [""], "thuis": [""], "geschreven": {"": {"": 1.0}}, "gelezen": {"": 1.0}, "instellingen": {"ondertitel": "", "achtergrond": true},
+	"geteld": {"": 1.0}, "vlaggen": {"": true}, "gebleven": MIDDENIN, "bewaard": {"": MIDDENIN}, "laatst": 1.0, "wakker": {"": {"": 1.0}}, "eigen_borden": {"": {}}}
+
+## Lijkt dit op het voorbeeld? In een rij zegt het laatste hoe de rest eruitziet, en in een doos zonder namen ("") het enige. In een doos met namen moet kloppen wat er is.
+static func _past(wat: Variant, voorbeeld: Variant) -> bool:
+	if wat is Array and voorbeeld is Array:
+		return (wat.size() >= voorbeeld.size() - 1) and range(wat.size()).all(func(i: int) -> bool: return _past(wat[i], voorbeeld[mini(i, voorbeeld.size() - 1)]))
+	if wat is Dictionary and voorbeeld is Dictionary:
+		if voorbeeld.has(""): return wat.values().all(func(w: Variant) -> bool: return _past(w, voorbeeld[""]))
+		return voorbeeld.keys().all(func(k: String) -> bool: return not wat.has(k) or _past(wat[k], voorbeeld[k]))
+	return typeof(wat) == typeof(voorbeeld) or wat is int and voorbeeld is float
 
 ## Bewaren gaat vanzelf, hoogstens een keer per beeld.
 func _merk() -> void:
@@ -69,6 +102,14 @@ func pak(ding: String) -> void:
 	gegevens["tas"].append(ding)
 	_merk()
 
+## Iets in de tas wordt iets anders, op dezelfde plek: de lege ketel een volle.
+func ruil(was: String, wordt: String) -> void:
+	var i: int = gegevens["tas"].find(was)
+	if i < 0: return pak(wordt)
+	if wordt in gegevens["tas"]: gegevens["tas"].remove_at(i)
+	else: gegevens["tas"][i] = wordt
+	_merk()
+
 func heeft(ding: String) -> bool: return ding in gegevens["tas"] or bool(gegevens["vlaggen"].get(ding, false))
 
 func geef(ding: String) -> void:
@@ -89,6 +130,45 @@ func stel_in(naam: String, waarde: Variant) -> void:
 func tel(naam: String, erbij := 1.0) -> void:
 	gegevens["geteld"][naam] = float(gegevens["geteld"].get(naam, 0.0)) + erbij
 	_merk()
+
+# ------------------------------------------------------------------ midden in een hoofdstukje
+
+## Hoofdstukje `nr` begint van voren af aan: ook voor wie het nog eens speelt, of er een oversloeg. Wat het kind kan schrijven blijft onthouden.
+func begin_van(nr: int) -> void:
+	var b: Dictionary = BEGIN[clampi(nr, 1, BEGIN.size())]
+	var over: Array = gegevens["tas"].filter(func(d: String) -> bool: return d in b["over"])
+	gegevens["thuis"] = b["thuis"].duplicate()
+	gegevens["tas"] = b["tas"] + over
+	if int(gegevens["gebleven"].get("hoofdstuk", 0)) == nr: gegevens["gebleven"] = {}
+	_merk()
+
+## Tot hier is het af: {"hoofdstuk": 3, "tot": "ketel", ...}. Gaat het kind nu weg, dan gaat het hier straks verder.
+func leg_vast(waar: Dictionary) -> void:
+	kies(int(waar["hoofdstuk"]))
+	gegevens["gebleven"] = waar
+	bewaar()
+
+## Wat er van hoofdstukje `nr` bewaard is ligt nu in `gebleven`; was het kind ook midden in een ander, dan blijft dat bewaard voor straks.
+func kies(nr: int) -> void:
+	var g: Dictionary = gegevens["gebleven"]
+	var was := int(g.get("hoofdstuk", 0))
+	if was == nr: return
+	if was > 0: gegevens["bewaard"][str(was)] = g
+	gegevens["gebleven"] = gegevens["bewaard"].get(str(nr), {})
+	gegevens["bewaard"].erase(str(nr))
+
+## Naar dit hoofdstukje gaat de deur op het beginscherm: waar het kind het laatst midden in zat, en anders het eerste dat nog niet uit is.
+func waar_verder() -> int:
+	var g := int(gegevens["gebleven"].get("hoofdstuk", 0))
+	return g if g > 0 else int(gegevens["hoofdstuk"])
+
+## Het hoofdstukje is uit: er is niets meer om naar terug te gaan, en het volgende raampje gaat open.
+func uit(nr: int) -> void:
+	kies(nr)
+	gegevens["gebleven"] = {}
+	if not nr in gegevens["klaar"]: gegevens["klaar"].append(nr)
+	gegevens["hoofdstuk"] = maxi(int(gegevens["hoofdstuk"]), nr + 1)
+	bewaar()
 
 # ------------------------------------------------------------------ letters
 
