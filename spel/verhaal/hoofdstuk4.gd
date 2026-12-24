@@ -2,10 +2,10 @@
 extends RefCounted
 ## Hoofdstukje 4. Het dak: de hut van Rana. Wat er gebeurt staat in docs/VERHAAL.md. Alles speelt op een plek, laat in de middag; aan het eind wordt het donker.
 ## Elk stuk is een taak: gaat het kind na zo'n stuk weg, dan gaat het daar straks verder. Bij het bord van de hut kan dat ook na elke letter.
-## Vier keer wacht het verhaal op een tik (een bootje, de toeter, Rana, het roepbord). Dan kan het kind ook rondkijken: zie _grapjes().
+## Zes keer wacht het verhaal op een tik (een bootje, de toeter, Rana, het roepbord, het luik, een glas thee). Dan kan het kind ook rondkijken: zie _grapjes().
 
-const LADING := {"alif": "knijpers", "noen": "kussens"}      ## wat elk bootje brengt ...
-const WACHT := {"alif": 0, "noen": 1}                        ## ... en waar het wacht (`boot` in dak.json)
+const LADING := {"baa": "knijpers", "noen": "kussens"}       ## wat elk bootje brengt ...
+const WACHT := {"baa": 1, "noen": 0}                         ## ... en waar het wacht (`boot` in dak.json). Zo varen ze aan het eind weg zonder elkaar in de weg te zitten
 const BOL := 0.9                       ## zo groot is een zeil waar het kind iets mee kan: dan is de letter van ver te lezen, en past er een vinger op
 const VAART_S := 2.4
 const KNIJPERS := [Vector2(29, 224), Vector2(57, 225), Vector2(72, 223)]      ## hier komen er drie bij op de waslijn, in kunstpixels
@@ -14,15 +14,17 @@ const BIJ_DE_TOETER := {"speler": [116, 300], "maatje": [160, 290]}
 const ONDER_HET_BORD := {"speler": [152, 349], "rana": [96, 346]}      ## het kind leest: Rana en jij staan helemaal vooraan, onder de plank van Stip
 const BIJ_DE_HUT := {"speler": [112, 304], "rana": [64, 300]}
 const BIJ_HET_ROEPBORD := Vector2(160, 304)      ## van dichtbij past er hier naast de grote letter van je tas maar een: dat ben jij. Stip komt achter je staan, en is dan uit beeld
-const BIJ_HET_LUIK := {"speler": [148, 306], "maatje": [104, 298], "rana": [193, 308]}
+const BIJ_HET_LUIK := {"speler": [152, 306], "maatje": [192, 304], "rana": [100, 300]}       ## er klopt iemand: Stip staat ernaast, en wijst het luik aan zonder iets te bedekken ...
+const BOVEN_AAN_DE_TRAP := {"speler": [150, 306], "maatje": [106, 298], "rana": [193, 308]}      ## ... en dan rent Rana naar haar vader
 const OM_HET_BLAD := {"speler": [172, 347], "maatje": [72, 345], "rana": [66, 298]}      ## in een kring om de thee; Baba komt erbij en schenkt
+const AAN_HET_BLAD := {"speler": [141, 295], "rana": [87, 295]}                          ## en dan drinken jij en Rana, elk aan een kant: met je mond net boven je glas
 const AAN_DE_RAND := {"speler": [188, 299], "maatje": [146, 292], "rana": [64, 300]}      ## en dan kijken ze over zee, met Baba op zijn eigen plek. Zo begint hoofdstukje 5 ook
 const HET_BLAD := Vector2(113, 298)    ## het midden van het theeblad ...
 const UIT_DE_HUT := Vector2(56, 276)   ## ... en daar komt het vandaan
 const SCHENKT := Vector2(141, 300)     ## hier staat Baba dan: de tuit van zijn theepot hangt boven het glas ...
 const NAAST_HET_BLAD := Vector2(164, 300)      ## ... en hier als er een letter bij komt
 const TAA := Vector2(108, 283)         ## die kijkt omhoog, half achter de glazen
-const LANTAARNS := [[122, 195, -10], [188, 193, 12]]         ## bootjes in de nacht: x, y, en hoe ver ze intussen afdrijven
+const UITVAREN_S := 5.6                ## s: zo lang varen de bootjes uit, het donker in, tot je alleen hun lantaarn nog ziet
 
 var r: Regie
 var kop: Kijkgat.Stuk                  ## Rana's oren boven haar laken, of haar kop uit de kussens
@@ -31,11 +33,12 @@ var _in_de_lucht := false              ## Rana springt net over haar laken, of d
 func speel(regie: Regie) -> void:
 	r = regie
 	r.plekken = {"dak": _dak}
-	r.sluit("werkplaats", "rana_niet_weggaan")
+	r.sluit("werkplaats", "rana_niet_weggaan" if not r.is_af("klopt") else [])
+	_van_de_vorige_uitgave()
 	await r.begin("dak")
 	await r.taken([
 		r.taak("hallo", "dak", "vanzelf", _hallo),
-		r.taak("bootje", "dak", ["bootje:alif", "bootje:noen"], _bootje, ["hint_naar_de_zee", "hint_bootje_met_de_mand"]).na("hallo").zegt("rana_mijn_knijpers"),
+		r.taak("bootje", "dak", ["bootje:baa", "bootje:noen"], _bootje, ["hint_naar_de_zee", "hint_bootje_met_de_mand"]).na("hallo").zegt("rana_mijn_knijpers"),
 		r.taak("nog_een_bootje", "dak", "vanzelf", _nog_een_bootje).na("bootje"),
 		r.taak("van_wie", "dak", "vanzelf", _van_wie).na("nog_een_bootje"),
 		r.taak("toeter", "dak", "tik:toeter", _toeter, ["hint_bij_het_trapgat", "hint_koperen_hoorn"]).na("van_wie").zegt("de_toeter_zegt").gloeit(),
@@ -44,10 +47,19 @@ func speel(regie: Regie) -> void:
 		r.taak("geheim", "dak", "vanzelf", _geheim).na("hutbord"),
 		r.taak("wekken", "dak", "tik:roepbord", _wekken, ["hint_bij_het_trapgat", "hint_bij_het_grote_bord"]).na("geheim").zegt("dit_is_het_roepbord").gloeit(),
 		r.taak("roepbord", "dak", "vanzelf", _roepbord).na("wekken"),
-		r.taak("baba", "dak", "vanzelf", _baba).na("roepbord"),
+		r.taak("klopt", "dak", "vanzelf", _klopt).na("roepbord").tenzij(r.is_af.bind("baba")),
+		r.taak("baba", "dak", "tik:luik", _baba, ["hint_bij_het_trapgat"]).na("klopt").zegt("baba_ik_kom_zo").gloeit().anders_vanzelf(),
 		r.taak("thee", "dak", "vanzelf", _thee).na("baba"),
-		r.taak("donker", "dak", "vanzelf", _donker).na("thee")])
+		r.taak("slok", "dak", ["tik:theeblad", "dier:rana"], _slok).na("thee").zegt("rana_thee_op_het_dak").gloeit().anders_vanzelf(),
+		r.taak("donker", "dak", "vanzelf", _donker).na("slok")])
 	await r.slot()
+
+## Eerst stond Alif op het zeil van het bootje met de knijpers, en lagen ze andersom. Wie dat toen al binnenriep hoeft het nu niet nog eens te doen.
+func _van_de_vorige_uitgave() -> void:
+	var binnen: Dictionary = r.reis.haven.binnen
+	if binnen.has("dak/alif"): binnen["dak/baa"] = binnen["dak/alif"]
+	binnen.erase("dak/alif")
+	for l: String in LADING: if _is_binnen(l): binnen["dak/" + l]["nr"] = WACHT[l]
 
 # ------------------------------------------------------------------ het dak
 
@@ -61,7 +73,22 @@ func _dak() -> void:
 		var b := r.zet_bootje(l, LADING[l], WACHT[l], false)
 		if b != null and not _is_binnen(l): b.zet_groot(BOL)
 	if not r.is_af("hallo"): _oren()
+	r.wereld.uitgang.connect(func(_u: String) -> void: r.wachten.getikt("tik", "luik"))      # wie er vlak voor op de tegels tikt bedoelt het luik
+	r.wereld.sta_bij("luik", Platen.van_plek(r.wereld.plek, Vector2(BIJ_HET_LUIK["speler"][0], BIJ_HET_LUIK["speler"][1])))
+	r.wereld.sta_bij("theeblad", Platen.van_plek(r.wereld.plek, Vector2(OM_HET_BLAD["speler"][0], OM_HET_BLAD["speler"][1])))
+	for q: Array in [["stip_luik", BIJ_HET_LUIK["maatje"]], ["stip_theeblad", OM_HET_BLAD["maatje"]]]:      # daar staat ze al, en van daar wijst ze het ook aan
+		var v := Platen.van_plek(r.wereld.plek, Vector2(q[1][0], q[1][1]))
+		r.wereld.plek["staan"][q[0]] = [v.x, v.y, 0]
+	if r.is_af("klopt") and not r.is_af("baba"): _hier_was_het(BIJ_HET_LUIK, "luik")
+	elif r.is_af("thee") and not r.is_af("slok"): _hier_was_het(OM_HET_BLAD, "thee")
 	_lonk()
+
+## Het kind komt terug terwijl het verhaal hier van dichtbij op een tik wachtte: dan staat iedereen er weer zo.
+func _hier_was_het(waar: Dictionary, zoom: String) -> void:
+	for wie: String in waar: if _dier(wie) != null: _dier(wie).zet_neer(Platen.van_plek(r.wereld.plek, Vector2(waar[wie][0], waar[wie][1])))
+	r.zoom(zoom)
+	r.wereld._zoom.x = r.wereld._zoom.z
+	r.wereld._zet_camera()
 
 ## Wat er gebeurt als het kind zomaar ergens op tikt. `toeter`: hij is nu van het kind, en het mag erop spelen zo lang het wil.
 func _grapjes(toeter: bool) -> void:
@@ -111,7 +138,7 @@ func _tevoorschijn() -> void:
 	await _sprong(_achter_het_laken(), rana.voet(), 24.0, 0.5, func(_d: float) -> String: return "springt")
 	r.hoor("stap_steen")
 
-## Een bootje of Rana kan niet gloeien. Wacht het verhaal daarop, dan springt het bootje af en toe op, of zwaait ze.
+## Een bootje of Rana kan niet gloeien. Wacht het verhaal daarop, dan springt het bootje af en toe op, of zwaait ze. En wacht het op het luik, dan klopt Baba nog eens.
 func _lonk() -> void:
 	var k := 0
 	while r.op_plek():
@@ -120,7 +147,8 @@ func _lonk() -> void:
 		k += 1
 		match str(r._wacht["wat"]):
 			"dier:rana": if k % 3 == 0: _doe("rana", "wuif", 1100)
-			"bootje:alif":
+			"luik": if k % 3 == 0: _klop()
+			"bootje:baa":
 				var b := _boot(LADING.keys()[k % 2])
 				if b == null or _is_binnen(b.letter): continue
 				b.hop()
@@ -194,7 +222,7 @@ func _sprong(van: Vector2, naar: Vector2, hoog: float, s: float, hoe: Callable) 
 func _schuifelt(naar: Vector2, s: float) -> void:
 	var baba := _dier("baba")
 	if baba == null: return
-	if not Hoofd.rust:
+	if not Hoofd.rust and baba.voet().distance_to(naar) > 2.0:
 		var van: Vector2 = baba.voet()
 		var stapjes := maxi(1, roundi(van.distance_to(naar) / 14.0))
 		var stap := [0]
@@ -211,6 +239,8 @@ func _schuifelt(naar: Vector2, s: float) -> void:
 		baba.sta_af()
 	baba.zet_neer(Platen.van_plek(r.wereld.plek, naar))
 	r.houding("baba", "kijk")
+
+func _baba_op_zijn_plek() -> void: await _schuifelt(Platen.op_plek(r.wereld.plek, r.wereld.staplek("baba").x, r.wereld.staplek("baba").y), 1.3)
 
 ## Een plaatje vliegt met een boog over het dak (kunstpixels), voor alles langs. `leeg`: het is het theeblad, en er zit nog niets in de glazen.
 func _vliegt(tex: Texture2D, van: Vector2, naar: Vector2, s := 0.55, leeg := false) -> void:
@@ -271,7 +301,7 @@ func _hallo() -> void:
 
 func _bootje() -> void:
 	r.hoor("plonsje", -6.0)
-	await _zwaai(r.wachten._op if LADING.has(r.wachten._op) else "alif", ["ze_zijn_ver"])
+	await _zwaai(r.wachten._op if LADING.has(r.wachten._op) else "baa", ["ze_zijn_ver"])
 
 ## Komt het kind net terug in het spel, dan hoort het eerst weer dat het bootje ver weg is.
 func _nog_een_bootje() -> void: await _zwaai("", ["ze_zijn_ver"] if r.stappen.size() == 1 else [])
@@ -290,6 +320,7 @@ func _zwaai(eerst: String, zinnen: Array) -> void:
 	await _beeld_ligt_stil()
 	var l: String = await r.schrijf_een_van(over, "pijlen", "lucht", ["zwaai_met_de_letter"])
 	if l == "" or r.gestopt: return
+	await r.zeg("roep_zijn_naam")                            # hij hangt groot in de lucht. Zonder deze vraag ging het oor open en wist niemand waarvoor
 	await r.meeroepen(l)
 	var b := _boot(l)
 	if r.gestopt or b == null: return
@@ -307,7 +338,7 @@ func _zwaai(eerst: String, zinnen: Array) -> void:
 	if r.gestopt: return
 	b.lading = "leeg"
 	r.reis.haven.binnen["dak/" + l]["lading"] = "leeg"
-	if l == "alif": await _knijpers()
+	if l == "baa": await _knijpers()
 	else: await _kussens()
 	r.zoom("")
 
@@ -440,9 +471,9 @@ func _hutbord() -> void:
 	await r.fluister("ranaa", "rana")
 	_ga_staan(ONDER_HET_BORD)
 	var al := range(3).filter(func(i: int) -> bool: return r.is_af("hutbord_%d" % i)).size()
-	if al < 3: await r.schrijf_bord("ranaa", {"hulp": "pijlen", "streepje": "pijlen", "al": al, "na": func(i: int) -> void: r.af("hutbord_%d" % i),
-		"zinnen": [["ra_wie_hoor_je"], ["na_wie_hoor_je"], ["raa_geeft_geen_hand", "en_nu_lang_naa"]]})
-	else: r.toon_bord("ranaa", ["goud", "goud", "goud"])      # het schreef alles al, en ging toen weg
+	if not await r.schrijf_bord("ranaa", {"hulp": "pijlen", "streepje": "pijlen", "al": al, "na": func(i: int) -> void: r.af("hutbord_%d" % i),
+		"zinnen": [["ra_wie_hoor_je"], ["na_wie_hoor_je"], ["raa_geeft_geen_hand", "en_nu_lang_naa"]]}): return
+	if al == 3: await r.zeg("die_ken_je_allemaal")           # het schreef alles al, en ging toen weg: dan moet iemand vragen om het te lezen
 	await r.lees("ranaa", false)
 	if r.gestopt: return
 	r.sluit_bord()
@@ -507,11 +538,15 @@ func _dreun() -> void:
 
 # ------------------------------------------------------------------ 8 en 9. Baba komt de trap op
 
-func _baba() -> void:
+func _klop() -> void: r.toon("luik", [{"geluid": "klop"}, {"schud": 1, "ms": 320}])
+
+## Er klopt iemand onder tegen het luik. Hij wacht tot het kind het voor hem opendoet.
+func _klopt() -> void:
+	r.sluit("werkplaats")                                    # "Niet weggaan!" hoort hier niet meer: nu wil er juist iemand binnen
 	r.zoom("")
 	_ga_staan(BIJ_HET_LUIK)
 	for zin: String in ["baba_ik_kom_zo", "baba_is_het_hoog"]:      # er klopt iemand, en dan pas hoor je wie het is
-		r.toon("luik", [{"geluid": "klop"}, {"schud": 1, "ms": 320}])
+		_klop()
 		_kijk("luik")
 		await r.pauze(0.6)
 		await r.zeg(zin)
@@ -520,7 +555,13 @@ func _baba() -> void:
 	_kijk("speler", ["maatje"])
 	await r.zeg("het_is_best_hoog")
 	if r.gestopt: return
-	r.zoom("roepbord")
+	r.zoom("luik")
+	_kijk("luik")
+
+func _baba() -> void:
+	await _uitgespeeld()
+	if r.gestopt: return
+	_ga_staan(BOVEN_AAN_DE_TRAP)
 	r.hoor("luik_open")
 	r.beeld("luik", "luik#open")
 	_kijk("luik", ["speler", "maatje", "rana"])
@@ -572,18 +613,42 @@ func _thee() -> void:
 	await _zeg_en("twee_glazen", _schuifelt.bind(NAAST_HET_BLAD, 0.6))
 	_kijk("theeblad", ["baba"])
 	await _taa()
-	_doe("rana", "hap", 1500)
-	r.hoor("hap", -8.0)
-	await r.pauze(0.6)
-	r.zoom("")
-	await r.pauze(0.9)
+	_kijk("theeblad")
+	await r.zeg("rana_thee_op_het_dak")                      # "Kom!"
+
+## Het kind pakt zijn glas, en Rana het andere. Ze drinken samen, elk aan een kant van het blad. Baba maakt plaats, en gaat weer bij het luik staan.
+func _slok() -> void:
+	await _uitgespeeld()
+	if not r.op_plek(): return
+	r.hoor("tinkel")
+	var glazen := _zet_glazen([1.0, 1.0])
+	await _samen(_ga_staan.bind(AAN_HET_BLAD), _baba_op_zijn_plek)
+	for q: Array in [["speler", 3], ["rana", 0]]: if _dier(q[0]) != null: _dier(q[0]).draai(q[1])
+	await _zeg_en("vol_niet_morsen", func() -> void:
+		await r.pauze(0.9)
+		for keer in 2:
+			if r.gestopt or not is_instance_valid(glazen): return
+			_doe("speler", "hap1", 620)
+			_doe("rana", "hap", 620)
+			r.hoor("slok", -4.0)
+			var t := glazen.create_tween()
+			t.tween_method(func(d: float) -> void: glazen.vol.fill(1.0 - (keer + d) * 0.3), 0.0, 1.0, 0.45)
+			await r.pauze(0.8))
+	for wie: String in AAN_HET_BLAD: _doe(wie, "blij", 700)
+	await r.pauze(0.4)
+
+func _zet_glazen(vol: Array[float]) -> Glazen:
+	for n: Node in r.wereld.toneel().get_children(): if n is Glazen: n.queue_free()
+	var glazen := Glazen.new()
+	glazen.vol = vol
+	glazen.z_index = r.wereld.ding("theeblad")["s"].z_index + 1
+	r.wereld.toneel().add_child(glazen)
+	return glazen
 
 ## Baba schenkt in: eerst het glas bij hem, dan het andere. Ze lopen vol, en dampen.
 func _schenkt() -> void:
 	if not r.op_plek(): return
-	var glazen := Glazen.new()
-	glazen.z_index = r.wereld.ding("theeblad")["s"].z_index + 1
-	r.wereld.toneel().add_child(glazen)
+	var glazen := _zet_glazen([0.0, 0.0])
 	await _beeld_ligt_stil()
 	r.hoor("thee_schenk")
 	for i in Glazen.THEE.size():
@@ -657,7 +722,7 @@ func _donker() -> void:
 	r.houding("baba", "staartwijs")
 	await r.zeg("baba_stad_blijft_donker")
 	r.houding("baba", "")
-	_lantaarns()
+	_lantaarns()                                             # dat zijn ze: de bootjes van daarnet, en alle andere
 	_naar_zee()
 	await _zeg_en("rana_daar_varen_de_bootjes", func() -> void:
 		await r.pauze(0.2)
@@ -671,13 +736,10 @@ func _donker() -> void:
 	r._tussendoor.clear()                                    # dat was het laatste woord: wie er intussen nog aangetikt werd zegt niets meer
 	_ga_staan(AAN_DE_RAND)                                   # en liep het kind nog wat rond, dan staan ze nu weer netjes bij elkaar
 
-## Ze lopen naar de rand van het dak, en kijken over zee: Baba eerst, dan jij, en Stip om het theeblad heen.
+## Ze lopen naar de rand van het dak, en kijken over zee: Baba staat er al, en Stip gaat om het theeblad heen. Wat er in de glazen zit ziet in het donker niemand meer.
 func _naar_de_rand() -> void:
-	var w := r.wereld
-	_schuifelt(Platen.op_plek(w.plek, w.staplek("baba").x, w.staplek("baba").y), 1.4)
-	_ga_staan({"rana": AAN_DE_RAND["rana"]})
+	_ga_staan({"rana": AAN_DE_RAND["rana"], "speler": AAN_DE_RAND["speler"]})
 	await _ga_staan({"maatje": [130, 344]})
-	_ga_staan({"speler": AAN_DE_RAND["speler"]})             # dan is Baba al voorbij
 	await _ga_staan({"maatje": AAN_DE_RAND["maatje"]})
 	_naar_zee()
 
@@ -686,55 +748,46 @@ func _zon_onder() -> void:
 	if not r.op_plek(): return
 	var doek: Node2D = r.wereld.toneel()
 	r.hoor("bootje_vaart")
-	for l: String in LADING: if _boot(l) != null:
-		var weg: Array = r.kade["boot"]["vaart"][WACHT[l]].duplicate()
-		weg.reverse()
-		_boot(l).vaar(weg, 3.2)
+	for l: String in LADING: _vaart_uit(l)
 	if not Hoofd.rust: doek.create_tween().tween_property(doek, "modulate", Color(1.0, 0.8, 0.66), 1.8)
 	await r.pauze(1.9)
 	if r.gestopt: return
 	r.avond = true
 	r.wereld.zet_licht("avond")
+	for n: Node in doek.get_children(): if n is Glazen: n.queue_free()
 	Geluid.sfeer("nacht")
 	r.zet("baba", "", {"plaat": "baba", "houding": ""})      # nu ziet niemand waar zijn theepot blijft
 	_naar_zee()
 	if not Hoofd.rust: doek.create_tween().tween_property(doek, "modulate", Color.WHITE, 1.2)
 	await r.pauze(0.7)
-	for l: String in LADING: if _boot(l) != null: _boot(l).lading = "nacht"
+	for l: String in LADING: if _boot(l) != null: _boot(l).lading = "nacht"      # hun lantaarn gaat aan
+	r.hoor("lantaarn", -4.0)
 	await r.pauze(1.0)
 
-## Op zee dobberen kleine lantaarns, alle kanten op: de bootjes van Alif en Noen, nog twee, en heel ver weg een heleboel.
+## Het bootje vaart uit, het donker in, en wordt steeds kleiner. Aan het eind zie je alleen zijn lantaarn nog, op de plek waar die in hoofdstukje 5 dobbert.
+func _vaart_uit(l: String) -> void:
+	var b := _boot(l)
+	if b == null: return
+	var weg: Array = r.kade["boot"]["vaart"][WACHT[l]].duplicate()
+	weg.reverse()
+	var ver: Array = r.kade["boot"]["ver"][l]
+	await b.vaar(weg + [[ver[0], ver[1], Lantaarn.VER]], UITVAREN_S)
+	if not is_instance_valid(r) or not r.op_plek() or not is_instance_valid(b): return      # langer dan een verhaal dat stopt nog blijft bestaan (4 s, Regie.stop)
+	Lantaarn.maak(r.wereld, r.kade, l)
+	b.queue_free()
+
+## Op zee dobberen nu alleen nog lantaarns, alle kanten op: die van Baa en Noen, die van Alif en Raa, en heel ver weg die van alle andere. Zo begint hoofdstukje 5 ook.
 func _lantaarns() -> void:
 	if not r.op_plek(): return
-	var ver := Lichtjes.new()
-	ver.z_index = 2
-	r.wereld.toneel().add_child(ver)
-	for i in LANTAARNS.size():
-		var q: Array = LANTAARNS[i]
-		var b := Kijkgat.los(r.wereld, "boot/nacht_ver", [q[0], q[1], q[1] - 8, signf(q[2])], "bootjes")
-		b.material = null                                    # de nacht zit al in het plaatje
-		if Hoofd.rust: continue
-		b.modulate.a = 0.0
-		var t := b.create_tween()
-		t.tween_interval(0.3 + i * 0.4)
-		t.tween_callback(func() -> void: Geluid.toon("lantaarn", [0, 5][i], -4.0))
-		t.tween_property(b, "modulate:a", 1.0, 0.4)
-		b.create_tween().tween_property(b, "position:x", q[0] + q[2], 14.0)
-
-## Heel ver weg, tegen de horizon: lichtjes die elk een andere kant op drijven, met een streepje licht op het water. In kunstpixels van het dak.
-class Lichtjes extends Node2D:
-	const WAAR := [[44, 191, 0.9], [66, 189, -0.7], [78, 192, 1.3], [118, 189, 0.6], [140, 191, -1.1], [150, 188, 0.8], [172, 190, -0.6], [196, 189, 1.0]]      ## x, y, vaart in px per tel
-	var _t := 0.0
-	func _process(delta: float) -> void:
-		_t += delta
-		queue_redraw()
-	func _draw() -> void:
-		for i in WAAR.size():
-			var a := clampf((_t - i * 0.16) / 0.5, 0.0, 1.0) if not Hoofd.rust else 1.0
-			var p := Vector2(WAAR[i][0] + WAAR[i][2] * _t, WAAR[i][1]).round()
-			draw_rect(Rect2(p - Vector2(1, 1), Vector2(4, 4)), Color(1.0, 0.86, 0.45, 0.22 * a))
-			draw_rect(Rect2(p, Vector2(2, 2)), Color(1.0, 0.93, 0.66, a))
-			draw_rect(Rect2(p + Vector2(0, 4 + int(_t * 2.0 + i) % 2), Vector2(2, 1)), Color(1.0, 0.86, 0.45, 0.45 * a))
+	var ver: Array[Node2D] = [Lantaarn.andere(r.wereld)]
+	for l: String in ["alif", "raa"]: ver.append(Lantaarn.maak(r.wereld, r.kade, l))
+	if Hoofd.rust: return
+	for i in ver.size():
+		ver[i].modulate.a = 0.0
+		var t := ver[i].create_tween()
+		t.tween_interval(0.2 + i * 0.4)
+		if i > 0: t.tween_callback(func() -> void: Geluid.toon("lantaarn", [0, 5][i - 1], -4.0))
+		t.tween_property(ver[i], "modulate:a", 1.0, 0.6)
 
 # ------------------------------------------------------------------ voor het kind er is
 
@@ -755,12 +808,12 @@ static func vooruit() -> Array[Callable]:
 	uit.append_array(Roepen.vooruit(["baa", "alif"], punten, [["roepbord", "baabaa"], ["hut", "ranaa"]]))
 	for w: String in ["ranaa", "baabaa"]: uit.append(func(bij: Control) -> void:
 		var b := Bord.new()
-		b.size = Vector2(bij.size.x - 16.0, 221.0)
+		b.size = Regie.maten(bij.size)["bord"]
 		bij.add_child(b)
 		b.zet(w, ["goud", "goud", "goud", "goud"]))
 	uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak("taa", 25.0)))
 	uit.append(func(bij: Control) -> void: _toon(bij, Platen.beeld("dak", "avond")))
-	for g: Array in [["toeter_pfff", "toeter_kort", "toeter_lang"], ["slurf", "wapper", "roepbord_dreun"], ["luik_open", "thee_schenk", "lantaarn"]]: uit.append(func(_bij: Control) -> void: Geluid.haal_vast(g))
+	for g: Array in [["toeter_pfff", "toeter_kort", "toeter_lang"], ["slurf", "wapper", "roepbord_dreun"], ["luik_open", "thee_schenk", "slok", "lantaarn"]]: uit.append(func(_bij: Control) -> void: Geluid.haal_vast(g))
 	return uit
 
 static func _toon(bij: Control, plaat: Texture2D) -> void:

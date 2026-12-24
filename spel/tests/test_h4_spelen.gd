@@ -95,6 +95,24 @@ func test_van_de_toeter_naar_het_bordje() -> void:
 		await _tot("geheim")
 	await _eind()
 
+## Er klopt iemand onder het luik, en het kind speelt eerst nog op de toeter. Dat mag: zolang klopt Baba er niet doorheen. Een tik op het vinkje, en dan klopt hij weer.
+func test_de_toeter_terwijl_baba_wacht() -> void:
+	await _vanaf_stuk("baba")
+	if await _tot("baba", "tik") and await _wacht(func() -> bool: return not h.regie.bezig(), "het is stil"):
+		var r: Regie = h.regie
+		_tik_op("toeter")
+		if await _wil("baa_los"):
+			var klopt := [0]
+			var hoor := func(naam: String, _db: float) -> void: if naam.begins_with("klop"): klopt[0] += 1
+			Geluid.begint.connect(hoor)
+			await _s(9.0)
+			gelijk(klopt[0], 0, "zolang het kind speelt klopt er niemand")
+			_tik_midden(r.bordwerk()._toeter.get_node("toeter_klaar"))
+			await _wacht(func() -> bool: return klopt[0] > 0, "en dan klopt Baba weer")
+			Geluid.begint.disconnect(hoor)
+		await _tot("thee")
+	await _eind()
+
 func test_rana_achter_haar_laken() -> void:
 	await _vanaf_stuk("bootje")
 	if await _tot("bootje", "tik") and await _wacht(func() -> bool: return not h.regie.bezig(), "het is stil"):
@@ -116,7 +134,8 @@ func test_niemand_achter_het_bord_van_baba() -> void:
 		await _vanaf_stuk("roepbord", maat)
 		var r: Regie = h.regie
 		if await _wacht(func() -> bool: return r._spreekt == "die_ken_je_allemaal", "Stip zegt dat je het kent"):
-			await _s(1.0)
+			await _s(0.3)
+			await _wacht(func() -> bool: return not r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt()), "iedereen staat stil")
 			for wie: String in ["speler", "rana"]:
 				var kop: float = r.wereld.op_scherm(r.wereld.dier(wie).vlak().position).y
 				waar(kop > r.bord.get_global_rect().end.y - 6.0, "%s: de kop van %s is te zien: %.0f, en het bord houdt op bij %.0f" % [maat, wie, kop, r.bord.get_global_rect().end.y])

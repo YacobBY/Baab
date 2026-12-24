@@ -117,6 +117,31 @@ func test_de_hoorn_begint_op_de_klinker() -> void:
 	t.set_process(true)
 	await _weg()
 
+## 's Nachts toetert hij zacht, want er slaapt iemand: de hoorn veel zachter, en de stem zo dat je hem nog verstaat.
+func test_zacht_in_de_nacht() -> void:
+	var hard := {}
+	for nacht: bool in [false, true]:
+		var r := await _toneel()
+		r.avond = nacht
+		r.toeter("raa")
+		var t := _t(r)
+		t.vlak.bord.zet_letter(0, "goud")
+		var klonk := {}
+		var hoor := func(naam: String, db: float) -> void: klonk[naam] = db
+		Geluid.begint.connect(hoor)
+		Hoofd.rust = false                                   # in de rust-stand klinkt er geen stem
+		r.bordwerk()._stoot()
+		t._process(1.0)
+		t.pfff()
+		Hoofd.rust = true
+		Geluid.begint.disconnect(hoor)
+		for k: String in ["toeter_kort", "stem/ar/stuk_ra", "toeter_pfff"]: waar(klonk.has(k), "%s klinkt: %s" % [k, klonk])
+		hard[nacht] = klonk
+		await _weg()
+	var scheelt := func(k: String) -> float: return hard[false].get(k, 0.0) - hard[true].get(k, 0.0)
+	waar(scheelt.call("toeter_kort") >= 6.0 and scheelt.call("toeter_pfff") >= 6.0, "de hoorn is 's nachts veel zachter: %s" % hard)
+	waar(scheelt.call("stem/ar/stuk_ra") >= 3.0 and scheelt.call("stem/ar/stuk_ra") <= 8.0, "en de stem wat zachter: %s" % hard)
+
 ## Het kind zegt niet wie er op het leitje staat, en schrijft hem dan. Zolang maakt de toeter plaats: het tekenvlak ligt eronder, en de letter die het naschrijft is helemaal te zien.
 func test_wie_staat_erop() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(360, 780), Vector2i(480, 640), Vector2i(540, 720)]:

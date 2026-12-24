@@ -7,7 +7,7 @@ extends Zwerfproef
 ##   var r := await _bij("deur", ["pet"])       het hoofdstukje, op het moment dat dit stuk begint, met deze dingen er nog bij in de tas. Daarna _klaar()
 ##   zei                                        alles wat er klonk, in volgorde: zinnen, groeten, en wat een letter of een bord zegt ("ar/naam_baa")
 
-const STUKKEN := ["op_het_plein", "riep_baa", "roep_1", "boot_baa", "riep_alif", "roep_2", "boot_alif", "dag_nabil", "nabil", "raam", "fluister", "nest", "wek", "muur", "puntje", "deur", "pet", "baba", "verf"]
+const STUKKEN := ["op_het_plein", "riep_baa", "roep_1", "boot_baa", "riep_alif", "roep_2", "boot_alif", "dag_nabil", "nabil", "raam", "fluister", "nest", "wek", "muur", "puntje", "deur", "pet", "baba", "kwast", "verf"]
 var zei: Array[String] = []
 var _h: Hoofd
 var _vorig := ""
@@ -72,7 +72,7 @@ static func stand(stuk: String, erbij: Array = [], zonder: Array = []) -> Dictio
 	if "baba" in af:
 		uit["dieren"]["baba"] = {"plek": "plein", "staplek": "baba_deur"}
 		uit["beelden"]["plein/deur"] = ["deur#open", false]
-		uit["tas"].append("kwast")
+	if "kwast" in af: uit["tas"].append("kwast")
 	if "raam" in af: uit["beelden"]["plein/raam"] = ["raam#open", false]
 	if "muur" in af: uit["beelden"]["plein/bakkerluik"] = ["bakkerluik#zwaai", true]
 	if "boot_baa" in af: uit["boten"]["kade/baa"] = {"nr": 0, "lading": "leeg"}

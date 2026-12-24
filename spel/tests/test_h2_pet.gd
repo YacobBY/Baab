@@ -28,3 +28,22 @@ func test_hij_ligt_er_maar_een_keer() -> void:
 			waar(not _ligt_er(r), "bij het terugkomen is de kruk leeg")
 			await _tik_en_kijk(r, "na het terugkomen, bij " + stuk)
 		await _eind()
+
+## Tikt het kind op de kruk en loopt het meteen door, dan is het al op het plein als Stip de pet ziet. Dan blijft hij liggen: daar is geen kruk, en in de browser stond het beeld dan stil.
+func test_wie_al_wegliep_pakt_hem_niet() -> void:
+	await _in(2, H2Kind.stand("nabil").merged({"plek": "kade"}, true))
+	var r: Regie = h.regie
+	await _wacht(func() -> bool: return r.wachten.wacht_nu and not r.bezig() and r._tussendoor.is_empty(), "het verhaal wacht")
+	var kruk: Callable = r.grapjes["kruk"]                      # wat een tik op de kruk doet
+	_tik_op("uitgang:plein")
+	await _wacht(func() -> bool: return r.reis.plek == "plein" and not h._wisselt, "het plein")
+	var klaar := [false]
+	(func() -> void:
+		await kruk.call()
+		klaar[0] = true).call()
+	await _wacht(func() -> bool: return klaar[0], "en dan pas ziet Stip de pet")
+	waar(not Staat.heeft("pet"), "die ligt nog op de kruk")
+	_tik_op("uitgang:kade")
+	await _wacht(func() -> bool: return r.reis.plek == "kade" and not h._wisselt, "weer terug")
+	waar(_ligt_er(r), "en daar is hij straks nog te vinden")
+	await _eind()

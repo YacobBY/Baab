@@ -5,21 +5,7 @@ extends Echtproef
 ##   await _vanaf_stuk("toeter")                       het kind was al tot hier; alles van daarvoor is af, en staat zoals het dan hoort
 ##   await _weg_bij("thee", als, wat, "donker", f)     het gaat in dit stuk weg zodra `als` waar is, en komt terug. Daar mag f kijken; dan speelt het door tot "donker"
 
-const STUKKEN := ["hallo", "bootje", "nog_een_bootje", "van_wie", "toeter", "toeter_lang", "hutbord", "geheim", "wekken", "roepbord", "baba", "thee", "donker"]
-const BEELDEN_NA := {"bootje": {"dak/hut": ["hut#vast", false]}, "nog_een_bootje": {"dak/kussens": ["kussens", false]}, "hutbord": {"dak/hutbord": ["hutbord#licht", false]}, "roepbord": {"dak/roepbord": ["roepbord#licht", false]}, "thee": {"dak/theeblad": ["theeblad", false]}}
-
-func _vanaf_stuk(stuk: String, maat := Vector2i(360, 640)) -> void:
-	var af: Array = STUKKEN.slice(0, STUKKEN.find(stuk))
-	if af.is_empty():
-		await _in(4, {}, maat)
-		return
-	var beelden_ := {}
-	for a: String in af: beelden_.merge(BEELDEN_NA.get(a, {}))
-	var boten := {}
-	for q: Array in [["bootje", "alif", 0], ["nog_een_bootje", "noen", 1]]: if q[0] in af: boten["dak/" + q[1]] = {"nr": q[2], "lading": "leeg"}
-	var dieren := {"rana": {"plek": "dak", "staplek": "rana"}}
-	if "baba" in af: dieren["baba"] = {"plek": "dak", "staplek": "baba", "plaat": "baba@theepot", "houding": "kijk"}
-	await _in(4, {"af": af, "plek": "dak", "dieren": dieren, "beelden": beelden_, "boten": boten, "dicht": {"werkplaats": ["rana_niet_weggaan"]}}, maat)
+func _vanaf_stuk(stuk: String, maat := Vector2i(360, 640)) -> void: await _in(4, Hoofdstuk4Proef.tot(stuk), maat)
 
 ## Een bootje staat niet tussen de dingen van de plek.
 func _tik_op(wat: String) -> void:

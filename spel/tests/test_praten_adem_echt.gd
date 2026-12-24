@@ -58,10 +58,13 @@ func test_twee_keer_iets_nieuws() -> void:
 	gelijk(stemmen, ["ar/naam_baa", "nl/stip"], "alleen het laatste")
 	await _eind()
 
-## Een tik op een ding dat fluistert: het maakt eerst zijn eigen grapje af, en dat klinkt nog even na. Dan pas hoor je zijn woord.
+## Een tik op een ding dat fluistert: het maakt eerst zijn eigen grapje af, en dat klinkt nog even na. Dan pas hoor je zijn woord. Tot dan staat in de balk nog wie er het laatst praatte,
+## met wat die zei: anders lijkt het of het fornuis zegt "Niet van de leuning!"
 func test_eerst_het_grapje_dan_fluisteren() -> void:
 	await _plek([])
 	r.praten.fluisteraars["sloep"] = "naar"
+	r.paneel.zeg("nabil", "blij", "Ik kan niet weg.")
+	var naast := {}                                          # wat er in de ballon staat zolang de sloep ernaast staat
 	var klonk := {}
 	var hoor := func(naam: String, _db: float) -> void: klonk[naam] = tijd
 	Geluid.begint.connect(hoor)
@@ -70,7 +73,9 @@ func test_eerst_het_grapje_dan_fluisteren() -> void:
 	var bezig := [0.0]                                       # tot dan was het nog met zijn grapje bezig
 	await _wacht(func() -> bool:
 		if r.wereld.ding("sloep")["bezig"]: bezig[0] = tijd
+		if r.paneel.hoofd._ding != null: naast[r.paneel.tekst()] = true
 		return klonk.has("stem/ar/stuk_naa"), "het fluistert")
 	Geluid.begint.disconnect(hoor)
+	gelijk(naast.keys(), ["naa…"], "dit staat er naast de sloep")
 	waar(bezig[0] > 0.0 and klonk.get("stem/ar/stuk_naa", 0.0) - bezig[0] > 0.25, "%.2f s na het grapje: %s" % [klonk.get("stem/ar/stuk_naa", 0.0) - bezig[0], klonk])
 	await _eind()

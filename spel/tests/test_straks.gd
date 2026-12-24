@@ -103,3 +103,23 @@ func test_klaarzetten_wacht_erop() -> void:
 	h.ga("titel")
 	await _wacht(func() -> bool: return klaar[0] == 2, "het kind is al ergens anders: het houdt op")
 	await _klaar()
+
+## Een kind dat vlug op verder tikt is er eerder dan het script van het volgende hoofdstukje. Dat inlezen houdt op een trage telefoon alles op: dan is het doek al dicht. Is het al
+## ingelezen, dan begint het verhaal meteen.
+func test_het_doek_is_dicht_voor_het_inlezen() -> void:
+	for al: bool in [false, true]:
+		Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd"}
+		await _begin({"kent_stip": true, "weet_van_stip": true, "zonder_mic": true, "zag_film": true})
+		await _wacht(func() -> bool: return not h._wisselt, "de deur")
+		h._leest_traag = true
+		if al: h._gelezen[2] = true
+		h.speel(2)
+		if not al:
+			gelijk(h.regie, null, "eerst het doek")
+			h.speel(2)                                       # nog een tik verandert niets
+			await _wacht(func() -> bool: return h.regie != null, "het verhaal")
+			gelijk(h._doek.color.a, 1.0, "het doek is dicht als het verhaal begint")
+		waar(h.regie != null, "al ingelezen: %s, en het verhaal begint" % al)
+		await _wacht(func() -> bool: return h.naam == "wereld" and not h._wisselt, "de plek")
+		gelijk([h._doek.visible, h._dicht, h._haalt], [false, false, false], "en het doek is weer open")
+		await _klaar()

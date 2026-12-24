@@ -10,7 +10,7 @@ const VIER := ["baa", "noen", "raa", "alif"]
 func _zie(r: Regie) -> Dictionary:
 	var stad: Array = r.wereld.toneel().get_children().filter(func(n: Node) -> bool: return n is Stadslichtjes)
 	var gaten: Array = r.wereld.toneel().get_children().filter(func(n: Node) -> bool: return n is Kijkgat and n.get_child_count() > 0)
-	var lantaarns: int = r.wereld.toneel().get_children().filter(func(n: Node) -> bool: return n is H5.Lantaarn and not n.is_queued_for_deletion()).size()
+	var lantaarns: int = r.wereld.toneel().get_children().filter(func(n: Node) -> bool: return n is Lantaarn and not n.is_queued_for_deletion()).size()
 	var lig: Array = r.kade["boot"]["lig"]
 	var boten := VIER.filter(func(l: String) -> bool: return r.bootjes.any(func(b: Bootje) -> bool: return b.letter == l and b.wakker))
 	gelijk(boten.size() + lantaarns, 4, "vier bootjes, met een zeil of nog als lantaarn")
@@ -27,10 +27,12 @@ func test_alles_staat_er_nog() -> void:
 			["boot_raa", VIER, VIER, ["raa", "alif"], "hut#vast", 0, ["baba", "rana"], false],
 			["boten", VIER, VIER, VIER, "hut#vast", 0, ["baba", "rana"], false],
 			["rana_slaapt", VIER, VIER, VIER, "hut#slaapt", 0, ["baba"], false],
+			["plof", VIER, VIER, VIER, "hut#slaapt", 0, ["baba"], true],      # zijn pet wipt boven het muurtje uit
 			["nabil", VIER, VIER, VIER, "hut#slaapt", null, ["baba"], true],      # Baba zet net de potten neer
 			["verf", VIER, VIER, VIER, "hut#slaapt", 1, ["baba"], true],
 			["bord", VIER, VIER, VIER, "hut#slaapt", 1, ["baba"], true],
-			["dank", VIER, VIER, VIER, "hut#slaapt", 0, ["baba"], false]]:
+			["dank", VIER, VIER, VIER, "hut#slaapt", 0, ["baba"], false],
+			["papiertje", VIER, VIER, VIER, "hut#slaapt", 0, ["baba"], false]]:
 		var r := await _na(q[0])
 		var z := _zie(r)
 		gelijk([z["stad"], z["zeilen"], z["binnen"], z["hut"], z["potten"].size() if q[5] != null else null, z["wie"], z["nabil"]], q.slice(1), "na %s" % q[0])
@@ -53,6 +55,20 @@ func _weg_en_terug() -> Regie:
 	_tik_midden(h.scherm.get_node("deur"))
 	await _wacht(func() -> bool: return h.naam == "wereld" and h.regie != null and h.regie.paneel != null and not h._wisselt, "weer binnen")
 	return h.regie
+
+## Het verhaal wacht op een tik, en het kind gaat weg. Terug wipt de pet nog boven het muurtje, en ligt het briefje er nog, van dichtbij. Een tik, en het gaat verder.
+func test_weg_bij_een_tik() -> void:
+	for q: Array in [["rana_slaapt", "rand", "nabil"], ["dank", "theeblad", "briefje"]]:
+		var r := await _na(q[0])
+		var wacht := func() -> bool: return h.regie._wacht == {"soort": "tik", "wat": q[1]} and h.regie._spreekt == ""
+		if await _wacht(wacht, "het verhaal wacht op %s" % q[1]):
+			r = await _weg_en_terug()
+			await _wacht(wacht, "en dat doet het nog")
+			var papiertjes: int = r.wereld.toneel().get_children().filter(func(n: Node) -> bool: return n is H5.Papier).size()
+			gelijk([r.wereld._zoom.z, _zie(r)["nabil"], papiertjes], [2.0, q[1] == "rand", int(q[1] == "theeblad")], "%s: van dichtbij, met wat er te zien was" % q[1])
+			await _tikt(q[1])
+			await _wacht(func() -> bool: return r.is_af(q[2]), "en het verhaal gaat verder")
+		await _eind()
 
 func test_weg_terwijl_de_stad_aangaat() -> void:
 	var r := await _na("")

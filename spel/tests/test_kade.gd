@@ -206,3 +206,11 @@ func test_nacht() -> void:
 			for c: Color in kleuren:
 				if c.a > 0.0 and lampen.any(func(l: Vector3) -> bool: return (Vector3(c.r, c.g, c.b) * 255.0 - l).abs()[(Vector3(c.r, c.g, c.b) * 255.0 - l).abs().max_axis_index()] < 2.6):
 					fout("%s brandt in de nacht door de kleur #%s" % [n, c.to_html(false)])
+
+## Een letter met ogen wordt maar een keer uitgerekend: op een trage telefoon duurt dat een tiende tel, en dan hapert het als hij opkomt.
+func test_een_letter_wordt_maar_een_keer_uitgerekend() -> void:
+	var eerste := LetterFiguur.maak("raa", 77.0)
+	var tweede := LetterFiguur.maak("raa", 77.0)
+	waar(not eerste._platen.is_empty() and is_same(eerste._platen, tweede._platen), "de tweede keer staat hij er meteen")
+	eerste.free()
+	tweede.free()

@@ -5,11 +5,15 @@ func test_de_tabel() -> void:
 	for q: Array in [                                        # stuk, in de tas, waar het kind is, wat ze zegt, en waar ze naar wijst
 			["nabil", [], "plein", ["hint_bij_de_deur", "hint_grijze_rug"], "dier:nabil"],
 			["nabil", [], "kade", ["hint_op_het_plein", "hint_bij_de_deur", "hint_grijze_rug"], "uitgang:plein"],
+			["raam", [], "plein", ["hint_bij_de_deur"], "raam"],
 			["nest", [], "plein", ["hint_omhoog", "hint_schoorsteen"], "nest"],
 			["pet", [], "plein", ["hint_op_de_kade", "hint_lege_kruk"], "uitgang:kade"],
 			["pet", [], "kade", ["hint_lege_kruk"], "kruk"],
 			["pet", ["pet"], "plein", ["hint_bij_de_deur", "hint_bij_nabil"], "dier:nabil"],
-			["pet", ["pet"], "kade", ["hint_op_het_plein", "hint_bij_de_deur", "hint_bij_nabil"], "uitgang:plein"]]:
+			["pet", ["pet"], "kade", ["hint_op_het_plein", "hint_bij_de_deur", "hint_bij_nabil"], "uitgang:plein"],
+			["baba", [], "plein", ["hint_bij_de_deur"], "deur"],
+			["baba", [], "kade", ["hint_op_het_plein", "hint_bij_de_deur"], "uitgang:plein"],
+			["kwast", [], "plein", ["hint_bij_de_deur", "hint_bij_baba"], "dier:baba"]]:
 		var r := await _bij(q[0], q[1])
 		var rustig := func() -> bool: return r.wachten.wacht_nu and r.wachten._los == null and r._wacht["soort"] == "tik" and r._spreekt == "" and r._tussendoor.is_empty()
 		await _speel_door(rustig, func(_r: Regie) -> bool: return true)

@@ -49,7 +49,7 @@ func test_de_eerste_letter_van_een_naam_is_te_horen() -> void:
 func test_eerst_kloppen_dan_praten() -> void:
 	_met_microfoon("goed")
 	_luister()
-	await _vanaf_stuk("baba")
+	await _vanaf_stuk("klopt")
 	await _wacht(func() -> bool: return _wanneer("stem/ar/groet_laa_rana") < INF, "laa!")
 	gelijk(_namen(["klop", "stem/nl/baba_ik_kom_zo", "stem/nl/baba_is_het_hoog", "stem/ar/groet_laa_rana"]), ["klop", "stem/nl/baba_ik_kom_zo", "klop", "stem/nl/baba_is_het_hoog", "stem/ar/groet_laa_rana"], "om de beurt")
 	waar(_wanneer("stem/nl/baba_ik_kom_zo") - _wanneer("klop") > 0.4, "het kloppen is eerst te horen: %.2f" % (_wanneer("stem/nl/baba_ik_kom_zo") - _wanneer("klop")))

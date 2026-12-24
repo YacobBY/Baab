@@ -28,6 +28,7 @@ func test_wie_er_praat_is_te_zien() -> void:
 		var sinds := [0.0]
 		var gezien := {}
 		var letters := {}
+		var wachtte := {}
 		await _tot("klaar", "", func(r: Regie) -> void:
 			var beeld := Rect2(0.0, 0.0, r.wereld.size.x, r.paneel.position.y)
 			if r.roep._groot != "" and is_instance_valid(r.figuur) and r.figuur.visible and r._wacht["soort"] == "roep":
@@ -38,6 +39,11 @@ func test_wie_er_praat_is_te_zien() -> void:
 			if r._spreekt != zin[0]:
 				zin[0] = r._spreekt
 				sinds[0] = tijd
+			if r._wacht["soort"] == "tik" and r.wereld._zoom.x > 1.0 and not wachtte.has(r._wacht["wat"]):      # het kind mag iets doen: dan zijn jij en Stip er ook bij
+				wachtte[r._wacht["wat"]] = true
+				for wie: String in ["speler", "maatje"]:
+					var hier := _op_scherm(r, r.wereld.dier(wie).vlak().grow_individual(-9, -4, -9, -10))      # een staart of een teen mag eruit
+					if not beeld.encloses(hier): fout("op %s wacht het verhaal op %s, en %s staat half buiten beeld: %s in %s" % [maat, r._wacht["wat"], wie, hier, beeld])
 			if zin[0] == "" or tijd - sinds[0] < EVEN_S or gezien.has(zin[0]) or r.les(): return
 			var wie := _wie_zegt(zin[0])
 			if not wie in ["nabil", "baba"]: return
@@ -45,5 +51,6 @@ func test_wie_er_praat_is_te_zien() -> void:
 			var hier := _op_scherm(r, _gezicht_van(r, wie))
 			if not hier.has_area() or not beeld.encloses(hier): fout("op %s praat %s (%s), en zijn gezicht is niet te zien: %s in %s" % [maat, wie, zin[0], hier, beeld]))
 		gelijk(letters.keys(), ["baa", "alif", "noen"], "%s: alle drie de letters stonden groot in beeld" % maat)
+		for wat: String in ["raam", "deur", "dier:baba"]: waar(wachtte.has(wat), "%s: van dichtbij wacht het verhaal op %s: %s" % [maat, wat, wachtte.keys()])
 		waar(gezien.values().count("nabil") >= 4 and gezien.values().count("baba") >= 6, "%s: allebei praatten ze: %s" % [maat, gezien])
 		await _eind()

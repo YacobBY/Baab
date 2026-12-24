@@ -8,6 +8,7 @@ const STRAKS := ["tuindeur", "kussens", "theeblad", "verfpot_1", "verfpot_2", "v
 const STAAN := ["speler", "maatje", "hut", "toeter", "roepbord", "rana", "rana_hut", "baba", "baba_luik", "stip_toeter", "stip_roepbord", "stip_hut", "stip_verfpotten"]
 const ACHTER := ["rana_hut", "baba_luik"]                ## hier hoort iemand half achter iets te zitten: in de hut, en in het trapgat
 const LETTERS := ["baa", "alif", "noen", "raa"]
+const Hoofdstuk4 := preload("res://verhaal/hoofdstuk4.gd")
 const Hoofdstuk5 := preload("res://verhaal/hoofdstuk5.gd")
 const MATEN: Array[Vector2i] = [Vector2i(360, 640), Vector2i(480, 640), Vector2i(540, 720), Vector2i(600, 800)]
 
@@ -212,17 +213,17 @@ func test_bootjes() -> void:
 		var zeil := _v(b["lig"][i]) + _v(b["zeil"]) * maat
 		waar(not _dekt("stad", "stad", zeil) and not _dekt("nest", "nest#0", zeil), "van bootje %d zie je daar het zeil" % i)
 
-## In hoofdstukje 5 staat er een letter op elk zeil. Er valt niets voor, ook niet als het bootje achter de huizen ligt: zonder zijn puntje is Baa geen Baa.
+## In hoofdstukje 4 en 5 staat er een letter op elk zeil. Er valt niets voor, ook niet als het bootje achter de huizen ligt: zonder zijn puntje is Baa geen Baa.
 func test_de_letters_op_de_zeilen() -> void:
 	var b: Dictionary = dak["boot"]
 	var maat := float(b["maat"])
 	var ervoor := [["stad", "stad"], ["nest", "nest#0"], ["schoorsteen", "schoorsteen"], ["hut", "hut#vast"], ["toeter", "toeter#0"], ["leitje", "leitje"], ["roepbord", "roepbord"]]
-	for l: String in Hoofdstuk5.OP_ZEE:
+	for wie: Dictionary in [Hoofdstuk4.WACHT, Hoofdstuk5.OP_ZEE]: for l: String in wie:
 		var bootje := Bootje.maak(l, b)
 		var img: Image = Bootje._letter(l, true, bootje._ruimte()).get_image()
 		bootje.free()
 		for soort: String in ["wacht", "lig"]:
-			var zeil := _v(b[soort][Hoofdstuk5.OP_ZEE[l]]) + _v(b["zeil"]) * maat
+			var zeil := _v(b[soort][wie[l]]) + _v(b["zeil"]) * maat
 			var weg := 0
 			for deint: int in b["deint"]: for y in img.get_height(): for x in img.get_width(): if img.get_pixel(x, y).a > 0.5:
 				var p := zeil + (Vector2(x + 0.5, y + 0.5 + deint) - Vector2(img.get_size()) * 0.5) * maat

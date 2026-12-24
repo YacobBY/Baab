@@ -47,13 +47,13 @@ func _doe(f: Callable, elke := Callable()) -> Variant:
 
 # ------------------------------------------------------------------ een woord
 
-## Gaat het kind een bord lezen, dan staat er in de ballon niet meer wat de laatste letter net zei ("naa" bij ranaa). Een zin van Stip blijft wel staan.
+## Gaat het kind een bord lezen, dan staat er in de ballon niet meer wat de laatste letter net zei ("naa" bij ranaa): dan vraagt Stip het even. Een zin van haar blijft wel staan.
 func test_wat_er_in_de_ballon_staat_bij_het_lezen() -> void:
 	await _begin([])
 	Oor.tijdens = func() -> void: zag["ballon"] = r.paneel.tekst()
-	for q: Array in [["klank_noen", ""], ["die_ken_je_allemaal", "Die ken je allemaal. Lees maar hard!"]]:
+	for q: Array in [["klank_noen", "Nu jij."], ["die_ken_je_allemaal", "Die ken je allemaal. Lees maar hard!"]]:
 		r.toon_bord("ranaa", ["goud", "goud", "goud"])
-		if q[1] == "": await r.klank(q[0])
+		if q[0].begins_with("klank_"): await r.klank(q[0])
 		else: await r.zeg(q[0])
 		waar(r.paneel.tekst() != "", "eerst staat er iets: %s" % r.paneel.tekst())
 		gelijk(await _doe(r.lees.bind("ranaa", false)), "goed", "uitkomst")
@@ -167,6 +167,39 @@ func test_wat_er_in_de_ballon_staat() -> void:
 	gelijk(stond, ["Roep ze wakker!", "Roep ze wakker!", "alif"], "terwijl het oor luistert; na zes tellen stil zegt Alif het voor")
 	await _eind()
 
+## Vroeg een ander dan Stip het, of zei er daarna nog iemand iets (het kind tikte op een donker bord): zolang het oor open is staat er wat er gevraagd werd, met de kop van Stip ernaast.
+func test_de_vraag_blijft_staan() -> void:
+	for q: Array in [["nabil_roep_jij_ze", ""], ["roep_zijn_naam", "die_slapen_nog"], ["nabil_roep_jij_ze", "die_slapen_nog"]]:
+		await _begin([])
+		await r.zeg(q[0])
+		if q[1] != "":
+			r.tussendoor([q[1]])
+			for i in 60: if r.paneel.tekst() != Zinnen.tekst(q[1]): await beelden()
+			gelijk(r.paneel.tekst(), Zinnen.tekst(q[1]), "eerst staat de opmerking er")
+		var stond := []
+		Oor.tijdens = func() -> void: stond.append([r.paneel.hoofd.wie, r.paneel.tekst()])
+		await _doe(r.roepen.bind("baa"))
+		gelijk(stond, [["stip", Zinnen.tekst(q[0])]], "terwijl het oor luistert, na %s" % [q])
+		await _eind()
+
+## En ook als het kind ergens op tikt terwijl het mag roepen: zegt iemand daar iets over, dan staat de vraag er daarna weer, met de kop van Stip. Het oor is nog steeds open.
+func test_een_opmerking_terwijl_het_oor_open_is() -> void:
+	for opmerking: String in ["die_slapen_nog", "nabil_waar_is_mijn_pet"]:
+		await _begin([], "wacht")
+		await r.zeg("roep_zijn_naam")
+		(func() -> void: await r.roepen("baa")).call()
+		for i in 200: if r._wacht["soort"] != "roep": await beelden()
+		var stond := []
+		var kijk := func() -> void: if stond.is_empty() or stond[-1] != [r.paneel.hoofd.wie, r.paneel.tekst()]: stond.append([r.paneel.hoofd.wie, r.paneel.tekst()])
+		kijk.call()
+		r.tussendoor([opmerking])
+		for i in 60:
+			await beelden()
+			kijk.call()
+		var vraag := ["stip", "Roep zijn naam!"]
+		gelijk([stond, r._wacht["soort"]], [[vraag, [str(Zinnen.van(opmerking)["wie"]), Zinnen.tekst(opmerking)], vraag], "roep"], "na %s" % opmerking)
+		await _eind()
+
 ## Schreef een stil kind er al een, dan mag het bij de volgende weer roepen: dan staat er niet meer dat het moet schrijven. En vroeg niemand iets, dan staat er niets.
 func test_de_vraag_staat_er_weer() -> void:
 	for mag: bool in [true, false]:
@@ -200,9 +233,9 @@ func test_de_grote_letter_blijft_in_beeld() -> void:
 			await _eind()
 
 ## Zelf een letter herkennen: het kind ziet welke. Hij komt groot uit de tas, en gaat er weer in. Staat hij al ergens, dan blijft hij daar.
-## Vraagt Stip bij het tweede bootje iets nieuws, dan staat dat er terwijl het kind roept, ook als Nabil het eerste vroeg. Vraagt niemand iets, dan staat de eerste vraag er weer.
+## Vraagt Stip bij het tweede bootje iets nieuws, dan staat dat er terwijl het kind roept, ook als Nabil het eerste vroeg. Vraagt niemand iets, dan staat de eerste vraag er weer, en niet wat Nabil intussen zei.
 func test_de_vraag_bij_het_tweede_bootje() -> void:
-	for q: Array in [["roep_eerst_de_bootjes", "daar_wacht_er_nog_een"], ["nabil_roep_jij_ze", "daar_wacht_er_nog_een"], ["roep_eerst_de_bootjes", ""]]:
+	for q: Array in [["roep_eerst_de_bootjes", "daar_wacht_er_nog_een"], ["nabil_roep_jij_ze", "daar_wacht_er_nog_een"], ["roep_eerst_de_bootjes", ""], ["roep_eerst_de_bootjes", "nabil_lucifers_voor_baba"]]:
 		await _begin([])
 		await r.zeg(q[0])
 		var een: String = await _doe(r.roep_bootjes.bind(["alif", "raa"]))
@@ -210,7 +243,7 @@ func test_de_vraag_bij_het_tweede_bootje() -> void:
 		var stond := []
 		Oor.tijdens = func() -> void: stond.append(r.paneel.tekst())
 		await _doe(r.roep_bootjes.bind(["alif", "raa"].filter(func(l: String) -> bool: return l != een)))
-		gelijk(stond, [Zinnen.tekst(q[1] if q[1] != "" else q[0])], "terwijl het oor luistert, na %s" % [q])
+		gelijk(stond, [Zinnen.tekst(q[1] if q[1] == "daar_wacht_er_nog_een" else q[0])], "terwijl het oor luistert, na %s" % [q])
 		await _eind()
 
 func test_welke_letter_het_is() -> void:

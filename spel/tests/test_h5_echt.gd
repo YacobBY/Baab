@@ -2,7 +2,8 @@
 extends H5proef
 ## Hoofdstukje 5 in echte tijd, met een vinger op het glas: van de donkere zee tot iedereen slaapt.
 
-const STIL := 7.0                      ## s: langer zegt er nooit niemand iets. (De langste keer gaat Rana slapen, en hoor je Nabil aankomen)
+const KIJKT := 22.0                    ## s: langer kijkt het kind nooit alleen maar. Het waren twee stukken van ruim 25 tellen: nu tikt het op de pet boven het muurtje, en pakt het zelf het briefje
+const STIL := 8.0                      ## s: langer zegt er nooit niemand iets. (De langste keer, 6,7, gaat het briefje in de tas, zakt het beeld naar de kade, en zwaait Nabil onder je bord)
 
 func test_van_begin_tot_eind() -> void:
 	_met_microfoon("goed")
@@ -10,14 +11,17 @@ func test_van_begin_tot_eind() -> void:
 	Geluid.mist.clear()
 	var meest := [0]
 	var stil := [0.0, 0.0, tijd, ""]   # nu, de langste, en waar
+	var k := Kijkt.new()
 	await _tot("klaar", "", func(r_: Regie) -> void:
+		k.van(r_, tijd)
 		meest[0] = maxi(meest[0], _dieren(r_))
 		stil[0] = 0.0 if r_._spreekt != "" or r_._wacht["soort"] != "" or r_._bord_praat else stil[0] + minf(tijd - stil[2], 0.5)
 		stil[2] = tijd
 		if stil[0] > stil[1]:
 			stil[1] = stil[0]
 			stil[3] = r_._stap)
-	print("het duurt %.0f tellen; de langste stilte is %.1f, bij %s" % [r._gespeeld, stil[1], stil[3]])
+	print("het duurt %.0f tellen; de langste stilte is %.1f, bij %s; het kind kijkt hoogstens %.1f tellen achter elkaar, tot in %s" % [r._gespeeld, stil[1], stil[3], k.langst, k.waar])
+	waar(k.langst < KIJKT, "het kind kan steeds gauw weer iets doen: %.1f tellen niet, tot in %s" % [k.langst, k.waar])
 	waar(r._gespeeld > 90.0 and r._gespeeld < 360.0, "hoogstens zes minuten: %.0f tellen" % r._gespeeld)
 	waar(stil[1] < STIL, "er is altijd gauw weer iemand aan het woord: %.1f tellen niemand bij %s" % [stil[1], stil[3]])
 	gelijk(meest[0], 2, "nooit meer dan twee dieren naast jou en Stip")

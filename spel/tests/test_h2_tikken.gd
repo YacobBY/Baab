@@ -55,7 +55,7 @@ func test_een_bord_leest_voor() -> void:
 				else: await _wacht(func() -> bool: return r.reis.plek == "kade" and not h._wisselt, "de kade")
 				gelijk([r.bord, r._bord_praat], [null, false], "%s: het bord is weg" % daarna)
 				gelijk(r._boven.get_children().filter(func(k: Node) -> bool: return (k is Bord or k is Plank) and not k.is_queued_for_deletion() and k.modulate.a > 0.5).size(), 0, "%s: er hangt niets meer" % daarna)
-			waar(r.wereld.dier("maatje").visible, "Stip staat er weer")
+			await _wacht(func() -> bool: return r.wereld.dier("maatje") != null and r.wereld.dier("maatje").visible, "Stip staat er weer")      # als ze van haar plank af is
 		await _eind()
 
 ## Terwijl Baba praat tikt het kind ergens anders. Het konijn loopt erheen, met Stip erachteraan, en bij de volgende zinnen staan ze weer bij Baba, goed in beeld.
@@ -91,3 +91,17 @@ func test_hij_vraagt_niet_om_wat_hij_al_heeft() -> void:
 			await _tot("baba")
 			waar(zinnen.has("dank_je_zegt_hij") and not zinnen.has("nabil_waar_is_mijn_pet"), "%s: %s" % [wat, zinnen])
 		await _eind()
+
+## Staat er deur op het bord, dan roept Baba bij een tik op zijn raam niet meer dat hij er niet uit kan.
+func test_baba_kan_er_weer_uit() -> void:
+	var stand := H2Kind.stand("deur")
+	stand["af"].append("puntje")
+	_met_microfoon("goed")
+	await _in(2, stand)
+	var r: Regie = h.regie
+	if await _wacht(func() -> bool: return r.is_af("puntje") and r._stap == "deur" and not r.les() and r._spreekt == "groet:nabil:aasif", "Nabil snapt het"):
+		waar(Rect2(Vector2.ZERO, r.wereld.size).has_point(r.wereld.vlakken()["ding:raam"].get_center()), "het raam is te zien")
+		_tik_op("raam")
+		await _tot("pet_vinden")
+		waar(not zinnen.has("baba_kan_er_niet_uit"), "%s" % [zinnen])
+	await _eind()

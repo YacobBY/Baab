@@ -4,4 +4,4 @@ extends Hoofdstuk4Proef
 func test_vanaf_elke_stand_naar_het_eind() -> void:
 	slaap = 2500
 	var naar := await _alle_standen(4)
-	gelijk(naar.size(), 5, "vier keer wachten op een tik, en het eind: %s" % [naar.keys()])
+	gelijk(naar.size(), 7, "zes keer wachten op een tik, en het eind: %s" % [naar.keys()])

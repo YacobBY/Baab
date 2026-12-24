@@ -5,7 +5,7 @@ extends Hoofdstuk4Echt
 func test_terwijl_de_slurf_er_is() -> void:
 	await _weg_bij("nog_een_bootje", func(r: Regie) -> bool: return _hangt(r, func(k: Node) -> bool: return k is Kijkgat.Stuk and k.naam == "nabil/slurf_kussens"), "de slurf van Nabil", "van_wie",
 		func(r: Regie) -> void:
-			gelijk([r.wereld.ding("hut")["naam"], r.reis.haven.binnen.keys()], ["hut#vast", ["dak/alif"]], "de hut staat, en Alif is binnen; Noen nog niet")
+			gelijk([r.wereld.ding("hut")["naam"], r.reis.haven.binnen.keys()], ["hut#vast", ["dak/baa"]], "de hut staat, en Baa is binnen; Noen nog niet")
 			waar(r.wereld.dier("rana") != null, "Rana staat er weer"))
 
 func test_terwijl_rana_duikt() -> void:
@@ -20,6 +20,27 @@ func test_halverwege_het_bord() -> void:
 	await _weg_bij("hutbord", func(r: Regie) -> bool: return r.is_af("hutbord_0") and r._wacht == {"soort": "schrijf", "wat": "noen"}, "Raa staat erop", "geheim",
 		func(r: Regie) -> void: gelijk([r.is_af("hutbord_0"), r.is_af("hutbord_1"), r.is_af("hutbord")], [true, false, false], "Raa is bewaard"))
 	gelijk(Staat.gegevens["geschreven"].get("raa", {}).get("pijlen", 0), 1, "en die schreef het kind niet nog eens")
+
+## Het hele bord is geschreven, en dan gaat het kind weg, nog voor het lezen. Terug staat het woord er, met alle glazen thee. Er hoeft niets meer geschreven: Stip vraagt om te lezen.
+## Eerst ging het oor open met een lege ballon, en vroeg niemand iets.
+func test_na_het_hele_bord() -> void:
+	_met_microfoon("goed")
+	var g := Hoofdstuk4Proef.tot("hutbord")
+	for i in 3: g["af"].append("hutbord_%d" % i)
+	g["tot"] = "hutbord_2"
+	await _in(4, g)
+	var r: Regie = h.regie
+	if await _tot("hutbord", "tik"):
+		zinnen.clear()
+		var schreef := [false]
+		var ballon := [""]
+		await _tot("geheim", "", func(_r: Regie) -> void:
+			schreef[0] = schreef[0] or r._wacht["soort"] == "schrijf"
+			if r._wacht == {"soort": "roep", "wat": "ranaa"} and ballon[0] == "": ballon[0] = r.paneel.tekst())
+		waar(not schreef[0], "het hoeft niets nog eens te schrijven")
+		gelijk(ballon[0], Zinnen.tekst("die_ken_je_allemaal"), "en Stip vraagt om te lezen")
+		waar(r.is_af("hutbord"), "het bord hangt er")
+	await _eind()
 
 func test_terwijl_de_letters_wakker_worden() -> void:
 	await _weg_bij("wekken", func(r: Regie) -> bool: return r._opschriften["roepbord"].is_wakker(0), "Baa is wakker", "roepbord",

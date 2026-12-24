@@ -11,6 +11,7 @@ func _luister(v: TekenVlak) -> void:
 	_uit = {}
 	v.romp_af.connect(func() -> void: _zei.append("romp"))
 	v.andere.connect(func(soort: String, wie: String) -> void: _zei.append((soort + " " + wie).strip_edges()))
+	v.te_klein.connect(func() -> void: _zei.append("te klein"))
 	v.klaar.connect(func(u: Dictionary) -> void:
 		_uit = u
 		_zei.append("klaar " + str(u["letter"])))
@@ -92,6 +93,58 @@ func test_wat_in_de_lucht_niet_goed_is() -> void:
 	for p in Schrijver.puntjes("taa_los"): _pen(v, PackedVector2Array([zet * p]))
 	_wacht(v, 2.2)
 	gelijk([_zei, v.hulp], [["later taa"], "pijlen"], "Taa komt later; en na twee keer komt er een pijl")
+	v.free()
+	ruim_op()
+
+## Een letter zo klein als een duim zie je van ver niet. Hij blijft eerst staan: er komt een lichtje van de toren, dat halverwege rondkijkt. Dan gaat het terug, waait de letter weg, en licht
+## hij op zo groot als hij hoort. Eerst was hij zomaar weg.
+func test_te_klein_om_van_ver_te_zien() -> void:
+	for maat: Vector2 in [Vector2(360, 474), Vector2(540, 560)]: for t: String in ["baa_los", "alif_los", "raa_los"]:
+		await hoofd()
+		Hoofd.rust = false
+		var v := _lucht(t.get_slice("_", 0), "hoofd", maat)
+		v.vandaan = Vector2(30, 230)
+		var toren := v._hier_vandaan()
+		var zet := _zet(t, Vector2(maat.x * 0.7, 120), 0.45 * v._schaal * 0.6)
+		_pen(v, zet * Schrijver.romp(t)[0])
+		_wacht(v, 1.7)
+		gelijk([_zei, v._zoeker], [[], null], "%s: eerst mag het kind nog verder schrijven" % t)
+		_wacht(v, 0.3)
+		waar(is_instance_valid(v._zoeker), "%s: er komt een lichtje" % t)
+		var daar: Vector2 = v._zoeker.naar
+		waar(daar.distance_to(toren) > 30.0 and daar.distance_to(zet * Schrijver.kader(Schrijver.romp(t)).get_center()) > 30.0, "%s: tot halverwege, en niet tot bij de letter: %s" % [t, daar])
+		gelijk([_zei, v.stand()["lijnen"]], [[], 1], "%s: zolang staat de letter er nog" % t)
+		_wacht(v, 1.9)
+		gelijk([_zei, v.stand()["lijnen"], v._zoeker, v.teken], [["te klein"], 0, null, t], "%s: het gaat terug, en de lucht is weer leeg" % t)
+		_wacht(v, 0.5)
+		waar(v._letter.visible, "%s: de letter licht op, zo groot als hij hoort" % t)
+		v.free()
+		ruim_op()
+
+## Begint het kind al opnieuw terwijl het lichtje nog zoekt, dan schrijft het gewoon: niemand zegt iets, en het kleine telt niet mee.
+func test_meteen_groter() -> void:
+	await hoofd()
+	Hoofd.rust = false
+	var v := _lucht("alif")
+	_pen(v, PackedVector2Array([Vector2(200, 60), Vector2(201, 84), Vector2(200, 104)]))
+	_wacht(v, 2.4)
+	waar(is_instance_valid(v._zoeker), "het lichtje zoekt")
+	_pen(v, PackedVector2Array(range(24).map(func(i: int) -> Vector2: return Vector2(100, 40 + i * 9))))
+	gelijk([v._zoeker, v.stand()["lijnen"]], [null, 1], "het gaat terug, en alleen wat het kind nu schrijft staat er")
+	Hoofd.rust = true
+	_wacht(v, 3.0)
+	gelijk(_zei, ["klaar alif"], "en dat is Alif")
+	v.free()
+	ruim_op()
+
+## Een tikje op de lucht is geen letter: daar komt geen lichtje voor kijken.
+func test_een_tikje_is_geen_letter() -> void:
+	await hoofd()
+	Hoofd.rust = false
+	var v := _lucht("baa")
+	_pen(v, PackedVector2Array([Vector2(200, 60)]))
+	_wacht(v, 2.2)
+	gelijk([_zei, v._zoeker, v.stand()["lijnen"]], [[], null, 0], "niemand zegt iets, en de lucht is weer leeg")
 	v.free()
 	ruim_op()
 

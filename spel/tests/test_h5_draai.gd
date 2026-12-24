@@ -48,12 +48,14 @@ func test_bij_de_bootjes() -> void:
 
 func test_met_het_briefje() -> void:
 	var r := await _na("dank", RECHTOP)
-	if await _wacht(func() -> bool: return "een_briefje" in zinnen, "het briefje"):
+	await _tikt("theeblad")
+	if await _wacht(func() -> bool: return r._spreekt == "baba_kan_het_niet_lezen", "het briefje"):
 		await _draai("het briefje groot in beeld is")
 		var groot: Array = r._boven.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture == Platen.plaat("spul", "briefje").tex)
 		gelijk(groot.size(), 1, "het is er nog")
 		var b: Sprite2D = groot[0]
-		waar(Rect2(0, 0, r.wereld.size.x, r.paneel.position.y).encloses(b.get_transform() * b.get_rect()), "helemaal in beeld: %s" % (b.get_transform() * b.get_rect()))
+		var vak: Rect2 = (b.get_transform() * b.get_rect()).grow(-12.0)      # houdt Baba het net scheef, dan zijn de hoeken daarvan leeg: het papier heeft ronde
+		waar(Rect2(0, 0, r.wereld.size.x, r.paneel.position.y).encloses(vak), "helemaal in beeld: %s" % vak)
 		await _wacht(func() -> bool: return "briefje" in Staat.tas, "en dan gaat het in de tas")
 	await _eind()
 

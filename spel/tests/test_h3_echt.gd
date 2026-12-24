@@ -2,6 +2,7 @@
 extends Echtproef
 ## Hoofdstukje 3 in echte tijd, met een vinger op het glas: van begin tot eind, elke zin in de volgorde van het verhaal, overal op tikken, en Rana die van de leuning glijdt.
 
+const KIJKT := 25.0                    ## tellen: langer kijkt het kind nergens achter elkaar alleen maar toe
 const HAAL := ["binnen", "wand", "rana", "leuning", "raa", "ding", "fluistert", "fornuis", "lijstje"]
 const VIER := ["baa", "alif", "noen", "raa"]
 const WIE_WAAR := {"baba": {"plek": "werkplaats", "staplek": "baba"}, "nabil": {"plek": "kade", "staplek": "nabil_kruk", "plaat": "nabil@kruk"}}
@@ -20,7 +21,10 @@ func _uit_het_verhaal() -> Array:
 func test_van_begin_tot_eind() -> void:
 	_met_microfoon()
 	await _in(3)
-	await _tot("klaar")
+	var k := Kijkt.new()
+	await _tot("klaar", "", func(r: Regie) -> void: k.van(r, tijd))
+	print("het kind kijkt hoogstens %.1f tellen achter elkaar, tot in %s" % [k.langst, k.waar])
+	waar(k.langst < KIJKT, "het kind kan steeds gauw weer iets doen: %.1f tellen niet, tot in %s" % [k.langst, k.waar])
 	var verhaal := _uit_het_verhaal()
 	waar(verhaal.size() > 35, "de zinnen van het verhaal: %d" % verhaal.size())
 	gelijk(zinnen.filter(func(z: String) -> bool: return z in verhaal), verhaal, "elke zin, in de volgorde van het verhaal")

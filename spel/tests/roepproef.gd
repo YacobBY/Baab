@@ -20,10 +20,16 @@ func _plek(antwoorden: Array, daarna := "goed", mag := true, maat := Vector2i(36
 	await _begin({"kent_stip": true, "weet_van_stip": true}, maat)
 	r = await RoepPlek.begin(h)
 	schrijft = true
+	if not Geluid.begint.is_connected(_begint): Geluid.begint.connect(_begint)
 	zei.clear()
 	_klonk = ""
 	_us = Time.get_ticks_usec()
 	await _s(0.4)
+
+## Een klank van een kwart tel duurt hier maar een paar beelden, en op een drukke computer zit hij ertussenin. Daarom zegt Geluid het zelf; _beeld() vangt alleen op waar geen opname van is.
+func _begint(naam: String, db: float) -> void:
+	var id := naam.trim_prefix("stem/")
+	if naam.begins_with("stem/") and not zei.has(id): zei[id] = [tijd, db]
 
 func _beeld() -> void:
 	await super()

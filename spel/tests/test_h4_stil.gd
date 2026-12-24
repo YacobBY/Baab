@@ -5,7 +5,7 @@ func test_wie_niets_zegt_schrijft() -> void:
 	var u := await _speelt("stil")
 	gelijk([u["geteld"].get("lees_hand", 0), u["geteld"].get("schrijf_keer", 0)], [2.0, 13.0], "vier letters meer geschreven")
 	gelijk(u["gevraagd"].count(["woord_ranaa"]), 1, "wie al twee keer stil bleef krijgt nog een korte beurt")
-	gelijk(u["gevraagd"].count(["naam_baa"]), 1, "ook bij het roepbord")
+	gelijk(u["gevraagd"].count(["naam_baa"]), 2, "ook bij het roepbord; en een keer bij zijn bootje")
 	gelijk(u["gevraagd"].slice(-1), [["woord_baabaa"]], "en bij het laatste woord")
 
 ## Pas bij het laatste woord wordt het kind stil: dan heeft het nog alle tijd, en komt er eerst hulp.

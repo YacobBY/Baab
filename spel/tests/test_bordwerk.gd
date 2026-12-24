@@ -66,14 +66,29 @@ func test_een_stip_bij_het_streepje() -> void:
 			gelijk(keer[0], 2, "%s %s: en het streepje hoeft maar een keer" % [wat, verf])
 			await _weg()
 
-## Wie halverwege wegging gaat verder bij de letter die nog moet.
+## Wie halverwege wegging gaat verder bij de letter die nog moet. Wie er al stond heeft zijn glas thee nog, op het kleine bord en onder de hand.
 func test_verder_waar_het_kind_was() -> void:
+	for q: Array in [["naar", 2, "raa_los", ["goud", "goud", "weg"], [1]], ["ranaa", 1, "noen_begin", ["goud", "weg", "dof"], [0]]]:
+		var r := await _toneel()
+		var gevraagd := {}
+		var thee := {}
+		await _kind(r, r.schrijf_bord.bind(q[0], {"al": q[1]}), func(r_: Regie, v: TekenVlak) -> bool:
+			if gevraagd.is_empty(): thee.merge({"klein": r_.bord._thee.keys(), "onder de hand": v.bord._thee.keys()})
+			if not gevraagd.has(v.teken): gevraagd[v.teken] = v.bord.stand()["standen"]
+			return false)
+		gelijk([gevraagd.keys()[0], gevraagd.values()[0]], [q[2], q[3]], "%s: hier gaat het verder" % q[0])
+		gelijk(thee, {"klein": q[4], "onder de hand": q[4]}, "%s: met het glas thee van wie er al stond" % q[0])
+		await _weg()
+
+## Schreef het kind alles al, dan hangt het bord er meteen, klaar om te lezen: er komt geen tekenvlak meer.
+func test_alles_stond_er_al() -> void:
 	var r := await _toneel()
-	var gevraagd := {}
-	await _kind(r, r.schrijf_bord.bind("naar", {"al": 2}), func(_r: Regie, v: TekenVlak) -> bool:
-		gevraagd[v.teken] = v.bord.stand()["standen"]
+	var schreef := [0]
+	var af: Variant = await _kind(r, r.schrijf_bord.bind("ranaa", {"al": 3}), func(_r: Regie, _v: TekenVlak) -> bool:
+		schreef[0] += 1
 		return false)
-	gelijk(gevraagd, {"raa_los": ["goud", "goud", "weg"]}, "alleen Raa nog")
+	gelijk([af, schreef[0], r.vlak], [true, 0, null], "er is niets meer te schrijven")
+	gelijk([r.bord.stand(), r.bord._thee.keys(), r.stip.visible], [{"woord": "ranaa", "standen": ["goud", "goud", "goud"], "praat": false}, [0, 2], true], "het hele woord, met de thee van Raa en Alif, en Stip eronder")
 	await _weg()
 
 ## Stopt het verhaal midden in een letter, dan houdt alles op, en blijft er niets hangen dat nog iets wil.
@@ -125,6 +140,25 @@ func test_de_deur_van_baba() -> void:
 	await _weg()
 
 # ------------------------------------------------------------------ in de lucht
+
+## Schrijft het kind in de lucht heel klein, dan klinkt "Schrijf groot!", van wie het verhaal wil; en anders vraagt Stip het nog eens. Op een bord zegt niemand dat.
+func test_te_klein_in_de_lucht() -> void:
+	for q: Array in [["lucht", ["baba_schrijf_groot"], "baba_schrijf_groot"], ["lucht", [], "zwaai_met_de_letter"], ["muur", ["baba_schrijf_groot"], ""]]:
+		var r := await _toneel(Vector2i(360, 640), {"avond": true})
+		var klein := [0]
+		var wie: Variant = await _kind(r, r.schrijf_een_van.bind(["alif", "raa"], "hoofd", q[0], ["zwaai_met_de_letter"], ["en_zijn_lichtje"], q[1]), func(_r: Regie, v: TekenVlak) -> bool:
+			if v._fase != "schrijft" or not v._lijnen.is_empty(): return true
+			if klein[0] > 0: return false
+			klein[0] += 1
+			_gezegd.clear()
+			var zet := Transform2D(0.0, Vector2.ONE * v._schaal * 0.2, 0.0, Vector2(200, 120))
+			_pen_neer(v, zet * Schrijver.romp("alif_los")[0][0])
+			for p in Schrijver.romp("alif_los")[0]: _pen_naar(v, zet * p)
+			_pen_op(v)
+			return true)
+		gelijk([wie, klein[0]], ["alif", 1], "%s: en dan schrijft het kind hem groot" % q[0])
+		gelijk(_gezegd.filter(func(z: String) -> bool: return z in ["baba_schrijf_groot", "zwaai_met_de_letter"]), [q[2]] if q[2] != "" else [], "%s %s: wat er klinkt" % [q[0], q[1]])
+		await _weg()
 
 ## Stip vraagt Baa, en het kind schrijft Noen: dat is ook goed. Het vlak beslaat de hele plek, en de letter komt in de bovenste helft.
 func test_in_de_lucht() -> void:

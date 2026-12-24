@@ -2,7 +2,7 @@
 extends Zwerfproef
 ## De tabellen van hoofdstukje 3 in docs/VERHAAL.md: "Waar je op kunt tikken", "Als het anders loopt" en "Hints".
 
-const VOOR := ["binnen", "wand", "rana", "leuning", "raa", "ding", "fluistert", "fornuis"]      ## wat er allemaal af is voor het halen begint
+const VOOR := ["binnen", "wand", "eerst_thee", "rana", "leuning", "raa", "ding", "fluistert", "fornuis"]      ## wat er allemaal af is voor het halen begint
 const HAAL := VOOR + ["lijstje"]
 var _h: Hoofd
 
@@ -32,16 +32,16 @@ func test_als_het_anders_loopt() -> void:
 	_h = await _begin(1)
 	for q: Array in [
 			[HAAL, "plein", ["thee", "kwast"], "ding:fontein", ["waar_doen_we_het_water_in"], "de fontein zonder ketel"],
-			[HAAL + ["ketel", "water"], "werkplaats", ["thee", "ketel_vol"], "dier:baba", ["baba_water_heb_ik"], "bij Baba met water, zonder lucifers"],
-			[HAAL + ["lucifers"], "werkplaats", ["thee", "lucifers"], "dier:baba", ["baba_vuur_heb_ik"], "bij Baba met lucifers, zonder water"],
-			[HAAL, "werkplaats", ["thee"], "dier:baba", ["baba_nu_nog_lucifers", "baba_ketel_is_leeg"], "bij Baba met niets"],
-			[HAAL + ["ketel"], "werkplaats", ["thee", "ketel"], "dier:baba", ["baba_nu_nog_lucifers", "baba_ketel_is_leeg"], "bij Baba met een lege ketel"]]:
+			[HAAL + ["ketel", "water"], "werkplaats", ["thee", "ketel_vol"], "dier:baba", ["baba_water_heb_ik", "hint_op_de_kade"], "bij Baba met water, zonder lucifers"],
+			[HAAL + ["lucifers"], "werkplaats", ["thee", "lucifers"], "dier:baba", ["baba_vuur_heb_ik", "hint_bij_het_fornuis"], "bij Baba met lucifers, zonder water"],
+			[HAAL, "werkplaats", ["thee"], "dier:baba", ["baba_nu_nog_lucifers", "baba_ketel_is_leeg", "hint_bij_het_fornuis"], "bij Baba met niets"],
+			[HAAL + ["ketel"], "werkplaats", ["thee", "ketel"], "dier:baba", ["baba_nu_nog_lucifers", "baba_ketel_is_leeg", "hint_op_het_plein"], "bij Baba met een lege ketel"]]:
 		var r := await _ga(q[0], q[1], q[2])
 		var af: Array = r.reis.klaar.duplicate()
 		gelijk(await _na_een_tik(r, q[3]), q[4], q[5])
 		gelijk([r.reis.klaar, r.reis.plek], [af, q[1]], q[5] + ": er is verder niets gebeurd")
 	# op de kade voor het bord van het fornuis licht geeft: Nabil groet, en de zee is nog leeg
-	for af: Array in [VOOR.slice(0, 3), VOOR.slice(0, 6)]:
+	for af: Array in [VOOR.slice(0, 4), VOOR.slice(0, 7)]:
 		var r := await _ga(af, "plein", ["thee", "kwast"])
 		r.wereld.tik(r.wereld.vlakken()["uitgang:kade"].get_center())
 		await beelden(4)
@@ -63,9 +63,10 @@ func test_hints() -> void:
 	oor = "goed"
 	_h = await _begin(1)
 	for q: Array in [
-			[VOOR.slice(0, 3), "werkplaats", ["hint_achterin", "hint_bij_de_trap"], "leuning"],
-			[VOOR.slice(0, 3), "kade", ["hint_in_de_werkplaats", "hint_achterin", "hint_bij_de_trap"], "uitgang:plein"],
-			[VOOR.slice(0, 6), "werkplaats", ["hint_het_ding_weet_het", "hint_tik_op_het_fornuis"], "fornuis"],
+			[VOOR.slice(0, 3), "werkplaats", ["hint_achterin", "hint_bij_de_trap"], "verfkast"],
+			[VOOR.slice(0, 4), "werkplaats", ["hint_achterin", "hint_bij_de_trap"], "leuning"],
+			[VOOR.slice(0, 4), "kade", ["hint_in_de_werkplaats", "hint_achterin", "hint_bij_de_trap"], "uitgang:plein"],
+			[VOOR.slice(0, 7), "werkplaats", ["hint_het_ding_weet_het", "hint_tik_op_het_fornuis"], "fornuis"],
 			[HAAL, "werkplaats", ["hint_bij_het_fornuis", "hint_iets_dat_rammelt"], "ketel"],
 			[HAAL + ["ketel", "lucifers"], "werkplaats", ["hint_op_het_plein", "hint_bij_de_fontein"], "uitgang:plein"],
 			[HAAL + ["ketel", "lucifers"], "plein", ["hint_bij_de_fontein"], "fontein"],
@@ -81,7 +82,7 @@ func test_hints() -> void:
 func test_waar_je_op_kunt_tikken() -> void:
 	oor = "goed"
 	_h = await _begin(1)
-	var r := await _ga(VOOR.slice(0, 3), "werkplaats", ["thee", "kwast"])
+	var r := await _ga(VOOR.slice(0, 4), "werkplaats", ["thee", "kwast"])
 	gelijk(await _na_een_tik(r, "ding:wand"), ["die_slapen_nog"], "een donker bord")
 	gelijk(await _na_een_tik(r, "ding:fornuisbord"), ["die_slapen_nog"], "dat van het fornuis ook")
 	gelijk(await _na_een_tik(r, "ding:fornuis"), [], "het fornuis zegt nog niets")
@@ -115,7 +116,7 @@ func test_vlak_naast_de_leuning_tikken() -> void:
 	oor = "geen"
 	_h = await _begin(1)
 	for q: Array in [["op het hout", Vector2(187, 142)], ["op de treden", Vector2(214, 160)], ["in de bocht", Vector2(150, 125)], ["in het midden", Vector2(165, 135)]]:
-		var r := await _ga(VOOR.slice(0, 3), "werkplaats", ["thee", "kwast"])
+		var r := await _ga(VOOR.slice(0, 4), "werkplaats", ["thee", "kwast"])
 		gelijk(r._wacht["wat"], "leuning", "het verhaal wacht op de leuning")
 		r.wereld.tik(r.wereld.op_scherm(q[1]))
 		await beelden(4)

@@ -4,6 +4,7 @@ extends H5proef
 
 func _bij_de_potten(maat := Vector2i(360, 640)) -> Regie:
 	var r := await _na("rana_slaapt", maat)
+	await _tikt("rand")
 	await _wacht(func() -> bool: return r._wacht["soort"] == "tik", "Baba vraagt een kleur")
 	await _uitgepraat()
 	zinnen.clear()
@@ -23,22 +24,28 @@ func test_kiekeboe() -> void:
 		await _uitgepraat()
 	await _eind()
 
-## Wie net terug is in het spel, en eerst naar het roepbord liep, kan ook kiekeboe spelen: Nabil weet nog wat hij zei, en het konijn gaat voor zijn neus weg.
+## Wie net terug is in het spel, en eerst naar de toren en het roepbord liep, kan ook kiekeboe spelen: Nabil weet nog wat hij zei, en het konijn gaat voor zijn neus weg.
 func test_kiekeboe_na_een_tijdje() -> void:
 	var r := await _na("nabil")
 	await _wacht(func() -> bool: return r._wacht["soort"] == "tik", "Baba vraagt een kleur")
 	await _uitgepraat()
-	_tik_op("toeter")
-	await _wacht(func() -> bool: return r.toeter_in_beeld() != null, "de toeter")
-	_tik_midden(r.bordwerk()._toeter.get_node("toeter_klaar"))
-	await _wacht(func() -> bool: return r.toeter_in_beeld() == null, "en hij is weg")
-	await _s(0.5)
+	_tik_op("toren")                                          # van daar loopt het konijn straks tot vlak voor het roepbord
+	await _s(1.0)
+	await _wacht(func() -> bool: return not r.wereld.dier("speler").loopt(), "het konijn kijkt naar de toren")
+	await _uitgepraat()
+	_tik_op("roepbord")
+	await _wacht(func() -> bool: return r.bord != null, "het roepbord leest zich voor")
+	await _wacht(func() -> bool: return r.bord == null and r.wereld._zoom.x <= 1.0, "en gaat weer weg")
+	await _uitgepraat()
+	await _s(0.5)                                             # het grote bord is dan ook echt weg
+	var gezicht := Rect2(r.kade["rand"]["hoofd"][0] - 14, r.kade["rand"]["hoofd"][1] - 16, 28, 14)
+	waar(r.wereld.dier("speler").vlak().intersects(gezicht), "daar staat het konijn nu voor zijn neus")
 	zinnen.clear()
 	_tik_op("rand")
 	await _wacht(func() -> bool: return "nabil_niemand_schreef" in zinnen, "Nabil zegt nog eens wat hij het laatst zei")
-	await _s(1.5)
-	var gezicht := Rect2(r.kade["rand"]["hoofd"][0] - 14, r.kade["rand"]["hoofd"][1] - 16, 28, 14)
-	for id: String in ["speler", "maatje"]: waar(not r.wereld.dier(id).vlak().intersects(gezicht), "%s staat niet voor zijn ogen: %s" % [id, r.wereld.dier(id).vlak()])
+	await _s(1.0)
+	await _wacht(func() -> bool: return not r.wereld.dier("speler").loopt() and not r.wereld.dier("maatje").loopt(), "ze staan weer op hun plek")
+	for id: String in ["speler", "maatje"]: waar(not r.wereld.dier(id).vlak().grow(-3.0).intersects(gezicht), "%s staat niet voor zijn ogen: %s" % [id, r.wereld.dier(id).vlak()])      # -3: hij wiebelt
 	await _eind()
 
 ## Een tik op de hut: daar slaapt iemand.
@@ -73,9 +80,12 @@ func test_de_borden_lezen_zich_voor() -> void:
 	await _wacht(func() -> bool: return r.is_af("verf"), "blauw")
 	await _eind()
 
-## Een letter en een streepje: "ba!" Met het vinkje is het klaar, en de drie potten staan er nog.
+## Een letter en een streepje: "ba!" Het is nacht, dus dat klinkt zacht, en Rana snurkt er doorheen. Met het vinkje is het klaar, en de drie potten staan er nog.
 func test_op_de_toeter() -> void:
 	var r := await _bij_de_potten()
+	var hoort := {}
+	var hoor := func(naam: String, db: float) -> void: hoort[naam.get_file()] = db
+	Geluid.begint.connect(hoor)
 	_tik_op("toeter")
 	if await _wacht(func() -> bool: return is_instance_valid(r.vlak) and r.vlak._fase == "schrijft", "een leeg leitje"):
 		var v := r.vlak
@@ -85,12 +95,16 @@ func test_op_de_toeter() -> void:
 					if v.teken == wat: _schrijf(v)
 					return v.teken != wat or v._fase != "schrijft", "%s staat er" % wat)
 		await _wacht(func() -> bool: return "stuk_ba" in zinnen, "ba!")
+		waar(hoort.get("stuk_ba", 0.0) <= Toeter.ZACHT_STEM, "'s nachts zacht: %s" % hoort)
 		gelijk(r._wacht["soort"], "tik", "Baba wacht gewoon")
+		hoort.erase("snurk")
 		_tik_midden(r.bordwerk()._toeter.get_node("toeter_klaar"))
 		await _wacht(func() -> bool: return r.bordwerk()._toeter == null and r.vlak == null, "een tik op het vinkje, en hij is weg")
+		await _wacht(func() -> bool: return hoort.has("snurk"), "Rana slaapt gewoon door")
 		await _s(0.3)
 		_tik_op("verfpot_2")
 		await _wacht(func() -> bool: return r.is_af("verf"), "geel")
+	Geluid.begint.disconnect(hoor)
 	await _eind()
 
 ## Op een tablet steken de potten naast het leitje uit. Een tik daarop, en het spelen is klaar.

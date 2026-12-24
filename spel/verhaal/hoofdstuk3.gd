@@ -36,7 +36,8 @@ func speel(regie: Regie) -> void:
 	await r.taken([
 		r.taak("binnen", "plein", "vanzelf", _binnen),
 		r.taak("wand", "werkplaats", "vanzelf", _wand).na("binnen"),
-		r.taak("rana", "werkplaats", "vanzelf", _rana).na("wand"),
+		r.taak("eerst_thee", "werkplaats", "vanzelf", _eerst_thee).na("wand").tenzij(r.is_af.bind("rana")),
+		r.taak("rana", "werkplaats", ["tik:verfkast", "tik:mand"], _rana, ["hint_achterin", "hint_bij_de_trap"]).na("eerst_thee").zegt("baba_rana_waar").gloeit().anders_vanzelf(),
 		r.taak("leuning", "werkplaats", ["tik:leuning", "tik:verfkast", "dier:rana"], _leuning, ["hint_achterin", "hint_bij_de_trap"]).na("rana").gloeit(),
 		r.taak("raa", "werkplaats", "vanzelf", _raa_op_de_wand).na("leuning"),
 		r.taak("ding", "werkplaats", "vanzelf", _nu_dit_ding).na("raa"),
@@ -66,10 +67,13 @@ func _werkplaats() -> void:
 	for k: String in r.kade["borden"]: if k != "fornuis": r.opschrift(k, r.kade["borden"][k]["woord"], goud)
 	r.opschrift("fornuis", "naar", "alles" if r.is_af("fornuis") else "zelf")
 	if r.is_af("fornuis"): r.beeld("fornuisbord", "fornuisbord#licht")
+	r.wereld.plek["staan"]["stip_verfkast"] = r.wereld.plek["staan"]["stip_leuning"]      # van daar wijst Stip ook de kast aan
+	if r.is_af("eerst_thee") and not r.is_af("rana"): _giechelt()
 	if r.is_af("rana"):
 		_kast_is_leeg()
 		r.zet("rana", "werkplaats/rana_trap")                # ook als het kind wegliep terwijl ze net gleed
 	r.wereld.uitgang.connect(func(u: String) -> void: if u == "dak": r.wachten.getikt("tik", "leuning"))      # wie op de treden tikt bedoelt ook de leuning
+	if r.is_af("thee"): _wordt_goud(0.0)                 # de zon staat al laag
 	if not r.is_af("lijstje") or r.is_af("thee"): return
 	if r.is_af("water") != r.is_af("lucifers"): _baba()      # wie met het ene terugkomt hoort van Baba wat er nog mist
 	elif r.is_af("water"):                               # en wie alles heeft: hij zwaait, kom maar hier
@@ -102,12 +106,11 @@ func _slapen_nog() -> void:
 	r.brom()
 	r.tussendoor(["die_slapen_nog"])
 
-## Wat Baba zegt als het kind hem aantikt terwijl er nog iets gehaald moet worden (de tabel "Als het anders loopt").
+## Wat Baba zegt als het kind hem aantikt terwijl er nog iets gehaald moet worden (de tabel "Als het anders loopt"). Hij zegt wat er mist, en Stip erachteraan waar dat is.
 func _baba() -> void:
-	if not r.is_af("lijstje") or r.is_af("thee"): r.praten.getikt("baba")
-	elif r.is_af("water"): r.tussendoor(["baba_water_heb_ik"])
-	elif r.is_af("lucifers"): r.tussendoor(["baba_vuur_heb_ik"])
-	else: r.tussendoor(["baba_nu_nog_lucifers", "baba_ketel_is_leeg"])
+	if not r.is_af("lijstje") or r.is_af("thee"): return r.praten.getikt("baba")
+	var mist := ["baba_water_heb_ik"] if r.is_af("water") else ["baba_vuur_heb_ik"] if r.is_af("lucifers") else ["baba_nu_nog_lucifers", "baba_ketel_is_leeg"]
+	r.tussendoor(mist + r.wachten.wijs_verder())
 
 ## Een tik op Rana, op de leuning of in zijn bocht (daar zie je de lege kast): ze gaat nog eens, zo vaak als het kind wil.
 var _keer := 0
@@ -333,7 +336,7 @@ func _blijft_wijzen() -> void:
 
 # ------------------------------------------------------------------ 2 en 3. thee, en wie er riep
 
-func _rana() -> void:
+func _eerst_thee() -> void:
 	_kijk_naar("baba")
 	r.zeg("baba_eerst_thee")
 	await r.pauze(1.0)
@@ -344,11 +347,37 @@ func _rana() -> void:
 	await r.loopt("baba", "baba")                        # en draait zich weer om
 	await _zeg(["baba_eerst_lezen", "baba_zo_werkt"])
 	if r.gestopt: return
+	_ga_staan(OPZIJ)
+	r.kijk_naar("verfkast")
+	_giechelt()
+	await r.pauze(0.7)
+	await _zeg("baba_rana_waar")
+
+## Er zit iemand in de kast. Ze giechelt, en kijkt even door een kier, tot het kind haar vindt; praat er iemand, dan is ze stil.
+const GIECHEL_S := 2.6
+var _zoekt := false
+func _giechelt() -> void:
+	_zoekt = true
+	r.geen_grapje("verfkast")                            # dat van de kast: ze giechelt nu uit zichzelf, en straks vliegt hij open
+	var hier: int = r.wereld.get_instance_id()
+	var nog := func() -> bool: return _zoekt and r.op_plek() and r.wereld.get_instance_id() == hier
+	while nog.call():
+		r.hoor("giechel")
+		r.wereld._schok(r.wereld.ding("verfkast"))
+		r.beeld("verfkast", "verfkast#kier")
+		await r.pauze(0.7)
+		if not nog.call(): return
+		r.beeld("verfkast", "verfkast#dicht")
+		await r.pauze(GIECHEL_S)
+		await r.tot(func() -> bool: return r._spreekt == "" or not nog.call())
+
+## Het kind vindt haar. Tikte het op de mand, dan glipt daar nog een staart weg, en komt ze toch uit de kast.
+func _rana() -> void:
+	_zoekt = false
 	r.stap("rana_kast")
 	_ga_staan(OPZIJ)
 	r.kijk_naar("verfkast")
-	r.hoor("giechel")
-	await r.toon("verfkast", [{"beeld": "verfkast#kier", "ms": 700}])
+	if r.wachten._op == "mand": await r.pauze(0.9)
 	await _springt_uit_de_kast()
 	await _groet("rana", "anaa_hoenaa")
 	await _roetsj(func() -> void: r.zeg("baba_niet_van_de_leuning"))
@@ -501,10 +530,18 @@ func _lijstje() -> void:
 	await _groet("baba", "jaa_salaam")
 	_hup("tas/thee")
 	await _zeg("baba_je_hebt_al_thee")
+	await _wijs_verder("lijstje")
+
+## Dit is gehaald, en Stip zegt meteen waar het kind nu heen kan. Alleen op welke plek: wat daar is vindt het zelf. Het is de eerste hint van wat er nu te doen is, dus het klopt in
+## welke volgorde het kind ook haalt.
+func _wijs_verder(net_af: String) -> void:
+	r.af(net_af)
+	await _zeg(r.wachten.wijs_verder())
 
 func _ketel() -> void:
 	r.toon_ding("ketel", false)
 	await r.krijg("ketel", KETEL)
+	await _wijs_verder("ketel")
 
 func _water() -> void:
 	var w := r.wereld
@@ -521,6 +558,7 @@ func _water() -> void:
 	w.zet_gewoon("fontein")
 	await r.krijg("ketel_vol", STRAAL)
 	await r.zeg("vol_niet_morsen")
+	await _wijs_verder("water")
 
 func _lucifers() -> void:
 	await _groet("nabil", "marhaban")
@@ -531,11 +569,16 @@ func _lucifers() -> void:
 		var l := await r.roep_bootjes(over)
 		over.erase(l)
 		await _bootje(l)
+		if l != RAA or r.gestopt: continue
+		r.zoom("zee")                                    # eerst kwamen de laarzen
+		await r.zeg("daar_wacht_er_nog_een")
+	if r.reis.haven.binnen.has("kade/raa"): await _wijs_verder("lucifers")      # anders wacht dat bootje nog
 
 func _laarzen() -> void:
 	r.zoom("zee")
 	await r.zeg("daar_wacht_er_nog_een")
 	await _bootje(await r.roep_bootjes([RAA]))
+	await _wijs_verder("laarzen")
 
 ## Het bootje dat het kind riep vaart binnen. De lucifers sjouwt Nabil; de laarzen blijven liggen.
 func _bootje(l: String) -> void:
@@ -595,7 +638,51 @@ func _thee() -> void:
 	await _zeg("baba_nu_kan_ik_denken")
 	r.beeld("ketel", "ketel#fluit", true)
 	r.hoor("ketel_fluit")
+	_wordt_goud()
 	await r.pauze(1.6)
+
+## Terwijl de ketel fluit zakt de zon: het licht wordt goud, en er valt een lange baan door de deur over de vloer. Zo is het op het dak straks vanzelf het eind van de middag. Alles krijgt
+## alleen een andere kleur (hoofdstukje 4 doet dat zo als de zon ondergaat): er komt geen shader bij, en de baan wordt een keer getekend. Daar merkt een trage telefoon niets van.
+const GOUD := Color(1.03, 0.87, 0.66)
+const LUCHT := {"raam": Color(1.5, 1.02, 0.72), "trap": Color(1.16, 1.0, 0.84)}      ## waar je de lucht ziet, en waar hij op valt als het luik open is
+const GOUD_S := 11.0                   ## tot ze boven zijn
+func _wordt_goud(s := GOUD_S) -> void:
+	if not r.op_plek(): return
+	var w := r.wereld
+	var baan := Zonnebaan.new()
+	w.toneel().add_child(baan)
+	if Hoofd.rust: s = 0.0
+	for q: Array in [[w.toneel(), GOUD], [baan, Color.WHITE]] + LUCHT.keys().map(func(d: String) -> Array: return [w.ding(d)["s"], LUCHT[d]]):
+		if s <= 0.0: q[0].modulate = q[1]
+		else: q[0].create_tween().tween_property(q[0], "modulate", q[1], s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+## De lage zon schijnt door de deur: een baan over de vloer, zo breed als de deur en met de tegels mee. Verderop wordt hij zachter, in treden, zoals al het licht hier. Hij ligt op de vloer,
+## onder wie er staat.
+class Zonnebaan extends Sprite2D:
+	const DEUR := Vector2(238, 168)    ## in kunstpixels: hier begint hij, bij de voet van de deur
+	const BREED := 44
+	const LANG := 112
+	const LICHT := Color(1.0, 0.66, 0.32)
+	static var _plaat: ImageTexture    ## een keer getekend: `vooruit()` doet dat al
+	static func plaat() -> ImageTexture:
+		if _plaat != null: return _plaat
+		var b := Image.create_empty(2 * LANG + 32, LANG + BREED / 2, false, Image.FORMAT_RGBA8)
+		for y in b.get_height():
+			var tot := mini(mini(2 * y, 2 * BREED - 2 * y), 32)
+			for x in range(maxi(-2 * y, 2 * y - 4 * LANG), tot):
+				var ver := (y - x * 0.5) * 0.5 / LANG    # 0 bij de deur, 1 aan het eind
+				var trede := floorf(minf(1.0, (1.0 - ver) * 1.6) * 5.0 + 0.5 * ((x + y) % 2)) / 5.0
+				if trede > 0.0: b.set_pixel(x + 2 * LANG, y, Color(LICHT, 0.24 * trede))
+		_plaat = ImageTexture.create_from_image(b)
+		return _plaat
+	func _init() -> void:
+		texture = plaat()
+		centered = false
+		position = DEUR - Vector2(2 * LANG, 0)
+		z_index = 1
+		modulate.a = 0.0
+		material = CanvasItemMaterial.new()
+		material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
 # ------------------------------------------------------------------ 12. naar het dak
 
@@ -650,17 +737,18 @@ static func vooruit() -> Array[Callable]:
 	var zee: Dictionary = Platen.punten("kade")["boot"]
 	var uit := Reis.vooruit(["plein", "werkplaats", "kade"], ["baba", "rana", "nabil"])
 	uit.append_array(Roepen.vooruit(WAKKER + [RAA], hier, hier["borden"].keys().map(func(k: String) -> Array: return [k, hier["borden"][k]["woord"]])))
-	uit.append(func(bij: Control) -> void: (_erbij(bij, TekenVlak.new(), 352.0) as TekenVlak).vraag(RAA, "los", "gleuf"))
+	uit.append(func(bij: Control) -> void: (_erbij(bij, TekenVlak.new(), Regie.maten(bij.size)["vlak"].size.round()) as TekenVlak).vraag(RAA, "los", "gleuf"))
 	uit.append(func(_bij: Control) -> void: for hoog: float in [110.0, 34.0, 17.0]: TekenVlak.plaat("raa_los", hoog))
 	uit.append_array(Bordwerk.vooruit(["naar"]))
-	for stand: String in ["dof", "gat", "goud"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), 221.0) as Bord).zet("naar", [stand, stand, stand]))
+	for stand: String in ["dof", "gat", "goud"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), Regie.maten(bij.size)["bord"]) as Bord).zet("naar", [stand, stand, stand]))
 	for l: String in ["noen", RAA]: uit.append(func(bij: Control) -> void:
 		var b := Bootje.maak(l, zee)
 		b.wakker = true
 		bij.add_child(b))
+	uit.append(func(_bij: Control) -> void: Zonnebaan.plaat())
 	return uit
 
-static func _erbij(bij: Control, c: Control, hoog: float) -> Control:
-	c.size = Vector2(bij.size.x, hoog)
+static func _erbij(bij: Control, c: Control, maat: Vector2) -> Control:
+	c.size = maat
 	bij.add_child(c)
 	return c

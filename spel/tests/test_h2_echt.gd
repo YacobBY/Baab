@@ -5,6 +5,8 @@ extends Echtproef
 ## Wat het bord zegt als het zichzelf voorleest, en wat iemand daarna zegt.
 const NAAB := ["ar/naam_noen", "ar/naam_alif", "ar/naam_baa", "ar/stuk_naa", "ar/klank_baa", "ar/woord_naab"]
 
+const KIJKT := 25.0                    ## tellen: langer kijkt het kind nergens achter elkaar alleen maar toe. Komt er een zin bij, laat het dan eerder zelf iets doen (.anders_vanzelf() in wachten.gd)
+
 func _in_volgorde(alles: Array, wil: Array, wat: String) -> void:
 	var i := 0
 	for z: String in wil:
@@ -17,7 +19,9 @@ func test_van_de_kade_tot_de_deur_open_gaat() -> void:
 	await _in(2)
 	var begon := tijd
 	var gezien := {}
+	var k := Kijkt.new()
 	var kijk := func(r: Regie) -> void:                        # wat er te zien hoort te zijn terwijl iemand dit zegt
+		k.van(r, tijd)
 		match r._spreekt:
 			"kist_met_niks": if r.bootjes.size() > 1 and is_instance_valid(r.bootjes[1]) and r.bootjes[1].lading == "krab": gezien["krab"] = not r.wereld.ding("krab")["s"].visible
 			"baba_mijn_deur": gezien["raam"] = str(r.wereld.ding("raam").get("naam", "")) == "raam#open"
@@ -27,8 +31,9 @@ func test_van_de_kade_tot_de_deur_open_gaat() -> void:
 		if r._stap == "wek" and r.borden().any(func(o: Opschrift) -> bool: return o.woord == "choebz" and o.is_wakker(1)): gezien["baa wakker"] = true
 		if r._stap == "deur" and r.borden().any(func(o: Opschrift) -> bool: return o.woord == "naafidha" and o.is_wakker(0) and o.is_wakker(1)): gezien["noen wakker"] = true
 	await _tot("klaar", "", kijk)
-	for k: String in ["krab", "raam", "verlegen", "baa wakker", "noen wakker", "pet", "deur"]: waar(gezien.get(k, false), "te zien: %s" % k)
-	print("%.0f tellen, zonder nadenken en met een vlugge vinger" % (tijd - begon))
+	for wat: String in ["krab", "raam", "verlegen", "baa wakker", "noen wakker", "pet", "deur"]: waar(gezien.get(wat, false), "te zien: %s" % wat)
+	print("%.0f tellen, zonder nadenken en met een vlugge vinger; het kind kijkt hoogstens %.1f tellen achter elkaar, tot in %s" % [tijd - begon, k.langst, k.waar])
+	waar(k.langst < KIJKT, "het kind kan steeds gauw weer iets doen: %.1f tellen niet, tot in %s" % [k.langst, k.waar])
 	waar(tijd - begon < 300.0, "niet langer dan vijf minuten: %.0f" % (tijd - begon))
 	_in_volgorde(stemmen, ["nl/nabil_kijk_wat_hier_staat"] + NAAB + ["nl/nabil_slagtand_twee", "nl/nabil_ze_bedoelen_mij", "nl/baba_mijn_deur", "nl/baba_kan_er_niet_uit", "nl/sorry_zegt_hij", "nl/nabil_maar_het_staat_er", "nl/lichtjes_al_terug"], "het bord leest zichzelf voor")
 	_in_volgorde(stemmen, ["ar/klank_baa", "ar/woord_baab", "ar/woord_baab", "nl/nabil_baab_een_deur-1", "nl/nabil_niet_mij", "nl/nabil_waar_is_mijn_pet"], "het kind leest, en dan Nabil")

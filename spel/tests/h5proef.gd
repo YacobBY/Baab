@@ -4,6 +4,7 @@ extends Echtproef
 ## Voor de proeven van hoofdstukje 5 in echte tijd: begin na elk stuk dat je wilt, met alles precies zoals het dan bewaard is.
 ##   var r := await _na("nabil")         alles tot en met Nabil is af: hij kijkt over het muurtje, en Baba zet zo de potten neer
 ##   var r := await _na("")              vooraan
+##   await _tikt("rand")                 het verhaal wacht hierop, iedereen is uitgepraat, en het kind tikt erop: de pet boven het muurtje, of het briefje op het theeblad
 ##   _tas("baa")                         zijn speldje op de tas
 ## Wat er na elk stuk bewaard is komt niet uit de proef: een kind zonder geduld speelt het hoofdstukje daarvoor eerst een keer door.
 
@@ -37,6 +38,13 @@ func _na(stuk: String, maat := Vector2i(360, 640)) -> Regie:
 	return h.regie
 
 func _tas(letter: String) -> Control: return h.regie.paneel.vakje("speld/" + letter)
+
+func _tikt(ding: String) -> void:
+	if not await _wacht(func() -> bool: return h.regie._wacht == {"soort": "tik", "wat": ding}, "het verhaal wacht op %s" % ding): return
+	await _uitgepraat()
+	await _s(0.8)                                         # het beeld ligt stil
+	_tik_op(ding)
+	await _wacht(func() -> bool: return h.regie._wacht["wat"] != ding, "een tik op %s" % ding)
 
 ## Tot niemand meer praat.
 func _uitgepraat() -> bool: return await _wacht(func() -> bool: return h.regie._spreekt == "" and h.regie._tussendoor.is_empty() and not h.regie._bord_praat, "iedereen is uitgepraat")

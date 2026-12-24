@@ -138,6 +138,20 @@ func _tot(tot: String, soort := "", elke := Callable()) -> bool:
 	_komt_niet("%s %s" % [tot, soort])
 	return false
 
+## Hoe lang het kind hoogstens achter elkaar alleen kijkt en luistert: geef `van` elk beeld aan _tot(). Het telt niet mee zolang het kan tikken, schrijven, roepen of lezen.
+##   var k := Kijkt.new()     await _tot("klaar", "", func(r: Regie) -> void: k.van(r, tijd))     k.langst, k.waar
+class Kijkt extends RefCounted:
+	var nu := 0.0
+	var langst := 0.0
+	var waar := ""
+	var _was := -1.0
+	func van(r: Regie, tijd_: float) -> void:
+		nu = 0.0 if r._wacht["soort"] != "" else nu + (minf(tijd_ - _was, 0.5) if _was >= 0.0 else 0.0)      # een beeld telt voor hoogstens een halve tel: ook als de computer hapert
+		_was = tijd_
+		if nu <= langst: return
+		langst = nu
+		waar = r._stap
+
 ## Het konijn staat al bij dit ding: dan komt een tik erop meteen aan.
 func _konijn_bij(ding: String) -> void:
 	var w: Scherm = h.regie.wereld

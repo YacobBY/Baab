@@ -14,9 +14,9 @@ func test_wie_de_hints_volgt() -> void:
 	for q: String in ["goed", "stil", "geen"]:
 		oor = q
 		var stappen := await _volgt_de_hints(5)
-		for t: String in ["lucht", "boten", "rana_slaapt", "nabil", "verf", "bord", "dank", "briefje", "poort", "nacht", "klaar"]: waar(t in stappen, "%s: %s is geweest (%s)" % [q, t, stappen])
+		for t: String in ["lucht", "boten", "rana_slaapt", "plof", "nabil", "verf", "bord", "dank", "papiertje", "briefje", "poort", "nacht", "klaar"]: waar(t in stappen, "%s: %s is geweest (%s)" % [q, t, stappen])
 
-## Waar het kind ook op tikt als het een kleur mag kiezen: daarna gaat het verhaal gewoon verder.
+## Waar het kind ook op tikt als er een pet boven het muurtje wipt, als het een kleur mag kiezen, of als er een briefje ligt: daarna gaat het verhaal gewoon verder.
 func test_alle_standen() -> void:
 	var naar := await _alle_standen(5)
-	waar(naar.size() >= 2, "er is een keuze, en een einde: %s" % [naar.keys()])
+	gelijk(naar.size(), 4, "drie keer wachten op een tik, en een einde: %s" % [naar.keys()])

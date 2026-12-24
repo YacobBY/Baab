@@ -14,9 +14,11 @@ const BIJ_DE_DEUR := [74.0, 88.0, 108.0]      ## de deur met zijn bord, en wie e
 const BIJ_HET_LEZEN := [102.0, 0.0, 0.0]      ## boven het grote bord is dan alleen lucht: daar komt het plaatje van licht
 const NAAST_BABA := [178.0, 0.0, 0.0]         ## net zo, en Baba in zijn raam valt erbuiten: anders hupt Stip op haar plank voor zijn gezicht langs
 const BIJ_NABIL := [112.0, 88.0, 112.0]       ## Nabil naast de deur, met jou en Stip voor hem
+const BIJ_ZIJN_POOT := [80.0, 88.0, 108.0]    ## Baba met de kwast, en jullie ernaast
 const OP_DE_SCHOORSTEEN := {"hoog": 74.0, "letter": [64, 56]}      ## daar wordt het nest een letter: even groot, en op dezelfde plek
 const NAAST_NABIL := {"speler": Vector2(46, 38), "maatje": Vector2(58, 35)}         ## zo staat er niemand voor hem
 const VOOR_DE_DEUR := {"speler": Vector2(31, 45), "maatje": Vector2(43.5, 39)}      ## en zo passen jullie met Baba in een beeld, en staat Stip niet voor de neus van het konijn
+const BIJ_DE_KWAST := {"speler": Vector2(34, 42), "maatje": Vector2(45.5, 38)}      ## een stapje opzij: dan is de kwast die hij je voorhoudt helemaal te zien
 const BIJ_DE_STEEG := {"speler": Vector2(17.5, 13.5), "maatje": Vector2(25.75, 6.25)}      ## en zo staat de grote letter van je tas voor niemand, ook niet op een tablet
 const ACHTER_DE_FONTEIN := [Vector2(40, 12), Vector2(54, 9.5), Vector2(66, 6)]      ## zo loopt Nabil naar de poort: niet achter Stip of het bord van de fontein, met zijn pet goed te zien
 var r: Regie
@@ -35,7 +37,7 @@ func speel(regie: Regie) -> void:
 		_vaart(BAA), _vaart(ALIF), _zeil(BAA), _zeil(ALIF),
 		r.taak("dag_nabil", "plein", "vanzelf", _dag_nabil).los().tenzij(r.is_af.bind("nabil")),
 		r.taak("nabil", "plein", ["dier:nabil", "tik:deurbord"], _nabil, ["hint_bij_de_deur", "hint_grijze_rug"]).zegt("nabil_de_bootjes"),
-		r.taak("raam", "plein", "vanzelf", _raam).na("nabil"),
+		r.taak("raam", "plein", "tik:raam", _raam, ["hint_bij_de_deur"]).na("nabil").zegt("zie_je_dat_raam").gloeit().anders_vanzelf(),
 		r.taak("fluister", "plein", "vanzelf", _fluister).na("raam").los().tenzij(r.is_af.bind("nest")),
 		r.taak("nest", "plein", "tik:nest", _nest, ["hint_omhoog", "hint_schoorsteen"]).na("raam").zegt("wie_heeft_er_een_boven").gloeit(),
 		r.taak("wek", "plein", "vanzelf", _wek).na("nest"),
@@ -43,8 +45,9 @@ func speel(regie: Regie) -> void:
 		r.taak("deur", "plein", "vanzelf", _deur).na("muur"),
 		r.taak("pet_vinden", "kade", "tik:kruk", _pak_de_pet, ["hint_lege_kruk"]).na("deur").zegt("hint_lege_kruk").tenzij(func() -> bool: return Staat.heeft("pet") or r.is_af("pet")),
 		r.taak("pet", "plein", "geef:pet>nabil", _pet, ["hint_bij_de_deur", "hint_bij_nabil"]).na("deur").zegt("nabil_waar_is_mijn_pet"),
-		r.taak("baba", "plein", "vanzelf", _baba).na("pet"),
-		r.taak("verf", "plein", "vanzelf", _verf).na("baba"),
+		r.taak("baba", "plein", "tik:deur", _baba, ["hint_bij_de_deur"]).na("pet").zegt("wie_staat_daar").gloeit().anders_vanzelf(),
+		r.taak("kwast", "plein", "dier:baba", _kwast, ["hint_bij_de_deur", "hint_bij_baba"]).na("baba").zegt("baba_jouw_kwast").anders_vanzelf().tenzij(Staat.heeft.bind("kwast")),
+		r.taak("verf", "plein", "vanzelf", _verf).na("kwast"),
 	])
 	await r.slot()
 
@@ -244,11 +247,17 @@ func _plein() -> void:
 		r.opschrift(b, BORDEN[b])
 		r.grapjes[b + "bord"] = _slapend_bord
 	r.opschrift("deur", "baab" if r.is_af("puntje") else "naab", "alles")
-	for d: String in ["nest", "deurbord"]: r.wereld.sta_bij(d, r.wereld.staplek("nest"))      # naast Nabil: van daar zie je ze allebei
+	for d: String in ["nest", "deurbord", "raam"]: r.wereld.sta_bij(d, r.wereld.staplek("nest"))      # naast Nabil: van daar zie je ze alle drie
+	r.wereld.sta_bij("deur", VOOR_DE_DEUR["speler"])
+	r.wereld.uitgang.connect(func(u: String) -> void: if u == "werkplaats": r.wachten.getikt("tik", "deur"))      # wie naast de deur tikt bedoelt haar ook
 	r.kade = r.kade.merged({"nest": r.kade["nest"].merged(OP_DE_SCHOORSTEEN, true)}, true)
 	baba = null
-	if r.is_af("raam"): r.geen_grapje("raam")
-	if r.is_af("raam") and not r.is_af("baba"): _zet_baba()
+	_klopt = ""
+	if r.is_af("nabil"): r.geen_grapje("raam")
+	if r.is_af("nabil") and not r.is_af("raam"): _laat_kloppen("raam")
+	if r.is_af("raam") and not r.is_af("pet"): _zet_baba()
+	if r.is_af("pet") and not r.is_af("baba"): _laat_kloppen("deur")
+	if r.is_af("baba") and not r.is_af("kwast") and not Staat.heeft("kwast"): _houdt_voor()
 	r.praten.laatste.merge({"baba": "baba_jouw_kwast" if r.is_af("baba") else "baba_kan_er_niet_uit", "nabil": "nabil_waar_is_mijn_pet" if r.is_af("deur") else "nabil_maar_het_staat_er" if r.is_af("raam") else "nabil_kan_niet_weg"})      # was het spel even dicht, dan weten ze nog wat ze zeiden
 	if r.is_af("muur"): r.geen_grapje("bakkerluik")
 	if r.is_af("deur") and not r.is_af("pet"):               # wie hier binnenkomt hoort eerst wat er mist, en dan pas waar het is
@@ -303,7 +312,7 @@ func _tik_nest() -> void:
 ## Zolang het bord fout is roept hij het nog eens; daarna wipt hij alleen.
 func _tik_raam() -> void:
 	if not is_instance_valid(baba): return
-	if r.is_af("deur"): _baba_wipt(1)
+	if r.is_af("puntje"): _baba_wipt(1)                  # nu staat er deur: hij kan er zo uit
 	else: r.praten.getikt("baba")
 
 ## Wacht het verhaal op een tik op Nabil, dan licht hij zacht op: een dier kan niet gloeien zoals een ding. Vraagt hij om zijn pet en zit die in de tas, dan hupt hij daar.
@@ -384,6 +393,7 @@ func _nabil() -> void:
 	await r.groet("nabil", "marhaban")
 	_doe("maatje", "wuif", 1000)
 	await _zeg(["hallo_nabil", "nabil_kan_niet_weg"])
+	_ga_staan(NAAST_NABIL, "nabil")                      # van dichtbij staat Stip anders half buiten beeld
 	_dichtbij(BIJ_ALLEMAAL)
 	await _zeg(["nabil_kijk_wat_hier_staat"])
 	await _bord_leest("naab")
@@ -394,7 +404,15 @@ func _nabil() -> void:
 	r.sluit_bord()
 	r.hoor("slurf")
 	await _zeg(["nabil_ze_bedoelen_mij"])
-	await r.pauze(0.3)
+	if r.gestopt: return
+	# en dan klopt er iemand op het glas. Het kind doet het raam open
+	r.geen_grapje("raam")
+	_laat_kloppen("raam")
+	await r.pauze(0.6)
+	_sta("nabil", "", 0)
+	_kijk(["nabil", "speler", "maatje"], "raam")
+	_doe("maatje", "wijs", 1600)
+	await r.zeg("zie_je_dat_raam")
 
 ## Het bord van de plek komt groot naar je toe, en leest zichzelf voor.
 func _bord_leest(woord: String) -> void:
@@ -410,13 +428,32 @@ func _bord_leest(woord: String) -> void:
 ## Het plaatje van licht blijft boven het bord hangen zolang iemand het er nog over heeft.
 func _licht_blijft() -> void: if r.bord != null and is_instance_valid(r.bord): r.bord.toon_plaatje(str(Woorden.woord(r.bord.woord)["plaatje"]))
 
+## Er klopt iemand, van binnen: op het glas, met een staart die heen en weer zwiept, of op de deur. Dat blijft hij doen tot het kind opendoet; praat er iemand, dan wacht hij even.
+const KLOP_S := 1.8
+const STAART := ["raam#staart0", "raam#staart1", "raam#staart0", "raam#staart1", "raam#dicht"]
+var _klopt := ""                       ## daar klopt hij nu op
+func _laat_kloppen(ding: String) -> void:
+	_klopt = ding
+	var hier: int = r.wereld.get_instance_id()
+	var nog := func() -> bool: return _klopt == ding and r.op_plek() and r.wereld.get_instance_id() == hier
+	while nog.call():
+		for i in STAART.size():
+			if i < 2:                                        # klop klop
+				r.hoor("klop")
+				r.wereld._schok(r.wereld.ding(ding))
+			if ding == "raam": r.wereld.zet_beeld(ding, STAART[i])
+			await r.pauze(0.24)
+			if not nog.call(): return
+		await r.pauze(KLOP_S)
+		await r.tot(func() -> bool: return r._spreekt == "" or not nog.call())
+
 ## Het raam vliegt open.
 func _raam() -> void:
+	_klopt = ""
 	_ga_staan(NAAST_NABIL)
 	_dichtbij(BIJ_ALLEMAAL)
 	r.hoor("luik_open")
 	r.beeld("raam", "raam#open")
-	r.geen_grapje("raam")
 	_sta("nabil", "", 0)
 	for wie: String in ["nabil", "speler", "maatje"]: _doe(wie, "schrik", 900)
 	_straks(1.0, func() -> void: if _dier("nabil") != null and _dier("nabil").houding == "": _kijk(["nabil"], "baba"))      # en dan kijkt hij wie daar roept
@@ -487,7 +524,8 @@ func _wek() -> void:
 func _muur() -> void:
 	_ga_staan(BIJ_DE_STEEG, "ons")
 	await r.schrijf_een_van([NOEN], "pijlen", "muur", ["noen_schrijf_je_groot"])
-	if not r.gestopt: r.paneel.zeg("stip", "blij", Zinnen.tekst("roep_ze_wakker"))      # dat vroeg ze net, en het geldt nog: hij staat er klaar voor
+	await r.tot(r._vrij)                                 # "Stip!"
+	r.zeg("roep_zijn_naam")                              # dat vraagt ze terwijl hij van de muur springt: anders weet het kind niet dat het mag roepen
 	await r.wek([NOEN], true)
 	if r.gestopt: return
 	r.paneel.stil()
@@ -621,16 +659,25 @@ func _pet() -> void:
 	await _dier("nabil").ga(PackedVector2Array(ACHTER_DE_FONTEIN))
 	await r.loopt("nabil", "kade")
 	r.zet("nabil", "kade/nabil_kruk", {"plaat": "nabil@kruk"})
-
-# ------------------------------------------------------------------ 12 en 13: Baba
-
-func _baba() -> void:
+	r.af("pet")                                          # hij heeft hem. Wie nu weggaat hoort straks alleen het kloppen nog
 	_dichtbij(BIJ_DE_DEUR)
 	_ga_staan(VOOR_DE_DEUR, "deur")
 	await _baba_duikt()
 	await r.pauze(0.4)
 	if r.gestopt: return
+	_laat_kloppen("deur")
+	await r.pauze(0.7)
 	_kijk(["speler", "maatje"], "deur")
+	_doe("maatje", "wijs", 1600)
+	await r.zeg("wie_staat_daar")
+
+# ------------------------------------------------------------------ 12 en 13: Baba
+
+## Het kind doet de deur open, en daar is hij.
+func _baba() -> void:
+	_klopt = ""
+	_dichtbij(BIJ_DE_DEUR)
+	_ga_staan(VOOR_DE_DEUR, "deur")
 	r.hoor("deur_schuur")
 	r.beeld("deur", "deur#kier")
 	await r.pauze(0.35)
@@ -653,9 +700,60 @@ func _baba() -> void:
 	_lichtjes_om_jou()
 	await _zeg(["baba_nieuw", "baba_mij_kennen_ze"])
 	_doe("speler", "juich", 1200)
-	await _zeg(["baba_mijn_leerling", "baba_jouw_kwast"])
-	await r.krijg("kwast", "baba")
+	await _zeg(["baba_mijn_leerling"])
+	if r.gestopt: return
+	_dichtbij(BIJ_ZIJN_POOT)
+	_ga_staan(BIJ_DE_KWAST, "baba")
+	_houdt_voor()
+	r.hoor("glinster")
+	await _zeg(["baba_jouw_kwast"])
+
+## Baba steekt zijn poot uit, met jouw kwast erop. Die gloeit tot het kind hem pakt. Hij hangt zo dicht bij hem dat een tik op de kwast een tik op Baba is.
+const OP_ZIJN_POOT := Vector2(34, -39)      ## het midden van de kwast, in kunstpixels vanaf Baba's voet
+var _kwast_voor: Voorgehouden
+func _houdt_voor() -> void:
+	var b := _dier("baba")
+	if b == null: return
+	_sta("baba", "wijs", 0)
+	_kwast_voor = Voorgehouden.new()
+	_kwast_voor.texture = Platen.plaat("spul", "tas/kwast").tex
+	_kwast_voor.thuis = b.voet() + OP_ZIJN_POOT
+	_kwast_voor.deeltjes = r.wereld.deeltjes()
+	r.wereld.toneel().add_child(_kwast_voor)
+
+func _kwast() -> void:
+	_dichtbij(BIJ_ZIJN_POOT)
+	_ga_staan(VOOR_DE_DEUR, "baba")                      # een stapje naar hem toe
+	var van: Vector2 = _kwast_voor.thuis if is_instance_valid(_kwast_voor) else _punt("baba")
+	if is_instance_valid(_kwast_voor): _kwast_voor.queue_free()
+	_sta("baba", "", 0)
+	_doe("baba", "blij", 900)
+	_doe("speler", "juich", 1200)
+	r.hoor("ster")
+	await r.krijg("kwast", van)
 	await r.pauze(0.3)                                   # even horen dat hij in je tas zit
+
+## Wat iemand je voorhoudt gaat zacht op en neer, met licht eromheen, en glinstert.
+class Voorgehouden extends Sprite2D:
+	var thuis := Vector2.ZERO
+	var deeltjes: Node2D
+	var _t := 0.0
+	var _licht := Node2D.new()
+	func _init() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		z_index = 3500
+		_licht.show_behind_parent = true
+		_licht.draw.connect(func() -> void: for k in 3: _licht.draw_texture(Schrift.rondje(20 - k * 4, Color(1.0, 0.9, 0.55, 0.2)), Vector2.ONE * -(20 - k * 4)))
+		add_child(_licht)
+	func _ready() -> void: _process(0.0)
+	func _process(delta: float) -> void:
+		var was := _t
+		_t += delta
+		var k := 0.5 - 0.5 * cos(_t * 3.4) if not Hoofd.rust else 0.6
+		position = (thuis - Vector2(0.0, 2.0 * k)).round()
+		self_modulate = Color(1.0 + 0.34 * k, 1.0 + 0.28 * k, 1.0 + 0.1 * k)
+		_licht.modulate.a = 0.55 + 0.45 * k
+		if is_instance_valid(deeltjes) and int(was / 0.55) != int(_t / 0.55): deeltjes.glans((thuis + Vector2(randf_range(-13, 13), randf_range(-13, 13))).round())
 
 ## Zijn gesprek is lang. Wie wegging toen het zijn kwast al had, hoort alleen het laatste stuk.
 func _verf() -> void:
@@ -714,11 +812,11 @@ static func vooruit() -> Array[Callable]:
 			b.wakker = true
 			bij.add_child(b))
 	for naam: String in ["baba/raam#0", "baba/raam_praat#0"]: uit.append(func(_bij: Control) -> void: Platen.plaat("figuren", naam))
-	for woord: String in ["naab", "baab"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), 221.0) as Bord).zet(woord, GOUD))
+	for woord: String in ["naab", "baab"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), Regie.maten(bij.size)["bord"]) as Bord).zet(woord, GOUD))
 	for q: Array in [["hout", "gleuf"], ["muur", "pijlen"]]: uit.append(func(bij: Control) -> void:
 		var v := TekenVlak.new()
 		v.stijl = q[0]
-		_erbij(bij, v, 352.0)
+		_erbij(bij, v, Regie.maten(bij.size)["vlak"].size.round())
 		v.vraag(NOEN, "los", q[1]))
 	uit.append(func(bij: Control) -> void:
 		bij.add_child(LetterFiguur.maak(NOEN, OP_DE_SCHOORSTEEN["hoog"]))
@@ -727,7 +825,7 @@ static func vooruit() -> Array[Callable]:
 	uit.append_array(Bordwerk.vooruit(["baab"]))
 	return uit
 
-static func _erbij(bij: Control, c: Control, hoog: float) -> Control:
-	c.size = Vector2(bij.size.x, hoog)
+static func _erbij(bij: Control, c: Control, maat: Vector2) -> Control:
+	c.size = maat
 	bij.add_child(c)
 	return c

@@ -2,7 +2,7 @@
 extends Zwerfproef
 ## Een kind dat alles roept en leest, en doet wat Stip aanwijst.
 
-const STAPPEN := ["binnen", "wand", "rana", "rana_kast", "leuning", "raa_gieten", "raa", "ding", "fluistert", "fornuis", "fornuis_lezen", "lijstje", "ketel", "water", "lucifers", "laarzen", "thee", "dak", "klaar"]
+const STAPPEN := ["binnen", "wand", "eerst_thee", "rana", "rana_kast", "leuning", "raa_gieten", "raa", "ding", "fluistert", "fornuis", "fornuis_lezen", "lijstje", "ketel", "water", "lucifers", "laarzen", "thee", "dak", "klaar"]
 var gevraagd: Array = []
 
 func _eind(h: Hoofd) -> void:

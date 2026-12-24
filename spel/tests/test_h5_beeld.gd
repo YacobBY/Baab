@@ -28,6 +28,7 @@ func test_niemand_staat_in_het_theeblad() -> void:
 func test_nabil_en_zijn_bord_van_dichtbij() -> void:
 	for maat in MATEN:
 		var r := await _na("rana_slaapt", maat)
+		await _tikt("rand")
 		var punt: Array = r.kade["rand"]["hoofd"]
 		if await _wacht(func() -> bool: return r._spreekt == "nabil_niemand_schreef", "Nabil vertelt"):
 			await _stil()

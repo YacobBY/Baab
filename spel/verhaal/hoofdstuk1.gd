@@ -291,14 +291,14 @@ static func vooruit() -> Array[Callable]:
 		func(bij: Control) -> void: bij.add_child(Film._passagiers()),
 		func(_bij: Control) -> void: Geluid.haal_vast(["deur_titel", "film_nacht", "film_uit"]),
 		func(_bij: Control) -> void: Geluid.haal_vast(["film_vlucht", "film_ochtend"]),
-		func(bij: Control) -> void: _erbij(bij, Paneel.new(), Paneel.HOOG)]
+		func(bij: Control) -> void: (_erbij(bij, Paneel.new()) as Paneel).leg_onder(bij.size, 120.0)]
 	for l: String in [BAA, ALIF]:
-		uit.append(func(bij: Control) -> void: (_erbij(bij, TekenVlak.new(), 352.0) as TekenVlak).vraag(l, "los", "gleuf"))
+		uit.append(func(bij: Control) -> void: (_erbij(bij, TekenVlak.new(), Regie.maten(bij.size)["vlak"].size.round()) as TekenVlak).vraag(l, "los", "gleuf"))
 		uit.append(func(_bij: Control) -> void: for hoog: float in [110.0, 34.0, 17.0, 14.0]: TekenVlak.plaat(l + "_los", hoog))
-	for stand: String in ["dof", "gat", "goud"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), 221.0) as Bord).zet("baab", [stand, stand, stand]))
+	for stand: String in ["dof", "gat", "goud"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), Regie.maten(bij.size)["bord"]) as Bord).zet("baab", [stand, stand, stand]))
 	return uit
 
-static func _erbij(bij: Control, c: Control, hoog := bij.size.y) -> Control:
-	c.size = Vector2(bij.size.x, hoog)
+static func _erbij(bij: Control, c: Control, maat := bij.size) -> Control:
+	c.size = maat
 	bij.add_child(c)
 	return c

@@ -32,6 +32,37 @@ func test_als_het_stil_blijft() -> void:
 		gelijk(r.vlak.hulp, "pijlen", "en de pijlen staan er")
 	await _eind()
 
+## Het kind schrijft Baa zo klein als een duim. Dat ziet van ver niemand: van de toren komt een lichtje kijken, het zoekt halverwege, en het gaat terug. Dan zegt Baba het nog eens: "Schrijf
+## groot!" Eerst was de letter zomaar weg.
+func test_te_klein_voor_de_lucht() -> void:
+	var r := await _na("")
+	if await _tot("lucht_baa", "schrijf") and await _uitgepraat():
+		zinnen.clear()
+		var v := r.vlak
+		var romp: PackedVector2Array = Schrijver.romp("baa_los")[0]
+		var zet := Transform2D(0.0, Vector2.ONE * v._schaal * 0.2, 0.0, v.binnen.get_center() - Schrijver.kader([romp]).get_center() * v._schaal * 0.2)
+		_pen_neer(v, zet * romp[0])
+		for p in romp: _pen_naar(v, zet * p)
+		_pen_op(v)
+		await _wacht(func() -> bool: return is_instance_valid(v._zoeker), "er komt een lichtje kijken")
+		await _wacht(func() -> bool: return "baba_schrijf_groot" in zinnen, "schrijf groot")
+		gelijk([v._zoeker, v._lijnen.size(), r.is_af("lucht_baa"), v.teken], [null, 0, false, "baa_los"], "het lichtje is terug, en de lucht is weer leeg")
+		await _wacht(func() -> bool:
+			if is_instance_valid(r.vlak): _schrijf(r.vlak)
+			return r.is_af("lucht_baa"), "groot geschreven, en dan komt hij thuis")
+	await _eind()
+
+## Op de pet boven het muurtje en op het briefje tikt het kind zelf. Doet het niets, dan wijst Stip het aan, en even later gebeurt het toch: wie liever toekijkt mist niets.
+func test_wie_niets_doet() -> void:
+	for q: Array in [["plof", "rand", "wie_staat_daar", "nabil_dat_bord"], ["papiertje", "theeblad", "een_briefje", "baba_kan_het_niet_lezen"]]:
+		var r := await _na(q[0])
+		if await _wacht(func() -> bool: return r._wacht["wat"] == q[1] and not r.bezig() and not zinnen.is_empty(), "het verhaal wacht op %s, en de vraag is net nog eens gesteld" % q[1]):
+			zinnen.clear()
+			var begon := tijd
+			if await _wacht(func() -> bool: return q[3] in zinnen, "%s: het gaat vanzelf" % q[1]): gelijk(zinnen.slice(0, zinnen.find(q[3])), [q[2]], "%s: eerst wijst Stip het aan" % q[1])
+			waar(tijd - begon > 15.0, "%s: maar niet te vlug: na %.0f tellen" % [q[1], tijd - begon])
+		await _eind()
+
 func test_de_verf() -> void:
 	var r := await _na("nabil")
 	if await _wacht(func() -> bool: return r._wacht["soort"] == "tik", "Baba vraagt een kleur"):

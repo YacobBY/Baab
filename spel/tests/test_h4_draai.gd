@@ -50,6 +50,9 @@ func test_met_het_bord_van_de_hut() -> void:
 
 func test_terwijl_baba_de_trap_op_komt() -> void:
 	await _vanaf_stuk("baba", RECHTOP)
+	await _tot("baba", "tik")
+	await _s(1.0)
+	_tik_op("luik")
 	if await _wacht(func() -> bool: return _hangt(h.regie, func(k: Node) -> bool: return k == h.regie.wereld.dier("baba")), "Baba in het trapgat"):
 		await _draai("Baba op de trap staat")
 		await _tot("donker")

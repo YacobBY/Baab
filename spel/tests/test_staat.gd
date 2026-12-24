@@ -96,3 +96,17 @@ func test_weer_open() -> void:
 	gelijk(open, [1], "het eerste raampje staat open")
 	gelijk([Staat.gegevens["hoofdstuk"], Staat.trede("baa")], [2, 1], "en de rest is er ook nog")
 	ruim_op()
+
+## De browser was zijn opslag even kwijt, en zegt dat hij het weer doet (web/opslag.js). Dan schrijft het spel meteen alles nog eens: wat er intussen gebeurde staat er anders niet in.
+func test_de_opslag_doet_het_weer() -> void:
+	var pad := ProjectSettings.globalize_path(Staat.BESTAND)
+	Staat.begin_opnieuw()
+	Staat.pak("kwast")
+	await beelden(2)                                                       # het gewone bewaren is geweest
+	if FileAccess.file_exists(Staat.BESTAND): DirAccess.remove_absolute(pad)
+	Staat.bewaart = true
+	Brug.ontvang('{"soort": "bewaar"}')
+	Staat.bewaart = false
+	waar(FileAccess.file_exists(Staat.BESTAND), "er staat weer een bestand")
+	gelijk(JSON.parse_string(FileAccess.get_file_as_string(Staat.BESTAND)).get("tas"), ["kwast"], "met alles erin")
+	DirAccess.remove_absolute(pad)

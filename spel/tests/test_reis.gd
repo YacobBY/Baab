@@ -283,7 +283,7 @@ func test_een_bootje_blijft_liggen() -> void:
 	await _klaar()
 
 ## Eindigt een hoofdstukje terwijl het beeld nog ergens op ingezoomd is, dan staan de letters net zo als anders: vlak boven wie er het hoogst staat. Op het dak schuift het
-## beeld bij het inzoomen ook omhoog; dat staat hier voor `laag`.
+## beeld bij het inzoomen ook omhoog; dat staat hier voor `laag`. (Op de kade hangen ze anders altijd even hoog in de lucht: dat punt is er hier even niet.)
 func test_het_slot_na_inzoomen() -> void:
 	var hoogte := {}
 	for zoom: String in ["gewoon", "zee", "laag"]:
@@ -292,6 +292,8 @@ func test_het_slot_na_inzoomen() -> void:
 			if zoom == "zee": r.zoom("zee")
 			elif zoom == "laag": r.wereld.van_dichtbij(2.0, 135.0, 110.0)
 			await _s(3.0)
+			r.punten = r.punten.duplicate()
+			r.punten.erase("zwaai")
 			r.wachten.wacht_nu = false
 			r.slot()
 			if await _wacht(func() -> bool: return r._boven.get_node_or_null("slot/verder") != null, "de knoppen"):
