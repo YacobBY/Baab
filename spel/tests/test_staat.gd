@@ -17,6 +17,65 @@ func test_letters() -> void:
 	waar(not Staat.is_thuis("baa"), "opnieuw: niet meer thuis")
 	gelijk(Staat.instelling("ondertitel"), "regel", "een instelling blijft")
 
+## Wat er aan het begin van een hoofdstukje al is: ook voor wie er een oversloeg, of het nog eens speelt. Wat het kind kan schrijven blijft.
+func test_het_begin_van_een_hoofdstukje() -> void:
+	Staat.bewaart = false
+	Staat.begin_opnieuw()
+	Staat.schreef("raa", "hoofd")
+	var hoort := {1: [[], []], 2: [["baa", "alif"], ["verf", "thee"]], 3: [["baa", "alif", "noen"], ["thee", "kwast"]], 4: [["baa", "alif", "noen", "raa"], ["kwast"]], 5: [["baa", "alif", "noen", "raa"], ["kwast"]]}
+	for nr: int in [3, 1, 5, 2, 4]:
+		Staat.begin_van(nr)
+		gelijk([Staat.gegevens["thuis"], Staat.tas], hoort[nr], "hoofdstukje %d" % nr)
+	gelijk(Staat.trede("raa"), 2, "schrijven verleer je niet")
+	Staat.gegevens["tas"] = ["verf", "thee", "pet", "bananen"]
+	Staat.begin_van(2)
+	gelijk(Staat.tas, ["verf", "thee", "pet"], "wie de pet in hoofdstukje 1 vond heeft hem nog")
+	Staat.gegevens["tas"] = ["thee", "bananen", "kwast"]
+	Staat.begin_van(3)
+	gelijk(Staat.tas, ["thee", "kwast", "bananen"], "en wie de bananen niet weggaf ook")
+	Staat.gegevens["tas"].clear()
+	gelijk(Staat.BEGIN[3]["tas"], ["thee", "kwast"], "de lijst zelf verandert niet mee")
+
+func test_ruilen() -> void:
+	Staat.begin_opnieuw()
+	for d: String in ["thee", "ketel", "kwast"]: Staat.pak(d)
+	Staat.ruil("ketel", "ketel_vol")
+	gelijk(Staat.tas, ["thee", "ketel_vol", "kwast"], "op dezelfde plek")
+	Staat.ruil("ketel", "ketel_vol")
+	gelijk(Staat.tas, ["thee", "ketel_vol", "kwast"], "nog eens doet niets")
+
+## Midden in het ene hoofdstukje, en dan een ander: van allebei blijft bewaard waar het kind was. De deur gaat naar waar het het laatst was.
+func test_midden_in_twee_hoofdstukjes() -> void:
+	Staat.begin_opnieuw()
+	Staat.gegevens["hoofdstuk"] = 3
+	gelijk(Staat.waar_verder(), 3, "nog nergens middenin: het eerste dat niet uit is")
+	Staat.leg_vast({"hoofdstuk": 3, "tot": "ketel"})
+	Staat.kies(1)
+	gelijk(Staat.gegevens["gebleven"], {}, "hoofdstukje 1 begint vooraan")
+	gelijk(Staat.waar_verder(), 3, "wie dan meteen weggaat komt in 3 terug")
+	Staat.leg_vast({"hoofdstuk": 1, "tot": "baa"})
+	gelijk(Staat.waar_verder(), 1, "nu is het midden in 1")
+	Staat.kies(3)
+	gelijk([Staat.gegevens["gebleven"]["tot"], Staat.gegevens["bewaard"].keys()], ["ketel", ["1"]], "3 is er nog, en 1 ligt klaar")
+	Staat.uit(3)
+	gelijk([Staat.gegevens["klaar"], Staat.gegevens["hoofdstuk"], Staat.gegevens["gebleven"], Staat.gegevens["bewaard"].keys()], [[3], 4, {}, ["1"]], "3 is uit, en 1 is er nog")
+	Staat.kies(1)
+	gelijk(Staat.gegevens["gebleven"]["tot"], "baa", "verder in 1")
+	Staat.uit(1)
+	gelijk(Staat.gegevens["hoofdstuk"], 4, "wie 1 nog eens uitspeelt verliest niets")
+
+## Een oud bewaarbestand, van voor er meer hoofdstukjes waren.
+func test_een_oud_bestand() -> void:
+	Staat.begin_opnieuw()
+	var f := FileAccess.open(Staat.BESTAND, FileAccess.WRITE)
+	f.store_string('{"versie": 1, "hoofdstuk": 2, "klaar": [1], "tas": ["pet", "verf", "thee"], "thuis": ["baa", "alif"], "gebleven": {"hoofdstuk": 1, "tot": "baa", "s": 61.5}, "vlaggen": {"kent_stip": true}}')
+	f.close()
+	Staat.laad()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Staat.BESTAND))
+	gelijk([Staat.waar_verder(), Staat.gegevens["bewaard"], Staat.gegevens["klaar"]], [1, {}, [1]], "alles wat er was, en leeg wat er nog niet was")
+	Staat.begin_van(2)
+	gelijk(Staat.tas, ["verf", "thee", "pet"], "zijn pet gaat mee naar hoofdstukje 2")
+
 ## Bewaren, het spel dicht, en weer open. Een getal komt als 1.0 uit het bestand terug, en dan was het raampje van een hoofdstukje dat af is weer dicht.
 func test_weer_open() -> void:
 	Staat.begin_opnieuw()

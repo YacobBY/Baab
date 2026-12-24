@@ -79,20 +79,22 @@ func speel() -> void:
 	for q: Array in [["aan", 0.35], ["uit", 0.15], ["aan", 0.25], ["uit", 0.1], ["aan", 0.13], ["uit", 0.24], ["aan", 0.23], ["uit", 0.1], ["aan", 0.3], ["uit", 1.75]]:      # samen met het geknetter
 		r.beeld("torenlamp", "torenlamp#" + str(q[0]))
 		await r.pauze(q[1])
+	if not r.op_plek(): return                            # het kind ging weg: dan is de zwerm er misschien al niet meer
 	r.stap("film_vlucht")
 	r.hoor("film_vlucht")
 	_borden_uit()
 	for b: Variant in bootjes: if is_instance_valid(b): b.wakker = false
 	_zwerm.schrik()
 	await r.pauze(5.2)
-	if r.op_plek(): w.toon_ding("zwerm", true)
+	if not r.op_plek(): return
+	w.toon_ding("zwerm", true)
 	_zwerm.weg()
 	await r.pauze(1.0)
+	if not r.op_plek(): return
 	r.stap("film_ochtend")
 	r.hoor("film_ochtend")
-	if r.op_plek():
-		w.zet_tijd({"licht": "dag"}, "zacht")
-		for b: Variant in bootjes: if is_instance_valid(b): w.create_tween().tween_property(b, "modulate", Color.WHITE, 1.2)
+	w.zet_tijd({"licht": "dag"}, "zacht")
+	for b: Variant in bootjes: if is_instance_valid(b): w.create_tween().tween_property(b, "modulate", Color.WHITE, 1.2)
 	await r.pauze(2.2)
 	await _sloep_komt()
 	for b: Variant in bootjes: if is_instance_valid(b):

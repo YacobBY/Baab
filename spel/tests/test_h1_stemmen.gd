@@ -33,7 +33,7 @@ func test_weg_terwijl_een_letter_zijn_naam_zegt() -> void:
 
 ## Het kind schreef de letter net, en hij springt in het bord. Dan tikt het op het bord, of op een speldje.
 func test_een_tik_terwijl_de_letter_in_het_bord_springt() -> void:
-	for q: Array in [["bord_alif", "bord", "nl/bord_wil_nog_een_baa"], ["bord_lezen", "speldje", "nl/baab_dat_is_een_deur-1"]]:
+	for q: Array in [["bord_alif", "bord", "nl/bord_wil_nog_een_baa-1"], ["bord_lezen", "speldje", "nl/baab_dat_is_een_deur-1"]]:
 		await _vanaf("alif")
 		if await _tot(q[0], "schrijf"):
 			var r: Regie = h.regie
@@ -41,7 +41,8 @@ func test_een_tik_terwijl_de_letter_in_het_bord_springt() -> void:
 				if r.vlak != null and r._wacht["soort"] == "schrijf": _schrijf(r.vlak)
 				return r._wacht["soort"] == "" and r._spreekt == "", "de letter staat er")
 			_vaart(1.0)
-			await _s(0.3)
+			if q[1] == "bord": await _s(0.3)
+			else: await _wacht(func() -> bool: return r.vlak == null, "hij is terug in het bord")      # nu zegt het bord zo het hele woord
 			stemmen.clear()
 			if q[1] == "bord": _tik(r.bord.vak(0).get_center())
 			else: _tik_midden(r.paneel.vakje("speld/alif"))

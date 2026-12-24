@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Proef
 ## De kade en de bootjes: kloppen de punten in kade.json met het beeld, en is er op elke plek ruimte?
-const DINGEN := ["zwerm", "torenlamp", "schildpad", "sloep", "paal", "meeuw", "poort", "poortbord", "stadsbord", "kruk", "pet", "kist", "krab"]
-const BEELDJES := ["poort#dicht", "poort#kier", "poort#open", "torenlamp#uit", "torenlamp#aan", "poortbord#licht", "stadsbord#licht", "meeuw#roept", "meeuw#vliegt0", "meeuw#vliegt1", "meeuw#glijdt"]
-const LADING := ["leeg", "doek", "verf", "thee", "bananen", "kist", "lucifers", "laarzen", "knijpers", "kussens", "nacht"]
+const DINGEN := ["zwerm", "torenlamp", "schildpad", "sloep", "paal", "meeuw", "poort", "poortbord", "stadsbord", "kruk", "pet", "kist", "krab", "krukbord", "heuveldeur"]
+const BEELDJES := ["poort#dicht", "poort#kier", "poort#open", "torenlamp#uit", "torenlamp#aan", "poortbord#licht", "stadsbord#licht", "meeuw#roept", "meeuw#vliegt0", "meeuw#vliegt1", "meeuw#glijdt",
+	"krukbord", "krukbord#licht", "heuveldeur#0", "heuveldeur#1", "heuveldeur#2"]
+const LADING := ["leeg", "doek", "verf", "thee", "bananen", "kist", "krab", "lucifers", "laarzen", "knijpers", "kussens", "nacht"]
 
 var kade: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://plekken/kade/kade.json"))
 
@@ -22,6 +23,7 @@ func test_alles_is_er() -> void:
 	for n: String in BEELDJES: waar(Platen.heeft_ding("kade", n), "beeldje " + n)
 	for l: String in LADING: for k in 4: waar(Platen.heeft("bootjes", "boot/%s#%d" % [l, k]), "bootje %s#%d" % [l, k])
 	waar(Platen.beeld("kade", "avond") != null, "de nacht")
+	gelijk(p["uitgangen"].map(func(u: Dictionary) -> Array: return [u["id"], u["naar"]]), [["plein", "plein"]], "door de poort kom je op het plein")
 
 func test_tikvlakken() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640)]:
@@ -40,6 +42,7 @@ func test_staplekken() -> void:
 	var l: Node2D = w.dier("speler")
 	var m: Node2D = w.dier("maatje")
 	for naam: String in Platen.plek("kade")["staan"]:
+		if naam == "nabil_kruk": continue                          # daar zit alleen Nabil
 		var hier: Vector2 = w.staplek(naam)
 		waar(w.vrij(hier), naam + " is vrij")
 		waar(await w.loop("speler", naam), naam + " is te belopen")
@@ -72,10 +75,10 @@ func test_grapjes() -> void:
 ## Het hout binnen de lijst is leeg en een kleur, precies waar kade.json zegt dat de letters komen.
 func test_borden() -> void:
 	var p := Platen.plek("kade")
-	for q: Array in [["poort", "poortbord"], ["stad", "stadsbord"]]:
+	for q: Array in [["poort", "poortbord"], ["stad", "stadsbord"], ["kruk", "krukbord"], ["kruk", "krukbord#licht"]]:
 		var b: Dictionary = kade["borden"][q[0]]
 		var plaat := Platen.ding("kade", q[1])
-		var d: Dictionary = p["dingen"].filter(func(x: Dictionary) -> bool: return x["id"] == q[1])[0]
+		var d: Dictionary = p["dingen"].filter(func(x: Dictionary) -> bool: return x["id"] == q[1].get_slice("#", 0))[0]
 		var hoek := Platen.op_plek(p, d["x"], d["z"], d["y"]) + plaat.schuif
 		var img := _beeld(plaat)
 		var kleuren := {}
@@ -84,6 +87,52 @@ func test_borden() -> void:
 				kleuren[img.get_pixelv(Vector2i((_v(b["midden"]) + Vector2(x, y + x * b["helling"]) - hoek).floor()))] = true
 		gelijk(kleuren.size(), 1, "kleuren op het lege " + q[1])
 		waar(kleuren.keys()[0].get_luminance() < 0.4, q[1] + " is donker")
+
+## Het bord van Nabil en de deur op de heuvel zijn er pas als het verhaal dat zegt; tot dan is er niets te zien en niets aan te tikken.
+func test_later() -> void:
+	var h := await hoofd()
+	var w := await h.ga("wereld", {"plek": "kade", "speler": "", "maatje": ""})
+	var midden := _v(kade["borden"]["kruk"]["midden"])
+	for id: String in ["krukbord", "heuveldeur"]: gelijk(_beeld(Platen.ding("kade", w.ding(id)["naam"])).get_used_rect().size, Vector2i.ZERO, id + " is er nog niet")
+	gelijk(w._los_ding(midden), "", "niets aan te tikken boven de lage muur")
+	w.zet_beeld("krukbord", "krukbord")
+	w.zet_beeld("heuveldeur", "heuveldeur", true)
+	gelijk(w._los_ding(midden), "krukbord", "nu hangt het bord er")
+	gelijk(w.ding("heuveldeur")["lus"].size(), 3, "en de deur op de heuvel glimt")
+	var bord: Rect2 = w.vlak_van("krukbord")
+	waar(absf(bord.get_center().x - w.ding("kruk")["px"].x) < 12.0 and bord.end.y < w.vlak_van("stadsbord").end.y, "het hangt boven zijn kruk: %s" % bord)
+	ruim_op()
+
+## Van dichtbij past het hele bord van Nabil in beeld, ook boven de balk van een tablet.
+func test_zoom_kruk() -> void:
+	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640), Vector2i(600, 800)]:
+		var h := await hoofd(maat)
+		var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+		var onder: float = w.size.y - maxf(Paneel.hoog(w.size.x), w.size.y - 360.0 * w.size.x / 270.0)
+		w.zet_vrij(onder)
+		w._zak = w._zak_doel()
+		var z: Array = kade["zoom"]["kruk"]
+		w.van_dichtbij(float(z[1]), float(z[0]), float(z[2]) if w.ruim() else 0.0)
+		w._zoom.x = w._zoom.z
+		w._zet_camera()
+		var b: Dictionary = kade["borden"]["kruk"]
+		for kant: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5)]:
+			var p: Vector2 = w.op_scherm(_v(b["midden"]) + Vector2(b["breed"] * kant.x, b["hoog"] * kant.y + b["breed"] * kant.x * b["helling"]))
+			waar(Rect2(0, 0, w.size.x, onder).has_point(p), "een hoek van het bord op %s: %s" % [maat, p])
+		ruim_op()
+
+## Nabil zit op zijn kruk, ook als hij er zelf naartoe loopt, en je ziet hem ervoor.
+func test_kruk() -> void:
+	var h := await hoofd()
+	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+	var n: Node2D = w.zet_dier({"id": "nabil", "plaat": "olifant", "staplek": "poort"})
+	for keer: String in ["loopt", "staat er al"]:
+		if keer == "loopt": await w.loop("nabil", "nabil_kruk")
+		else: n = w.zet_dier({"id": "nabil", "plaat": "olifant", "staplek": "nabil_kruk"})
+		gelijk(n.voet(), w.ding("kruk")["px"], keer + ": precies op de kruk")
+		waar(n.z_index > w.ding("kruk")["s"].z_index, keer + ": ervoor")
+	waar(await w.loop("speler", "stip_kruk"), "jij kunt naast hem staan")
+	ruim_op()
 
 func test_bootjes() -> void:
 	var b: Dictionary = kade["boot"]
@@ -141,7 +190,7 @@ func test_vorm_van_de_letter() -> void:
 
 ## In de nacht brandt alleen wat licht geeft. avond.gdshader herkent een lamp aan zijn kleur: een pet met toevallig dat geel zou ook branden.
 func test_nacht() -> void:
-	const LICHT := ["zwerm", "torenlamp#aan", "poortbord#licht", "stadsbord#licht", "poort#open", "poort#kier", "boot/nacht"]
+	const LICHT := ["zwerm", "torenlamp#aan", "poortbord#licht", "stadsbord#licht", "krukbord#licht", "heuveldeur", "poort#open", "poort#kier", "boot/nacht"]
 	var lampen: Array[Vector3] = []
 	for q: String in (load("res://schermen/wereld/avond.gdshader") as Shader).code.get_slice("GLOEI[14]", 1).get_slice("};", 0).split("vec3(", false).slice(1):
 		var d := q.get_slice(")", 0).split_floats(",")

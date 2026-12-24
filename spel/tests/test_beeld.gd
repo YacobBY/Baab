@@ -51,6 +51,17 @@ func test_kijkje_en_licht() -> void:
 		gelijk(img.get_pixel(0, 0).a, 0.0, n + ": doorzichtig in de hoek")
 		waar(range(90).any(func(i: int) -> bool: return img.get_pixel(i, 45).a > 0.1 and img.get_pixel(i, 45).a < 0.6), n + ": een gloed om de lijnen")
 
+## Wat je door de poort ziet is het plein van hoofdstukje 2 zelf: hetzelfde huis, hetzelfde bankje. Veranderde het plein, draai dan gereedschap/kunst/bak.sh kijkje.
+func test_door_de_poort_zie_je_het_echte_plein() -> void:
+	var kijk := _plaat("kijkje", "plein")
+	var plein: Image = Platen.beeld("plein", "achter").get_image()
+	var n := 0
+	var zelfde := 0
+	for y in range(100, 330, 7): for x in range(40, 232, 7):
+		n += 1
+		zelfde += int(kijk.get_pixel(x, y).is_equal_approx(plein.get_pixel(x - 26, y - 37)))
+	waar(zelfde > n * 0.6, "%d van de %d punten zijn gelijk; op de rest staat iets, zoals Nabil" % [zelfde, n])
+
 func test_spul() -> void:
 	for n: String in ["pet", "verf", "thee"]: _maat("spul", "tas/" + n, Vector2i(28, 28))
 	_maat("spul", "tas/vak", Vector2i(36, 36))

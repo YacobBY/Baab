@@ -191,6 +191,16 @@ func test_tikken() -> void:
 	gelijk(_seinen, [], "niet tikbaar")
 	_bord_weg()
 
+## Tik je op een letter in een woord, dan staat er in de ballon steeds wat je hoort: eerst zijn naam, en dan wat hij daar zegt. Er bleef "noen" staan terwijl er "na" klonk.
+func test_in_de_ballon_staat_wat_de_letter_zegt() -> void:
+	Engine.time_scale = 12.0
+	for q: Array in [["naab", 0, ["noen", "na"]], ["naab", 1, ["alif", "aa"]], ["naab", 2, ["baa", "b"]], ["ranaa", 0, ["raa", "ra"]], ["naar", 2, ["raa", "r"]]]:
+		_bord(q[0], ["goud", "goud", "goud"])
+		_tik(_b.vak(q[1]).get_center() - _b.position)
+		await _tot_stil()
+		gelijk(_seinen.filter(func(s: String) -> bool: return s.begins_with("'") and s != "''"), q[2].map(func(s: String) -> String: return "'%s'" % s), "%s, letter %d" % [q[0], q[1]])
+		_bord_weg()
+
 func test_een_tweede_tik_wacht_niet() -> void:
 	Engine.time_scale = 12.0
 	_bord("baab", ["goud", "goud", "goud"])
@@ -251,6 +261,58 @@ func test_letters_met_ogen() -> void:
 		l.lichtjes = false
 		await beelden(2)
 		l.free()
+
+## Hangt een letter vlak onder de rand (het slot van hoofdstukje 5), dan stuitert, rekt en zwaait hij zo dat zijn ogen en zijn lichtjes in beeld blijven. Heeft hij de ruimte, dan springt hij hoog.
+func test_een_letter_springt_niet_uit_beeld() -> void:
+	for id: String in ["baa", "alif", "noen", "raa"]:
+		var l := LetterFiguur.maak(id, 54.0)
+		boom().root.add_child(l)
+		var half := l._om.size.y * 0.5 * LetterFiguur.PX
+		var hoogst := {}
+		for vrij: float in [6.0, INF]:
+			l.vrij_boven = vrij
+			for wat: String in ["stuiter", "rek", "zwaai"]:
+				l.doe(wat)
+				for i in 60:
+					l._over = LetterFiguur.DUUR[wat] * (1.0 - i / 60.0)
+					var h := l._houding()
+					var top: float = half + h[0] * LetterFiguur.PX + (l.ruimte().position.y - half) * h[1].y      # zo tekent hij zich: vanaf zijn voet
+					hoogst[vrij] = maxf(hoogst.get(vrij, 0.0), l.ruimte().position.y - top)
+		waar(hoogst[6.0] <= 8.0, "%s heeft 6 vrij, en komt %.1f omhoog" % [id, hoogst[6.0]])
+		waar(hoogst[INF] > 14.0, "%s springt hoog als het kan: %.1f" % [id, hoogst[INF]])
+		l.free()
+
+## Een hokje groeit als het oplicht. Voor elke maat letters die de motor nog niet kent maakt hij een nieuw vel van een paar MB: dat mogen er maar een paar zijn.
+func test_een_hokje_dat_oplicht_maakt_geen_nieuwe_vellen() -> void:
+	_bord("baab", ["goud", "goud", "goud"], Vector2(321, 203))
+	await beelden(2)
+	_b.set_process(false)
+	for f: FontFile in [Stijl.LEES, Stijl.LEES_VET]: f.clear_size_cache(0)      # wat een andere proef al tekende telt niet
+	for vol: float in [1.0, 0.5]: for i in 21:
+		for q in _b._hokjes:
+			q.te_zien = vol
+			q.aan = i / 20.0
+		_b._lagen["hokjes"].queue_redraw()
+		await beelden()
+	var maten: Array = Stijl.LEES.get_size_cache_list(0) + Stijl.LEES_VET.get_size_cache_list(0)
+	waar(maten.size() in [1, 2, 3, 4], "hoogstens vier maten: %s" % [maten])
+	_bord_weg()
+
+## Uitrekenen kost op een trage telefoon een tiende tel per letter: dat gebeurt een keer, en de volgende krijgt hetzelfde plaatje.
+func test_een_letter_wordt_een_keer_uitgerekend() -> void:
+	var eerste := LetterFiguur.maak("noen", 47.0)
+	var tweede := LetterFiguur.maak("noen", 47.0)
+	var groter := LetterFiguur.maak("noen", 94.0)
+	for soort: String in ["goud", "bleek", "gloed"]:
+		waar(eerste._platen[soort] == tweede._platen[soort], soort + ": hetzelfde plaatje")
+		waar(eerste._platen[soort] != groter._platen[soort], soort + ": een andere maat is een ander plaatje")
+	for naam: String in ["_om", "_punten", "_kop", "_mond", "_dik"]: gelijk(tweede.get(naam), eerste.get(naam), naam)
+	waar(groter.vlak().size.y > eerste.vlak().size.y * 1.7, "en dan is hij ook echt groter")
+	eerste.goud = false
+	eerste.lichtjes = false
+	eerste.doe("wiebel")
+	waar(tweede.goud and tweede.lichtjes and tweede._doet == "", "wat de een doet, doet de ander niet")
+	for l: LetterFiguur in [eerste, tweede, groter]: l.free()
 
 func test_een_letter_vliegt() -> void:
 	Engine.time_scale = 10.0

@@ -4,6 +4,7 @@ extends RefCounted
 
 const BAA := "baa"
 const ALIF := "alif"
+const EERST_KLAAR := 8                ## zoveel stukken van vooruit() liggen meteen achter de deur: de kade, de film en de balk van Stip. De letters komen pas bij de sloep
 var r: Regie
 var boot_baa: Bootje
 var boot_alif: Bootje
@@ -11,7 +12,6 @@ var boot_alif: Bootje
 func speel(regie: Regie) -> void:
 	r = regie
 	var al := r.gebleven()                               # wat er de vorige keer al af was: "", "baa" of "alif"
-	if al == "": _van_voren_af_aan()
 	var film: Film = Film.new() if al == "" and not Staat.heeft("zag_film") and Brug.uit_adres("film") != "nee" else null
 	await r.begin("kade", {"avond": true, "speler": "", "maatje": ""} if film != null else {"staplek": "speler"}, func() -> void:
 		_zet_klaar()
@@ -27,12 +27,6 @@ func speel(regie: Regie) -> void:
 		await _alif()
 	await _bord()
 	await _poort_open()
-
-## Wie dit hoofdstukje nog eens speelt begint zonder speldjes en spullen; wat het kind al kan schrijven blijft onthouden.
-func _van_voren_af_aan() -> void:
-	for l: String in [BAA, ALIF]: Staat.gegevens["thuis"].erase(l)
-	for d: String in ["pet", "verf", "thee"]: Staat.gegevens["tas"].erase(d)
-	Staat.veranderd.emit()
 
 ## Dit bootje kwam al binnen, voor het kind even wegging.
 func _ligt_al(b: Bootje, plek: int) -> void:
@@ -54,7 +48,7 @@ func _zet_klaar() -> void:
 	for d: String in ["sloep", "paal", "poort"]:
 		var s: Vector2 = r.wereld.staplek(d)
 		if s != Vector2.INF: r.wereld.sta_bij(d, s)
-	if Staat.heeft("pet"): r.wereld.ding("pet")["s"].hide()
+	if Staat.heeft("pet"): _kale_kruk()
 	boot_baa = _bootje(BAA, "verf", 0)
 	boot_alif = _bootje(ALIF, "thee", 1)
 	r.opschrift("poort", "baab")
@@ -81,8 +75,14 @@ func _kruk() -> void:
 	var van: Vector2 = r.wereld.ding_vlak("pet").get_center()
 	await r.pauze(1.2)
 	if r.gestopt or Staat.heeft("pet"): return
-	r.wereld.ding("pet")["s"].hide()                     # alleen onzichtbaar: op de kruk tikken kan nog steeds
+	_kale_kruk()
 	await r.paneel.vang(Platen.plaat("spul", "tas/pet") if Platen.heeft("spul", "tas/pet") else null, van, "pet")
+	r.reis._onthoud_tas()
+
+## Alleen de pet is weg: op de kruk tikken kan nog steeds. Zijn grapje is er een met de pet, en die kwam daarna weer terug op de kruk: dat doet hij dus niet meer.
+func _kale_kruk() -> void:
+	r.wereld.ding("pet")["s"].hide()
+	r.geen_grapje("kruk")
 
 ## Het bord waar Stip het over heeft: de letters brommen door elkaar.
 func _poortbord() -> void:
@@ -123,6 +123,7 @@ func _baa() -> void:
 	r.hoor("letter_baa")
 	await r.zeg(["baa_is_thuis", "klein_is_niet_niks"])
 	await r.thuis(BAA)
+	if r.gestopt: return                                 # dan zijn de bootjes er misschien al niet meer
 	r.af("baa")
 	# 2:30
 	r.stap("bootje_baa")
@@ -134,6 +135,7 @@ func _bootje_binnen(b: Bootje, eerst: Array, bij_lading: String, plek: int) -> v
 	b.wakker = true
 	r.zoom("zee")
 	await r.zeg(eerst)
+	if r.gestopt: return
 	await r.meeroepen(b.letter)
 	if r.gestopt: return
 	b.hop()
@@ -146,9 +148,12 @@ func _bootje_binnen(b: Bootje, eerst: Array, bij_lading: String, plek: int) -> v
 	b.z_index = r.wereld.laag(b.position) - 1
 	r.hoor("bootje_aan")
 	await r.pauze(0.3)
+	if r.gestopt: return
 	r.hoor("doek")
 	b.doek = false
 	r.wereld.deeltjes().strooi("ster", b.dek(), 8, 12.0)
+	await r.pauze(Haven.DOEK_S)
+	if r.gestopt: return
 	var gezegd := [false]
 	var zin := func() -> void:
 		await r.zeg(bij_lading)
@@ -180,13 +185,14 @@ func _alif() -> void:
 	r.hoor("letter_alif")
 	await r.zeg("alif_geen_lichtje")
 	await r.thuis(ALIF)
+	if r.gestopt: return
 	r.af("alif")
 	r.stap("bootje_alif")
 	await _bootje_binnen(boot_alif, ["daar_wacht_er_nog_een"], "thee_baba", 1)
 
 ## De paal wordt een letter: ze roept, vliegt op en cirkelt boven zee.
 func _meeuw_vliegt_op() -> void:
-	r.hoor("meeuw")
+	r.hoor("krijs")                                      # "aaa!": zo klinkt Alif straks ook. ("meeuw" is dezelfde, maar dan ver weg boven zee)
 	r.toon("meeuw", [{"beeld": "meeuw#roept", "ms": 500}, {"geluid": "vleugels"}, {"beeld": "meeuw#vliegt0", "schuif": [-12, -20], "ms": 180}, {"beeld": "meeuw#vliegt1", "schuif": [-16, -14], "ms": 180},
 		{"beeld": "meeuw#vliegt0", "schuif": [-10, -6], "ms": 180}])
 	r.beeld("meeuw", "meeuw#vliegt", true)
@@ -225,6 +231,7 @@ func _bord() -> void:
 	var hoe: String = await r.lees("baab", true)
 	if r.gestopt: return
 	await r.zeg("baab_dat_is_een_deur")
+	if r.gestopt: return
 	r.geen_grapje("poort")
 	for d: String in ["poort", "poortbord"]: r.grapjes.erase(d)      # hij is niet meer dicht
 	r.sluit_bord()                                       # nu zie je de poort zelf
@@ -261,7 +268,7 @@ func _poort_open() -> void:
 	r.klaar()
 	if r.gestopt: return
 	r.stop()                                             # het verhaal is uit; wat er nog wachtte zegt niets meer
-	Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar", "straks": "" if ResourceLoader.exists("res://verhaal/hoofdstuk2.gd") else "die_komt_later"})
+	Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar", "straks": "" if Hoofd.is_er(2) else "die_komt_later"})
 
 # ------------------------------------------------------------------ voor de deur opengaat
 

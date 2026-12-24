@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Echtproef
+## Het tweede pakket (kern/straks.gd): hoofdstukje 2 en verder komen pas binnen als het beginscherm er staat. Hier doet de proef alsof hoofdstukje 3 nog onderweg is. De andere kant, met een
+## echte browser en een lijn die wegvalt, zit in gereedschap/spel/bezoek.mjs.
+
+const Nep := preload("res://tests/nep/nepplekken.gd")
+const ER_NOG_NIET := "res://tests/nep/nog_niet.gd"
+
+func _onderweg() -> void:
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd", 3: ER_NOG_NIET, 4: ER_NOG_NIET, 5: ER_NOG_NIET}
+	Straks.hoort = [3, 4]
+	Straks.open = false
+	await _begin({"kent_stip": true, "weet_van_stip": true, "zonder_mic": true, "zag_film": true})
+	Staat.gegevens.merge({"klaar": [1, 2], "hoofdstuk": 3}, true)
+	h.ga("titel")
+	await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "de deur")
+
+func _klaar() -> void:
+	Straks.hoort = []
+	Straks.open = false
+	await _eind()
+	Hoofd.boek = {}
+	Nep.ruim_op()
+
+## Wat de pagina doet als het er is: het pakket gaat open, en daarna is hoofdstukje 3 er gewoon.
+func _komt_binnen() -> void:
+	Hoofd.boek[3] = "res://tests/nep/hoofdstuk3.gd"
+	Straks.open = true
+
+func test_het_hoort_erbij_ook_als_het_nog_onderweg_is() -> void:
+	await _onderweg()
+	gelijk(range(1, 6).map(func(nr: int) -> bool: return Hoofd.is_er(nr)), [true, true, true, true, false], "3 en 4 horen bij deze uitgave, 5 niet")
+	waar(not Hoofd.ligt_klaar(3), "maar 3 is er nog niet")
+	gelijk(Hoofd.achter_de_deur(), 3, "de deur gaat wel naar 3")
+	gelijk(h.scherm.get_node("raam3").hoe(), "nu", "en zijn raampje is verlicht")
+	await _klaar()
+
+func test_het_kind_is_er_eerder() -> void:
+	await _onderweg()
+	_tik_midden(h.scherm.get_node("deur"))
+	await _wacht(func() -> bool: return h._haalt, "het wacht")
+	for i in 30: await beelden()
+	gelijk(h.regie, null, "er begint nog niets")
+	waar(h.stand()["wisselt"] and h._doek.visible, "het doek is dicht")
+	h.speel(1)
+	for i in 5: await beelden()
+	gelijk(h.regie, null, "een tweede tik doet niets")
+	_komt_binnen()
+	if await _wacht(func() -> bool: return h.regie != null and h.naam == "wereld" and not h._wisselt, "hoofdstukje 3 begint vanzelf"): gelijk(h.regie.nummer, 3, "en het is 3")
+	waar(not h._doek.visible, "het doek is weer open")
+	await _klaar()
+
+func test_het_komt_nu_niet() -> void:
+	await _onderweg()
+	_tik_midden(h.scherm.get_node("deur"))
+	await _wacht(func() -> bool: return h._haalt, "het wacht")
+	for i in Straks.KEER: Brug.ontvang('{"soort": "straks", "gegevens": {"mis": "geen lijn"}}')
+	await _wacht(func() -> bool: return "nl/die_komt_later" in stemmen, "Stip zegt dat het later komt")
+	await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt and not h._haalt, "en het kind staat weer voor de deur")
+	gelijk(h.regie, null, "er loopt geen verhaal")
+	waar(not h._doek.visible, "het doek is open")
+	_tik_midden(h.scherm.get_node("raam1"))
+	if await _wacht(func() -> bool: return h.regie != null and h.regie.paneel != null and not h._wisselt, "wat er wel is kan gewoon"): gelijk(h.regie.nummer, 1, "hoofdstukje 1")
+	await _klaar()
+
+func test_er_komt_te_lang_niets() -> void:
+	await _onderweg()
+	_tik_midden(h.scherm.get_node("deur"))
+	await _wacht(func() -> bool: return h._haalt, "het wacht")
+	Straks._stil = Straks.STIL_S - 0.5
+	Brug.ontvang('{"soort": "straks", "gegevens": {"deel": 0.5}}')
+	for i in 10: await beelden()
+	waar(h._haalt, "er kwam net iets binnen: nog even wachten")
+	Straks._stil = Straks.STIL_S
+	await _wacht(func() -> bool: return "nl/die_komt_later" in stemmen, "dan houdt het op")
+	await _klaar()
+
+func test_de_terugknop() -> void:
+	await _onderweg()
+	_tik_midden(h.scherm.get_node("deur"))
+	await _wacht(func() -> bool: return h._haalt, "het wacht")
+	h.terug()
+	await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt and not h._haalt, "terug voor de deur")
+	waar(Straks._stil < Straks.STIL_S * 0.5, "meteen, en niet pas als er lang niets kwam: %.1f s" % Straks._stil)
+	await _klaar()
+
+## Tijdens het slot van het vorige hoofdstukje komt het binnen: dan wordt het alsnog klaargezet. Gaat het kind intussen weg, dan niet.
+func test_klaarzetten_wacht_erop() -> void:
+	await _onderweg()
+	var klaar := [0]
+	var zet := func() -> void:
+		await h.laad_vooruit(3, 0.02)
+		klaar[0] += 1
+	zet.call()
+	for i in 10: await beelden()
+	gelijk(klaar[0], 0, "het wacht tot het er is")
+	_komt_binnen()
+	await _wacht(func() -> bool: return klaar[0] == 1, "en zet het dan klaar")
+	Hoofd.boek[3] = ER_NOG_NIET
+	Straks.open = false
+	zet.call()
+	for i in 5: await beelden()
+	h.ga("titel")
+	await _wacht(func() -> bool: return klaar[0] == 2, "het kind is al ergens anders: het houdt op")
+	await _klaar()

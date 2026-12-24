@@ -1,5 +1,5 @@
 {
- "uitleg": "Alles wat er in het Nederlands gezegd wordt. tekst = wat er in de ballon staat (letterlijk uit docs/VERHAAL.md). zeg = wat de stem uitspreekt, als dat anders is. voor / na = een Arabische opname (spel/stem/ar) die ervoor of erna klinkt: een Nederlandse stem zegt 'bee' en 'baap', dus de klanken en leeswoorden zegt het Arabisch zelf. stem: false = geen opname nodig. vanaf = het eerste hoofdstukje waarin hij klinkt, als dat niet het eerste is.",
+ "uitleg": "Alles wat er in het Nederlands gezegd wordt. tekst = wat er in de ballon staat (letterlijk uit docs/VERHAAL.md) en wat de stem zegt; wat tussen accolades staat zegt de Arabische stem: {Baa} of {Baab|woord_baab}. gevoel = hoe hij klinkt en kijkt. vanaf = het eerste hoofdstukje waarin hij klinkt, als dat niet het eerste is.",
  "zinnen": {
   "hoi_ik_ben_stip": {"wie": "stip", "tekst": "Hoi! Ik ben Stip.", "gevoel": "blij"},
   "mag_ik_luisteren": {"wie": "stip", "tekst": "Mag ik naar je luisteren?", "gevoel": "vraag"},
@@ -192,7 +192,7 @@
   "hint_tik_op_het_fornuis": {"wie": "stip", "tekst": "Tik op het fornuis.", "vanaf": 3},
   "hint_bij_het_fornuis": {"wie": "stip", "tekst": "Kijk eens bij het fornuis.", "vanaf": 3},
   "hint_iets_dat_rammelt": {"wie": "stip", "tekst": "Daar staat iets dat rammelt.", "vanaf": 3},
-  "hint_op_het_plein": {"wie": "stip", "tekst": "Kijk eens op het plein.", "vanaf": 3},
+  "hint_op_het_plein": {"wie": "stip", "tekst": "Kijk eens op het plein.", "vanaf": 2},
   "hint_bij_de_fontein": {"wie": "stip", "tekst": "Bij de fontein.", "vanaf": 3},
   "hint_bootjes_op_zee": {"wie": "stip", "tekst": "Bij de bootjes op zee.", "vanaf": 3},
   "hint_in_de_werkplaats": {"wie": "stip", "tekst": "Kijk eens in de werkplaats.", "vanaf": 3},
@@ -288,7 +288,7 @@
   "baba_eerst_slapen": {"wie": "baba", "tekst": "Eerst slapen.", "gevoel": "blij", "vanaf": 5},
 
   "hint_tik_op_de_letter": {"wie": "stip", "tekst": "Tik op de letter.", "vanaf": 5},
-  "hint_op_het_dak": {"wie": "stip", "tekst": "Kijk eens op het dak.", "vanaf": 5},
+  "hint_op_het_dak": {"wie": "stip", "tekst": "Kijk eens op het dak.", "vanaf": 4},
   "hint_drie_potten": {"wie": "stip", "tekst": "Bij de drie potten.", "vanaf": 5},
   "hint_het_bord_weet_het": {"wie": "stip", "tekst": "Het bord weet het zelf.", "vanaf": 5},
   "hint_tik_op_het_bord": {"wie": "stip", "tekst": "Tik op het bord.", "vanaf": 5}

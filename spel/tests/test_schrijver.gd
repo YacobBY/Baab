@@ -266,10 +266,15 @@ func test_gleuf_na_gekrabbel_en_met_een_hand() -> void:
 func test_gleuf_puntje_op_een_andere_plek() -> void:
 	await hoofd()
 	var v := _vlak("baa", "los", "gleuf")
+	var klonk: Array[String] = []
+	var hoor := func(naam: String, _db: float) -> void: klonk.append(naam)
+	Geluid.begint.connect(hoor)
 	_schrijf(v, Schrijver.romp("baa_los"))
 	_tik(v, Vector2(100, -60))
 	_wacht(v, 0.5)
+	Geluid.begint.disconnect(hoor)
 	gelijk(_zei, ["romp", "lichtje 0", "zoekt"], "het landt, en zweeft weer op")
+	gelijk([klonk.has("lichtje_op"), klonk.has("blaadjes")], [true, false], "dat klinkt als een vraag, en niet alsof er iets mis is: %s" % [klonk])
 	gelijk([v.stand()["romp"], v.stand()["lichtjes"]], [true, 0], "de romp blijft staan")
 	_tik(v, Vector2(100, -60))
 	_wacht(v, 0.5)
@@ -509,6 +514,28 @@ func test_zet_schrijft_elke_letter() -> void:
 			var w := v.vlakken()
 			_schrijf(v, [v._op_vlak().affine_inverse() * PackedVector2Array([w["pen_van"].get_center(), w["pen_naar"].get_center()])])
 		gelijk(_zei.slice(-1), ["klaar %s %s 1" % [Schrijver.letter(t), hulp]], "%s, %s, in %d halen: %s" % [t, hulp, n, v.stand()])
+		v.free()
+	ruim_op()
+
+## Ook op een klein tekenvlak (in de lucht, onder de zeilen). Houdt een haal daar te vroeg op, dan gloeit het stuk dat mist, en dat trekt de proefspeler na: hij begint niet opnieuw.
+func test_zet_op_een_klein_vlak() -> void:
+	await hoofd()
+	for t: String in ["alif_los", "baa_los", "noen_los", "raa_los"]: for maat: Vector2 in [Vector2(300, 200), Vector2(300, 220), Vector2(320, 260), Vector2(380, 330)]:
+		var v := _vlak(Schrijver.letter(t), "los", "pijlen", maat)
+		var n := 0
+		var s := 0.0
+		while v.stand()["fase"] != "af" and n < 60:
+			n += 1
+			if v.zet().is_empty():
+				_wacht(v, 0.3)
+				s += 0.3
+				continue
+			var w := v.vlakken()
+			_schrijf(v, [v._op_vlak().affine_inverse() * PackedVector2Array([w["pen_van"].get_center(), w["pen_naar"].get_center()])])
+			_wacht(v, 0.15)
+			s += 0.15
+		gelijk(_zei.slice(-1), ["klaar %s pijlen 1" % Schrijver.letter(t)], "%s op %s: %s" % [t, maat, v.stand()])
+		waar(s < 8.0, "%s op %s duurt niet lang: %.1f tellen" % [t, maat, s])
 		v.free()
 	ruim_op()
 

@@ -32,6 +32,9 @@ func ruim_op() -> void:
 	_vp.free()
 	Hoofd.rust = false
 
+## In hoeveel maten er al letters getekend zijn. Voor elke nieuwe maakt de motor een vel dat op een telefoon vier MB kost, en dat nooit meer weggaat.
+func maten_van_letters() -> int: return [Stijl.LEES, Stijl.LEES_VET, Stijl.KNOP].reduce(func(n: int, f: FontFile) -> int: return n + f.get_size_cache_list(0).size(), 0)
+
 ## Alles wat zichtbaar is en tekst of een knop heeft, moet binnen het scherm liggen.
 func past(h: Hoofd, wat: String) -> void:
 	var alles := Rect2(Vector2.ZERO, h.size).grow(0.5)

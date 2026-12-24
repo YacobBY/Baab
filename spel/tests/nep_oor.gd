@@ -4,6 +4,7 @@ extends Node
 signal toestand(naam: String)
 var nu := "klaar"
 var sterkte := 0.0
+var waarom := ""                       ## dat vraagt "Voor grote mensen" als er geen microfoon is
 var antwoorden: Array = []
 var daarna := "goed"
 var gevraagd: Array = []               ## wat het verhaal verwachtte, per beurt

@@ -3,7 +3,8 @@ class_name Echtproef
 extends Speelproef
 ## Een proef in echte tijd, alleen tien keer zo snel: met de stemmen, de film, de sprongen en het wachten. In de rust-stand valt niet op wat er tussen twee
 ## stappen misgaat. Het kind tikt en schrijft met een echte vinger op het glas, en zijn duim ligt er al.
-##   await _vanaf("baa")                         het verhaal, waar Baa al thuis is; "" = vooraan. Of _begin({..}): alleen het beginscherm
+##   await _vanaf("baa")                         hoofdstukje 1, waar Baa al thuis is; "" = vooraan. Of _begin({..}): alleen het beginscherm
+##   await _in(3, {"af": ["wakker"], "plek": "kade"})      een ander hoofdstukje, waar dat al af is en het kind daar was; zonder = vooraan
 ##   if await _tot("paal", "tik"): ...           speelt door tot het verhaal bij de paal op een tik wacht. Dan _tik_op("paal"), _tik(punt), _tik_midden(knop)
 ##   if await _wacht(func() -> bool: ..., wat)   tot iets waar is. En _s(0.5): zoveel tellen in het spel
 ##   await _eind()                               altijd, ook als er iets misging: dit zet alles terug
@@ -43,6 +44,13 @@ func _vanaf(al: String, maat := Vector2i(360, 640)) -> void:
 		Staat.gegevens["thuis"] = ["baa"] if al == "baa" else ["baa", "alif"]
 		Staat.gegevens["gebleven"] = {"hoofdstuk": 1, "tot": al}
 	h.speel(1)
+
+## Hoofdstukje `nr`, van voren af aan, of waar `gebleven` zegt: {"af": ["ketel"], "plek": "plein", "tas": [...], "dieren": {...}} (docs/BOUW.md, "Bewaren").
+func _in(nr: int, gebleven := {}, maat := Vector2i(360, 640)) -> void:
+	await _begin({"kent_stip": true, "weet_van_stip": true}, maat)
+	if not gebleven.is_empty(): Staat.gegevens["gebleven"] = {"hoofdstuk": nr, "tot": gebleven["af"][-1], "tas": Staat.BEGIN[nr]["tas"], "thuis": Staat.BEGIN[nr]["thuis"]}.merged(gebleven, true)
+	h.speel(nr)
+	await _wacht(func() -> bool: return h.regie.paneel != null and not h._wisselt, "hoofdstukje %d begint" % nr)
 
 func _eind() -> void:
 	h.stop_verhaal()

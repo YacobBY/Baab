@@ -37,7 +37,10 @@ func test_alles_is_er() -> void:
 	for f in DirAccess.get_files_at("res://geluid"): if f.ends_with(".ogg"): waar(bestanden.has(f.get_basename()), f + " staat in de lijst")
 	for naam: String in Geluid.OOK: waar(Geluid.bestaat(naam), "andere naam " + naam)
 	var gevraagd := "tik tinkel plop zwiep glinster ster blaadjes hint vondst tas_in plons plonsje meeuw klop krak deur trippel hoeven stap_steen stap_hout touw blad glans stof poef giechel brom letter_alif letter_baa letter_noen letter_raa lichtje_vlieg lichtje_land lichtje_op poort_open poort_dicht bootje_vaart bootje_aan doek deur_titel film_nacht film_uit film_vlucht film_ochtend einde"
+	gevraagd += " toeter_pfff toeter_kort toeter_lang ketel_rammel ketel_fluit ketel_vol fontein_spuit lucifer vuur_aan roets luik_open luik_dicht kast_open wapper snurk blub slurf kwast_streek papier thee_schenk roepbord_dreun lantaarn lichtjes_sliert deur_schuur poort_toe hap gaap"
 	for naam in gevraagd.split(" "): waar(Geluid.bestaat(naam), naam)
+	for naam in "zee plein binnen dak nacht".split(" "): waar(Geluid._laag.ronden.has(naam), "de laag " + naam)
+	for naam: String in Geluid._laag.ronden: waar(ResourceLoader.exists("res://geluid/sfeer/%s.ogg" % naam), "het bestand van de laag " + naam)
 	for id: String in Platen.plekken():
 		var p := Platen.plek(id)
 		waar(Geluid._laag.ronden.has(p["geluid"]), "de laag van " + id)
@@ -71,6 +74,15 @@ func test_hoog_laag_en_om_de_beurt() -> void:
 		waar(nu != vorige, "niet twee keer hetzelfde gebrom")
 		vorige = nu
 	waar(Geluid.bestaat("brom_2") and Geluid._geluid("brom_2").resource_path.ends_with("brom_2.ogg"), "met een nummer erbij precies die")
+	_eind()
+
+## Het streepje maakt kort, Alif maakt lang: de toeter is allebei de keren dezelfde, en klinkt elke keer even hoog.
+func test_de_toeter_leert_kort_en_lang() -> void:
+	await _begin()
+	var kort := (Geluid._geluid("toeter_kort") as AudioStream).get_length()
+	var lang := (Geluid._geluid("toeter_lang") as AudioStream).get_length()
+	waar(lang > 2.0 * kort and kort < 0.8, "kort %.2f s, lang %.2f s" % [kort, lang])
+	for naam: String in ["toeter_kort", "toeter_lang"]: waar(Geluid._lijst["geluiden"][naam][0] in Geluid.ZUIVER, naam + " blijft op zijn toon")
 	_eind()
 
 ## Een lang geluid (de film) wordt niet afgekapt door korte erna.
@@ -157,8 +169,8 @@ func test_rust() -> void:
 func test_de_rest_zakt_onder_een_stem() -> void:
 	await _begin()
 	Geluid.stem("film_uit")
-	loop(0.3)
-	waar(absf(AudioServer.get_bus_volume_linear(Geluid._bus) - Geluid.ONDER_STEM) < 0.001, "de zee en de geluidjes zakken")
+	loop(0.08)
+	waar(absf(AudioServer.get_bus_volume_linear(Geluid._bus) - Geluid.ONDER_STEM) < 0.001, "de zee en de geluidjes zakken, en zo vlug dat je de eerste letter hoort: %.2f" % AudioServer.get_bus_volume_linear(Geluid._bus))
 	waar(AudioServer.get_bus_volume_db(0) == 0.0 and Geluid._stem.bus == "Master", "de stem niet")
 	Geluid.zwijg()
 	loop(0.7)
@@ -195,6 +207,29 @@ func test_stil_als_het_oor_luistert() -> void:
 		loop(0.9, dt)
 		gelijk(Geluid._laag.luid, 1.0, "en is na een seconde terug")
 		_eind()
+
+## Het verhaal stopt terwijl er nog iets klinkt (het wijsje van het slot, en het kind tikt al op verder): dat sterft uit, en wordt niet middenin afgezet. En wat er daarna klinkt
+## heeft daar geen last van.
+func test_losse_geluidjes_sterven_uit() -> void:
+	await _begin()
+	Geluid.speel("einde")
+	loop(0.5)
+	var einde: AudioStreamPlayer = Geluid._spelers.filter(func(p: AudioStreamPlayer) -> bool: return p.playing)[0]
+	Geluid.stop_geluidjes()
+	waar(einde.playing, "niet in een klap weg")
+	var vorige := einde.volume_linear
+	for i in 15:
+		Geluid._stap(1.0 / 60.0)
+		waar(vorige - einde.volume_linear < 0.08, "zonder sprong")
+		vorige = einde.volume_linear
+	waar(einde.playing and einde.volume_linear < 0.3, "bijna weg: %.2f" % einde.volume_linear)
+	for i in 8: Geluid.speel("letter_baa")                   # ook de speler die net wegzakte krijgt iets nieuws
+	loop(0.4)
+	waar(Geluid._spelers.all(func(p: AudioStreamPlayer) -> bool: return p.volume_linear == 1.0 and p.playing), "het nieuwe klinkt gewoon door")
+	Geluid.stop_geluidjes()
+	loop(0.4)
+	waar(not Geluid._spelers.any(func(p: AudioStreamPlayer) -> bool: return p.playing) and Geluid._sterft.is_empty(), "en dan is het stil")
+	_eind()
 
 ## Een stem gaat voor: zegt het spel iets terwijl het oor open is, dan hoor je dat. Het oor merkt het, en gaat zolang dicht (kern/oor.gd).
 func test_een_stem_gaat_voor() -> void:
@@ -238,8 +273,45 @@ func test_zee_zonder_gat() -> void:
 	gelijk(zee.wat, "zee", "en weer terug")
 	_eind()
 
+## Elke laag heeft een ronde die over zichzelf heen past, en van plek naar plek zakt de ene weg voor de andere begint: nooit een sprong.
+func test_van_plek_naar_plek() -> void:
+	await _begin()
+	var laag: Node = Geluid._laag
+	for naam: String in laag.ronden:
+		waar((load("res://geluid/sfeer/%s.ogg" % naam) as AudioStream).get_length() > laag.ronden[naam] + 1.0, naam + " klinkt langer dan een ronde")
+		Geluid.sfeer(naam)
+		var vorige: float = laag.luid
+		for i in 150:
+			var was: String = laag.wat
+			Geluid._stap(1.0 / 60.0)
+			waar(absf(laag.luid - vorige) < 0.05, "%s: zonder sprong" % naam)
+			if laag.wat != was: waar(vorige < 0.05, "%s begint pas als %s weg is" % [naam, was])
+			vorige = laag.luid
+		gelijk([laag.wat, laag.luid], [naam, 1.0], "na twee tellen klinkt " + naam)
+		loop(laag.ronden[naam] + 1.0)
+		waar(laag.klok < 6.0 and laag._loopt, naam + " begint vanzelf opnieuw")
+	_eind()
+
 ## Twee die elkaar steeds afbreken (een verhaal dat meteen verder praat, en een kind dat op letters tikt): ieder krijgt voor elke stem precies een keer klaar,
 ## nooit binnen dezelfde aanroep, en het verhaal vliegt niet in een beeld voorbij.
+## Aan het eind van hoofdstukje 1 hoor je het plein al, en dat geluid zit in het tweede pakket. Is dat nog onderweg, dan is het zolang stil; komt het binnen, dan begint het vanzelf.
+func test_een_laag_die_nog_onderweg_is() -> void:
+	await _begin()
+	var mist := Geluid.mist.size()
+	Geluid._laag.ronden["later"] = 16.0
+	Geluid.sfeer("zee")
+	loop(1.5)
+	Geluid.sfeer("later")
+	loop(3.0)
+	gelijk(Geluid._laag.wat, "", "de zee is weg, en er is nog niets anders")
+	gelijk(Geluid.mist.size(), mist, "en dat is geen fout")
+	Geluid._laag.ronden.erase("later")
+	Geluid._plek_laag = "plein"                 # alsof het plein er eerst niet was
+	Geluid.vergeet_lege()
+	loop(1.5)
+	gelijk(Geluid._laag.wat, "plein", "het pakket is er: nu klinkt het")
+	_eind()
+
 func test_wie_wacht_komt_precies_een_keer_verder() -> void:
 	await _begin()
 	var gevraagd: Array[String] = []

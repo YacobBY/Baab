@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Echtproef
-## Het slotscherm in echte tijd, en weggaan: dan is het stil.
+## Het slotscherm in echte tijd, en weggaan: dan is het stil. Hier is hoofdstukje 2 er nog niet; hoe het van 1 naar 2 gaat staat in test_titel.gd.
 
 func _slot() -> bool:
+	Hoofd.boek = {2: "res://tests/nep/bestaat_niet.gd"}
 	await _begin({"kent_stip": true})
 	_leg_duim(DUIM)                                           # hier telt ook de duim als een tik: hij ligt er dus al voor het scherm opengaat
 	Staat.gegevens["thuis"] = ["baa", "alif"]
@@ -31,8 +32,10 @@ func test_het_slotscherm_antwoordt() -> void:
 		await _wacht(stil, "Stip is uitgesproken")
 		gelijk(stemmen, ["nl/wie_staat_daar", "ar/naam_baa", "ar/klank_baa", "ar/naam_alif", "ar/klank_alif", "nl/die_komt_later", "nl/die_komt_later"], "wat er klonk")
 		_tik_midden(k.get_node("verder"))
-		await _wacht(func() -> bool: return h.naam == "titel", "de deur")
+		if Hoofd.is_er(2): await _wacht(func() -> bool: return h.naam == "wereld" and h.regie != null and h.regie.nummer == 2, "hoofdstukje 2")
+		else: await _wacht(func() -> bool: return h.naam == "titel", "de deur")
 	await _eind()
+	Hoofd.boek = {}
 
 ## Bij de deur is het stil, waar het kind ook vandaan komt. `weg` = zo gaat het weg, terwijl er iets klinkt.
 func _stil_bij_de_deur(wat: String, weg: Callable) -> void:
@@ -40,6 +43,7 @@ func _stil_bij_de_deur(wat: String, weg: Callable) -> void:
 	weg.call()
 	await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "de deur")
 	_vaart(SNEL)
+	await _s(Geluid.UIT_S + 0.1)                          # wat er klonk sterft uit
 	var hoort := {}
 	for i in 60:
 		for g: String in _klinkt(): hoort[g] = true
@@ -53,6 +57,7 @@ func test_weg_van_het_slotscherm() -> void:
 			_vaart(1.0)
 			await _stil_bij_de_deur("weg van het slotscherm", func() -> void: _tik_midden(h.scherm._paneel._deur))
 		await _eind()
+	Hoofd.boek = {}
 
 ## Twee keer op de terugknop van het toestel.
 func _weg() -> void: for i in 2: h.terug()
@@ -67,4 +72,14 @@ func test_weg_uit_het_verhaal() -> void:
 		var r: Regie = h.regie
 		await _wacht(func() -> bool: return r._boven.get_children().any(func(n: Node) -> bool: return n is Sprite2D), "Baa springt uit de tas")
 		await _stil_bij_de_deur("weg terwijl Baa uit de tas springt", _weg)
+	await _eind()
+
+## Weg terwijl het tekenvlak nog openschuift: dan schuift er niets meer. Liep die beweging door zonder het vlak, dan gaf dat een motorfout.
+func test_weg_terwijl_het_tekenvlak_komt() -> void:
+	await _vanaf("")
+	if await _tot("baa_gieten", "schrijf"):
+		_vaart(0.3)
+		_weg()
+		await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "de deur")
+		await _s(0.3)
 	await _eind()

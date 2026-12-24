@@ -21,6 +21,20 @@ func test_een_voor_een_en_pas_in_het_volgende_beeld() -> void:
 	Brug.bericht.disconnect(_hoor)
 	gelijk(gehoord.map(func(b: Array) -> int: return int(b[1]["nr"])), [0, 1, 2], "op volgorde")
 
+## De pagina praat al terwijl het spel nog binnenkomt: waar het cameragat zit, en dat het tweede pakket er ligt. Dat mag niet verloren gaan.
+func test_wat_de_pagina_te_vroeg_zegt_komt_toch_aan() -> void:
+	Brug._wacht = true
+	Brug._van_js(['{"soort": "randen", "gegevens": {"vier": [0, 48, 0, 24], "breed": 360, "maat": 0}}'])
+	await beelden(3)
+	gelijk(Hoofd.randen, [0.0, 0.0, 0.0, 0.0], "er is nog niemand die luistert")
+	var h := await hoofd()
+	await beelden(2)
+	gelijk(Hoofd.randen, [0.0, 48.0, 0.0, 24.0], "en nu weet het spel waar het cameragat zit")
+	gelijk(h.scherm.veilig().position.y, 48.0, "daar blijft het onder")
+	Brug._wacht = false
+	Hoofd.randen.fill(0.0)
+	ruim_op()
+
 func test_onleesbaar_doet_niets() -> void:
 	Brug.bericht.connect(_hoor)
 	for tekst: String in ["geen json", "[1, 2]", '{"soort": 3}']: Brug.ontvang(tekst)
