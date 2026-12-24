@@ -3,13 +3,13 @@
 | map | wat | wie |
 |---|---|---|
 | `nl/<zin-id>.ogg` | alles wat er in het Nederlands gezegd wordt: `spel/verhaal/zinnen.json` | **een computer**: de stem van Stip |
-| `ar/<klank>.ogg` | letters, klanken, stukjes en woorden in het Arabisch: `gereedschap/stem/arabisch.json` | **dezelfde computerstem**: ook dat zegt Stip. Hoe zeker het is staat in `ar/HERKOMST.md` |
+| `ar/<klank>.ogg` | letters, klanken, stukjes en woorden in het Arabisch: `gereedschap/stem/arabisch.json` | **een Arabische computerstem** die op die van Stip lijkt. De groeten zegt een dier met zijn eigen stem. Hoe zeker het is staat in `ar/HERKOMST.md`, hoe je ze maakt in `gereedschap/stem/arabisch/LEESMIJ.md` |
 
 Allemaal Ogg Vorbis, 24 kHz, mono, even hard (-20 LUFS), zonder aanloop en zonder stilte aan het eind. Zo speelt het spel ze: `Geluid.stem("nl/hij_heet_baa")`.
 
 ## De stem van Stip
 Het stemprogramma is **VoxCPM2** van OpenBMB (code en gewichten Apache-2.0). Het draait op een eigen computer: er gaat geen tekst en geen geluid naar buiten. Er is niemand opgenomen en geen bestaande stem nagedaan: de stem is ontworpen uit een omschrijving.
-In de aftiteling hoort: **"De stem van Stip, ook als ze Arabisch zegt: VoxCPM2 (OpenBMB, Apache-2.0), door een computer."** De makers vragen om dat laatste erbij te zeggen.
+In de aftiteling hoort: **"De stemmen van Stip, Baba, Rana en Nabil: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: SILMA TTS (Apache-2.0). Allebei uit de computer."** De makers vragen om dat laatste erbij te zeggen.
 
 Er zijn drie stemmen. Welke het is staat bij `gekozen` in `gereedschap/stem/stip.json`; de voorbeelden waar het programma ze van nadoet staan in `gereedschap/stem/ankers/`.
 
@@ -36,6 +36,8 @@ Wat er uitgesproken wordt is `tekst` uit `zinnen.json`. Wat daar tussen accolade
 **Hoe een zin gemaakt wordt.** Elke zin wordt acht tot twintig keer ingesproken, met een Arabische naam erin tot 32 keer. Elke poging wordt afgewerkt (geen aanloop, een te lange pauze korter, even hard) en teruggeluisterd door Whisper large-v3 en door tinyasr, het oor van het spel. Schoon is: allebei horen elk woord, er is niets afgekapt, het is dezelfde stem, en het gaat rustig genoeg. Uit de schone pogingen wint de natuurlijkste die past bij het gevoel van de zin (`gevoel`: blij, sip, vraag). Wat er gemeten is staat per zin in `gereedschap/stem/gemaakt.json`. Omdat die twee ook kiezen, luisterde er op 23 december een derde na die niet had meegekozen (Qwen3-ASR, eerst geijkt op echte Nederlandse voorlezers): 60 van de 62 zinnen helemaal goed. De andere twee zijn opnieuw gemaakt. Is er geen poging goed genoeg, dan komt er geen bestand: liever geen stem dan een verkeerd woord.
 
 ## Het Arabisch
+**De losse geluiden in `ar/`** komen sinds 24 december uit een andere stemmaker, die alleen Arabisch en Engels kent: `gereedschap/stem/arabisch/`. Wat hieronder staat gaat over een Arabische naam midden in een Nederlandse zin (Baba, Nabil), en over hoe Stip het Arabisch zelf zegt; zo waren de losse geluiden tot die dag ook gemaakt.
+
 Stip zegt het in het Arabisch van school, zoals een leraar het een kind voorzegt, en zonder Nederlands accent. Een Arabische naam in een zin (Baa, Alif, Baba, Nabil, en straks Rana, Noera, Yara) staat in `gereedschap/stem/arabisch.json` met hoe je hem in het Arabisch schrijft, met alle klinkertekens. `maak.py` geeft het stemprogramma dan die schrijfwijze midden in de Nederlandse zin. Daar hoef je niets voor te doen: een zin met "Noen" erin gaat vanzelf goed. Is er een nieuwe naam, of een nieuwe losse klank, zet hem dan in die lijst.
 
 Zes dingen gaan niet vanzelf (`gereedschap/stem/mond.py`):
