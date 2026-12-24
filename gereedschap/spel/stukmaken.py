@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bijten de proeven nog?   python3 stukmaken.py [-n 4] [-p h1] [-d 2/6] [deel van een naam ...]
+"""Bijten de proeven nog?   python3 stukmaken.py [-n 4] [-p h1] [-d 2/6] [-v] [deel van een naam ...]
 
 Maakt steeds een kopie van het spel, maakt daarin een ding stuk, en draait de proeven. Zo hoort het: bij "niets" blijft alles groen, en al het andere is
 GEMERKT, met daaronder door welke proef. Staat er NIET GEMERKT, dan kan die fout terugkomen zonder dat iemand het ziet: schrijf een proef. KAN NIET = de code
 is veranderd: pas de regel aan. Herstelde je een fout in het spel, zet hem er dan bij: een stukje van wat er nu staat, en hoe het was.
--n = zoveel tegelijk, -p = alleen de proeven met dit in hun naam, -d = alleen het tweede van zes delen, en een deel van een naam = alleen die regels. Aan je eigen map verandert niets.
-Eerst draaien de proeven die bij dat bestand horen (EERST). Merken die niets, dan alle andere ook. Alles duurt op een computer met zestien kernen en -n 6 ruim een uur."""
-import argparse, concurrent.futures, os, re, shutil, subprocess, sys, tempfile, time
+-n = zoveel tegelijk, -p = alleen de proeven met dit in hun naam, -d = alleen het tweede van zes delen, en een deel van een naam = alleen die regels (@lijst.txt = de namen uit dat bestand, een per regel). Aan je eigen map verandert niets.
+Eerst draaien de proeven die bij dat bestand horen (EERST). Merken die niets, dan alle andere ook. Alles duurt op een computer met zestien kernen en -n 6 ruim een uur.
+-v = vlug: is er een proef rood, dan beginnen de andere niet meer. En wie het de vorige keer merkte gaat voor (tmp/gemerkt.json, dat houdt hij zelf bij). Er staat dan niet bij wie het nog meer merkt."""
+import argparse, concurrent.futures, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 WORTEL = Path(__file__).resolve().parents[2]
@@ -23,12 +24,13 @@ VUUR = "verhaal/hoofdstuk3.gd"
 BORDJE = "ui/opschrift.gd"
 HOOFD = "hoofd.gd"
 WEG = None                      # de hele regel waar dit in staat gaat weg
+MERKT = WORTEL / "tmp/gemerkt.json"      # naam van een regel -> de proeven die hem de vorige keer merkten
 EERST = {                       # bestand -> stukjes van namen van proeven, een per regel: die merken het bijna altijd
-    REGIE: "h1_\nroepen\npraten", WERELD: "reis\nh1_\nplein\nh3_e", PANEEL: "tas\nh1_\nreis", VLAK: "schrijf\nbordwerk\nh1_", SCHRIJVER: "schrijf\nschrijver", BORDWERK: "bord\nschrijf\ntoeter\nh4_\nh5_",
-    REIS: "reis\nh1_ander", WACHTEN: "reis", HAVEN: "reis", "kern/regie/slot.gd": "slot", "kern/staat.gd": "staat\ntitel\nreis_bewaren\noude", "hoofd.gd": "h1_\nhoofd\nvooruit", "kern/geluid.gd": "geluid\nh1_",
-    "ui/tekenbord.gd": "bord", "ui/bord.gd": "bord\nschrift\nh1_", "ui/letterfiguur.gd": "kade\nroepen\nbeeld", "ui/toeter.gd": "toeter", "kern/brug.gd": "brug", "kern/straks.gd": "straks",
+    REGIE: "h1_\nroepen\npraten\nbalk\nlange_namen\neen_stip", WERELD: "reis\nh1_\nplein\nh3_e\nbalk", PANEEL: "tas\nh1_\nreis\nbalk", VLAK: "schrijf\nschrijver\nbordwerk\nh1_", SCHRIJVER: "schrijf\nschrijver\nlange_namen", "kern/woorden.gd": "lange_namen\nschrift", BORDWERK: "bord\nschrijf\ntoeter\nh4_\nh5_",
+    REIS: "reis\nh1_ander", WACHTEN: "reis", HAVEN: "reis", "kern/regie/slot.gd": "slot\nreis.gd", "kern/staat.gd": "staat\ntitel\nreis_bewaren\noude", "hoofd.gd": "h1_\nhoofd\nvooruit\nstraks", "kern/geluid.gd": "geluid\nh1_",
+    "ui/tekenbord.gd": "bord", "ui/bord.gd": "bord\nschrift\nh1_\nhokjes", "ui/letterfiguur.gd": "kade\nroepen\nbeeld", "ui/toeter.gd": "toeter", "kern/brug.gd": "brug", "kern/straks.gd": "straks",
     "ui/opschrift.gd": "kade\nschrift\nroepen", "plekken/dak/dak.json": "dak\nh5_",
-    "ui/bootje.gd": "kade\nh1_", "ui/eigenbord.gd": "toeter\nbord\nh5_", ROEPEN: "roepen", PRATEN: "praten", HOOFDSTUK: "h1_", FILM: "h1_", SLOT: "h1_slot", PLEIN: "h2_", VUUR: "h3_", DAK: "h4_", NACHT: "h5_"}
+    "ui/bootje.gd": "kade\nh1_", "ui/eigenbord.gd": "toeter\nbord\nh5_", ROEPEN: "roepen", PRATEN: "praten", HOOFDSTUK: "h1_", FILM: "h1_", SLOT: "h1_slot\nbalk", PLEIN: "h2_", VUUR: "h3_", DAK: "h4_\noude_spellen_dak", NACHT: "h5_"}
 LIJST = [                       # naam, bestand in spel/, wat er staat (precies een keer), en wat ervoor in de plaats komt
     ("niets", REGIE, "const HINT_S := 10.0", "const HINT_S := 10.0 "),
     # tikken en praten
@@ -40,8 +42,8 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("de derde hint zegt niets", REGIE, "tussendoor([_vraag if _vraag", WEG),
     ("na de laatste hint wordt Stip stil", REGIE, 'if _vraag != "" or not _hints.is_empty(): tussendoor([_vraag if _vraag != "" else _hints.back()])', 'if _vraag != "": tussendoor([_vraag])'),
     ("er flitst een pijl op als je ergens binnenkomt", WACHTEN, 'r.wereld.wijk(alles.any(func(t: Taak) -> bool: return t.plek == r.reis.plek and "vanzelf" in t.hoe and not t.is_los))', "r.wereld.wijk(false)"),
-    ("de pijl hangt over je gezicht als je binnenkomt", WERELD, " or _loopt_eronder(id)", ""),
-    ("de letter boven het tekenvlak springt uit beeld", ROEPEN, "f.vrij_boven = maxf(0.0, hier.y", WEG),
+    ("de pijl hangt over je gezicht als je binnenkomt", WERELD, ' or _loopt_langs(p.get_meta("px")) or _loopt_eronder(id)', ""),      # twee regels voor hetzelfde: elk apart merkt niemand
+    ("de letter boven het tekenvlak springt uit beeld", ROEPEN, "f.vrij_boven = maxf(0.0, y", WEG),
     ("de vraag bij het tweede bootje verdwijnt", ROEPEN, "# Stip vroeg net om dit bootje: dat blijft staan", WEG),
     ("het glas thee van Alif valt over de rand", "ui/tekenbord.gd", ".max(Vector2(-INF, RAND_THEE))", ""),
     ("de plek luistert alleen naar de eerste vinger", WERELD,
@@ -56,9 +58,9 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     # twee letters door elkaar
     ("de sloep haalt Alif weg", HOOFDSTUK, "if baa == null or r.figuur != baa: return", "baa = r.figuur"),
     ("de letter met ogen vangt de tik op de paal", REGIE, 'if op_een_ding and _wacht["soort"] == "tik": return false', WEG),
-    ("een ander stuitert mee", REGIE, "figuur == hij: hij.doe", "figuur != null: figuur.doe"),
+    ("een ander stuitert mee", REGIE, "if not is_instance_valid(hij): return null", "if not is_instance_valid(hij): hij = figuur"),
     ("een letter die al weg is geeft een motorfout", REGIE, "if not is_instance_valid(hij): return null", WEG),
-    ("Alif praat met de stem van een ander", REGIE, ' and id.get_slice("_", 1) == figuur.letter', ""),
+    ("Alif praat met de stem van een ander", REGIE, ' and Woorden.wie(id) == figuur.letter', ""),
     # zonder en met microfoon
     ("geen tijd om zelf te roepen", REGIE, "await pauze(ZELF_S)", WEG),
     ("geen tijd om zelf te lezen", REGIE, "await bord.wijs_rij(1.0)", WEG),
@@ -74,6 +76,8 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     # het bord en de poort
     ("het bord wordt niet klein bij het schrijven", REGIE, "_klein = ja", "_klein = false"),
     ("het bord blijft klein na het schrijven", REGIE, "# eerst weer groot", WEG),
+    ("gaat een bord dicht, dan staat Stip er even twee keer", REGIE, "if not is_instance_valid(_stip_gaat) or _stip_gaat.is_queued_for_deletion(): weer_daar.call()", "weer_daar.call()"),
+    ("er komt meteen een ander bord, en Stip staat ook nog op de plek", REGIE, "if is_instance_valid(m) and bord == null: m.visible = true", "if is_instance_valid(m): m.visible = true"),
     ("de eerste letter stapt niet uit het bord", REGIE, "bord.stap_uit(0)", WEG),
     ("open poort: Stip zegt Dicht", HOOFDSTUK, "r.grapjes.erase(d)", WEG),
     ("het bord is weg: Stip zegt nog even Dicht", HOOFDSTUK, "r.grapjes.erase(d)", "(func() -> void: await r.pauze(0.5); r.grapjes.erase(d)).call()"),
@@ -91,6 +95,8 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     # een heel bord, de deur, de lucht, de toeter en het eigen bord
     ("het vak dat aan de beurt is licht niet op", BORDWERK, "r.bord.licht_vak(i)\n\tv.vraag_letter", "v.vraag_letter"),
     ("wie halverwege verdergaat begint vooraan", BORDWERK, "for i in range(al, standen.size()):", "for i in standen.size():"),
+    ("wie halverwege verdergaat mist het glas thee op het kleine bord", BORDWERK, "\tfor i in al: _geef_thee(i)\n\tif al >=", "\tif al >="),
+    ("wie halverwege verdergaat mist het glas thee onder de hand", BORDWERK, "# nu ook onder de hand", WEG),
     ("het bord zegt naa niet", BORDWERK, "if _al_lang(i, streepje): await zeg_stuk(_hokje(i))\n\telse: ", ""),
     ("het vak zegt niet wie er hoort", BORDWERK, "if _help_nr % 2 == 1: wie_ben_ik.call()", "if _help_nr % 2 == 1: pass"),
     ("het tandje van de deur moet elke keer opnieuw", BORDWERK, 'v.vraag_letter(i, "gleuf", keer > 0)', 'v.vraag_letter(i, "gleuf")'),
@@ -98,9 +104,13 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("na twee keer Noen komt Baa niet kijken", BORDWERK, "if keer == 2: komt_kijken(wie)", WEG),
     ("na drie keer Noen gloeit er niets", BORDWERK, "v.wenk = keer >= 3", WEG),
     ("in de lucht telt alleen wat Stip vroeg", BORDWERK, "v.ook = _ook_goed(letters)", WEG),
+    ("een kleine letter in de lucht waait zomaar weg", VLAK, "# niet voor een tikje", WEG),
+    ("het kind moet wachten tot het lichtje klaar is met zoeken", VLAK, "# het begint al opnieuw: dan is wat er stond meteen weg", WEG),
+    ("niemand zegt dat het groter mag", BORDWERK, "v.te_klein.connect(", WEG),
     ("de lucht legt daarna het beeld nog", BORDWERK, "if is_instance_valid(r) and r.leg_anders == _leg_lucht: r.leg_anders = Callable()", "pass"),
     ("de lucht vraagt iets aan een verhaal dat al is opgeruimd", BORDWERK, "if is_instance_valid(r) and r.leg_anders", "if r.leg_anders"),
     ("het tekenvlak ligt over de letter op de toeter", BORDWERK, " if not r.roep.in_de_lucht() else r.roep.lucht_vak().position.y - 4.0", ""),
+    ("in de nacht toetert de toeter even hard als overdag", BORDWERK, "_toeter.zacht = r.avond", WEG),
     ("wie niets doet met de toeter zit vast", BORDWERK, "if _niets_s > UITGESPEELD_S: _speelt = false", WEG),
     ("het verhaal ruimt op, en de toeter staat er nog zonder zijn leitje", REGIE, "# zonder zijn leitje kan de toeter niet", WEG),
     ("een bootje om op te tikken staat niet onder knoppen", REGIE, 'if op_plek() and _wacht["soort"] == "tik": for b in bootjes', WEG),
@@ -145,6 +155,11 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("wie lang nadenkt bij een tekenvlak wordt weggestuurd", WACHTEN, ' or r.vlak._fase == "schrijft"', ""),
     ("een blad voor een groot mens telt als vastzitten", WACHTEN, " or Hoofd.nu.blad() != null: return true", ": return true"),
     ("een klaar stuk begint nog eens", WACHTEN, 'return t.naam != "" and r.is_af(t.naam) or ', "return "),
+    ("wie niets doet komt niet verder dan de tik die een lang stuk breekt", WACHTEN, "or not _hoofd.anders or", "or true or"),
+    ("een gewone tik gaat ook vanzelf", WACHTEN, "or not _hoofd.anders or", "or"),
+    ("het kind is ergens anders, en daar gebeurt het vanzelf", WACHTEN, " or _hoofd.plek != r.reis.plek: return false\n\t_raak", ": return false\n\t_raak"),
+    ("Stip zegt twee keer achter elkaar waar het is", WACHTEN, "if wacht_nu and r._hints.slice(0, 1) == hints: r._hint_nr", WEG),
+    ("na wat er af is begint Stip weer bij de eerste hint", WACHTEN, "r._hint_nr = 1 if r._hints.size() > 1 and r._hints[0] == _al_gezegd else 0", "r._hint_nr = 0"),
     ("de volgorde telt niet", WACHTEN, "if is_af(t) or not t.eerst.all(", "if is_af(t) or false and not t.eerst.all("),
     ("wie er waar staat wordt vergeten", REIS, "\tdieren[id] = d\n", ""),
     ("een open deur is straks weer dicht", REIS, "\tbeelden[\"%s/%s\" % q] = [naam, lus]\n", ""),
@@ -169,7 +184,30 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("een oud bestand weet na een uitstapje niet meer wat er in de tas zat", "kern/staat.gd", 'if not g.has(soort): g[soort] = gegevens[soort].duplicate()', "pass"),
     ("de pet ligt weer op de kruk, en zit ook in de tas", HOOFDSTUK, 'r.geen_grapje("kruk")', WEG),
     ("de pet die het kind vond is na een uitstapje weg", HOOFDSTUK, "r.reis._onthoud_tas()", WEG),
+    ("doet de opslag van de browser het weer, dan bewaart het spel niet meteen", "kern/staat.gd", 'if soort == "bewaar": bewaar()', "pass"),
     ("een raar bestand laat het spel omvallen", "kern/staat.gd", "\t\tal.erase(k)\n", "\t\tpass\n"),
+    # de ruimte op het scherm: de balk, en meer plek op een lange telefoon
+    ("lang: de balk is weer half leeg papier", PANEEL, 'return vrij_ - HOOG_LANG[1] if soort(breed, vrij_) == "lang" else 0.0', "return 0.0"),
+    ("lang: er is geen lucht boven de plek", WERELD, '_boven.texture = Platen.beeld(plek["id"]', WEG),
+    ("lang: 's nachts is het erboven nog dag", WERELD, '"boven_avond" if avond else "boven"', '"boven"'),
+    ("lang: van dichtbij zakt alles achter de balk", WERELD, " + _meer * (_zoom.x - 1.0)", ""),
+    ("lang: het tekenvlak ligt over het kleine bord", REGIE, "veilig.position.y + 126.0 + meer * 0.4", "veilig.position.y + 60.0"),
+    ("lang: het tekenvlak wordt niet hoger", REGIE, "clampf(onder - 352.0, veilig.position.y + 56.0, veilig.position.y + 126.0 + meer * 0.4)", "maxf(onder - 352.0, veilig.position.y + 56.0)"),
+    ("lang: in de film staat de plek te laag", REGIE, "if w.is_valid() and op_plek() and not paneel.visible: wereld.zet_meer(0.0)", "pass"),
+    ("lang: na de film springt de plek naar beneden", REGIE, "wereld.zet_meer(_meer * d)", WEG),
+    ("lang: de blik door de poort deelt het scherm anders in", SLOT, '-Platen.plaat("kijkje", "boven").schuif.y) * _f', "0.0) * _f"),
+    ("lang: de spullen liggen over de speldjes", PANEEL, "\t_rij_op = rij\n", ""),
+    ("lang: de speldjes liggen onder het oortje", PANEEL, '_stap = VAK + TUSSEN if not lang() else naast.call(_rij.size.x, letters)', "_stap = VAK + TUSSEN"),
+    ("wat vast klaarstaat heeft een andere maat dan het krijgt", REGIE, "balk.leg_onder(scherm, 120.0)", "balk.leg_onder(scherm, 0.0)"),
+    ("een lange zin past niet in de ballon", PANEEL, 'if "\\n" in _tekst.text or _meet(_zin, maat) <= breed: return', "return"),
+    ("de Arabische letter maakt elke regel in de ballon te hoog", PANEEL, "_letter.set_spacing(TextServer.SPACING_TOP", WEG),
+    ("een zin breekt midden in een stukje", PANEEL, '(breed if zin[i - 1] in ".?!:" else 0.0)', "0.0"),
+    ("een tik naast de ballon doet niets", PANEEL, " or _praatstrook().has_point(e.position)", ""),
+    # de hokjes, en letters met een lange naam
+    ("de hokjes groeien aan elkaar tot een balk", "ui/bord.gd", "b.x = minf(b.x, r.size.x + maxf(0.0, ruim))", WEG),
+    ("de hokjes hangen tegen elkaar aan", "ui/bord.gd", "const LOS := 5.0", "const LOS := 1.0"),
+    ("van de dikke Taa staat de verkeerde naam in de ballon", "kern/woorden.gd", 'opname.substr(opname.find("_") + 1)', 'opname.get_slice("_", 1)'),
+    ("de dikke Taa wordt als Taa onthouden", SCHRIJVER, 'teken.left(teken.rfind("_")) if "_" in teken else teken', 'teken.get_slice("_", 0)'),
     # hoofdstukje 4: het dak
     ("dak: Rana komt niet meer achter haar laken vandaan", DAK, "\tawait _tevoorschijn()\n\t_in_de_lucht = false", "\t_in_de_lucht = false"),
     ("dak: van het spelen met de toeter naar het bordje, en de toeter blijft hangen", DAK, "t.klaar.emit()", WEG),
@@ -183,13 +221,34 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("dak: de nacht klinkt als de middag", DAK, 'Geluid.sfeer("nacht")', WEG),
     ("dak: bij het lezen zit het konijn achter het bord", DAK, "\t_ga_staan(ONDER_HET_BORD)\n\tvar al", "\tvar al"),
     ("dak: niemand kijkt naar de slurf van Nabil", DAK, ', ["speler", "maatje", "rana"], true)      # hij komt', ', ["speler", "maatje", "rana"])      # hij komt'),
-    ("dak: de glazen zijn al vol voor Baba schenkt", DAK, "var vol: Array[float] = [0.0, 0.0]", "var vol: Array[float] = [1.0, 1.0]"),
+    ("dak: de glazen zijn al vol voor Baba schenkt", DAK, "_zet_glazen([0.0, 0.0])", "_zet_glazen([1.0, 1.0])"),
     ("dak: Baba schenkt met zijn ogen dicht", DAK, '\tr.houding("baba", "kijk")\n\n', "\n"),
     ("dak: niemand gaat om het theeblad staan", DAK, "await _ga_staan(OM_HET_BLAD)", "pass"),
     ("dak: Baba heeft het laatste woord", DAK, "r._tussendoor.clear()", WEG),
     ("dak: wie rondliep staat aan het eind ergens anders", DAK, "\t_ga_staan(AAN_DE_RAND) ", "\tpass"),
     ("dak: het bordje van de hut leest niet voor", DAK, 'await r.lees_bord("ranaa")', "pass"),
     ("dak: Rana duikt niet nog eens", DAK, '"kussens": _nog_een_duik,', ""),
+    ("dak: Baba doet zelf het luik open", DAK, 'r.taak("baba", "dak", "tik:luik", ', 'r.taak("baba", "dak", "vanzelf", '),
+    ("dak: wie toekijkt ziet Baba nooit boven komen", DAK, '.zegt("baba_ik_kom_zo").gloeit().anders_vanzelf()', '.zegt("baba_ik_kom_zo").gloeit()'),
+    ("dak: wie toekijkt krijgt nooit thee", DAK, '.zegt("rana_thee_op_het_dak").gloeit().anders_vanzelf()', '.zegt("rana_thee_op_het_dak").gloeit()'),
+    ("dak: een tik vlak voor het luik doet niets", DAK, "# wie er vlak voor op de tegels tikt bedoelt het luik", WEG),
+    ("dak: er klopt iemand, en Rana roept nog Niet weggaan", DAK, "nu wil er juist iemand binnen", WEG),
+    ("dak: Baba klopt niet nog eens", DAK, '"luik": if k % 3 == 0: _klop()', WEG),
+    ("dak: Baba klopt door het spelen op de toeter heen", DAK, "wacht_nu or r.bezig(): continue", "wacht_nu: continue"),
+    ("dak: het luik waar iemand klopt is klein in beeld", DAK, '\tif r.gestopt: return\n\tr.zoom("luik")\n', "\tif r.gestopt: return\n"),
+    ("dak: terug bij het luik staat iedereen weer bij de hut", DAK, '_hier_was_het(BIJ_HET_LUIK, "luik")', "pass"),
+    ("dak: terug bij de thee staat Stip in het theeblad", DAK, '_hier_was_het(OM_HET_BLAD, "thee")', "pass"),
+    ("dak: niemand hoeft zijn glas te pakken", DAK, '["tik:theeblad", "dier:rana"], _slok', '"vanzelf", _slok'),
+    ("dak: Rana roept Kom, en een tik op haar telt niet", DAK, '["tik:theeblad", "dier:rana"], _slok', '"tik:theeblad", _slok'),
+    ("dak: de glazen blijven vol als jullie drinken", DAK, "glazen.vol.fill(1.0 - (keer + d) * 0.3)", "pass"),
+    ("dak: Baba staat ervoor als jullie drinken", DAK, "_ga_staan.bind(AAN_HET_BLAD), _baba_op_zijn_plek", "_ga_staan.bind(AAN_HET_BLAD), _schuifelt.bind(SCHENKT, 0.6)"),
+    ("dak: wie het hele bord al schreef krijgt geen vraag meer", DAK, "# het schreef alles al, en ging toen weg", WEG),
+    ("dak: het oor gaat open, en niemand vraagt om zijn naam", DAK, 'await r.zeg("roep_zijn_naam")', WEG),
+    ("dak: de bootjes liggen in het donker nog aan de kade", DAK, "for l: String in LADING: _vaart_uit(l)", WEG),
+    ("dak: de bootjes varen weg en blijven even groot", DAK, "weg + [[ver[0], ver[1], Lantaarn.VER]]", "weg + [[ver[0], ver[1]]]"),
+    ("dak: het verhaal is weg, en een bootje vaart nog", DAK, "\tif not is_instance_valid(r) or not r.op_plek()", "\tif not r.op_plek()"),
+    ("dak: op zee branden minder lantaarns dan waar hoofdstukje 5 mee begint", DAK, 'for l: String in ["alif", "raa"]: ver.append(', WEG),
+    ("dak: een spel van de vorige uitgave heeft nog een bootje van Alif", DAK, "\t_van_de_vorige_uitgave()\n", ""),
     ("een leeg leitje, en niemand zegt wat het is", BORDWERK, 'r.tussendoor(["de_toeter_zegt"])', "pass"),
     ("wat er nog niet is kan al aangetikt worden", WERELD, '.get("naam", "") != "niets"', '.get("naam", "") != "?"'),
     # het slotscherm
@@ -208,7 +267,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("plein: een bord leest door als het verhaal verdergaat", PLEIN, ' and r.wachten.wacht_nu and r.wachten._raak == null and r.wachten._door == ""', ""),
     ("plein: het bord boven de deur blijft slagtand", PLEIN, '\tr.opschrift("deur", "baab", "alles")\n\t_dichtbij', "\t_dichtbij"),
     ("plein: het goede lichtje is niet bewaard", PLEIN, 'r.af("puntje")', WEG),
-    ("plein: Baba is uit zijn raam als het kind terugkomt", PLEIN, 'if r.is_af("raam") and not r.is_af("baba"): _zet_baba()', WEG),
+    ("plein: Baba is uit zijn raam als het kind terugkomt", PLEIN, 'if r.is_af("raam") and not r.is_af("pet"): _zet_baba()', WEG),
     ("plein: Nabil krijgt zijn pet niet op", PLEIN, '{"plaat": "nabil", "houding": ""}', '{"houding": ""}'),
     ("plein: Nabil gaat niet naar zijn kruk", PLEIN, '{"plaat": "nabil@kruk"}', WEG),
     ("plein: de krab blijft ook in zijn oude kist", PLEIN, 'r.toon_ding("krab", false)', WEG),
@@ -220,7 +279,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("plein: wie de pet al heeft moet toch naar de kruk", PLEIN, 'return Staat.heeft("pet") or r.is_af("pet"))', 'return r.is_af("pet"))'),
     ("plein: op een tablet schuift Noen uit beeld", PLEIN, "_toon_nest(false)", 'r.wereld.toon_ding("nest", false)'),
     ("plein: het konijn blijft weg terwijl Baba praat", PLEIN, "\t\t_blijf_in_beeld()\n", ""),
-    ("plein: Baba zoekt zijn raam op de kade", PLEIN, "baba.position = _raam_plek", 'baba.position = Vector2(r.kade["raam"]["wie"][0], r.kade["raam"]["wie"][1])'),
+    ("plein: Baba zoekt zijn raam op de kade", PLEIN, ' or not r.kade.has("raam"): return', ': return\n\tbaba.position = Vector2(r.kade["raam"]["wie"][0], r.kade["raam"]["wie"][1])'),
     ("plein: het spel gaat dicht terwijl het volgende wordt klaargezet", "hoofd.gd", "\t\tawait _beeld\n\t\tif proef", "\t\tawait get_tree().process_frame\n\t\tif proef"),
     ("plein: na wat Stip vertelt komen er geen hints", WACHTEN, "\tif _los != null or hoofd == null: return",
         '\tif _los != null and hoofd != null: _hints_van = "%s|%s" % [r.reis.plek, hoofd.naam]\n\tif _los != null or hoofd == null: return'),
@@ -230,7 +289,17 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("plein: Nabil vraagt om de pet die hij al op heeft", PLEIN, 'r.praten.laatste.erase("nabil")', WEG),
     ("plein: een vinger kan het lichtje niet oppakken", VLAK, "_houdt = _romp and _zwever != null and _zwever.position.distance_to(p) < PAK", "_houdt = false"),
     ("plein: een tikje op het lichtje kiest al boven", VLAK, "if l[0].distance_to(l[-1]) > 2.0 * _dik and ", "if true or "),
+    ("plein: Baba roept nog dat hij er niet uit kan", PLEIN, 'if r.is_af("puntje"): _baba_wipt(1)', 'if r.is_af("deur"): _baba_wipt(1)'),
     ("de proefspeler laat het stuk liggen dat gloeit", VLAK, "elif not _mist.is_empty() and _stap == 2:", "elif false:"),
+    ("plein: het raam vliegt vanzelf open", PLEIN, '"tik:raam", _raam', '"vanzelf", _raam'),
+    ("plein: de deur gaat vanzelf open", PLEIN, '"tik:deur", _baba', '"vanzelf", _baba'),
+    ("plein: Baba stopt de kwast zelf in je tas", PLEIN, '"dier:baba", _kwast', '"vanzelf", _kwast'),
+    ("plein: jullie staan voor de kwast", PLEIN, 'const BIJ_DE_KWAST := {"speler": Vector2(34, 42)', 'const BIJ_DE_KWAST := {"speler": Vector2(27, 41)'),
+    ("plein: wie terugkomt ziet de kwast niet meer", PLEIN, 'if r.is_af("baba") and not r.is_af("kwast") and not Staat.heeft("kwast"): _houdt_voor()', WEG),
+    ("plein: er klopt niemand op de deur", PLEIN, 'if r.is_af("pet") and not r.is_af("baba"): _laat_kloppen("deur")', WEG),
+    ("plein: er klopt iemand op een raam dat al open is", PLEIN, '\t_klopt = ""\n\t_ga_staan(NAAST_NABIL)', "\t_ga_staan(NAAST_NABIL)"),
+    ("plein: Stip staat half buiten beeld als er op het raam geklopt wordt", PLEIN, "# van dichtbij staat Stip anders half buiten beeld", WEG),
+    ("plein: bij de muur vraagt niemand om te roepen", PLEIN, "# dat vraagt ze terwijl hij van de muur springt", WEG),
     # hoofdstukje 5: het dak bij nacht
     ("nacht: op zee ligt Raa met Baa erachter", NACHT, '"baa": 2, "raa": 3, "alif": 1}\nconst AAN', '"baa": 3, "raa": 2, "alif": 1}\nconst AAN'),
     ("nacht: alleen de letter die Stip vraagt is goed", NACHT, "r.schrijf_een_van(over, ", "r.schrijf_een_van([over[0]], "),
@@ -240,7 +309,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("nacht: een bootje dat binnen is ligt straks weer op zee", NACHT, 'r.reis.haven.binnen["dak/" + l] =', WEG),
     ("nacht: een tik op de hut trekt het laken open", NACHT, 'if r.is_af("rana_slaapt"): _stil_bij_de_hut()', WEG),
     ("nacht: Rana zit voor haar eigen laken", NACHT, 'r.weg("rana")', WEG),
-    ("nacht: Nabil is weg als het kind terugkomt", NACHT, 'if r.is_af("nabil") and not r.is_af("dank"): _zet_nabil()', WEG),
+    ("nacht: Nabil is weg als het kind terugkomt", NACHT, 'if r.is_af("nabil") and not r.is_af("dank"): _zet_nabil()', "if false: pass"),
     ("nacht: Nabil duikt weg en zegt niets meer", NACHT, 'r.praten.getikt("nabil")', WEG),
     ("nacht: alleen de eerste pot gloeit", NACHT, "r.wereld.gloei(POTTEN)", "pass"),
     ("nacht: elke pot geeft blauw", NACHT, "EigenBord.pot(POTTEN.find(pot) + 1)", "EigenBord.pot(3)"),
@@ -251,7 +320,20 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("nacht: niemand gaat slapen", NACHT, '_wie(id).houding = "slaapt"', "pass"),
     # het hele verhaal achter elkaar: wat er te zien is
     ("nacht: Stip staat midden in het theeblad", NACHT, "r.wereld.dier(wie).zet_neer(hier)", WEG),
-    ("nacht: Nabil boven de rand is een stipje", NACHT, '# zijn hoofd is klein, en het is donker', WEG),
+    ("nacht: Nabil boven de rand is een stipje", NACHT, "# hij is klein, en het is donker", WEG),
+    ("nacht: Nabil komt zonder dat het kind iets doet", NACHT, '"tik:rand", _nabil_komt', '"vanzelf", _nabil_komt'),
+    ("nacht: het briefje komt zonder dat het kind iets doet", NACHT, '"tik:theeblad", _briefje', '"vanzelf", _briefje'),
+    ("nacht: wie toekijkt ziet nooit wie er onder die pet zit", NACHT, '.zegt("wie_staat_daar").anders_vanzelf()', '.zegt("wie_staat_daar")'),
+    ("nacht: wie toekijkt ziet nooit wat er op het briefje staat", NACHT, '.zegt("een_briefje").gloeit().anders_vanzelf()', '.zegt("een_briefje").gloeit()'),
+    ("nacht: de pet boven het muurtje hangt stil", NACHT, "[PET - 5.0, 0.16], [PET, 0.16], [PET - 5.0, 0.16], [PET, 0.16], ", ""),
+    ("nacht: je ziet meteen wie er staat", NACHT, "const PET := 15.0", "const PET := 32.0"),
+    ("nacht: wie de gekko raakt in plaats van de pet komt niet verder", NACHT, "# die zit er vlak onder: wie daar tikt bedoelt de pet", WEG),
+    ("nacht: de gekko blijft voor de pet spelen", NACHT, 'r.grapjes.erase("gekko")', WEG),
+    ("nacht: terug bij het muurtje is de pet weg", NACHT, 'elif r.is_af("plof") and not r.is_af("nabil"): _zet_pet()', WEG),
+    ("nacht: terug op het dak is het briefje weg", NACHT, "\t\t_zet_papier(true)\n", ""),
+    ("nacht: de toeter zegt alleen pfff", NACHT, "await r.toeter_vrij()", "pass"),
+    ("nacht: Rana hoort de toeter niet", NACHT, 'r.is_af("rana_slaapt"): r.hoor("snurk", -4.0)', 'r.is_af("rana_slaapt"): pass'),
+    ("nacht: te klein in de lucht, en Baba zegt niet dat het groter moet", NACHT, ', ["en_zijn_lichtje"], ["baba_schrijf_groot"]))', ', ["en_zijn_lichtje"]))'),
     ("nacht: het bord in zijn slurf is een stipje", NACHT, "# achter het grote bord: straks zie je Nabil", WEG),
     ("nacht: op de kade hangt je eigen bord half buiten beeld", NACHT, "_van_dichtbij(BIJ_ZIJN_KRUK)", 'r.zoom("bord")'),
     ("aan het eind liggen de letters over de bootjes en je bord", "kern/regie/slot.gd", 'if r.punten.has("zwaai"): y =', WEG),
@@ -286,7 +368,15 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("voorzeggen gaat even hard als roepen", ROEPEN, "_nu, false, Praten.ZACHT)", "_nu)"),
     ("een tik op Stip helpt niet bij het roepen", REGIE, '"roep": roep.help_nu()', WEG),
     ("de ballon noemt nog de vorige letter", ROEPEN, "# en niet meer de naam van de vorige letter", WEG),
-    ("een stil kind moet volgens de ballon nog steeds schrijven", ROEPEN, "\tif _vraag.is_empty(): r.paneel.stil()\n\telse: r.paneel.zeg(_vraag[0], _vraag[1], _vraag[2])", "\tr.paneel.zeg_weer()"),
+    ("een stil kind moet volgens de ballon nog steeds schrijven", ROEPEN, "r.paneel._gezegd = _vraag.duplicate()", "_vraag = r.paneel._gezegd.duplicate()"),
+    ("bij het tweede bootje staat er nog wat Nabil net zei", ROEPEN, "\tr.gevraagd = _vraag.duplicate()\n\tr.paneel.klank_weg()\n", "\tr.paneel.klank_weg()\n"),
+    ("de ballon gaat leeg zodra het oor opengaat", REGIE, "\tpraten.vraag_weer(true)\n", "\tpaneel.stil()\n\tgevraagd = []\n"),
+    ("na een opmerking staat er niet meer wat er gevraagd werd", REGIE, 'if _wacht["soort"] in ["roep", "zelf"] and _vrij(): praten.vraag_weer', WEG),
+    ("een opmerking telt als de vraag", ROEPEN, "_vraag = r.gevraagd.duplicate() if not r.paneel._gezegd.is_empty() else []", "_vraag = r.paneel._gezegd.duplicate()"),
+    ("bij een bord vraagt niemand om te lezen", REGIE, 'if paneel.tekst() == "" or paneel._gezegd != gevraagd: await zeg("nu_jij")', WEG),
+    ("wie achter de grote letter staat blijft daar staan", WERELD, "\t_ruim_de_weg(delta)\n", ""),
+    ("op een tablet staat de grote letter over jullie heen", ROEPEN, "var rijen := clampf(w.omhoog() + (laagst + HUP - hier.position.y) / w.maat(), minst, hoogstens)", "var rijen := minst"),
+    ("na de grote letter staat het toneel nog omhoog", ROEPEN, "if is_instance_valid(r.wereld): r.wereld.maak_plaats(Rect2())", WEG),
     ("na het stoppen begint er nog een rijtje", ROEPEN, "net_geschreven := false) -> void:\n\tif r.gestopt: return\n", "net_geschreven := false) -> void:\n"),
     ("wat Stip bij het schrijven zei staat er bij het volgende rijtje nog", ROEPEN, "# wat Stip bij het schrijven zei", WEG),
     ("de grote letter vangt de tik op Stip", REGIE, " and not roep.is_voor_stip(px)", ""),
@@ -302,7 +392,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("in de lucht wacht er een bord", REGIE, ' and not roep.in_de_lucht() else ["hoi', ' else ["hoi'),
     ("na het draaien ligt de grote letter scheef", REGIE, "\troep.leg()", WEG),
     ("de letter luistert ook op een andere plek", ROEPEN, "return r.op_plek() and _waar() == _plek", "return true"),
-    ("weg midden in een rijtje: de grote letter komt later terug", ROEPEN, '\t_groot = ""\n\nfunc _wek_een', "\nfunc _wek_een"),
+    ("weg midden in een rijtje: de grote letter komt later terug", ROEPEN, "\t_geen_letter()\n\nfunc _wek_een", "\nfunc _wek_een"),
     ("op het dak kijkt een telefoon naar de lucht", REGIE, "var op := 2 if wereld.ruim() else 3", "var op := 2"),
     ("vier bootjes op het dak: de zeilen vallen over elkaar", ROEPEN, "b.reikt(schaal)", "b.reikt(0.0)"),
     ("het tekenvlak valt over het leitje van de toeter", ROEPEN, "if r.leg_anders.is_valid(): r._leg()", WEG),
@@ -337,10 +427,10 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("de lucifers liggen straks weer aan boord", VUUR, 'r.reis.haven.binnen["kade/noen"]["lading"] = "leeg"', WEG),
     ("zonder laarzen geen thee", VUUR, ".hoeft_niet().tenzij(", ".tenzij("),
     ("Baba zegt niet wat er nog mist", VUUR, ": _baba()      # wie met", ": pass      # wie met"),
-    ("bij het tweede bootje vraagt niemand iets", VUUR, 'await r.zeg("daar_wacht_er_nog_een")', WEG),
+    ("bij het tweede bootje vraagt niemand iets", VUUR, '\n\tawait r.zeg("daar_wacht_er_nog_een")', ""),
     ("Rana gaat naar het dak, en het luik blijft dicht", VUUR, 'r.beeld("trap", "trap#open")', WEG),
     ("er staat iemand voor Rana als ze praat", VUUR, 'const OPZIJ := {"speler": Vector2(168, 240)', 'const OPZIJ := {"speler": Vector2(150, 244)'),
-    ("de grote letter valt over je gezicht", ROEPEN, "for d: Node2D in r.wereld.dieren().values(): s += hier", WEG),
+    ("de grote letter valt over je gezicht", ROEPEN, "for d: Node2D in w.dieren().values(): erg += hier", WEG),
     ("de vlam is weg voor Stip zegt wat het is", VUUR, 'r.bord.toon_plaatje("vlam")', WEG),
     ("Stip hangt bij het lezen voor je gezicht", VUUR, 'const NAAST_HET_BORD := {"speler": Vector2(196, 214)}', 'const NAAST_HET_BORD := {"speler": Vector2(150, 244)}'),
     ("bij Raa op de wand vraagt niemand iets", VUUR, '\tr.zeg("roep_zijn_naam")\n', ""),
@@ -349,6 +439,15 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("een tik in de bocht van de leuning valt dood", VUUR, ', "verfkast": _nog_een_keer', ""),
     ("een tik op de lege mand valt dood", VUUR, ', "mand": _mand', ""),
     ("Stip staat voor wie er bij de bakker zwaait", VUUR, "\t_ga_staan(BIJ_DE_BAKKER)\n", ""),
+    ("Rana springt vanzelf uit de kast", VUUR, '["tik:verfkast", "tik:mand"], _rana', '"vanzelf", _rana'),
+    ("wie terugkomt bij de kast hoort niemand giechelen", VUUR, 'if r.is_af("eerst_thee") and not r.is_af("rana"): _giechelt()', WEG),
+    ("Rana is de kast uit, en er giechelt nog iemand", VUUR, "\t_zoekt = false\n\tr.stap", "\tr.stap"),
+    ("Stip zegt niet waar het water en de lucifers zijn", VUUR, "await _zeg(r.wachten.wijs_verder())", WEG),
+    ("Baba zegt wat er mist, en niemand zegt waar dat is", VUUR, "r.tussendoor(mist + r.wachten.wijs_verder())", "r.tussendoor(mist)"),
+    ("eerst de laarzen, en bij de lucifers vraagt niemand iets", VUUR, '\n\t\tawait r.zeg("daar_wacht_er_nog_een")', ""),
+    ("de ketel fluit, en het blijft ochtend", VUUR, "\t_wordt_goud()\n", ""),
+    ("wie na de thee terugkomt vindt het weer ochtend", VUUR, 'if r.is_af("thee"): _wordt_goud(0.0)', WEG),
+    ("het licht springt ineens naar goud", VUUR, "const GOUD_S := 11.0", "const GOUD_S := 0.4"),
     # het Arabisch, in alle vijf de hoofdstukjes
     ("op een klein bord ligt een letter in stukken", BORDJE, "return _stukken(l) < 2 and _toppen", "return _toppen"),
     ("de slapende Taa is weg van het bord van het boek", BORDJE, " and _toppen(l, 1) >= _toppen(s.strepen(i, GROOT), GROOT / 20)", ""),
@@ -367,6 +466,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("wachten houdt nooit op", "kern/straks.gd", "if weg or _mis >= KEER or _stil >= STIL_S:", "if false:"),
     ("de terugknop doet niets tijdens het wachten", HOOFD, "if _haalt: Straks.weg = true", WEG),
     ("het beginscherm wacht op de letters van straks", HOOFD, '"EERST_KLAAR", ALLES', '"", ALLES'),
+    ("na een vlugge tik op verder staat alles stil", HOOFD, "if _leest_traag and not _gelezen.has(nr): await _doek_voor()", WEG),
     ("twee zware stukken komen vlak achter elkaar", HOOFD, "minf(get_process_delta_time(), 0.05)", "get_process_delta_time()"),
     # vlug en licht
     ("elke letter met ogen wordt opnieuw uitgerekend", "ui/letterfiguur.gd", "if not _gemaakt.has(sleutel):", "if true:"),
@@ -386,6 +486,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("op de kade van hoofdstukje 2 klinkt de fontein van het plein", "hoofd.gd", "if verder.call(): break", WEG),
     ("het wijsje van het slot wordt middenin afgezet", GELUID, "if p.playing and not p in _sterft: _sterft.append(p)", "p.stop()"),
     ("het fornuis puft door zijn eigen woord heen", PRATEN, "await r.pauze(UITPUF_S)", WEG),
+    ("het fornuis staat naast wat Baba net zei", PRATEN, "\t_zelf = b\n\tvar ding: Dictionary = ", "\t_zelf = b\n\t_wie_fluistert(wie)\n\tvar ding: Dictionary = "),
     ("de naam van een letter begint onder het sterretje", REGIE, "await pauze(STER_S)", WEG),
     ("het gebrom van Raa gaat over zijn eigen r heen", REGIE, "await pauze(Geluid.KLINKER_S)", WEG),
     ("het roepbord dreunt over de eerste letter van Rana heen", DAK, "await _ga_staan(BIJ_HET_LUIK)                            # dat duurt een tel", "_ga_staan(BIJ_HET_LUIK)      #"),
@@ -393,6 +494,8 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("het tekenvlak schuift door als het kind al weg is", REGIE, "var t := c.create_tween().set_parallel()", "var t := create_tween().set_parallel()"),
 ]
 
+
+slot, merkt = threading.Lock(), json.loads(MERKT.read_text()) if MERKT.exists() else {}
 
 def maak_stuk(regel: tuple, proef: str) -> tuple[bool, str]:
     """Een regel uit de lijst: (is het zoals het hoort, wat er te melden is)."""
@@ -403,22 +506,28 @@ def maak_stuk(regel: tuple, proef: str) -> tuple[bool, str]:
     code = code.replace(van, naar) if naar is not WEG else "".join(r for r in code.splitlines(True) if van not in r)
     (WORTEL / "tmp").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="stuk-", dir=WORTEL / "tmp") as kopie:
-        for m in ["spel", "gereedschap", "docs"]: shutil.copytree(WORTEL / m, Path(kopie) / m)
+        for m in ["spel", "gereedschap", "docs", "oor"]: shutil.copytree(WORTEL / m, Path(kopie) / m, ignore=shutil.ignore_patterns("modellen"))      # het model is 31 MB, en geen proef vraagt ernaar
         (Path(kopie) / "spel" / bestand).write_text(code)
-        for deel in [proef] if proef or naam == "niets" else dict.fromkeys([EERST.get(bestand, ""), ""]):
-            r = subprocess.run([f"{kopie}/gereedschap/spel/test.sh", deel], capture_output=True, text=True, env={"PROEF_TIJD": "240"} | os.environ)
+        eerst = ["\n".join(merkt[naam])] if k.v and merkt.get(naam) else []
+        for deel in [proef] if proef or naam == "niets" else dict.fromkeys([*eerst, EERST.get(bestand, ""), ""]):
+            r = subprocess.run([f"{kopie}/gereedschap/spel/test.sh", deel], capture_output=True, text=True, env={"PROEF_TIJD": "240"} | ({"PROEF_STOP": "1"} if k.v else {}) | os.environ)
             if r.returncode != 0: break
     if "Parse Error" in r.stdout: return False, f"KAN NIET      {naam}: zo loopt de code niet"
     rood = r.returncode != 0
     door = sorted(set(re.findall(r"^FOUT:?\s+([\w.]+)", r.stdout, re.M)))
+    if rood and naam != "niets":
+        with slot:
+            merkt[naam] = sorted({d[:d.index(".gd") + 3] for d in door if ".gd" in d})[:4]
+            MERKT.write_text(json.dumps(merkt, ensure_ascii=False, indent=1))
     wat = "GEMERKT" if rood else "GROEN" if naam == "niets" else "NIET GEMERKT"
     return rood == (naam != "niets"), f"{wat:13} {naam} ({time.time() - begon:.0f} s)" + "".join(f"\n              {d}" for d in door)
 
 
-a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, fromfile_prefix_chars="@")
 a.add_argument("-n", type=int, default=2)
 a.add_argument("-p", default="")
 a.add_argument("-d", default="1/1")
+a.add_argument("-v", action="store_true")
 a.add_argument("naam", nargs="*")
 k = a.parse_args()
 deel, van = map(int, k.d.split("/"))

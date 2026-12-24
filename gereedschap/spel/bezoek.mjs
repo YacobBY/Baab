@@ -6,6 +6,7 @@
 // Daarna, met een debug-bouw (alleen die kan meteen naar hoofdstukje 2), in een verse browser: 5. de lijn valt weg voor het tweede pakket er is, en komt later terug;
 // 6. de lijn is traag, en het kind is er eerder: dan komt het vel met de lichtjes terug, en daarop is te spelen. Bij 1 tot en met 4 begint dan ook hoofdstukje 2 even.
 // En 7. hoofdstukje 1 van begin tot eind, zonder dat het tweede pakket ooit komt: zo valt het op als het begin iets nodig heeft wat splits.py bij straks zette. Dat duurt drie minuten.
+// En 8. een browser die niets mag bewaren, omdat een groot mens alle cookies dichtzette: dan speelt het spel ook, alleen weet het de volgende keer niets meer.
 // Laatste regel: BEZOEK GOED, of BEZOEK FOUT: <waarom>.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -104,6 +105,21 @@ async function zonder(m) {
   moet((await spel.stand()).scherm === 'titel', 'hoofdstukje 1 zonder het tweede pakket: het kind staat daarna niet voor de deur');
   console.log(`hoofdstukje 1 zonder het tweede pakket: ${new Set(stappen.map((s) => s.stap)).size} stappen, en alles was er`);
 }
+/** 8. Zo zeggen Chrome en Firefox nee als alle cookies dicht zijn (nagekeken op 24 december 2026). */
+async function nietsBewaren(m) {
+  spel = await open(m, { vraag: { ...vraag, film: 'nee' }, voor: (page) => page.addInitScript(() => {
+    const nee = () => { throw new DOMException('dit mag niet', 'SecurityError'); }, later = async () => nee();
+    IDBFactory.prototype.open = nee; CacheStorage.prototype.open = later;
+    ServiceWorkerContainer.prototype.register = later; ServiceWorkerContainer.prototype.getRegistration = later;
+    window.BroadcastChannel = class { constructor() { nee(); } };
+    Object.defineProperty(window, 'sessionStorage', { get: nee });
+  }) });
+  await spel.begonnen();
+  const { knoppen: { deur: [x, y, b, h] } } = await spel.tot((s) => s.knoppen?.deur && !s.wisselt, 20000, 'niets bewaren: de deur');
+  await wacht(500); await spel.tik([x + b / 2, y + h / 2]);
+  await spel.tot((s) => s.verhaal?.stap && !s.wisselt, 30000, 'niets bewaren: het verhaal begint');
+  console.log('een browser die niets mag bewaren: het verhaal begint');
+}
 try {
   spel = await open(map, { profiel, vraag });
   await bekijk('eerste bezoek', map);
@@ -119,6 +135,8 @@ try {
     await uit(srv);
     await zonderNet('nieuwe versie zonder internet', nieuw);
   }
+  await spel.sluit();
+  await nietsBewaren(nieuw ?? map);
   await spel.sluit();
   if (inTweeen(nieuw ?? map)) {
     if (await lijnWeg(nieuw ?? map)) await trageLijn(nieuw ?? map);

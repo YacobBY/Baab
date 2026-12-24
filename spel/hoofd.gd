@@ -42,6 +42,8 @@ var _haalt := false             ## het kind wacht op een hoofdstukje dat nog ond
 var _dicht := false             ## het doek is al dicht: ga() hoeft het niet nog eens te trekken
 var _beelden: Array[float] = []
 var _vast: Array = []           ## scripts die alvast geladen zijn; zonder dit gaan ze weer weg
+var _gelezen := {}              ## nummer -> true: het script van dit hoofdstukje is ingelezen
+var _leest_traag := Brug.aan()  ## in de browser van een trage telefoon duurt dat een halve tel, en al die tijd staat alles stil
 
 func _ready() -> void:
 	nu = self
@@ -89,7 +91,8 @@ static func achter_de_deur() -> int: return Staat.waar_verder() if is_er(Staat.w
 
 ## Zoveel stukken van `vooruit()` horen klaar te staan voor het beginscherm te zien is. Een kind dat hier voor het eerst komt wacht al op alles wat er binnen moet komen: wat het
 ## achter de deur niet meteen nodig heeft komt daarom als het al naar de deur kijkt. Van de tik op de deur tot het binnen is duurt bijna vier tellen, en dat is ruim genoeg.
-static func eerst_klaar(nr: int) -> int: return load(hoofdstuk(nr)).get_script_constant_map().get("EERST_KLAAR", ALLES) if ligt_klaar(nr) else ALLES
+## Een later hoofdstukje staat er helemaal: dat hoeft het kind niet meer op te halen, en het is te veel om naast het beginscherm te doen.
+static func eerst_klaar(nr: int) -> int: return load(hoofdstuk(1)).get_script_constant_map().get("EERST_KLAAR", ALLES) if nr == 1 else ALLES
 
 ## Zet klaar wat er in een hoofdstukje in beeld komt: terwijl het wachtvel van de pagina er nog voor hangt (dan is het wat er achter de deur ligt), en het volgende tijdens
 ## het slot. Elk stuk staat een beeld lang achter wat er nu te zien is: dan is het ingelezen, uitgerekend en door de grafische kaart klaargezet, en blijft het spel er straks
@@ -116,6 +119,7 @@ func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
 		if rustig > 0.0: await _adem(rustig)
 		else: await _beeld
 	var script: GDScript = load(hoofdstuk(nr))
+	_gelezen[nr] = true
 	var stukken: Array = script.call("vooruit") if script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "vooruit") else []
 	for stuk: Callable in stukken.slice(van, tot):
 		if verder.call(): break                              # het kind is al ergens anders: dan zou dit stuk de plek en het geluid van daarnet terugzetten
@@ -234,9 +238,23 @@ func speel(nr: int) -> void:
 	if _haalt: return
 	stop_verhaal()
 	if not ligt_klaar(nr) and is_er(nr) and not await _haal(nr): return
+	if _leest_traag and not _gelezen.has(nr): await _doek_voor()
+	_gelezen[nr] = true
 	regie = load("res://kern/regie.gd").new()
 	add_child(regie)
 	regie.speel(nr)
+
+## Het kind tikte zo vlug op verder dat het volgende hoofdstukje nog niet ingelezen is, of het koos een raampje. Dan eerst het doek ervoor: anders lijkt het of de tik niets doet.
+func _doek_voor() -> void:
+	_haalt = true
+	while _wisselt: await gewisseld
+	_wisselt = true
+	await _trek(0.0, 1.0)
+	for i in 2: await get_tree().process_frame               # pas dan staat het er ook echt dicht: wat nu verandert is pas na dit beeld te zien
+	_haalt = false
+	_dicht = true
+	_wisselt = false
+	gewisseld.emit(naam)
 
 ## Dit hoofdstukje is nog onderweg. Het doek gaat dicht, en de pagina hangt haar wachtvel met het spelletje ervoor tot het er is, en klaarstaat. Komt het nu niet (er is geen
 ## internet), dan staat het kind weer voor de deur, en zegt Stip dat het later komt.

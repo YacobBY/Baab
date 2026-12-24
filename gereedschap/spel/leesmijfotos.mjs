@@ -32,11 +32,11 @@ const LIJST = {
     [5, 'lucht_noen', 'nu_noen', 400, 110, 23],
     [5, 'boten', 'daar_komen_ze', 500, 200, 2],
     [5, 'bord', 'stuk_na', 200, 120, 10],
-    [5, 'bord_lezen', '', 200, 150, 3],
+    [5, 'bord_lezen', '', 2400, 150, 1],                     // eerst vraagt Stip "Nu jij.", dan leest het kind, en dan staat de slagtand van licht er
     [5, 'dank', 'nabil_naab_dat_ben_ik', 400, 200, 2],
     [5, 'nacht', 'baba_eerst_slapen', 1500, 300, 6]],
 };
-const MAAT = '360x640@1.5', ERTUSSEN = 14;                  // zo is elke kunstpixel precies twee bij twee beeldpunten
+const MAAT = '360x780@1.5', ERTUSSEN = 14;                  // een telefoon van nu; zo is elke kunstpixel precies twee bij twee beeldpunten
 
 const WORTEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { _: [map], tegelijk = 1, kies, naar = path.join(WORTEL, 'docs/beeld'), proef = path.join(WORTEL, 'tmp/leesmijfotos') } = opties(['tegelijk', 'naar', 'proef'], ['kies']);

@@ -28,6 +28,8 @@ extends Scherm
 ## Een Control in de groep "tas_doel" is waar de spullen heen vliegen. Knoppen en panelen over de wereld heen: `hang_op(paneel)`.
 ##
 ## Het toneel is 270 kunstpixels breed en 360 hoog en vult de breedte. `onder()` is de vrije ruimte daaronder.
+## Op een lange telefoon loopt de plek naar boven door (boven.png): met `zet_meer(40)` staat het toneel 40 kunstpixels lager, en zie je zoveel meer lucht. Rij 0 is dan niet
+## meer de bovenkant van het scherm: reken met op_scherm().
 ## Een staande tablet is zelf 3 bij 4: daar vult het toneel het hele scherm en ligt het paneel over de onderrand. Dan schuift het toneel zoveel omhoog dat
 ## alles wat te tikken is, en waar je kunt staan, in beeld is (`_zak`); loop je naar een rand, dan schuift het mee.
 
@@ -54,6 +56,7 @@ const Praatwolk := preload("res://schermen/wereld/praatwolk.gd")
 const VOOR := Dier.VOOR            ## z_index van voor.png
 const BREED := 270.0
 const HOOG := 360.0
+const BOVEN := 120.0             ## en zoveel lucht is er nog boven (gereedschap/kunst/kern/plekbouw.gd)
 const KNOPPEN := 62.0              ## eenheden: zo hoog is de rij knoppen boven in beeld; daar ligt geen ballonnetje overheen
 const TIK := 34.0                  ## kleinste tikvlak in kunstpixels: 45 css-pixels op 360 breed
 const RUIM := 9.0                  ## kunstpixels: zo ver naast iets kleins telt nog als raak, als er verder niets ligt
@@ -114,6 +117,8 @@ var _fond := ColorRect.new()       ## papier; onder het toneel komt ui/paneel.gd
 var _lijst := ColorRect.new()      ## een streep onder het toneel
 var _schuif := {}                  ## links/rechts -> TextureRect: er is meer te zien
 var _achter: Sprite2D
+var _boven: Sprite2D               ## de lucht boven het beeld
+var _meer := 0.0                   ## zoveel kunstpixels daarvan zijn er te zien (zet_meer)
 var _voor: Sprite2D
 var _deel := Deeltjes.new()
 var _vloer: Vloer
@@ -164,6 +169,7 @@ var _vrij_tot := INF               ## tot deze hoogte (eenheden) ligt er niets o
 var _ballon_tot := INF             ## zegt het maatje iets, dan ligt zijn ballon ook nog over het toneel: tot hier (zet_vrij)
 var _zak := 0.0                    ## eenheden die het toneel omhoog is omdat het hoger is dan dat
 var _zak_hand := -1.0              ## zoveel rijen omhoog omdat het kind het toneel zelf verschoof, tot het weer gaat lopen; -1 = niet
+var _zak_min := 0.0                ## zoveel rijen minstens omhoog, zolang er iets groots onderin staat (maak_plaats)
 var _zak_rand := Vector3(0, 0, -INF)      ## de hoogste en de laagste rij die in beeld moet blijven, en wanneer dat uitgezocht is (_tijd)
 var _vorm: Speelvorm               ## een speelvorm die hier speelt (dekt = false)
 var _zoom := Vector3(1, 0, 1)      ## hoe groot nu, welke x (kunstpixels) dan midden in beeld komt, en hoe groot het wordt
@@ -196,6 +202,8 @@ func begin(g: Dictionary) -> void:
 	_raam.clip_contents = true
 	_raam.add_child(_toneel)
 	_achter = _plaat(0)
+	_boven = _plaat(0)
+	_boven.position.y = -BOVEN
 	_voor = _plaat(VOOR)
 	for d: Dictionary in plek.get("dingen", []): _maak_ding(d)
 	_deel.z_index = VOOR + 6
@@ -291,6 +299,7 @@ func _schilder() -> void:
 	avond = donker != null
 	_achter.texture = donker if avond else Platen.beeld(plek["id"])
 	_voor.texture = Platen.beeld(plek["id"], "voor")
+	_boven.texture = Platen.beeld(plek["id"], "boven_avond" if avond else "boven")
 	_materialen.clear()
 	_verfkas.clear()
 	_materiaal = Avondlicht.materiaal(plek, false, 0.0, hoe) if avond else null
@@ -391,7 +400,7 @@ func _leg() -> void:
 		var s := maxf(0.01, get_viewport().get_screen_transform().x.x)
 		_f = maxf(1.0, floorf(size.y * s / HOOG)) / s
 	var breed := minf(plek["maat"][0], size.x / _f)
-	_raam.size = Vector2(breed, HOOG) * _f
+	_raam.size = Vector2(breed, HOOG + _meer) * _f
 	_toneel.scale = Vector2(_f, _f)
 	_cam_doel = _klem(_cam_doel)
 	_cam = _klem(_cam)
@@ -419,17 +428,25 @@ func _klem(x: float) -> float:
 func _zet_camera() -> void:
 	var s := maxf(0.01, get_viewport().get_screen_transform().x.x)
 	var x := -roundf(_cam * _f * s) / s
-	_toneel.position = Vector2(x, 0.0)
+	_toneel.position = Vector2(x, roundf(_meer * _f * s) / s)
 	if not _beeft.is_empty(): _toneel.position += (_beeft[0] * sin(_beeft[2] * TAU * 10.0) * (1.0 - _beeft[2] / _beeft[1])).round() * _f
 	var breed := _raam.size.x * _zoom.x                    # van dichtbij: _zoom.y in het midden, zonder voorbij de rand te kijken
 	_raam.scale = Vector2(_zoom.x, _zoom.x)
-	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf((maxf(_til, _zak) + _zoom_op * _f * _zoom.x * clampf(_zoom.x - 1.0, 0.0, 1.0)) * s) / s)
-	_lijst.position = Vector2(0.0, _raam.position.y + HOOG * _f * _zoom.x)
+	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf((maxf(_til, _zak) + (_zoom_op * _zoom.x * clampf(_zoom.x - 1.0, 0.0, 1.0) + _meer * (_zoom.x - 1.0)) * _f) * s) / s)      # ook van dichtbij komt wat er meer is er boven bij
+	_lijst.position = Vector2(0.0, _raam.position.y + (HOOG + _meer) * _f * _zoom.x)
 	_lijst.size = Vector2(size.x, 2.0 * _f)
 	_zet_licht()
 	if _schuif.has("links"):
 		_schuif["links"].visible = _cam > 6.0
 		_schuif["rechts"].visible = _cam < plek["maat"][0] - _zicht() - 6.0
+
+## Zoveel lucht heeft deze plek boven haar beeld, en zoveel ervan is te zien. In kunstpixels: het toneel staat dan zoveel lager.
+func lucht_erbij() -> float: return BOVEN if _boven != null and _boven.texture != null else 0.0
+func zet_meer(px: float) -> void:
+	px = clampf(px, 0.0, lucht_erbij())
+	if px == _meer: return
+	_meer = px
+	_leg()
 
 ## Tot hier (eenheden van boven) ligt er niets over het toneel. `ballon`: en zolang het maatje iets zegt tot hier; dan maakt het toneel plaats voor wie er staat.
 func zet_vrij(y: float, ballon := INF) -> void:
@@ -449,6 +466,7 @@ func _zak_doel() -> float:
 	if l != null and l.loopt(): _zak_hand = -1.0
 	if _zak_hand >= 0.0: rij = _zak_hand
 	elif l != null: rij = minf(maxf(rij, l.voet().y + 8.0 - vrij), l.voet().y - 52.0)
+	rij = maxf(rij, _zak_min)
 	rij = clampf(rij, 0.0, maxf(0.0, HOOG - vrij))
 	if _ballon_tot < _vrij_tot and _zak_hand < 0.0:             # je ziet jezelf altijd, desnoods met een strook papier onder het toneel, zoals op een telefoon
 		for n: Node2D in [l, _volger()]: if n != null: rij = maxf(rij, minf(n.voet().y + 6.0, HOOG) - _ballon_tot / _f)
@@ -479,7 +497,7 @@ func _kijk_camera(px: float) -> void:
 
 ## De vrije ruimte onder het toneel, tot aan de veegbalk.
 func onder() -> Rect2:
-	var y := HOOG * _f
+	var y := (HOOG + _meer) * _f
 	return Rect2(0.0, y, size.x, maxf(0.0, veilig().end.y - y))
 
 ## Iets over de wereld heen leggen (knoppen, het onderpaneel). Een gewoon kind zou achter de dingen verdwijnen.
@@ -797,6 +815,7 @@ func _process(delta: float) -> void:
 	var l := _leider()
 	if l != null and l.loopt() and _vorm == null: _kijk_camera(l.voet().x)
 	_let_op_zicht(delta)
+	_ruim_de_weg(delta)
 	if is_instance_valid(_ballon) and _ballon != _wacht_op_lezen and Hoofd.nu != null and Hoofd.nu.blad() != null: _ballon.queue_free()      # een klikzin half achter een bord leest niemand
 	_zet_lampjes()
 	if gloed != _gloed_doel() and _rol == null:
@@ -1311,22 +1330,24 @@ func _bedekt(p: Vector2) -> float:
 	var v := Platen.van_plek(plek, p)
 	var z := Dier.laag(v.x + v.y)
 	var lijf := Rect2(p + Vector2(-20, -40), Vector2(40, 42))
+	var letter := _achter_iets_groots(p)
+	if _groots.has_area() and not _in_beeld().encloses(lijf.grow(-6.0)): return 1.0      # daar zie je hem nu niet
 	var ervoor: Array[Sprite2D] = []
 	for id: String in _dingen:
 		var d: Dictionary = _dingen[id]
 		var s: Sprite2D = d["s"]
 		if (_ligt_op(id) if _voorlangs.has(id) else s.z_index) > z and s.texture != null and s.visible and Rect2(d["px"] + s.offset, s.texture.get_size()).intersects(lijf): ervoor.append(s)
-	if ervoor.is_empty(): return 0.0
+	if ervoor.is_empty(): return letter
 	if _vlug:                                             # de plaat uit de grafische kaart halen kost op een telefoon 50 ms; niet bij het binnenkomen
 		var op := 0.0
 		for s in ervoor: op = maxf(op, Rect2(s.position + s.offset, s.texture.get_size()).intersection(lijf).get_area() / lijf.get_area())
-		return op - 0.05
+		return op - 0.05 + letter
 	var dicht := 0
 	for i in 5:
 		for j in 6:
 			var px := lijf.position + Vector2(4.0 + 8.0 * i, 3.5 + 7.0 * j)
 			if ervoor.any(func(s: Sprite2D) -> bool: return _raakt_plaat(s, px)): dicht += 1
-	return dicht / 30.0
+	return dicht / 30.0 + letter
 
 ## Staat een dier hier in de weg van een uitgang?
 func _in_de_deur(p: Vector2) -> bool:
@@ -1708,7 +1729,7 @@ func _dwarrel(d: Dictionary, ms: float) -> void:
 	if m != null:
 		m.draai(3 if m.kijkt in [2, 3] else 0)               # met zijn neus naar ons toe
 		eind = m.voet() + Vector2(-15.0 if m.kijkt == 3 else 15.0, -19.0)
-	var van := Vector2(_cam + _zicht() * 0.5, _zak / _f - 14.0)
+	var van := Vector2(_cam + _zicht() * 0.5, _zak / _f - _meer - 14.0)
 	var s: Sprite2D = d["s"]
 	s.z_index = VOOR + 5
 	s.material = null
@@ -1961,7 +1982,7 @@ func zet_lampje(figuur: String, aan := true) -> void:
 
 ## Alles wat er staat nog een keer, op zijn plaats, en dat verdwijnt langzaam: zo vloeit het nieuwe beeld in.
 func _vervloei() -> void:
-	for s: Sprite2D in [_achter, _voor] + _dingen.values().map(func(d: Dictionary) -> Sprite2D: return d["s"]):
+	for s: Sprite2D in [_achter, _boven, _voor] + _dingen.values().map(func(d: Dictionary) -> Sprite2D: return d["s"]):
 		if not s.visible or s.texture == null or s.self_modulate.a < 0.02: continue
 		var k := Sprite2D.new()
 		k.self_modulate = s.self_modulate
@@ -2121,7 +2142,7 @@ func maat() -> float: return _f * _zoom.z
 func op_scherm(px: Vector2) -> Vector2: return _raam.get_transform() * _toneel.transform * px
 func van_scherm(p: Vector2) -> Vector2: return _naar_px(p)
 ## Wat er van de plek in beeld is als de camera stilstaat; kijk_op(x) zet hem met x in het midden.
-func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f, _zicht(), minf(HOOG - _zak / _f, size.y / _f))
+func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f - _meer, _zicht(), minf(HOOG + _meer - _zak / _f, size.y / _f))
 func kijk_op(x: float) -> void: _kijk_camera(x)
 ## Alles `keer` zo groot, met x in het midden. Hele getallen, anders worden de pixels scheef.
 func van_dichtbij(keer: float, x := 0.0, op := 0.0) -> void:
@@ -2388,6 +2409,64 @@ func _gloei(delta: float) -> void:
 		if int(was / 0.55) != int(_gloei_t / 0.55):
 			var r := _vlak_ding(id, false)
 			if r.has_area(): _deel.glans((r.position + r.size * Vector2(randf_range(0.1, 0.9), randf_range(0.05, 0.8))).round())
+
+# Er staat iets groots voor de plek: de letter van je tas, die het kind mag roepen (kern/regie/roepen.gd).
+var _groots := Rect2()                 ## hier, in kunstpixels ...
+var _groots_dicht := Callable()        ## ... en f(kunstpixel) -> bool: zit er daar echt iets van?
+var _groots_s := 0.0                   ## s: zo lang staat iedereen al stil
+
+## Daar gaat niemand achter staan. Wie er half achter staat doet een stap opzij, zodra iedereen stilstaat; wie door een tik ergens heen loopt stopt ernaast. `rijen`: zoveel schuift het
+## toneel minstens omhoog, zodat er onderin plaats is. Rect2() = er staat niets (meer).
+func maak_plaats(hier: Rect2, rijen := 0.0, dicht := Callable()) -> void:
+	if not hier.has_area() or not _groots.has_area() or hier.position.distance_to(_groots.position) > 3.0 or hier.size.distance_to(_groots.size) > 3.0: _groots_s = 0.0
+	_groots = hier
+	_groots_dicht = dicht
+	_zak_min = rijen
+
+## Zoveel rijen staat het toneel nu omhoog; `straks`: als het klaar is met schuiven.
+func omhoog(straks := false) -> float: return (_zak if not straks else _zak_doel() if minf(_vrij_tot, _ballon_tot) < HOOG * _f else 0.0) / _f
+
+## En zoveel kan het hoogstens, zonder dat er iets van deze bovenkanten (kunstpixels) uit beeld schuift. Van dichtbij schuift er niets.
+func kan_omhoog(toppen: Array) -> float:
+	if _zoom.z > 1.0 or toppen.is_empty() or size.x > size.y * 0.9: return 0.0
+	return clampf(toppen.min(), 0.0, maxf(0.0, HOOG - minf(size.y, _vrij_tot) / _f))
+
+## Waar dit dier staat, of waar het heen loopt (kunstpixels).
+func gaat_naar(n: Node2D) -> Vector2: return Platen.op_plek(plek, n._punten[-1].x, n._punten[-1].y) if n.loopt() and not n._punten.is_empty() else n.voet()
+
+## Wat er van de plek te zien is, ook van dichtbij, als het toneel klaar is met schuiven (kunstpixels).
+func _in_beeld() -> Rect2:
+	var v := Rect2(_naar_px(Vector2.ZERO), Vector2.ZERO).expand(_naar_px(Vector2(size.x, minf(size.y, _vrij_tot))))
+	return Rect2(v.position + Vector2(0.0, (omhoog(true) - omhoog()) / maxf(1.0, _zoom.z)), v.size)
+
+## Zoveel (0 tot 1) van een dier dat hier staat zit erachter.
+func _achter_iets_groots(p: Vector2) -> float:
+	if not _groots.intersects(Rect2(p + Vector2(-20, -40), Vector2(40, 42))) or not _groots_dicht.is_valid(): return 0.0
+	var dicht := 0
+	for i in 5: for j in 6: dicht += int(_groots_dicht.call(p + Vector2(-16.0 + 8.0 * i, -36.5 + 7.0 * j)))
+	return dicht / 30.0
+
+func _ruim_de_weg(delta: float) -> void:
+	if not _groots.has_area(): return
+	var was := _groots_s
+	_groots_s = _groots_s + delta if not _dieren.values().any(func(n: Node2D) -> bool: return n.loopt()) else 0.0
+	if was >= SCHIK or _groots_s < SCHIK: return
+	var l := _leider()
+	var m := _volger()
+	if l == null or l.hoogte > 0.0: return
+	var ligt_vrij := func(n: Node2D) -> bool: return not n.visible or _achter_iets_groots(n.voet()) <= DICHT_MAG
+	var naar: Vector2 = _in_zicht(l.voxel) if not ligt_vrij.call(l) else l.voxel
+	if naar != l.voxel: _stap_opzij(l, naar)
+	if m == null or ligt_vrij.call(m) and naar == l.voxel: return
+	var jij := Platen.op_plek(plek, naar.x, naar.y)
+	if ligt_vrij.call(m) and not _over_elkaar(m.voet(), jij): return
+	var daar := _plek_naast(jij, 42.0, [m, l], m.voet(), NAAST)
+	if _achter_iets_groots(Platen.op_plek(plek, daar.x, daar.y)) <= DICHT_MAG: _stap_opzij(m, daar)      # anders staat ze net zo goed waar ze staat
+
+## Een paar stappen, en dan kijkt hij weer waar hij keek.
+func _stap_opzij(n: Node2D, waar: Vector2) -> void:
+	var kijkt: int = n.kijkt
+	if await n.ga(_route(n, waar)) and is_instance_valid(n): n.draai(kijkt)
 
 ## Waar een ding staat, op het scherm.
 func ding_vlak(id: String) -> Rect2:

@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Paneel
 extends Control
-## Wat er onder de plek staat: het hoofd van wie praat met een ballon, en daaronder de tas: de speldjes van de letters die thuis zijn, en wat je bij je hebt.
+## Wat er onder de plek staat: het hoofd van wie praat met een ballon, en de tas: de speldjes van de letters die thuis zijn, en wat je bij je hebt.
+## Op een tablet en een korte telefoon staat de ballon naast het hoofd, met de tas eronder op een rij. Op een lange telefoon is er meer plaats (`lang()`): dan gaat de ballon met
+## grotere letters over de hele breedte, en staat de tas in twee rijen naast een groter hoofd: eerst de speldjes, dan de spullen.
 ##   p.zeg("stip", "blij", "Hoi! Ik ben Stip.")     p.zeg_klank("baab")     de ballon in de kleur van de hokjes: zo zeg je het
 ##   p.leg()                                        zet de tas zoals Staat hem kent
 ##   await p.vang(plaat, van, "verf")               iets vliegt met een boog naar de tas      await p.werp(plaat, naar, "pet")   en eruit
-##   p.nodig(360.0)                                 zo hoog moet de balk zijn. Past niet alles naast elkaar, dan komen de spullen op een rij boven de speldjes
+##   var meer := p.leg_onder(maat, 120.0)           onderaan het scherm, zo hoog als nodig; en zoveel kunstpixels kan de plek dan naar boven doorlopen (0 tot 120)
 ##   await p.speld("baa", van)                      een letter wordt een speldje
 
 signal getikt(wat: String)             ## "ballon", "oor", "deur" of "speldje:<letter>"
@@ -13,9 +15,15 @@ signal andere_hoogte()                 ## er kwam een rij bij, of er ging er een
 
 const HOOG := 160.0                    ## minstens zo hoog: ballon en tas
 const HOOG_RUIM := 182.0               ## ... op een tablet
+const HOOG_LANG := [204.0, 216.0]      ## ... en op een lange telefoon: minstens, en hoogstens; wat er dan nog over is wordt meer plek
 const RIJ := 56.0                      ## de tas
 const RIJ_ERBIJ := 46.0                ## de spullen, als ze niet meer naast de speldjes passen
 const HOOFD := Vector2(88, 88)
+const GROOT := PixelVak.PX             ## zoveel groter is het hoofd als er plaats is: dan is een beeldpunt van het portret net zo groot als een van de plek
+const BALLON_LANG := 93.0              ## twee regels
+const LETTERS := {"kort": [26, 22], "ruim": [30, 26], "lang": [30, 26]}      ## zo groot zijn de letters in de ballon; past de zin zo niet, dan de volgende. (Elke maat kost geheugen: houd het bij deze)
+const KLANK := {"kort": 38, "ruim": 46, "lang": 46}
+const REGEL := -3                      ## eenheden tussen twee regels: Andika is ruim
 const VAK := 46.0                      ## zo passen er vijf naast de twee knoppen; waar je op tikt is wat ruimer
 const TUSSEN := 2.0
 const KRAP := 30.0                     ## zo dicht mogen de spullen op elkaar: ze liggen dan een klein stukje over elkaar. Een speldje heeft altijd zijn hele vak
@@ -26,13 +34,22 @@ var _ballon := Ballon.new()
 var _tekst := Label.new()
 var _rij := Control.new()              ## de speldjes en de spullen, elk in een Vakje; (0, 0) is waar het eerste speldje ligt
 var _twee := false                     ## de spullen liggen op een eigen rij
-var _krap := VAK + TUSSEN              ## zoveel ligt het ene ding naast het andere
+var _stap := VAK + TUSSEN              ## zoveel ligt het ene speldje naast het andere ...
+var _krap := VAK + TUSSEN              ## ... en het ene ding
+var _rij_op := -RIJ_ERBIJ              ## en zoveel lager liggen de spullen, als ze een eigen rij hebben
 var _onderweg := 0                     ## zoveel spullen vliegen er nu naar de tas: daar is al plaats voor
 var _oor := Knopje.maak("oor", "oor")
 var _deur := Knopje.maak("deur", "terug")
-var _maat := 22
+var _letter := FontVariation.new()     ## de leesletter, zonder de hoge regels van de Arabische die erachter staat (hoofd.gd)
+var vrij := 0.0:                       ## zoveel ruimte is er onder de plek, zonder de veegbalk (leg_onder)
+	set(w):
+		if w == vrij: return
+		vrij = w
+		if is_inside_tree(): _leg_uit()
 var _luister := 0.0                    ## 0 tot 1: hoe open het oor staat
 var _gezegd := []                      ## wie, gevoel, tekst: wat er het laatst in de ballon stond
+var _zin := ""                         ## en dit staat er nu in ...
+var _is_klank := false                 ## ... een Arabisch woord in gewone letters
 var _weg_s := 0.0                      ## s: zo lang nog wacht de weg terug op een tweede tik
 var luistert := false:
 	set(w):
@@ -72,7 +89,9 @@ func _init() -> void:
 	_tekst.theme_type_variation = "Dier"
 	_tekst.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tekst.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_tekst.add_theme_constant_override("line_spacing", -7)            # Andika is ruim: twee regels moeten naast het hoofd passen
+	_letter.base_font = Stijl.LEES
+	_tekst.add_theme_font_override("font", _letter)
+	_tekst.add_theme_constant_override("line_spacing", REGEL)
 	_tekst.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ballon.add_child(_tekst)
 	_rij.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -89,47 +108,129 @@ func _ready() -> void:
 	_zet_oor()
 	_leg_uit()
 
-static func hoog(breed: float) -> float: return HOOG_RUIM if breed >= Scherm.TABLET else HOOG
+## Hoe de balk eruitziet als hij zo breed is, en er zoveel vrij is onder de plek.
+static func soort(breed: float, vrij_: float) -> String: return "ruim" if breed >= Scherm.TABLET else "lang" if vrij_ >= HOOG_LANG[0] else "kort"
+static func hoog(breed: float, vrij_ := 0.0) -> float: return {"kort": HOOG, "ruim": HOOG_RUIM, "lang": minf(vrij_, HOOG_LANG[1])}[soort(breed, vrij_)]
+## Zoveel eenheden van de vrije ruimte heeft de balk niet nodig: daar komt meer plek.
+static func over(breed: float, vrij_: float) -> float: return vrij_ - HOOG_LANG[1] if soort(breed, vrij_) == "lang" else 0.0
 
-func nodig(breed: float) -> float: return hoog(breed) + (RIJ_ERBIJ if _twee else 0.0)
+func lang() -> bool: return soort(size.x, vrij) == "lang"
+func nodig(breed: float) -> float: return hoog(breed, vrij) + (RIJ_ERBIJ if _twee and soort(breed, vrij) != "lang" else 0.0)
+
+## Legt de balk onderaan een scherm van deze maat, onder een plek van 270 bij 360 kunstpixels die nog zoveel kunstpixels naar boven door kan lopen (`lucht`). Geeft hoeveel
+## daarvan er te zien moet zijn: de plek komt zoveel lager.
+func leg_onder(scherm: Vector2, lucht := 0.0) -> float:
+	var px := scherm.x / 270.0
+	vrij = scherm.y - 360.0 * px - Hoofd.randen[3]
+	var meer := clampf(floorf(over(scherm.x, vrij) / px), 0.0, lucht)
+	var h := maxf(nodig(scherm.x), vrij - meer * px) + Hoofd.randen[3]
+	position = Vector2(0.0, scherm.y - h)
+	size = Vector2(scherm.x, h)
+	return meer
 
 func _leg_uit() -> void:
 	var r := Hoofd.randen
 	var b := Rect2(r[0], 0.0, size.x - r[0] - r[2], size.y - r[3])
-	var boven := b.size.y - RIJ - 4.0 - (RIJ_ERBIJ if _twee else 0.0)
-	hoofd.size = HOOFD
-	hoofd.position = Vector2(b.position.x + 2.0, maxf(2.0, (boven - HOOFD.y) * 0.5 + 2.0)).round()
-	var x := hoofd.position.x + HOOFD.x + 6.0
-	var ruim := size.x >= Scherm.TABLET
-	_maat = 25 if ruim else 22
-	var h := 106.0 if ruim else 94.0                                # altijd plaats voor twee regels: dan verspringt hij niet
-	_ballon.custom_minimum_size = Vector2(minf(b.end.x - x - 10.0, 470.0), h)
-	_ballon.size = _ballon.custom_minimum_size
-	_ballon.position = Vector2(x, maxf(7.0, (boven - h) * 0.5)).round()
-	if not _tekst.has_theme_color_override("font_color"): _tekst.add_theme_font_size_override("font_size", _maat)
-	_rij.position = Vector2(b.position.x + 8.0, b.end.y - RIJ + 2.0)
-	_rij.size = Vector2(b.size.x - 120.0, VAK)
-	_oor.position = Vector2(b.end.x - 110.0, b.end.y - RIJ + 2.0)
-	_deur.position = Vector2(b.end.x - 54.0, b.end.y - RIJ + 2.0)
+	var hoe := soort(size.x, vrij)
+	var px := GROOT if hoe != "kort" else 1.0
+	hoofd.maat(px)
+	hoofd.size = HOOFD * px
+	_ballon.links = hoe != "lang"
+	_ballon.boven = false
+	_ballon.punt = 0.45 if hoe != "lang" else 0.17
+	if hoe == "lang": _leg_lang(b)
+	else: _leg_naast(b, hoe == "ruim")
+	if _is_klank: _zet_letters(KLANK[hoe])
+	else: _pas_letters()
 	_deel_in()
 	queue_redraw()
+
+## De ballon naast het hoofd, en eronder de tas met de twee knoppen.
+func _leg_naast(b: Rect2, ruim: bool) -> void:
+	var boven := b.size.y - RIJ - 4.0 - (RIJ_ERBIJ if _twee else 0.0)
+	hoofd.position = Vector2(b.position.x + 2.0, maxf(2.0, (boven - hoofd.size.y) * 0.5 + 2.0)).round()
+	var x := hoofd.position.x + hoofd.size.x + 6.0
+	var h := 106.0 if ruim else 94.0                                # altijd plaats voor twee regels: dan verspringt hij niet
+	_zet_ballon(Rect2(x, maxf(7.0, (boven - h) * 0.5), minf(b.end.x - x - 10.0, 470.0), h))
+	_rij.position = Vector2(b.position.x + 8.0, b.end.y - RIJ + 2.0)
+	_rij.size = Vector2(b.size.x - 120.0, VAK)
+	_rij_op = -RIJ_ERBIJ
+	for q: Array in [[_oor, 110.0], [_deur, 54.0]]: _zet_knop(q[0], Rect2(b.end.x - q[1], b.end.y - RIJ + 2.0, 48.0, 48.0))
+
+## De ballon erboven, en naast het hoofd twee rijen: de speldjes met het oortje, en de spullen met het pijltje terug.
+func _leg_lang(b: Rect2) -> void:
+	_zet_ballon(Rect2(b.position.x + 8.0, 6.0, minf(b.size.x - 16.0, 470.0), BALLON_LANG))
+	hoofd.position = Vector2(b.position.x, b.end.y - hoofd.size.y - 2.0).round()
+	var rij := floorf((b.end.y - _ballon.position.y - BALLON_LANG - 5.0) * 0.5)
+	var knop := Vector2(54.0, rij - 2.0)
+	var x := hoofd.position.x + hoofd.size.x + 1.0
+	var y := b.end.y - 2.0 * rij - 2.0
+	_rij.position = Vector2(x, y + (knop.y - VAK) * 0.5).round()
+	_rij.size = Vector2(b.end.x - 6.0 - knop.x - 4.0 - x, VAK)
+	_rij_op = rij
+	for q: Array in [[_oor, 0.0], [_deur, rij]]: _zet_knop(q[0], Rect2(Vector2(b.end.x - 6.0 - knop.x, y + q[1]), knop))
+
+func _zet_ballon(r: Rect2) -> void:
+	_ballon.custom_minimum_size = r.size
+	_ballon.size = r.size
+	_ballon.position = r.position.round()
+
+static func _zet_knop(k: Knopje, r: Rect2) -> void:
+	k.custom_minimum_size = r.size
+	k.size = r.size
+	k.position = r.position.round()
+
+# ------------------------------------------------------------------ de letters in de ballon
+
+## Achter de leesletter staat de Arabische, en die maakt elke regel anderhalf keer zo hoog: dat gaat er hier weer af.
+func _zet_letters(maat: int) -> void:
+	_letter.set_spacing(TextServer.SPACING_TOP, roundi(maat * -0.33))
+	_letter.set_spacing(TextServer.SPACING_BOTTOM, roundi(maat * -0.30))
+	_tekst.add_theme_font_size_override("font_size", maat)
+
+## Zo groot als het kan: past de zin zo niet op twee regels, dan een maat kleiner.
+func _pas_letters() -> void:
+	var breed := _ballon.custom_minimum_size.x - _ballon.get_theme_stylebox("panel").get_minimum_size().x - 2.0
+	for maat: int in LETTERS[soort(size.x, vrij)]:
+		_zet_letters(maat)
+		_tekst.text = breek(_zin, breed, maat)
+		if "\n" in _tekst.text or _meet(_zin, maat) <= breed: return
+
+static func _meet(tekst_: String, maat: int) -> float: return Stijl.LEES.get_string_size(tekst_, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x
+
+## Past een zin niet op een regel, dan het liefst een nieuwe regel na een punt, en anders twee regels die ongeveer even lang zijn: een los woordje onderaan leest niet fijn.
+static func breek(zin: String, breed: float, maat: int) -> String:
+	if _meet(zin, maat) <= breed: return zin
+	var beste := zin
+	var straf := INF
+	for i in zin.length():
+		if zin[i] != " ": continue
+		var langst := maxf(_meet(zin.left(i), maat), _meet(zin.substr(i + 1), maat))
+		var q := langst - (breed if zin[i - 1] in ".?!:" else 0.0)
+		if langst > breed or q >= straf: continue
+		straf = q
+		beste = zin.left(i) + "\n" + zin.substr(i + 1)
+	return beste
 
 # ------------------------------------------------------------------ praten
 
 func zeg(wie: String, gevoel: String, tekst: String) -> void:
 	_gezegd = [wie, gevoel, tekst]
 	hoofd.zet(wie, gevoel)
-	_tekst.text = tekst
+	_zin = tekst
+	_is_klank = false
 	_tekst.remove_theme_color_override("font_color")
-	_tekst.add_theme_font_size_override("font_size", _maat)
+	_pas_letters()
 	_tekst.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_ballon.show()
 
 ## Een Arabisch woord in gewone letters, terwijl het klinkt.
 func zeg_klank(latijn: String) -> void:
+	_zin = latijn
 	_tekst.text = latijn
+	_is_klank = true
 	_tekst.add_theme_color_override("font_color", Bord.KLANK)
-	_tekst.add_theme_font_size_override("font_size", 38)
+	_zet_letters(KLANK[soort(size.x, vrij)])
 	_tekst.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ballon.show()
 
@@ -144,8 +245,10 @@ func stil() -> void:
 	_ballon.hide()
 	hoofd.zet("stip")
 
-## Staat er nog een klank van net ("naa"), dan gaat die weg. Wat Stip zei blijft staan.
-func klank_weg() -> void: if _tekst.has_theme_color_override("font_color"): stil()
+## Staat er een klank van net ("naa"), en geen zin?
+func toont_klank() -> bool: return _ballon.visible and _is_klank
+## Die gaat dan weg. Wat Stip zei blijft staan.
+func klank_weg() -> void: if toont_klank(): stil()
 
 ## Zoveel ruimte is er boven de ballon.
 func leeg_boven() -> float: return _ballon.position.y
@@ -163,12 +266,12 @@ func vraag_weg(terug: Callable) -> void:
 	_deur.pivot_offset = _deur.size * 0.5
 	var t := create_tween()
 	for h: float in [-0.22, 0.2, -0.14, 0.1, 0.0]: t.tween_property(_deur, "rotation", h, 0.07)
-func tekst() -> String: return _tekst.text if _ballon.visible else ""
+func tekst() -> String: return _zin if _ballon.visible else ""
 
 func _gui_input(e: InputEvent) -> void:
 	if not Scherm.is_tik(e): return
 	accept_event()
-	if Rect2(hoofd.position, Vector2(size.x, HOOFD.y)).has_point(e.position):
+	if hoofd.get_rect().has_point(e.position) or _praatstrook().has_point(e.position):
 		getikt.emit("ballon")
 		return
 	var raak := _rij.get_children().filter(func(k: Control) -> bool: return Rect2(_rij.position + k.position, k.size).grow(1.0).has_point(e.position))
@@ -179,6 +282,9 @@ func _gui_input(e: InputEvent) -> void:
 	else:                                                    # iets uit de tas: een hupje, meer niet
 		Geluid.speel("plop")
 		hup(str(k.get_meta("wat")))
+
+## De strook met de ballon, over de hele breedte: ook als er niets in staat is een tik daar voor Stip.
+func _praatstrook() -> Rect2: return Rect2(0.0, 0.0, size.x, _ballon.position.y + BALLON_LANG) if lang() else Rect2(0.0, hoofd.position.y, size.x, hoofd.size.y)
 
 func _ver(k: Control, p: Vector2) -> float: return absf(_rij.position.x + k.position.x + k.size.x * 0.5 - p.x)
 
@@ -197,24 +303,28 @@ func leg() -> void:
 		for w: String in wil: _rij.add_child(_vakje(w))
 	_deel_in()
 
-## Wie ligt waar. Vijf naast elkaar past altijd; daarna schuiven de spullen wat op elkaar, en past dat ook niet, dan krijgen ze een eigen rij.
+## Wie ligt waar. Vijf naast elkaar past altijd; daarna schuiven de spullen wat op elkaar, en past dat ook niet, dan krijgen ze een eigen rij. Op een lange telefoon hebben ze
+## die altijd, en passen er vier speldjes naast elkaar: zijn het er meer, dan komen die ook dichter op elkaar.
 func _deel_in() -> void:
 	if size.x < 100.0: return
 	var letters: int = Staat.gegevens["thuis"].size()
 	var spullen: int = Staat.tas.size() + _onderweg
-	var naast := func(breed: float) -> float: return minf(VAK + TUSSEN, (breed - VAK) / (spullen - 1.0) if spullen > 1 else INF if breed >= VAK else 0.0)
-	_krap = naast.call(_rij.size.x - letters * (VAK + TUSSEN))
+	var naast := func(breed: float, hoeveel: int) -> float: return minf(VAK + TUSSEN, (breed - VAK) / (hoeveel - 1.0) if hoeveel > 1 else INF if breed >= VAK else 0.0)
+	_stap = VAK + TUSSEN if not lang() else naast.call(_rij.size.x, letters)
+	_krap = naast.call(_rij.size.x - letters * _stap, spullen)
 	var twee := spullen > 0 and _krap < KRAP
-	if twee: _krap = naast.call(_rij.size.x + 104.0)         # daar staan geen knoppen naast
+	if twee: _krap = naast.call(_rij.size.x + 104.0, spullen)         # daar staan geen knoppen naast
+	if lang(): _krap = naast.call(_rij.size.x, spullen)
 	for i in _rij.get_child_count(): (_rij.get_child(i) as Control).position = _vakplek(i, letters, twee)
-	if twee == _twee: return
+	if twee == _twee or lang(): return
 	_twee = twee
 	_leg_uit()
 	andere_hoogte.emit()
 
 func _vakplek(i: int, letters: int, twee: bool) -> Vector2:
-	if i < letters: return Vector2(i * (VAK + TUSSEN), 0.0)
-	return Vector2(roundf((0.0 if twee else letters * (VAK + TUSSEN)) + (i - letters) * _krap), -RIJ_ERBIJ if twee else 0.0)
+	if i < letters: return Vector2(roundf(i * _stap), 0.0)
+	var eigen := twee or lang()
+	return Vector2(roundf((0.0 if eigen else letters * _stap) + (i - letters) * _krap), _rij_op if eigen else 0.0)
 
 func _vakje(wat: String) -> Control:
 	var v := Vakje.new()
@@ -336,12 +446,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Stijl.PAPIER)
 	draw_rect(Rect2(0, 0, size.x, 2.0 * PixelVak.PX), Stijl.RAND)
-	draw_rect(Rect2(0, size.y - RIJ - Hoofd.randen[3] - 2.0 - (RIJ_ERBIJ if _twee else 0.0), size.x, PixelVak.PX), Color(Stijl.RAND, 0.25))
+	if not lang(): draw_rect(Rect2(0, size.y - RIJ - Hoofd.randen[3] - 2.0 - (RIJ_ERBIJ if _twee else 0.0), size.x, PixelVak.PX), Color(Stijl.RAND, 0.25))
 	if _luister <= 0.0: return
 	# het oor staat open: boven haar oren komen boogjes tevoorschijn, en hoe harder je stem, hoe meer
 	var n := PixelVak.PX
 	for kant: float in [-1.0, 1.0]:
-		var m := ((hoofd.position + Vector2(HOOFD.x * (0.5 + 0.27 * kant), HOOFD.y * 0.3)) / n).round()
+		var m := ((hoofd.position + Vector2(hoofd.size.x * (0.5 + 0.27 * kant), hoofd.size.y * 0.3)) / n).round()
 		for i in 3:
 			var golf := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 230.0 - i * 1.1) if not Hoofd.rust else 1.0
 			var aan := _luister * clampf(golf * 0.55 + Oor.sterkte * 3.0 - i * 0.35 + 0.25, 0.0, 1.0)

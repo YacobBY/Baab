@@ -35,7 +35,10 @@ export async function waker() {
     reg.waiting.postMessage('wissel');
     await Promise.race([wissel, na(4000)]);
     await herlaad();
-  } catch (e) { console.warn('zonder service worker:', e); }
+  } catch (e) {                                  // een browser waarin alle cookies dicht zijn wil dit niet. Godot vraagt er straks ook naar, en dat nee leek dan een spel dat niet binnenkomt
+    console.warn('zonder service worker:', e);
+    sw.getRegistration = async () => undefined;
+  }
 }
 
 /** Alleen met de goede inhoud: vlak na een uitgave kan een server nog het oude bestand geven, en dat bleef anders voorgoed staan. */

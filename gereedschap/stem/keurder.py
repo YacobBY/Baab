@@ -23,7 +23,7 @@ for p in (os.path.join(HIER, "extra"), os.path.join(HIER, "..", "extra")):
 
 # ---------------------------------------------------------------- wat het moet zijn, en waar het op kan lijken als het fout is
 NAMEN = {"alif": "' a l i f", "baa": "b aa '", "taa": "t aa '", "thaa": "th aa '", "djiem": "dj ii m", "haa_dik": "H aa '", "chaa": "kh AA '", "daal": "d aa l", "dhaal": "dh aa l", "raa": "r AA '", "zaaj": "z aa y",
-         "sien": "s ii n", "sjien": "sh ii n", "saad_dik": "S AA d", "daad_dik": "D AA d", "taa_dik": "T AA '", "zaa_dik": "Z AA '", "ajn_dik": "3 a y n", "ghajn": "gh A y n", "faa": "f aa '", "qaaf": "q AA f", "kaaf": "k aa f",
+         "sien": "s ii n", "sjien": "sh ii n", "saad": "S AA d", "daad": "D AA d", "taa_dik": "T AA '", "zaa_dik": "Z AA '", "ajn": "3 a y n", "ghajn": "gh A y n", "faa": "f aa '", "qaaf": "q AA f", "kaaf": "k aa f",
          "laam": "l aa m", "miem": "m ii m", "noen": "n uu n", "haa": "h aa '", "waaw": "w aa w", "jaa": "y aa '", "nabil": "n a b ii l"}
 WENS = {
     "naam_alif": (["' a l i f"], ["' aa l i f", "' a l ii f", "' aa l ii f", "a l i f", "' i l i f", "' a l a f", "' a l f", "' a l i", "' a l i p", "' A l i f"]),

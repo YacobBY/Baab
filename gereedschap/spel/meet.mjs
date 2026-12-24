@@ -3,7 +3,8 @@
 // Hoe vlug en hoe licht is een bouw? In een browser zonder scherm, met het nagedane kind van speel.mjs. De getallen in docs/TECHNIEK.md komen hiervandaan.
 //   node gereedschap/spel/meet.mjs laden <bouw> [nog een bouw ...] [--net 1.5,3,10] [--traag 1,4] [--keer 5]
 //        hoe lang duurt het eerste bezoek tot het beginscherm er staat, en dan van de tik op de deur tot het kind binnen is? Leg de uitgave die online staat ernaast. De bouwen gaan
-//        om de beurt, dan is het eerlijk als de computer ook iets anders doet; je krijgt het midden van alle keren
+//        om de beurt, dan is het eerlijk als de computer ook iets anders doet; je krijgt het midden van alle keren. "rekent" is hoeveel de pagina zelf rekent tot het beginscherm er
+//        staat: dat klopt ook op een drukke computer (alleen op Linux; kijk ernaar met --traag 1)
 //   node gereedschap/spel/meet.mjs haperen <bouw> [--hoofdstuk 3] [--traag 4] [--grens 100] [--maat 360x640] [--oor nep|geen] [--zwijg] [--mis]
 //        elk beeld dat langer duurt dan de grens (ms), met wat er toen gebeurde. Zonder --hoofdstuk alles achter elkaar, zoals een kind het speelt. Neem een gewone bouw: een debug-bouw
 //        is zelf al trager. Meteen naar een hoofdstukje kan alleen met een debug-bouw
@@ -30,11 +31,12 @@ const nu = (spel) => spel.page.evaluate(() => performance.now()), rij = (kolomme
 async function laden() {
   const uit = new Map();
   for (let keer = 0; keer < +(o.keer ?? 5); keer++) for (const net of lijst(o.net ?? '1.5,3,10')) for (const traag of lijst(o.traag ?? '1,4')) for (const bouw of bouwen) {
-    const naam = `${net} MB, traag ${traag}  ${path.basename(bouw)}`, r = uit.get(naam) ?? { titel: [], binnen: [], lang: [], mb: [] };
+    const naam = `${net} MB, traag ${traag}  ${path.basename(bouw)}`, r = uit.get(naam) ?? { titel: [], rekent: [], binnen: [], lang: [], mb: [] };
     uit.set(naam, r);
-    const spel = await open(bouw, { traag, net, vraag: { oor: 'geen', proef: 1 }, voor: kijkMee });
+    const profiel = fs.mkdtempSync(path.join(os.tmpdir(), 'baab-laden-')), spel = await open(bouw, { traag, net, profiel, vraag: { oor: 'geen', proef: 1 }, voor: kijkMee });
     await spel.begonnen();
     for (let i = 0; i < 40 && !spel.regels.some((q) => q.startsWith('[proef] titel ms=')); i++) await wacht(50);
+    r.rekent.push(rekent(processen(profiel, 'renderer')));
     r.titel.push(+/ms=(\d+)/.exec(spel.regels.find((q) => q.startsWith('[proef] titel ms=')))[1]);
     r.mb.push(await spel.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => !e.name.includes('straks.pck')).reduce((n, e) => n + e.transferSize, 0) / 1e6));
     const van = await nu(spel);
@@ -42,10 +44,10 @@ async function laden() {
     await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt && s.verhaal?.stap, 60000, 'het kind is binnen');
     r.binnen.push(await nu(spel) - van);
     r.lang.push(Math.max(...(await spel.page.evaluate(() => window.__beelden)).filter(([t]) => t > van).map(([, d]) => d)));
-    await spel.sluit();
+    await spel.sluit(); fs.rmSync(profiel, { recursive: true, force: true });
   }
-  rij(['lijn per tel', 'MB vooraf', 'beginscherm s', 'dan binnen s', 'langst beeld ms']);
-  for (const [naam, r] of uit) rij([naam, midden(r.mb).toFixed(1), s1(midden(r.titel)), s1(midden(r.binnen)), Math.round(midden(r.lang))]);
+  rij(['lijn per tel', 'MB vooraf', 'beginscherm s', 'rekent s', 'dan binnen s', 'langst beeld ms']);
+  for (const [naam, r] of uit) rij([naam, midden(r.mb).toFixed(1), s1(midden(r.titel)), (midden(r.rekent) / 1000).toFixed(2), s1(midden(r.binnen)), Math.round(midden(r.lang))]);
 }
 
 async function haperen() {
@@ -74,22 +76,25 @@ async function haperen() {
   await spel.sluit();
 }
 
-/** MB per soort proces van deze browser, zoals Linux het telt: wat twee processen delen telt half. */
-function processen(profiel) {
-  const lees = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return ''; } };
+const lees = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return ''; } };
+/** De processen van deze browser: `renderer` is de pagina zelf, `gpu-process` tekent. */
+function processen(profiel, soort) {
   const alle = fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d)).map((pid) => ({ pid, regel: lees(`/proc/${pid}/cmdline`), ouder: /^PPid:\s+(\d+)/m.exec(lees(`/proc/${pid}/status`))?.[1] }));
   const mijn = new Set(alle.filter((p) => p.regel.includes(profiel)).map((p) => p.pid));
   for (let n = -1; n !== mijn.size;) { n = mijn.size; for (const p of alle) if (mijn.has(p.ouder)) mijn.add(p.pid); }
-  const mb = (soort) => alle.filter((p) => mijn.has(p.pid) && p.regel.includes('--type=' + soort)).reduce((n, p) => n + (+/^Pss:\s+(\d+)/m.exec(lees(`/proc/${p.pid}/smaps_rollup`))?.[1] || 0) / 1024, 0);
-  return [mb('renderer'), mb('gpu-process')];
+  return alle.filter((p) => mijn.has(p.pid) && p.regel.includes('--type=' + soort)).map((p) => p.pid);
 }
+/** MB, zoals Linux het telt: wat twee processen delen telt half. */
+const mb = (pids) => pids.reduce((n, pid) => n + (+/^Pss:\s+(\d+)/m.exec(lees(`/proc/${pid}/smaps_rollup`))?.[1] || 0) / 1024, 0);
+/** Zoveel ms rekende de draad van de pagina al. Wie er nog meer op de computer bezig is telt niet mee. */
+const rekent = (pids) => Math.max(0, ...pids.map((pid) => +lees(`/proc/${pid}/task/${pid}/schedstat`).split(' ')[0] / 1e6));
 
 async function geheugen() {
   const profiel = fs.mkdtempSync(path.join(os.tmpdir(), 'baab-geheugen-')), spel = await open(bouwen[0], { maat: o.maat ?? '360x780@3', profiel, vraag: { oor: 'nep' } });
   const cdp = await spel.ctx.newCDPSession(spel.page);
   const meet = async (naam) => {
     await wacht(4000); await cdp.send('HeapProfiler.collectGarbage'); await wacht(300);
-    const [pagina, tekenaar] = processen(profiel), g = (await spel.stand()).geheugen;
+    const [pagina, tekenaar] = ['renderer', 'gpu-process'].map((soort) => mb(processen(profiel, soort))), g = (await spel.stand()).geheugen;
     if (!g) throw new Error('dit kan alleen met een debug-bouw');
     rij([naam, `${Math.round(pagina + tekenaar)} MB`, `${g.motor.toFixed(0)} MB`, `${g.beeld.toFixed(0)} MB`, g.dingen, g.knopen, g.wezen]);
   };

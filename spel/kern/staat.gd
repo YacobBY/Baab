@@ -34,6 +34,7 @@ var _vuil := false
 
 func _ready() -> void:
 	laad()
+	Brug.bericht.connect(func(soort: String, _g: Dictionary) -> void: if soort == "bewaar": bewaar())      # de opslag van de browser viel weg, en is er weer (web/opslag.js)
 	get_tree().auto_accept_quit = true
 
 func laad() -> void:

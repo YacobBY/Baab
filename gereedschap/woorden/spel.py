@@ -6,7 +6,7 @@ Een letter of een bord erbij: in de tabel hieronder, nooit in het json-bestand. 
 woorden.tsv of namen.tsv staat, als het kind er een letter of een klinkerteken in tegenkomt dat nog niet aan de beurt was, of als er een klinkerteken mist."""
 import json, re, sys, unicodedata
 from pathlib import Path
-from arabisch import A, AN, DOLK, I, IN, NAAM, SJ, SPELLING, SU, TEKENS, U, UN, hokjes, lamalif, latijn, letters, mist, ontleed, vormen
+from arabisch import A, AN, DIK, DOLK, I, IN, NAAM, SJ, SPELLING, SU, TEKENS, U, UN, hokjes, lamalif, latijn, letters, mist, ontleed, vormen
 HIER = Path(__file__).resolve().parent
 UIT = HIER / "../../spel/kern/woorden.json"
 
@@ -29,8 +29,9 @@ HEET = {A: "a", I: "i", U: "oe", AN: "an", IN: "in", UN: "oen", SU: "stil", SJ: 
 LANG = {"a": "aa", "i": "ie", "oe": "lange oe"}
 
 def wie(c):
-    """de naam van een letter in het spel: baa. Van twee letters die in het Nederlands hetzelfde heten krijgt de dikke er _dik achter: haa (ه) en haa_dik (ح)"""
-    return ANDERS.get(c) or NAAM[c].replace("*", "_dik")
+    """de naam van een letter in het spel: baa. Van twee letters die in het Nederlands (bijna) hetzelfde heten krijgt de dikke er _dik achter: haa (ه) en haa_dik (ح). Saad, daad en ajn
+    heten al anders dan alle andere. Zo heten ook hun opname (spel/stem/ar/naam_<naam>.ogg) en hun kaartje voor het oor (oor/kaartjes.json)"""
+    return ANDERS.get(c) or NAAM[c].replace("*", "" if c in "صضع" else "_dik")
 def _lang(d, i):
     """maakt deze letter alleen de klank van zijn buurman lang?"""
     return i > 0 and d[i][0] in "اوىي" and not d[i][1] and bool(d[i-1][1] & {A, I, U})
@@ -41,8 +42,9 @@ def tekens(w):
         for x in t: uit.add(LANG.get(HEET[x], HEET[x]) if i + 1 < len(d) and _lang(d, i + 1) else HEET[x])
     return uit
 def klank(c, t, tekst):
-    """de opname van een letter met zijn tekens: klank_baa (alleen b) of stuk_baa (baa)"""
-    return f"stuk_{tekst}" if t - {SU} else f"klank_{wie(c)}"
+    """de opname van een letter met zijn tekens: klank_baa (alleen b) of stuk_baa (baa). Een dikke letter schrijf je in het hokje hetzelfde als zijn dunne broer, maar het is
+    een andere klank en dus een andere opname: stuk_sa (س) en stuk_sa_dik (ص)"""
+    return f"stuk_{tekst}{'_dik' * (c in DIK)}" if t - {SU} else f"klank_{wie(c)}"
 def bord(w, nl, leesbaar):
     """alles wat het spel van een woord moet weten"""
     w = unicodedata.normalize("NFC", w); d = ontleed(w); vs = vormen(w); la = lamalif(w); groep = []

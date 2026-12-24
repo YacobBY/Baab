@@ -20,6 +20,7 @@ const SPELD := 24.0                    ## en zo groot is hij daar
 const ZEIL := 70.0                     ## eenheden: is een zeil smaller, dan bolt het op zolang het kind mag roepen; zo breed, of zo ver als er plaats is
 const LAAG := [200.0, 300.0]           ## eenheden: zo hoog is het tekenvlak in de lucht, minstens en hoogstens ...
 const LAAG_RUIM := [200.0, 380.0]      ## ... en op een tablet: daar is een eenheid groter
+const HUP := 26.0                      ## eenheden: zoveel plaats is er het liefst boven de grote letter, om te stuiteren zonder voor een dier te springen
 const LICHT_S := 0.95                  ## s: zo lang vliegt een lichtje van de toren naar zijn letter
 const NA_S := 0.17                     ## s: en zoveel later komt de volgende
 const TOON := [0, 4, 7, 12, 7, 4, 0, 4, 7, 12]      ## halve tonen: zo klinken ze na elkaar
@@ -38,7 +39,9 @@ var _vak := []                         ## ... en ligt hier, bij deze maat van he
 var _hoger := 0.0                      ## zoveel kunstpixels staat het beeld hoger voor het tekenvlak
 var _anders := ""                      ## daar schreef het kind een andere letter die ook mag
 var _plek := ""                        ## de plek waar dit speelt
-var _groot := ""                       ## deze letter van de tas staat nu groot in beeld
+var _groot := ""                       ## deze letter van de tas staat nu groot in beeld ...
+var _hier := Vector2.INF               ## ... met zijn midden hier op het scherm, ook als het toneel onder hem schuift
+var _rijen := 0.0                      ## en zoveel kunstpixels schuift het toneel daarvoor omhoog, zolang dit rijtje duurt (een tablet)
 var _lok_nr := 0
 
 func _init(regie: Regie) -> void: r = regie
@@ -58,25 +61,26 @@ func roepen(letter: String, bij: Variant = null) -> String:
 		await r._blij()
 		await r.klank("naam_" + letter)
 		if van_de_tas: await _speldje_terug()
-	_groot = ""
+	_geen_letter()
 	return u[0]
 
 ## Van het vorige moment staat er niets meer: ook niet als het kind daar middenuit wegliep.
 func _schoon(boten := false) -> void:
 	_boten = boten
-	_groot = ""
+	_geen_letter()
 	_bij = null
 	_hoger = 0.0
 	_plek = _waar()
 
-## Er begint een nieuw rijtje. Wat er nu in de ballon staat is de vraag: die staat er bij elke letter weer, ook als het kind intussen iets anders hoorde.
+## Er begint een nieuw rijtje. Wat het verhaal net zei is de vraag: die staat er bij elke letter weer, ook als het kind intussen iets anders hoorde. Is de ballon leeg, dan vroeg niemand iets.
 func _rijtje() -> void:
 	_schreef = false
-	_vraag = r.paneel._gezegd.duplicate()
+	_vraag = r.gevraagd.duplicate() if not r.paneel._gezegd.is_empty() else []
 
 func _toon_vraag() -> void:
-	if _vraag.is_empty(): r.paneel.stil()
-	else: r.paneel.zeg(_vraag[0], _vraag[1], _vraag[2])
+	r.gevraagd = _vraag.duplicate()
+	r.paneel.klank_weg()
+	r.praten.vraag_weer(false)
 
 ## Een roepmoment: luisteren, en als het moet schrijven. Geeft [hoe, welke letter]; hoe is "goed", "stem", "hand", of "zelf" (het kind bleef stil en schreef er al een).
 func _moment(letters: Array) -> Array:
@@ -186,7 +190,9 @@ func _schrijf_in_de_lucht() -> void:
 	_wijs_zeil("")
 	_lucht = false
 	_maak_plaats()
-	if not r.gestopt: r.paneel._gezegd = _vraag.duplicate()      # wat Stip bij het schrijven zei hoort daar, en niet bij wat er nu komt
+	if r.gestopt: return
+	r.gevraagd = _vraag.duplicate()                      # wat Stip bij het schrijven zei hoort daar, en niet bij wat er nu komt
+	r.paneel._gezegd = _vraag.duplicate()
 
 ## Er komt een tekenvlak in de lucht, of het gaat weer weg. De letter van je tas schuift op. Legt een ander het beeld nu (`leg_anders`: de toeter van dichtbij), dan hoort die
 ## het ook, en kan plaats maken tot aan lucht_vak(): anders ligt het tekenvlak over de letter die het kind moet lezen.
@@ -261,7 +267,7 @@ func wek(letters: Array, net_geschreven := false) -> void:
 	_schoon()
 	_rijtje()
 	for l: String in letters: if not r.gestopt: await _wek_een(l, net_geschreven)
-	_groot = ""
+	_geen_letter()
 
 func _wek_een(l: String, net_geschreven: bool) -> void:
 	await _speldje_groot(l)
@@ -343,7 +349,7 @@ func _speldje_groot(l: String) -> void:
 	_leg_letter()
 	if Hoofd.rust: return r.sluit_vlak()
 	f.hide()
-	var doel: Vector2 = r.wereld.op_scherm(f.position)
+	var doel := _hier
 	if r.vlak != null and is_instance_valid(r.vlak):     # hij staat nog in het tekenvlak
 		await r.vlak.spring(Rect2(doel + f.vlak().position, f.vlak().size))
 		r.sluit_vlak()
@@ -358,6 +364,7 @@ func _speldje_terug() -> void:
 	var l := _groot
 	_groot = ""
 	if r.figuur == null or not is_instance_valid(r.figuur) or not r.op_plek(): return
+	r.wereld.maak_plaats(Rect2(), _rijen)                # er komt er misschien nog een
 	var van: Vector2 = r.wereld.op_scherm(r.figuur.position)
 	r.weg_met_figuur()
 	await _vlieg(l, van, _speldje(l), 1.0, SPELD / LETTER)
@@ -392,36 +399,66 @@ func _zoom_klaar() -> void:
 ## Het toestel draaide, of de balk verschoof.
 func leg() -> void: _leg_letter()
 
+## Er staat geen grote letter meer, en er komt er ook geen in dit rijtje: het toneel staat weer gewoon.
+func _geen_letter() -> void:
+	_groot = ""
+	_rijen = 0.0
+	if is_instance_valid(r.wereld): r.wereld.maak_plaats(Rect2())
+
+## Elk beeld. Schuift het toneel (op een tablet), dan blijft de letter staan waar hij staat, en wie er dan half achter komt gaat opzij. Onder het tekenvlak zie je toch niemand.
+func stap() -> void:
+	if _groot == "" or not r.op_plek() or r.figuur == null or not is_instance_valid(r.figuur): return
+	var f := r.figuur
+	f.position = r.wereld.van_scherm(_hier)
+	r.wereld.maak_plaats(Rect2(r.wereld.van_scherm(_hier + f.ruimte().position), f.ruimte().size / r.wereld.maat()) if not _lucht else Rect2(), _rijen, _bedekt)
+## Zit er op deze kunstpixel iets van de letter?
+func _bedekt(px: Vector2) -> bool: return r.figuur != null and is_instance_valid(r.figuur) and r.figuur.bedekt(r.wereld.op_scherm(px) - _hier)
+
 func _leg_letter(s := 0.0) -> void:
 	if _groot == "" or not r.op_plek() or r.figuur == null or not is_instance_valid(r.figuur): return
 	var f := r.figuur
 	f.scale = Vector2.ONE / r.wereld.maat()
-	var hier := _letter_plek(f)
-	f.vrij_boven = maxf(0.0, hier.y + f.ruimte().position.y - r.wereld.veilig().position.y - 2.0)      # boven het tekenvlak is weinig plaats: dan springt hij niet uit beeld
-	var naar: Vector2 = r.wereld.van_scherm(hier)
-	if s <= 0.0 or Hoofd.rust: f.position = naar
-	else: f.create_tween().tween_property(f, "position", naar, s).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var doel := _boven_het_vlak(f) if _lucht else _onderin(f)
+	if s <= 0.0 or Hoofd.rust or _hier == Vector2.INF: _hier = doel
+	else: f.create_tween().tween_property(self, "_hier", doel, s).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	stap()
 
-## Het midden van de grote letter, op het scherm: vlak boven je tas, waar hij de minste borden bedekt. Staat het tekenvlak er, dan erboven.
-func _letter_plek(f: LetterFiguur) -> Vector2:
+## Het midden van de grote letter, op het scherm. Schrijft het kind hem in de lucht, dan staat hij boven het tekenvlak. Daar is weinig plaats: dan springt hij niet uit beeld.
+func _boven_het_vlak(f: LetterFiguur) -> Vector2:
 	var om := f.ruimte()
 	var v := r.wereld.veilig()
-	if _lucht:
-		var tot := lucht_vak().position.y
-		return Vector2(v.get_center().x, clampf((v.position.y + tot) * 0.5 - om.get_center().y, v.position.y + 4.0 - om.position.y, maxf(tot - 4.0 - om.end.y, v.position.y + 4.0 - om.position.y)))
+	var tot := lucht_vak().position.y
+	var y := clampf((v.position.y + tot) * 0.5 - om.get_center().y, v.position.y + 4.0 - om.position.y, maxf(tot - 4.0 - om.end.y, v.position.y + 4.0 - om.position.y))
+	f.vrij_boven = maxf(0.0, y + om.position.y - v.position.y - 2.0)
+	return Vector2(v.get_center().x, y)
+
+## Anders vlak boven je tas, waar hij de minste borden bedekt en niemand half verstopt. Staan jullie net te laag, dan schuift het toneel op een tablet zover omhoog dat hij onder jullie
+## voeten past; van de borden en de dieren gaat er dan niets uit beeld. Is er boven hem weinig plaats, dan stuitert hij minder hoog.
+func _onderin(f: LetterFiguur) -> Vector2:
+	var om := f.ruimte()
+	var v := r.wereld.veilig()
+	var w := r.wereld
 	var y := r.paneel.position.y - 14.0 - om.end.y
-	var beste := v.get_center().x
-	var straf := INF
+	var minst := maxf(w.omhoog(true), _rijen)            # in een rijtje blijft het toneel staan waar het voor de vorige letter al stond
+	var hoogstens := maxf(minst, w.kan_omhoog(r.borden().map(func(o: Opschrift) -> float: return o.position.y - 16.0) + w.dieren().values().map(func(d: Node2D) -> float: return d.vlak().position.y)))
+	var beste := [INF, Vector2.ZERO, minst, INF]         # hoe erg het is, waar hij dan staat, hoeveel rijen het toneel omhoog moet, en hoeveel plaats er boven hem is
 	for deel: float in [0.5, 0.36, 0.64, 0.24, 0.76]:
 		var x := clampf(v.position.x + v.size.x * deel, v.position.x + 6.0 - om.position.x, v.end.x - 6.0 - om.end.x)
 		var hier := Rect2(om.position + Vector2(x, y), om.size)
-		var s := absf(deel - 0.5) * 400.0
-		for o: Opschrift in r.borden(): if hier.has_point(r.wereld.op_scherm(o.position)): s += 5000.0
-		for d: Node2D in r.wereld.dieren().values(): s += hier.intersection(Rect2(r.wereld.op_scherm(d.vlak().position), d.vlak().size * r.wereld.maat())).get_area() * 0.05
-		if s < straf:
-			straf = s
-			beste = x
-	return Vector2(beste, y)
+		var voeten: Array = w.dieren().values().filter(func(d: Node2D) -> bool: return d.visible and _vlak(d).position.x < hier.end.x and _vlak(d).end.x > hier.position.x).map(func(d: Node2D) -> float: return _vlak(d).end.y)
+		var laagst: float = voeten.max() if not voeten.is_empty() else -INF
+		var rijen := clampf(w.omhoog() + (laagst + HUP - hier.position.y) / w.maat(), minst, hoogstens)
+		var hoger: float = (rijen - w.omhoog()) * w.maat()
+		var erg := absf(deel - 0.5) * 400.0 + (rijen - minst) * 2.0
+		for o: Opschrift in r.borden(): if hier.has_point(w.op_scherm(o.position) - Vector2(0.0, hoger)): erg += 5000.0
+		for d: Node2D in w.dieren().values(): erg += hier.intersection(Rect2(_vlak(d).position - Vector2(0.0, hoger), _vlak(d).size)).get_area() * 0.05
+		if erg < beste[0]: beste = [erg, Vector2(x, y), rijen, maxf(0.0, hier.position.y - laagst + hoger)]
+	_rijen = beste[2]
+	f.vrij_boven = beste[3]
+	return beste[1]
+
+## Waar dit dier staat, op het scherm, of waar het heen loopt.
+func _vlak(d: Node2D) -> Rect2: return Rect2(r.wereld.op_scherm(d.vlak().position + r.wereld.gaat_naar(d) - d.voet()), d.vlak().size * r.wereld.maat())
 
 # ------------------------------------------------------------------ bootjes
 
@@ -429,7 +466,7 @@ func bootjes(letters: Array) -> String:
 	if r.gestopt or letters.is_empty(): return ""
 	_schoon(true)
 	if letters != _over: _rijtje()                       # en niet wat er van het vorige nog buiten ligt
-	elif not r.paneel._gezegd.is_empty() and r.paneel._gezegd[0] == "stip": _vraag = r.paneel._gezegd.duplicate()      # Stip vroeg net om dit bootje: dat blijft staan
+	elif not r.paneel._gezegd.is_empty() and not r.gevraagd.is_empty() and r.gevraagd[0] == "stip": _vraag = r.gevraagd.duplicate()      # Stip vroeg net om dit bootje: dat blijft staan
 	if r.kade.get("zoom", {}).has("zee"): r.zoom("zee")
 	await _zoom_klaar()
 	if r.gestopt: return ""

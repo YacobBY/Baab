@@ -32,6 +32,7 @@ const NA := 0.32                       ## s: bij een lange klank gaat de tweede 
 const NOG_EENS := 6.0                  ## s: zo lang nadat het uitgesproken is telt dezelfde tik als "nog eens"
 const VAST := 0.6                      ## s: zo lang vasthouden is ook "nog eens"
 const EVEN := 4.0                      ## s: zo lang is een hokje na een tik weer te lezen
+const LOS := 5.0                       ## kunstpixels: zo ver blijven twee hokjes van elkaar, ook als ze allebei oplichten en groeien
 const BLIJFT := 1.6                    ## s: zo lang staat het plaatje er nog na het woord
 
 ## Hoe een letter of een hokje er nu bij staat.
@@ -149,7 +150,7 @@ func licht_vak(i: int) -> void:
 func hup(i: int) -> void: if not Hoofd.rust: _letters[i].over = HUP
 
 ## Een theedrinker: deze letter houdt de volgende niet vast, want in die hand heeft hij een glas thee (Alif, Daal, Raa ...).
-func geef_thee(i: int) -> void: _thee[i] = 1.0 if Hoofd.rust else 0.0
+func geef_thee(i: int) -> void: if not _thee.has(i): _thee[i] = 1.0 if Hoofd.rust else 0.0
 
 ## 1 = vol · 0,5 = licht en klein · 0 = een klein leeg hokje: een tik en het is er weer even. Er hangt pas iets als al zijn letters goud zijn: een slapende letter zegt niets.
 func zet_hokje(k: int, sterkte: float) -> void: _hokjes[k].sterkte = sterkte
@@ -195,7 +196,7 @@ func _leg() -> void:
 		if h["letters"].size() > 1: breed = maxf(breed, roundf(tot - van - 6.0))          # een lange klank: een breed hokje
 		var x := minf(roundf((van + tot - breed) * 0.5), grens - breed)
 		_vakken.append(Rect2(x, y, breed, hoog))
-		grens = x - 3.0
+		grens = x - LOS
 	for n: Node2D in _lagen.values(): n.queue_redraw()
 
 static func _letter(dik: bool) -> Font: return Stijl.LEES_VET if dik else Stijl.LEES
@@ -434,9 +435,7 @@ func _zeg_letter(i: int, los: bool) -> void:
 	_af(nr)
 
 ## Wat letter i op zijn plek zegt, in gewone letters, bij de opname die daar klinkt: "ba" met zijn a-streepje, "b" zonder, en "aa" voor Alif.
-func _zegt_hier(i: int) -> String:
-	var op := str(_w["letters"][i]["zegt"])
-	return op.trim_prefix("stuk_") if op.begins_with("stuk_") else str(Woorden.letter(op.trim_prefix("klank_"))["hokje"])
+func _zegt_hier(i: int) -> String: return Woorden.zo_zeg_je(str(_w["letters"][i]["zegt"]))
 
 ## De namen van de letters boven een breed hokje, en dan wat ze samen zeggen.
 func _zeg_stuk(k: int) -> void:
@@ -634,23 +633,38 @@ func _teken_hokjes() -> void:
 	if ondertitel == "regel":
 		var aan := 1.0                                       # de regel licht pas op als het hele woord klinkt
 		for q in _letters: aan = minf(aan, q.aan)
-		if _hangt(0): for r in _vakken: _teken_hokje(n, r, _w["latijn"], false, 1.0, aan)
-	elif ondertitel == "hokjes": for k in _vakken.size(): if _hangt(k): _teken_hokje(n, _vakken[k], _w["hokjes"][k]["tekst"], _w["hokjes"][k]["dik"], _hokjes[k].te_zien, _hokjes[k].aan)
+		if _hangt(0): for k in _vakken.size(): _teken_hokje(n, k, _w["latijn"], false, 1.0, aan)
+	elif ondertitel == "hokjes": for k in _vakken.size(): if _hangt(k): _teken_hokje(n, k, _w["hokjes"][k]["tekst"], _w["hokjes"][k]["dik"], _hokjes[k].te_zien, _hokjes[k].aan)
+
+## Hoe groot een hokje is: licht en klein of vol, en groter als het oplicht.
+static func _hokje_maat(sterkte: float, aan: float) -> float: return lerpf(0.76, 1.0, clampf((sterkte - 0.5) * 2.0, 0.0, 1.0)) * (1.0 + 0.16 * aan)
+
+## Waar hokje k dan staat, in kunstpixels op dit bord. Naar zijn buurman toe groeit het niet: anders wordt het bij het hele woord een balk, en zie je de stukjes niet meer die je
+## moet lezen.
+func hokje_vlak(k: int, sterkte: float, aan: float) -> Rect2:
+	var r := _vakken[k]
+	var ruim := INF
+	for buur: int in [k - 1, k + 1]: if buur >= 0 and buur < _vakken.size(): ruim = minf(ruim, _vakken[mini(k, buur)].position.x - _vakken[maxi(k, buur)].end.x - LOS)
+	var b := r.size * _hokje_maat(sterkte, aan)
+	b.x = minf(b.x, r.size.x + maxf(0.0, ruim))
+	b = (b * 0.5).round() * 2.0
+	return Rect2((r.get_center() - b * 0.5).round(), b)
 
 ## Zo groot kan de tekst in een hokje blijven staan: licht en klein, vol, en allebei als het oplicht. Alleen op die maten worden de letters echt getekend: voor elke maat die de
 ## motor nog niet kent maakt hij een nieuw vel, dat kost op een telefoon vier MB, en het beeld hapert ervan.
 const MATEN: Array[float] = [0.76, 0.76 * 1.16, 1.0, 1.16]
 
-func _teken_hokje(n: Node2D, r: Rect2, tekst: String, dik: bool, sterkte: float, aan: float) -> void:
+func _teken_hokje(n: Node2D, k: int, tekst: String, dik: bool, sterkte: float, aan: float) -> void:
+	var r := _vakken[k]
 	var c := r.get_center()
 	if sterkte < 0.25:                                       # een klein leeg hokje: hier hoort een klank, en die weet je al. Geen rondje of streepje: die zijn hier van de letters
 		for s: Array in [[Vector2(16, 10), KLANK, 3], [Vector2(12, 6), Stijl.PAPIER.lerp(KLANK, aan), 2]]:
 			PixelVak._vorm(n.get_canvas_item(), Rect2((c - s[0] * 0.5).round() * PX, s[0] * PX), s[1], s[2])
 		return
 	var licht := clampf((sterkte - 0.5) * 2.0, 0.0, 1.0)     # 0 = licht en klein, 1 = vol
-	var maat := lerpf(0.76, 1.0, licht) * (1.0 + 0.16 * aan)
-	var b := (r.size * maat * 0.5).round() * 2.0
-	var vak_ := Rect2((c - b * 0.5).round() * PX, b * PX)
+	var maat := _hokje_maat(sterkte, aan)
+	var hier := hokje_vlak(k, sterkte, aan)
+	var vak_ := Rect2(hier.position * PX, hier.size * PX)
 	var kleur := KLANK.lerp(Stijl.PAPIER, 0.45 * (1.0 - licht) * (1.0 - aan))
 	PixelVak._vorm(n.get_canvas_item(), vak_, kleur, 4)
 	PixelVak._vorm(n.get_canvas_item(), vak_.grow(-2.0 * PX), Stijl.PAPIER.lerp(KLANK, aan), 3)

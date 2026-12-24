@@ -29,6 +29,7 @@ var goud := true:                      ## false = nog bleek
 
 var _om := Rect2i()                    ## om de letter en zijn lichtjes heen, in kunstpixels; het midden is (0, 0) van de figuur
 var _platen := {}
+var _dicht: BitMap                     ## waar zijn plaatje niet doorzichtig is
 var _punten := PackedVector2Array()
 var _kop := Vector2.ZERO
 var _mond := Vector2.ZERO
@@ -70,6 +71,13 @@ func ruimte(zwaait := false) -> Rect2:
 	var opzij := k.size.y * 0.24 if zwaait else k.size.x * 0.09
 	return Rect2((k.position - _midden()) * PX, k.size * PX).grow_individual(opzij * PX, 0.0, opzij * PX, 0.0)
 
+## Zit er op dit punt (om (0, 0) heen, in eenheden) iets van hem: zijn lijn, zijn ogen of een lichtje? Dan zie je niet wat erachter staat.
+func bedekt(p: Vector2) -> bool:
+	var q := p / PX + _midden()
+	for m: Vector2 in Array(_punten) + [_kop - Vector2(_dik, 0.0), _kop + Vector2(_dik, 0.0)]: if q.distance_to(m) < _dik + 2.0: return true
+	var hier := Vector2i((q - Vector2(_om.position) + Vector2(9, 9)).floor())
+	return Rect2i(Vector2i.ZERO, _dicht.get_size()).has_point(hier) and _dicht.get_bitv(hier)
+
 ## Vliegt met een boog naar een plek (zoals `position`).
 func vlieg(naar: Vector2, s: float) -> void:
 	if Hoofd.rust or s <= 0.0:
@@ -90,7 +98,7 @@ func _bouw() -> void:
 	var sleutel := "%s %s" % [letter, hoog]
 	if not _gemaakt.has(sleutel):
 		_reken_uit()
-		_gemaakt[sleutel] = {"_om": _om, "_platen": _platen, "_punten": _punten, "_kop": _kop, "_mond": _mond, "_dik": _dik}
+		_gemaakt[sleutel] = {"_om": _om, "_platen": _platen, "_dicht": _dicht, "_punten": _punten, "_kop": _kop, "_mond": _mond, "_dik": _dik}
 	for naam: String in _gemaakt[sleutel]: set(naam, _gemaakt[sleutel][naam])
 
 ## De letter zoals je hem schrijft; heeft hij (nog) geen streken, dan de letter uit het lettertype, wat dikker.
@@ -133,6 +141,9 @@ func _reken_uit() -> void:
 		var b := Schrift.relief(vorm, ruim, Schrift.STIJL[soort])
 		b[0].blit_rect_mask(b[1], b[1], Rect2i(Vector2i.ZERO, ruim.size), Vector2i.ZERO)
 		_platen[soort] = ImageTexture.create_from_image(b[0])
+		if soort == "goud":
+			_dicht = BitMap.new()
+			_dicht.create_from_image_alpha(b[0], 0.5)
 	_platen["gloed"] = ImageTexture.create_from_image(Schrift.gloed(vorm, ruim))
 
 func _raakt(kop: Vector2) -> bool:

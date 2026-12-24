@@ -26,6 +26,7 @@ signal romp_af()                       ## de romp staat er, en er hoort nog een 
 signal lichtje_geland(nr: int)         ## een lichtje kwam aanvliegen en landde; het eerste is 0
 signal niets()                         ## het kind tikte in de gleuf, of begon ergens anders dan bij de pijl: er liep geen licht mee
 signal andere(soort: String, letter: String)      ## het kind schreef iets anders: "bekend" (een letter uit `kent`), "later" (een letter van later), "zoekt" (zo'n letter bestaat niet)
+signal te_klein()                      ## in de lucht: hiervoor kwam er een lichtje kijken, maar het zag niets. Nu gaat het terug, en is het vlak weer leeg
 signal _beeld(delta: float)            ## elk beeld. Wie hierop wacht houdt vanzelf op als het vlak weg is
 
 const PX := PixelVak.PX
@@ -51,6 +52,7 @@ const LICHT_OP := 6.0                  ## s stil bij `hoofd`: de letter licht ee
 const PIJLEN_NA := 12.0                ## ... en dan komen de pijlen
 const LOKT_NA := 9.0                   ## s: speelt het kind zomaar, dan licht op waar nog iets kan komen, en zo steeds weer
 const VLUCHT := 0.75                   ## s dat een lichtje erover doet
+const ZOEKT_NA := [0.75, 1.9]          ## s: zo lang vliegt een lichtje dat komt kijken naar iets heel kleins in de lucht, tot halverwege; en dan gaat het weer terug
 const MINDER := {"hoofd": "pijlen", "pijlen": "gleuf", "gleuf": "gleuf"}      ## een trede terug
 const TOON := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]      ## halve tonen: zo klimt het wijsje mee
 const TREE := 44.0                     ## eenheden lijn per toon
@@ -118,6 +120,7 @@ var _vinger := -1
 var _stil := 0.0                       ## s zonder vinger
 var _stap := 0                         ## 1 = er is gekeken · 2 = en er is iets mee gedaan
 var _mist: Array = []                  ## het stuk dat nog mist, en gloeit
+var _zoeker: TekenLicht.Lichtje        ## een lichtje dat komt kijken, maar halverwege niets ziet: wat er staat is te klein
 var _straks := {}                      ## het kan een halve letter zijn, of deze hele andere, die ook goed is
 var _toon := 0                         ## hoe ver het wijsje al geklommen is
 var _lang := 0.0                       ## zoveel lijn staat er
@@ -292,6 +295,7 @@ func _romp_staat_er() -> void:
 
 ## Leeg: er staat nog niets, en er vloog nog niets.
 func _veeg() -> void:
+	if is_instance_valid(_zoeker): _zoeker_terug()
 	_lijnen.clear()
 	_vanaf = 0
 	_romp = false
@@ -356,6 +360,7 @@ func _herleg() -> void:
 	if _fase == "schuift": _ligt_goed()
 	if _fase != "schrijft": return
 	var van := _op_vlak().affine_inverse()
+	if is_instance_valid(_zoeker): _stap = 1             # er was net een lichtje op zoek: straks komt er weer een
 	var was := {"_lijnen": _lijnen.duplicate(true), "_raak": _raak.duplicate(), "_horen": _horen.duplicate()}
 	for naam: String in ["_romp", "_romp_tot", "_vanaf", "_stil", "_stap", "_toon"]: was[naam] = get(naam)
 	_leg()
@@ -424,6 +429,7 @@ func _neer(p: Vector2, vinger: int) -> void:
 	if _fase == "schuift": _ligt_goed()
 	if _fase != "schrijft": return
 	if _houdt: return
+	if is_instance_valid(_zoeker): _mislukt()            # het begint al opnieuw: dan is wat er stond meteen weg
 	if _pen:                                             # er lag al een hand: de vinger die erna komt schrijft, tenzij de eerste al echt bezig was
 		if _liep if hulp == "gleuf" else Schrijver.lengte(_lijnen[-1]) > 14.0: return
 		_lijnen.pop_back()
@@ -605,7 +611,9 @@ func _process(delta: float) -> void:
 		elif hulp == "hoofd" and _stil > PIJLEN_NA: _help()
 	elif hulp == "gleuf": pass
 	elif _stap == 2:
-		if not _straks.is_empty() and _stil > NEEM_NA: _neem(_straks)
+		if is_instance_valid(_zoeker):
+			if _stil > ZEG_NA + ZOEKT_NA[1]: _zoeker_ziet_niets()
+		elif not _straks.is_empty() and _stil > NEEM_NA: _neem(_straks)
 		elif _stil > WENK_NA: _mislukt()
 	elif _stil > [KIJK_NA, ZEG_NA][_stap]:
 		_stap += 1
@@ -650,6 +658,7 @@ func _zeg() -> void:
 		if u["mist"].is_empty() or u["letter"] == Schrijver.letter(teken): return _neem(u)
 		_straks = u                                           # maar het kan nog het begin zijn van wat er gevraagd was: dan gloeit eerst de rest
 	if u["soort"] == "leeg":                                  # heel klein geschreven: het waait weg, en het vuurvliegje laat zien hoe groot hij hoort te zijn
+		if stijl == "lucht" and _lijnen.any(func(l: PackedVector2Array) -> bool: return Schrijver.lengte(l) > 2.0 * SCHUIF): return _komt_kijken()      # niet voor een tikje
 		_mislukt()
 		doe_voor()
 		return
@@ -698,6 +707,26 @@ func _laat_oud() -> void:
 	_lijnen = _lijnen.slice(_vanaf)
 	_vanaf = 0
 	_inkt.teken(_lijnen)
+
+# ------------------------------------------------------------------ te klein om van ver te zien
+
+## In de lucht moet het groot. Is het te klein, dan ziet het kind waarom er niets gebeurt: van de toren komt een lichtje kijken, halverwege zoekt het rond, en het gaat weer terug.
+## Pas dan waait weg wat er stond, en licht de letter op zo groot als hij hoort. Er is niets mis, en wie opnieuw begint hoeft er niet op te wachten.
+func _komt_kijken() -> void:
+	_zoeker = _nieuw_lichtje(_hier_vandaan())
+	if Hoofd.rust: return _zoeker_ziet_niets()
+	Geluid.speel("lichtje_vlieg", -4.0)
+	_zoeker.vlieg(_zoeker.position.lerp(Schrijver.kader(_lijnen).get_center(), 0.6), ZOEKT_NA[0], func(l: TekenLicht.Lichtje) -> void: l.zoek())
+
+func _zoeker_ziet_niets() -> void:
+	_mislukt()                                           # en het lichtje gaat terug
+	doe_voor()
+	te_klein.emit()
+
+func _zoeker_terug() -> void:
+	if not Hoofd.rust: Geluid.speel("lichtje_op", -4.0)      # als een vraag
+	_zoeker.vlieg(_hier_vandaan(), 0.7, func(l: TekenLicht.Lichtje) -> void: l.queue_free())
+	_zoeker = null
 
 # ------------------------------------------------------------------ de lichtjes
 
@@ -763,11 +792,14 @@ func _boven(p: Vector2) -> bool: return Schrijver.is_boven(p, [_punt] if hulp ==
 
 ## Een lichtje komt aanvliegen en landt op p.
 func _roep(p: Vector2) -> void:
-	var l := _zwever if _zwever != null else _nieuw_lichtje(get_global_transform().affine_inverse() * vandaan if vandaan != Vector2.INF else Vector2(-20.0, -120.0))
+	var l := _zwever if _zwever != null else _nieuw_lichtje(_hier_vandaan())
 	_zwever = null
 	_lichtjes.append(l)
 	Geluid.speel("lichtje_vlieg")
 	l.vlieg(p, VLUCHT, _geland)
+
+## Waar de lichtjes vandaan komen, op het vlak.
+func _hier_vandaan() -> Vector2: return get_global_transform().affine_inverse() * vandaan if vandaan != Vector2.INF else Vector2(-20.0, -120.0)
 
 func _nieuw_lichtje(p: Vector2) -> TekenLicht.Lichtje:
 	var l := TekenLicht.Lichtje.new()

@@ -84,9 +84,9 @@ static func bron() -> Dictionary:
 	return _bron
 
 static func tekens() -> Array: return bron().keys()
-## "baa" en "los" uit "baa_los".
-static func letter(teken: String) -> String: return teken.get_slice("_", 0)
-static func vorm(teken: String) -> String: return teken.get_slice("_", 1)
+## "baa" en "los" uit "baa_los", en "taa_dik" en "los" uit "taa_dik_los": de vorm staat achter het laatste streepje.
+static func letter(teken: String) -> String: return teken.left(teken.rfind("_")) if "_" in teken else teken
+static func vorm(teken: String) -> String: return teken.get_slice("_", teken.get_slice_count("_") - 1) if "_" in teken else ""
 static func romp(teken: String) -> Array[PackedVector2Array]: return (_van(teken)["romp"] as Array[PackedVector2Array]).duplicate(true)
 static func puntjes(teken: String) -> PackedVector2Array: return (_van(teken)["puntjes"] as PackedVector2Array).duplicate()
 ## Wie dezelfde romp en dezelfde vorm heeft is familie: alleen aan de puntjes zie je wie het is.

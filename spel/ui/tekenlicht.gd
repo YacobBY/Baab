@@ -250,6 +250,7 @@ class Lichtje extends Node2D:
 	var _weg := false
 	var _zweeft := Vector2.INF                 ## hier hangt het rond, tot het ergens heen mag
 	var _vast := false                         ## een vinger houdt het vast
+	var _zoekt := Vector2.INF                  ## hier vloog het heen, en nu kijkt het rond
 	var _dan := Callable()
 
 	func ligt() -> bool: return _duur == 0.0
@@ -261,12 +262,18 @@ class Lichtje extends Node2D:
 		_duur = s
 		_klok = 0.0
 		_zweeft = Vector2.INF
+		_zoekt = Vector2.INF
 		_vast = false
 		_dan = dan
 		if Hoofd.rust: _land()
 
 	## Blijft rondhangen waar het nu is.
 	func zweef() -> void: _zweeft = position
+
+	## Er moet hier toch iets zijn? Het schiet heen en weer, en kijkt om zich heen.
+	func zoek() -> void:
+		_zoekt = position
+		_klok = 0.0
 
 	## Een vinger pakt het op: het gaat mee, en waar het hing weet het nog.
 	func pak(p: Vector2) -> void:
@@ -300,6 +307,9 @@ class Lichtje extends Node2D:
 			sterren.een(position, Vector2(0, 20), 1)
 			if _klok > 1.1: queue_free()
 		elif _vast: sterren.een(position, Vector2(0, 20), 1)
+		elif _zoekt != Vector2.INF:
+			position = _zoekt + Vector2(sin(_klok * 5.5) * 30.0, -10.0 * absf(sin(_klok * 5.5)))
+			if randf() < 0.4: sterren.een(position, Vector2(0, 20), 1)
 		elif _zweeft != Vector2.INF: position = _zweeft + Vector2(sin(_klok * 1.1) * 9.0, sin(_klok * 1.9) * 5.0)
 		elif _duur > 0.0:
 			var t := minf(1.0, _klok / _duur)

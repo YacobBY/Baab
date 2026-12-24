@@ -32,8 +32,9 @@ import { neemop } from './neemop.mjs';
 const STIL_MS = 60000, KLEINST = 44, BLIJFT_MS = 180000, GRILLIG_MS = 240000;
 const midden = ([x, y, b, h]) => [x + b / 2, y + h / 2], ver = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), s1 = (ms) => (ms / 1000).toFixed(1);
 
-/** De naam onder `knoppen` van iets uit het verhaal: "uitgang:kade" zoals het er staat, en bij "sloep" staat er in de wereld nog ding: voor. */
-const vind = (knoppen, wat) => (knoppen[wat] ? wat : Object.keys(knoppen).find((n) => n.split(':').pop() === wat));
+/** De naam onder `knoppen` van iets uit het verhaal: "uitgang:kade" zoals het er staat, en bij "sloep" staat er in de wereld nog ding: voor. Dat gaat voor: "deur" is op het plein de deur van
+ *  Baba, en niet het pijltje terug in de balk. */
+const vind = (knoppen, wat) => [`ding:${wat}`, wat].find((n) => knoppen[n]) ?? Object.keys(knoppen).find((n) => n.split(':').pop() === wat);
 
 /** Steeds een ander getal van 0 tot 1, en met hetzelfde zaad steeds dezelfde rij. */
 const dobbel = (zaad) => () => { zaad = (zaad + 0x6D2B79F5) | 0; let t = Math.imul(zaad ^ (zaad >>> 15), 1 | zaad); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

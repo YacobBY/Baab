@@ -14,6 +14,7 @@ extends RefCounted
 ##   .na("ketel")          pas als dat stuk af is (een naam uit de lijst, of iets wat eerder af was)
 ##   .zegt("wie_heeft_er_een_boven")      de vraag van Stip: die zegt ze nog eens als ze het aanwijst, en als het kind terugkomt in het spel
 ##   .gloeit()             het ding gloeit zacht zolang het verhaal erop wacht. Anders pas als Stip het aanwijst: dan mag het kind zoeken
+##   .anders_vanzelf()     doet het kind niets, ook niet na alle hints, dan gebeurt het vanzelf. Voor een tik die er is om een lang stuk te breken: wie toekijkt mist niets
 ##   .hoeft_niet()         het verhaal gaat ook zonder verder
 ##   .brengt()             is dit aan de beurt, dan brengt het verhaal het kind er zelf heen: naar een plek waar het niet zelf kan komen
 ##   .tenzij(f)            is dit waar, dan is hij al gedaan: func() -> bool
@@ -43,6 +44,7 @@ class Taak extends RefCounted:
 	var vraag := ""
 	var licht := false
 	var hoeft := true
+	var anders := false                ## doet het kind niets, dan gebeurt het vanzelf
 	var vanzelf_heen := false
 	var is_los := false
 	var al := Callable()
@@ -55,6 +57,9 @@ class Taak extends RefCounted:
 		return self
 	func gloeit() -> Taak:
 		licht = true
+		return self
+	func anders_vanzelf() -> Taak:
+		anders = true
 		return self
 	func hoeft_niet() -> Taak:
 		hoeft = false
@@ -84,6 +89,7 @@ var _wens_s := 0.0
 var _hoofd: Taak                       ## waar de hints over gaan
 var _stand := ""
 var _hints_van := ""                   ## voor welke taak, en op welke plek, de hints klaarliggen
+var _al_gezegd := ""                   ## deze hint zei Stip net al (wijs_verder)
 var _los: Taak
 var _los_loopt := false
 var _bezig := 0                        ## zoveel taken lopen er nu
@@ -162,6 +168,13 @@ func getikt(soort: String, id: String) -> bool:
 		return true
 	return false
 
+## Het kind doet niets, ook niet nu Stip het heeft aangewezen. Mag het dan vanzelf (`anders_vanzelf`)? true = het begint.
+func dan_maar_vanzelf() -> bool:
+	if not wacht_nu or _raak != null or _hoofd == null or not _hoofd.anders or _hoofd.plek != r.reis.plek: return false
+	_raak = _hoofd
+	_op = _doel(_hoofd).get_slice(":", 1) if ":" in _doel(_hoofd) else _doel(_hoofd)
+	return true
+
 ## Een tik op een dier: daar wachtte het verhaal op, of het hoofdstukje weet er iets op (r.grapjes). true = klaar.
 func dier_getikt(id: String) -> bool:
 	if getikt("dier", id): return true
@@ -216,6 +229,17 @@ func _doel(t: Taak) -> String:
 		return "uitgang:" + u if u != "" else ""
 	var h: String = t.hoe[0]
 	return h.substr(4) if h.begins_with("tik:") else "dier:" + h.get_slice(">", 1) if h.begins_with("geef:") else "" if h == "vanzelf" else h
+
+## Waar kan het kind nu verder? De eerste hint van wat er nu te doen is, als rijtje om te zeggen: ["hint_op_het_plein"], of [] als er geen is. Voor als er iets af is of iemand net zei wat
+## er mist: dan hoeft het kind niet tien tellen stil te zijn voor het hoort waar het heen moet. Blijft het daarna toch stil, dan gaat Stip verder met de volgende trede.
+##   r.af("ketel")
+##   await r.zeg(r.wachten.wijs_verder())
+func wijs_verder() -> Array:
+	var t := _waar_het_om_gaat(kan())
+	var hints := _hints(t).slice(0, 1) if t != null else []
+	_al_gezegd = hints[0] if not hints.is_empty() else ""
+	if wacht_nu and r._hints.slice(0, 1) == hints: r._hint_nr = maxi(r._hint_nr, 1)
+	return hints
 
 func _hints(t: Taak) -> Array:
 	var waar: String = r.reis.waar_zin.get(t.plek, "")
@@ -334,7 +358,8 @@ func _leg_klaar() -> void:
 	_hints_van = dit
 	r._hints = _hints(hoofd)
 	r._vraag = r.reis.waar_zin.get(hoofd.plek, "") if elders else hoofd.vraag
-	r._hint_nr = 0
+	r._hint_nr = 1 if r._hints.size() > 1 and r._hints[0] == _al_gezegd else 0
+	_al_gezegd = ""
 	r._stil = 0.0
 	if hervat and hoofd.naam != "": r.tussendoor([hoofd.vraag] if hoofd.vraag != "" and not elders else r._hints.slice(0, 1))
 	hervat = false

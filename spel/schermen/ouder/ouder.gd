@@ -66,6 +66,8 @@ func _vul() -> void:
 			if is_inside_tree(): _vul())
 	_kopje("Geluid op de achtergrond")
 	_keus("achtergrond", true, [[true, "Aan"], [false, "Uit"]])
+	_kopje("Bewaren")
+	_tekst("Het spel onthoudt op dit toestel waar je kind was. Zet het op het beginscherm van je telefoon of tablet, dan blijft dat ook zo als je een tijd niet speelt. Op een iPhone of iPad kan Safari het anders na een week wissen.")
 	_kopje("Opnieuw beginnen")
 	_knop("opnieuw", "Zeker weten? Tik nog eens" if _zeker > 0 else "Begin helemaal opnieuw", func() -> void:
 		if _zeker == 0:

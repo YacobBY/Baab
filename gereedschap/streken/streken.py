@@ -176,8 +176,8 @@ def punten(lijn, mag):
 
 def zet_puntjes(sleutel):
     """Het midden van elk puntje van een letter, van rechts naar links, de onderste rij eerst. Waar ze horen staat al in de tabel van de lichtjes."""
-    p = np.array(lichtjes[PUNTJES[sleutel]][sleutel.split("_")[1]]["lichtjes"]) * font["head"].unitsPerEm * MAAT
-    p = p.mean(0) + (p - p.mean(0)) * RUIM[sleutel.split("_")[1]]
+    p = np.array(lichtjes[PUNTJES[sleutel]][sleutel.rsplit("_", 1)[1]]["lichtjes"]) * font["head"].unitsPerEm * MAAT
+    p = p.mean(0) + (p - p.mean(0)) * RUIM[sleutel.rsplit("_", 1)[1]]
     return sorted(np.round(p).tolist(), key=lambda q: (round(q[1] / 12), -q[0]))
 
 
@@ -203,7 +203,7 @@ def vel(streken, pad):
     for nr, (sleutel, tekst_) in enumerate(streken.items()):
         o = np.array([nr % per * vak[0] + 90, nr // per * vak[1] + 480 if sleutel != "streepje_boven" else nr // per * vak[1] + 850])
         naar = lambda p: [tuple(q) for q in np.atleast_2d(p) * (k, -k) + o]
-        letter, vorm = sleutel.split("_")
+        letter, vorm = sleutel.rsplit("_", 1)
         glyf_ = teken_van[ord(PUNTJES.get(sleutel) or ROMPEN[sleutel][0])] + ("" if letter == "streepje" else STAART[vorm])
         d.line([(o[0] - 70, o[1]), (o[0] + 600, o[1])], fill="#c9b9e6", width=2)
         for v in omtrek(glyf_): d.polygon(naar(v), fill="#8a8490")

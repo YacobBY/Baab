@@ -19,8 +19,11 @@ const RUBBER := {"rand": Color("1d3557"), "diep": Color("3a6ea8"), "vol": Color(
 const HOUT := {"rand": Color("4a2c1c"), "diep": Color("8a5a33"), "vol": Color("a9713f"), "licht": Color("cf9a62")}
 const KORT := 0.5                      ## s
 const LANG := 1.5
+const ZACHT := -9.0                    ## dB: 's nachts knijpt het kind zachtjes in de bal, want er slaapt iemand ...
+const ZACHT_STEM := -5.0               ## ... en wat hij zegt klinkt ook zachter, maar je verstaat het nog
 
 var vlak := TekenVlak.new()
+var zacht := false                     ## het is nacht
 var _hoorn := Node2D.new()
 var _stoot := 0.0                      ## s: zo lang toetert hij nog ...
 var _duur := KORT                      ## ... van zoveel
@@ -68,7 +71,7 @@ func zet_vinkje() -> void:
 ## Er zit geen klank in een letter zonder streepje.
 func pfff() -> void:
 	_lucht = 0.9
-	TekenVlak.klink("toeter_pfff")
+	TekenVlak.klink("toeter_pfff", ZACHT if zacht else 0.0)
 
 ## `db`: klinkt er een stem overheen, dan zakt al het andere (ONDER_STEM in kern/geluid.gd). Met 6 erbij hoor je de hoorn er net onder. `na`: zoveel s later begint
 ## hij te klinken: met een stem erbij op de klinker (Geluid.KLINKER_S).
@@ -76,7 +79,7 @@ func stoot(zegt: String, lang: bool, db := 0.0, na := 0.0) -> void:
 	_zegt = zegt
 	_duur = LANG if lang else KORT
 	_stoot = _duur
-	_straks = [na, "toeter_lang" if lang else "toeter_kort", db]
+	_straks = [na, "toeter_lang" if lang else "toeter_kort", db + (ZACHT if zacht else 0.0)]
 	_klink(0.0)
 
 func _klink(dt: float) -> void:
@@ -106,7 +109,7 @@ func _gui_input(e: InputEvent) -> void:
 func _teken() -> void:
 	var m := _maat()
 	var x := 1.0 - _stoot / _duur if _stoot > 0.0 else 1.0
-	var bol := sin(minf(1.0, x * (4.0 if _duur == LANG else 2.0)) * PI * 0.5) * (1.0 - smoothstep(0.72, 1.0, x)) if _stoot > 0.0 else 0.0      # hij zwelt op zolang hij toetert
+	var bol := sin(minf(1.0, x * (4.0 if _duur == LANG else 2.0)) * PI * 0.5) * (1.0 - smoothstep(0.72, 1.0, x)) * (0.4 if zacht else 1.0) if _stoot > 0.0 else 0.0      # hij zwelt op zolang hij toetert
 	var tril := Vector2(sin(_t * 61.0), cos(_t * 53.0)) * 1.4 * bol
 	var zakt := -3.0 * sin(clampf(_lucht / 0.9, 0.0, 1.0) * PI)
 	var nul := Transform2D(-0.05 * bol, Vector2(m, m) * (1.0 + 0.07 * bol), 0.0, (tril + Vector2(0.0, zakt)) * PX)
@@ -135,7 +138,7 @@ func _teken_golven(p: Vector2, x: float) -> void:
 	for i in 4:
 		var d := fposmod(x * _duur * 2.4 - i * 0.25, 1.0)
 		if x * _duur * 2.4 < i * 0.25: continue
-		var r := 30.0 + d * 34.0
+		var r := 30.0 + d * (14.0 if zacht else 34.0)
 		var n := 9 + int(d * 8.0)
 		for k in range(-n, n + 1):
 			var h := PI * 1.14 + k * 0.055

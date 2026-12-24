@@ -90,12 +90,17 @@ func zwijg() -> void:
 	if is_instance_valid(r.figuur): r.figuur.praat = false
 
 ## De letters en het bord praten in de ballon van Stip, en zij is het die luistert: dan staat haar kop ernaast, ook als er net een ander praatte.
-## `leeg`: wat die ander zei staat er dan niet meer bij.
-func kop_van_stip(leeg := false) -> void:
+func kop_van_stip() -> void:
 	begin("stip", "")
-	if r.paneel.hoofd.wie == "stip": return
-	r.paneel.hoofd.zet("stip")
-	if leeg: r.paneel.stil()
+	if r.paneel.hoofd.wie != "stip": r.paneel.hoofd.zet("stip")
+
+## Het kind mag roepen of lezen. Zolang dat duurt staat in de ballon wat er van hem gevraagd werd: zei er na die vraag nog iemand iets (het kind tikte op Nabil, of op de toren), dan komt ze terug
+## zodra die uit is. Zei een letter net zijn naam voor, dan staat die er nog. Is het oor open, dan staat de kop van Stip ernaast, ook als een ander het vroeg ("Roep jij ze?").
+func vraag_weer(oor_open: bool) -> void:
+	if r.paneel.toont_klank() or r.paneel._gezegd == r.gevraagd: return
+	if r.gevraagd.is_empty(): r.paneel.stil()
+	else: r.paneel.zeg(r.gevraagd[0], r.gevraagd[1], r.gevraagd[2])
+	if oor_open: kop_van_stip()
 
 # ------------------------------------------------------------------ groeten en fluisteren
 
@@ -151,13 +156,13 @@ func _schud(d: Node2D) -> void:
 func _fluister(woord: String, wie: String, b: int) -> void:
 	var w := Woorden.woord(woord)
 	if not w.get("leesbaar", false): return push_error("Praten: '%s' is geen leeswoord" % woord)
-	_wie_fluistert(wie)
 	_zelf = b
 	var ding: Dictionary = r.wereld.ding(wie) if r.op_plek() else {}
 	if ding.get("bezig", false):                             # het fornuis puft als je het aantikt: daar doorheen is fluisteren niet te horen
 		await r.tot(func() -> bool: return not ding["bezig"] or b != r._beurt, EERST_S)
 		await r.pauze(UITPUF_S)
 	if r.gestopt or b != r._beurt: return
+	_wie_fluistert(wie)                                      # nu pas: anders staat het fornuis naast wat Baba net zei
 	var hier := ""
 	for k: int in w["hokjes"].size():
 		var laatst: bool = k == w["hokjes"].size() - 1

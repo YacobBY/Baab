@@ -5,7 +5,7 @@ extends Scherm
 ##   Hoofd.nu.ga("kijkje", {"zin": "wie_staat_daar", "straks": "die_komt_later"})      straks: zolang het volgende hoofdstukje er niet is
 
 var _f := 1.0
-var _y := 0.0
+var _y := 0.0                          ## waar het beeld begint: op een tablet valt er een stukje af, en op een lange telefoon komt er steen boven
 var _donker := 0.0
 var _letters: Array[LetterFiguur] = []
 var _paneel := Paneel.new()
@@ -25,10 +25,8 @@ func begin(g: Dictionary) -> void:
 
 func _leg() -> void:
 	_f = size.x / 270.0
-	var h := maxf(Paneel.hoog(size.x) + Hoofd.randen[3], size.y - 360.0 * _f)
-	_paneel.position = Vector2(0.0, size.y - h)
-	_paneel.size = Vector2(size.x, h)
-	_y = minf(0.0, (size.y - h - 360.0 * _f) * 0.5)
+	var meer := _paneel.leg_onder(size, -Platen.plaat("kijkje", "boven").schuif.y) * _f
+	_y = meer if meer > 0.0 else minf(0.0, (_paneel.position.y - 360.0 * _f) * 0.5)
 	for i in _letters.size(): _letters[i].position = _plek(i)
 	for k: String in ["nogeens", "verder"]:
 		var b: Control = get_node_or_null(k)
@@ -43,7 +41,9 @@ func _plek(i: int) -> Vector2:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("232a52"))
-	draw_texture_rect(Platen.plaat("kijkje", "plein").tex, Rect2(0.0, _y, size.x, 360.0 * _f), false)
+	for naam: String in ["boven", "plein"]:
+		var q := Platen.plaat("kijkje", naam)
+		draw_texture_rect(q.tex, Rect2(Vector2(0.0, _y) + q.schuif * _f, q.maat() * _f), false)
 	if _donker > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.12, 0.28, 0.62 * _donker))
 
 func _wacht(s: float) -> bool:

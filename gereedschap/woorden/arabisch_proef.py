@@ -112,6 +112,14 @@ class ProefSpel(unittest.TestCase):
         for rij, reden in {"مرحبا | marhaban | hallo | Nabil | W": "geen klinkerteken", "مَرْحَبًا | marhaba | hallo | Nabil | W": "zo zeg je hem niet", "مَرْحَبًا | marhaban | hallo | Nabil |": "geen bron"}.items():
             with self.subTest(reden): self.assertTrue(any(reden in f for f in spel.groeten(f"| woord | zeg | betekenis | wie | bron |\n|---|---|---|---|---|\n| {rij} |")[1]))
     def test_twee_letters_met_een_opname(self):
-        fout = spel.maak([("1.1", "ت م ر ط ب ل", ["a", "stil"], "تَمْر طَبْل", "")])[1]
-        self.assertEqual(len(fout), 1); self.assertIn("stuk_ta is al van taa, en dit is taa_dik", fout[0])
+        """Taa en de dikke Taa schrijf je in het hokje hetzelfde, maar je hoort iets anders: elk zijn eigen opname"""
+        uit, fout = spel.maak([("1.1", "ت م ر ط ب ل", ["a", "stil"], "تَمْر طَبْل", "")]); self.assertEqual(fout, [])
+        self.assertEqual([[(h["tekst"], h["klank"], h["dik"]) for h in uit["woorden"][w]["hokjes"][:1]] for w in ("tamr", "tabl")], [[("ta", "stuk_ta", False)], [("ta", "stuk_ta_dik", True)]])
+        self.assertEqual(uit["woorden"]["tabl"]["letters"][0]["zegt"], "stuk_ta_dik")
+    def test_elke_letter_heeft_overal_dezelfde_naam(self):
+        """alle 28: zijn opname en zijn kaartje voor het oor heten zoals het spel hem noemt. Anders blijft het stil als hij aan de beurt is, of hoort het oor hem nooit"""
+        wortel = Path(__file__).resolve().parents[2]; kaart = json.loads((wortel / "oor/kaartjes.json").read_text())["kaart"]
+        self.assertEqual([spel.wie(c) for c in "طحظصضع"], ["taa_dik", "haa_dik", "zaa_dik", "saad", "daad", "ajn"]); self.assertEqual(len({spel.wie(c) for c in NAAM}), len(NAAM))
+        for c in NAAM:
+            with self.subTest(spel.wie(c)): self.assertTrue((wortel / f"spel/stem/ar/naam_{spel.wie(c)}.ogg").exists()); self.assertIn("naam_" + spel.wie(c), kaart)
 if __name__ == "__main__": unittest.main()

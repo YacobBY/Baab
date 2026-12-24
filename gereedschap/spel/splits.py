@@ -55,7 +55,7 @@ def wat_later_komt(spel):
     sfeer = {klinkt(p) for p in EERST["plekken"]}
     # het Arabisch van het begin
     woorden = kaart("kern/woorden.json")["woorden"]
-    zegt = {f"klank_{l}" for l in EERST["letters"]} | {"naam_" + k.split("_")[0] for k in kaart("kern/letters.json")["letters"]}
+    zegt = {f"klank_{l}" for l in EERST["letters"]} | {"naam_" + k.rsplit("_", 1)[0] for k in kaart("kern/letters.json")["letters"]}
     for w in EERST["woorden"]: zegt |= {f"woord_{w}"} | {l["zegt"] for l in woorden[w]["letters"]} | {h["klank"] for h in woorden[w]["hokjes"]}
     # de geluidjes: wat het begin noemt, met zijn hele naam of met een stuk ervan ("letter_" + letter)
     laat = {p for m in PAS_LATER for p in spel.glob(m)} | {p for p in spel.glob("verhaal/*.gd") if hoofdstuk(f"verhaal/{p.name}") > 1} | set(spel.glob("tests/**/*"))
