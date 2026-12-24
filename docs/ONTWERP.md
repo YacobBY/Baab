@@ -18,7 +18,7 @@ Woorden die uitleg nodig hebben, één keer:
 | | beslissing | waarom |
 |---|---|---|
 | Naam van het spel | **Baab**, بَاب | Kort, en na vijf minuten leest een kind de naam van zijn eigen spel. In een boek betekent باب ook *hoofdstuk*: elk verhaal is een deur met één woord erop. Wie het leest, mag erdoor |
-| Het maatje | **Stip**, een springmuis | Een Nederlands woord dat zegt wat ze is. Hoe ze in het Arabisch heet (نُقْطَة) schrijft het kind helemaal aan het eind |
+| Het maatje | **Stip**, een springmuis met een gouden stip aan haar staart | Een Nederlands woord dat zegt wat ze is. Hoe ze in het Arabisch heet (نُقْطَة, noeqta) schrijft het kind helemaal aan het eind |
 | De stad | heeft een naam die niemand hardop zegt | Hij staat op het grote bord aan de kade en het kind leest hem zelf voor, in verhaal 5: مَنَارَة (vuurtoren). Als titel is dat woord al van anderen |
 | Voor wie | een kind in groep 3 voor wie alles nieuw is: geen Arabische letter, en ook geen Arabisch thuis. Het speelt alleen | Alle uitleg wordt gezegd of getoond. De stem staat altijd aan |
 | Letters eerst | in elk verhaal gaat minstens de helft van alle leesmomenten over één losse letter | Zien, zijn naam roepen, en er gebeurt iets. Woorden komen daarna, kort, en alleen van letters die al thuis zijn |
@@ -417,7 +417,7 @@ Elk zinnetje zegt drie dingen tegelijk: de klank, hoeveel puntjes, en waar ze zi
 
 **Wat er gemeten is** (`TECHNIEK.md`): het oor hoort bij echte kinderen ongeveer negen van de tien keer meteen het goede (thuis spreken ze Arabisch; een kind dat het nieuw leert is niet gemeten), en bij juffen en meesters die het klassiek uitspreken bijna altijd. Iets anders keurt het bij Alif, Baa en *baab* ook nog goed in 2 tot 13 % van de gevallen, en bij Raa vaker. Dat is goed genoeg om te antwoorden, en nooit genoeg om iets van te laten afhangen. Daar is alles hieronder op gebouwd.
 
-**Zo gaat roepen.** Is een letter of bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip: haar hoofd komt omhoog, en boven haar oren lopen golfjes. (Krijgt ze haar eigen tekenwerk, dan gaan ook haar oren rechtop en houdt ze een poot achter haar oor.)
+**Zo gaat roepen.** Is een letter of bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip: haar hoofd komt omhoog, haar oren gaan rechtop, ze houdt een poot achter haar oor, en boven haar oren lopen golfjes.
 
 | het oor hoort | wat er gebeurt |
 |---|---|
@@ -470,11 +470,13 @@ In verhaal 1 vier dieren met een stem, en de letters. In beeld zijn er nooit mee
 | wie | plaatje | karakter | stem | zinnen |
 |---|---|---|---|---|
 | **Jij** | een jong konijn met een schoudertas | zegt zelf niets: jouw stem is die van het kind | | |
-| **Stip**, het maatje | springmuis: de muis van Leesspel met lange achterpoten en een ronde pluim aan haar staart, als een stip. Nu is ze nog die muis zelf | nichtje van Komma, de muis uit Leesspel. Hupt, staat nooit stil, telt alles. Vindt het kleinste het belangrijkst. Roept "Stip!" als een lichtje goed landt | Nederlands, licht en vlug | "Klein is niet niks." / "Mijn neef Komma wacht graag. Ik niet." / "Die komt later." |
+| **Stip**, het maatje | springmuis: pruim met perzik, een lichte snuit, twee grote oren waarvan er een omvalt, lange achterpoten, een gele halsdoek, en een gouden stip aan haar staart | nichtje van Komma uit Leesspel. Hupt, staat nooit stil, telt alles. Vindt het kleinste het belangrijkst. Haar oor komt overeind als het kind mag roepen. Roept "Stip!" als een lichtje goed landt, en dan licht haar eigen stip even mee op | Nederlands, licht en vlug | "Klein is niet niks." / "Mijn neef Komma wacht graag. Ik niet." / "Die komt later." |
 | **Baba**, de bordenschilder | poes, rossig, blauw schort, verf aan zijn staart | schildert met zijn staart. Rustig, trots op zijn vak. Kan niets beginnen zonder thee. Durft niet omhoog, en dat voor een poes | Nederlands, warm en traag. Arabisch: مَرْحَبًا (hallo), يَا سَلَام (tjonge!) | "Honderd borden. Eén staart." / "Zonder thee geen bord." / "Eerst lezen. Dan pas doen." |
 | **Rana**, zijn dochter | poesje met een rode strik | verstopt zich overal en springt eruit. Glijdt van alles af. Jokt een heel klein beetje als dat handig is | Nederlands, een kinderstem. Arabisch: أَنَا هُنَا (ik ben hier!), يَا بَابَا (papa!), هَيَّا (kom!), لَا (nee), أَنَا رَنَا (ik ben Rana) | "Dit is mijn hut." / "Niet verder vertellen." |
 | **Nabil**, de havenmeester | olifant met een blauwe pet | groot, beleefd, neemt alles letterlijk en gelooft elk bord. Zegt sorry tegen deuren | Nederlands, laag en zacht. Arabisch: مَرْحَبًا, آسِف (sorry), شُكْرًا (dank je) | "Slagtand. Ik heb er twee. Dus ze bedoelen mij." / "Roep jij ze? Ik sjouw." |
 | **De letters** Alif, Baa, Noen, Raa | de letter zelf, met ogen; de puntjes zijn lichtjes | zeggen alleen hun eigen klank en naam; de naam met een hikje aan het eind. Baa stuitert, Alif staat stijf rechtop met zijn glas thee, Noen neuriet, Raa glijdt overal vanaf | Arabisch, met een Arabische stem die op die van Stip lijkt | "b." / "baa'!" |
+
+**Waarom Stip een gouden stip heeft:** in de eerste nacht vlogen alle lichtjes weg, en dat van haar bleef; daarom weet zij nog hoe de letters heten, en aan het eind schrijft het kind haar naam: نُقْطَة (noeqta), puntje. In dit spel is elke gouden stip het puntje van een letter. Die van haar hangt daarom nooit vlak onder of boven een letter en nooit op een bord, en onder een bord hangt haar staart achter haar plank omlaag. Hij is geen lichtje om te vangen: een tik erop is een tik op haar, en geeft een hint.
 
 In een raam van de toren, zonder stem: **de lampwachter**, een oude schildpad. Elk verhaal zit hij een verdieping lager. Waarom, blijkt aan het eind (`SEIZOEN.md`).
 
@@ -530,14 +532,14 @@ Wat er van Leesspel komt staat in `LENEN.md`. Dit is wat Baab zelf moest maken, 
 | In het bord schrijven, met gaten in de vorm van de plek | de deur, het fornuis, de hut | het is er |
 | De toeter | klinkertekens | het is er, ook om zelf op te spelen |
 | Je eigen streken bewaren en opnieuw tekenen | je eigen bord | het is er |
-| Vier plekken, vijf figuren (allemaal op een dier dat Leesspel al heeft), vier letters met ogen | verhaal 1 | ze zijn er. Alleen is Stip nog de muis van Leesspel, en geen springmuis |
+| Vier plekken, vijf figuren (Stip is nieuw, de andere vier op een dier dat Leesspel al heeft), vier letters met ogen | verhaal 1 | ze zijn er |
 | Een opnamepagina die op het toestel blijft | een mens spreekt al het Arabisch in | nog niet |
 
 ### Wat er nu speelt: heel verhaal 1
 
 Alle vijf de hoofdstukjes spelen van begin tot eind, op een korte telefoon (360 bij 640), een lange (390 bij 844) en een staande tablet, ook voor een kind dat niets zegt en voor een kind zonder microfoon:
 
-- het beginscherm met vijf raampjes, "Voor grote mensen", de film (een kleine halve minuut, op de kade zelf), en vier plekken: de kade, het plein, de werkplaats en het dak. De kade en het dak zijn er ook bij nacht. Het konijn en de muis komen uit Leesspel; Baba, Rana en Nabil bouwen voort op de poes en de olifant daarvan; de plekken, de bootjes en de spullen zijn eigen beeld;
+- het beginscherm met vijf raampjes, "Voor grote mensen", de film (een kleine halve minuut, op de kade zelf), en vier plekken: de kade, het plein, de werkplaats en het dak. De kade en het dak zijn er ook bij nacht. Het konijn komt uit Leesspel; Stip is een eigen springmuis; Baba, Rana en Nabil bouwen voort op de poes en de olifant van daar; de plekken, de bootjes en de spullen zijn eigen beeld;
 - Baa, Alif, Noen en Raa met ogen, en vijf woorden: بَاب, نَاب, نَار, رَنَا en بَابَا, met hokjes of met de gewone regel, en de knop daartussen;
 - schrijven in drie treden, met romp en puntjes apart beoordeeld: los, in een bord, groot in de lucht, het a-streepje op de toeter, en met de kwast op je eigen bord. Elke letter schrijft het kind minstens vier keer. In hoofdstukje 1 springt de letter die het schreef in het bord, en landt daar in zijn smalle vorm;
 - de bootjes, en de tas met wat het kind onderweg krijgt en weggeeft;

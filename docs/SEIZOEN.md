@@ -131,6 +131,7 @@ Vanaf de eerste nacht zijn er drie vragen. **Waarom ging de lamp uit? Wie woont 
 - In elk verhaal zit er een schildpadje in een raam van de toren, elke keer één raam lager. In verhaal 4 zwaait hij. In verhaal 7 zit hij beneden.
 - Het briefje uit verhaal 1 heeft drie doffe vormen. In verhaal 2 licht de middelste op (و), in verhaal 6 de laatste (ء). De eerste blijft dof.
 - Elke deur in de stad gaat open voor wie leest wat erop staat.
+- Stip heeft een gouden stip aan haar staart. In de eerste nacht vlogen alle lichtjes weg, en dat van haar bleef: daarom weet zij nog hoe de letters heten. Aan het eind schrijft het kind haar naam: نُقْطَة (noeqta), puntje.
 
 **Het antwoord** is klein en lief. De deur van de lamp, boven in de toren, is de oudste deur van de stad, en haar bord was versleten. Zonder woord gaat een deur hier niet open, dus de wachter kon niet meer bij de lamp om hem bij te vullen, en de lamp ging uit. Hij wilde het bord zelf opnieuw schrijven. Het woord wist hij nog: ضَوْء, licht. Alleen van de eerste letter wist hij het niet meer zeker: had die een lichtje, of niet? Hij oefende op een papiertje. Dat woei het raam uit: het briefje. Hij schaamde zich, en begon aan de trap naar beneden om hulp te halen. Driehonderd treden duren lang voor een schildpad.
 
@@ -138,7 +139,7 @@ Niemand deed iets verkeerd. Een volwassene was één puntje kwijt.
 
 **Het slot.** Boven, voor de deur van de lamp, leert het kind de laatste letter, en leert hem meteen aan de wachter. Het schrijft de romp: dat is Saad, die het vandaag al leerde. Dan het puntje erboven. Alle andere keren kwam er nu een lichtje aanvliegen uit de toren. Nu komt er niets. De toren is leeg: alle lichtjes zijn thuis.
 
-Stip kijkt naar haar staart, met de ronde pluim. "Wacht. Ik ben een stip." Ze tikt met haar pluim op het puntje, en het geeft licht. Ze houdt haar staart; hij gloeit voortaan een beetje.
+Stip kijkt naar haar staart, met de gouden stip: het enige lichtje dat nooit wegvloog. "Wacht. Ik ben een stip." Ze tikt ermee op het puntje, en het geeft licht. Haar eigen stip houdt ze; die gloeit voortaan een beetje.
 
 Het kind leest het bord: ضَوْء. De deur gaat open, de wachter vult de lamp, en de grote lamp brandt. Het laatste bootje vaart binnen. Aan de kade liggen er achtentwintig.
 
@@ -160,4 +161,4 @@ Dan krijgt het kind van Baba een leeg bord, voor zijn eigen deur. Daar schrijft 
 | de naam van de stad | verhaal 1: "Dat lees jij later voor." | verhaal 5 |
 | de fontein | verhaal 1: een dof bord om letters op te wekken | verhaal 6: het kind leest het, مَاء |
 | "Die komt later." | verhaal 1 | verhaal 7: de laatste keer |
-| wat Stip is | verhaal 1: "Klein is niet niks." | verhaal 7: نُقْطَة, en het laatste lichtje |
+| wat Stip is | verhaal 1: "Klein is niet niks.", en een gouden stip aan haar staart die oplicht als ze "Stip!" zegt | verhaal 7: نُقْطَة, en het laatste lichtje |

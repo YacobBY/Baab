@@ -146,7 +146,7 @@ Het licht wordt nog steeds een beeldpunt per kunstpixel gemengd, maar nu alleen 
 Zonder de kaartjes als verwachting was het maar 36 en 39 %: geef dus altijd mee wat er kan komen. Harder maken van zachte opnames hielp bijna niets. Verwisseld werd vooral ش met س, خ met ح, en ت met ط.
 
 ## Baba, Rana en Nabil
-**In het spel** zijn het ronde dieren, net als het konijn en de muis: gladde vormen die per beeldpunt getekend worden (`gereedschap/kunst/kern/dier_rond.gd`). Baba en Rana hebben de kop van de poes van Leesspel, Nabil is een slankere versie van de olifant. Gemeten op 24 december 2026:
+**In het spel** zijn het ronde dieren, net als het konijn en Stip: gladde vormen die per beeldpunt getekend worden (`gereedschap/kunst/kern/dier_rond.gd`). Baba en Rana hebben de kop van de poes van Leesspel, Nabil is een slankere versie van de olifant. Gemeten op 24 december 2026:
 
 | | in rust, in kunstpixels | houdingen | vel (png) | zoals het in het spel gaat |
 |---|---|---|---|---|
@@ -157,10 +157,23 @@ Zonder de kaartjes als verwachting was het maar 36 en 39 %: geef dus altijd mee 
 | vier portretten | 88 x 97 | 7 gevoelens | 44 kB | 38 kB |
 | de losse platen | | 24 | 14 kB | 12 kB |
 
-Ter vergelijking: het konijn is 49 x 58 en Stip 39 x 41. Samen, met hun `.json`, is het 489 kB in git. Ze zitten in het tweede pakket: het eerste bezoek wordt er niet groter van. In het geheugen komt een vel pas als die figuur in beeld komt.
+Ter vergelijking: het konijn is 49 x 58, en Stip 47 x 46 met haar oren en haar staart. Samen, met hun `.json`, is het 489 kB in git. Ze zitten in het tweede pakket: het eerste bezoek wordt er niet groter van. In het geheugen komt een vel pas als die figuur in beeld komt.
 - **Een vel met hoogstens 256 kleuren** wordt als png met een vast palet bewaard. Dat verandert geen beeldpunt, en scheelt ruim een kwart (de olifant: van 136 naar 100 kB).
-- **Een dier van Leesspel in dit spel zetten** kan nu met een klein bestand dat ervan erft. Nagekeken: 112 platen van de muis en 120 van het konijn kwamen er zo precies uit als ze al in het spel zaten, en van de poes, het konijn en de muis van Leesspel veranderde er door dit werk op 464 platen geen beeldpunt.
+- **Een dier van Leesspel in dit spel zetten** kan nu met een klein bestand dat ervan erft. Nagekeken op het konijn: 120 platen kwamen er zo precies uit als ze al in het spel zaten.
 - **Bakken** duurt 25 tot 45 tellen per figuur, alles naast elkaar een halve minuut. Een paar houdingen bekijken zonder te bakken duurt er twee (`keur.sh dier rana gaapt zit`).
+
+## Stip
+**In het spel** is ze een eigen springmuis: pruim met perzik, met een gouden stip aan haar staart (`gereedschap/kunst/kern/dieren/stip.gd` en `stip_portret.gd`). De eigenaar koos op 24 december 2026 voor een springmuis, en liet de rest aan ons. Gemeten op die dag:
+- **Waarom pruim en goud:** niemand anders in het spel is paars, en haar stip heeft de kleur van de lichtjes van de letters. Er waren vier voorstellen; ze staan nog in de tabel `UITERLIJKEN`, en een andere letter in `UITERLIJK` maakt haar overal anders.
+- **Haar gezicht** leek met een donker masker van voren op een aapje. Vier dingen maakten er een muis van: de lichte wangen lopen tot naast haar neus, haar snuit en kin zijn bijna wit, boven haar ogen staan twee lichte wenkbrauwstipjes, en de band ertussen is smal.
+- **Maat:** 47 bij 46 kunstpixels met haar oren en haar staart, dus een kop kleiner dan het konijn. Midden in een sprong is ze 61 breed.
+- **Lange poten op zo'n klein plaatje** zie je pas als de voeten zelf lang zijn, en licht. Dunne stokjes met een klein voetje eraan leken op een uitvalspas, en van achteren stond ze op een been. Nu heeft ze een dikke bil en een lange voet, zoals de kangoeroe van Leesspel, en staat ze van elke kant op twee voeten boven haar schaduw (`test_ze_staat`).
+- **Haar stip** valt in elke houding midden op een beeldpunt (`_op_een_beeldpunt()`): anders is een bolletje de ene keer rond en de andere keer een blokje. Hij is elf beeldpunten breed, en alleen groter als ze schrikt, met een donkere rand: zo zie je hem ook op een witte muur en in de nacht.
+- **Klein:** 48 houdingen van vier kanten, en 22 platen zonder staart (198 verschillende platen) in 79 kB, en acht gevoelens op haar portret in 14 kB. Bakken duurt 20 tellen.
+- **Een sprong** is 15 voxels lang en 9 kunstpixels hoog, en duurt ongeveer een derde tel. Hoeveel het er worden rekent het spel vooraf uit: zo landt ze altijd precies waar ze heen moest.
+- **Haar stip en de letters.** Elke gouden stip is hier het puntje van een letter. Een proef speelt elk hoofdstukje in echte tijd op drie schermen, en kijkt elk beeld waar die van haar hangt (`tests/stipproef.gd`). De eerste keer stond er 81 keer iets langer dan 0,7 tel niet goed: de stip vlak onder een letter of op een bord, haar staart voor de ogen van het konijn, of zij half buiten beeld. Nu 0 keer, ook op vier andere schermen. Een kind dat op alle hints wacht ziet nog een kort moment waarop ze voor het konijn langs wuift. Het meeste lost het spel zelf op, door haar staart naar de andere kant te laten hangen; op zestien plekken staan jullie een paar stapjes anders.
+- **In de sloep** legt de film eerst 20 kunstpixels verder langs de kade aan, en drijft de sloep naar zijn plek zodra ze eruit springen: anders viel zij rechts buiten beeld. Ze zit voor de staart van het konijn: dan kan ze dieper in de sloep zitten, en is haar hoofd toch helemaal vrij.
+- **In het donker** viel haar vacht weg tegen het muurtje op het dak. Zij krijgt daar meer licht dan de anderen (0,8 in plaats van 0,5 in `wereld.gd`). Dat werkt beter dan een licht randje om haar heen: dan bleef ze van binnen even donker.
 
 ## Stemmen
 **In het spel** zitten vier Nederlandse stemmen: Stip, Baba, Rana en Nabil. Het zijn computerstemmen: VoxCPM2 (Apache-2.0), hetzelfde programma als bij Leesspel, op een eigen computer. Elke stem is ontworpen uit een omschrijving, dus van niemand. De eigenaar koos op 23 december 2026 die van Stip; bij de andere drie kan hij nog kiezen. Hoe een zin gemaakt en nageluisterd wordt staat in `spel/stem/LEESMIJ.md`.

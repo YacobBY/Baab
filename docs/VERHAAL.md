@@ -32,7 +32,7 @@ Het scherm staat rechtop. De plek vult ongeveer de bovenste drie kwart; daaronde
 
 ### Zo gaat roepen, elke keer
 
-Is een letter of een bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip bij de ballon: haar hoofd komt omhoog, en boven haar oren lopen golfjes, meer als je harder roept. (Krijgt ze haar eigen tekenwerk, dan zet ze ook haar oren rechtop en houdt ze een poot achter haar oor.) In de ballon blijft intussen staan wat er gevraagd werd, ook als een ander dat deed: vraagt Nabil of jij de bootjes roept, dan staat dat er tot er een komt. De regels, en wat het oor als kaartjes meekrijgt, staan in `ONTWERP.md`, hoofdstuk 8. In het kort:
+Is een letter of een bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip bij de ballon: haar hoofd komt omhoog, haar oren gaan rechtop, ze houdt een poot achter haar oor, en boven haar oren lopen golfjes, meer als je harder roept. Op de plek zelf, en onder een bord, luistert ze net zo. In de ballon blijft intussen staan wat er gevraagd werd, ook als een ander dat deed: vraagt Nabil of jij de bootjes roept, dan staat dat er tot er een komt. De regels, en wat het oor als kaartjes meekrijgt, staan in `ONTWERP.md`, hoofdstuk 8. In het kort:
 
 1. **Alleen een stem telt.** Hoort het oor het goede, of iets dat erop lijkt, dan gebeurt het meteen, en de letter of het bord zegt het zelf nog eens, hard en blij. Zegt het spel zelf iets (ook na een tik), dan is het oor dicht.
 2. **Een stem die het oor niet herkent:** de letter zegt zacht alleen zijn klank ("b…") en wacht nog één keer. De tweede stem telt altijd.
@@ -51,7 +51,7 @@ Alleen bij bootjes kiest het oor: het bootje dat het hoorde vaart binnen. Ze moe
 
 ### Zo gaat lezen, elke keer
 
-Staat er een woord klaar, dan staat Stip onder het bord, bij de groene pijl, op een plank aan twee touwen: zo werken bordenschilders. Van daar hupt ze met de letters mee. De hokjes onder het bord bewegen niet. Ze lichten op met de stukjes, en niet met de namen: een naam is iets anders dan wat je daar zegt.
+Staat er een woord klaar, dan staat Stip onder het bord, bij de groene pijl, op een plank aan twee touwen: zo werken bordenschilders. Haar staart hangt achter de plank omlaag, zodat niemand haar gouden stip voor een puntje op het bord aanziet. Van daar hupt ze met de letters mee. De hokjes onder het bord bewegen niet. Ze lichten op met de stukjes, en niet met de namen: een naam is iets anders dan wat je daar zegt.
 
 - **Voorgedaan**, bij het allereerste woord (de poort) en bij het eerste bord dat het kind helemaal zelf schreef (het fornuis): elke letter zegt zijn naam terwijl hij oplicht. Dan lichten de stukjes op en zeggen wat ze samen zeggen. Dan is het kind. Blijft het stil, dan gaat het verder zoals hieronder bij *zelf*: na zes tellen de stukjes nog eens, en na nog eens zes het schrijven.
 - **Zelf**, bij alle andere woorden: vroeg er nog niemand om, dan zegt **Stip:** «Nu jij.» De letters lichten een voor een op zonder geluid, en het oor is meteen open. Zes tellen niets: de letters zeggen hun naam. Nog eens zes: de stukjes. Nog eens zes: **Stip:** «Schrijf de eerste letter maar.» Die letter stapt uit het woord en blijft daar staan in zijn losse vorm, zoals het kind hem leerde. Het kind schrijft hem zo; dan springt hij terug en maakt zich weer smal, en het bord zegt het woord zelf.
@@ -463,7 +463,7 @@ Samen 23 letters en 5 keer het streepje. De smalle Baa schrijft het kind maar é
 
 ## Wat er in dit verhaal zit
 
-Alles hieronder is er, op een ding na: Stip is nog de muis van Leesspel, en geen springmuis. Hoe het gemaakt is staat in `BOUW.md`; wat er nog niet is staat in `ONTWERP.md`, hoofdstuk 12.
+Alles hieronder is er. Hoe het gemaakt is staat in `BOUW.md`; wat er nog niet is staat in `ONTWERP.md`, hoofdstuk 12.
 
 ### Plekken (4 plekken, 6 beelden) en schermen (3)
 
@@ -483,7 +483,7 @@ Maak voor een volgend verhaal van elke plek eerst een schets op ware grootte, me
 | wie | op welk dier van Leesspel | wat het hier ook kan |
 |---|---|---|
 | jij | konijn | |
-| Stip | muis. Lange achterpoten en een pluimstaart krijgt ze nog | hupt; hupt onder een bord mee; telt op haar tenen. Oren rechtop met een poot erachter: dat komt met haar nieuwe tekenwerk |
+| Stip | geen: een eigen springmuis, pruim met perzik, met lange achterpoten, een oor dat omvalt en een gouden stip aan haar staart | hupt; hupt onder een bord mee; telt op haar tenen; oren rechtop met een poot achter haar oor; haar stip licht op als ze «Stip!» zegt |
 | Baba | poes, met schort | wijst met zijn staart; in het raam; strijkt een lucifer af; loopt met zijn ogen dicht en een theepot |
 | Rana | poes, klein, met strik | glijdt van de leuning; duikt in kussens; alleen haar oren (boven het laken) of haar kop (uit de kussens) |
 | Nabil | olifant, met pet: de pet is nieuw | van achteren, met zijn hoofd om; op de kruk; alleen hoofd of slurf over een rand; pakt een bord aan |
