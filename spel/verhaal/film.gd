@@ -119,8 +119,9 @@ func _sloep_komt() -> void:
 
 const RUIM := 40                       ## zoveel steken ze hoogstens boven en naast de sloep uit
 ## Het konijn en de muis zoals ze in de sloep zitten: wat onder de rand valt zie je niet. De rand is waar het bruin van de binnenkant ophoudt.
+## Hun koppen steken er helemaal bovenuit, en Stip zit vrij van de staart van het konijn: het kind ziet hier voor het eerst wie het is.
 static var _mee_beeld: Texture2D
-static func _passagiers(muis := Vector2i(50, 22), konijn := Vector2i(22, 30)) -> Sprite2D:
+static func _passagiers(muis := Vector2i(54, 11), konijn := Vector2i(25, 22)) -> Sprite2D:
 	var klaar := Sprite2D.new()
 	klaar.centered = false
 	klaar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
