@@ -35,4 +35,4 @@ Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinn
 ## Veilig
 - Geen namen van mensen, mailadressen, paden of machinenamen in code, teksten of verzoeken naar buiten. De makers van de opnames, letters en programma's in het spel staan er wel bij: in `HERKOMST.md` en bij "Voor grote mensen".
 - Opnames van kinderen komen nooit in git en gaan nergens heen.
-- Er wordt niets openbaar gezet voor de eigenaar daar ja op zei. Op 23 december 2026 zei hij ja tegen dit project en de probeerversie op GitHub. Een nieuwe uitgave daarvan mag, als de proeven goed zijn (`gereedschap/spel/zet-online.sh`). Iets anders (opnames, oefenstemmen, een aankondiging) vraag je opnieuw.
+- Er wordt niets openbaar gezet voor de eigenaar daar ja op zei. Op 23 december 2026 zei hij ja tegen dit project en de probeerversie op GitHub. Een nieuwe uitgave daarvan mag, als de proeven goed zijn (`gereedschap/spel/zet-online.sh`). Op 25 december 2026 zei hij ook ja tegen de code van verhaal 2 op GitHub, op de tak `verhaal-2`. Op de speelsite komt verhaal 2 pas als hij het gespeeld heeft en ja zegt. Iets anders (opnames, oefenstemmen, een aankondiging) vraag je opnieuw.

@@ -8,7 +8,7 @@ Het is het zusje van [Leesspel](https://github.com/YacobBY/Leesspel), en leent d
 
 **[Speel het eerste verhaal](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Het heeft vijf hoofdstukjes van naar schatting vier tot vijf minuten: vier letters (Baa, Alif, Noen en Raa) en vijf korte woorden (deur, slagtand, vuur, papa, en de naam Rana). Na elk hoofdstukje kun je stoppen, en onderweg ook: het spel weet nog waar je was.
 
-**Dit is een probeerversie (24 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). Het moeten zeven verhalen worden; de andere zes staan in het kort op papier (`docs/SEIZOEN.md`).
+**Dit is een probeerversie (24 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). Het moeten zeven verhalen worden; de andere zes staan in het kort op papier (`docs/SEIZOEN.md`), en aan het tweede wordt gebouwd op de tak [`verhaal-2`](https://github.com/YacobBY/Baab/tree/verhaal-2).
 
 ![de kade, het schrijven, het bord en wat er achter de poort staat](docs/beeld/hoofdstuk1.png)
 
