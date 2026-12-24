@@ -3,9 +3,10 @@ extends Echtproef
 ## Het beginscherm als er meer hoofdstukjes zijn: vijf raampjes, en de deur gaat naar waar het kind was. En van hoofdstukje 1 naar 2.
 
 const Nep := preload("res://tests/nep/nepplekken.gd")
+const ZONDER_VERHAAL_2 := {6: NOG_NIET, 7: NOG_NIET, 8: NOG_NIET, 9: NOG_NIET, 10: NOG_NIET}      ## hier gaat het om verhaal 1, welke hoofdstukjes van verhaal 2 er ook al zijn
 
 func _deur(gegevens: Dictionary, maat := Vector2i(360, 640)) -> void:
-	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd", 3: "res://tests/nep/hoofdstuk3.gd", 4: "res://tests/nep/nog_niet.gd", 5: "res://tests/nep/nog_niet.gd"}      # 4 en 5 zijn er hier niet, welke er in het spel ook al zijn
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd", 3: "res://tests/nep/hoofdstuk3.gd", 4: "res://tests/nep/nog_niet.gd", 5: "res://tests/nep/nog_niet.gd"}.merged(ZONDER_VERHAAL_2)      # 4 en 5 zijn er hier niet, welke er in het spel ook al zijn
 	await _begin({"kent_stip": true, "weet_van_stip": true, "zonder_mic": true, "zag_film": true}, maat)
 	Staat.gegevens.merge(gegevens, true)
 	h.ga("titel")
@@ -34,7 +35,7 @@ func test_de_deur() -> void:
 ## Het hele verhaal is uit: dan begint de deur weer vooraan, en alle raampjes van de hoofdstukjes die er zijn staan open.
 func test_alles_uit() -> void:
 	await _deur({"klaar": [1, 2, 3, 4, 5], "hoofdstuk": 6})
-	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd", 3: "res://tests/nep/hoofdstuk3.gd", 4: "res://tests/nep/hoofdstuk4.gd", 5: "res://tests/nep/hoofdstuk5.gd"}
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd", 3: "res://tests/nep/hoofdstuk3.gd", 4: "res://tests/nep/hoofdstuk4.gd", 5: "res://tests/nep/hoofdstuk5.gd"}.merged(ZONDER_VERHAAL_2)
 	h.ga("titel")
 	await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "de deur")
 	gelijk(range(1, 6).map(func(nr: int) -> bool: return Hoofd.is_er(nr)), [true, true, true, true, true], "alle vijf zijn er")
@@ -71,4 +72,73 @@ func test_van_1_naar_2() -> void:
 		_tik_midden(h.scherm.get_node("verder"))
 		await _speelt(2, "door naar 2")
 		gelijk(Staat.tas, ["verf", "thee", "pet"], "de pet die het vond gaat mee")
+	await _klaar()
+
+# ------------------------------------------------------------------ het tweede verhaal
+
+const NOG_NIET := "res://tests/nep/nog_niet.gd"
+## Alles van verhaal 1, en van verhaal 2 deze hoofdstukjes: een nagemaakt.
+func _twee(gegevens: Dictionary, er: Array, maat := Vector2i(360, 640)) -> void:
+	await _deur(gegevens, maat)
+	Hoofd.boek = {}
+	for nr in range(6, 11): Hoofd.boek[nr] = "res://tests/nep/hoofdstuk6.gd" if nr in er else NOG_NIET
+	h.ga("titel")
+	await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "de deur")
+
+func _raampjes() -> Array: return h.scherm.get_children().filter(func(k: Node) -> bool: return k.name.begins_with("raam")).map(func(k: Node) -> String: return "%s %s" % [k.name, k.hoe()])
+func _staat_op_de_deur() -> Array: return [h.scherm._bord.woord, h.scherm._bordje.woord if h.scherm._bordje != null else ""]
+
+## Is verhaal 1 uit, dan staat het volgende op de deur, met zijn eigen raampjes. Aan de muur hangt een klein bordje van het eerste: een tik, en ze ruilen.
+func test_twee_verhalen() -> void:
+	await _twee({"klaar": [1, 2, 3, 4], "hoofdstuk": 5}, [6, 7])
+	gelijk(_staat_op_de_deur(), ["baab", ""], "nog bezig met verhaal 1: er is maar een bord")
+	await _klaar()
+	await _twee({"klaar": [1, 2, 3, 4, 5], "hoofdstuk": 6}, [6, 7])
+	gelijk(_staat_op_de_deur(), ["toet", "baab"], "verhaal 1 is uit")
+	var rij := _raampjes()
+	rij.sort()
+	gelijk(rij, ["raam10 dicht", "raam6 nu", "raam7 dicht", "raam8 dicht", "raam9 dicht"], "vijf raampjes van verhaal 2")
+	gelijk(Hoofd.achter_de_deur(), 6, "en de deur gaat naar 6")
+	var knop: Control = h.scherm.get_node("ander_verhaal")
+	waar(knop.size.x >= 48.0 and knop.size.y >= 48.0, "het bordje is groot genoeg voor een vinger: %s" % knop.size)
+	waar(knop.get_index() > h.scherm.get_node("deur").get_index(), "het ligt boven op de deur, waar die er een randje onder zit")
+	for ander: String in ["groot", "muisdeur"] + _raampjes().map(func(r: String) -> String: return r.get_slice(" ", 0)): waar(not knop.get_global_rect().intersects(h.scherm.get_node(ander).get_global_rect()), "en ligt niet over %s" % ander)
+	_tik_midden(knop)
+	await _s(0.5)
+	gelijk(_staat_op_de_deur(), ["baab", "toet"], "ze ruilen van plaats")
+	gelijk(_raampjes().map(func(r: String) -> String: return r.get_slice(" ", 1)), ["open", "open", "open", "open", "open"], "en de raampjes zijn die van verhaal 1: %s" % [_raampjes()])
+	_tik_midden(h.scherm.get_node("deur"))
+	await _speelt(1, "alles van verhaal 1 is uit: dan begint die deur vooraan")
+	await _klaar()
+
+## Midden in verhaal 1, terwijl het kind ook al aan het tweede begon: de deur gaat naar waar het was, en van allebei onthoudt het spel het.
+func test_heen_en_weer_tussen_twee_verhalen() -> void:
+	await _twee({"klaar": [1, 2, 3, 4, 5], "hoofdstuk": 6, "gebleven": {"hoofdstuk": 3, "tot": "ketel"}}, [6])
+	gelijk([_staat_op_de_deur(), Hoofd.achter_de_deur(), Hoofd.achter_de_deur(2)], [["baab", "toet"], 3, 6], "het is nu in verhaal 1")
+	_tik_midden(h.scherm.get_node("ander_verhaal"))
+	await _s(0.5)
+	_tik_midden(h.scherm.get_node("deur"))
+	await _speelt(6, "de deur van het andere verhaal")
+	await _klaar()
+
+## Mag de microfoon nog niet, dan komt het grote plaatje van Stip: daar steekt het bordje niet half onderuit.
+func test_het_bordje_en_de_microfoon() -> void:
+	await _twee({"klaar": [1, 2, 3, 4, 5], "hoofdstuk": 6}, [6])
+	Staat.gegevens["vlaggen"].erase("zonder_mic")
+	var echt: Script = Oor.get_script()
+	Oor.set_script(load("res://tests/nep_oor.gd"))
+	Oor.nu = "vraagt"
+	var s: Scherm = h.scherm
+	waar(s._bordje.visible and s.get_node("ander_verhaal").visible, "eerst hangt het er")
+	s._vraag_de_microfoon()
+	gelijk([s._mic.visible, s._bordje.visible, s.get_node("ander_verhaal").visible], [true, false, false], "naast het plaatje niet")
+	s._keus = "verder"
+	await _s(0.5)
+	Oor.set_script(echt)
+	await _klaar()
+
+## Van een uitgave waar verhaal 2 nog niet in zit merkt niemand iets.
+func test_verhaal_2_is_er_nog_niet() -> void:
+	await _twee({"klaar": [1, 2, 3, 4, 5], "hoofdstuk": 6}, [])
+	gelijk([_staat_op_de_deur(), Hoofd.verhaal_nu(), Hoofd.achter_de_deur()], [["baab", ""], 1, 1], "de deur is die van verhaal 1, en begint weer vooraan")
 	await _klaar()

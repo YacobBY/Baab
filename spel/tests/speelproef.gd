@@ -21,7 +21,7 @@ func _speel(h: Hoofd) -> Array:
 			fout("blijft hangen bij %s, wacht op %s" % [s["stap"], s["wacht"]])
 			return r.stappen
 		match s["wacht"]["soort"]:
-			"tik": r.wereld.getikt.emit(s["wacht"]["wat"])
+			"tik": (r.paneel if str(s["wacht"]["wat"]).begins_with("tas:") else r.wereld).getikt.emit(s["wacht"]["wat"])
 			"schrijf": if r.vlak != null and is_instance_valid(r.vlak): _schrijf(r.vlak)
 	fout("niet uitgespeeld: %s" % [h.regie.stappen])
 	return h.regie.stappen

@@ -35,6 +35,8 @@ func test_van_begin_tot_eind() -> void:
 	if await _wacht(func() -> bool: return r._boven.get_node_or_null("slot/verder") != null, "de knoppen"):
 		waar(not "die_komt_later" in zinnen, "er wordt niets beloofd: het verhaal is uit")
 		_tik_midden(r._boven.get_node("slot/verder"))
-		await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "terug naar de deur")
-		gelijk(h.scherm.get_node("raam5").hoe(), "open", "het vijfde raampje is open")
+		if Hoofd.is_er(6): await _wacht(func() -> bool: return h.regie != null and h.regie != r and h.regie.nummer == 6 and h.regie.paneel != null and not h._wisselt, "verhaal 2 begint")
+		else:                                                # in een uitgave met alleen verhaal 1 staat het kind weer voor de deur
+			await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "terug naar de deur")
+			gelijk(h.scherm.get_node("raam5").hoe(), "open", "het vijfde raampje is open")
 	await _eind()

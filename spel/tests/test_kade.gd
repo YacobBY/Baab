@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Proef
 ## De kade en de bootjes: kloppen de punten in kade.json met het beeld, en is er op elke plek ruimte?
-const DINGEN := ["zwerm", "torenlamp", "schildpad", "sloep", "paal", "meeuw", "poort", "poortbord", "stadsbord", "kruk", "pet", "kist", "krab", "krukbord", "heuveldeur"]
+const DINGEN := ["zwerm", "torenlamp", "schildpad", "sloep", "paal", "meeuw", "poort", "poortbord", "stadsbord", "kruk", "pet", "kist", "krab", "krukbord", "heuveldeur", "bankje", "schildpad_lager"]
+const LATER := ["krukbord", "heuveldeur", "bankje", "schildpad_lager"]      ## die zijn er pas als het verhaal ze neerzet
 const BEELDJES := ["poort#dicht", "poort#kier", "poort#open", "torenlamp#uit", "torenlamp#aan", "poortbord#licht", "stadsbord#licht", "meeuw#roept", "meeuw#vliegt0", "meeuw#vliegt1", "meeuw#glijdt",
-	"krukbord", "krukbord#licht", "heuveldeur#0", "heuveldeur#1", "heuveldeur#2"]
-const LADING := ["leeg", "doek", "verf", "thee", "bananen", "kist", "krab", "lucifers", "laarzen", "knijpers", "kussens", "nacht"]
+	"krukbord", "krukbord#licht", "heuveldeur#0", "heuveldeur#1", "heuveldeur#2", "bankje", "schildpad_lager#0", "schildpad_lager#duikt", "schildpad_lager#leeg"]
+const LADING := ["leeg", "doek", "verf", "thee", "bananen", "kist", "krab", "lucifers", "laarzen", "knijpers", "kussens", "nacht", "zusjes", "koffer", "bankje"]      ## de laatste drie uit bootjes2
 
 var kade: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://plekken/kade/kade.json"))
 
@@ -23,7 +24,8 @@ func test_alles_is_er() -> void:
 	for n: String in BEELDJES: waar(Platen.heeft_ding("kade", n), "beeldje " + n)
 	for l: String in LADING: for k in 4: waar(Platen.heeft("bootjes", "boot/%s#%d" % [l, k]), "bootje %s#%d" % [l, k])
 	waar(Platen.beeld("kade", "avond") != null, "de nacht")
-	gelijk(p["uitgangen"].map(func(u: Dictionary) -> Array: return [u["id"], u["naar"]]), [["plein", "plein"]], "door de poort kom je op het plein")
+	gelijk(p["uitgangen"].map(func(u: Dictionary) -> Array: return [u["id"], u["naar"]]), [["plein", "plein"], ["heuvel", "heuvel"]], "door de poort kom je op het plein, en in verhaal 2 op de heuvel")
+	gelijk(p["uitgangen"][0]["vlak"], p["uitgangen"][1]["vlak"], "het is dezelfde poort")
 
 func test_tikvlakken() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640)]:
@@ -32,7 +34,7 @@ func test_tikvlakken() -> void:
 		var v: Dictionary = w.vlakken()
 		for a: String in v:
 			waar(v[a].size.x >= 48.0 and v[a].size.y >= 48.0, "%s is groot genoeg: %s" % [a, v[a].size])
-			for b: String in v: if a < b and not "uitgang:plein" in [a, b]: waar(not v[a].intersects(v[b]), "%s en %s liggen niet over elkaar" % [a, b])
+			for b: String in v: if a < b and not ("uitgang:plein" in [a, b] or "uitgang:heuvel" in [a, b]): waar(not v[a].intersects(v[b]), "%s en %s liggen niet over elkaar" % [a, b])
 		ruim_op()
 
 ## Op elke staplek past een konijn, met Stip ernaast, allebei goed te zien; en bij de poort blijft het bord vrij.
@@ -93,14 +95,43 @@ func test_later() -> void:
 	var h := await hoofd()
 	var w := await h.ga("wereld", {"plek": "kade", "speler": "", "maatje": ""})
 	var midden := _v(kade["borden"]["kruk"]["midden"])
-	for id: String in ["krukbord", "heuveldeur"]: gelijk(_beeld(Platen.ding("kade", w.ding(id)["naam"])).get_used_rect().size, Vector2i.ZERO, id + " is er nog niet")
+	for id: String in LATER: waar(not w.vlakken().has("ding:" + id), id + " is nog niet aan te tikken")
+	for id: String in LATER: gelijk(_beeld(Platen.ding("kade", w.ding(id)["naam"])).get_used_rect().size, Vector2i.ZERO, id + " is er nog niet")
 	gelijk(w._los_ding(midden), "", "niets aan te tikken boven de lage muur")
 	w.zet_beeld("krukbord", "krukbord")
 	w.zet_beeld("heuveldeur", "heuveldeur", true)
 	gelijk(w._los_ding(midden), "krukbord", "nu hangt het bord er")
+	gelijk(w._wat(w.op_scherm(midden)), "ding:krukbord", "en een tik erop is voor dat bord, en niet voor de toren erachter")
 	gelijk(w.ding("heuveldeur")["lus"].size(), 3, "en de deur op de heuvel glimt")
 	var bord: Rect2 = w.vlak_van("krukbord")
 	waar(absf(bord.get_center().x - w.ding("kruk")["px"].x) < 12.0 and bord.end.y < w.vlak_van("stadsbord").end.y, "het hangt boven zijn kruk: %s" % bord)
+	ruim_op()
+
+## Wat er voor verhaal 2 bij kwam. Het schildpadje zit een raam lager in dezelfde toren, en er is er altijd maar een aan te tikken. Het bankje staat naast de kruk: niet voor Nabil, en niet
+## voor een bord of de poort.
+func test_verhaal_2() -> void:
+	var h := await hoofd()
+	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
+	w.zet_beeld("schildpad", "niets")
+	w.zet_beeld("schildpad_lager", "schildpad_lager", true)
+	gelijk(w.ding("schildpad_lager")["lus"].size(), 7, "hij knippert af en toe")
+	waar(not w.vlakken().has("ding:toren") and w.vlakken().has("ding:schildpad_lager"), "een tik op de toren is nu voor het schildpadje eronder")
+	await w.speel_grapje("schildpad_lager")
+	var raam: Rect2 = w.vlak_van("schildpad_lager")
+	waar(absf(raam.get_center().x - kade["toren"]["raam"][0]) < 2.0 and raam.position.y > kade["toren"]["raam"][1] + 12.0 and raam.end.y < 96.0, "een raam lager in de toren: %s" % raam)
+	w.zet_beeld("bankje", "bankje")
+	w.zet_dier({"id": "nabil", "plaat": "nabil@kruk", "staplek": "nabil_kruk"})
+	for id: String in ["noera", "yara"]: w.zet_dier({"id": id, "plaat": id, "staplek": id + "_kade"})
+	await beelden(3)
+	var bank: Rect2 = w.vlak_van("bankje")
+	waar(Rect2(0, 52, 270, 232).encloses(bank), "het hele bankje is ook op een tablet te zien: %s" % bank)
+	for b: String in ["poort", "stad", "kruk"]:
+		var q: Dictionary = kade["borden"][b]
+		var bord := Rect2(_v(q["midden"]) - Vector2(q["breed"], q["hoog"]) / 2.0, Vector2(q["breed"], q["hoog"]))
+		waar(not bank.intersects(bord), "het bankje staat niet voor het bord van de " + b)
+		for id: String in ["noera", "yara"]: waar(not w.dier(id).vlak().intersects(bord), "%s staat niet voor het bord van de %s" % [id, b])
+	waar(w.dier("nabil").z_index > w.ding("bankje")["s"].z_index and w.dier("maatje").z_index > w.ding("bankje")["s"].z_index, "Nabil en Stip zitten er niet achter")
+	for id: String in ["noera", "yara"]: for wie: String in ["speler", "maatje"]: waar(not w._bezet(w.dier(wie).voet(), [w.dier("speler"), w.dier("maatje"), w.dier("nabil")]), "%s heeft de ruimte naast %s" % [wie, id])
 	ruim_op()
 
 ## Van dichtbij past het hele bord van Nabil in beeld, ook boven de balk van een tablet.

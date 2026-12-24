@@ -15,12 +15,15 @@ func test_klanken_zijn_die_van_de_woorden() -> void:
 			var l: Dictionary = w["letters"][h["letters"][0]]
 			var lang: bool = h["letters"].size() == 2
 			if not str(l["zegt"]).begins_with("stuk_"): continue
-			var k := Schrift.klank(l["wie"], lang)
-			gezien[k["latijn"]] = true
-			gelijk([k["latijn"], k["hokjes"][0]["klank"], k["letters"][0]["zegt"]], [h["tekst"], h["klank"], l["zegt"]], "%s in %s" % [h["tekst"], id])
+			var k := Schrift.klank(l["wie"], lang, Schrift.klinker(w, h["letters"][0]))
+			gezien[k["hokjes"][0]["klank"]] = true
+			gelijk([k["latijn"], k["hokjes"][0]["klank"], k["letters"][0]["zegt"], Schrift.zegt_hier(k, 0)], [h["tekst"], h["klank"], l["zegt"], Schrift.zegt_hier(w, h["letters"][0])], "%s in %s" % [h["tekst"], id])
 			waar(k["teken"] in w["teken"], "%s staat zo in %s" % [k["teken"], w["teken"]])
-			if lang: gelijk(k["letters"].map(func(q: Dictionary) -> String: return q["vorm"]), h["letters"].map(func(i: int) -> String: return w["letters"][i]["vorm"]), "dezelfde vormen als in " + id)
-	gelijk(gezien.keys().size(), 3, "gezien: %s" % [gezien.keys()])
+			if lang: gelijk([k["letters"][1]["zegt"], Schrift.zegt_hier(k, 1)], [w["letters"][h["letters"][1]]["zegt"], Schrift.zegt_hier(w, h["letters"][1])], "wat de letter zegt die hem lang maakt, in " + id)
+			if lang and l["vorm"] == k["letters"][0]["vorm"]: gelijk(k["letters"].map(func(q: Dictionary) -> String: return q["vorm"]), h["letters"].map(func(i: int) -> String: return w["letters"][i]["vorm"]), "dezelfde vormen als in " + id)
+	var klanken := gezien.keys()
+	klanken.sort()
+	gelijk(klanken, ["stuk_ba", "stuk_baa", "stuk_daa", "stuk_ja", "stuk_jaa", "stuk_na", "stuk_naa", "stuk_noeoe", "stuk_ra", "stuk_raa", "stuk_rie", "stuk_toeoe"], "gezien")
 	gelijk(["ba", "baa", "na", "naa", "ra", "raa"].filter(func(k: String) -> bool: return not ResourceLoader.exists("res://stem/ar/stuk_%s.ogg" % k)), [], "van elke klank van verhaal 1 is er een stem")
 
 func test_een_theedrinker_houdt_alif_niet_vast() -> void:

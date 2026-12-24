@@ -19,9 +19,10 @@ func _in_vak(buiten: Rect2, binnen: Rect2) -> bool: return buiten.grow(0.6).encl
 
 # ------------------------------------------------------------------ de ballon
 
-## Elke zin uit het verhaal past, op elk scherm: hoogstens twee regels, en de ballon rekt niet uit over de tas.
+## Elke zin uit het verhaal past, op elk scherm: hoogstens twee regels, en op een korte telefoon een enkele keer drie. De ballon rekt nooit uit over de tas.
 func test_elke_zin_past_in_de_ballon() -> void:
 	var zinnen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"]
+	var drie := {}
 	for maat: Vector2i in SCHERMEN:
 		var r := await _toneel(maat)
 		var p := r.paneel
@@ -29,12 +30,15 @@ func test_elke_zin_past_in_de_ballon() -> void:
 			p.zeg("stip", "blij", Zinnen.tekst(id))
 			gelijk(p.tekst(), Zinnen.tekst(id), "wat er staat is de zin zelf")
 			await beelden()
-			waar(p._tekst.get_line_count() <= 2 and p._ballon.size == p._ballon.custom_minimum_size, "%s, %s: %d regels, de ballon is %s in plaats van %s" % [maat, id, p._tekst.get_line_count(), p._ballon.size, p._ballon.custom_minimum_size])
-		for klank: String in ["naa… r", "marhaban", "anaa hoenaa", "jaa salaam", "jaa baabaa", "sjoekran"]:
+			var regels := p._tekst.get_line_count()
+			if regels > 2: drie[id] = true
+			waar(regels <= (3 if Paneel.soort(maat.x, p.vrij) == "kort" else 2) and p._ballon.size == p._ballon.custom_minimum_size, "%s, %s: %d regels, de ballon is %s in plaats van %s" % [maat, id, regels, p._ballon.size, p._ballon.custom_minimum_size])
+		for klank: String in ["naa… r", "marhaban", "anaa hoenaa", "jaa salaam", "jaa baabaa", "sjoekran", "ahlan wasahlan", "anaa noeraa", "anaa jaaraa"]:
 			p.zeg_klank(klank)
 			await beelden()
 			waar(p._tekst.get_line_count() == 1 and p._ballon.size == p._ballon.custom_minimum_size, "%s: '%s' op een regel" % [maat, klank])
 		await _einde()
+	waar(drie.size() < 8, "drie regels blijft een uitzondering: %s" % [drie.keys()])
 
 func test_een_nieuwe_regel_begint_na_een_punt() -> void:
 	gelijk(Paneel.breek("Zie je die lange paal? Tik erop!", 320.0, 30), "Zie je die lange paal?\nTik erop!", "na een vraag begint de volgende zin op een nieuwe regel")

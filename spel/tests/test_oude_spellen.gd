@@ -75,6 +75,6 @@ func test_een_kapot_bestand() -> void:
 		d["gebleven"][q[0]] = q[1]
 		_open(JSON.stringify(d))
 		gelijk([Staat.gegevens["gebleven"], Staat.gegevens["thuis"]], [{}, heel["thuis"]], "waar het kind was klopt niet (%s): dan begint dat hoofdstukje opnieuw, en de rest is er nog" % q[0])
-	_open(HALF.replace('"versie":1', '"versie":7,"iets_nieuws":{"x":[1]}').replace('"klaar":[1,2]', '"klaar":[1,2,3,4,5,6,7]').replace('"hoofdstuk":3,"instell', '"hoofdstuk":8,"instell').replace('"hoofdstuk":3,"tot"', '"hoofdstuk":7,"tot"'))
-	gelijk([Staat.gegevens["iets_nieuws"], Hoofd.achter_de_deur()], [{"x": [1.0]}, 1], "van een latere uitgave: wat hier niet is blijft staan, en de deur gaat naar iets wat er wel is")
+	_open(HALF.replace('"versie":1', '"versie":7,"iets_nieuws":{"x":[1]}').replace('"klaar":[1,2]', '"klaar":%s' % [range(1, 98)]).replace('"hoofdstuk":3,"instell', '"hoofdstuk":99,"instell').replace('"hoofdstuk":3,"tot"', '"hoofdstuk":98,"tot"'))
+	gelijk([Staat.gegevens["iets_nieuws"], Hoofd.is_er(Hoofd.achter_de_deur())], [{"x": [1.0]}, true], "van een latere uitgave: wat hier niet is blijft staan, en de deur gaat naar iets wat er wel is")
 	Staat.begin_opnieuw()

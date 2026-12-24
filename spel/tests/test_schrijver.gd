@@ -3,20 +3,22 @@ extends Proef
 ## De streken, het oordeel (kern/schrijver.gd) en het tekenvlak (ui/tekenvlak.gd). De metingen hebben vaste lotingen: ze worden rood als iemand het oordeel
 ## strenger of slordiger maakt. De getallen staan bij elke meting.
 
-const LETTERS := ["alif_los", "alif_eind", "baa_los", "baa_begin", "noen_los", "noen_begin", "raa_los", "streepje_boven", "taa_los", "thaa_los", "zaaj_los", "taa_begin", "thaa_begin", "jaa_begin"]
-## Vormen die in dit spel (nog) geen letter zijn, uit de hand getekend: ajn, sien, saad, waaw, miem, haa; een zeven, een kruis en een plus.
+const LETTERS := ["alif_los", "alif_eind", "baa_los", "baa_begin", "noen_los", "noen_begin", "raa_los", "streepje_boven", "taa_los", "thaa_los", "zaaj_los", "taa_begin", "thaa_begin", "jaa_begin",
+	"baa_midden", "noen_midden", "taa_midden", "thaa_midden", "jaa_midden", "raa_eind", "waaw_los", "waaw_eind", "daal_los", "daal_eind", "dhaal_los", "jaa_los", "jaa_eind", "krul_boven", "istreepje_onder"]
+## Vormen die in dit spel (nog) geen letter zijn, uit de hand getekend: ajn, sien, saad, miem, haa; een zeven, een kruis en een plus.
 const VREEMD := ["75,90 35,95 25,65 60,50 | 15,20 10,-30 50,-55 90,-45", "150,55 140,10 125,50 | 112,10 98,50 | 95,-10 50,-35 8,-10 8,30", "90,20 130,60 165,40 150,5 90,5 | 85,25 | 80,-30 45,-38 8,-10 8,30",
-	"60,45 40,65 22,42 48,30 60,45 | 55,0 10,-35", "60,40 40,62 18,42 40,22 60,40 | 40,22 18,15 12,-60", "50,80 90,40 50,5 12,35 50,80", "10,120 80,120 | 30,0", "0,100 | 100,0 / 0,0 | 100,100", "50,100 | 50,0 / 0,50 | 100,50"]
+	"60,40 40,62 18,42 40,22 60,40 | 40,22 18,15 12,-60", "50,80 90,40 50,5 12,35 50,80", "10,120 80,120 | 30,0", "0,100 | 100,0 / 0,0 | 100,100", "50,100 | 50,0 / 0,50 | 100,50"]
 
 func _deel(goed: int, van: int) -> float: return 100.0 * goed / maxi(van, 1)
 func _broer(a: String, b: String) -> bool: return Schrijver.familie(a) == Schrijver.familie(b) and a != b
 
 # ------------------------------------------------------------------ de streken
 
-func test_wat_verhaal_1_nodig_heeft() -> void:
+func test_wat_verhaal_1_en_2_nodig_hebben() -> void:
 	gelijk(Schrijver.tekens().size(), LETTERS.size(), "aantal")
 	for t: String in LETTERS: waar(Schrijver.bron().has(t), "geen streken voor " + t)
-	for q: Array in [["alif_los", 0, ""], ["raa_los", 0, ""], ["baa_los", 1, "onder"], ["noen_los", 1, "boven"], ["taa_los", 2, "boven"], ["thaa_los", 3, "boven"], ["zaaj_los", 1, "boven"], ["baa_begin", 1, "onder"], ["noen_begin", 1, "boven"], ["jaa_begin", 2, "onder"]]:
+	for q: Array in [["alif_los", 0, ""], ["raa_los", 0, ""], ["baa_los", 1, "onder"], ["noen_los", 1, "boven"], ["taa_los", 2, "boven"], ["thaa_los", 3, "boven"], ["zaaj_los", 1, "boven"], ["baa_begin", 1, "onder"], ["noen_begin", 1, "boven"], ["jaa_begin", 2, "onder"],
+			["baa_midden", 1, "onder"], ["noen_midden", 1, "boven"], ["taa_midden", 2, "boven"], ["jaa_midden", 2, "onder"], ["raa_eind", 0, ""], ["waaw_los", 0, ""], ["waaw_eind", 0, ""], ["daal_los", 0, ""], ["daal_eind", 0, ""], ["dhaal_los", 1, "boven"], ["jaa_los", 2, "onder"], ["jaa_eind", 2, "onder"]]:
 		var p := Schrijver.puntjes(q[0])
 		gelijk(p.size(), q[1], "puntjes van " + q[0])
 		for x in p: gelijk("boven" if Schrijver.is_boven(x, Schrijver.romp(q[0])) else "onder", q[2], "plek van " + q[0])
@@ -456,6 +458,48 @@ func test_een_halve_letter_wacht_niet_eeuwig() -> void:
 	v.free()
 	ruim_op()
 
+## Een kind dat bij het stuk dat gloeit steeds hetzelfde doet zit niet vast: na een paar keer waait het weg, en daarna komt er meer hulp.
+func test_een_stuk_dat_blijft_missen() -> void:
+	await hoofd()
+	for t: String in ["baa_los", "waaw_eind"]:
+		var v := _vlak(Schrijver.letter(t), Schrijver.vorm(t), "pijlen")
+		var l := Schrijver.romp(t)[0]
+		var n := 0
+		while v.stand()["hulp"] != "gleuf" and n < 20:
+			n += 1
+			_schrijf(v, [l.slice(0, l.size() * 2 / 3)])
+			_wacht(v, 2.5)
+		waar(n < 12, "%s: na %d keer is er meer hulp: %s" % [t, n, v.stand()])
+		v.free()
+	ruim_op()
+
+## Het begint met een streep dwars door het begin, zoals speel.mjs --mis: daarna schrijft het de letter gewoon.
+func test_eerst_een_streep_dwars() -> void:
+	await hoofd()
+	for t: String in LETTERS: for hulp: String in ["pijlen", "hoofd"]:
+		var v := _vlak(Schrijver.letter(t), Schrijver.vorm(t), hulp)
+		var n := 0
+		var s := 0.0
+		while v.stand()["fase"] != "af" and n < 80:
+			n += 1
+			if v.zet().is_empty():
+				_wacht(v, 0.3)
+				s += 0.3
+				continue
+			var h := _haal(v)
+			if n == 1:
+				var dwars := (h[1] - h[0]).normalized().orthogonal() * 24.0
+				_schrijf(v, [PackedVector2Array([h[0] - dwars, h[0] + dwars])])
+				_wacht(v, 2.5)
+				s += 2.5
+				continue
+			_schrijf(v, [h])
+			_wacht(v, 0.15)
+			s += 0.15
+		waar(v.stand()["fase"] == "af" and s < 25.0, "%s, %s: klaar na %.0f tellen: %s" % [t, hulp, s, v.stand()])
+		v.free()
+	ruim_op()
+
 ## "Stip!" hoort bij een lichtje dat goed ligt, en niet bij een dat zo weer opzweeft.
 func test_klopt_wat_er_ligt() -> void:
 	await hoofd()
@@ -511,16 +555,23 @@ func test_zet_schrijft_elke_letter() -> void:
 				_wacht(v, 0.3)
 				continue
 			gelijk(v.zet(), {"sleep": ["pen_van", "pen_naar"]}, "een haal")
-			var w := v.vlakken()
-			_schrijf(v, [v._op_vlak().affine_inverse() * PackedVector2Array([w["pen_van"].get_center(), w["pen_naar"].get_center()])])
+			_schrijf(v, [_haal(v)])
 		gelijk(_zei.slice(-1), ["klaar %s %s 1" % [Schrijver.letter(t), hulp]], "%s, %s, in %d halen: %s" % [t, hulp, n, v.stand()])
 		v.free()
 	ruim_op()
 
+## De haal die de proefspeler nu trekt, zoals speel.mjs dat doet: van pen_van langs pen_1, pen_2 ... naar pen_naar.
+func _haal(v: TekenVlak) -> PackedVector2Array:
+	var w := v.vlakken()
+	var uit := PackedVector2Array([w["pen_van"].get_center()])
+	for n in range(1, w.size() - 1): uit.append(w["pen_%d" % n].get_center())
+	uit.append(w["pen_naar"].get_center())
+	return v._op_vlak().affine_inverse() * uit
+
 ## Ook op een klein tekenvlak (in de lucht, onder de zeilen). Houdt een haal daar te vroeg op, dan gloeit het stuk dat mist, en dat trekt de proefspeler na: hij begint niet opnieuw.
 func test_zet_op_een_klein_vlak() -> void:
 	await hoofd()
-	for t: String in ["alif_los", "baa_los", "noen_los", "raa_los"]: for maat: Vector2 in [Vector2(300, 200), Vector2(300, 220), Vector2(320, 260), Vector2(380, 330)]:
+	for t: String in ["alif_los", "baa_los", "noen_los", "raa_los", "taa_los", "waaw_los", "daal_los", "jaa_los"]: for maat: Vector2 in [Vector2(300, 200), Vector2(300, 220), Vector2(320, 260), Vector2(380, 330)]:
 		var v := _vlak(Schrijver.letter(t), "los", "pijlen", maat)
 		var n := 0
 		var s := 0.0
@@ -530,8 +581,7 @@ func test_zet_op_een_klein_vlak() -> void:
 				_wacht(v, 0.3)
 				s += 0.3
 				continue
-			var w := v.vlakken()
-			_schrijf(v, [v._op_vlak().affine_inverse() * PackedVector2Array([w["pen_van"].get_center(), w["pen_naar"].get_center()])])
+			_schrijf(v, [_haal(v)])
 			_wacht(v, 0.15)
 			s += 0.15
 		gelijk(_zei.slice(-1), ["klaar %s pijlen 1" % Schrijver.letter(t)], "%s op %s: %s" % [t, maat, v.stand()])

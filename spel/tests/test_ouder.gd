@@ -22,6 +22,24 @@ func test_wat_er_geteld_is() -> void:
 		for k in s._lijst.get_children(): waar((k as Control).size.x <= maat.x, "past in de breedte: %s" % k)
 		ruim_op()
 
+## Zit het tweede verhaal erin, dan staat er ook wat dat leert, met de namen van de twee nieuwe klinkertekens. Zit het er niet in, dan noemt de bladzijde het niet.
+func test_het_tweede_verhaal() -> void:
+	for er: bool in [true, false]:
+		Hoofd.boek = {6: "res://tests/nep/hoofdstuk6.gd" if er else "res://tests/nep/nog_niet.gd"}
+		var h := await hoofd()
+		if er:
+			Staat.gegevens["geteld"] = {"keer_5": 1.0, "duur_5": 60.0, "keer_6": 2.0, "duur_6": 185.0}
+			Staat.gegevens["geschreven"] = {"waaw": {"gleuf": 1.0}, "krul": {"gleuf": 1.0, "hoofd": 1.0}, "istreepje": {"pijlen": 1.0}}
+		var s: Scherm = await h.ga("ouder")
+		await beelden(3)
+		var t := "\n".join(_teksten(s))
+		for q: String in ["Taa, Waaw, Daal en Jaa", "damma", "kasra", "Rana, Nabil, Noera, Yara en de tuinman: VoxCPM2", "Hoofdstukje 5: 1 keer", "Verhaal 2, hoofdstukje 1: 2 keer gespeeld, de laatste keer in 3 minuten", "Waaw: 1 keer geschreven.", "Het krulletje: 2 keer geschreven, waarvan 1 uit het hoofd.", "Het streepje eronder: 1 keer geschreven."]:
+			gelijk(q in t, er, "tweede verhaal %s: %s" % ["erin" if er else "nog niet", q])
+		waar("fatha" in t and ("Baba, Rana en Nabil:" in t) != er, "en wat er over het eerste staat blijft")
+		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
+		ruim_op()
+	Hoofd.boek = {}
+
 func _muis(p: Vector2, neer: bool) -> void:
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT

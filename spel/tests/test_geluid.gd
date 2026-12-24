@@ -38,8 +38,9 @@ func test_alles_is_er() -> void:
 	for naam: String in Geluid.OOK: waar(Geluid.bestaat(naam), "andere naam " + naam)
 	var gevraagd := "tik tinkel plop zwiep glinster ster blaadjes hint vondst tas_in plons plonsje meeuw klop krak deur trippel hoeven stap_steen stap_hout touw blad glans stof poef giechel brom letter_alif letter_baa letter_noen letter_raa lichtje_vlieg lichtje_land lichtje_op poort_open poort_dicht bootje_vaart bootje_aan doek deur_titel film_nacht film_uit film_vlucht film_ochtend einde"
 	gevraagd += " toeter_pfff toeter_kort toeter_lang ketel_rammel ketel_fluit ketel_vol fontein_spuit lucifer vuur_aan roets luik_open luik_dicht kast_open wapper snurk blub slurf kwast_streek papier thee_schenk roepbord_dreun lantaarn lichtjes_sliert deur_schuur poort_toe hap gaap"
+	gevraagd += " letter_taa letter_waaw letter_daal letter_jaa veeg druppel groeit gieten splasj klimop_valt plop_los jojo klep vuur_uit glazen koe kikker"
 	for naam in gevraagd.split(" "): waar(Geluid.bestaat(naam), naam)
-	for naam in "zee plein binnen dak nacht".split(" "): waar(Geluid._laag.ronden.has(naam), "de laag " + naam)
+	for naam in "zee plein binnen dak nacht heuvel tuin vuurtje".split(" "): waar(Geluid._laag.ronden.has(naam), "de laag " + naam)
 	for naam: String in Geluid._laag.ronden: waar(ResourceLoader.exists("res://geluid/sfeer/%s.ogg" % naam), "het bestand van de laag " + naam)
 	for id: String in Platen.plekken():
 		var p := Platen.plek(id)
@@ -332,4 +333,38 @@ func test_wie_wacht_komt_precies_een_keer_verder() -> void:
 	af.sort()
 	gevraagd.sort()
 	gelijk(af, gevraagd, "elke stem een keer klaar")
+	_eind()
+
+## Een vuurtje knettert over de nacht heen, zonder gat, tot het uit is. De nacht zelf merkt er niets van.
+func test_een_lus_over_de_plek_heen() -> void:
+	await _begin()
+	Geluid.sfeer("nacht")
+	Geluid.lus("vuurtje", 3.0)
+	loop(3.0)
+	var l = Geluid._lus
+	gelijk([l.wat, l.luid, Geluid._laag.wat, Geluid._laag.luid], ["vuurtje", 1.0, "nacht", 1.0], "allebei te horen")
+	gelijk(l.db, Geluid._laag.db + 3.0, "iets harder dan de nacht")
+	var keer := [0]
+	var tel := func(naam: String, _db: float) -> void: keer[0] += 1 if naam == "sfeer/vuurtje" else 0
+	Geluid.begint.connect(tel)
+	loop(Geluid._laag.ronden["vuurtje"] * 2.0 + 0.5)
+	Geluid.begint.disconnect(tel)
+	gelijk(keer[0], 2, "het begint elke ronde opnieuw, terwijl het oude nog uitklinkt")
+	Geluid.demp(true)
+	loop(0.5)
+	gelijk(l.luid, 0.0, "luistert het oor, dan is het stil")
+	Geluid.demp(false)
+	loop(2.0)
+	gelijk(l.luid, 1.0, "en daarna is het er weer")
+	Geluid.lus("")
+	loop(1.5)
+	gelijk([l.wat, Geluid._laag.wat], ["", "nacht"], "uit, en de nacht gaat door")
+	Geluid.lus("vuurtje")
+	loop(1.5)
+	Geluid.stop_geluidjes()
+	loop(1.5)
+	gelijk(l.wat, "", "stopt het verhaal, dan stopt het vuurtje")
+	Geluid.lus("bestaat_niet")
+	gelijk(Geluid._lus_wil, "", "wat er niet is blijft stil")
+	Geluid.mist.erase("bestaat_niet")
 	_eind()

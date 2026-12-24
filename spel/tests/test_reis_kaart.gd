@@ -5,6 +5,12 @@ extends Speelproef
 
 const Nep := preload("res://tests/nep/nepplekken.gd")
 
+## Alle plekken zijn open. Liggen er twee uitgangen op een plaats (de poort op de kade: het plein of de heuvel), dan kent dit kind van die twee alleen waar het nu heen wil.
+func _ken(r: Regie, er: Dictionary, plek: String, u: Dictionary) -> void:
+	var tweeling: Array = Platen.plek(plek)["uitgangen"].filter(func(q: Dictionary) -> bool: return q["id"] != u["id"] and q["vlak"] == u["vlak"]).map(func(q: Dictionary) -> String: return q["naar"])
+	r.plekken.clear()
+	for p: String in er: if not p in tweeling: r.plekken[p] = func() -> void: pass
+
 func test_overal_heen_en_terug() -> void:
 	var er := Platen.plekken()
 	Hoofd.boek = {2: "res://tests/nep/hoofdstuk3.gd"}
@@ -14,9 +20,9 @@ func test_overal_heen_en_terug() -> void:
 		await _tot(h, func() -> bool: return h.regie.wachten.wacht_nu)
 		Nep.ruim_op()                                        # vanaf hier de echte plekken
 		var r: Regie = h.regie
-		for p: String in er: r.plekken[p] = func() -> void: pass
 		for plek: String in er:
 			for u: Dictionary in Platen.plek(plek)["uitgangen"]:
+				_ken(r, er, plek, u)
 				if er.has(u["id"]): gelijk(u.get("naar", ""), u["id"], "%s: de uitgang %s zegt waar hij heen gaat" % [plek, u["id"]])
 				if not er.has(u.get("naar", "")): continue
 				waar(u["id"] in er[plek]["uitgangen"], "%s: de uitgang %s staat ook in plekken/index.json" % [plek, u["id"]])
@@ -46,13 +52,13 @@ func test_dicht_en_open() -> void:
 	await _tot(h, func() -> bool: return h.regie.wachten.wacht_nu)
 	Nep.ruim_op()
 	var r: Regie = h.regie
-	for p: String in er: r.plekken[p] = func() -> void: pass
 	var gezegd := [""]
 	var hoor := func(id: String) -> void: gezegd[0] = id
 	Geluid.stem_klaar.connect(hoor)
 	for plek: String in er:
 		for u: Dictionary in Platen.plek(plek)["uitgangen"]:
 			if not er.has(u.get("naar", "")): continue
+			_ken(r, er, plek, u)
 			await r.reis.ga(plek)
 			var deuren: Array = r.wereld.vlakken().keys().filter(func(k: String) -> bool: return k.begins_with("ding:") and r.wereld.uitgang_van(k.trim_prefix("ding:")) == u["id"])
 			for k: String in deuren + ["uitgang:" + u["id"]]:

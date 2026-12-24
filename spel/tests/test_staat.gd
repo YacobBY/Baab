@@ -110,3 +110,42 @@ func test_de_opslag_doet_het_weer() -> void:
 	waar(FileAccess.file_exists(Staat.BESTAND), "er staat weer een bestand")
 	gelijk(JSON.parse_string(FileAccess.get_file_as_string(Staat.BESTAND)).get("tas"), ["kwast"], "met alles erin")
 	DirAccess.remove_absolute(pad)
+
+## De proefspeler begint waar hij eerder was: wat hij bewaarde kwam door JSON, en daar is elk getal een kommagetal.
+func test_verder_waar_de_proefspeler_was() -> void:
+	Staat.begin_opnieuw()
+	Staat.begin_van(6)
+	Staat.uit(5)
+	Staat.leg_vast({"hoofdstuk": 6, "tot": "bootjes", "af": ["bootjes"], "plek": "heuvel", "tas": ["kwast"], "thuis": ["baa"], "s": 12.5})
+	var was: Dictionary = JSON.parse_string(JSON.stringify(Staat.gegevens))
+	Staat.begin_opnieuw()
+	Staat.neem(was)
+	gelijk([Staat.gegevens["gebleven"]["tot"], Staat.waar_verder(), 5 in Staat.gegevens["klaar"], Staat.gegevens["hoofdstuk"]], ["bootjes", 6, true, 6], "alles is er weer")
+	Staat.neem({"tas": 5, "klaar": [1.0]})
+	gelijk([Staat.tas, Staat.gegevens["klaar"]], [[], [1]], "en wat er vreemd uitziet niet")
+	Staat.begin_opnieuw()
+
+## Verhaal 2: hoofdstukje 6 tot en met 10. Wat er al is staat in docs/VERHAAL-2.md, en welke klinkertekens het kind kent.
+func test_het_tweede_verhaal() -> void:
+	gelijk(range(1, 11).map(func(nr: int) -> int: return Staat.verhaal(nr)), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2], "elk vijf hoofdstukjes")
+	Staat.begin_opnieuw()
+	var tekens: Array = []
+	for nr in range(1, 11):
+		Staat.begin_van(nr)
+		tekens.append(Staat.tekens())
+		waar(Staat.tas.size() <= 3, "%d: hoogstens drie spullen in de tas" % nr)
+	gelijk(tekens, [[], [], [], ["streepje"], ["streepje"], ["streepje"], ["streepje", "krul"], ["streepje", "krul"], ["streepje", "krul"], ["streepje", "krul", "istreepje"]], "de tekens, per hoofdstukje")
+	gelijk([Staat.gegevens["thuis"], Staat.tas], [["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa"], ["kwast", "briefje"]], "in 10 zijn er acht letters thuis")
+	Staat.begin_van(6)
+	Staat.schreef("krul", "gleuf")
+	gelijk(Staat.tekens(), ["streepje", "krul"], "een teken dat het kind net schreef kent het")
+	Staat.begin_van(4)
+	gelijk(Staat.tekens(), ["streepje"], "maar in het eerste verhaal is er alleen het streepje")
+	Staat.gegevens["planten"] = {"1": {"wie": "noen", "lijnen": ["1,2 3,4"]}}
+	Staat.begin_van(8)
+	waar(Staat.gegevens.has("planten"), "de planten blijven staan")
+	Staat.begin_van(7)
+	waar(not Staat.gegevens.has("planten"), "tot het kind ze opnieuw laat groeien")
+	for q: Array in [[{"1": {"wie": "noen", "lijnen": ["1,2 3,4"]}, "los": {"wie": "taa", "lijnen": []}}, true], [{"1": 5}, false], [{"1": {"wie": 3}}, false], [{"1": {"wie": "noen", "lijnen": [[1]]}}, false]]:
+		gelijk(Staat._past(q[0], Staat.HOORT["planten"]), q[1], "planten uit een bestand: %s" % [q[0]])
+	Staat.begin_opnieuw()

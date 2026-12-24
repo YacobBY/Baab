@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Speelproef
+## Het slot vanaf verhaal 2: acht letters in twee rijen, op elke plek die er is en op elke maat. Van rechts naar links zoals op de tas, en voor niemand.
+
+const Nep := preload("res://tests/nep/nepplekken.gd")
+const HIER_EINDIGT_HET := ["heuvel", "tuin", "tuinhuis"]      ## op deze plekken mag er nooit iemand achter een letter staan; ergens anders alleen als er boven zijn kop geen plaats is
+const MATEN: Array[Vector2i] = [Vector2i(360, 640), Vector2i(360, 780), Vector2i(390, 844), Vector2i(480, 640), Vector2i(768, 1024)]
+
+var _lijnen := {}                                            ## "taa 44" -> punten op de lijn van die letter
+
+func _tot(h: Hoofd, f: Callable) -> void:
+	for i in 400:
+		await beelden()
+		if h.regie.paneel != null and not h._wisselt and f.call(): return
+	fout("dat komt niet: %s" % [h.regie.stand()])
+
+## Een hoofdstukje van verhaal 2, met de echte plekken: de proef zegt zelf wie waar staat.
+func _begin(maat: Vector2i) -> Regie:
+	var h := await hoofd(maat)
+	h.speel(2)
+	await _tot(h, func() -> bool: return h.regie.wachten.wacht_nu)
+	Nep.ruim_op()
+	h.regie.wachten.wacht_nu = false
+	return h.regie
+
+## Staan er op deze plek paren voor de zusjes, dan staan die er ook.
+func _zet(r: Regie, plek: String, waar_: String) -> void:
+	var staan: Dictionary = Platen.plek(plek)["staan"]
+	r.reis.dieren.clear()
+	if waar_.begins_with("noera_") and staan.has(waar_.replace("noera_", "yara_")): r.zet("zusjes", "%s/%s" % [plek, waar_.trim_prefix("noera_")])
+	else: r.zet("nabil", "%s/%s" % [plek, waar_], {"plaat": PratendPortret.plaat("nabil")})
+
+func test_twee_rijen_voor_niemand() -> void:
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk3.gd"}
+	for maat in MATEN:
+		var r := await _begin(maat)
+		for plek: String in Platen.plekken():
+			var staan: Array = Platen.plek(plek)["staan"].keys().filter(func(s: String) -> bool: return not s.begins_with("stip_") and not s.begins_with("yara_") and not s in ["speler", "maatje"])
+			for n in staan.size():
+				var nr := 6 + n % 5
+				r.nummer = nr
+				Staat.begin_van(nr)
+				if nr == 6: Staat.gegevens["thuis"] += ["waaw", "taa"]      # wie Waaw eerst schreef
+				if nr == 9: Staat.gegevens["thuis"] += ["jaa"]
+				if nr in [8, 10]:                                            # ... en dan staat hij de rest van het verhaal voor Taa
+					var thuis: Array = Staat.gegevens["thuis"]
+					var bij := thuis.find("taa")
+					thuis.remove_at(bij)
+					thuis.insert(bij + 1, "taa")
+				r._stap = ""
+				_zet(r, plek, staan[n])
+				await r.reis.ga(plek)
+				r.slot()
+				await _tot(Hoofd.nu, func() -> bool: return r._boven.get_node_or_null("slot/verder") != null)
+				await beelden(3)
+				_kijk(r, plek in HIER_EINDIGT_HET, "%s, met iemand op %s, hoofdstukje %d, op %s" % [plek, staan[n], nr, maat])
+				r._boven.get_node("slot").free()
+		Hoofd.nu.stop_verhaal()
+		await beelden(2)
+		ruim_op()
+	Hoofd.boek = {}
+
+func _kijk(r: Regie, streng: bool, wat: String) -> void:
+	var slot: Slot = r._boven.get_node("slot")
+	var onder := r.paneel.position.y
+	var knoppen: Array = ["nogeens", "verder"].map(func(k: String) -> Rect2: return (slot.get_node(k) as Control).get_rect())
+	var wie: Array = slot.letters.map(func(f: LetterFiguur) -> String: return f.letter)
+	gelijk(wie, Staat.gegevens["thuis"], wat + ": elke letter die thuis is")
+	var vakken: Array = slot.letters.map(func(f: LetterFiguur) -> Rect2: return Rect2(f.position + f.vlak().position, f.vlak().size))
+	var hoog: float = vakken.reduce(func(laag: float, v: Rect2) -> float: return maxf(laag, v.end.y), 0.0) - vakken.reduce(func(top: float, v: Rect2) -> float: return minf(top, v.position.y), INF)
+	for i in vakken.size():
+		var v: Rect2 = vakken[i]
+		var heel := Rect2(slot.letters[i].position + slot.letters[i].ruimte().position, slot.letters[i].ruimte().size)
+		if heel.position.y < 0.0 or not Rect2(0, 0, slot.size.x, onder).encloses(v): fout("%s: %s valt buiten beeld: %s" % [wat, wie[i], heel])
+		if heel.position.y - _sprong(slot.letters[i]) < 0.0: fout("%s: %s springt met zijn ogen uit beeld" % [wat, wie[i]])
+		for j in i: if v.intersects(vakken[j]): fout("%s: %s en %s staan over elkaar" % [wat, wie[i], wie[j]])
+		for k: Rect2 in knoppen: if v.intersects(k): fout("%s: %s staat over een knop" % [wat, wie[i]])
+		for id: String in r.wereld.dieren():
+			var d: Rect2 = r.wereld.dier(id).vlak()
+			var top: float = r.wereld.op_scherm(d.position).y
+			if v.end.y > top + 1.0 and (streng or top > hoog + 24.0): fout("%s: %s staat %.0f voor %s" % [wat, wie[i], v.end.y - top, id])
+	_kijk_lichtjes(slot, wat)
+	for k: Rect2 in knoppen:                                 # de knoppen staan in de balk: niet voor een dier, niet over de tas, en niet over de ballon als een letter zijn naam zegt
+		waar(k.position.y >= onder and Rect2(Vector2.ZERO, slot.size).encloses(k) and minf(k.size.x, k.size.y) >= 60.0, "%s: de knoppen staan in de balk: %s" % [wat, k])
+		for d: Control in [r.paneel._rij, r.paneel.hoofd, r.paneel._ballon]:
+			for v: Control in (r.paneel._rij.get_children() if d == r.paneel._rij else [d]): waar(not Rect2(v.get_global_rect()).grow(-0.6).intersects(k), "%s: een knop ligt over %s" % [wat, v.name])
+	waar(r.paneel._ballon.size.x > 100.0 and r.paneel._ballon.size.x == r.paneel._ballon.custom_minimum_size.x, "%s: de ballon heeft nog plaats voor een naam: %s" % [wat, r.paneel._ballon.size])
+	for i in range(1, vakken.size()):                        # de volgorde: van rechts naar links, en verhaal 2 eronder
+		if (i < 4) == (i - 1 < 4): waar(vakken[i].end.x < vakken[i - 1].position.x + 1.0, "%s: %s staat na %s" % [wat, wie[i], wie[i - 1]])
+	waar(vakken.slice(4).all(func(v: Rect2) -> bool: return vakken.slice(0, 4).all(func(b: Rect2) -> bool: return v.get_center().y > b.end.y - 6.0)), wat + ": de letters van nu staan onder die van verhaal 1")
+
+## Een lichtje hoort bij zijn eigen letter, ook als de onderste rij stuitert. Hing het lichtje onder Baa vlak boven de twee van Taa, dan stond er een andere letter.
+func _kijk_lichtjes(slot: Slot, wat: String) -> void:
+	var paar := 0.0                                          # zo ver staan twee lichtjes van een letter uit elkaar
+	for f in slot.letters: if f._punten.size() == 2: paar = maxf(paar, f._punten[0].distance_to(f._punten[1]) * LetterFiguur.PX)
+	for f in slot.letters: for sprong: float in [0.0, _sprong(f)]:
+		for ander in slot.letters: for sprong2: float in [0.0, _sprong(ander)]:
+			if ander == f: continue
+			for p in _lichtjes(f, sprong):
+				for q in _lichtjes(ander, sprong2): if p.distance_to(q) < paar * 2.0: fout("%s: een lichtje van %s hangt bij dat van %s: %.0f, en twee van een letter staan %.0f uit elkaar" % [wat, f.letter, ander.letter, p.distance_to(q), paar])
+				var eigen := _tot_de_lijn(p, f, sprong)
+				var vreemd := _tot_de_lijn(p, ander, sprong2)
+				if vreemd < eigen * (1.3 if sprong + sprong2 == 0.0 else 1.1): fout("%s: een lichtje van %s hangt %.0f van %s, en %.0f van zijn eigen letter" % [wat, f.letter, vreemd, ander.letter, eigen])
+
+func _sprong(f: LetterFiguur) -> float: return minf(f.hoog * 0.42 * LetterFiguur.PX, f.vrij_boven)      # zo hoog stuitert hij op zijn hoogst
+
+func _lichtjes(f: LetterFiguur, sprong: float) -> Array: return Array(f._punten).map(func(p: Vector2) -> Vector2: return f.position + (p - f._midden()) * LetterFiguur.PX - Vector2(0.0, sprong))
+
+func _tot_de_lijn(p: Vector2, f: LetterFiguur, sprong: float) -> float:
+	var wie := "%s %s" % [f.letter, f.hoog]
+	if not _lijnen.has(wie):
+		var lijn: Array[Vector2] = []
+		for l in Schrijver.lees(LetterFiguur._streken[f.letter + "_los"]): if l.size() > 1: for q in Schrijver.verdeel(l, 24): lijn.append(q * (f.hoog / 102.0) - f._midden() * LetterFiguur.PX)
+		_lijnen[wie] = lijn
+	return _lijnen[wie].reduce(func(m: float, q: Vector2) -> float: return minf(m, p.distance_to(f.position + q - Vector2(0.0, sprong))), INF)
+
+## Na het laatste hoofdstukje van een verhaal zegt Stip niet dat het volgende later komt: daar wacht niemand op.
+func test_na_het_laatste_van_een_verhaal() -> void:
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk3.gd"}
+	for q: Array in [[5, false], [10, false], [7, true]]:
+		var r := await _begin(Vector2i(360, 640))
+		r.nummer = q[0]
+		Staat.begin_van(q[0])
+		r._stap = ""
+		await r.reis.ga("kade")
+		var gezegd: Array[String] = []
+		var hoor := func(id: String) -> void: gezegd.append(id)
+		Geluid.stem_klaar.connect(hoor)
+		r.slot()
+		await _tot(Hoofd.nu, func() -> bool: return r._boven.get_node_or_null("slot/verder") != null)
+		Geluid.stem_klaar.disconnect(hoor)
+		if not Hoofd.is_er(int(q[0]) + 1): gelijk("nl/die_komt_later" in gezegd, q[1], "na hoofdstukje %d" % q[0])
+		Hoofd.nu.stop_verhaal()
+		await beelden(2)
+		ruim_op()
+	Hoofd.boek = {}

@@ -1,23 +1,23 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Echtproef
-## Het tweede pakket (kern/straks.gd): hoofdstukje 2 en verder komen pas binnen als het beginscherm er staat. Hier doet de proef alsof hoofdstukje 3 nog onderweg is. De andere kant, met een
-## echte browser en een lijn die wegvalt, zit in gereedschap/spel/bezoek.mjs.
+## De pakketten die later komen (kern/straks.gd): hoofdstukje 2 en verder komen pas binnen als het beginscherm er staat, en verhaal 2 daarna. Hier doet de proef alsof hoofdstukje 3 nog
+## onderweg is. De andere kant, met een echte browser en een lijn die wegvalt, zit in gereedschap/spel/bezoek.mjs.
 
 const Nep := preload("res://tests/nep/nepplekken.gd")
 const ER_NOG_NIET := "res://tests/nep/nog_niet.gd"
 
 func _onderweg() -> void:
-	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd", 3: ER_NOG_NIET, 4: ER_NOG_NIET, 5: ER_NOG_NIET}
-	Straks.hoort = [3, 4]
-	Straks.open = false
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd", 3: ER_NOG_NIET, 4: ER_NOG_NIET, 5: ER_NOG_NIET, 6: ER_NOG_NIET}
+	Straks.pakketten = [[3, 4], [6]]
+	Straks.open = {}
 	await _begin({"kent_stip": true, "weet_van_stip": true, "zonder_mic": true, "zag_film": true})
 	Staat.gegevens.merge({"klaar": [1, 2], "hoofdstuk": 3}, true)
 	h.ga("titel")
 	await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "de deur")
 
 func _klaar() -> void:
-	Straks.hoort = []
-	Straks.open = false
+	Straks.pakketten = []
+	Straks.open = {}
 	await _eind()
 	Hoofd.boek = {}
 	Nep.ruim_op()
@@ -25,7 +25,7 @@ func _klaar() -> void:
 ## Wat de pagina doet als het er is: het pakket gaat open, en daarna is hoofdstukje 3 er gewoon.
 func _komt_binnen() -> void:
 	Hoofd.boek[3] = "res://tests/nep/hoofdstuk3.gd"
-	Straks.open = true
+	Straks.open[0] = true
 
 func test_het_hoort_erbij_ook_als_het_nog_onderweg_is() -> void:
 	await _onderweg()
@@ -97,11 +97,26 @@ func test_klaarzetten_wacht_erop() -> void:
 	_komt_binnen()
 	await _wacht(func() -> bool: return klaar[0] == 1, "en zet het dan klaar")
 	Hoofd.boek[3] = ER_NOG_NIET
-	Straks.open = false
+	Straks.open.clear()
 	zet.call()
 	for i in 5: await beelden()
 	h.ga("titel")
 	await _wacht(func() -> bool: return klaar[0] == 2, "het kind is al ergens anders: het houdt op")
+	await _klaar()
+
+## Verhaal 2 zit in zijn eigen pakket, en dat komt als laatste. Wie daarop wacht heeft niets aan het vorige.
+func test_het_derde_pakket() -> void:
+	await _onderweg()
+	gelijk([Straks.pakket_van(4), Straks.pakket_van(6), Straks.pakket_van(1), Hoofd.is_er(6), Hoofd.is_er(Staat.BEGIN.size() + 1)], [0, 1, -1, true, false], "elk hoofdstukje in zijn eigen pakket, en wat niemand schreef is er niet")
+	Straks.weg = false
+	var er := [""]
+	var kom := func() -> void: er[0] = str(await Straks.kom(6))
+	kom.call()
+	Straks.open[0] = true
+	for i in 5: await beelden()
+	gelijk(er[0], "", "het eerste is open, en dan wacht het nog")
+	Straks.open[1] = true
+	await _wacht(func() -> bool: return er[0] == "true", "tot dat van verhaal 2 er is")
 	await _klaar()
 
 ## Een kind dat vlug op verder tikt is er eerder dan het script van het volgende hoofdstukje. Dat inlezen houdt op een trage telefoon alles op: dan is het doek al dicht. Is het al

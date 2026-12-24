@@ -80,13 +80,19 @@ static func _te_tikken(r: Regie) -> Dictionary:
 
 ## Wat altijd waar moet zijn.
 func _kijk_na(r: Regie) -> void:
-	var dieren: Array = r.wereld.dieren().keys().filter(func(id: String) -> bool: return not id in ["speler", "maatje"])
-	if dieren.size() > 2: fout("meer dan twee dieren in beeld op %s: %s" % [r.reis.plek, dieren])
+	if te_veel_dieren(r.wereld.dieren().keys()): fout("meer dan twee dieren in beeld op %s: %s" % [r.reis.plek, r.wereld.dieren().keys()])
 	for soort: String in ["speler", "maatje"]: if r.wereld.dier(soort) == null and not r.les(): fout("%s is weg, op %s bij %s" % [soort, r.reis.plek, r._stap])
 	if not r.wachten.wacht_nu or r.wachten._los != null or r._wacht["soort"] != "tik": return
 	var wat := str(r._wacht["wat"])
 	var knop := wat if ":" in wat else "ding:" + wat
-	if not _te_tikken(r).has(knop): fout("het verhaal wacht op %s, en dat is op %s niet te tikken" % [knop, r.reis.plek])
+	if wat.begins_with("tas:"): waar(r.paneel.vakje(wat.replace(":", "/")) != null, "het verhaal wacht op %s, en dat zit niet in de tas" % wat)
+	elif not _te_tikken(r).has(knop): fout("het verhaal wacht op %s, en dat is op %s niet te tikken" % [knop, r.reis.plek])
+
+## Naast jou en Stip staan er hoogstens twee dieren. De zusjes tellen samen als een, en Rana hoort er dan bij.
+static func te_veel_dieren(wie: Array) -> bool:
+	var over := wie.filter(func(id: String) -> bool: return not id in ["speler", "maatje"])
+	var samen := over.filter(func(id: String) -> bool: return id in Praten.DRIE)
+	return over.size() - maxi(samen.size() - 1, 0) > 2
 
 func _doe_iets(h: Hoofd, r: Regie, gril: float) -> void:
 	if r._wacht["soort"] == "schrijf":
@@ -111,6 +117,7 @@ func _doe_iets(h: Hoofd, r: Regie, gril: float) -> void:
 
 func _tik_op_knop(r: Regie, wat: String) -> void:
 	deed.append("(" + wat + ")")
+	if wat.begins_with("tas:"): return r._op_paneel(wat)
 	if wat.begins_with("bootje:"):
 		for b in r.bootjes: if b.letter == wat.get_slice(":", 1): r._tik_eerst(b.zeil(), false)
 		return
@@ -181,7 +188,7 @@ func _stand_van(r: Regie) -> Dictionary:
 	var af: Array = r.reis.klaar.duplicate()
 	var tas: Array = Staat.tas.duplicate()
 	for l: Array in [af, tas]: l.sort()
-	return {"naam": "%s | %s | %s | %s" % [" ".join(af), r.reis.plek, " ".join(tas), r._wacht["wat"]], "waar": r.reis.zo_staat_het("-"), "knoppen": _te_tikken(r).keys().filter(func(k: String) -> bool: return not k in ["dier:speler", "dier:maatje"])}
+	return {"naam": "%s | %s | %s | %s" % [" ".join(af), r.reis.plek, " ".join(tas), r._wacht["wat"]], "waar": r.reis.zo_staat_het("-"), "knoppen": _te_tikken(r).keys().filter(func(k: String) -> bool: return not k in ["dier:speler", "dier:maatje"]) + ([r._wacht["wat"]] if str(r._wacht["wat"]).begins_with("tas:") else [])}
 
 func _alle_standen(nr: int) -> Dictionary:
 	grillig = 0.0
@@ -199,8 +206,9 @@ func _alle_standen(nr: int) -> Dictionary:
 			h.speel(nr)
 			if not await _tot_rust(h): continue
 			var r: Regie = h.regie
-			if not _te_tikken(r).has(k): continue
-			r.wereld.tik(_te_tikken(r)[k].get_center())
+			if k.begins_with("tas:"): r._op_paneel(k)            # iets in de tas, onder in beeld
+			elif not _te_tikken(r).has(k): continue
+			else: r.wereld.tik(_te_tikken(r)[k].get_center())
 			await beelden(2)
 			if not await _tot_rust(h): continue
 			_kijk_na(h.regie)

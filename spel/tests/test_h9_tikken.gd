@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends H9proef
+## "Waar je op kunt tikken" uit VERHAAL-2.md, hoofdstukje 4: elk ding doet wat er staat, en het verhaal wacht intussen gewoon door.
+
+func _tikt_zomaar(ding: String) -> void:
+	await _uitgepraat()
+	await _s(0.4)
+	_tik_op(ding)
+
+## Stip vraagt iets, en je ziet het van dichtbij. Doet het kind niet meteen iets, dan is het hele huis weer te zien, en mag het rondkijken.
+func _weer_gewoon(r: Regie) -> void:
+	waar(r.wereld._zoom.z > 1.0, "eerst is het beeld van dichtbij")
+	await _wacht(func() -> bool: return r.wereld._zoom.z == 1.0, "en dan weer gewoon")
+	await _s(0.8)
+
+## Tot nu klonk er (vanaf hier) ...
+func _klonk(wat: String, sinds: int, waarom: String) -> void: await _wacht(func() -> bool: return stemmen.slice(sinds).any(func(q: String) -> bool: return q.trim_suffix(" afgekapt") == wat), waarom)
+
+## Het tuinhuis: er valt een druppel op de neus van Stip. De wegwijzer slaapt nog: de letters brommen. De brievenbus klappert, en de toeter doet pfff.
+func test_voor_de_borden_wakker_zijn() -> void:
+	var r := await _na("wekken")
+	var gehoord: Array[String] = []
+	var hoor := func(naam: String, _db: float) -> void: gehoord.append(naam)
+	Geluid.begint.connect(hoor)
+	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _weer_gewoon(r)
+	for q: Array in [["huis", "druppel"], ["wegwijzer", "brom"], ["brievenbus", "klep"], ["toeter", "toeter_pfff"], ["yarabord", "brom"]]:
+		await _uitgepraat()
+		gehoord.clear()
+		if q[0] == "huis": _tik(r.wereld.get_global_transform() * r.wereld.op_scherm(Vector2(174, 246)))      # op de muur, tussen twee borden in
+		else: _tik_op(q[0])
+		await _wacht(func() -> bool: return gehoord.any(func(g: String) -> bool: return g.begins_with(q[1])), "%s: %s" % q)
+		await _s(1.5)
+	Geluid.begint.disconnect(hoor)
+	waar(r._wacht["wat"] == "dier:yara" and r.wachten.wacht_nu, "en het verhaal wacht nog gewoon op Yara")
+	await _eind()
+
+## De zusjes zijn nog binnen. Klop, klop: "Wie is daar?" En een tik op de luiken: ze duiken weg, en daar zijn ze weer.
+func test_de_zusjes_zijn_binnen() -> void:
+	var r := await _na("nat")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "muurtje", "daar wipt een pet")
+	await _weer_gewoon(r)
+	var n := stemmen.size()
+	await _tikt_zomaar("deurtje")
+	await _klonk("nl/yara_wie_is_daar", n, "Wie is daar?")
+	await _wacht(func() -> bool: return r.paneel.tekst() == "daar", "Daar! zegt het bord")
+	await _uitgepraat()
+	await _tikt_zomaar("luiken")
+	await _wacht(func() -> bool: return _losse(r, "yara/raam").all(func(k: Kijkgat.Stuk) -> bool: return not k.visible), "weg zijn ze")
+	await _wacht(func() -> bool: return _losse(r, "yara/raam").size() == 1 and _losse(r, "yara/raam")[0].visible and _losse(r, "noera/raam")[0].visible, "en daar zijn ze weer")
+	waar(r._wacht["wat"] == "muurtje" or r.is_af("nabil") or r._stap == "nabil", "en het verhaal gaat gewoon door")
+	await _eind()
+
+## Het bankje: Stip gaat erop zitten, veert weer op, en loopt terug naar haar plek.
+func test_stip_op_het_bankje() -> void:
+	var r := await _na("wekken")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _weer_gewoon(r)
+	await _tikt_zomaar("bankje")
+	await _wacht(func() -> bool: return r.wereld.dier("maatje").houding == "zit" and r.wereld.dier("maatje").hoogte > 0.0, "ze zit op de leuning")
+	await _wacht(func() -> bool: return r.wereld.dier("maatje").houding == "" and r.wereld.dier("maatje").hoogte == 0.0 and r.wereld.dier("maatje").voxel.distance_to(r.wereld.staplek("maatje_paal")) < 1.0, "en ze staat weer op haar plek")
+	await _eind()
+
+## Een bord dat licht geeft leest zichzelf voor; de wegwijzer wiebelt eerst met zijn vinger.
+func test_borden_lezen_voor() -> void:
+	var r := await _na("wijzer")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _weer_gewoon(r)
+	for q: Array in [["huisbord", "daar"], ["noerabord", "noeraa"], ["wegwijzer", "jad"]]:
+		await _s(1.0)
+		await _tikt_zomaar(q[0])
+		await _wacht(func() -> bool: return r.bord != null and is_instance_valid(r.bord) and r.bord.woord == q[1], "het bord %s komt groot in beeld" % q[1])
+		await _wacht(func() -> bool: return r.bord == null, "en gaat weer weg")
+	waar(r.wachten.wacht_nu, "het verhaal wacht nog")
+	await _eind()
+
+## Na de toeter is hij van het kind, met drie tekens: a, oe en i.
+func test_de_toeter_met_drie_tekens() -> void:
+	var r := await _na("pakje")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "brievenbus", "het verhaal wacht op de brievenbus")
+	await _tikt_zomaar("toeter")
+	if await _wacht(func() -> bool: return r.toeter_in_beeld() != null, "de toeter komt groot in beeld"):
+		gelijk(r.bordwerk().kent_tekens(), ["streepje", "krul", "istreepje"], "het kent er nu drie")
+		var v: TekenVlak = r.bordwerk()._toeter.vlak
+		await _s(0.6)
+		_schrijf(v)
+		await _wacht(func() -> bool:
+			if r.toeter_in_beeld() != null: _schrijf(v)
+			return r.toeter_in_beeld() != null and not r.bordwerk()._toeter.keus.is_empty(), "na de letter kiest het kind een teken")
+		gelijk(r.bordwerk()._toeter.keus, ["streepje", "krul", "istreepje"], "uit alle drie")
+		r.toeter_weg()
+	await _tikt("brievenbus")
+	waar(await _wacht(func() -> bool: return r.is_af("bus"), "het pakje gaat er toch in"), "")
+	await _eind()
+
+## In de tuin is het ook laat. De planten zijn wakker, de tuinman slaapt weer, en bij een tik schiet hij even overeind.
+func test_in_de_tuin() -> void:
+	var r := await _na("wekken")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _weer_gewoon(r)
+	_tik_op("uitgang:tuin")
+	if await _wacht(func() -> bool: return r.reis.plek == "tuin" and not h._wisselt, "naar de tuin"):
+		await _s(2.5)
+		gelijk(Avondzon._hier(r.wereld).hoe, 0.4, "het is hier net zo laat")
+		gelijk(["plant_1", "plant_2", "plant_3", "plant_4"].map(func(p: String) -> String: return r._opschriften[p].letter if not r._opschriften[p].slaapt else "slaapt"), ["noen", "baa", "taa", "waaw"], "de vier planten zijn wakker, ook voor wie hoofdstukje 7 oversloeg")
+		gelijk(_losse(r, "tuinman/kruiwagen").size(), 1, "de tuinman ligt in zijn kruiwagen")
+		var n := stemmen.size()
+		await _tikt_zomaar("kruiwagen")
+		await _wacht(func() -> bool: return not _losse(r, "tuinman/kruiwagen#schrik").is_empty(), "hij schiet overeind")
+		await _klonk("nl/tuinman_ik_sliep_niet", n, "Ik sliep niet!")
+		await _wacht(func() -> bool: return _losse(r, "tuinman/kruiwagen#schrik").is_empty() and not _losse(r, "tuinman/kruiwagen").is_empty(), "en slaapt weer")
+		await _tikt_zomaar("boombord")
+		await _wacht(func() -> bool: return r.bord != null and is_instance_valid(r.bord) and r.bord.woord == "toet", "het bord van de boom leest zichzelf voor")
+		await _wacht(func() -> bool: return r.bord == null, "en gaat weer weg")
+		await _tikt_zomaar("moerbeiboom")
+		await _wacht(func() -> bool: return r.wereld.toneel().get_children().any(func(k: Node) -> bool: return k.get_script() != null and k.get("KLEUR") is Array and k is Node2D and "n" in k), "een paarse tong")
+		zinnen.clear()
+		_tik_op("uitgang:heuvel")
+		await _wacht(func() -> bool: return "nog_niet_klaar" in zinnen, "de poort uit mag niet")
+		await _uitgepraat()
+		_tik_op("uitgang:tuinhuis")
+		await _wacht(func() -> bool: return r.reis.plek == "tuinhuis" and not h._wisselt, "en weer terug")
+		gelijk(r.wereld._zoom.z, 1.0, "wie uit de tuin komt ziet het hele huis")
+		await _wacht(func() -> bool: return r.wereld.dier("speler").voxel.distance_to(r.wereld.staplek("speler_paal")) < 1.5, "jij staat weer op je plek")
+		gelijk([r.wereld.dier("nabil") != null, r.wereld.dier("yara").houding], [true, "jojo"], "Nabil bleef bij het huis, en Yara jojoot nog")
+	await _eind()

@@ -121,6 +121,7 @@ func test_de_deur_van_baba() -> void:
 			_schrijf(v)
 		elif v._lichtjes.is_empty():
 			standen.append([v.gaatje, v.wenk, r_.bordwerk()._erbij != null])
+			for i in 3: waar(Rect2(Vector2.ZERO, v.bord.size).encloses(v.bord.vlak_van(i)), "het hele woord is te zien, ook letter %d: %s op %s" % [i, v.bord.vlak_van(i), v.bord.size])
 			var p: Vector2 = v._gaten[0] if gehad.size() == 3 else v._op_vlak() * Vector2(26.0, -118.0)
 			_pen_neer(v, p)
 			_pen_op(v)

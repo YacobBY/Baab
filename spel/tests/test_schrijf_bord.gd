@@ -279,6 +279,26 @@ func test_het_lichtje_kiest_wie_het_is() -> void:
 	v.free()
 	ruim_op()
 
+## Mag er ook een ander staan, dan past diens lichtje er ook bij. Op een langer bord blijft de letter zelf groot genoeg voor een vinger, en schuift het bord mee; bij de deur van Baba wil de
+## regie het hele woord zien.
+func test_er_is_plaats_voor_het_andere_lichtje() -> void:
+	await hoofd()
+	for maat: Vector2 in MATEN:
+		var v := _vlak("nabaat", ["goud", "dof", "goud", "goud"], {"schrijft": [1], "ook": ["noen_midden"]}, maat)
+		v.vraag_letter(1, "gleuf")
+		var bord := Rect2(v.bord.position, v.bord.size)
+		for t: String in ["baa_midden", "noen_midden"]: waar(bord.encloses(Rect2(v._op_vlak() * Schrijver.puntjes(t)[0], Vector2.ZERO).grow(v._dik * 1.4)), "nabaat op %s: het lichtje van %s past op het bord" % [maat, t])
+		var los := _vlak("nabaat", ["goud", "dof", "goud", "goud"], {"schrijft": [1]}, maat)
+		waar(v.bord._maat >= 0.7 * los.bord._maat, "nabaat op %s: het tandje blijft groot: %d, en anders %d" % [maat, v.bord._maat, los.bord._maat])
+		v.free()
+		los.free()
+		var deur := _vlak("baab", ["dof", "goud", "goud"], {"schrijft": [0], "ook": ["noen_begin"], "heel": true}, maat)
+		var past := (deur.bord.size / PixelVak.PX).floor() - Vector2.ONE * 2.0 * TekenBord.RUIM
+		var woord: Vector2 = deur.bord._alles().size
+		gelijk(deur.bord._maat, floori(minf(past.x / woord.x, past.y / woord.y)), "de deur van Baba op %s: het hele woord" % maat)
+		deur.free()
+	ruim_op()
+
 ## Een lichtje dat al boven het bord hangt vliegt naar waar het kind het wil; er komt er geen bij van de toren.
 func test_het_lichtje_dat_er_al_zweeft() -> void:
 	await hoofd()
