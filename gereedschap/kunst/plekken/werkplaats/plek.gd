@@ -100,6 +100,12 @@ func bouw() -> void:
 
 const RUST := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]       ## tien beeldjes lang gebeurt er niets
 
+## De wand loopt door tot aan de zoldering.
+func bouw_boven() -> void:
+	maat(270, BOVEN)
+	var img: Image = Kamer.teken_boven(BOVEN).klaar(func(x: int, y: int) -> float: return Kamer.licht(x, y - BOVEN))
+	for y in h: for x in b: _kl[y * b + x] = Art.rgb(img.get_pixel(x, y))
+
 ## De hele kamer is een schilderij: het gaat over de vloer en de muren heen, met het licht erin.
 func _schilder() -> void:
 	var img: Image = Kamer.teken().klaar(Kamer.licht)

@@ -71,6 +71,12 @@ func gegevens() -> Dictionary:
 		"verstop": [_verstop("bij_hut", 92, 290), _verstop("op_het_kleed", 140, 328), _verstop("voor_links", 60, 346), _verstop("voor_rechts", 200, 346)],
 	}
 
+## De lucht erboven: nog meer plaats om groot in te schrijven.
+func bouw_boven() -> void:
+	maat(270, BOVEN)
+	for y in BOVEN: for x in b: punt(x, y, Lucht.kleur(x, y - BOVEN, avond))
+	if avond: for s: Array in Lucht.sterren_boven(BOVEN): punt(s[0], s[1], s[2], s[3])
+
 func bouw() -> void:
 	maat(270, 360, NUL)
 	tint = Vector3(0.31, 0.37, 0.62)                          # 's nachts blauw en stil

@@ -46,6 +46,12 @@ static func pijp(v: Vel) -> void:
 	v.blok(4, 0, 14, 143, R.IJZER, func(x: int, _y: int) -> int: return [6, 3, 3, 2, 1, 1, 2, 3, 4, 6][x - 4], {"kant": false, "lijn": false})
 	for y: int in [34, 84, 128]: v.blok(3, y, 15, y + 5, R.IJZER, func(x: int, q: int) -> int: return 6 if q in [y, y + 4] or x in [3, 14] else [3, 3, 2, 2, 1, 1, 0, 1, 2, 3][x - 4], {"kant": false, "lijn": false})
 
+## En boven het beeld, op een doek van `hoog` rijen.
+static func pijp_boven(v: Vel, hoog: int) -> void:
+	v.blok(4, 0, 14, hoog, R.IJZER, func(x: int, _y: int) -> int: return [6, 3, 3, 2, 1, 1, 2, 3, 4, 6][x - 4], {"kant": false, "lijn": false})
+	var y := hoog - 16
+	v.blok(3, y, 15, y + 5, R.IJZER, func(x: int, q: int) -> int: return 6 if q in [y, y + 4] or x in [3, 14] else [3, 3, 2, 2, 1, 1, 0, 1, 2, 3][x - 4], {"kant": false, "lijn": false})
+
 ## Achter het ruitje: as en een paar houtblokken, of een vuur.
 static func _vuur(v: Vel, aan: bool, k: int) -> void:
 	var m := RUIT.get_center()

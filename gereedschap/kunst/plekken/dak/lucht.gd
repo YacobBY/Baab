@@ -2,7 +2,7 @@
 extends RefCounted
 ## De lucht en de zee boven het dak, in twee lichten: laat in de middag, met de zon vlak boven zee, en 's nachts. De bovenste helft is leeg: daar schrijft het kind,
 ## dus daar alleen stille kleuren en kleine sterren. Een grote stip zou op een lichtje lijken.
-##   Lucht.kleur(x, y, nacht) -> Color      van rij 0 tot waar de stad begint
+##   Lucht.kleur(x, y, nacht) -> Color      van rij 0 tot waar de stad begint; en onder nul, voor de lucht boven het beeld
 ##   Lucht.sterren() -> Array               [x, y, kleur, dekking] van elke ster, voor over de nacht heen
 const Art := preload("res://kern/art.gd")
 const Doek := preload("res://beeld1/doek.gd")
@@ -12,6 +12,9 @@ const EINDER := 190                    ## de rij waar de zee ophoudt
 const ZON := Vector2(187, EINDER - 18)         ## laag, tussen de zee en de heuvel; het licht komt van rechts
 const DAG: Array = [Color("#7DAEDF"), Color("#8DB9E3"), Color("#A1C5E6"), Color("#B8CFE6"), Color("#CFD6E3"), Color("#E3D9DC"), Color("#F1DACF"), Color("#FADABD"), Color("#FFDCA9"), Color("#FFE29B"), Color("#FFECB0"), Color("#FFF6D0")]
 const NACHT: Array = [Color("#12173F"), Color("#161C49"), Color("#1B2354"), Color("#222C60"), Color("#2B386C"), Color("#364678"), Color("#435584"), Color("#54658F"), Color("#6A7499"), Color("#85829F"), Color("#A491A3")]
+## Boven rij 0 wordt het nog wat dieper; de eerste is die net erboven.
+const DAG_BOVEN: Array = [Color("#70A3DA"), Color("#6498D4"), Color("#588DCD"), Color("#4E83C6")]
+const NACHT_BOVEN: Array = [Color("#0F1338"), Color("#0C1031")]
 const ZEE: Array = [Color("#FFF3C6"), Color("#FBE2AE"), Color("#E3DDBE"), Color("#B9D8CC"), Color("#8FCBCF"), Color("#6DB8C7"), Color("#559FB9")]
 const ZEE_NACHT: Array = [Color("#8C8CAA"), Color("#5F6C98"), Color("#485A8A"), Color("#394A7B"), Color("#2E3D6D"), Color("#26335F"), Color("#202B53")]
 const WOLK: Array = [Color("#FFF7E4"), Color("#FFE6CB"), Color("#F8CDBB"), Color("#E6B4B7")]
@@ -47,6 +50,7 @@ static func _wolk(x: int, y: int) -> int:
 static func _dag(x: int, y: int) -> Color:
 	var af := (Vector2(x + 0.5, y + 0.5) - ZON).length()
 	if af < 9.4: return Color("#FFFDF2")
+	if y < 0: return _hoger(y / 34.0 + (x - 135) / 270.0 * 1.3, x, y, DAG[0], DAG_BOVEN)
 	var t := pow(float(y) / EINDER, 1.18) * 9.2 + (x - 135) / 270.0 * 1.3      # rechts, waar de zon staat, is het eerder goud
 	t += 1.9 * _val(af / 62.0)
 	if af < 13.0: t = maxf(t, 11.0)
@@ -55,10 +59,16 @@ static func _dag(x: int, y: int) -> Color:
 
 ## Diep blauw, met een baan van heel ver sterrenlicht, en aan de einder nog een restje van de dag.
 static func _nacht(x: int, y: int) -> Color:
+	if y < 0: return _hoger(y / 48.0, x, y, NACHT[0], NACHT_BOVEN)
 	var t := pow(float(y) / EINDER, 1.5) * 7.4
 	t += 1.25 * _baan(x, y)
 	t += 2.9 * _val(Vector2((x - 178.0) / 150.0, (y - EINDER - 4.0) / 34.0).length())
 	return NACHT[clampi(Doek.trap(t, x, y), 0, NACHT.size() - 1)]
+
+## Boven het beeld: `t` telt van 0 omlaag, en elke tree is een tint dieper.
+static func _hoger(t: float, x: int, y: int, onder: Color, rij: Array) -> Color:
+	var i := -Doek.trap(t, x, y) - 1
+	return onder if i < 1 else rij[mini(i, rij.size()) - 1]
 
 ## De melkweg: van linksonder naar rechtsboven. 0 = ernaast, 1 = middenin.
 static func _baan(x: int, y: int) -> float:
@@ -82,6 +92,12 @@ static func sterren() -> Array:
 	for q: Array in [[9, 9], [252, 14], [231, 58], [18, 74], [262, 104], [44, 22], [206, 8]]:      # een paar grotere, en alleen aan de kant
 		uit.append([q[0], q[1], Color("#FFF8E4"), 0.95])
 		for r: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]: uit.append([q[0] + r.x, q[1] + r.y, Color("#C9D3F5"), 0.38])
+	return uit
+
+## En die daarboven, op een doek van `hoog` rijen. Net zo dun gezaaid, en alleen kleine.
+static func sterren_boven(hoog: int) -> Array:
+	var uit: Array = []
+	for i in 74: uit.append([Ruis.heel(i, 5, 21) % 270, Ruis.heel(i, 6, 21) % hoog, Color("#FFF3D8") if i % 3 else Color("#CBD8FF"), [0.80, 0.42, 0.28, 0.42, 0.24][i % 5]])
 	return uit
 
 static func _zee(x: int, y: int, nacht: bool) -> Color:

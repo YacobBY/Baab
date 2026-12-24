@@ -150,10 +150,33 @@ static func _plein(x: int, y: int) -> Color:
 	var naad := fposmod((s + dd) * 0.5, 7.0) < 0.6 or fposmod((s - dd) * 0.5, 7.0) < 0.6
 	return Color("#EBD9B8") if naad else Color("#FFF3D6")
 
+## De wand boven het beeld, tot aan de zoldering, met de pijp van het fornuis: een doek van `hoog` rijen, waarvan de onderste tegen rij 0 ligt.
+const ZOLDER := -46                ## de rij waar de zoldering begint, boven de achterwand
+static func teken_boven(hoog: int) -> Vel:
+	var v := Vel.new(270, hoog)
+	for x in v.b: for y in range(-hoog, 0):
+		var af := ZOLDER - (voet(x + 0.5) - VOET) - y                             # zo ver boven de rand van de zoldering
+		if af <= -5.0: v.zet(x, y + hoog, R.MUUR, _wandtoon(x, y))
+		elif af <= 0.0: v.zet(x, y + hoog, R.HOUT, 3 if af > -1.2 else 1 if af < -4.0 else 2)      # een lijst, net als de plint
+		else: v.zet(x, y + hoog, R.HOUT, 3 if fposmod(af, 11.0) < 1.0 else 2)      # planken
+	load("res://plekken/werkplaats/fornuis.gd").pijp_boven(v, hoog)
+	return v
+
+static func _kant(x: int) -> int: return 0 if x < LINKS else 1 if x < RECHTS else 2
+
+## Hoe licht de kale wand daar is: hier en daar een veeg, en in de hoeken wat donkerder.
+static func _wandtoon(x: int, y: int) -> int:
+	var kant := _kant(x)
+	var t := [1, 0, 1][kant] as int
+	var veeg := Ruis.punt(floori((x + y * 3) / 7.0), y, 11)
+	if veeg < 0.03: t += 1
+	elif veeg > 0.985: t -= 1
+	return t + int(kant == 2) + int((kant == 0 and x > LINKS - 3) or (kant == 1 and (x < LINKS + 2 or x > RECHTS - 3)) or (kant == 2 and x < RECHTS + 1))
+
 static func _wanden(v: Vel) -> void:
 	for x in v.b:
 		var onder := voet(x + 0.5)
-		var kant := 0 if x < LINKS else 1 if x < RECHTS else 2
+		var kant := _kant(x)
 		for y in ceili(onder):
 			var hoog := onder - y
 			if kant == 1 and in_boog(x + 0.5, y + 0.5) > 0.0 and y < DREMPEL: continue

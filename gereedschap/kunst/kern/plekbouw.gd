@@ -25,6 +25,7 @@ const SCHADUW := Vector3(0.80, 0.80, 0.91)
 const SCHADUW_X := -0.14        ## zoveel voxels opzij per voxel hoogte
 const SCHADUW_Z := 0.36
 const DROP := 100               ## zo hoog (px) mag de grond hoogstens zijn
+const BOVEN := 120              ## zoveel rijen gaat een plek naar boven door; hetzelfde getal als in spel/schermen/wereld/wereld.gd
 
 var id := ""
 var map := ""                    ## de map van de plek, res://plekken/<id>
@@ -74,6 +75,8 @@ static var _platen := {}
 
 func gegevens() -> Dictionary: return {}
 func bouw() -> void: pass
+## Wat er nog boven het beeld is, voor een lange telefoon (boven.png, en boven_avond.png): een eigen doek van BOVEN rijen, waarvan de onderste tegen rij 0 van het beeld ligt.
+## Begin met maat(270, BOVEN) en teken er alleen lucht of wand. Er valt daar niets te tikken, dus zet er niets neer waar een kind naar wijst. Wie dit niet heeft, heeft geen boven.png.
 
 # ------------------------------------------------------------------ opzet
 

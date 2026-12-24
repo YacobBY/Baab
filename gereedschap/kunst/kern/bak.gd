@@ -45,6 +45,13 @@ static func plek(id: String, uit: String) -> void:
 		av.avond = true
 		av.bouw()
 		Teken.bewaar(av.maak_af(), uit + "/avond.png")
+	for nacht: bool in [false, true]: if p.has_method("bouw_boven") and (av != null or not nacht):
+		var q = scr.new()
+		q.id = id
+		q.map = map
+		q.avond = nacht
+		q.bouw_boven()
+		Teken.bewaar(q._naar_image(), uit + ("/boven_avond.png" if nacht else "/boven.png"))
 	p.naar_voren(geg.get("vloer", []), av)
 	if not p.platen.is_empty():
 		var at := Teken.atlas(p.platen)

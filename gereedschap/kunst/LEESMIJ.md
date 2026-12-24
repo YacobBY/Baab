@@ -12,7 +12,7 @@ bekijken. Nodig: Godot 4.7.2 en Node. Het gereedschap komt uit Leesspel; hier st
 | `plekken/plein/` | het plein, in de ochtend | `./keur.sh plein`; de bron is `gereedschap/kunst/plekken/plein/` |
 | `plekken/werkplaats/` | de werkplaats van Baba | `./keur.sh werkplaats`; de bron is `gereedschap/kunst/plekken/werkplaats/`. `vel.gd` in die map is een doek om dingen recht van voren te tekenen |
 | `beeld/titel.*` | het beginscherm: de deur dicht, op een kier en open, en de raampjes | `./bak.sh titel` (`beeld1/voordeur.gd` en `raampje.gd`) |
-| `beeld/kijkje.*` | het plein zoals je het door de poort ziet: een foto van het echte plein, in het spel zelf gemaakt | `./bak.sh kijkje` (na elke verandering aan `plekken/plein/` of aan Nabil) |
+| `beeld/kijkje.*` | het plein zoals je het door de poort ziet: een foto van het echte plein, in het spel zelf gemaakt, met de muur erboven | `./bak.sh kijkje` (na elke verandering aan `plekken/plein/` of aan Nabil) |
 | `beeld/licht.*` | de plaatjes van licht: een deur, een slagtand, een vlam, en de gezichten van Rana en Baba (naar hun portret: verandert dat, teken het dan hier ook) | `./bak.sh licht` |
 | `beeld/bootjes.*` | de zeilbootjes met hun lading, een voor de nacht, en een kleine voor in de verte | `./bak.sh bootjes` |
 | `beeld/spul.*` | de tas en wat erin zit, het briefje van dichtbij, het theeblad, de knopjes, en het plaatje bij de vraag om de microfoon | `./bak.sh spul` (`beeld1/spullen.gd`, `dakspul.gd` en `samen.gd`) |
@@ -150,6 +150,10 @@ je er een kleiner maakt of zelf een bouwt (`plekken/kade/modellen.gd` en `meeuw.
 
 **Eigen textuur.** `texturen.gd`: `SOORTEN` en `static func kleur(p, px, zaad, soort) -> Color`; gebruik haar als `"eigen/<soort>"`.
 p = de voxel, px = de pixel. Zelfde invoer, zelfde kleur: neem `Ruis.punt`, `Ruis.vlek` of `Ruis.wolk`, nooit `randf()`.
+
+**Wat erboven zit.** Op een lange telefoon is er meer te zien dan de 360 rijen van het beeld: de plek loopt daar naar boven door, tot 120 rijen. Dat tekent `bouw_boven()`, op een eigen doek, en het komt in
+`boven.png` (en `boven_avond.png`). Begin met `maat(270, BOVEN)`; de onderste rij ligt tegen rij 0 van het beeld, dus laat kleuren en stenen daar precies doorlopen. Alleen lucht, wand of zolder: er is daar
+niets om aan te tikken, en op een korte telefoon en een tablet ziet niemand het. Zonder `bouw_boven()` wordt op die telefoons de balk onderin hoger zodra het kind daar binnenkomt, en dat springt.
 
 **Avond.** Zet `"avond": true` in `gegevens()`. `bouw()` draait dan twee keer; `avond` is de tweede keer waar. De lucht kleurt zelf om. Wat licht geeft maak je met `Palet.LICHT`, `LICHT_D` of
 `VUUR` (die blijven helder), plus een `lichtje()`. De kade maakt er met `tint` en een eigen lucht een nacht van.

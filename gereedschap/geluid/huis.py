@@ -138,6 +138,13 @@ def _(r):
         for _ in range(20): leg(uit, tikje(r, 0.004, 500, 5000), t + d * r.random() ** 1.3, r.uniform(0.1, 0.7) * (1 - 0.15 * i))
         for _ in range(3): leg(uit, druppel_(r.uniform(350, 1100), r.uniform(0.02, 0.05), 1.6), t + d * r.uniform(0.2, 1), r.uniform(0.1, 0.4))
     leg(uit, toon(glij(0.15, (0, 320), (0.45, 190), (1, 380)), (1, 0.4, 0.15)) * bol(0.15, 0.25, 0.4), 1.27, 0.4); return uit
+@klank("slok", "grap", "een slokje hete thee: slurp, en slik")
+def _(r):
+    d = 0.42; t = tijd_(d); f = 52 * (1 + 0.35 * ongelijk_(r, d, 1100))      # lucht en thee door getuite lippen: het borrelt een keer of vijftig per tel, en nooit gelijk
+    slurp = ruisglij(d, r, glij(d, (0, 820), (0.7, 1750), (1, 2250)), 0.75) * (0.3 + 0.7 * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(f) / HZ)) ** 2) * bol(d, 0.72, 0.18)
+    uit = np.zeros(n_(0.7)); leg(uit, slurp / np.std(slurp) * 0.1, 0, 1)
+    for _ in range(7): leg(uit, druppel_(r.uniform(700, 1700), r.uniform(0.018, 0.035), 1.4), d * r.uniform(0.25, 0.95), r.uniform(0.05, 0.16))
+    leg(uit, toon(glij(0.12, (0, 300), (0.45, 185), (1, 360)), (1, 0.4, 0.15)) * bol(0.12, 0.25, 0.4), 0.5, 0.2); return uit
 @klank("gaap", "dier", "een klein poesje gaapt")
 def _(r):
     d = 1.3; x = stem(glij(d, (0, 386), (0.34, 480), (1, 282)), [(0, (380, 1000, 2500)), (0.34, (890, 1070, 2700)), (0.75, (670, 960, 2600)), (1, (360, 780, 2400))], schor=0.02, r=r, tril=0.012, val=-6.1) * bol(d, 0.3, 0.5)

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends SceneTree
-## De atlas spel/beeld/kijkje.png + .json: wat je aan het eind van hoofdstukje 1 door de open poort ziet.  `plein`: 270 x 360, met de donkere rand van de poortboog eromheen.
+## De atlas spel/beeld/kijkje.png + .json: wat je aan het eind van hoofdstukje 1 door de open poort ziet.  `plein`: 270 x 360, met de donkere rand van de poortboog eromheen; en `boven`:
+## 270 x 120, nog meer steen erboven, voor een lange telefoon.
 ## Het is een foto van het echte plein (plekken/plein), zoals het er even later in hoofdstukje 2 bij staat: Nabil met zijn neus tegen het bord, en de letters op de borden. Een los
 ## getekend plein leek er bijna op, en dat zag je: de ladder was ineens een bankje. Dit draait dus in het spel zelf, en niet zoals de andere onderdelen:
 ##   gereedschap/kunst/bak.sh kijkje      Verandert er iets aan het plein of aan Nabil, doe dit dan opnieuw.
@@ -11,6 +12,7 @@ const DAGKANT: Array[Color] = [Color("#FFF4D8"), Color("#FBE3C6"), Color("#EBCDB
 const HALF_BREED := 110.0              ## van de poort waar je doorheen kijkt
 const BOOGRIJ := 134.0                 ## hier begint de boog
 const DREMPEL := 338
+const BOVEN := 120                     ## zoveel rijen steen erboven (kern/plekbouw.gd)
 
 func _initialize() -> void:
 	await process_frame                                      # nu pas is alles van het spel er; daarom staan de namen hieronder in load()
@@ -36,38 +38,51 @@ func _initialize() -> void:
 	await RenderingServer.frame_post_draw
 	var foto := vp.get_texture().get_image()
 	foto.convert(Image.FORMAT_RGB8)
-	var img := Image.create_empty(270, 360, false, Image.FORMAT_RGB8)
-	for y in 360: for x in 270: img.set_pixel(x, y, foto.get_pixel(maxi(0, x - SCHUIF.x), absi(y - SCHUIF.y)))      # boven het plein is het gewoon nog lucht
+	var img := Image.create_empty(270, BOVEN + 360, false, Image.FORMAT_RGB8)
+	for y in 360: for x in 270: img.set_pixel(x, BOVEN + y, foto.get_pixel(maxi(0, x - SCHUIF.x), absi(y - SCHUIF.y)))      # boven het plein is het gewoon nog lucht
 	_poortboog(img)
 	var uit := ProjectSettings.globalize_path("res://beeld/kijkje")
 	img.save_png(uit + ".png")
-	FileAccess.open(uit + ".json", FileAccess.WRITE).store_string('{\n "platen":{\n  "plein":{"x":0,"y":0,"b":270,"h":360,"dx":0,"dy":0}\n }\n}\n')
+	FileAccess.open(uit + ".json", FileAccess.WRITE).store_string('{\n "platen":{\n  "boven":{"x":0,"y":0,"b":270,"h":%d,"dx":0,"dy":%d},\n  "plein":{"x":0,"y":%d,"b":270,"h":360,"dx":0,"dy":0}\n }\n}\n' % [BOVEN, -BOVEN, BOVEN])
 	print("KLAAR kijkje")
 	quit()
 
 ## De binnenkant van de poort ligt in het donker: stenen, een rand die links zon vangt, en een drempel met een streep licht.
 static func _poortboog(img: Image) -> void:
-	for y in img.get_height():
+	for rij in img.get_height():
 		for x in img.get_width():
+			var y := rij - BOVEN
 			var q := Vector2(x + 0.5 - 135.0, y + 0.5 - BOOGRIJ)
 			var af := (q.length() if q.y < 0.0 else absf(q.x)) - HALF_BREED          # onder nul = in de opening
 			if y >= DREMPEL:
 				var j := y - DREMPEL
 				var licht := minf(x - (20.0 - j * 0.9), 238.0 - j * 2.2 - x)
-				img.set_pixel(x, y, Color("#FFF3D6") if j < 2 and licht > 0.0 else Color("#C9B3B4") if j < 2 else Color("#B7A2AC") if licht > 6.0 else Color("#7D7090") if licht > 0.0 else DONKER[1])
-				if j > 3 and (j == 13 or posmod(x + j, 46) == 0): img.set_pixel(x, y, img.get_pixel(x, y).darkened(0.18))
+				img.set_pixel(x, rij, Color("#FFF3D6") if j < 2 and licht > 0.0 else Color("#C9B3B4") if j < 2 else Color("#B7A2AC") if licht > 6.0 else Color("#7D7090") if licht > 0.0 else DONKER[1])
+				if j > 3 and (j == 13 or posmod(x + j, 46) == 0): img.set_pixel(x, rij, img.get_pixel(x, rij).darkened(0.18))
 				continue
 			if af < 0.0: continue
 			if af < 9.0:                                                       # de dikte van de muur
 				var n := -q.normalized() if q.y < 0.0 else Vector2(-signf(q.x), 0.0)      # waar deze kant naartoe kijkt
 				var zon := n.dot(Vector2(0.86, -0.5)) * 6.0 - af * 0.34
-				img.set_pixel(x, y, DAGKANT[clampi(6 - roundi(zon), 0, DAGKANT.size() - 1)])
+				img.set_pixel(x, rij, DAGKANT[clampi(6 - roundi(zon), 0, DAGKANT.size() - 1)])
+				continue
+			if af > RING:                                                      # nog een rij stenen verder, en daarboven gewoon metselwerk
+				img.set_pixel(x, rij, _metselwerk(x, y, af))
 				continue
 			var hoek := rad_to_deg(Vector2(q.x, -q.y).angle()) if q.y < 0.0 else 0.0
 			var naad := fposmod(hoek, 15.0) / 180.0 * PI * (HALF_BREED + af) < 1.2 if q.y < 0.0 else posmod(y - int(BOOGRIJ), 27) == 0
 			if af > 24.0 and af < 25.2: naad = true
 			var steen := int(hoek / 15.0) if q.y < 0.0 else 20 + (y - int(BOOGRIJ)) / 27
-			img.set_pixel(x, y, DONKER[2] if naad else DONKER[_ruis(steen, int(q.x > 0.0) + int(af > 24.0) * 2, 5) % 2])
+			img.set_pixel(x, rij, DONKER[2] if naad else DONKER[_ruis(steen, int(q.x > 0.0) + int(af > 24.0) * 2, 5) % 2])
+
+const RING := 82.0                     ## zo breed is de rand om de boog: net wat er in de hoeken van het beeld zelf nog te zien is
+static func _metselwerk(x: int, y: int, af: float) -> Color:
+	const HOOG := 27
+	const BREED := 54
+	var laag := floori(y / float(HOOG))
+	var langs := x + posmod(laag, 2) * BREED / 2
+	if af < RING + 1.2 or posmod(y, HOOG) == 0 or posmod(langs, BREED) == 0: return DONKER[2]
+	return DONKER[_ruis(floori(langs / float(BREED)), laag + 40, 5) % 2]
 
 ## Vaste ruis: dezelfde steen is altijd even donker (kern/ruis.gd).
 static func _ruis(x: int, y: int, zaad: int) -> int:

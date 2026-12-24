@@ -64,6 +64,13 @@ func gegevens() -> Dictionary:
 			{"id": "bij_poort", "x": 80, "z": 20, "y": 0, "achter": ""}],
 	}
 
+## De lucht erboven.
+func bouw_boven() -> void:
+	maat(270, BOVEN)
+	lucht([Color("#5B9FDB"), Color("#68AAE1"), Color("#75B4E6"), Color("#81BDEA"), Palet.LUCHT["dag"][0]], BOVEN)
+	wolk(66, BOVEN - 30, 40, 6)
+	wolk(228, BOVEN - 60, 32, 2)
+
 func bouw() -> void:
 	maat(270, 360, Vector2i(113, 157))
 	lucht("dag", EINDER + 2, {})

@@ -17,6 +17,8 @@ const VERF := [Color("#3F8FC6"), Color("#F6C84E"), Color("#E0675A")]          ##
 const HOUT := [Color("#D9A468"), Color("#A9744C")]
 const POT := [Color("#8ECDB6"), Color("#5FA691"), Color("#F8F1E0")]           ## de theepot: groen, met een lichte band
 const THEE := Color("#D9833E")
+const GLAS := Color("#CDEBEE")
+const MUNT := Color("#6DB86A")
 const WIT := Color("#FFFDF6")
 
 func _init() -> void:
@@ -239,11 +241,13 @@ func _vast() -> void:
 		"luciferA", "luciferM", "luciferB": _lucifer()
 		"theepot": _theepot((_hand(2) + _hand(3)) * 0.5 + Vector3(-0.2, 0.8, 0))
 
-## Een glas thee, zoals dat van Alif.
+## Een smal glas thee met een blaadje munt, zoals die op zijn theeblad (beeld1/dakspul.gd). Geen brede witte kraag erop: dan is het net een glas bier.
 func _glas(m: Vector3, kantel: float) -> void:
 	_T = Transform3D(Basis(Vector3.BACK, kantel), m)
-	_bus(Vector3(0, 0, 0), 2.3, 1.7, 2.1, THEE, "glas", 0.3)
-	_kleur(Vector3(0, 2.3, 0), Vector3(4, 0.9, 4), WIT, "glas")
+	_bus(Vector3(0, 0.4, 0), 2.9, 1.45, 1.85, GLAS, "glas", 0.2)
+	_kleur(Vector3(0, 0.0, 0), Vector3(4, 2.0, 4), THEE, "glas")
+	_kleur(Vector3(0, 3.3, 0), Vector3(1.4, 0.7, 1.4), THEE, "glas")
+	_kleur(Vector3(-0.5, 3.3, -0.5), Vector3(0.95, 0.8, 0.95), MUNT, "glas")
 	_T = Transform3D.IDENTITY
 
 ## Zijn eigen kwast: het puntje van zijn staart ligt om de steel.

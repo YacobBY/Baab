@@ -14,6 +14,8 @@ const Textuur := preload("texturen.gd")
 const EINDER: int = Textuur.EINDER      ## de rij waar de zee ophoudt
 const NAAD: int = Textuur.NAAD
 const OCHTEND := [Color("#93C5EC"), Color("#A7CFEE"), Color("#BFDCF0"), Color("#D8E5EC"), Color("#EEE7DF"), Color("#FCE8CF"), Color("#FFE4B9")]
+const HOGER := [Color("#5F9FD9"), Color("#6CA9DF"), Color("#79B3E4"), Color("#86BCE8")]      ## en daarboven, van boven naar onder
+const HOGER_NACHT := [Color("#10153A"), Color("#131841"), Color("#161C48")]
 const NACHT := [Color("#1B2250"), Color("#222B5E"), Color("#2B376E"), Color("#36467F"), Color("#445990"), Color("#5670A2")]
 # waar de grote dingen staan: hun voetpunt, in pixels van het beeld
 const TOREN := Vector2i(26, 110)
@@ -131,6 +133,16 @@ func bouw() -> void:
 	_straks("heuveldeur", HEUVEL, _reeks(3), true)
 	vooraan("tak", 0, 360)
 
+## De lucht erboven: overdag een paar wolkjes, 's nachts sterren.
+func bouw_boven() -> void:
+	maat(270, BOVEN)
+	lucht(HOGER + [OCHTEND[0]], BOVEN, {"avond": HOGER_NACHT + [NACHT[0]]})
+	if avond: _strooi_sterren(100, BOVEN)
+	else:
+		wolk(92, BOVEN - 24, 44, 5)
+		wolk(214, BOVEN - 52, 30, 12)
+		wolk(30, BOVEN - 78, 34, 3)
+
 # ------------------------------------------------------------------ dingen neerzetten
 
 static func _reeks(n: int) -> Dictionary:
@@ -194,9 +206,11 @@ func _lus(id_: String, rij: Array, ms: int) -> void:
 # ------------------------------------------------------------------ lucht, water en grond
 
 ## Nog wat sterren erbij, tot vlak boven de einder.
-func _sterren() -> void:
-	for i in 70:
-		var p := Vector2i(Ruis.heel(i, 1, 21) % b, Ruis.heel(i, 2, 21) % (EINDER - 8))
+func _sterren() -> void: _strooi_sterren(70, EINDER - 8)
+
+func _strooi_sterren(hoeveel: int, tot: int) -> void:
+	for i in hoeveel:
+		var p := Vector2i(Ruis.heel(i, 1, 21) % b, Ruis.heel(i, 2, 21) % tot)
 		punt(p.x, p.y, Color("#FFF6D8"), [0.85, 0.5, 0.35][i % 3])
 		if i % 14 == 0: for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: punt(p.x + d.x, p.y + d.y, Color("#FFF6D8"), 0.45)
 
