@@ -14,7 +14,7 @@ extends RefCounted
 
 signal aangekomen(plek: String)        ## er staat een andere plek in beeld; het doek is nog dicht
 
-const SPELERS := {"speler": "konijn", "maatje": "muis"}
+const SPELERS := {"speler": "konijn", "maatje": Stipje.PLAAT}
 const BINNEN_S := 1.6                  ## zo lang mag je dier erover doen om binnen te lopen voor het verhaal verdergaat
 
 ## De zin die zegt dat je op een andere plek moet zijn: de eerste hint, als het kind er niet is.

@@ -61,7 +61,7 @@ func test_je_raakt_wat_je_ziet() -> void:
 ## Op elke staplek is een dier goed te zien, en wie iets aanwijst staat er niet voor.
 func test_staplekken() -> void:
 	var h := await hoofd()
-	var w := await h.ga("wereld", {"plek": "werkplaats", "speler": "konijn", "maatje": "muis"})
+	var w := await h.ga("wereld", {"plek": "werkplaats", "speler": "konijn", "maatje": Stipje.PLAAT})
 	var l: Node2D = w.dier("speler")
 	var m: Node2D = w.dier("maatje")
 	for naam: String in Platen.plek("werkplaats")["staan"]:
@@ -95,7 +95,7 @@ func test_staplekken() -> void:
 
 func test_grapjes() -> void:
 	var h := await hoofd()
-	var w := await h.ga("wereld", {"plek": "werkplaats", "speler": "konijn", "maatje": "muis"})
+	var w := await h.ga("wereld", {"plek": "werkplaats", "speler": "konijn", "maatje": Stipje.PLAAT})
 	for g: Dictionary in Platen.plek("werkplaats")["grapjes"]:
 		for deel: String in ["doet", "derde"]:
 			var som := Vector2.ZERO

@@ -151,7 +151,7 @@ func test_theepot_en_kruk() -> void:
 	waar(Platen.dier("baba", "loopA", 0, "theepot").tex.region != Platen.dier("baba", "loopA", 0).tex.region, "met de theepot loopt hij anders")
 	waar(Platen.dier("nabil", "loopA", 1, "kruk").tex.region == Platen.dier("nabil", "kruk", 1).tex.region, "wat er op de kruk niet is wordt gewoon zitten")
 	var h := await hoofd()
-	var w: Scherm = await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+	var w: Scherm = await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
 	var n: Node2D = w.zet_dier({"id": "baba", "plaat": "baba@theepot", "staplek": "poort"})
 	gelijk(n.atlas(), "baba@theepot", "het spel kent hem zo")
 	await n.ga(PackedVector2Array([Vector2(40, 60)]))

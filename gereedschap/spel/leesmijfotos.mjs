@@ -16,7 +16,7 @@ import { begin_bij, speel } from './speel.mjs';
 const LIJST = {
   'hoofdstuk1.png': [
     [1, 'titel', '', 1500, 600, 1],
-    [1, 'sloep', 'roep_zijn_naam', 300, 150, 0],
+    [1, 'sloep', 'roep_zijn_naam', 300, 150, 1],
     [1, 'baa_gieten', 'giet_hem_vol', 900, 150, 10],
     [1, 'bootje_baa', 'klank_baa', 100, 150, 2],
     [1, 'bord_lezen', 'baab_dat_is_een_deur', 300, 150, 2],

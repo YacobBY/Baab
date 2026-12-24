@@ -45,7 +45,7 @@ func _ervoor(d: Node2D, vak: Rect2) -> float:
 
 func _wereld(maat := MATEN[0], gegevens := {}) -> Scherm:
 	var h := await hoofd(maat)
-	var w := await h.ga("wereld", {"plek": "dak", "speler": "konijn", "maatje": "muis"}.merged(gegevens, true))
+	var w := await h.ga("wereld", {"plek": "dak", "speler": "konijn", "maatje": Stipje.PLAAT}.merged(gegevens, true))
 	w.zet_vrij(maat.y - maxf(Paneel.hoog(maat.x), maat.y - 360.0 * maat.x / 270.0))      # zo hoog is de balk met Stip en de tas
 	await beelden(3)
 	return w
@@ -110,7 +110,7 @@ func test_verfpotten() -> void:
 		for q: Vector2 in [Vector2.ZERO, Vector2(-10, 4), Vector2(10, 4), Vector2(0, 14)]: gelijk(w._wat(r.get_center() + q), "ding:verfpot_%d" % i, "een tik op pot %d, %s van het midden" % [i, q])
 	ruim_op()
 
-## Op elke staplek past een konijn, goed te zien, met de muis ernaast; en wie er in het verhaal samen staan bedekken elkaar en de borden niet.
+## Op elke staplek past een konijn, goed te zien, met Stip ernaast; en wie er in het verhaal samen staan bedekken elkaar en de borden niet.
 func test_staplekken() -> void:
 	var w := await _wereld()
 	var l: Node2D = w.dier("speler")
@@ -122,7 +122,7 @@ func test_staplekken() -> void:
 		waar(w.bedekt(l.voet()) < 0.15, "%s: konijn achter een ding (%.2f)" % [naam, w.bedekt(l.voet())])
 		var v: Vector2 = w._plek_naast(l.voet(), 42.0, [m, l], m.voet(), w.NAAST)
 		var naast := Platen.op_plek(w.plek, v.x, v.y)
-		waar(naast.distance_to(l.voet()) < 80.0 and w._goed(naast, [m, l]), "%s: plaats voor de muis ernaast (%s)" % [naam, naast])
+		waar(naast.distance_to(l.voet()) < 80.0 and w._goed(naast, [m, l]), "%s: plaats voor Stip ernaast (%s)" % [naam, naast])
 	await w.loop("speler", "speler")
 	await w.loop("maatje", "maatje")
 	for id: String in ["rana", "baba"]: w.zet_dier({"id": id, "plaat": "konijn", "staplek": id})          # een poes is ongeveer zo groot

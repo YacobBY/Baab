@@ -204,7 +204,7 @@ export async function begin_bij(spel, nr, oor = 'nep') {
 
 async function begin() {
   const o = opties(['maat', 'oor', 'stem', 'foto', 'geluid', 'traag', 'net', 'tot', 'adres', 'hoofdstuk', 'door-elkaar'], ['zwijg', 'mis', 'wachtspel', 'verder']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
-  if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
+  if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel(-\d+)?)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
   let spel = null, uit = null, reden = '', band = null;
   try {
     const breed = maten(maat)[0], t0 = Date.now();

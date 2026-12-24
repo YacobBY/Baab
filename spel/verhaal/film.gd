@@ -3,7 +3,7 @@ class_name Film
 extends RefCounted
 ## De film aan het begin, nog geen halve minuut en zonder woorden, op de kade zelf (docs/VERHAAL.md, 0:30). De tijden zijn die van de vier filmgeluiden.
 ## Nacht: alle borden geven licht en de grote lamp brandt. De lamp knippert en gaat uit; de lichtjes schrikken en vliegen als een zwerm naar de toren.
-## Dan ochtend: een sloep vaart de haven in, met een konijn en een muis erin, en die springen aan wal.
+## Dan ochtend: een sloep vaart de haven in, met een konijn en Stip erin, en die springen aan wal.
 ##   f.zet_klaar(regie, bootjes)      terwijl het doek nog dicht is      await f.speel()
 ## Een tik geeft een sterretje. Hij hoort bij het begin: wie het hoofdstukje van voren af aan speelt ziet hem, wie halverwege verdergaat niet.
 
@@ -12,7 +12,7 @@ var _zwerm: Zwerm
 var _randen: Array[ColorRect] = []     ## donker boven en onder, als het scherm langer is dan het beeld
 var _scherm := Control.new()
 var _boten: Array = []
-var _mee: Sprite2D                     ## het konijn en de muis in de sloep
+var _mee: Sprite2D                     ## het konijn en Stip in de sloep
 var _tikken := 0
 
 const NACHT := Color(0.42, 0.48, 0.78)
@@ -116,26 +116,28 @@ func _sloep_komt() -> void:
 	var s: Sprite2D = r.wereld.ding("sloep")["s"]
 	_mee.position = s.offset - Vector2(RUIM, RUIM)
 	s.add_child(_mee)
-	r.wereld.toon("sloep", [{"schuif": [96, -16], "ms": 1}, {"schuif": [-96, 16], "ms": 5800}])
+	r.wereld.toon("sloep", [{"schuif": [96, -16], "ms": 1}, {"schuif": [-96 + AAN.x, 16 + AAN.y], "ms": 5800}])
 	await r.pauze(6.1)
 
 const RUIM := 40                       ## zoveel steken ze hoogstens boven en naast de sloep uit
-## Het konijn en de muis zoals ze in de sloep zitten: wat onder de rand valt zie je niet. De rand is waar het bruin van de binnenkant ophoudt.
-## Hun koppen steken er helemaal bovenuit, en Stip zit vrij van de staart van het konijn: het kind ziet hier voor het eerst wie het is.
+const ZIT := {"speler": Vector2i(24, 22), "maatje": Vector2i(56, 20)}      ## waar hun voeten zijn, in het plaatje van de sloep
+const AAN := Vector2(-20, -10)          ## zo ver langs de kade legt de sloep eerst aan: dan is Stip helemaal in beeld, ook haar staart. Springen ze eraf, dan drijft hij naar zijn plek
+## Het konijn en Stip zoals ze in de sloep zitten: wat onder de rand valt zie je niet. De rand is waar het bruin van de binnenkant ophoudt.
+## Hun koppen steken er helemaal bovenuit, en Stip zit voor de staart van het konijn: het kind ziet hier voor het eerst wie het is.
 static var _mee_beeld: Texture2D
-static func _passagiers(muis := Vector2i(54, 11), konijn := Vector2i(25, 22)) -> Sprite2D:
+static func _passagiers(stip: Vector2i = ZIT["maatje"], konijn: Vector2i = ZIT["speler"]) -> Sprite2D:
 	var klaar := Sprite2D.new()
 	klaar.centered = false
 	klaar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if _mee_beeld == null: _mee_beeld = _teken_passagiers(muis, konijn)
+	if _mee_beeld == null: _mee_beeld = _teken_passagiers(stip, konijn)
 	klaar.texture = _mee_beeld
 	return klaar
 
-static func _teken_passagiers(muis: Vector2i, konijn: Vector2i) -> Texture2D:
+static func _teken_passagiers(stip: Vector2i, konijn: Vector2i) -> Texture2D:
 	var boot := Platen.ding("kade", "sloep#0").tex.get_image()
 	var b := boot.get_width()
 	var uit := Image.create_empty(b + 2 * RUIM, boot.get_height() + RUIM, false, Image.FORMAT_RGBA8)
-	for d: Array in [["muis", 3, muis], ["konijn", 3, konijn]]:
+	for d: Array in [["konijn", 3, konijn], [Stipje.PLAAT, 3, stip]]:
 		var q := Platen.dier(d[0], "rust", d[1])
 		var i := q.tex.get_image()
 		i.convert(Image.FORMAT_RGBA8)
@@ -163,13 +165,15 @@ func _af() -> void:
 	r.beeld("torenlamp", "torenlamp#uit")
 	_borden_uit()
 	if w.donkerte() != "dag": w.zet_tijd({"licht": "dag"})
-	var boot: Vector2 = w.ding_px("sloep")
+	var boot: Vector2 = w.ding_px("sloep") + w.ding("sloep")["s"].offset + AAN
 	for id: String in ["speler", "maatje"]:
 		var s: Vector2 = w.staplek(id)
-		w.zet_dier({"id": id, "plaat": {"speler": "konijn", "maatje": "muis"}[id], "x": s.x, "z": s.y, "kijkt": w.staplek_kijkt(id, 3)})
-		if is_instance_valid(_mee): _spring(w.dier(id), boot, 0.0 if id == "speler" else 0.14)
+		w.zet_dier({"id": id, "plaat": Reis.SPELERS[id], "x": s.x, "z": s.y, "kijkt": w.staplek_kijkt(id, 3)})
+		if is_instance_valid(_mee): _spring(w.dier(id), boot + Vector2(ZIT[id]), 0.0 if id == "speler" else 0.14)
 		else: w.dier(id).doe("blij", 700)
-	if is_instance_valid(_mee): _mee.queue_free()
+	if is_instance_valid(_mee):
+		_mee.queue_free()
+		w.toon("sloep", [{"schuif": [-AAN.x, -AAN.y], "ms": 900}])
 	if is_instance_valid(_zwerm): _zwerm.queue_free()
 	_scherm.queue_free()
 	r.leg_anders = Callable()
@@ -187,16 +191,22 @@ func _af() -> void:
 		t.tween_property(c, "color:a", 0.0, 0.5)
 		t.tween_callback(c.queue_free).set_delay(0.55)
 
-## Met een boog uit de sloep de kade op.
+## Met een boog uit de sloep de kade op. Stip springt zoals ze altijd springt.
 func _spring(n: Node2D, van: Vector2, na: float) -> void:
 	var weg: Vector2 = van - n.voet()
+	var kijkt: int = n.kijkt
+	n.draai(3)                                           # met hun neus naar de kade
 	n.offset_lucht = weg
 	var t := n.create_tween()
 	t.tween_interval(na)
 	t.tween_callback(r.hoor.bind("zwiep", -6.0))
-	t.tween_method(func(d: float) -> void: n.offset_lucht = weg * (1.0 - d) - Vector2(0.0, sin(d * PI) * 26.0), 0.0, 1.0, 0.45)
+	t.tween_method(func(d: float) -> void:
+		n.offset_lucht = weg * (1.0 - d) - Vector2(0.0, sin(d * PI) * 26.0)
+		if Hup.kan(n.plaat): n.houding = Hup.beeld(d), 0.0, 1.0, 0.45)
 	t.tween_callback(func() -> void:
 		n.offset_lucht = Vector2.ZERO
+		n.houding = ""
+		n.draai(kijkt)
 		r.hoor("plof", -6.0)
 		n.doe("blij", 700))
 

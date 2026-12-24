@@ -29,7 +29,7 @@ func _hout(naam: String, smaller := 1) -> Array[Vector2]:
 		for y in range(-int(b["hoog"] / 2) + smaller, int(b["hoog"] / 2) - smaller): uit.append((_v(b["midden"]) + Vector2(x, y + x * b["helling"])).floor())
 	return uit
 
-func _wereld(maat := Vector2i(360, 640), speler := "konijn", maatje := "muis") -> Scherm:
+func _wereld(maat := Vector2i(360, 640), speler := "konijn", maatje := Stipje.PLAAT) -> Scherm:
 	var h := await hoofd(maat)
 	var w := await h.ga("wereld", {"plek": "plein", "speler": speler, "maatje": maatje})
 	w.zet_vrij(w.size.y - maxf(Paneel.hoog(w.size.x), w.size.y - 360.0 * w.size.x / 270.0))      # zo legt de regie de balk
@@ -91,7 +91,7 @@ func test_staplekken() -> void:
 func test_binnenkomen() -> void:
 	for q: Array in [["kade", Rect2(232, 196, 36, 26)], ["werkplaats", Rect2(16, 190, 30, 22)]]:
 		var h := await hoofd()
-		var w := await h.ga("wereld", {"plek": "plein", "van": q[0], "speler": "konijn", "maatje": "muis", "dieren": [{"id": "nabil", "plaat": "olifant", "staplek": "nabil_deur"}] if q[0] == "kade" else []})
+		var w := await h.ga("wereld", {"plek": "plein", "van": q[0], "speler": "konijn", "maatje": Stipje.PLAAT, "dieren": [{"id": "nabil", "plaat": "olifant", "staplek": "nabil_deur"}] if q[0] == "kade" else []})
 		var begin := Platen.op_plek(w.plek, w.buiten(q[0]).x, w.buiten(q[0]).y)
 		waar(q[1].has_point(begin), "uit %s: begint in de opening (%s)" % [q[0], begin])
 		for id: String in ["speler", "maatje"]:
@@ -122,7 +122,7 @@ func test_nabil() -> void:
 ## Baba komt uit de deuropening en stapt van zijn stoep af. Hij is zestig pixels hoog: dan blijven zijn oren onder de letters, ook onder het puntje van Baa.
 func test_baba() -> void:
 	var w := await _wereld()
-	var soort := _figuur("baba", "muis")
+	var soort := _figuur("baba", "olifant")
 	var b: Node2D = w.zet_dier({"id": "baba", "plaat": soort, "staplek": "baba_binnen"})
 	waar(b.hoogte > 0.0 and Rect2(14, 150, 36, 62).has_point(b.voet()), "hij komt uit de deuropening: %s" % b.voet())
 	waar(await w.loop("baba", "baba_deur") and b.hoogte == 0.0 and Rect2(20, 208, 36, 12).has_point(b.voet()), "en staat dan voor zijn stoep: %s" % b.voet())
@@ -135,7 +135,7 @@ func test_baba() -> void:
 
 ## Praat je met Nabil of Baba, dan sta je ernaast, en Stip naast jou: goed te zien, voor geen enkel bord, en de wereld hoeft daarna niemand nog opzij te zetten.
 func test_praten() -> void:
-	for q: Array in [["nabil", "olifant", "nabil_deur"], ["nabil", "olifant", "nabil_opzij"], ["baba", "muis", "baba_deur"]]:
+	for q: Array in [["nabil", "olifant", "nabil_deur"], ["nabil", "olifant", "nabil_opzij"], ["baba", "olifant", "baba_deur"]]:
 		for van: String in ["speler", "deur", "kade"]:
 			var w := await _wereld(Vector2i(480, 640))
 			w.zet_dier({"id": q[0], "plaat": _figuur(q[0], q[1]), "staplek": q[2]})

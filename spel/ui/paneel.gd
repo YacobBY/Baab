@@ -27,6 +27,7 @@ const REGEL := -3                      ## eenheden tussen twee regels: Andika is
 const VAK := 46.0                      ## zo passen er vijf naast de twee knoppen; waar je op tikt is wat ruimer
 const TUSSEN := 2.0
 const KRAP := 30.0                     ## zo dicht mogen de spullen op elkaar: ze liggen dan een klein stukje over elkaar. Een speldje heeft altijd zijn hele vak
+const NAAST_DE_STIP := 19.0            ## beeldpunten van haar portret: links zit de gouden stip aan de staart van Stip. Daar komt geen speldje onder, anders is hij het puntje van die letter
 const NOG_EENS := 3.0                  ## s: zo lang telt een tweede tik op de weg terug
 
 var hoofd := PratendPortret.new()
@@ -152,8 +153,8 @@ func _leg_naast(b: Rect2, ruim: bool) -> void:
 	var x := hoofd.position.x + hoofd.size.x + 6.0
 	var h := 106.0 if ruim else 94.0                                # altijd plaats voor twee regels: dan verspringt hij niet
 	_zet_ballon(Rect2(x, maxf(7.0, (boven - h) * 0.5), minf(b.end.x - x - 10.0, 470.0), h))
-	_rij.position = Vector2(b.position.x + 8.0, b.end.y - RIJ + 2.0)
-	_rij.size = Vector2(b.size.x - 120.0, VAK)
+	_rij.position = Vector2(ceilf(hoofd.position.x + NAAST_DE_STIP * hoofd.size.x / HOOFD.x) - 1.0, b.end.y - RIJ + 2.0)      # een speldje is rondom twee kleiner dan zijn vak
+	_rij.size = Vector2(b.end.x - 110.0 - _rij.position.x, VAK)
 	_rij_op = -RIJ_ERBIJ
 	for q: Array in [[_oor, 110.0], [_deur, 54.0]]: _zet_knop(q[0], Rect2(b.end.x - q[1], b.end.y - RIJ + 2.0, 48.0, 48.0))
 
@@ -312,8 +313,13 @@ func _deel_in() -> void:
 	var naast := func(breed: float, hoeveel: int) -> float: return minf(VAK + TUSSEN, (breed - VAK) / (hoeveel - 1.0) if hoeveel > 1 else INF if breed >= VAK else 0.0)
 	_stap = VAK + TUSSEN if not lang() else naast.call(_rij.size.x, letters)
 	_krap = naast.call(_rij.size.x - letters * _stap, spullen)
+	if spullen > 0 and _krap < KRAP and not lang():          # schuiven de speldjes tegen elkaar, dan past het misschien net
+		_stap = VAK
+		_krap = naast.call(_rij.size.x - letters * _stap, spullen)
 	var twee := spullen > 0 and _krap < KRAP
-	if twee: _krap = naast.call(_rij.size.x + 104.0, spullen)         # daar staan geen knoppen naast
+	if twee and not lang():
+		_stap = VAK + TUSSEN
+		_krap = naast.call(_rij.size.x + 104.0, spullen)              # daar staan geen knoppen naast
 	if lang(): _krap = naast.call(_rij.size.x, spullen)
 	for i in _rij.get_child_count(): (_rij.get_child(i) as Control).position = _vakplek(i, letters, twee)
 	if twee == _twee or lang(): return
@@ -450,12 +456,13 @@ func _draw() -> void:
 	if _luister <= 0.0: return
 	# het oor staat open: boven haar oren komen boogjes tevoorschijn, en hoe harder je stem, hoe meer
 	var n := PixelVak.PX
+	var op := hoofd.rechtop
 	for kant: float in [-1.0, 1.0]:
-		var m := ((hoofd.position + Vector2(hoofd.size.x * (0.5 + 0.27 * kant), hoofd.size.y * 0.3)) / n).round()
+		var m := ((hoofd.position + Vector2(hoofd.size.x * (0.5 + (0.22 if op else 0.27) * kant), hoofd.size.y * (0.36 if op else 0.3))) / n).round()
 		for i in 3:
 			var golf := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 230.0 - i * 1.1) if not Hoofd.rust else 1.0
 			var aan := _luister * clampf(golf * 0.55 + Oor.sterkte * 3.0 - i * 0.35 + 0.25, 0.0, 1.0)
-			var r := 12.0 + i * 5.0
+			var r := 12.0 + i * 5.0 if not op else 19.0 + i * 3.6
 			for k in range(-6, 7):
-				var h := -PI * 0.5 + kant * 0.5 + k * 0.11
+				var h := -PI * 0.5 + kant * 0.5 + k * (0.11 if not op else 0.09)
 				draw_rect(Rect2((m + Vector2.from_angle(h) * r).round() * n, Vector2(2, 2) * n), Color(Bord.KLANK, aan))

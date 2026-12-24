@@ -4,7 +4,7 @@ extends Scherm
 ##
 ##   var w := await Hoofd.nu.ga("wereld", {
 ##       "plek": "vijver", "van": "markt",             # van: uit welke plek je komt; dan loop je daar binnen. Anders "staplek": "speler"
-##       "speler": "hond@speler", "maatje": "muis",    # platen uit beeld/dieren; "" = niet in beeld. Zonder deze sleutels: hond en muis
+##       "speler": "konijn", "maatje": "stip",    # platen uit beeld/dieren; "" = niet in beeld. Zonder deze sleutels: het konijn en Stip
 ##       "dieren": [{"id": "bol", "plaat": "kangoeroe@bakker", "staplek": "gast", "houding": "", "wacht": true}],
 ##       "voorwerpen": [{"id": "gieter", "plaat": "gieter", "verstop": "bank"}],      # verstop weg = een plek naar keuze
 ##       "toestanden": {"vlag": {"beeld": "vlag#slap", "lus": false}},                # hoe een ding er nu bij staat
@@ -130,6 +130,7 @@ var _pijlen := {}                  ## uitgang-id -> Sprite2D
 var _net_door := ""                ## door deze uitgang kwam je net binnen
 var _materiaal: ShaderMaterial      ## het avondlicht; null overdag
 var _materiaal_dier: ShaderMaterial              ## hetzelfde, maar minder donker: dieren en wat er ligt moet je goed zien
+var _materiaal_stip: ShaderMaterial              ## en nog wat minder donker: de vacht van Stip is zelf al donker, en 's nachts staat ze op het dak voor een donkere muur
 var _materiaal_ding: ShaderMaterial              ## hetzelfde, maar lampen en ramen blijven helder
 var _materialen: Array[ShaderMaterial] = []      ## dat, en dat van elk ding met een eigen avondplaat
 var _verfkas := {}                 ## vel -> het materiaal dat daarbij hoort, voor het licht en de kleur van nu
@@ -305,7 +306,8 @@ func _schilder() -> void:
 	_materiaal = Avondlicht.materiaal(plek, false, 0.0, hoe) if avond else null
 	_materiaal_ding = Avondlicht.materiaal(plek, true, 0.0, hoe) if avond else null
 	_materiaal_dier = Avondlicht.materiaal(plek, false, 0.5, hoe) if avond else null
-	if avond: _materialen.append_array([_materiaal, _materiaal_ding, _materiaal_dier])
+	_materiaal_stip = Avondlicht.materiaal(plek, false, 0.8, hoe) if avond else null
+	if avond: _materialen.append_array([_materiaal, _materiaal_ding, _materiaal_dier, _materiaal_stip])
 	_los_blad = null
 	if _kleur != "" or _kleur_was != "":                 # het vel zelf is het masker: alles daarop is blad
 		_los_blad = Avondlicht.met_blad(Avondlicht.materiaal(plek, false, 0.0, "dag"), Platen._textuur("res://beeld/leven.png"), _kleur, _kleur_was)
@@ -320,7 +322,7 @@ func _schilder() -> void:
 	for id: String in _dingen: _dingen[id]["licht"] = _licht_van(_dingen[id]["g"])
 	_zet_licht()
 	for id: String in _dingen: _beeld_nu(_dingen[id], true)
-	for id: String in _dieren: _dieren[id].zet_materiaal(_materiaal_dier)
+	for id: String in _dieren: _dieren[id].zet_materiaal(_licht_dier(_dieren[id]))
 	for id: String in _ligt: _ligt[id]["s"].material = _materiaal_dier
 	if gloed > 0.0: _zet_gloed()
 
@@ -566,7 +568,7 @@ func zet_dier(d: Dictionary) -> Node2D:
 	var waar := Vector2(d.get("x", s[0]), d.get("z", s[1]))
 	var n := Dier.maak(plek, id, str(d.get("plaat", id)), waar, int(d.get("kijkt", s[2])))
 	if s.size() > 3 and not d.has("z"): _til_op(n, s)
-	n.zet_materiaal(_materiaal_dier)
+	n.zet_materiaal(_licht_dier(n))
 	_toneel.add_child(n)
 	_dieren[id] = n
 	if id == "speler": n.stapt.connect(_stap_geluid)
@@ -630,6 +632,7 @@ func loop(id: String, waarheen: Variant) -> bool:
 		haal_weg(id)
 		return true
 	if not _dieren.has(id) and not _komt_binnen(id): return false
+	if id == "maatje": _verhaal_stuurt += 1
 	var n: Node2D = _dieren[id]
 	var doel := Vector2.ZERO
 	var kijkt := -1
@@ -815,6 +818,7 @@ func _process(delta: float) -> void:
 	var l := _leider()
 	if l != null and l.loopt() and _vorm == null: _kijk_camera(l.voet().x)
 	_let_op_zicht(delta)
+	_staart_vrij()
 	_ruim_de_weg(delta)
 	if is_instance_valid(_ballon) and _ballon != _wacht_op_lezen and Hoofd.nu != null and Hoofd.nu.blad() != null: _ballon.queue_free()      # een klikzin half achter een bord leest niemand
 	_zet_lampjes()
@@ -1361,15 +1365,126 @@ func _zoek_naast(px: Vector2, af: float, zonder: Array, vandaan: Vector2, opzij:
 		var p := px + Vector2(q.x * af, q.y)
 		var v := Platen.van_plek(plek, p)
 		if not _vloer.vrij(v): continue
-		if absf(p.x - px.x) >= opzij and _goed(p, zonder): return v
+		if absf(p.x - px.x) >= opzij and _goed(p, zonder) and (_volger() == null or zonder.is_empty() or zonder[0] != _volger() or _stip_vrij(p)): return v
 		over.append(v)
 	return Vector2.INF
+
+# ------------------------------------------------------------------ de staart van Stip
+
+## Aan haar staart zit een gouden stip. In dit spel is elke gouden stip het puntje van een letter: die van haar zit dus nooit vlak onder of boven een letter, en niet op het hout van een
+## bord. Hij steekt ook ver opzij, en hangt niet voor het gezicht van een ander. Staat ze stil, dan is ze daarom zo te zien dat hij goed hangt: naar de kant waar ze heen kijkt, of anders
+## andersom. Kan hij ook daar niet hangen, dan houdt ze haar staart zolang achter haar rug. En zit ze zelf voor de ogen van het kind zijn dier, dan kijkt dat de andere kant op.
+## Wijst ze iets aan, dan blijft ze die kant op wijzen: geef haar in het verhaal een plek waar dat goed gaat (test_stip_h<n>_echt.gd kijkt het na).
+var letters := Callable()              ## f() -> [Rect2]: waar er nu letters los in beeld staan, in kunstpixels; de regie zet dit
+var _letters: Array = []
+var _staart: Array = []                ## hoe zij erbij stond, en wat er om haar heen stond, toen dit voor het laatst uitgerekend is; leeg = nog niet
+var _net := 0                          ## en wat er een beeld geleden om haar heen stond
+func _staart_vrij() -> void:
+	var m: Node2D = _dieren.get("maatje")
+	if m == null or m.stip_af("rust", 0) == Vector2.INF: return
+	var l := _leider()
+	if l.loopt() or m.loopt(): l.om = false
+	if m.loopt():
+		_staart = []
+		m.om = false
+		m.staart_weg = false
+		return
+	_letters = letters.call() if letters.is_valid() else []
+	if _groots.has_area(): _letters.append(_groots)
+	var h: String = m.houding if m.houding in ["luistert", "zit"] else "wijs" if m.beeld() == "wijs" else "rust"
+	var zij := hash([m.position, m.kijkt, h, m.visible, _straks_midden(), _zoom.z])
+	var rond := hash(_letters.map(func(v: Rect2) -> Rect2i: return Rect2i(v)) + _dieren.values().map(func(a: Node2D) -> Array: return [a.position, a.kijkt, a.visible]))
+	var beweegt := rond != _net
+	_net = rond
+	if _staart == [zij, rond] or beweegt and not _staart.is_empty() and _staart[0] == zij: return      # er loopt iemand langs, of er vliegt een letter: ze wacht tot alles stilstaat, anders draait ze steeds om en om
+	var zelfde: bool = not _staart.is_empty() and _staart[0] == zij                  # zij staat nog net zo: er deint alleen een bootje, of er kwam een letter bij
+	_staart = [zij, rond]
+	if zelfde and _nog_goed(m, h): return
+	_speling = STIP_RUIM if zelfde else STIP_KRAP
+	if l != m: l.om = false
+	m.om = h != "wijs" and _in_de_weg(m, h, 3 - m.kijkt) < _in_de_weg(m, h, m.kijkt)
+	m.staart_weg = _zit_klem(m, m.position + m.stip_af(h, m.kant()))
+	if l != m and not l.loopt() and l.kant() in [0, 3] and _voor_het_gezicht(m, h, m.kant(), l) > 0:
+		l.om = true
+		if _voor_het_gezicht(m, h, m.kant(), l) > 0: l.om = false
+	_speling = STIP_KRAP
+
+## Hangt haar staart nog goed zoals hij hangt? Een bootje deint, en dan ligt haar stip soms net op de grens. Zolang het goed gaat verandert er dus niets, en anders kiest ze pas voor een
+## kant waar het ruim goed is: anders draait ze steeds om en om. Alleen is de kant waar ze heen kijkt weer ruim vrij, dan draait ze terug.
+func _nog_goed(m: Node2D, h: String) -> bool:
+	if m.staart_weg or _in_de_weg(m, h, m.kant()) > 0: return false
+	if not m.om: return true
+	_speling = STIP_RUIM
+	var terug := _in_de_weg(m, h, m.kijkt) == 0
+	_speling = STIP_KRAP
+	return not terug
+
+## Wie er bij haar staat. Wie loopt telt niet mee: die is zo weer voorbij.
+func _anderen(m: Node2D) -> Array: return _dieren.values().filter(func(a: Node2D) -> bool: return a != m and a.visible and not a.loopt())
+
+## Hoe erg hangt haar staart (of haar oor) in de weg, als je haar van deze kant ziet? 0 = nergens voor.
+func _in_de_weg(m: Node2D, h: String, kant: int) -> int:
+	var s: Vector2 = m.position + m.stip_af(h, kant)
+	var uit := (3 if _zit_klem(m, s) else 0) + (2 if absf(s.x - _straks_midden()) > _zicht() * 0.5 / maxf(1.0, _zoom.z) - 5.0 else 0)
+	for a: Node2D in _anderen(m): uit += _voor_het_gezicht(m, h, kant, a) + int(a.z_index <= m.z_index and _op_een_dier(a, s))      # of op zijn rug geplakt
+	return uit
+
+## Hier kan haar stip niet hangen: vlak bij een letter, op een bord, of half achter een ding of een ander.
+func _zit_klem(m: Node2D, s: Vector2) -> bool:
+	return _bij_een_letter(s) or _bij_een_bord(s, m.z_index) or _anderen(m).any(func(a: Node2D) -> bool: return a.z_index > m.z_index and _op_een_dier(a, s))
+
+func _op_een_dier(a: Node2D, s: Vector2) -> bool:
+	return a.vlak().has_point(s) and [Vector2.ZERO, Vector2(4, 0), Vector2(-4, 0), Vector2(0, 4), Vector2(0, -4)].any(func(af: Vector2) -> bool: return _raakt_plaat(a.lijf(), s + af - a.position))
+
+## Zoveel van twaalf punten bij de ogen van `a` zie je niet, omdat `m` ervoor staat.
+func _voor_het_gezicht(m: Node2D, h: String, kant: int, a: Node2D) -> int:
+	var g: Rect2 = a.gezicht()
+	if not g.has_area() or a.z_index > m.z_index: return 0
+	var q := Platen.dier(m.atlas(), h, kant)
+	var uit := 0
+	for i in 4: for j in 3:
+		var p := (g.position + g.size * Vector2(0.05 + 0.3 * i, 0.1 + 0.4 * j) - m.position - q.schuif).floor()
+		if Rect2(Vector2.ZERO, q.maat()).has_point(p) and _dekking(q.tex.atlas).get_bitv(Vector2i(q.tex.region.position + p)): uit += 1
+	return uit
+
+## Deze kolom van de plek komt in het midden van het beeld, als de camera stilstaat.
+func _straks_midden() -> float:
+	var half := _zicht() * 0.5
+	return clampf(_zoom.y, _cam_doel + half / _zoom.z, _cam_doel + 2.0 * half - half / _zoom.z) if _zoom.z > 1.0 else _cam_doel + half
+
+## Kan haar stip vrij hangen als ze hier staat, naar de ene of naar de andere kant?
+func _stip_vrij(p: Vector2) -> bool:
+	var v := Platen.van_plek(plek, p)
+	return [0, 3].any(func(kant: int) -> bool:
+		var af: Vector2 = _volger().stip_af("rust", kant)
+		return af == Vector2.INF or not _bij_een_bord(p + af, Dier.laag(v.x + v.y)) and not _bij_een_letter(p + af))
+
+## Mag haar gouden stip hier hangen, op dit punt van het scherm? Dat vraagt ze als ze op haar plank onder een bord staat: daarachter zie je de borden van de plek ook nog.
+func stip_mag(p: Vector2) -> bool: return not _bij_een_bord(_naar_px(p))
+
+const STIP_KRAP := 6.0                      ## kunstpixels: zoveel plaats heeft haar stip zelf nodig (dat is hij half, met zijn rand) ...
+const STIP_RUIM := 11.0                     ## ... en zoveel is er nodig om haar staart ergens anders te hangen terwijl zij blijft staan: meer dan een bootje deint
+var _speling := STIP_KRAP
+
+## Recht onder of boven een letter, dichterbij dan die hoog is?
+func _bij_een_letter(s: Vector2) -> bool: return _letters.any(func(v: Rect2) -> bool:
+	return s.x > v.position.x - _speling and s.x < v.end.x + _speling and maxf(v.position.y - s.y, s.y - v.end.y) - _speling < v.size.y)
+
+## Op het hout van een bord, of achter een ding dat ervoor staat (`laag` = haar z_index)?
+func _bij_een_bord(s: Vector2, laag := 100000) -> bool:
+	return _dingen.keys().any(func(id: String) -> bool:
+		var d: Dictionary = _dingen[id]
+		if not d["s"].visible or d["s"].texture == null or not ("bord" in id or d["s"].z_index > laag): return false
+		return [-5.0, 0.0, 5.0].any(func(x: float) -> bool: return _raakt_plaat(d["s"], s + Vector2(x, 0.0))))
+
+var _verhaal_stuurt := 0               ## zo vaak stuurde het verhaal het maatje zelf ergens heen (loop): dan loopt ze niet ook nog achter de speler aan
 
 ## Het maatje komt achter de speler aan en gaat ernaast staan.
 func _volg(eind: Vector2, kijk: Vector2, o: int) -> void:
 	var m := _volger()
 	if m == null: return
-	if not await _wacht(170) or o != _opdracht or not is_instance_valid(m): return
+	var zelf := _verhaal_stuurt
+	if not await _wacht(170) or o != _opdracht or not is_instance_valid(m) or zelf != _verhaal_stuurt: return
 	if m.voet().distance_to(eind) < 52.0 and m.voet().distance_to(eind) > 24.0 and not _bezet(m.voet(), [m, _leider()]) \
 			and not _over_elkaar(m.voet(), eind) and _in_zicht(m.voxel) == m.voxel and not _in_de_deur(m.voet()):                      # staat al goed
 		if not m.loopt(): m.kijk_naar(kijk)
@@ -1469,7 +1584,7 @@ func _dicht(u: Dictionary) -> bool:
 	return u["id"] in gegevens.get("dicht", []) or not _alle.has(u.get("naar", ""))
 
 ## Loopt hier net iemand langs, door de deur? Dan hangt er zolang geen pijl: die zou over zijn gezicht vallen.
-func _loopt_langs(px: Vector2) -> bool: return _dieren.values().any(func(n: Node2D) -> bool: return n.loopt() and n.vlak().grow(4.0).has_point(px))
+func _loopt_langs(px: Vector2) -> bool: return _dieren.values().any(func(n: Node2D) -> bool: return n.loopt() and n.vlak().grow(8.0).has_point(px))      # ruim genoeg voor Stip: die springt vlug dichterbij, met haar staart ver uit
 
 ## Het verhaal speelt iets voor: de pijlen zijn zolang weg, want daar kun je nu toch niet heen.
 func wijk(ja: bool) -> void: _wijkt = ja
@@ -1512,7 +1627,7 @@ func _weer_zien() -> void:
 		if n != null: create_tween().tween_property(n, "modulate:a", 1.0, 0.2)
 
 func _kom_binnen(van: String, staplek: String) -> void:
-	var wie := {"speler": str(gegevens.get("speler", "hond")), "maatje": str(gegevens.get("maatje", "muis"))}
+	var wie := {"speler": str(gegevens.get("speler", "konijn")), "maatje": str(gegevens.get("maatje", Stipje.PLAAT))}
 	var speler := _begin_plek()
 	var begin := _staplek(staplek)
 	if begin.is_empty(): begin = speler
@@ -1925,7 +2040,7 @@ func zet_tijd(t: Dictionary, hoe := "") -> void:
 		var golf := hoe == "golf" and not Hoofd.rust and not ander_jaar and nieuw == licht
 		var trede := nieuw.begins_with("gloed") and donkerte() == "nacht" and not ander_jaar      # alleen een trede verder: dat gaat vanzelf zacht
 		if hoe != "" and not Hoofd.rust and not golf and not trede: _vervloei()
-		var oud := _materiaal_dier
+		var oud := [_materiaal_dier, _materiaal_stip]
 		_kleur_was = _kleur if golf else ""
 		_kleur = kleur
 		licht = nieuw
@@ -1997,20 +2112,23 @@ func _vervloei() -> void:
 		t.tween_property(k, "modulate:a", 0.0, VLOEI)
 		t.tween_callback(k.queue_free)
 
+## Het licht op dit dier, uit [dat van de dieren, dat van Stip].
+func _licht_dier(n: Node2D, uit := [_materiaal_dier, _materiaal_stip]) -> ShaderMaterial: return uit[int(n.stip_af("rust", 0) != Vector2.INF)]
+
 ## Dieren en wat er ligt bewegen: daar gaat het licht zelf zacht aan of uit.
-func _dieren_mee(oud: ShaderMaterial) -> void:
-	var m := _materiaal_dier if _materiaal_dier != null else oud
-	if m == null or (_materiaal_dier != null and oud != null): return
-	var wie: Array = _dieren.values()
+func _dieren_mee(oud: Array) -> void:
+	if (_materiaal_dier == null) == (oud[0] == null): return
+	var ms: Array = [_materiaal_dier, _materiaal_stip] if _materiaal_dier != null else oud
 	var ligt: Array = _ligt.values().map(func(v: Dictionary) -> Sprite2D: return v["s"])
 	var naar := 1.0 if _materiaal_dier != null else 0.0
 	if naar == 0.0:
-		for n: Node2D in wie: n.zet_materiaal(m)
-		for s: Sprite2D in ligt: s.material = m
-		Avondlicht.zet_neer(m, _toneel.get_global_transform())
-	m.set_shader_parameter("sterk", 1.0 - naar)
+		for n: Node2D in _dieren.values(): n.zet_materiaal(_licht_dier(n, ms))
+		for s: Sprite2D in ligt: s.material = ms[0]
+		for m: ShaderMaterial in ms: Avondlicht.zet_neer(m, _toneel.get_global_transform())
+	var zo_sterk := func(q: float) -> void: for m: ShaderMaterial in ms: m.set_shader_parameter("sterk", q)
+	zo_sterk.call(1.0 - naar)
 	var t := create_tween()
-	t.tween_method(func(q: float) -> void: m.set_shader_parameter("sterk", q), 1.0 - naar, naar, VLOEI)
+	t.tween_method(zo_sterk, 1.0 - naar, naar, VLOEI)
 	if naar == 0.0: t.tween_callback(func() -> void:
 		if _materiaal_dier != null: return
 		for n: Node2D in _dieren.values(): n.zet_materiaal(null)

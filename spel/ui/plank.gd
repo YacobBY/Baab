@@ -3,18 +3,23 @@ class_name Plank
 extends Node2D
 ## De plank aan twee touwen waar Stip op loopt als ze onder een bord staat: zo werken bordenschilders ook. (0, 0) = het midden van de bovenkant.
 ##   var p := Plank.new()      p.zet(312.0, 70.0)      breed, en hoe lang de touwen zijn
+##   p.stip = stip             haar staart hangt achter de plank langs naar beneden: haar gouden stip is dan nooit het puntje van een letter op het bord erboven
 
 var breed := 300.0
 var touw := 70.0
+var stip: Stipje
 
 func zet(breed_: float, touw_: float) -> void:
 	breed = breed_
 	touw = touw_
 	queue_redraw()
 
+func _process(_delta: float) -> void: if is_instance_valid(stip): queue_redraw()
+
 func _draw() -> void:
 	const TOUW := [Color("e7d3a4"), Color("b98f5a")]
 	var px := PixelVak.PX
+	if is_instance_valid(stip): stip.teken_staart(self)      # eerst: hij hangt erachter
 	var half := roundf(breed * 0.5 / px)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(px, px))
 	for x: float in [-half + 10.0, half - 12.0]:

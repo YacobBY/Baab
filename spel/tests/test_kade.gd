@@ -35,10 +35,10 @@ func test_tikvlakken() -> void:
 			for b: String in v: if a < b and not "uitgang:plein" in [a, b]: waar(not v[a].intersects(v[b]), "%s en %s liggen niet over elkaar" % [a, b])
 		ruim_op()
 
-## Op elke staplek past een konijn, met de muis ernaast, allebei goed te zien; en bij de poort blijft het bord vrij.
+## Op elke staplek past een konijn, met Stip ernaast, allebei goed te zien; en bij de poort blijft het bord vrij.
 func test_staplekken() -> void:
 	var h := await hoofd()
-	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
 	var l: Node2D = w.dier("speler")
 	var m: Node2D = w.dier("maatje")
 	for naam: String in Platen.plek("kade")["staan"]:
@@ -48,7 +48,7 @@ func test_staplekken() -> void:
 		waar(await w.loop("speler", naam), naam + " is te belopen")
 		waar(w.bedekt(l.voet()) < 0.15, "%s: konijn achter een ding (%.2f)" % [naam, w.bedekt(l.voet())])
 		var naast: Vector2 = Platen.op_plek(w.plek, w._plek_naast(l.voet(), 42.0, [m, l], m.voet(), w.NAAST).x, w._plek_naast(l.voet(), 42.0, [m, l], m.voet(), w.NAAST).y)
-		waar(naast.distance_to(l.voet()) < 70.0 and w._goed(naast, [m, l]), "%s: plaats voor de muis ernaast (%s)" % [naam, naast])
+		waar(naast.distance_to(l.voet()) < 70.0 and w._goed(naast, [m, l]), "%s: plaats voor Stip ernaast (%s)" % [naam, naast])
 		if naam == "sloep": waar(not l.vlak().intersects(Rect2(kade["sloep"]["vak"][0] + 24, kade["sloep"]["vak"][1] + 34, 10, 9)), "de boei onder de sloep blijft te zien")
 	await w.loop("speler", "poort")
 	await w.loop("maatje", "stip_poort")
@@ -61,7 +61,7 @@ func test_staplekken() -> void:
 
 func test_grapjes() -> void:
 	var h := await hoofd()
-	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
 	for g: Dictionary in Platen.plek("kade")["grapjes"]:
 		var som := Vector2.ZERO
 		for s: Dictionary in g["doet"]: if s.has("schuif"): som += _v(s["schuif"])
@@ -107,7 +107,7 @@ func test_later() -> void:
 func test_zoom_kruk() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640), Vector2i(600, 800)]:
 		var h := await hoofd(maat)
-		var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+		var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
 		var onder: float = w.size.y - maxf(Paneel.hoog(w.size.x), w.size.y - 360.0 * w.size.x / 270.0)
 		w.zet_vrij(onder)
 		w._zak = w._zak_doel()
@@ -124,7 +124,7 @@ func test_zoom_kruk() -> void:
 ## Nabil zit op zijn kruk, ook als hij er zelf naartoe loopt, en je ziet hem ervoor.
 func test_kruk() -> void:
 	var h := await hoofd()
-	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+	var w := await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
 	var n: Node2D = w.zet_dier({"id": "nabil", "plaat": "olifant", "staplek": "poort"})
 	for keer: String in ["loopt", "staat er al"]:
 		if keer == "loopt": await w.loop("nabil", "nabil_kruk")

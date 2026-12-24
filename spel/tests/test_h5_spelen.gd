@@ -24,6 +24,19 @@ func test_kiekeboe() -> void:
 		await _uitgepraat()
 	await _eind()
 
+## Stip telt de vier letters en dan de vier bootjes, op haar tenen en met een pootje erbij, en daarna praat ze weer gewoon.
+func test_stip_telt() -> void:
+	var r := await _na("boten")
+	_vaart(2.0)                                           # elk beeldje duurt maar 0,2 tel
+	var zag: Array[String] = []
+	if await _wacht(func() -> bool:
+		var m: Node2D = r.wereld.dier("maatje") if r.op_plek() else null
+		if m != null and m.houding.begins_with("telt") and (zag.is_empty() or zag[-1] != m.houding): zag.append(m.houding)
+		return r._spreekt == "nog_vierentwintig", "nog vierentwintig"):
+		gelijk(zag, ["teltA", "teltB", "teltA", "teltB", "teltA", "teltB", "teltA", "teltB", "teltA", "teltB", "teltA", "teltB", "teltA", "teltB", "teltA", "teltB"], "twee keer vier tellen")
+		waar(r.wereld.dier("maatje").houding in ["", "praat"], "en dan is ze klaar met tellen: %s" % r.wereld.dier("maatje").houding)
+	await _eind()
+
 ## Wie net terug is in het spel, en eerst naar de toren en het roepbord liep, kan ook kiekeboe spelen: Nabil weet nog wat hij zei, en het konijn gaat voor zijn neus weg.
 func test_kiekeboe_na_een_tijdje() -> void:
 	var r := await _na("nabil")

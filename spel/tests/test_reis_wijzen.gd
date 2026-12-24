@@ -7,7 +7,7 @@ const Nep := preload("res://tests/nep/nepplekken.gd")
 func test_stip_blijft_wijzen() -> void:
 	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd"}
 	Nep.zet_klaar()
-	await _in(2, {"af": ["roep_baa", "bananen", "nabil", "pet_vinden", "pet", "deur", "ketel", "water", "lucifers"], "plek": "nephuis", "tas": ["ketel_vol", "lucifers"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "muis"}}})
+	await _in(2, {"af": ["roep_baa", "bananen", "nabil", "pet_vinden", "pet", "deur", "ketel", "water", "lucifers"], "plek": "nephuis", "tas": ["ketel_vol", "lucifers"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "baba"}}})
 	var r: Regie = h.regie
 	if await _wacht(func() -> bool: return r.wachten.wacht_nu and not r.bezig() and not r.wereld.dier("speler").loopt() and not r.wereld.dier("maatje").loopt(), "het verhaal wacht"):
 		var m: Node2D = r.wereld.dier("maatje")
@@ -28,7 +28,7 @@ func test_stip_blijft_wijzen() -> void:
 func _bij_de_fontein(plek := "nepplein") -> Regie:
 	Hoofd.boek = {2: "res://tests/nep/hoofdstuk2.gd"}
 	Nep.zet_klaar()
-	await _in(2, {"af": ["roep_baa", "bananen", "nabil", "pet_vinden", "pet", "deur", "ketel", "lucifers"], "plek": plek, "tas": ["ketel", "lucifers"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "muis"}, "nabil": {"plek": "kade", "staplek": "nabil_kruk", "plaat": "olifant"}},
+	await _in(2, {"af": ["roep_baa", "bananen", "nabil", "pet_vinden", "pet", "deur", "ketel", "lucifers"], "plek": plek, "tas": ["ketel", "lucifers"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "baba"}, "nabil": {"plek": "kade", "staplek": "nabil_kruk", "plaat": "olifant"}},
 		"beelden": {"nepplein/deur": ["poort#open", false]}, "dicht": {}})
 	var r: Regie = h.regie
 	await _wacht(func() -> bool: return r.wachten.wacht_nu and not zinnen.is_empty() and not r.bezig() and r._tussendoor.is_empty(), "het verhaal wacht")

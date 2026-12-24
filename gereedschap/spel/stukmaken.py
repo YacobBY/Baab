@@ -16,6 +16,8 @@ REIS, WACHTEN, HAVEN = "kern/regie/reis.gd", "kern/regie/wachten.gd", "kern/regi
 REGIE, WERELD, PANEEL, VLAK = "kern/regie.gd", "schermen/wereld/wereld.gd", "ui/paneel.gd", "ui/tekenvlak.gd"
 BORDWERK, SCHRIJVER, GELUID = "kern/regie/bordwerk.gd", "kern/schrijver.gd", "kern/geluid.gd"
 DAK = "verhaal/hoofdstuk4.gd"
+DIER = "schermen/wereld/dier.gd"
+STIPJE, GLINSTER = "ui/stipje.gd", "ui/glinster.gd"
 HOOFDSTUK, FILM, SLOT = "verhaal/hoofdstuk1.gd", "verhaal/film.gd", "schermen/kijkje/kijkje.gd"
 ROEPEN, PRATEN = "kern/regie/roepen.gd", "kern/regie/praten.gd"
 PLEIN = "verhaal/hoofdstuk2.gd"
@@ -26,10 +28,11 @@ HOOFD = "hoofd.gd"
 WEG = None                      # de hele regel waar dit in staat gaat weg
 MERKT = WORTEL / "tmp/gemerkt.json"      # naam van een regel -> de proeven die hem de vorige keer merkten
 EERST = {                       # bestand -> stukjes van namen van proeven, een per regel: die merken het bijna altijd
-    REGIE: "h1_\nroepen\npraten\nbalk\nlange_namen\neen_stip", WERELD: "reis\nh1_\nplein\nh3_e\nbalk", PANEEL: "tas\nh1_\nreis\nbalk", VLAK: "schrijf\nschrijver\nbordwerk\nh1_", SCHRIJVER: "schrijf\nschrijver\nlange_namen", "kern/woorden.gd": "lange_namen\nschrift", BORDWERK: "bord\nschrijf\ntoeter\nh4_\nh5_",
+    REGIE: "h1_\nroepen\npraten\nbalk\nlange_namen\neen_stip\nstip_letters\nstip_glinster\nstip_plek", WERELD: "reis\nh1_\nplein\nh3_e\nbalk\nstip_letters\nstip_plek", PANEEL: "tas\nh1_\nreis\nbalk\nstip_letters", VLAK: "schrijf\nschrijver\nbordwerk\nh1_", SCHRIJVER: "schrijf\nschrijver\nlange_namen", "kern/woorden.gd": "lange_namen\nschrift", BORDWERK: "bord\nschrijf\ntoeter\nh4_\nh5_",
     REIS: "reis\nh1_ander", WACHTEN: "reis", HAVEN: "reis", "kern/regie/slot.gd": "slot\nreis.gd", "kern/staat.gd": "staat\ntitel\nreis_bewaren\noude", "hoofd.gd": "h1_\nhoofd\nvooruit\nstraks", "kern/geluid.gd": "geluid\nh1_",
     "ui/tekenbord.gd": "bord", "ui/bord.gd": "bord\nschrift\nh1_\nhokjes", "ui/letterfiguur.gd": "kade\nroepen\nbeeld", "ui/toeter.gd": "toeter", "kern/brug.gd": "brug", "kern/straks.gd": "straks",
     "ui/opschrift.gd": "kade\nschrift\nroepen", "plekken/dak/dak.json": "dak\nh5_",
+    DIER: "stip", STIPJE: "stip", GLINSTER: "stip_glinster", "ui/portret.gd": "stip\npraten\nbalk", "ui/plank.gd": "stip",
     "ui/bootje.gd": "kade\nh1_", "ui/eigenbord.gd": "toeter\nbord\nh5_", ROEPEN: "roepen", PRATEN: "praten", HOOFDSTUK: "h1_", FILM: "h1_", SLOT: "h1_slot\nbalk", PLEIN: "h2_", VUUR: "h3_", DAK: "h4_\noude_spellen_dak", NACHT: "h5_"}
 LIJST = [                       # naam, bestand in spel/, wat er staat (precies een keer), en wat ervoor in de plaats komt
     ("niets", REGIE, "const HINT_S := 10.0", "const HINT_S := 10.0 "),
@@ -285,7 +288,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
         '\tif _los != null and hoofd != null: _hints_van = "%s|%s" % [r.reis.plek, hoofd.naam]\n\tif _los != null or hoofd == null: return'),
     ("plein: wie langs de fontein loopt verdwijnt achter haar bord", WERELD, "\t_wie_loopt_voorlangs()\n", ""),
     ("plein: de grote letter staat voor een gezicht", PLEIN, '\t_ga_staan(BIJ_DE_STEEG, "ons")\n\tr.brom()', "\tr.brom()"),
-    ("plein: wie er praat is niet te zien", PLEIN, "const BIJ_ALLEMAAL := [92.0, 68.0, 104.0, 1.7]", "const BIJ_ALLEMAAL := [74.0, 40.0, 40.0, 2.0]"),
+    ("plein: wie er praat is niet te zien", PLEIN, "const BIJ_ALLEMAAL := [102.0, 62.0, 98.0, 1.5]", "const BIJ_ALLEMAAL := [74.0, 40.0, 40.0, 2.0]"),
     ("plein: Nabil vraagt om de pet die hij al op heeft", PLEIN, 'r.praten.laatste.erase("nabil")', WEG),
     ("plein: een vinger kan het lichtje niet oppakken", VLAK, "_houdt = _romp and _zwever != null and _zwever.position.distance_to(p) < PAK", "_houdt = false"),
     ("plein: een tikje op het lichtje kiest al boven", VLAK, "if l[0].distance_to(l[-1]) > 2.0 * _dik and ", "if true or "),
@@ -294,7 +297,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("plein: het raam vliegt vanzelf open", PLEIN, '"tik:raam", _raam', '"vanzelf", _raam'),
     ("plein: de deur gaat vanzelf open", PLEIN, '"tik:deur", _baba', '"vanzelf", _baba'),
     ("plein: Baba stopt de kwast zelf in je tas", PLEIN, '"dier:baba", _kwast', '"vanzelf", _kwast'),
-    ("plein: jullie staan voor de kwast", PLEIN, 'const BIJ_DE_KWAST := {"speler": Vector2(34, 42)', 'const BIJ_DE_KWAST := {"speler": Vector2(27, 41)'),
+    ("plein: jullie staan voor de kwast", PLEIN, 'const BIJ_DE_KWAST := {"speler": Vector2(33.5, 42.5)', 'const BIJ_DE_KWAST := {"speler": Vector2(27, 41)'),
     ("plein: wie terugkomt ziet de kwast niet meer", PLEIN, 'if r.is_af("baba") and not r.is_af("kwast") and not Staat.heeft("kwast"): _houdt_voor()', WEG),
     ("plein: er klopt niemand op de deur", PLEIN, 'if r.is_af("pet") and not r.is_af("baba"): _laat_kloppen("deur")', WEG),
     ("plein: er klopt iemand op een raam dat al open is", PLEIN, '\t_klopt = ""\n\t_ga_staan(NAAST_NABIL)', "\t_ga_staan(NAAST_NABIL)"),
@@ -429,6 +432,48 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("Baba zegt niet wat er nog mist", VUUR, ": _baba()      # wie met", ": pass      # wie met"),
     ("bij het tweede bootje vraagt niemand iets", VUUR, '\n\tawait r.zeg("daar_wacht_er_nog_een")', ""),
     ("Rana gaat naar het dak, en het luik blijft dicht", VUUR, 'r.beeld("trap", "trap#open")', WEG),
+    # Stip, de springmuis
+    ("Stip schuift over de vloer in plaats van te springen", DIER, "_hupt = Hup.kan(_wie)", "_hupt = false"),
+    ("Stip komt midden in een sprong aan", DIER, "_gang = _sprongen * (1.0", "_gang = _sprongen * 0.8 * (1.0"),
+    ("Stip luistert niet mee op de plek", REGIE, '"luistert" if ja else ""', '""'),
+    ("op haar portret luistert Stip niet", "ui/portret.gd", 'if rechtop: g = "luistert"', WEG),
+    ("de sloep legt aan met Stip half buiten beeld", FILM, "const AAN := Vector2(-20, -10)", "const AAN := Vector2(0, 0)"),
+    ("in de sloep zit het konijn met zijn staart voor Stip", FILM, '[["konijn", 3, konijn], [Stipje.PLAAT, 3, stip]]', '[[Stipje.PLAAT, 3, stip], ["konijn", 3, konijn]]'),
+    ("bij de deur van Baba hangt het oor van Stip voor jouw gezicht", PLEIN, '"maatje": Vector2(38.25, 36.25)}', '"maatje": Vector2(41.25, 41.25)}'),
+    ("Stip springt onder een pijl door die er nog hangt", WERELD, "n.loopt() and n.vlak().grow(8.0)", "n.loopt() and n.vlak().grow(2.0)"),
+    ("Stip telt niet mee met haar pootje", NACHT, 'if m.heeft("teltA"): m.houding = "teltA"', WEG),
+    ("Stip blijft tellen als ze klaar is", NACHT, 'if is_instance_valid(m): m.houding = ""])', 'pass])'),
+    # haar gouden stip en de letters
+    ("haar stip hangt vlak onder een letter", WERELD, "return _bij_een_letter(s) or _bij_een_bord(s, m.z_index) or", "return _bij_een_bord(s, m.z_index) or"),
+    ("haar stip hangt half achter een ander", WERELD, " or _anderen(m).any(func(a: Node2D) -> bool: return a.z_index > m.z_index and _op_een_dier(a, s))", ""),
+    ("vliegt er een letter langs, dan draait Stip steeds om en om", WERELD, " or beweegt and not _staart.is_empty() and _staart[0] == zij: return", ": return"),
+    ("wie langs haar loopt telt mee, en dan houdt ze haar staart even weg", WERELD, "return a != m and a.visible and not a.loopt())", "return a != m and a.visible)"),
+    ("het konijn loopt achterstevoren weg", WERELD, "\tif l.loopt() or m.loopt(): l.om = false\n", ""),
+    ("deint er een bootje, dan twijfelt Stip aan welke kant haar staart hangt", WERELD, "\tif zelfde and _nog_goed(m, h): return\n\t_speling = STIP_RUIM if zelfde else STIP_KRAP\n", ""),
+    ("is het bootje weg, dan blijft Stip andersom staan", WERELD, "\tif not m.om: return true\n\t_speling = STIP_RUIM\n", "\tif true: return true\n"),
+    ("kan haar stip nergens hangen, dan hangt hij toch", WERELD, "m.staart_weg = _zit_klem(", WEG),
+    ("haar staart gaat niet naar de andere kant", WERELD, 'm.om = h != "wijs" and', 'm.om = h == "nooit" and'),
+    ("Stip zit met haar oor voor de ogen van het konijn", WERELD, "		l.om = true\n", ""),
+    ("van achteren blijft haar stip onder de letter in de lucht hangen", "beeld/dieren/stip.json", '  "stip@plank/rust/1":', '  "stip@plank/rust_/1":'),
+    ("wat het kind in de lucht schrijft telt voor haar stip niet als letter", REGIE, "vlak.bord == null: uit.append(t * vlak.letter_vak())", WEG),
+    ("aan het eind zwaaien de letters recht boven haar stip", REGIE, "if w.is_ancestor_of(f) and f.is_visible_in_tree()", "if f == figuur and f.is_visible_in_tree()"),
+    ("Stip loopt weg van waar het verhaal haar neerzet", WERELD, " or zelf != _verhaal_stuurt: return", ": return"),
+    ("ze kijken langs elkaar heen, en haar staart hangt over het konijn", REGIE, "n.voet().x > ander.voet().x if ander != null", "n.voet().x < ander.voet().x if ander != null"),
+    ("onder een bord steekt haar staart naast haar omhoog", REGIE, "stip = Stipje.maak(Stipje.OP_DE_PLANK, 3)", "stip = Stipje.maak(Stipje.PLAAT, 3)"),
+    ("onder haar plank hangt haar stip voor een ander bord", REGIE, "stip.mag = wereld.stip_mag", WEG),
+    ("springt ze op haar plank, dan komt haar stip er bovenuit", STIPJE, "clampf(absf(_doel - _van) / PixelVak.PX * 0.2, 9.0, 16.0)", "clampf(absf(_doel - _van) / PixelVak.PX * 0.2, 9.0, 34.0)"),
+    ("haar plank hangt voor iemands ogen", REGIE, "\t_leg_bord()\n\t_ogen_vrij()\n", "\t_leg_bord()\n"),
+    ("Stip op haar plank staat voor iemands gezicht", REGIE, "[0.0, -12.0, -24.0, -36.0, -48.0, -60.0, -72.0]", "[0.0]"),
+    ("een tik op Stip op haar plank doet niets", REGIE, "if is_instance_valid(stip) and stip.visible and stip.vlak().has_point(", "if false and stip.vlak().has_point("),
+    ("een tik op de stip onder haar plank doet niets", STIPJE, "return v if stip() == Vector2.INF else v.merge(", "return v if true else v.merge("),
+    ("in de balk ligt een speldje recht onder haar stip", PANEEL, "ceilf(hoofd.position.x + NAAST_DE_STIP * hoofd.size.x / HOOFD.x) - 1.0", "b.position.x + 8.0"),
+    ("bij Stip! licht haar eigen stip niet op", REGIE, 'if z["wie"] == "stip" and STIP in', WEG),
+    ("bij Stip! Stip! Stip! licht hij maar een keer op", REGIE, "i = tekst.find(STIP, i + 1)", "i = -1"),
+    ("kapt iemand haar af, dan licht hij toch nog op", REGIE, "if gestopt or b != _beurt: return\n\t\twas = bij", "if gestopt: return\n\t\twas = bij"),
+    ("ook in de rust-stand licht hij op", GLINSTER, "if Hoofd.rust: return", WEG),
+    ("springt ze, dan blijft het lichtje hangen waar haar stip was", GLINSTER, "if visible: position = q", "if visible and position == Vector2.ZERO: position = q"),
+    ("in het donker valt Stip weg", WERELD, "Avondlicht.materiaal(plek, false, 0.8, hoe)", "Avondlicht.materiaal(plek, false, 0.5, hoe)"),
+    ("het wordt avond, en bij Stip floept het licht uit", WERELD, 'for m: ShaderMaterial in ms: m.set_shader_parameter("sterk", q)', 'ms[0].set_shader_parameter("sterk", q)'),
     ("er staat iemand voor Rana als ze praat", VUUR, 'const OPZIJ := {"speler": Vector2(168, 240)', 'const OPZIJ := {"speler": Vector2(150, 244)'),
     ("de grote letter valt over je gezicht", ROEPEN, "for d: Node2D in w.dieren().values(): erg += hier", WEG),
     ("de vlam is weg voor Stip zegt wat het is", VUUR, 'r.bord.toon_plaatje("vlam")', WEG),

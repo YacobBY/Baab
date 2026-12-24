@@ -13,7 +13,7 @@ const GLIJ_S := 0.85                   ## s van boven naar beneden: dan valt de 
 const WAKKER := ["baa", "alif", "noen"]      ## op het plein zijn die al wakker, sinds hoofdstukje 2
 ## Waar jij en Stip gaan staan, in kunstpixels. Zo staat er niemand voor een gezicht, en is er plaats voor de grote letter van je tas: op een telefoon komt die midden onderin,
 ## op een tablet (het tweede) opzij.
-const BIJ_DE_WAND := [{"speler": Vector2(152, 240), "maatje": Vector2(88, 244)}, {"speler": Vector2(118, 244), "maatje": Vector2(154, 248)}]
+const BIJ_DE_WAND := [{"speler": Vector2(152, 240), "maatje": Vector2(88, 244)}, {"speler": Vector2(116, 244), "maatje": Vector2(160, 248)}]
 const BIJ_RAA := [{"speler": Vector2(206, 244), "maatje": Vector2(102, 248)}, {"speler": Vector2(152, 244), "maatje": Vector2(104, 248)}]
 const OPZIJ := {"speler": Vector2(168, 240), "maatje": Vector2(212, 246)}      ## tussen Baba en jullie landt Rana, uit de kast en van de leuning
 const NAAST_HET_BORD := {"speler": Vector2(196, 214)}      ## op een tablet zie je onder het bord door wie er staat: daar hangt Stip niet voor
@@ -210,7 +210,7 @@ func _kijk(id: String) -> void:
 	var d: Node2D = r.wereld.dier(id)
 	var wie: Node2D = r.wereld.dier(_praat)
 	if d == null or wie == null or d.loopt(): return
-	if id == _praat and id == "maatje": d.draai(0)
+	if id == _praat and id == "maatje": r.naar_ons(id)
 	elif id != _praat and d.houding == "": d.kijk_naar(wie.voet())
 
 ## Jij en Stip gaan ergens anders staan, en kijken daar weer naar wie er praat.

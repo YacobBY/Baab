@@ -3,7 +3,7 @@
 // Een scherm op alle maten naast elkaar, van een kleine telefoon tot een grote staande tablet: het spel blijft open, en het toestel verandert van maat.
 //   gereedschap/spel/bouw.sh  &&  node gereedschap/spel/maten.mjs [map van een andere bouw] [opties]        zonder opties: de titel
 //     --tot zoek_sloep          speel eerst tot die stap van het verhaal (speel.mjs)
-//     --ga 'wereld {"plek": "kade", "speler": "konijn", "maatje": "muis"}'          of ga meteen naar een scherm (alleen in een debug-bouw)
+//     --ga 'wereld {"plek": "kade", "speler": "konijn", "maatje": "stip"}'          of ga meteen naar een scherm (alleen in een debug-bouw)
 //     --uit maten.png           waar het vel komt; anders maten.png naast de map
 //     --maten 360x640,480x640   andere maten
 // Onder elke foto staat hoe breed en hoog het spel zichzelf ziet, in eenheden.

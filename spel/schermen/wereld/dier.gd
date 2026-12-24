@@ -7,6 +7,8 @@ extends Node2D
 ##   await dier.ga(punten)           loopt langs voxelpunten; true = er, false = kreeg intussen iets anders te doen
 ##   dier.zet_op("pet")              een bewoner krijgt iets op (dracht.gd); "" = af
 ##   await dier.opdracht("spring")   spring buk buig zit val: even, en dan staat hij weer zoals hij stond. klein = true: een klein beetje
+##   dier.doe("wip", 450)            alleen wie hupt (Stip): een wipje op haar tenen. Dat doet ze ook uit zichzelf
+##   dier.stip()                     waar de gouden stip aan de staart van Stip is, in kunstpixels; INF = dit dier heeft er geen. dier.glinster() laat hem even glinsteren
 ##   dier.zet_droom("droom_sok")     hij slaapt: een muts, belletjes, en een wolkje met een plaatje uit beeld/slaap; "" = wakker
 ## Bestaat een houding voor dit dier niet, dan staat het gewoon stil.
 
@@ -22,16 +24,18 @@ const LOOP := {
 	"hond": [1.13, 0.35, 1.6], "poes": [1.13, 0.35, 1.6], "konijn": [1.3, 0.20, 3.8], "gans": [0.87, 0.45, 1.0], "vos": [1.21, 0.41, 1.2],
 	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.25, 0.26, 5.0], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
 }
-const KLEIN: Array[String] = ["egel", "muis", "vogel", "uil", "rana"]
+const KLEIN: Array[String] = ["egel", "muis", "stip", "vogel", "uil", "rana"]
 const SCHADUW := {"nabil": Vector2i(60, 23), "nabil@kruk": Vector2i(36, 15)}      ## wie te groot is voor de gewone schaduw
 const TEMPO := 2.42               ## vlotter dan in het rekenspel: een hond haalt 41 voxels per seconde
 const HOOGSTENS := 1.9            ## s: een lange weg gaat in draf
 const HARDST := 2.0
 const PAS := 1.35                 ## zoveel langer zijn de passen daarbij, anders trippelen ze
 ## Hoe lang een beeldje van een houding duurt (ms), voor houdingen met A en B
-const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90, "dut": 600, "schildert": 420, "verlegen": 900}
+const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90, "dut": 600, "schildert": 420, "verlegen": 900, "telt": 380}
 
 const ZIT: Array[String] = ["zit", "lig", "slaapt", "slaaptA"]
+## Midden tussen de ogen, in kunstpixels vanaf de voet, als het dier naar rechts kijkt.
+const OGEN := {"konijn": Vector2(14, -17), "stip": Vector2(2, -18), "baba": Vector2(3, -33), "rana": Vector2(13, -15), "nabil": Vector2(13, -21)}
 
 static var _schaduwen := {}
 
@@ -44,6 +48,16 @@ var voxel := Vector2.ZERO
 var hoogte := 0.0                  ## voxels boven de vloer: hij zit op een bed. Gaat hij lopen, dan springt hij eraf
 var diep := 0.0                    ## zoveel verder naar voren getekend: voor het bed waar hij op zit
 var kijkt := 0
+var om := false:                   ## in spiegelbeeld te zien: de wereld doet dit bij Stip, als haar staart anders voor iemands gezicht of voor een letter hangt (_staart_vrij)
+	set(w):
+		if om == w: return
+		om = w
+		_beeld(_naam)
+var staart_weg := false:           ## en is er aan geen van beide kanten plaats, dan houdt ze haar staart zolang achter haar rug
+	set(w):
+		if staart_weg == w: return
+		staart_weg = w
+		_beeld(_naam)
 var wacht_op_je := false           ## wuift af en toe en heeft een tekstwolkje
 var houding := "":
 	set(w):
@@ -75,6 +89,9 @@ var _v := 0.0
 var _vmax := 1.0
 var _gang := 0.0
 var _gangmaat: Array = LOOP["hond"]
+var _hupt := false                 ## springt in plaats van te lopen (kern/hup.gd)
+var _sprongen := 0                 ## in zoveel sprongen is hij er: zo landt hij precies waar hij moet zijn
+var _ver := 1.0                    ## en zo lang is de hele weg
 
 static func maak(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt_: int) -> Node2D:
 	var d := (load("res://schermen/wereld/dier.gd") as GDScript).new() as Node2D
@@ -96,6 +113,7 @@ func _begin(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt
 	drager = Kleren.drager_van(_wie)
 	if drager != "": Kleren.nu.veranderd.connect(_omgekleed)
 	_gangmaat = LOOP[soort] if LOOP.has(soort) else Platen.loop(_wie, Platen.loop(soort, LOOP["hond"]))
+	_hupt = Hup.kan(_wie)
 	name = wie_
 	_schaduw.texture = _maak_schaduw(SCHADUW.get(plaat, SCHADUW.get(soort, Vector2i(22, 9) if soort in KLEIN else Vector2i(36, 15))))
 	_schaduw.z_as_relative = false
@@ -122,6 +140,26 @@ func vlak() -> Rect2:
 
 func loopt() -> bool:
 	return _loopt
+
+## De kant die je ziet: 0 en 3 van voren, 1 en 2 van achteren.
+func kant() -> int: return 3 - kijkt if om else kijkt
+
+## Zijn ogen en wat eromheen zit, in kunstpixels. Leeg als je hem op zijn rug ziet.
+func gezicht() -> Rect2:
+	if not kant() in [0, 3]: return Rect2()
+	var o: Vector2 = OGEN.get(soort, vlak().size * Vector2(0.2, -0.35))
+	return Rect2(position + Vector2(o.x if kant() == 0 else -o.x, o.y) - Vector2(9, 5), Vector2(18, 10))
+
+func stip() -> Vector2: return position + _lijf.position + stip_af(_naam, kant()) if not staart_weg else Vector2.INF
+
+func glinster() -> void: Glinster.op(_lijf, func() -> Vector2: return stip_af(_naam, kant()) if not staart_weg else Vector2.INF)
+
+## Hoe ver haar stip van haar voet zit in deze houding, als je haar van deze kant ziet.
+func stip_af(naam: String, kant_: int) -> Vector2:
+	for h: String in [naam, naam + "A", "rust"]:
+		var a := Platen.anker("dieren", "%s/%s" % [_wie, h], "stip", kant_)
+		if a != Vector2.INF: return a + Vector2(0.5, 0.5)
+	return Vector2.INF
 
 ## Het plaatje zelf, om te kijken of een vinger het raakt.
 func lijf() -> Sprite2D:
@@ -204,6 +242,9 @@ func doe(naam: String, ms := 900) -> void:
 		for i in maxi(1, ms / 400): _rij.append([_stil(), 400, 1.6])
 		return
 	if houding in ZIT: naam = "zit" + naam
+	if naam == "wip" and _hupt:
+		for i in maxi(1, ms / 450): for q: Array in Hup.WIP: _rij.append(q.duplicate())
+		return
 	if heeft(naam + "M"):                         # eerst A, dan M, en B tot het om is: de draak bolt zijn wangen, en dan bloeit de bloem
 		for q: Array in [["A", 380, 1.0], ["M", 240, 2.0], ["B", maxi(500, ms - 620), 0.0]]: _rij.append([naam + str(q[0]), q[1], q[2]])
 		return
@@ -251,10 +292,11 @@ func _leef(delta: float) -> void:
 ## Wat een dier doet als het niets te doen heeft. Knipperen het meest; wie op je wacht, wuift.
 func _iets() -> void:
 	var r := randf()
-	if r < 0.45: doe("knipper", 130)
+	if _hupt and r < 0.3: doe("wip", 900 if r < 0.1 else 450)      # ze staat nooit lang stil
+	elif r < (0.6 if _hupt else 0.45): doe("knipper", 130)
 	elif wacht_op_je and r < 0.8: doe("wuif", 1100)
 	elif heeft("kwispelA") and r < 0.8: doe("kwispel", 1200)
-	elif heeft("snuif") and r > 0.94: doe("snuif", 900)
+	elif heeft("snuif") and r > 0.94 and not _hupt: doe("snuif", 900)      # Stip niet: haar staart zwiept dan ver omhoog, voor wie er naast haar staat
 	else: doe("kijk", 1100)
 
 ## Het wolkje boven wie iets te zeggen heeft.
@@ -411,6 +453,8 @@ func ga(punten: PackedVector2Array) -> bool:
 	_punten = punten
 	var basis: float = _gangmaat[0] * 15.0 * TEMPO
 	_vmax = clampf(_rest() / HOOGSTENS, basis, basis * HARDST)
+	_ver = maxf(0.01, _rest())
+	_sprongen = maxi(1, roundi(_ver / (_gangmaat[1] * 16.0 * PAS * sqrt(_vmax / basis)))) if _hupt else 0
 	_loopt = true
 	return await _er
 
@@ -457,7 +501,9 @@ func tempo(keer: float) -> void:
 
 ## Loopt met iemand mee: elke keer een nieuw punt (voxel), ook als hij al onderweg is.
 func mee_naar(v: Vector2) -> void:
-	if _loopt: _punten = PackedVector2Array([v])
+	if _loopt:
+		_punten = PackedVector2Array([v])
+		_sprongen = 0                                        # hoe ver het nog is weet je dan niet: hij springt door zolang het duurt
 	elif voxel.distance_to(v) > 5.0: ga(PackedVector2Array([v]))
 
 ## Sta stil waar je bent.
@@ -495,16 +541,21 @@ func _loop(delta: float) -> void:
 	var maat := _gangmaat
 	var basis: float = maat[0] * 15.0 * TEMPO
 	var vorige := int(_gang)
-	_gang += _v * delta / (maat[1] * 16.0 * PAS * sqrt(_vmax / basis))      # wie harder gaat, neemt grotere stappen
+	if _sprongen > 0: _gang = _sprongen * (1.0 - clampf(_rest() / _ver, 0.0, 1.0))
+	else: _gang += _v * delta / (maat[1] * 16.0 * PAS * sqrt(_vmax / basis))      # wie harder gaat, neemt grotere stappen
 	if int(_gang) != vorige: stapt.emit()
 	if kijk != Vector2.ZERO: kijkt = richting(Vector2((kijk.x - kijk.y) * 2.0, kijk.x + kijk.y), kijkt)
 	var been: String = ["A", "M", "B", "M"][int(_gang * 2.0) % 4]
 	var stap: String = {"draagt": "draagt", "sjouw": "sjouw", "sip": "sjok"}.get(houding, "loop")
-	_beeld(stap + ("A" if stap == "sjok" and been == "M" else been))
+	var hup := _hupt and stap != "sjok"
+	_beeld(Hup.beeld(fmod(_gang, 1.0)) if hup and stap == "loop" else stap + ("A" if stap == "sjok" and been == "M" else been))
 	_plaats()
-	_lijf.position = Vector2(roundf(sin(_gang * PI) * 1.6) if soort == "gans" else 0.0, -roundf(absf(sin(_gang * PI)) * maat[2]))
+	_lijf.position = Vector2(roundf(sin(_gang * PI) * 1.6) if soort == "gans" else 0.0, -roundf((Hup.boog(fmod(_gang, 1.0)) if hup else absf(sin(_gang * PI)) * (0.2 if _hupt else 1.0)) * maat[2]))
 	if _punten.is_empty():
 		_stop()
+		if hup and houding == "":                            # ze landt, en veert nog even na
+			_rij.append(["hupD", 110, 0.0])
+			_beeld("hupD")
 		_er.emit(true)
 
 func _process(delta: float) -> void:
@@ -523,12 +574,12 @@ static func laag(diepte: float) -> int:
 	return clampi(roundi(diepte * 4.0) + 1000, 2, VOOR - 1)
 
 func _beeld(naam: String) -> void:
-	var sleutel := naam + str(kijkt)
+	var sleutel := naam + str(kant()) + ("" if not staart_weg else "-")
 	if _lijf.get_meta("beeld", "") == sleutel: return
 	_lijf.set_meta("beeld", sleutel)
 	_naam = naam
-	var q: Platen.Plaat = Kleren.plaat(drager, soort, naam, kijkt) if drager != "" else null
-	if q == null: q = Platen.dier(soort, naam, kijkt, pak)
+	var q: Platen.Plaat = Kleren.plaat(drager, soort, naam, kant()) if drager != "" else null
+	if q == null: q = Platen.dier(soort, naam, kant(), pak if not staart_weg else "plank")
 	if q == null: return
 	_lijf.texture = q.tex
 	_lijf.offset = q.schuif

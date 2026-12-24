@@ -17,7 +17,8 @@ const LUCHT := Vector2(135, 90)        ## ... en hier schrijft het kind
 const HEUVEL := Vector2(262, 77)       ## op de kade: de tweede deur, ver weg
 const PET := 15.0                      ## kunstpixels: zoveel van zijn pet en zijn oren steekt er eerst boven het muurtje uit
 ## Hier staan jullie op het dak, in kunstpixels. Op de gewone plek van Stip staat het theeblad: daar stond ze er middenin.
-const NAAST_HET_BLAD := {"speler": Vector2(188, 291), "maatje": Vector2(146, 292)}
+const NAAST_HET_BLAD := {"speler": Vector2(188, 291), "maatje": Vector2(148, 294)}
+const OP_DE_KADE := {"speler": Vector2(206, 256), "maatje": Vector2(161, 246)}      ## en op de kade: naast Baba, en als het beeld nog bij je eigen bord is, op een telefoon net erbuiten
 ## Van dichtbij op de kade: [keer, x in het midden, zoveel kunstpixels boven uit beeld]. Eerst op een telefoon, dan op een tablet.
 const BIJ_ZIJN_KRUK := [[2.0, 67.5, 92.0], [1.4, 67.5, 162.0]]      ## je eigen bord, en Nabil eronder op zijn kruk
 const BIJ_DE_HEUVEL := [[2.0, 202.5, 20.0], [2.0, 202.5, 20.0]]     ## de bootjes, en ver weg de tweede deur
@@ -105,7 +106,7 @@ func _kade() -> void:
 		r.reis.haven.binnen["kade/" + l] = {"nr": AAN_DE_KADE[l], "lading": "nacht"}
 		r.zet_bootje(l, "nacht", AAN_DE_KADE[l], false)
 	if not r.is_af("poort"): r.zet("baba", "kade/midden")
-	w.dier("maatje").zet_neer(w.staplek("paal"))             # anders staat Stip half voor Baba
+	for wie: String in OP_DE_KADE: if w.dier(wie) != null: w.dier(wie).zet_neer(Platen.van_plek(w.plek, OP_DE_KADE[wie]))
 	if r.is_af("poort"): return
 	_van_dichtbij(BIJ_ZIJN_KRUK)                             # het beeld zakt van het dak naar je eigen bord
 	w._zoom.x = w._zoom.z
@@ -351,7 +352,7 @@ func _stil_bij_de_hut() -> void:
 	r.geen_grapje("hut")
 	r.grapjes["hut"] = func() -> void: r.hoor("snurk", -4.0)
 
-## Stip telt op haar tenen, een voor een op het rijtje af: dan kan een kind meetellen. Bij elke tel doet er een mee.
+## Stip telt op haar tenen, met een pootje erbij, een voor een op het rijtje af: dan kan een kind meetellen. Bij elke tel doet er een mee.
 func _tel(zin: String, rij: Array, elk: Callable) -> void:
 	if r.gestopt: return
 	await _samen([r.zeg.bind(zin), func() -> void:
@@ -361,9 +362,12 @@ func _tel(zin: String, rij: Array, elk: Callable) -> void:
 			if r.gestopt or not is_instance_valid(m): return
 			elk.call(l)
 			r.hoor("letter_" + l)
+			if m.heeft("teltA"): m.houding = "teltA"
 			m.offset_lucht = Vector2(0, -4)
 			await r.pauze(0.2)
-			if is_instance_valid(m): m.offset_lucht = Vector2.ZERO
+			if not is_instance_valid(m): return
+			if m.heeft("teltB"): m.houding = "teltB"
+			m.offset_lucht = Vector2.ZERO
 			await r.pauze(0.2)
 		if is_instance_valid(m): m.houding = ""])
 

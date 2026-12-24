@@ -13,7 +13,7 @@ func _vol(letters: int, spullen: int) -> void:
 func test_alles_past() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(360, 779), Vector2i(480, 640), Vector2i(540, 720)]:
 		await _begin({"kent_stip": true}, maat)
-		await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+		await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
 		var p := Paneel.new()
 		h.scherm.hang_op(p)
 		var leg := func() -> void:

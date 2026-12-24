@@ -68,7 +68,7 @@ func test_de_stukken_van_het_begin() -> void:
 
 ## Het volgende hoofdstukje komt klaar te staan terwijl het kind naar het slot kijkt. Op het dak is het dan nacht, en achter de poort ligt het plein: wat daar klinkt, blijft klinken.
 func test_klaarzetten_verandert_het_geluid_niet() -> void:
-	for q: Array in [["wereld", {"plek": "dak", "avond": true, "speler": "konijn", "maatje": "muis"}, "nacht", 5], ["kijkje", {}, "plein", 2]]:
+	for q: Array in [["wereld", {"plek": "dak", "avond": true, "speler": "konijn", "maatje": Stipje.PLAAT}, "nacht", 5], ["kijkje", {}, "plein", 2]]:
 		var h := await hoofd()
 		await h.ga(q[0], q[1])
 		await beelden(3)
@@ -100,7 +100,7 @@ func test_wie_al_verder_is_hoort_de_nieuwe_plek() -> void:
 	laad.call()
 	while h._vast.is_empty(): await beelden()                # het is begonnen met inlezen
 	Hoofd.rust = true
-	await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": "muis"})
+	await h.ga("wereld", {"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})
 	Hoofd.rust = false
 	var zag := {}
 	for i in 2000:

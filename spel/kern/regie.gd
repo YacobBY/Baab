@@ -130,11 +130,23 @@ func _in_de_wereld(w: Scherm) -> void:
 	wereld.uitgang.connect(wachten.op_uitgang)
 	wereld.mag_weg = wachten.mag_weg
 	wereld.eerst = _tik_eerst
+	wereld.letters = _losse_letters.bind(wereld)
 	if not nieuw: return
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	paneel.getikt.connect(_op_paneel)
 	_kon = Oor.kan()
 	Oor.toestand.connect(_op_oor)
+
+## Waar er nu letters los in beeld staan, in kunstpixels: de letters met ogen, ook die aan het eind komen zwaaien, de letter die het kind schrijft, en die op de zeilen. Daar houdt
+## Stip de gouden stip aan haar staart van af.
+func _losse_letters(w: Scherm) -> Array:
+	var uit: Array = []
+	var t: Transform2D = w.toneel().get_global_transform().affine_inverse()
+	for f: LetterFiguur in w.get_tree().get_nodes_in_group("letterfiguur"):
+		if w.is_ancestor_of(f) and f.is_visible_in_tree() and f.modulate.a > 0.3: uit.append(t * f.get_global_transform() * f.vlak())
+	if vlak != null and is_instance_valid(vlak) and w.is_ancestor_of(vlak) and vlak.is_visible_in_tree() and vlak.bord == null: uit.append(t * vlak.letter_vak())
+	for b: Variant in bootjes: if is_instance_valid(b) and w.is_ancestor_of(b) and b.visible: uit.append(Rect2(b.zeil() - b.zeil_maat() * 0.3, b.zeil_maat() * 0.6))
+	return uit
 
 var _meer := 0.0                       ## zoveel kunstpixels lucht is er boven de plek te zien
 var leg_anders := Callable():          ## de film is bezig: die legt het beeld zelf. Er ligt dan geen balk, en de plek staat in het midden: dus ook geen lucht erbij
@@ -234,6 +246,7 @@ func _zeg_een(id: String, verhaal := false) -> void:
 	if z["wie"] == "stip": _laatste = id
 	paneel.zeg(praten.begin(str(z["wie"]), id), str(z.get("gevoel", "neutraal")), Zinnen.tekst(id))
 	if verhaal: gevraagd = paneel._gezegd.duplicate()
+	if z["wie"] == "stip" and STIP in str(z["tekst"]): _glinster_mee(str(z["tekst"]), b)
 	var vorige := ""
 	for deel: String in Zinnen.delen(id):                    # de Nederlandse woorden, en waar een letter of een leeswoord staat de Arabische stem
 		if vorige.begins_with("ar/") and deel.begins_with("ar/"): await pauze(0.25)      # "Ra! Naa!": in een Nederlandse opname zit de rust er al in, tussen twee Arabische niet
@@ -243,6 +256,23 @@ func _zeg_een(id: String, verhaal := false) -> void:
 		vorige = deel
 	await pauze(ADEM_S)
 	if b == _beurt: _spreekt = ""
+
+## «Stip!» zegt ze als het lichtje van een letter goed staat, en dan glinstert de gouden stip aan haar eigen staart even mee: bij elke keer dat ze het in deze zin zegt.
+const STIP := "Stip!"
+const STIP_NA := 0.15                  ## s: na de st en voor de i
+func _glinster_mee(tekst: String, b: int) -> void:
+	if Hoofd.rust: return
+	await get_tree().process_frame                           # nu klinkt het, en is bekend hoe lang het duurt
+	var duur := Geluid.stem_duur()
+	var was := 0.0
+	var i := tekst.find(STIP)
+	while i >= 0:
+		var bij := float(i) / tekst.length() * duur + STIP_NA
+		await pauze(bij - was)
+		if gestopt or b != _beurt: return
+		was = bij
+		for wie: Variant in [paneel.hoofd, stip, wereld.dier("maatje") if op_plek() else null]: if is_instance_valid(wie): wie.glinster()
+		i = tekst.find(STIP, i + 1)
 
 ## Een opname, met de mond die erbij hoort. `db` onder nul = zacht.
 func _klink(id: String, b: int, db := 0.0) -> void:
@@ -424,8 +454,13 @@ func _zeg_wie(letter: String, beweeg: Callable) -> void:
 	if _spreekt == "" and not _bord_praat and not _wacht["soort"] in ["roep", "zelf"]: naam_en_klank(letter, true)
 
 var bootjes: Array[Bootje] = []
-## Een tik is eerst voor de letter met ogen, en dan voor een zeilbootje; ligt de vinger echt op een ding dat ervoor staat, dan is de tik daarvoor.
+## Een tik is eerst voor Stip op haar plank, dan voor de letter met ogen, en dan voor een zeilbootje; ligt de vinger echt op een ding dat ervoor staat, dan is de tik daarvoor.
 func _tik_eerst(px: Vector2, op_een_ding: bool) -> bool:
+	if is_instance_valid(stip) and stip.visible and stip.vlak().has_point(wereld.op_scherm(px)):      # ook onder een bord geeft ze een hint, en ook op haar gouden stip: die is geen lichtje om te vangen
+		Geluid.speel("tik")
+		stip.giechel()
+		_op_dier("maatje")
+		return true
 	if op_een_ding and _wacht["soort"] == "tik": return false
 	if figuur != null and is_instance_valid(figuur) and figuur.is_visible_in_tree() and not roep.is_voor_stip(px) and Rect2(figuur.position + figuur.ruimte().position * figuur.scale, figuur.ruimte().size * figuur.scale).has_point(px):
 		_zeg_wie(figuur.letter, figuur.doe.bind("stuiter"))
@@ -453,11 +488,18 @@ func _luister(verwacht: Array, seconden: float, wat: String) -> Dictionary:
 	praten.kop_van_stip()
 	_zet_wacht("roep", wat)
 	paneel.luistert = true
-	if stip != null and is_instance_valid(stip): stip.doe("kijk", seconden)
+	_stip_luistert(true)
 	var u: Dictionary = await Oor.beurt(PackedStringArray(verwacht), seconden)
 	if is_instance_valid(paneel): paneel.luistert = false
+	_stip_luistert(false)
 	_zet_wacht("")
 	return u
+
+## Zolang het oor open is luistert Stip: op haar plank onder het bord, en op de plek zelf.
+func _stip_luistert(ja: bool) -> void:
+	if is_instance_valid(stip): stip.luister(ja)
+	var m: Node2D = wereld.dier("maatje") if op_plek() else null
+	if m != null and m.heeft("luistert") and m.houding in ["", "luistert"]: m.houding = "luistert" if ja else ""
 
 ## Zonder microfoon: even tijd om het zelf te zeggen. Een letter die je dan aantikt beweegt alleen.
 func _zelf(wat: String) -> void:
@@ -715,10 +757,13 @@ func toon_bord(woord: String, standen: Array) -> void:
 	_klein = false
 	plank = Plank.new()
 	bord = Bord.new()
-	stip = Stipje.maak("muis", 3)
+	stip = Stipje.maak(Stipje.OP_DE_PLANK, 3)
+	stip.mag = wereld.stip_mag
+	plank.stip = stip
 	bord.ondertitel = str(Staat.instelling("ondertitel", "hokjes"))
 	for n: Node in [plank, bord, stip]: _boven.add_child(n)
 	_leg_bord()
+	_ogen_vrij()
 	bord.zet(woord, standen)
 	_zet_hokjes(woord)
 	bord.praat.connect(func(ja: bool) -> void:
@@ -728,8 +773,8 @@ func toon_bord(woord: String, standen: Array) -> void:
 		if latijn == "": return
 		praten.kop_van_stip()
 		paneel.zeg_klank(latijn))
-	stip.position.x = bord.position.x + bord.size.x - 34.0
-	bord.wijst.connect(func(x: float) -> void: if is_instance_valid(stip): stip.hup_naar(clampf(x, 30.0, wereld.size.x - 30.0)))
+	stip.position.x = _op_de_plank(bord.position.x + bord.size.x - 34.0, [0.0, -12.0, -24.0, -36.0, -48.0, -60.0, -72.0])
+	bord.wijst.connect(func(x: float) -> void: if is_instance_valid(stip): stip.hup_naar(_op_de_plank(x, [0.0, -10.0, 10.0, -20.0, 20.0])))
 	var m: Node2D = wereld.dier("maatje")
 	if m != null: m.visible = false
 	for n: CanvasItem in [plank, bord, stip]: _kom_op(n, n == bord)
@@ -748,7 +793,26 @@ func _zet_hokjes(woord: String) -> void:
 			s = maxf(s, [1.0, 0.5, 0.0][trede])
 		bord.zet_hokje(k, s)
 
-func _stip_y() -> float: return roundf(minf(_bord_plek(false).y + bord.size.y + 74.0, paneel.position.y - 14.0))
+func _stip_y() -> float: return roundf(minf(_bord_plek(false).y + bord.size.y + 74.0 + _zakt, paneel.position.y - 14.0))
+
+## Haar plank hangt voor de plek langs. Zit het hout voor iemands ogen, dan hangt hij een stukje lager ...
+var _zakt := 0.0
+func _ogen_vrij() -> void:
+	for lager: float in [0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 0.0]:
+		_zakt = lager
+		if not _ogen_op_het_scherm().any(func(g: Rect2) -> bool: return g.end.y > _stip_y() and g.position.y < _stip_y() + 9.0): break
+	_leg_bord()
+
+## ... en zit zij zelf ervoor, dan staat ze een stukje opzij: het eerste uit `opzij` dat goed is.
+func _op_de_plank(x: float, opzij: Array) -> float:
+	for af: float in opzij:
+		var hier := clampf(x + af, 30.0, wereld.size.x - 30.0)
+		if not _ogen_op_het_scherm().any(func(g: Rect2) -> bool: return g.intersects(Rect2(hier - 24.0, _stip_y() - 58.0, 48.0, 58.0))): return hier
+	return clampf(x, 30.0, wereld.size.x - 30.0)
+
+func _ogen_op_het_scherm() -> Array:
+	var zie: Array = wereld.dieren().values().filter(func(n: Node2D) -> bool: return n.visible and n.wie != "maatje" and n.gezicht().has_area())
+	return zie.map(func(n: Node2D) -> Rect2: return Rect2(wereld.op_scherm(n.gezicht().position), n.gezicht().size * wereld.maat()))
 
 ## Tijdens het schrijven staat het bord klein boven het tekenvlak, zodat je ziet waar de letter heen gaat.
 func bord_klein(ja: bool) -> void:
@@ -885,9 +949,12 @@ func kijk_naar(ding: String) -> void:
 	if m != null: m.doe("wijs", 1500)
 	for i in 5: wereld.deeltjes().glans((px + Vector2(randf_range(-18, 18), randf_range(-14, 14))).round(), i * 0.16)
 
-## En weer met hun neus naar het kind toe.
-func kijk_naar_ons() -> void:
-	if op_plek(): for id: String in ["speler", "maatje"]: if wereld.dier(id) != null: wereld.dier(id).draai(3 if id == "speler" else 0)
+## En weer met hun neus naar het kind toe. Wie links staat kijkt naar rechts, en andersom: zo hangt de staart van Stip aan de buitenkant, en niet over jou heen.
+func kijk_naar_ons() -> void: for id: String in ["speler", "maatje"]: naar_ons(id)
+func naar_ons(id: String) -> void:
+	var n: Node2D = wereld.dier(id) if op_plek() else null
+	var ander: Node2D = wereld.dier("maatje" if id == "speler" else "speler") if n != null else null
+	if n != null: n.draai(3 if (n.voet().x > ander.voet().x if ander != null and absf(n.voet().x - ander.voet().x) > 6.0 else id == "speler") else 0)
 
 func loop(wie: String, waar: String) -> void: if op_plek() and wereld.staplek(waar) != Vector2.INF: await wereld.loop(wie, waar)
 

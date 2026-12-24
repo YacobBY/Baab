@@ -54,3 +54,27 @@ func test_wie_er_praat_is_te_zien() -> void:
 		for wat: String in ["raam", "deur", "dier:baba"]: waar(wachtte.has(wat), "%s: van dichtbij wacht het verhaal op %s: %s" % [maat, wat, wachtte.keys()])
 		waar(gezien.values().count("nabil") >= 4 and gezien.values().count("baba") >= 6, "%s: allebei praatten ze: %s" % [maat, gezien])
 		await _eind()
+
+## Bij de deur van Baba kijkt het konijn steeds even opzij, naar Stip als ze praat. Dan zit haar oor niet voor zijn ogen, en hij niet voor de hare.
+func test_naast_elkaar_bij_de_deur() -> void:
+	var plek := Platen.plek("plein")
+	var hier: Dictionary = load("res://verhaal/hoofdstuk2.gd").VOOR_DE_DEUR
+	var is_oog := func(k: Color) -> bool: return k.a > 0.5 and absf(k.r - 0.310) < 0.01 and absf(k.g - 0.239) < 0.01 and absf(k.b - 0.216) < 0.01
+	for kant: int in [0, 3]:
+		var dier := {}                                         # wie -> [zijn plaatje, waar dat links boven begint, hoe ver hij naar voren staat]
+		for q: Array in [["speler", "konijn", kant], ["maatje", Stipje.PLAAT, 3]]:
+			var p := Platen.dier(q[1], "rust", q[2])
+			var img := p.tex.get_image()
+			img.convert(Image.FORMAT_RGBA8)
+			dier[q[0]] = [img, Vector2i((Platen.op_plek(plek, hier[q[0]].x, hier[q[0]].y) + p.schuif).round()), hier[q[0]].x + hier[q[0]].y]
+		for q: Array in [["speler", "maatje"], ["maatje", "speler"]]:
+			var van: Array = dier[q[0]]
+			var ander: Array = dier[q[1]]
+			var weg := 0
+			var alle := 0
+			for y in van[0].get_height(): for x in van[0].get_width():
+				if not is_oog.call(van[0].get_pixel(x, y)): continue
+				alle += 1
+				var daar: Vector2i = Vector2i(x, y) + van[1] - ander[1]
+				if ander[2] > van[2] and Rect2i(Vector2i.ZERO, ander[0].get_size()).has_point(daar) and ander[0].get_pixelv(daar).a > 0.5: weg += 1
+			waar(alle >= 20 and weg == 0, "kijkt het konijn naar kant %d, dan zie je de ogen van %s: %d van de %d punten zijn weg" % [kant, q[0], weg, alle])

@@ -191,6 +191,16 @@ static func _vel(atlas: String, naam: String) -> String:
 	for eigen: String in [pad + "/" + wie, pad + "/" + wie.get_slice("@", 0)]: if _atlas(eigen).has(naam): return eigen
 	return pad
 
+## Een punt op een plaat, zoals het in de .json bij `anker` staat: anker("dieren", "stip/rust", "stip", 3) is waar haar stip is als ze naar links kijkt, in kunstpixels vanaf haar
+## voet. Op een portret vanaf linksboven, zonder kant. INF als het er niet is.
+static func anker(atlas: String, naam: String, punt: String, kijkt := -1) -> Vector2:
+	var pad := "res://beeld/%s/%s" % [atlas, naam.get_slice("/", 0).get_slice("@", 0)]
+	var sleutel := pad + ".anker"
+	if not _atlassen.has(sleutel): _atlassen[sleutel] = _json(pad + ".json").get("anker", {})
+	var q: Variant = _atlassen[sleutel].get(naam, {}).get(punt)
+	if kijkt >= 0 and q is Array: q = q[kijkt]
+	return Vector2(q[0], q[1]) if q is Array else Vector2.INF
+
 ## Tempo van lopen van een dier: [voxels per tik, stap, wip]; `anders` als het geen vel heeft.
 static func loop(soort: String, anders: Array) -> Array:
 	var sleutel := "loop/" + soort

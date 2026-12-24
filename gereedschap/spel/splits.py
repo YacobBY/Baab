@@ -14,7 +14,7 @@ speel.mjs --adres "straks=nee" speelt het zonder. Is er niets voor straks, dan k
 import hashlib, json, re, struct, sys
 from pathlib import Path
 
-EERST = {"plekken": {"kade"}, "dieren": {"konijn", "muis"}, "letters": {"baa", "alif"}, "woorden": {"baab"}}      # waar het beginscherm en hoofdstukje 1 het mee doen
+EERST = {"plekken": {"kade"}, "dieren": {"konijn", "stip"}, "letters": {"baa", "alif"}, "woorden": {"baab"}}      # waar het beginscherm en hoofdstukje 1 het mee doen
 PAS_LATER = ["kern/regie/bordwerk.gd", "ui/toeter.gd", "ui/eigenbord.gd", "ui/tekenbord.gd", "plekken/dak/*.gd"]      # deze scripts zitten in index.pck, maar er loopt er geen in hoofdstukje 1
 KOP, RIJ = 40 + 64, 32                                            # de kop van een pck (versie 3 en later) is 104 bytes; elk bestand begint op een veelvoud van 32
 

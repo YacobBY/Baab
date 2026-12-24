@@ -46,7 +46,7 @@ func test_wie_is_wie() -> void:
 		waar(Platen.heeft("dieren", PratendPortret.plaat(wie) + "/rust/0"), wie + " heeft een plaat, desnoods die van de olifant")
 	gelijk(PratendPortret.plaat("iemand"), "olifant", "wie er nog niet is")
 	gelijk(PratendPortret.portret("iemand"), "", "geen portret")
-	gelijk([PratendPortret.plaat("stip"), PratendPortret.portret("stip")], ["muis", "muis"], "Stip is nu nog de muis")
+	gelijk([PratendPortret.plaat("stip"), PratendPortret.portret("stip")], [Stipje.PLAAT, Stipje.PLAAT], "Stip heeft overal hetzelfde vel")
 	var p := PratendPortret.new()
 	p.zet("iemand", "blij")
 	waar(not p._plaat.visible, "dan staat er niemand naast de ballon")

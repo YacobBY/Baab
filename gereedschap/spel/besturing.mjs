@@ -78,7 +78,7 @@ export async function open(map, { maat = '360x640', vraag = {}, traag = 1, net =
     op: () => raak('touchEnd'),
     async tik(p) { await spel.neer(p); await wacht(70); await spel.op(); },
     foto: (pad) => page.screenshot({ path: pad }),
-    async sluit() { await Promise.race([ctx.close(), wacht(5000)]); srv?.closeAllConnections(); srv?.close(); },
+    async sluit() { await Promise.race([ctx.close().catch(() => {}), wacht(5000)]); srv?.closeAllConnections(); srv?.close(); },
   };
   return spel;
 }
@@ -110,8 +110,13 @@ export async function wachtspel(page, tik, { foto = '' } = {}) {
   }
 }
 
-/** Foto's met hun naam eronder op een vel, in de browser van `spel`. `schaal` = zo groot wordt een css-pixel; `rij` = zoveel naast elkaar. */
-export async function vel(spel, fotos, pad, { schaal = 0.6, rij = 8 } = {}) {
+/** Foto's met hun naam eronder op een vel, in de browser van `spel`. `schaal` = zo groot wordt een css-pixel; `rij` = zoveel naast elkaar. Van het hele verhaal op een tablet zijn er ruim
+ *  driehonderd, en van zo'n groot vel valt de browser om: na `per` foto's begint er een nieuw vel (vel.png, vel-2.png, vel-3.png). */
+export async function vel(spel, fotos, pad, { schaal = 0.6, rij = 8, per = 120 } = {}) {
+  if (fotos.length > per) {
+    for (let n = 0; n * per < fotos.length; n++) await vel(spel, fotos.slice(n * per, (n + 1) * per), n ? pad.replace(/\.png$/, `-${n + 1}.png`) : pad, { schaal, rij, per });
+    return;
+  }
   const page = await spel.ctx.newPage(), veilig = (t) => t.replace(/[<&]/g, (c) => `&#${c.charCodeAt(0)};`);
   const plaatjes = fotos.map(({ bestand, naam, breed }) => `<figure><img src="data:image/png;base64,${fs.readFileSync(bestand).toString('base64')}" width="${Math.round(breed * schaal)}"><figcaption>${veilig(naam)}</figcaption></figure>`);
   await page.setContent(`<!DOCTYPE html><meta name="viewport" content="width=device-width"><style>body { margin: 0; padding: 12px; background: #333; color: #fff; font: 13px/1.3 sans-serif; width: max-content }

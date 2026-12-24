@@ -65,7 +65,7 @@ func test_stip_telt() -> void:
 		return r._spreekt == "nog_vierentwintig", "ze telt")
 	gelijk(speldjes, ["baa", "alif", "noen", "raa"], "van de kant waar je begint, zoals ze op de tas zitten")
 	gelijk(bootjes, ["noen", "baa", "raa", "alif"], "zoals ze in de haven liggen, ook van de kant waar je begint")
-	gelijk(stip, {"wijs": true}, "en ze wijst erbij")
+	gelijk(stip, {"teltA": true, "teltB": true} if Hup.kan(Stipje.PLAAT) else {"wijs": true}, "en haar pootje telt mee")
 	gelijk(r.wereld.dier("maatje").houding, "", "daarna staat ze weer gewoon")
 	await _eind()
 

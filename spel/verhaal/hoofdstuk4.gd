@@ -10,15 +10,17 @@ const BOL := 0.9                       ## zo groot is een zeil waar het kind iet
 const VAART_S := 2.4
 const KNIJPERS := [Vector2(29, 224), Vector2(57, 225), Vector2(72, 223)]      ## hier komen er drie bij op de waslijn, in kunstpixels
 ## Wie waar gaat staan, in kunstpixels. Zo staat niemand voor een ander, en niemand met zijn kop achter iets.
-const BIJ_DE_TOETER := {"speler": [116, 300], "maatje": [160, 290]}
+const BIJ_DE_TOETER := {"speler": [108, 301], "maatje": [160, 290]}
 const ONDER_HET_BORD := {"speler": [152, 349], "rana": [96, 346]}      ## het kind leest: Rana en jij staan helemaal vooraan, onder de plank van Stip
 const BIJ_DE_HUT := {"speler": [112, 304], "rana": [64, 300]}
-const BIJ_HET_ROEPBORD := Vector2(160, 304)      ## van dichtbij past er hier naast de grote letter van je tas maar een: dat ben jij. Stip komt achter je staan, en is dan uit beeld
-const BIJ_HET_LUIK := {"speler": [152, 306], "maatje": [192, 304], "rana": [100, 300]}       ## er klopt iemand: Stip staat ernaast, en wijst het luik aan zonder iets te bedekken ...
-const BOVEN_AAN_DE_TRAP := {"speler": [150, 306], "maatje": [106, 298], "rana": [193, 308]}      ## ... en dan rent Rana naar haar vader
+const NAAST_DE_HUT := {"maatje": [108, 298]}     ## kijkt het beeld van dichtbij naar de hut, dan staat Stip er helemaal in, met haar staart
+const BIJ_HET_ROEPBORD := Vector2(160, 304)      ## van dichtbij past er hier naast de grote letter van je tas maar een: dat ben jij ...
+const ACHTER_JE := [98, 308]                     ## ... en Stip komt achter je staan, net uit beeld
+const BIJ_HET_LUIK := {"speler": [150, 302], "maatje": [195, 316], "rana": [100, 300]}       ## er klopt iemand: Stip staat ernaast, en wijst het luik aan zonder iets te bedekken, ook jou niet ...
+const BOVEN_AAN_DE_TRAP := {"speler": [150, 306], "maatje": [98, 298], "rana": [193, 308]}      ## ... en dan rent Rana naar haar vader
 const OM_HET_BLAD := {"speler": [172, 347], "maatje": [72, 345], "rana": [66, 298]}      ## in een kring om de thee; Baba komt erbij en schenkt
 const AAN_HET_BLAD := {"speler": [141, 295], "rana": [87, 295]}                          ## en dan drinken jij en Rana, elk aan een kant: met je mond net boven je glas
-const AAN_DE_RAND := {"speler": [188, 299], "maatje": [146, 292], "rana": [64, 300]}      ## en dan kijken ze over zee, met Baba op zijn eigen plek. Zo begint hoofdstukje 5 ook
+const AAN_DE_RAND := {"speler": [188, 299], "maatje": [148, 294], "rana": [64, 300]}      ## en dan kijken ze over zee, met Baba op zijn eigen plek. Zo begint hoofdstukje 5 ook
 const HET_BLAD := Vector2(113, 298)    ## het midden van het theeblad ...
 const UIT_DE_HUT := Vector2(56, 276)   ## ... en daar komt het vandaan
 const SCHENKT := Vector2(141, 300)     ## hier staat Baba dan: de tuit van zijn theepot hangt boven het glas ...
@@ -76,7 +78,7 @@ func _dak() -> void:
 	r.wereld.uitgang.connect(func(_u: String) -> void: r.wachten.getikt("tik", "luik"))      # wie er vlak voor op de tegels tikt bedoelt het luik
 	r.wereld.sta_bij("luik", Platen.van_plek(r.wereld.plek, Vector2(BIJ_HET_LUIK["speler"][0], BIJ_HET_LUIK["speler"][1])))
 	r.wereld.sta_bij("theeblad", Platen.van_plek(r.wereld.plek, Vector2(OM_HET_BLAD["speler"][0], OM_HET_BLAD["speler"][1])))
-	for q: Array in [["stip_luik", BIJ_HET_LUIK["maatje"]], ["stip_theeblad", OM_HET_BLAD["maatje"]]]:      # daar staat ze al, en van daar wijst ze het ook aan
+	for q: Array in [["stip_luik", BIJ_HET_LUIK["maatje"]], ["stip_theeblad", OM_HET_BLAD["maatje"]], ["stip_wekken", ACHTER_JE]]:      # daar staat ze al, en van daar wijst ze het ook aan
 		var v := Platen.van_plek(r.wereld.plek, Vector2(q[1][0], q[1][1]))
 		r.wereld.plek["staan"][q[0]] = [v.x, v.y, 0]
 	if r.is_af("klopt") and not r.is_af("baba"): _hier_was_het(BIJ_HET_LUIK, "luik")
@@ -360,6 +362,7 @@ func _knijpers() -> void:
 	mand.region = Rect2(Platen.plaat("figuren", "nabil/slurf_mand").tex.region.position + Vector2(17, 18), Vector2(26, 25))
 	s.wissel("nabil/slurf")
 	_weg_met(s)
+	_ga_staan(NAAST_DE_HUT)
 	r.zoom("hut")
 	_kijk("hut", ["speler", "maatje"])
 	_doe("rana", "juich", 1300)
@@ -381,6 +384,7 @@ func _kussens() -> void:
 	if r.gestopt: return
 	s.wissel("nabil/slurf")
 	_weg_met(s)
+	_ga_staan(NAAST_DE_HUT)
 	r.zoom("hut")
 	_kijk("hut", ["speler", "maatje"])
 	await _vliegt(Platen.ding("dak", "kussens").tex, Vector2(140, 230), Vector2(56, 284))
@@ -418,6 +422,7 @@ func _duik_en_hup() -> void:
 # ------------------------------------------------------------------ 2. van wie is die hut?
 
 func _van_wie() -> void:
+	_ga_staan(NAAST_DE_HUT)
 	r.zoom("hut")
 	r.houding("rana", "sip")
 	_kijk("hutbord", ["speler", "maatje"])
@@ -509,6 +514,7 @@ func _geheim() -> void:
 
 func _wekken() -> void:
 	await _uitgespeeld()
+	r.loop("maatje", "stip_wekken")
 	r.zoom("roepbord")
 	await r.zeg("roep_ze_wakker")
 	await r.wek(["baa", "alif"])

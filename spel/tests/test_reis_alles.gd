@@ -28,7 +28,7 @@ func test_als_het_anders_loopt() -> void:
 			[["fornuis", "lucifers"], "nephuis", ["lucifers"], "dier:baba", ["baba_vuur_heb_ik"], "met lucifers, zonder water"],
 			[["fornuis"], "nephuis", [], "dier:baba", ["baba_nu_nog_lucifers", "baba_ketel_is_leeg"], "met niets"],
 			[["begin"], "kade", [], "dier:nabil", ["hallo_nabil"], "op de kade voor het bord licht geeft"]]:
-		Staat.gegevens["gebleven"] = {"hoofdstuk": 2, "tot": q[0][-1], "af": q[0], "plek": q[1], "tas": q[2], "thuis": ["baa", "alif", "noen"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "muis"}, "nabil": {"plek": "kade", "staplek": "nabil_kruk", "plaat": "olifant"}}}
+		Staat.gegevens["gebleven"] = {"hoofdstuk": 2, "tot": q[0][-1], "af": q[0], "plek": q[1], "tas": q[2], "thuis": ["baa", "alif", "noen"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "baba"}, "nabil": {"plek": "kade", "staplek": "nabil_kruk", "plaat": "olifant"}}}
 		h.speel(2)
 		await _tot_rust(h)
 		var r: Regie = h.regie
@@ -61,7 +61,7 @@ func test_hints() -> void:
 			[["fornuis", "ketel", "water"], "nepplein", ["hint_op_de_kade", "hint_bootjes_op_zee"], "uitgang:kade"],
 			[["fornuis", "ketel", "water", "lucifers"], "kade", ["hint_in_de_werkplaats", "hint_bij_baba"], "uitgang:plein"],
 			[["fornuis", "ketel", "water", "lucifers"], "nephuis", ["hint_bij_baba"], "dier:baba"]]:
-		Staat.gegevens["gebleven"] = {"hoofdstuk": 2, "tot": q[0][-1], "af": q[0], "plek": q[1], "tas": ["ketel"], "thuis": ["baa"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "muis"}}}
+		Staat.gegevens["gebleven"] = {"hoofdstuk": 2, "tot": q[0][-1], "af": q[0], "plek": q[1], "tas": ["ketel"], "thuis": ["baa"], "dieren": {"baba": {"plek": "nephuis", "staplek": "baba", "plaat": "baba"}}}
 		h.speel(2)
 		await _tot_rust(h)
 		gelijk([h.regie._hints, h.regie._wacht["wat"]], [q[2], q[3]], "%s, op %s" % [q[0], q[1]])

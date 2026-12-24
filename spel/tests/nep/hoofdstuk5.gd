@@ -12,7 +12,7 @@ func speel(regie: Regie) -> void:
 	r.reis.waar_zin = {"kade": "hint_op_de_kade", "nepplein": "hint_op_het_plein", "nephuis": "hint_in_de_werkplaats"}
 	r.plekken = {"nephuis": _werkplaats, "nepplein": _plein, "kade": _kade}
 	if r.van_voren():
-		r.zet("baba", "nephuis/baba", {"plaat": "muis"})
+		r.zet("baba", "nephuis/baba", {"plaat": "baba"})
 		r.zet("nabil", "kade/nabil_kruk", {"plaat": "olifant"})
 	await r.begin("nephuis")
 	await r.taken([

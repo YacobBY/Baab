@@ -9,17 +9,19 @@ const NOEN := "noen"
 const GOUD := ["goud", "goud", "goud"]
 const BORDEN := {"raam": "naafidha", "bakker": "choebz", "fontein": "maa'"}      ## de donkere borden van het plein: hier slapen de letters
 ## Van dichtbij: [x in het midden, zoveel kunstpixels boven uit beeld op een telefoon, en op een tablet, en hoe dichtbij (anders 2)].
-const BIJ_ALLEMAAL := [92.0, 68.0, 104.0, 1.7]      ## Nabil voor de deur, Baba in zijn raam, en jij en Stip ernaast: wie er praat is te zien
-const BIJ_DE_DEUR := [74.0, 88.0, 108.0]      ## de deur met zijn bord, en wie ervoor staat
+const BIJ_ALLEMAAL := [102.0, 62.0, 98.0, 1.5]      ## Nabil voor de deur, Baba in zijn raam, en jij en Stip ernaast, met haar staart: wie er praat is te zien
+const BIJ_DE_DEUR := [77.0, 88.0, 108.0]      ## de deur met zijn bord, en wie ervoor staat
 const BIJ_HET_LEZEN := [102.0, 0.0, 0.0]      ## boven het grote bord is dan alleen lucht: daar komt het plaatje van licht
 const NAAST_BABA := [178.0, 0.0, 0.0]         ## net zo, en Baba in zijn raam valt erbuiten: anders hupt Stip op haar plank voor zijn gezicht langs
 const BIJ_NABIL := [112.0, 88.0, 112.0]       ## Nabil naast de deur, met jou en Stip voor hem
-const BIJ_ZIJN_POOT := [80.0, 88.0, 108.0]    ## Baba met de kwast, en jullie ernaast
+const BIJ_ZIJN_POOT := [86.0, 88.0, 108.0]    ## Baba met de kwast, en jullie ernaast
 const OP_DE_SCHOORSTEEN := {"hoog": 74.0, "letter": [64, 56]}      ## daar wordt het nest een letter: even groot, en op dezelfde plek
-const NAAST_NABIL := {"speler": Vector2(46, 38), "maatje": Vector2(58, 35)}         ## zo staat er niemand voor hem
-const VOOR_DE_DEUR := {"speler": Vector2(31, 45), "maatje": Vector2(43.5, 39)}      ## en zo passen jullie met Baba in een beeld, en staat Stip niet voor de neus van het konijn
-const BIJ_DE_KWAST := {"speler": Vector2(34, 42), "maatje": Vector2(45.5, 38)}      ## een stapje opzij: dan is de kwast die hij je voorhoudt helemaal te zien
-const BIJ_DE_STEEG := {"speler": Vector2(17.5, 13.5), "maatje": Vector2(25.75, 6.25)}      ## en zo staat de grote letter van je tas voor niemand, ook niet op een tablet
+const NAAST_NABIL := {"speler": Vector2(46, 38), "maatje": Vector2(56.5, 36.5)}         ## zo staat er niemand voor hem
+const VOOR_DE_DEUR := {"speler": Vector2(29.25, 46.25), "maatje": Vector2(38.25, 36.25)}      ## en zo passen jullie met Baba in een beeld, ook de staart van Stip. Zij staat een halve stap achter je: dan valt haar oor niet voor je gezicht
+const NABIL_STAAT_OPZIJ := {"speler": Vector2(41.25, 41.25), "maatje": Vector2(29.5, 46)}      ## andersom: jullie kijken dan allebei naar hem, en zo komt de staart van Stip niet voor jouw gezicht
+const BIJ_DE_KWAST := {"speler": Vector2(33.5, 42.5), "maatje": Vector2(44.5, 38.5)}      ## een stapje opzij: dan is de kwast die hij je voorhoudt helemaal te zien
+const BIJ_ZIJN_PET := {"maatje": Vector2(52.25, 33.75)}      ## naast jou, voor de voeten van Nabil, en helemaal in beeld, ook op een tablet
+const BIJ_DE_STEEG := {"speler": Vector2(18.75, 13.25), "maatje": Vector2(32, 8)}      ## en zo staat de grote letter van je tas voor niemand, ook niet op een tablet
 const ACHTER_DE_FONTEIN := [Vector2(40, 12), Vector2(54, 9.5), Vector2(66, 6)]      ## zo loopt Nabil naar de poort: niet achter Stip of het bord van de fontein, met zijn pet goed te zien
 var r: Regie
 var baba: Kijkgat.Stuk                 ## Baba in zijn raam; null = daar is hij niet
@@ -86,7 +88,7 @@ func _ga_staan(waar: Dictionary, naar := "") -> void:
 
 func _loop_en_kijk(wie: String, waar: Vector2, naar: String) -> void:
 	if not await r.wereld.loop(wie, waar) or naar == "" or r.gestopt or _dier(wie) == null or _horen.get(wie) != waar: return
-	if naar == "ons": _dier(wie).draai(3 if wie == "speler" else 0)
+	if naar == "ons": r.naar_ons(wie)
 	else: _kijk([wie], naar)
 
 ## Dit gebeurt over zoveel tellen, terwijl het verhaal doorgaat.
@@ -249,6 +251,7 @@ func _plein() -> void:
 	r.opschrift("deur", "baab" if r.is_af("puntje") else "naab", "alles")
 	for d: String in ["nest", "deurbord", "raam"]: r.wereld.sta_bij(d, r.wereld.staplek("nest"))      # naast Nabil: van daar zie je ze alle drie
 	r.wereld.sta_bij("deur", VOOR_DE_DEUR["speler"])
+	for q: Array in [["stip_deur", VOOR_DE_DEUR], ["stip_baba", BIJ_DE_KWAST]]: r.wereld.plek["staan"][q[0]] = [q[1]["maatje"].x, q[1]["maatje"].y, 3]      # wijst Stip de deur of Baba aan, dan van waar ze al staat: ergens anders valt ze van dichtbij half buiten beeld
 	r.wereld.uitgang.connect(func(u: String) -> void: if u == "werkplaats": r.wachten.getikt("tik", "deur"))      # wie naast de deur tikt bedoelt haar ook
 	r.kade = r.kade.merged({"nest": r.kade["nest"].merged(OP_DE_SCHOORSTEEN, true)}, true)
 	baba = null
@@ -569,7 +572,7 @@ func _deur() -> void:
 	_sta("nabil", "verlegen", 0)
 	await _zeg(["groet:nabil:aasif"])
 	r.zoom("")
-	_straks(1.0, _ga_staan.bind(VOOR_DE_DEUR, "nabil"))      # eerst hij, dan jullie: anders loopt er iemand voor hem langs
+	_straks(1.0, _ga_staan.bind(NABIL_STAAT_OPZIJ, "nabil"))      # eerst hij, dan jullie: anders loopt er iemand voor hem langs
 	await _sjokt("nabil_opzij")
 	if r.gestopt: return
 	r.houding("nabil", "sip")
@@ -638,6 +641,7 @@ func _pet() -> void:
 	r.praten.laatste.erase("nabil")                      # hij krijgt hem nu: tikt het kind op hem, dan vraagt hij er niet nog eens om
 	r.sluit("werkplaats")
 	_dichtbij(BIJ_NABIL)
+	_ga_staan(BIJ_ZIJN_PET, "ons")
 	_sta("nabil", "", _dier("nabil").kijkt if _dier("nabil") != null else 3)      # zijn oren gaan alvast omhoog
 	await r.pauze(0.4)
 	var kop := _bij_nabil(Vector2(15, -38))

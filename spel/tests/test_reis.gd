@@ -10,7 +10,7 @@ func _nep(af: Array = [], plek := "kade", tas: Array = []) -> Regie:
 	Nep.zet_klaar()
 	var open := "deur" in af
 	var nabil := {"plek": "kade", "staplek": "nabil_kruk"} if open else {"plek": "nepplein", "staplek": "nabil_deur"}
-	await _in(2, {} if af.is_empty() else {"af": af, "plek": plek, "tas": tas, "dieren": {"nabil": nabil.merged({"plaat": "olifant"}), "baba": {"plek": "nephuis", "staplek": "baba", "plaat": "muis"}},
+	await _in(2, {} if af.is_empty() else {"af": af, "plek": plek, "tas": tas, "dieren": {"nabil": nabil.merged({"plaat": "olifant"}), "baba": {"plek": "nephuis", "staplek": "baba", "plaat": "baba"}},
 		"beelden": {"nepplein/deur": ["poort#open", false]} if open else {}, "dicht": {} if open else {"nephuis": ["dicht_eerst_het_bord"]}})
 	return h.regie
 
@@ -164,7 +164,7 @@ func test_een_dichte_deur() -> void:
 func test_zoals_het_was() -> void:
 	var r := await _nep(["nabil", "pet_vinden", "pet", "deur", "roep_baa", "bananen"], "nephuis", ["verf", "thee"])
 	if await _wacht(func() -> bool: return r.wachten.wacht_nu and not r.bezig(), "het verhaal wacht"):
-		r.zet("rana", "midden", {"plaat": "muis", "houding": "zit"})
+		r.zet("rana", "midden", {"plaat": "rana", "houding": "zit"})
 		_konijn_bij("speler")
 		_tik_op("fornuis")
 		await _wacht(func() -> bool: return r.is_af("ketel"), "de ketel")
@@ -260,7 +260,7 @@ func test_wie_er_loopt() -> void:
 		gelijk(r.reis.dieren["nabil"].get("plek", ""), "", "hij is nu nergens")
 		r.zet("nabil", "kade/nabil_kruk", {"houding": "zit"})
 		waar(r.wereld.dier("nabil") == null, "dat is niet hier")
-		r.zet("rana", "nabil_deur", {"plaat": "muis"})
+		r.zet("rana", "nabil_deur", {"plaat": "rana"})
 		r.zet("rana", "", {"houding": "wuif"})
 		gelijk([r.wereld.dier("rana").voxel, r.wereld.dier("rana").houding], [r.wereld.staplek("nabil_deur"), "wuif"], "Rana blijft waar ze is, en doet iets anders")
 		r.weg("rana")

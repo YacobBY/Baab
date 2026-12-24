@@ -16,7 +16,7 @@ var _bezig := false
 var _bord := Bord.new()
 var _kier := -1                        ## de deur gaat open: 0 tot 2, dan is hij open
 var _jij := Stipje.maak("konijn", 2)
-var _stip := Stipje.maak("muis", 0)
+var _stip := Stipje.maak(Stipje.PLAAT, 0)
 var _deur := Button.new()
 var _mic := TextureButton.new()
 var _mic_vak := Panel.new()
@@ -184,9 +184,10 @@ func _kennismaken() -> void:
 		return
 	if not nieuw: return
 	await _zeg(["zeg_eens_hoi"])
-	_stip.doe("kijk", ANTWOORD_S)
+	_stip.luister(true)
 	var u: Dictionary = await Oor.beurt(PackedStringArray(), ANTWOORD_S)
 	if not is_inside_tree(): return
+	_stip.luister(false)
 	if u["soort"] in ["goed", "stem"]:
 		_stip.doe("juich", 1.2)
 		await _zeg(["ik_hoor_je"])
@@ -222,9 +223,8 @@ func _vraag_de_microfoon() -> bool:
 ## Een tik op het konijn of op Stip: die hupst en giechelt. Terwijl Stip op een antwoord wacht gaat het verhaal dan ook gewoon door, zonder microfoon.
 func _gui_input(e: InputEvent) -> void:
 	if not is_tik(e): return
-	for n: Stipje in [_stip, _jij]: if Rect2(n.position - Vector2(34, 60), Vector2(68, 72)).has_point(e.position):
-		n.hup()
-		n.doe("blij", 0.6)
+	for n: Stipje in [_stip, _jij]: if n.vlak().has_point(e.position):
+		n.giechel()
 		if not Geluid.praat() and Oor.nu != "luistert": Geluid.speel("giechel", -4.0)      # het oor zou dat voor een kind aanzien
 		if n == _stip:
 			if _keus == "": _keus = "verder"

@@ -5,6 +5,7 @@ extends RefCounted
 const BAA := "baa"
 const ALIF := "alif"
 const EERST_KLAAR := 8                ## zoveel stukken van vooruit() liggen meteen achter de deur: de kade, de film en de balk van Stip. De letters komen pas bij de sloep
+const ONDER_HET_BEELD := Vector2(37, 39)      ## hier staat Stip als het beeld bij het bord van de poort is: net eronder, anders steken alleen de puntjes van haar oren erin
 var r: Regie
 var boot_baa: Bootje
 var boot_alif: Bootje
@@ -211,7 +212,7 @@ func _bord() -> void:
 	if r.gestopt: return
 	r.stap("bord")
 	r.loop("speler", "poort")
-	r.loop("maatje", "stip_poort")
+	r.wereld.loop("maatje", ONDER_HET_BEELD)
 	r.zoom("bord")
 	await r.zeg("nu_het_bord")
 	r.toon_bord("baab", ["dof", "dof", "dof"])
@@ -279,7 +280,7 @@ static func vooruit() -> Array[Callable]:
 	var uit: Array[Callable] = [
 		func(bij: Control) -> void:
 			var w := _erbij(bij, Hoofd._maak("wereld"))
-			w.begin({"plek": "kade", "avond": true, "speler": "konijn", "maatje": "muis"}),
+			w.begin({"plek": "kade", "avond": true}.merged(Reis.SPELERS)),
 		func(bij: Control) -> void: bij.get_child(0).zet_tijd({"licht": "dag"}),
 		func(bij: Control) -> void: bij.get_child(0).maak_tikbaar(),
 		func(bij: Control) -> void:

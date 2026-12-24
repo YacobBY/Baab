@@ -8,7 +8,7 @@ extends Sprite2D
 ## Een stuk is een plaat "dracht/<stuk>" (met #0, #1 ... als het beweegt) in beeld/slaap, gemeen, dal of afl<nr>, of staat voor elke kijkrichting apart in
 ## beeld/dal_dracht.png (gemaakt door gereedschap/spel/dracht.py, dat ook opmeet waar elke kop zit). Waar het hoort staat in HOORT; een hoed hoeft daar niet in.
 
-const KLEIN: Array[String] = ["gans", "vogel", "uil", "schildpad", "muis", "egel"]      ## met een kleine kop
+const KLEIN: Array[String] = ["gans", "vogel", "uil", "schildpad", "muis", "stip", "egel"]      ## met een kleine kop
 const RECHTOP: Array[String] = ["gans", "kangoeroe", "beer", "wasbeer", "leeuw", "uil", "vogel", "mol", "das"]      ## een kleed hangt om hun schouders, niet over hun rug
 ## stuk -> [punt, hoe ver daarvandaan als hij naar rechts kijkt, laag]. Laag onder nul: achter zijn lijf als je hem op de rug ziet.
 const HOORT := {

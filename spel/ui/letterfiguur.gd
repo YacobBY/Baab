@@ -50,6 +50,7 @@ static func maak(letter_: String, hoog_ := 60.0) -> LetterFiguur:
 	var l := LetterFiguur.new()
 	l.letter = letter_
 	l.hoog = hoog_
+	l.add_to_group("letterfiguur")                       # zo weet de regie waar er letters in beeld staan
 	l._bouw()
 	return l
 

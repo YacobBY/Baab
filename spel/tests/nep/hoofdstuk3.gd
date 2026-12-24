@@ -19,4 +19,4 @@ static func vooruit() -> Array[Callable]:
 		var w := Hoofd._maak("wereld")
 		w.size = bij.size
 		bij.add_child(w)
-		w.begin({"plek": "kade", "speler": "konijn", "maatje": "muis"})]
+		w.begin({"plek": "kade", "speler": "konijn", "maatje": Stipje.PLAAT})]

@@ -14,7 +14,7 @@ func speel(regie: Regie) -> void:
 	r.plekken = {"kade": _kade, "nepplein": _plein, "nephuis": _huis}
 	if r.van_voren():
 		r.zet("nabil", "nepplein/nabil_deur", {"plaat": "olifant"})
-		r.zet("baba", "nephuis/baba", {"plaat": "muis"})
+		r.zet("baba", "nephuis/baba", {"plaat": "baba"})
 		r.sluit("nephuis", "dicht_eerst_het_bord")
 	await r.begin("kade")
 	await r.taken([

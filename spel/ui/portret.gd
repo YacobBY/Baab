@@ -13,7 +13,7 @@ const HOOG := 97
 
 ## Wie is wie: id -> {"naam", "portret" (vel in beeld/portretten), "plaat" (vel in beeld/dieren)}. Achter een @ staat hoe hij er nu uitziet.
 static var figuren := {
-	"stip": {"naam": "Stip", "portret": "muis", "plaat": "muis"},
+	"stip": {"naam": "Stip", "portret": Stipje.PLAAT, "plaat": Stipje.PLAAT},
 	"baba": {"naam": "Baba", "portret": "baba", "plaat": "baba"},
 	"rana": {"naam": "Rana", "portret": "rana", "plaat": "rana"},
 	"nabil": {"naam": "Nabil", "portret": "nabil", "plaat": "nabil"},
@@ -39,8 +39,10 @@ var praat := false:
 	set(w):
 		if w and not praat: _mond = 0.0
 		praat = w
-## Er wordt geluisterd: het hoofd komt een stukje omhoog en houdt de ogen open.
+## Er wordt geluisterd: het hoofd komt een stukje omhoog en houdt de ogen open. Stip zet haar oren rechtop, met een poot erachter.
 var luistert := false
+var rechtop := false             ## haar oren staan nu rechtop: de golfjes erboven maken plaats
+var _toont := ""                 ## <vel>/<gevoel> dat er nu te zien is
 var _ding: Platen.Plaat           ## geen hoofd maar een ding
 var _plaat := TextureRect.new()
 var _rek := 0.0
@@ -80,6 +82,13 @@ func hop(hoog := 6.0) -> void:
 	t.tween_property(self, "_op", hoog, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "_op", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
+## De gouden stip van Stip, in eenheden op dit vak. INF = er staat nu een ander.
+func stip() -> Vector2:
+	var a := Platen.anker("portretten", _toont, "stip") if _ding == null and _plaat.visible else Vector2.INF
+	return _plaat.position + (a + Vector2(0.5, 0.5)) * _pixel if a != Vector2.INF else a
+
+func glinster() -> void: Glinster.op(self, stip, _pixel, 5)      # hier is haar stip wat groter
+
 func _process(delta: float) -> void:
 	_tijd += delta
 	_mond += delta
@@ -97,8 +106,11 @@ func _teken() -> void:
 	if praat: stand = MONDEN[int(_mond / MOND_S) % MONDEN.size()]
 	elif _knipper < 0.0: stand = "dicht"
 	var g := gevoel if Platen.heeft("portretten", "%s/%s/0" % [n, gevoel]) else "neutraal"
+	rechtop = luistert and not praat and Platen.heeft("portretten", n + "/luistert/0")
+	if rechtop: g = "luistert"
 	if not Platen.heeft("portretten", "%s/%s/%s" % [n, g, stand]): stand = 0
-	var q := Platen.plaat("portretten", "%s/%s/%s" % [n, g, stand])
+	_toont = n + "/" + g
+	var q := Platen.plaat("portretten", "%s/%s" % [_toont, stand])
 	_plaat.texture = q.tex
 	_plaat.size = q.maat() * _pixel
 	var adem := 1.0 if (stand is int and stand > 0) or (not praat and fmod(_tijd, 2.4) > 1.5) else 0.0
