@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Een Nederlandse stem zegt Arabisch: Baba, Nabil en Rana midden in een zin (maak.py). En een losse klank uit een Arabisch zinnetje knippen en keuren (arabisch/LEESMIJ.md). Hoe je een woord schrijft staat in arabisch.json, of het goed klonk zeggen de oren (oren.py).
+"""Een Nederlandse stem zegt Arabisch: Baba, Nabil, Rana, Noera en Yara midden in een zin (maak.py). En een losse klank uit een Arabisch zinnetje knippen en keuren (arabisch/LEESMIJ.md). Hoe je een woord schrijft staat in arabisch.json, of het goed klonk zeggen de oren (oren.py).
 Het stemprogramma krijgt het Arabisch met klinkertekens te lezen, en praat dan ook met een Arabische mond. Zes dingen doet het niet vanzelf:
   een hamza aan het eind (baa')   laat het weg. Daarom zegt het baa'an, waar je de hamza wel hoort. Het staartje "an" gaat eraf waar de keel dicht zit; alleen het tikje waarmee de keel weer loslaat blijft, heel zacht
   een l aan het eind (Nabil)      maakt het dik, zoals in het Nederlands; de luisteraars horen dan een r of een j. Ook daar komt eerst een staartje achter (nabielun), en dat gaat er weer af

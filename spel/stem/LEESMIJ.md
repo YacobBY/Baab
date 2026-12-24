@@ -2,7 +2,7 @@
 
 | map | wat | wie |
 |---|---|---|
-| `nl/<zin-id>.ogg` | alles wat er in het Nederlands gezegd wordt: `spel/verhaal/zinnen.json` | **een computer**, met vier stemmen: Stip, Baba, Rana en Nabil |
+| `nl/<zin-id>.ogg` | alles wat er in het Nederlands gezegd wordt: `spel/verhaal/zinnen.json` | **een computer**, met zes stemmen: Stip, Baba, Rana, Nabil, de zusjes (Noera en Yara samen) en de tuinman |
 | `nl/<zin-id>-1.ogg`, `-2.ogg` | het Nederlands van een zin met een plek voor de Arabische stem, in stukjes: "Dan komt", "Schrijf jij hem?" | dezelfde stemmen |
 | `ar/<klank>.ogg` | letters, klanken, stukjes, woorden en groeten in het Arabisch: `gereedschap/stem/arabisch.json` | **een Arabische computerstem** die op die van Stip lijkt. De groeten zegt een dier met zijn eigen stem. Hoe zeker het is staat in `ar/HERKOMST.md`, hoe je ze maakt in `gereedschap/stem/arabisch/LEESMIJ.md` |
 
@@ -12,9 +12,9 @@ Allemaal Ogg Vorbis, 24 kHz, mono, even hard (-20 LUFS; Nabil 1 dB harder, want 
 De rust die erbij hoort zit in de Nederlandse opname: 0,34 s voor een stukje na een punt ("{Baab}. Dat is een deur."), 0,2 s na een dubbele punt ("Hij zegt:"), en anders net genoeg om te horen dat er een ander begint. Zet er in de code dus geen pauze bij. Alleen tussen twee Arabische opnames ("{Ra}! {Naa}!") zit er geen: daar wacht de regie een kwart tel.
 Komt er een andere Arabische stem, dan verandert alleen `ar/`. De Nederlandse stukjes blijven. Dat is op 24 december ook zo gegaan: de 51 zinnen met een plek erin zijn toen nageluisterd met de nieuwe stem ertussen. Voor een naam is het 0,1 tot 0,2 s stil, na een punt 0,4 tot 0,5 s, en de twee stemmen zijn even hard. Van 48 zinnen verstonden twee luisteraars die niet meekozen allebei elk Nederlands woord, van de andere drie een van de twee.
 
-## De vier stemmen
+## De zes stemmen
 Het stemprogramma is **VoxCPM2** van OpenBMB (code en gewichten Apache-2.0). Het draait op een eigen computer: er gaat geen tekst en geen geluid naar buiten. Er is niemand opgenomen en geen bestaande stem nagedaan: elke stem is ontworpen uit een omschrijving.
-In de aftiteling hoort: **"De stemmen van Stip, Baba, Rana en Nabil: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: SILMA TTS (Apache-2.0). Allebei uit de computer."** De makers vragen om dat laatste erbij te zeggen.
+In de aftiteling hoort: **"De stemmen van Stip, Baba, Rana, Nabil, Noera, Yara en de tuinman: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: SILMA TTS (Apache-2.0). Allebei uit de computer."** De makers vragen om dat laatste erbij te zeggen.
 
 | | hoe ze klinkt | toonhoogte |
 |---|---|---|
@@ -30,8 +30,16 @@ In de aftiteling hoort: **"De stemmen van Stip, Baba, Rana en Nabil: VoxCPM2 (Op
 | **nabil-1** | een grote man die zacht praat: laag, rond, beleefd | ongeveer 95 Hz |
 | nabil-2 | iets ouder en stiller | ongeveer 98 Hz |
 | nabil-3 | de laagste, met wat meer bas | ongeveer 88 Hz |
+| **zusjes-1** | een meisje: hoog, helder en rustig | ongeveer 350 Hz |
+| zusjes-2 | een jonger meisje: iets hoger en zachter | ongeveer 365 Hz |
+| zusjes-3 | de hoogste en de levendigste: een luchtig, vrolijk meisje | ongeveer 380 Hz |
+| **tuinman-1** | een man van over de zestig: laag, een beetje schor, rustig en vriendelijk | ongeveer 110 Hz |
+| tuinman-2 | de droogste: bijna geen melodie | ongeveer 108 Hz |
+| tuinman-3 | een beleefde heer: de helderste, en iets jonger | ongeveer 105 Hz |
 
-Van elk dier zijn er drie stemmen om uit te kiezen. Welke het is staat bij `gekozen` in `gereedschap/stem/stemmen.json`; de voorbeelden waar het programma ze van nadoet staan in `gereedschap/stem/ankers/`. Een andere kiezen: zet `gekozen` om en draai `maak.py`. Dan worden alleen de zinnen van dat dier opnieuw ingesproken. Op een 4090 kost een zin ongeveer twintig tellen; 122 zinnen van Stip duurden 23 minuten, met twee naast elkaar (`maak.py maken 0/2` en `maken 1/2`). Een zin met Baba, Nabil of Rana erin duurt langer: daar luisteren er drie Arabische luisteraars mee.
+Noera en Yara staan altijd naast elkaar, en praten met dezelfde stem: wie het zegt zie je aan haar strik. Dat staat bij `samen` in `stemmen.json`.
+
+Van elk dier zijn er drie stemmen om uit te kiezen. Welke het is staat bij `gekozen` in `gereedschap/stem/stemmen.json`; de voorbeelden waar het programma ze van nadoet staan in `gereedschap/stem/ankers/`. Een andere kiezen: zet `gekozen` om en draai `maak.py`. Dan worden alleen de zinnen van dat dier opnieuw ingesproken. Op een 4090 kost een zin ongeveer twintig tellen; 122 zinnen van Stip duurden 23 minuten, met twee naast elkaar (`maak.py maken 0/2` en `maken 1/2`). Een zin met Baba, Nabil, Rana, Noera of Yara erin duurt langer: daar luisteren er drie Arabische luisteraars mee. De tuinman praat traag, dus zijn voorbeeld duurt lang (20 tellen), en dan passen er geen twee naast elkaar op de kaart. Zit die vol, dan wacht `maak.py` tot er weer plek is.
 
 ## Een zin erbij, of een andere tekst
     python3 gereedschap/stem/maak.py lijst                 # wat ontbreekt er, of welke tekst veranderde?
@@ -46,7 +54,7 @@ Van elk dier zijn er drie stemmen om uit te kiezen. Welke het is staat bij `geko
     python3 gereedschap/stem/proef.py                      # klopt het gereedschap zelf nog? (in een zandbak, twee tellen)
     ... --op <ssh-naam>                                    # rekenen op een andere machine, zie bovenin maak.py
 
-Een keer vooraf: `gereedschap/stem/inrichten.sh` (25 GB aan modellen, buiten git; een kaart van NVIDIA met 12 GB, voor de namen Baba, Nabil en Rana liever 24, of een AMD Strix Halo). `STEM_WERK` is de map waar ze staan.
+Een keer vooraf: `gereedschap/stem/inrichten.sh` (25 GB aan modellen, buiten git; een kaart van NVIDIA met 12 GB, voor een zin met Baba, Nabil, Rana, Noera of Yara erin liever 24, of een AMD Strix Halo). `STEM_WERK` is de map waar ze staan.
 Wat er uitgesproken wordt is `tekst` uit `zinnen.json`, door de stem van `wie`, met het `gevoel` dat erbij staat (blij, sip, vraag, denkt, schrik, lacht). Zegt het programma een woord verkeerd, zet het dan bij `spreek` in `stemmen.json` ("meeuw" leest het als "mee-uw", want anders zegt het "meel"), of een hele zin bij `zin`. De tekst in beeld blijft zoals hij is.
 
 **Hoe een zin gemaakt wordt.** Elke zin wordt acht tot twintig keer ingesproken, met een Arabische naam erin tot 32 keer. Elke poging wordt afgewerkt (geen aanloop, een te lange pauze korter, even hard) en teruggeluisterd door Whisper large-v3 en door tinyasr, het oor van het spel. Schoon is: allebei horen elk woord, er is niets afgekapt, het is dezelfde stem, en het gaat rustig genoeg. Uit de schone pogingen wint de natuurlijkste die past bij het gevoel van de zin. Wat er gemeten is staat per zin in `gereedschap/stem/gemaakt.json`; de vier beste pogingen blijven in de werkmap staan. Is er geen poging goed genoeg, dan komt er geen bestand: liever geen stem dan een verkeerd woord.
@@ -54,11 +62,13 @@ Wat er uitgesproken wordt is `tekst` uit `zinnen.json`, door de stem van `wie`, 
 **Een zin in stukjes** (`gereedschap/stem/stukken.py`). Los ingesproken klinkt "Hij heet" alsof de zin uit is, en "is thuis." alsof hij net begint. Daarom zegt de stem de hele zin, met de naam erin en een korte rust eromheen ("Hij heet... Baa."), en die naam gaat eruit. Zonder die rust zat de naam in 38 van de 48 pogingen vast: wie "heet Baa" aan een stuk door zegt, maakt de t niet af. Voor en na de naam moet het echt even stil zijn, en de t of p ervoor moet te horen zijn. Daarna gaat elk stukje dezelfde weg als een gewone zin.
 
 **Wie kiest, moet niet ook keuren.** Whisper en tinyasr kiezen, dus daarna luisteren er twee na die niet meekozen (`gereedschap/stem/derde.py`): Qwen3-ASR en Parakeet. Ze schrijven op wat ze horen, het Nederlands alleen en de hele zin met de Arabische stem erin. Een derde programma kijkt of het de goede stem is, en er wordt gemeten of de randen schoon zijn. Op 24 december hoorden ze in 243 van de 264 zinnen allebei elk woord goed, en in 19 een van de twee (Parakeet hoort in een korte uitroep graag Engels: "Hello Baba"). Bij twee schreven ze allebei iets anders op: "Maar één landde boven." ("land erboven") en "En roetsj, tot onder de lijn.", een woord dat ze niet kennen. Een luisteraar die klanken opschrijft hoort daar precies wat er staat. Een mens luisterde nog niet naar alles.
+Van de 229 zinnen van verhaal 2 hoorden ze in 216 allebei elk woord goed, in 13 een van de twee, en in geen enkele schreven ze allebei iets anders op. Noera schrijven ze vaak op als "Nora", want dat is een naam die ze kennen; de luisteraar die klanken opschrijft hoort er overal een oe in.
+Een los stukje als "Hij heet" verstaat het kleine oor (tinyasr) in het spel soms anders. Kies dan niet de poging die los het duidelijkst is: die gaat vaak omhoog, als een vraag. Luister naar de hele zin, met de letter erachter.
 
-**Een nieuw dier, of een andere stem zoeken:** `gereedschap/stem/ontwerp.py`, met omschrijvingen in `stemmen.json`. Omschrijvingen met "narrating a children's audiobook", "natural" en "clear recording" gaven verreweg de schoonste stemmen; "young actress" of "teacher" gaf vaak ruis. Een kinderstem scoort bij de meter voor "natuurlijk" altijd laag: vergelijk hem alleen met andere kinderstemmen, en kijk ook of hij niet piept (`docs/TECHNIEK.md`). Een heel nieuw dier krijgt in `stemmen.json` eerst een voorbeeldzin in zijn karakter (`anker`), een paar omschrijvingen (`zoek`) en drie toonhoogtes; daarna `ontwerp.py stem`, `meet`, `proef` en `kies`.
+**Een nieuw dier, of een andere stem zoeken:** `gereedschap/stem/ontwerp.py`, met omschrijvingen in `stemmen.json`. Omschrijvingen met "narrating a children's audiobook", "natural" en "clear recording" gaven verreweg de schoonste stemmen; "young actress" of "teacher" gaf vaak ruis. Een kinderstem scoort bij de meter voor "natuurlijk" altijd laag: vergelijk hem alleen met andere kinderstemmen, en kijk ook of hij niet piept (`docs/TECHNIEK.md`). Een heel nieuw dier krijgt in `stemmen.json` eerst een voorbeeldzin in zijn karakter (`anker`), een paar omschrijvingen (`zoek`) en drie toonhoogtes; daarna `ontwerp.py stem`, `meet`, `proef` en `kies`. Praten er twee met dezelfde stem, zet ze dan bij `samen`. Wat het gereedschap kiest is een voorstel: het weet niet of een stem oud, droog of lief moet klinken.
 
 ## Het Arabisch
-**Baba, Nabil en Rana** horen bij het Nederlands: die naam zegt het dier dat praat, midden in zijn zin. Wel op zijn Arabisch, in het Arabisch van school en zonder Nederlands accent. Zo'n naam (en straks Noera en Yara) staat in `gereedschap/stem/arabisch.json` met hoe je hem in het Arabisch schrijft, met alle klinkertekens. `maak.py` geeft het stemprogramma dan die schrijfwijze midden in de Nederlandse zin. Daar hoef je niets voor te doen. Is er een nieuwe naam, zet hem dan in die lijst. De r van Rana moet rollen: met een Nederlandse r achter in de keel horen de Arabische luisteraars een غ, en valt de poging af. Of de n in het midden een n is horen de Nederlandse luisteraars; de Arabische maken er bij een hoge stem vaak een m van. Bij een kinderstem (`kind` in `stemmen.json`, nu alleen Rana) horen ze zo vaak iets anders dat ze daar alleen meetellen bij het kiezen, en geen poging afkeuren.
+**Baba, Nabil, Rana, Noera en Yara** horen bij het Nederlands: die naam zegt het dier dat praat, midden in zijn zin. Wel op zijn Arabisch, in het Arabisch van school en zonder Nederlands accent. Zo'n naam staat in `gereedschap/stem/arabisch.json` met hoe je hem in het Arabisch schrijft, met alle klinkertekens. `maak.py` geeft het stemprogramma dan die schrijfwijze midden in de Nederlandse zin. Daar hoef je niets voor te doen. Is er een nieuwe naam, zet hem dan in die lijst. De r van Rana moet rollen: met een Nederlandse r achter in de keel horen de Arabische luisteraars een غ, en valt de poging af. Of de n in het midden een n is horen de Nederlandse luisteraars; de Arabische maken er bij een hoge stem vaak een m van. Bij een kinderstem (`kind` in `stemmen.json`: Rana en de zusjes) horen ze zo vaak iets anders dat ze daar alleen meetellen bij het kiezen, en geen poging afkeuren.
 **Alles in `ar/`** (de letters, de stukjes, de woorden en de groeten) zegt een andere stem, met eigen gereedschap: `gereedschap/stem/arabisch/LEESMIJ.md`. `maak.py` blijft ervan af. Eerst zei Stip de letters zelf. Wat daarbij bleek staat hieronder: die andere stem gebruikt hetzelfde knippen en dezelfde luisteraars.
 
 Zes dingen gaan niet vanzelf (`gereedschap/stem/mond.py`):

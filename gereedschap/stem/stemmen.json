@@ -1,5 +1,6 @@
 {
- "uitleg": "De stemmen van de dieren. wie = een dier, zoals `wie` in zinnen.json. gekozen = de stem die in het spel zit; stemmen = waaruit gekozen is: hoe ze klinken, hun gewone toonhoogte (hz), hoe natuurlijk ze gemiddeld scoren (mos; een kinderstem scoort altijd laag, dus vergelijk alleen met zichzelf), waar ze moesten zitten (toonhoogte), en waar ze vandaan komen (omschrijving en zaad; tempo = hoeveel rustiger het voorbeeld gemaakt is). anker = wat het voorbeeldfragment (ankers/<stem>.flac) zegt; het model doet de stem en het ritme daarvan na. snel = hoe vlot het mag, in lettergrepen per seconde zoals ritme.py ze telt. top = boven zoveel Hz wordt het piepen. helder = zoveel dB meer boven de 600 Hz, en harder = zoveel dB harder dan de anderen: een lage stem valt anders weg uit het speakertje van een telefoon. kind = een kinderstem: de Arabische luisteraars zijn geleerd op volwassenen en horen bij haar in Baba van alles, dus bij haar beslissen de Nederlandse luisteraars, en kiezen de Arabische alleen mee. proef = de zinnen waarmee een nieuwe stem gekeurd wordt, luister = de zinnen die elke stem zegt om te vergelijken. zoek = de omschrijvingen waarmee gezocht is (Engels, dat snapt het model het best). Verder voor iedereen: zin = een hele zin die het model anders te lezen krijgt (met een punt zegt Stip haar naam duidelijker, en met een komma plakt het woord ervoor niet aan een naam), spreek = een woord; de tekst in beeld verandert niet. Arabische namen staan in arabisch.json. gelijk = wat een luisteraar anders opschrijft maar hetzelfde klinkt. klank = rijtjes met lastige Nederlandse klanken: daar kan een luisteraar niets raden.",
+ "uitleg": "De stemmen van de dieren. wie = een dier, zoals `wie` in zinnen.json. gekozen = de stem die in het spel zit; stemmen = waaruit gekozen is: hoe ze klinken, hun gewone toonhoogte (hz), hoe natuurlijk ze gemiddeld scoren (mos; een kinderstem scoort altijd laag, dus vergelijk alleen met zichzelf), waar ze moesten zitten (toonhoogte), en waar ze vandaan komen (omschrijving en zaad; tempo = hoeveel rustiger het voorbeeld gemaakt is). anker = wat het voorbeeldfragment (ankers/<stem>.flac) zegt; het model doet de stem en het ritme daarvan na. snel = hoe vlot het mag, in lettergrepen per seconde zoals ritme.py ze telt. top = boven zoveel Hz wordt het piepen. helder = zoveel dB meer boven de 600 Hz, en harder = zoveel dB harder dan de anderen: een lage stem valt anders weg uit het speakertje van een telefoon. kind = een kinderstem: de Arabische luisteraars zijn geleerd op volwassenen en horen bij haar in Baba van alles, dus bij haar beslissen de Nederlandse luisteraars, en kiezen de Arabische alleen mee. samen = wie met de stem van een ander praat: Noera en Yara hebben samen een stem, die van zusjes. proef = de zinnen waarmee een nieuwe stem gekeurd wordt, luister = de zinnen die elke stem zegt om te vergelijken. zoek = de omschrijvingen waarmee gezocht is (Engels, dat snapt het model het best). Verder voor iedereen: zin = een hele zin die het model anders te lezen krijgt (met een punt zegt Stip haar naam duidelijker, met een komma plakt het woord ervoor niet aan een naam, en met een klemtoon hoor je al een, en niet alleen), spreek = een woord; de tekst in beeld verandert niet. Arabische namen staan in arabisch.json. gelijk = wat een luisteraar anders opschrijft maar hetzelfde klinkt. klank = rijtjes met lastige Nederlandse klanken: daar kan een luisteraar niets raden.",
+ "samen": {"noera": "zusjes", "yara": "zusjes"},
  "wie": {
   "stip": {
    "gekozen": "stip-1", "snel": [3.4, 4.8], "top": 385,
@@ -85,10 +86,55 @@
     "A clever small kitten in a children's audiobook, seven-year-old girl with a warm voice, playful, sure of herself, natural, clear recording",
     "A little girl with a small warm voice playing a cheeky kitten in a children's audiobook, quick, amused, natural, clear recording",
     "A young woman with a small light child-like voice playing a cheeky little kitten in a children's audiobook, amused, warm, quick, natural, clear recording"]
+  },
+  "zusjes": {
+   "gekozen": "zusjes-1", "snel": [3.6, 5.2], "top": 470, "kind": true,
+   "anker": "Hoi. Daar zijn we weer. We waren bij oma, de hele week. En kijk, wij hebben een bankje. Voor ons samen, dat is eerlijk delen. Kom je ook even zitten? Fijn, hè?",
+   "stemmen": {
+    "zusjes-1": {"wat": "een meisje: hoog, helder en rustig", "hz": 350, "mos": 3.3, "toonhoogte": [325, 355], "omschrijving": "A small girl with a high silvery voice narrating a children's audiobook, sweet, calm, smiling, natural, clear recording", "zaad": 1006, "tempo": 0.89},
+    "zusjes-2": {"wat": "een jonger meisje: iets hoger en zachter", "hz": 365, "mos": 3.1, "toonhoogte": [350, 380], "omschrijving": "A young woman with a small soft high voice voicing a tiny kitten in a children's audiobook, tender, bright, natural, clear recording", "zaad": 1007, "tempo": 0.89},
+    "zusjes-3": {"wat": "de hoogste en de levendigste: een luchtig, vrolijk meisje", "hz": 380, "mos": 2.8, "toonhoogte": [375, 405], "omschrijving": "A little girl with a light airy voice playing a small friendly kitten in a children's audiobook, soft, cheerful, natural, clear recording", "zaad": 1011, "tempo": 0.89}
+   },
+   "proef": ["noera_bij_oma", "yara_onze_koffer", "yara_voor_onze_hut", "yara_allemaal_even_nat", "noera_tong_is_paars", "yara_een_deurknop", "yara_mogen_wij_erin", "noera_waar_is_onze_koffer", "yara_twee_ramen"],
+   "luister": ["noera_bij_oma", "yara_allemaal_even_nat", "noera_een_huis", "yara_wie_is_daar"],
+   "zoek": [
+    "A little girl with a small warm voice playing a gentle kitten in a children's audiobook, sweet, bright, natural, clear recording",
+    "A little girl with a light airy voice playing a small friendly kitten in a children's audiobook, soft, cheerful, natural, clear recording",
+    "A five-year-old girl with a tiny clear voice playing a sweet kitten in a children's audiobook, gentle, happy, natural, clear recording",
+    "A small girl with a high silvery voice narrating a children's audiobook, sweet, calm, smiling, natural, clear recording",
+    "A young woman with a very light high child-like voice playing two little kitten sisters in a children's audiobook, sweet, airy, natural, clear recording",
+    "A young woman with a small soft high voice voicing a tiny kitten in a children's audiobook, tender, bright, natural, clear recording",
+    "A little girl with a bright bell-like voice telling a story in a children's audiobook, friendly, unhurried, natural, clear recording",
+    "A shy little girl with a thin light voice narrating a children's audiobook, gentle, curious, natural, clear recording",
+    "A happy little girl with a light breathy voice playing a baby kitten in a children's audiobook, sweet, natural, clear recording",
+    "A little girl with a small light voice playing a sweet kitten in a children's audiobook, calm, amused, natural, clear recording"]
+  },
+  "tuinman": {
+   "gekozen": "tuinman-1", "snel": [2.5, 4.0], "top": 230, "helder": 2, "harder": 1,
+   "anker": "Zo. Ga zitten, de thee is klaar. Nee, niet haasten. Planten haasten ook niet. Ik geef ze water, een voor een, en dan drink ik thee. Dat doe ik al mijn hele leven. Meer hoeft ook niet.",
+   "stemmen": {
+    "tuinman-1": {"wat": "een man van over de zestig: laag, een beetje schor, rustig en vriendelijk", "hz": 110, "mos": 3.4, "toonhoogte": [102, 118], "omschrijving": "An elderly gardener in a children's audiobook, man in his seventies with a low dry husky voice, few words, slow and clear, natural, clear recording", "zaad": 1005, "tempo": 0.7},
+    "tuinman-2": {"wat": "de droogste: bijna geen melodie", "hz": 108, "mos": 3.6, "toonhoogte": [100, 116], "omschrijving": "An old badger who drinks tea all day, in a children's audiobook, elderly man with a dry low voice, slow, deadpan, kind, natural, clear recording", "zaad": 1004, "tempo": 0.74},
+    "tuinman-3": {"wat": "een beleefde heer: de helderste, en iets jonger", "hz": 105, "mos": 4.0, "toonhoogte": [96, 112], "omschrijving": "A frail old gentleman with a low dry voice narrating a children's audiobook, wry, polite, unhurried, natural, clear recording", "zaad": 1004, "tempo": 0.74}
+   },
+   "proef": ["tuinman_bezoek", "tuinman_niet_rennen", "tuinman_geen_naam_geen_water", "tuinman_ik_sliep_niet", "tuinman_grote_bloempot", "tuinman_zijn_bord_water", "tuinman_jullie_passen", "tuinman_dus_drink_ik_thee", "tuinman_dus_ook_water"],
+   "luister": ["tuinman_bezoek", "tuinman_geen_naam_geen_water", "tuinman_zijn_bord_water", "tuinman_ik_sliep_niet"],
+   "zoek": [
+    "An old badger who drinks tea all day, in a children's audiobook, elderly man with a dry low voice, slow, deadpan, kind, natural, clear recording",
+    "A very old man with a dry low gravelly voice narrating a children's audiobook, slow, unhurried, deadpan humour, kind, natural, clear recording",
+    "An elderly gardener in a children's audiobook, man in his seventies with a low dry husky voice, few words, slow and clear, natural, clear recording",
+    "A wise old badger in a children's audiobook, man with a low dry voice, dry humour, calm, precise, slow and clear, clear recording",
+    "A grandfather of eighty reading a children's audiobook, low creaky weathered voice, dry wit, takes his time, gentle, natural, clear recording",
+    "An old professor with a dry raspy low voice narrating a children's audiobook, precise, slow, mild, natural, clear recording",
+    "An elderly man with a thin dry low voice and a slight creak narrating a children's audiobook, patient, deadpan, slow and clear, natural, clear recording",
+    "A sleepy old man with a low dry rumbling voice in a children's audiobook, slow, friendly, understated, natural, clear recording",
+    "An old storyteller with a low rough dry voice narrating a children's audiobook, calm, modest, very slow, natural, clear recording",
+    "A frail old gentleman with a low dry voice narrating a children's audiobook, wry, polite, unhurried, natural, clear recording"]
   }
  },
  "klank": ["Bij, huis, deur, weg, meel.", "Mij, kuiken, neus, goed, schip.", "Tijd, uil, vuur, dag, boot.", "Klein, muis, sleutel, gieter, zee."],
- "zin": {"Stip!": "Stip.", "Tik op Rana.": "Tik op, Rana.", "Bij Baba.": "Bij, Baba.", "Knijpers. Voor Rana.": "Knijpers. Voor, Rana."},
- "spreek": {"meeuw": "mee-uw", "roetsj": "roetch", "Roetsj": "Roetch"},
- "gelijk": [["hoi", "hoy", "hoei"], ["hij", "hi"], ["he", "hé", "hè", "heh", "hee", "hey"], ["baa", "ba", "bah"], ["alif", "allif", "alief", "aliff", "allief", "aliv"], ["baba", "baaba", "baabaa", "babá"], ["nabil", "nabiel", "nabiël"], ["thee", "tee", "t"], ["je", "ye", "juh"], ["zeilbootje", "zijlbootje"], ["o", "oh", "ooh"], ["slagtand", "slachtand", "slag tand", "slacht tand", "slachttand", "slachthand"], ["roetsj", "roetch", "roetje", "roets", "roetsch", "roetsh", "rutsch", "rutsj", "rooch"], ["tjonge", "chonge", "djonge"], ["landde", "landen", "lande", "land de"], ["ei", "ij"], ["sjouw", "sjou"], ["voor", "for"], ["rana", "ranna", "raana"]]
+ "zin": {"Stip!": "Stip.", "Tik op Rana.": "Tik op, Rana.", "Bij Baba.": "Bij, Baba.", "Knijpers. Voor Rana.": "Knijpers. Voor, Rana.", "Bij Yara's hand.": "Bij, Yara's hand.", "Die zoeken we nog. Rana heeft er al een.": "Die zoeken we nog. Rana heeft er al één."},
+ "spreek": {"meeuw": "mee-uw", "roetsj": "roetch", "Roetsj": "Roetch", "Moerbeien": "Moerbijen"},
+ "gelijk": [["hoi", "hoy", "hoei"], ["hij", "hi"], ["he", "hé", "hè", "heh", "hee", "hey"], ["baa", "ba", "bah"], ["alif", "allif", "alief", "aliff", "allief", "aliv"], ["baba", "baaba", "baabaa", "babá"], ["nabil", "nabiel", "nabiël"], ["thee", "tee", "t"], ["je", "ye", "juh"], ["zeilbootje", "zijlbootje"], ["o", "oh", "ooh"], ["slagtand", "slachtand", "slag tand", "slacht tand", "slachttand", "slachthand"], ["roetsj", "roetch", "roetje", "roets", "roetsch", "roetsh", "rutsch", "rutsj", "rooch"], ["tjonge", "chonge", "djonge"], ["landde", "landen", "lande", "land de"], ["ei", "ij"], ["sjouw", "sjou"], ["voor", "for"], ["rana", "ranna", "raana"], ["noera", "noura", "nura", "nuura", "noora", "noerra", "noeraa"], ["yara", "jara", "iara", "yarra", "jarra", "yaara", "jaara", "yaraa"], ["yara s", "yaras", "jaras"],
+  ["jojo", "yoyo", "joyo", "joio", "jo jo", "yo yo", "jo yo", "jojoo"], ["jojo s", "jojos", "yoyos", "joyos", "joios", "jo jos", "yo yos", "jo yos", "jojoos", "yoyoos", "joyoos", "jo joos", "yo yoos"]]
 }

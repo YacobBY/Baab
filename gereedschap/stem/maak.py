@@ -14,15 +14,15 @@
 Elke zin wordt een paar keer ingesproken; elke poging wordt afgewerkt (geen aanloop, een te lange pauze korter, -20 LUFS) en teruggeluisterd. Schoon is: Whisper hoort elk woord, niets afgekapt,
 geen los geluid, de stem lijkt op zijn anker, en het ritme klopt. Uit de schone pogingen wint de natuurlijkste die past bij het gevoel van de zin; tinyasr, het oor van het spel, luistert als tweede.
 Een zin met een plek voor de Arabische stem wordt heel gezegd en dan geknipt; daarna gaat elk stukje dezelfde weg als een gewone zin.
-Baba, Nabil en Rana in een zin worden op zijn Arabisch gezegd (mond.py) en precies daar gekeurd door drie Arabische luisteraars (oren.py): minstens twee moeten het goede horen, en liefst alle drie.
+Baba, Nabil, Rana, Noera en Yara in een zin worden op zijn Arabisch gezegd (mond.py) en precies daar gekeurd door drie Arabische luisteraars (oren.py): minstens twee moeten het goede horen, en liefst alle drie.
 De letters, de Arabische woorden en de groeten (spel/stem/ar/) komen hier niet vandaan: die zegt een andere stem. Zie arabisch/LEESMIJ.md."""
 import sys, os, re, json, hashlib, subprocess, shlex, glob
 from collections import Counter
 from tekst import *; from stukken import *; import mond
-SPEL = os.environ.get("STEM_SPEL", WORTEL + "/spel"); NL = SPEL + "/stem/nl"; GEMAAKT = HIER + "/gemaakt.json"; UIT = WERK + "/uit"; MIN = int(os.environ.get("STEM_MIN", 6)); STAP, MAX = 4, MIN + 14; LIJKT = (.55, .42); KWALITEIT = 3; IN = {"punt": .28, "komma": .2, "niets": .12}
+SPEL = os.environ.get("STEM_SPEL", WORTEL + "/spel"); NL = SPEL + "/stem/nl"; GEMAAKT = HIER + "/gemaakt.json"; UIT = WERK + "/uit"; MIN = int(os.environ.get("STEM_MIN", 6)); STAP, MAX = 4, MIN + 14; LIJKT = (.55, .42); KWALITEIT = 3; VOL, WACHT = "out of memory", 10; IN = {"punt": .28, "komma": .2, "niets": .12}
 def lees_json(p, anders=None): return json.load(open(p)) if os.path.exists(p) else anders
 def vinger(stem): return hashlib.sha256(open(f"{HIER}/ankers/{stem}.flac", "rb").read()).hexdigest()[:8]
-def model(t): return mond.schrijf(spreek(t), "model")                              # zoals het stemprogramma de zin krijgt: Baba, Nabil en Rana in het Arabisch
+def model(t): return mond.schrijf(spreek(t), "model")                              # zoals het stemprogramma de zin krijgt: Baba, Rana en Yara in het Arabisch
 def bestanden(r):
     """Waar een zin in het spel zit: een bestand, of een per Nederlands stukje."""
     p = f"{NL}/{r['id']}"; Z = Zin(r["zeg"]); return [p + ".ogg"] if Z.heel else [f"{p}-{i + 1}.ogg" for i in range(len(Z.nl))]
@@ -30,7 +30,7 @@ def regels(stem=None):
     """Elke zin, met wat er uitgesproken wordt en zijn kenmerk: verandert er iets aan, dan verandert het kenmerk. stem = zeg alles met deze (om te vergelijken)."""
     R = []
     for i, z in lees_json(SPEL + "/verhaal/zinnen.json")["zinnen"].items():
-        s = stem or WIE[z["wie"]]["gekozen"]; t, g = z["tekst"], z.get("gevoel", "")
+        s = stem or WIE[wiens(z["wie"])]["gekozen"]; t, g = z["tekst"], z.get("gevoel", "")
         if s and z.get("stem", True): R.append(dict(id=i, wie=z["wie"], zeg=t, gevoel=g, stem=s, k=kenmerk(*([model(t)] if "{" not in t else ["stukken", Zin(t).kaal, *Zin(t).nl]), g, s, vinger(s), STEM[s]["anker"], *(STEM[s][x] for x in ("helder", "harder") if x in STEM[s]))))
     return R
 def voorbeelden(wie): return [r | dict(id=f"{s}/{r['id']}") for w in wie for s in WIE[w]["stemmen"] for r in regels(s) if r["id"] in WIE[w]["luister"]]      # dezelfde zinnen door elke stem waaruit gekozen is
@@ -74,9 +74,20 @@ def poging(S, M, O, r, p, wav, E):
         if len(uit) > 1: v = luidheid(plak(uit, Z)); uit = [volume(x, doel=doel + max(-1.5, min(1.5, luidheid(x) - v))) for x in uit]          # samen zo hard als een gewone zin. Een klein woordje mag iets zachter blijven, zoals een mens het zegt
         else: uit = [volume(uit[0], doel=doel)]
         a, wd, q = beluister(M, r, uit, E)
-    except (ValueError, IndexError, RuntimeError, TypeError) as e: return leeg | dict(mis=["te rommelig om te meten"])                        # een woord dat er niet is, of een stukje van niets
+    except (ValueError, IndexError, RuntimeError, TypeError) as e:
+        if VOL in str(e).lower(): raise
+        return leeg | dict(mis=["te rommelig om te meten"])                        # een woord dat er niet is, of een stukje van niets
     q |= dict(p=p, vorm=vorm, w=uit, a=a, ruw=round(straf, 2), tiny=9, tiny_gehoord="", **({"ar": ar} if ar else {}))
-    q["mis"] = [n for n, k in (("afgekapt", kapot), ("los geluid na", wd and q["duur"] - wd[-1][2] > (1.1 if mond.namen(Z.nl[-1].split()[-1]) else .6) and not Z.nl[-1].endswith("Hm.")), ("los geluid voor", wd and wd[0][1] > .5 and not Z.nl[0].startswith("Hm.")), ("aanloop", any(rand(x)[0] > BEGIN + .05 or rand(x)[1] > EIND + .06 for x in uit)), ("andere stem", andere_stem(r["zeg"], q)), ("te lang", q["duur"] > 1.2 + .45 * lettergrepen(" ".join(Z.nl))), ("geen plofje voor de naam", q["dichte_mond"])) if k] + [f"Arabisch: {x['naam']}" for x in ar if not mond.goed_gezegd(x) and not s.get("kind")]; return q
+    q["mis"] = [n for n, k in (("afgekapt", kapot), ("los geluid na", wd and q["duur"] - wd[-1][2] > (1.1 if mond.namen(Z.nl[-1].split()[-1]) else .6) and not re.search(GELUIDJE + r"\W*$", Z.nl[-1].lower())), ("los geluid voor", wd and wd[0][1] > .5 and not re.match(GELUIDJE, Z.nl[0].lower())), ("aanloop", any(rand(x)[0] > BEGIN + .05 or rand(x)[1] > EIND + .06 for x in uit)), ("andere stem", andere_stem(r["zeg"], q)), ("te lang", q["duur"] > 1.2 + .45 * lettergrepen(" ".join(Z.nl))), ("geen plofje voor de naam", q["dichte_mond"])) if k] + [f"Arabisch: {x['naam']}" for x in ar if not mond.goed_gezegd(x) and not s.get("kind")]; return q
+def geduld(f, *a):
+    """Zit de kaart vol, omdat een ander hem ook gebruikt, wacht dan en doe dezelfde poging nog eens. Anders lijkt het of de stem rommelig praat."""
+    import time
+    for keer in range(60):
+        try: return f(*a)
+        except RuntimeError as e:
+            if VOL not in str(e).lower(): raise
+            print("de kaart zit vol: even wachten", flush=True) if not keer else None; [m.cuda.empty_cache() for m in [sys.modules.get("torch")] if m]; time.sleep(WACHT)
+    raise SystemExit("de kaart blijft vol. Draai er een naast elkaar (maken 0/1), of wacht tot de ander klaar is")
 def natrekken(r, q, OREN):
     """Voor wie tot hier schoon is: het tweede oor, de toonhoogte, en hoe goed hij is."""
     from stem import loop, bereik, naar16; import numpy as np
@@ -104,7 +115,7 @@ def maak(deel):
     for r in T:
         P = []; naam = mond.namen(PLEK.sub("", r["zeg"]))
         while len(P) < MAX + 12 * bool(naam) + 4 * ("{" in r["zeg"]) and (sum(map(schoon, P)) < MIN or sum(map(mooi, P)) < 2):
-            N = [poging(S, M, O, r, p, *ank[r["stem"]]) for p in range(len(P), len(P) + (STAP if P else MIN + 2))]; list(pool.map(lambda q: natrekken(r, q, OREN), [q for q in N if q["fout"] <= 1 and not q["mis"]])); P += N
+            N = [geduld(poging, S, M, O, r, p, *ank[r["stem"]]) for p in range(len(P), len(P) + (STAP if P else MIN + 2))]; list(pool.map(lambda q: natrekken(r, q, OREN), [q for q in N if q["fout"] <= 1 and not q["mis"]])); P += N
         orde = lambda q: (2 * q["fout"] + q["tiny"] + 2 * len(q["mis"]) + len(q["ritmemis"]), -q.get("punt", -9)); P = sorted(P, key=orde); K = [q for q in P if "w" in q][:4]
         if naam:                                                                                             # de beste vier nog eens zoals ze in het spel komen: horen de Arabische oren de namen dan nog?
             for q in K: q["na"] = [x for w, t in zip(q["w"], Zin(r["zeg"]).nl) for x in mond.na_zin(w, SR, t, M, O, STEM[r["stem"]]["hz"])]; q["mis"] += [f"Arabisch, nog eens: {x['naam']}" for x in q["na"] if x["goed"] < 2 and not STEM[r["stem"]].get("kind")]; q["punt"] = q.get("punt", -9) + sum(x["goed"] + .2 * x["marge"] for x in q["na"]) + sum(map(mond.erbij, q["ar"]))

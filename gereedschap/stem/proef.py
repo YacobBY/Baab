@@ -40,8 +40,16 @@ try:
     gelijk([r["ronde"] > 0 for r in maak.nodig(["nu_jij", "stip"])], [True, True], "nog een keer is met andere zaden")
     shutil.copy(maak.NL + "/stip.ogg", maak.NL + "/bestaat_niet.ogg"); shutil.copy(maak.NL + "/stip.ogg", maak.NL + "/bestaat_niet-1.ogg"); gelijk(pak(), ["nl/bestaat_niet-1.ogg", "nl/bestaat_niet.ogg"], "opnames van een zin die er niet meer is gaan weg")
     Z = json.load(open(D + "/spel/verhaal/zinnen.json"))["zinnen"]; gelijk([i for i, z in Z.items() if len(Zin(z["tekst"]).rust) != len(Zin(z["tekst"]).nl) or not Zin(z["tekst"]).nl], [], "elke zin heeft Nederlandse stukjes, met de rust die erbij hoort")
+    keer = []; maak.WACHT = 0
+    def vol(wat):
+        keer.append(wat)
+        if len(keer) < 3: raise RuntimeError("CUDA failed with error out of memory")
+        return "klaar"
+    uit, sys.stdout = sys.stdout, stil; klaar = maak.geduld(vol, "x"); sys.stdout = uit; gelijk([klaar, keer], ["klaar", ["x"] * 3], "zit de kaart vol, dan wacht hij, en doet hij dezelfde poging nog eens")
+    gelijk([w for w in sorted({z["wie"] for z in Z.values()}) if not os.path.exists(f"{HIER}/ankers/{WIE[wiens(w)]['gekozen']}.flac")], [], "ieder die praat heeft een gekozen stem, met een voorbeeld in ankers/")
+    gelijk([R["yara_onze_koffer"]["stem"], R["yara_onze_koffer"]["wie"]], [R["noera_bij_oma"]["stem"], "yara"], "Noera en Yara praten met dezelfde stem")
     gelijk([Zin("Dan komt {Alif}. Schrijf jij hem?").nl, Zin("{Baa} is thuis.").draag(0)], [["Dan komt", "Schrijf jij hem?"], "Baa... is thuis."], "een zin met een gat")
-    gelijk([mond.nl_fouten(a, b) for a, b in (("Bij Nabil.", "Bij Nabiel."), ("Bij Nabil.", "Bij kabel."), ("Je bent er, Baba.", "Je bent er, papa."), ("Hij heet Baa.", "Hij heet Raa."), ("Honderd borden. Eén staart.", "100 borden, 1 staart"), ("geeft de volgende", "Geef de volgende"), ("Het dak. Hm.", "Het dak"))], [0, 1, 1, 1, 0, 0, 0], "wat telt als verkeerd verstaan")
+    gelijk([mond.nl_fouten(a, b) for a, b in (("Bij Nabil.", "Bij Nabiel."), ("Bij Nabil.", "Bij kabel."), ("Je bent er, Baba.", "Je bent er, papa."), ("Hij heet Baa.", "Hij heet Raa."), ("Honderd borden. Eén staart.", "100 borden, 1 staart"), ("geeft de volgende", "Geef de volgende"), ("Het dak. Hm.", "Het dak"), ("Hij zegt alleen maar pfff.", "Hij zegt alleen maar"), ("Bij Yara's hand.", "Bij Jara's hand"), ("Mijn jojo's!", "Mijn yoyos"), ("Ik ben Noera.", "Ik ben Rana"))], [0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1], "wat telt als verkeerd verstaan")
     gelijk([mond.plekken("Kijk, Daal en Baa."), len(mond.namen("Daal is een dorp."))], [[1, 3], 0], "Daal is alleen na een ander woord een naam")
 finally: shutil.rmtree(D)
 print(f"{len(fout)} fout"); sys.exit(bool(fout))

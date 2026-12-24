@@ -59,7 +59,7 @@ if __name__ == "__main__":
     for i, k in [(i, k) for i in A or [i for i, z in Z.items() if z.get("stem", True)] for k in ("1234" if keus else [""])]:
         N = namen(i); nl = [n for n in N if n.startswith("nl/")]
         if not all(os.path.exists(pad(n, k)) for n in nl): print("MIST", i, k, flush=True); continue
-        D = [lees(pad(n, k)) for n in nl]; K[i + (" " + k if k else "")] = dict(zeg=" ".join(Zin(Z[i]["tekst"]).nl), wie=Z[i]["wie"], mis=[m for j, w in enumerate(D) for m in randen(w, i, j)] if not k else [], nl=np.concatenate([lees(pad(n, k), 16000) for n in nl]), samen=None if len(N) == len(nl) else np.concatenate([lees(pad(n, k), 16000) for n in N if os.path.exists(pad(n, k))]))
+        D = [lees(pad(n, k)) for n in nl]; K[i + (" " + k if k else "")] = dict(zeg=" ".join(Zin(Z[i]["tekst"]).nl), wie=wiens(Z[i]["wie"]), mis=[m for j, w in enumerate(D) for m in randen(w, i, j)] if not k else [], nl=np.concatenate([lees(pad(n, k), 16000) for n in nl]), samen=None if len(N) == len(nl) else np.concatenate([lees(pad(n, k), 16000) for n in N if os.path.exists(pad(n, k))]))
     for naam, Wie in (("qwen", Qwen), ("parakeet", Parakeet)):
         o = Wie(op)
         for q in K.values(): q[naam] = o.hoor(q["nl"]); q[naam + "_samen"] = "" if q["samen"] is None else o.hoor(q["samen"])
