@@ -79,7 +79,7 @@ func _vul() -> void:
 	_kopje("Goed om te weten")
 	_tekst("Dit is klassiek Arabisch, zoals je het op school en in boeken leert. Thuis klinkt een woord soms anders; allebei is goed.")
 	_tekst("Het streepje boven een letter heet fatha en is een korte a. Staat er een Alif achter, dan wordt hij lang: aa. Die aa klinkt in het Arabisch vaak lichter dan in het Nederlands, een beetje naar de è. Dat hoort zo.")
-	_tekst("Dit is een probeerversie. De stem van Stip komt uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd. Er kan dus een fout in zitten.")
+	_tekst("Dit is een probeerversie. Alle stemmen komen uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd. Er kan dus een fout in zitten.")
 	var g: Dictionary = Staat.gegevens["geteld"]
 	if not g.is_empty():
 		_kopje("Geteld op dit toestel")
@@ -89,8 +89,8 @@ func _vul() -> void:
 		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het rekent ook wel eens iets heel anders goed.")
 	_kopje("Wie er meedeed")
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New (SIL, OFL), Andika en Nunito (OFL).")
-	_tekst("De stem van Stip, ook als ze Arabisch zegt: VoxCPM2 (OpenBMB, Apache-2.0), door een computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT).")
-	_tekst("Ook de letters en de Arabische woorden zegt Stip dus met een computerstem. Luisterprogramma's hebben de uitspraak nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
+	_tekst("De stemmen van Stip, Baba, Rana en Nabil: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: SILMA TTS (Apache-2.0). Allebei uit de computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT).")
+	_tekst("Luisterprogramma's hebben de uitspraak van het Arabisch nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
 
 func _duur(s: int) -> String: return "%d %s en %d tellen" % [s / 60, "minuut" if s / 60 == 1 else "minuten", s % 60] if s > 0 else "nog geen keer helemaal"

@@ -9,11 +9,13 @@
   "naam_alif": "أَلِفْ", "naam_baa": "بَاءْ", "naam_taa": "تَاءْ", "naam_djiem": "جِيمْ", "naam_chaa": "خَاءْ",
   "naam_daal": "دَالْ", "naam_raa": "رَاءْ", "naam_sien": "سِينْ", "naam_sjien": "شِينْ", "naam_ghajn": "غَيْنْ",
   "naam_qaaf": "قَافْ", "naam_kaaf": "كَافْ", "naam_laam": "لَامْ", "naam_miem": "مِيمْ", "naam_noen": "نُونْ", "naam_waaw": "وَاوْ",
-  "naam_jaa": "يَاءْ", "naam_zaaj": "زَايْ", "klank_alif": {"zeg": "آ", "lang": 0.55}, "klank_baa": {"zeg": "بَدَأَ", "houd": 2, "tot": 0.06}, "klank_noen": {"zeg": "نُونْ", "van": 2, "lang": 0.35}, "klank_raa": {"zeg": "رَبَطَ", "houd": 2, "tot": 0.06}, "stuk_ba": {"zeg": "بَاءٌ", "houd": 2, "tot": 0.13}, "stuk_baa": {"zeg": "بَا", "lang": 0.48},
+  "naam_jaa": "يَاءْ", "naam_zaaj": "زَايْ",
+  "naam_thaa": "ثَاءْ", "naam_dhaal": "ذَالْ", "naam_saad": "صَادْ", "naam_daad": "ضَادْ", "naam_taa_dik": "طَاءْ", "naam_zaa_dik": "ظَاءْ", "naam_haa_dik": "حَاءْ", "naam_haa": "هَاءْ", "naam_ajn": "عَيْنْ", "naam_faa": "فَاءْ",
+  "klank_alif": {"zeg": "آ", "lang": 0.55}, "klank_baa": {"zeg": "بَدَأَ", "houd": 2, "tot": 0.06}, "klank_noen": {"zeg": "نُونْ", "van": 2, "lang": 0.35}, "klank_raa": {"zeg": "رَبَطَ", "houd": 2, "tot": 0.06}, "stuk_ba": {"zeg": "بَاءٌ", "houd": 2, "tot": 0.13}, "stuk_baa": {"zeg": "بَا", "lang": 0.48},
   "stuk_na": {"zeg": "نَاءٌ", "houd": 2, "tot": 0.13}, "stuk_naa": {"zeg": "نَا", "lang": 0.48}, "stuk_ra": {"zeg": "رَاءٌ", "houd": 2, "tot": 0.13}, "stuk_raa": {"zeg": "رَا", "lang": 0.48}, "woord_baab": "بَابْ", "woord_naar": "نَارْ",
   "woord_ranaa": "رَنَا", "woord_naab": "نَابْ", "woord_baabaa": "بَابَا"
  },
- "nog_niet": {"naam_thaa": "Stip zegt saa, met een s", "naam_dhaal": "Stip zegt zaal, met een z; met veel pogingen lukt het soms wel"},
+ "nog_niet": {},
  "ook_nederlands": ["Daal"],
  "om": ["اُكْتُبْ: {}. أَحْسَنْتَ!", "مَا هٰذَا؟ {}. نَعَمْ!", "أَلِفٌ، {}، تَاءٌ.", "هَيَّا نَقْرَأْ مَعًا: {}. أَحْسَنْتَ!"]
 }

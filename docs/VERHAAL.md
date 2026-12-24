@@ -505,7 +505,7 @@ Deze acht zijn er, uit het lettertype van de borden (`gereedschap/streken/`). He
 
 ### Arabische opnames (33)
 
-Er zijn er nu 22, allemaal met de computerstem van Stip (`spel/stem/ar/HERKOMST.md`). Er missen er nog 11: de naam van Thaa (Stip zegt daar een s), en de tien groeten, want die zeggen Baba, Rana en Nabil. Laat ze nalopen door iemand die van huis uit Arabisch spreekt, en liefst in dezelfde zitting alle letters met hun klanken: dan zijn het er ongeveer 150 (`TECHNIEK.md`).
+Ze zijn er allemaal, met een Arabische computerstem die op die van Stip lijkt; de groeten zeggen Baba, Rana en Nabil elk met hun eigen stem (`spel/stem/ar/HERKOMST.md`). Laat ze nalopen door iemand die van huis uit Arabisch spreekt.
 
 | wat | welke | aantal |
 |---|---|---|

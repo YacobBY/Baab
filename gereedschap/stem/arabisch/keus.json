@@ -1,0 +1,407 @@
+{
+ "klank_alif": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-3"
+ },
+ "klank_baa": {
+  "einde": "kort",
+  "na": 0.0944,
+  "lang": 0.055,
+  "tau": 0.012,
+  "kamer": 24,
+  "galm": 0.3,
+  "poging": "2-3"
+ },
+ "klank_noen": {
+  "einde": "houd",
+  "keer": 1.9,
+  "uit": 0.19,
+  "kamer": 23,
+  "poging": "2-3"
+ },
+ "klank_raa": {
+  "einde": "kort",
+  "na": 0.0944,
+  "lang": 0.075,
+  "tau": 0.02,
+  "kamer": 24,
+  "galm": 0.3,
+  "poging": "2-5"
+ },
+ "naam_ajn": {
+  "einde": "eigen",
+  "toon": 258,
+  "kamer": 23,
+  "poging": "laatste woord 0-0"
+ },
+ "naam_alif": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "1-4"
+ },
+ "naam_baa": {
+  "einde": "hamza",
+  "sluit": [
+   0.4692,
+   0.5322
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "1-3"
+ },
+ "naam_chaa": {
+  "einde": "hamza",
+  "sluit": [
+   0.4732,
+   0.5047
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-4"
+ },
+ "naam_daad": {
+  "einde": "eigen",
+  "toon": 258,
+  "kamer": 23,
+  "poging": "laatste woord 3-8"
+ },
+ "naam_daal": {
+  "einde": "nastoot",
+  "sluit": [
+   0.4774,
+   0.5404
+  ],
+  "tau": 0.022,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-8"
+ },
+ "naam_dhaal": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "t_dhaal_a-19"
+ },
+ "naam_djiem": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-7"
+ },
+ "naam_faa": {
+  "einde": "hamza",
+  "sluit": [
+   0.5097,
+   0.5411
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-1"
+ },
+ "naam_ghajn": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-0"
+ },
+ "naam_haa": {
+  "einde": "hamza",
+  "sluit": [
+   0.4832,
+   0.5147
+  ],
+  "trager": 1.6,
+  "stil": 0.07,
+  "tik": -6,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-4"
+ },
+ "naam_haa_dik": {
+  "einde": "hamza",
+  "sluit": [
+   0.5436,
+   0.5751
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-1"
+ },
+ "naam_jaa": {
+  "einde": "hamza",
+  "sluit": [
+   0.5188,
+   0.5503
+  ],
+  "trager": 1.6,
+  "stil": 0.07,
+  "tik": -6,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "3-9"
+ },
+ "naam_kaaf": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-7"
+ },
+ "naam_laam": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "1-1"
+ },
+ "naam_miem": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "1-3"
+ },
+ "naam_noen": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-1"
+ },
+ "naam_qaaf": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "1-7"
+ },
+ "naam_raa": {
+  "einde": "hamza",
+  "sluit": [
+   0.5513,
+   0.5827
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-9"
+ },
+ "naam_saad": {
+  "einde": "nastoot",
+  "sluit": [
+   0.4882,
+   0.5511
+  ],
+  "tau": 0.022,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "1-3"
+ },
+ "naam_sien": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-7"
+ },
+ "naam_sjien": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "1-1"
+ },
+ "naam_taa": {
+  "einde": "hamza",
+  "sluit": [
+   0.4882,
+   0.5197
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "3-0"
+ },
+ "naam_taa_dik": {
+  "einde": "hamza",
+  "sluit": [
+   0.4842,
+   0.5157
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-1"
+ },
+ "naam_thaa": {
+  "einde": "trager",
+  "trager": 2.3,
+  "kamer": 23,
+  "poging": "t_thaa_a-22"
+ },
+ "naam_waaw": {
+  "einde": "eigen",
+  "toon": 258,
+  "kamer": 23,
+  "poging": "laatste woord 3-12"
+ },
+ "naam_zaa_dik": {
+  "einde": "hamza",
+  "sluit": [
+   0.6176,
+   0.6805
+  ],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "f": false,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-2"
+ },
+ "naam_zaaj": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "1-0"
+ },
+ "stuk_ba": {
+  "einde": "kort",
+  "na": 0.0944,
+  "lang": 0.125,
+  "tau": 0.024,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "2-3"
+ },
+ "stuk_baa": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-1"
+ },
+ "stuk_na": {
+  "einde": "kort",
+  "na": 0.0944,
+  "lang": 0.125,
+  "tau": 0.024,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "2-7"
+ },
+ "stuk_naa": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-7"
+ },
+ "stuk_ra": {
+  "einde": "kort",
+  "na": 0.0944,
+  "lang": 0.125,
+  "tau": 0.024,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "2-5"
+ },
+ "stuk_raa": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-1"
+ },
+ "woord_baab": {
+  "einde": "nastoot",
+  "sluit": [
+   0.4542,
+   0.5172
+  ],
+  "tau": 0.022,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "1-2"
+ },
+ "woord_baabaa": {
+  "einde": "eigen",
+  "kamer": 27,
+  "poging": "0-1"
+ },
+ "woord_naab": {
+  "einde": "nastoot",
+  "sluit": [
+   0.4791,
+   0.542
+  ],
+  "tau": 0.022,
+  "toon": 258,
+  "kamer": 23,
+  "poging": "0-1"
+ },
+ "woord_naar": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "3-4"
+ },
+ "woord_ranaa": {
+  "einde": "eigen",
+  "kamer": 23,
+  "poging": "2-10"
+ },
+ "groet_marhaban_nabil": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "2-4"
+ },
+ "groet_aasif_nabil": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "0-14"
+ },
+ "groet_sjoekran_nabil": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "2-1"
+ },
+ "groet_marhaban_baba": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "0-4"
+ },
+ "groet_jaa_salaam_baba": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "2-3"
+ },
+ "groet_anaa_hoenaa_rana": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "2-0"
+ },
+ "groet_hajjaa_rana": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "2-1"
+ },
+ "groet_jaa_baabaa_rana": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "1-7"
+ },
+ "groet_laa_rana": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "0-0"
+ },
+ "groet_anaa_ranaa_rana": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "1-5"
+ }
+}
