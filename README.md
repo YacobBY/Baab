@@ -8,7 +8,9 @@ Het is het zusje van [Leesspel](https://github.com/YacobBY/Leesspel), en leent d
 
 **[Speel het eerste verhaal](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Het heeft vijf hoofdstukjes van naar schatting vier tot vijf minuten: vier letters (Baa, Alif, Noen en Raa) en vijf korte woorden (deur, slagtand, vuur, papa, en de naam Rana). Na elk hoofdstukje kun je stoppen, en onderweg ook: het spel weet nog waar je was.
 
-**Dit is een probeerversie (24 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). Het moeten zeven verhalen worden; de andere zes staan in het kort op papier (`docs/SEIZOEN.md`), en aan het tweede wordt gebouwd op de tak [`verhaal-2`](https://github.com/YacobBY/Baab/tree/verhaal-2).
+**Dit is een probeerversie (24 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). Het moeten zeven verhalen worden; de andere zes staan in het kort op papier (`docs/SEIZOEN.md`).
+
+**Dit is de tak `verhaal-2`: hier wordt het tweede verhaal gebouwd, De moerbeituin.** Het speelt van begin tot eind: vijf hoofdstukjes, vier nieuwe letters (Taa, Waaw, Daal en Jaa) en negen woorden. Het is nog niet af: de nieuwe letters en woorden zijn nog niet in het Arabisch ingesproken (ze staan in de ballon, en verder is het daar stil), en ook hier heeft nog niemand die van huis uit Arabisch spreekt meegekeken. Op de speelsite staat alleen verhaal 1. Zelf proberen: maak de webversie (hieronder) en speel verhaal 1 uit, dan hangt er een nieuw woord op de deur.
 
 ![de kade, het schrijven, het bord en wat er achter de poort staat](docs/beeld/hoofdstuk1.png)
 
@@ -45,7 +47,8 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 | `docs/BOUW.md` | hoe het spel in elkaar zit |
 | `docs/ONTWERP.md` | wat een kind leert en hoe |
 | `docs/VERHAAL.md` | het eerste verhaal, zin voor zin |
-| `docs/SEIZOEN.md` | de zes verhalen daarna |
+| `docs/VERHAAL-2.md` | het tweede verhaal, zin voor zin |
+| `docs/SEIZOEN.md` | alle zes de verhalen na het eerste, in het kort |
 | `docs/TECHNIEK.md` | wat er in het spel zit, en wat er gemeten en uitgeprobeerd is |
 | `docs/LENEN.md` | wat er van Leesspel geleend is, en wat er nog te halen valt |
 | `gereedschap/woorden/` | daarin: de woordenbank (404 woorden, elk met bron), namen en groeten, en de scripts voor letters, ondertitels, puntjes en volgorde |

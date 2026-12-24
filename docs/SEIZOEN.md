@@ -1,11 +1,11 @@
 # Het seizoen: verhaal 2 tot en met 7
 
-Verhaal 1 staat helemaal uitgeschreven in `VERHAAL.md`. Hier staan de zes die volgen, elk in het kort, en het grote raadsel dat ze samen oplossen. Welke letters en woorden bij welk verhaal horen staat in `ONTWERP.md`, hoofdstuk 3. Elk Arabisch woord hieronder staat in de woordenbank, de namen in de namenlijst (`gereedschap/woorden/namen.tsv`).
+Verhaal 1 staat helemaal uitgeschreven in `VERHAAL.md`, en verhaal 2 in `VERHAAL-2.md`. Hier staan de zes die op het eerste volgen, elk in het kort, en het grote raadsel dat ze samen oplossen. Welke letters en woorden bij welk verhaal horen staat in `ONTWERP.md`, hoofdstuk 3. Elk Arabisch woord hieronder staat in de woordenbank, de namen in de namenlijst (`gereedschap/woorden/namen.tsv`).
 
 **Elk verhaal gaat zo:**
 - Het draait om één **deur** met één woord erop. Dat woord is de naam van het verhaal. Het kind leest het aan het eind van het eerste hoofdstukje, met de eerste nieuwe letters, en dan gaat de deur open. Alleen in verhaal 7 is het de laatste deur.
 - Het heeft **vijf hoofdstukjes** van ongeveer vijf minuten. De vier nieuwe letters komen verspreid, nooit meer dan twee in één hoofdstukje; het vijfde is de nacht.
-- Elk hoofdstukje begint met **wat er al is**: de bootjes van alle letters tot dan toe wachten op zee, en het kind roept er een paar binnen. Ze brengen mee wat het hoofdstukje nodig heeft, of iets geks.
+- Elk hoofdstukje begint met **wat er al is**: de bootjes van de letters tot dan toe wachten op zee, en het kind roept er een paar binnen. Ze brengen mee wat het hoofdstukje nodig heeft, of iets geks. Voor de afwisseling wekt of schrijft het kind ze ook weleens ergens anders.
 - Het heeft **een of twee borden waar de puntjes verkeerd zitten**, en de stad doet wat er staat.
 - Het eindigt **'s nachts**: het kind schrijft de vier nieuwe letters groot in de lucht, uit het hoofd. Vier bootjes vinden de haven. Het kind schildert **één eigen bord**, dat blijft hangen.
 - In de toren zit **de schildpad** een raam lager.
@@ -17,17 +17,17 @@ Verhaal 1 staat helemaal uitgeschreven in `VERHAAL.md`. Hier staan de zes die vo
 |---|---|
 | Letters | ت Taa, و Waaw, د Daal, ي Jaa |
 | Tekens | de oe-krul en het i-streepje; Waaw en Jaa maken de klank lang |
-| Begint | op de kade. Er komt een bootje aan met de twee zusjes van Rana: Noera en Yara. Ze willen ook een bord |
-| Nieuw | Noera en Yara (poesjes; de drie zusjes zijn samen één beeld, en de twee nieuwe praten om de beurt en tellen als één stem), en de tuinman, een oude das met een gieter |
-| Nieuw schrijven | vegen op de beslagen ruit; puntjes kiezen op een tandje; wat je schrijft, groeit |
+| Begint | op de kade. De twee zusjes van Rana komen thuis met een bootje: Noera en Yara. Ze waren bij oma, hebben een bankje bij zich, en zoeken een plek voor een eigen hut, zoals Rana er een heeft |
+| Nieuw | Noera en Yara (poesjes; de drie zusjes tellen samen als één, en de twee nieuwe praten om de beurt met één stem), en de tuinman, een oude das met een gieter |
+| Nieuw schrijven | vegen op de beslagen ruit; wat je schrijft, groeit; en puntjes kiezen, nu met een tweede tandje ernaast |
 
-1. **De tuindeur.** Op de heuvel ligt een tuin achter een deur. Taa vind je door de beslagen ruit van de kas: je veegt de vorm, en erachter staat het theeblad met twee glazen. Waaw is de worm in een moerbei. De toeter, die Rana heeft meegesleept, krijgt de oe-krul en zegt "boe!", en met Waaw erbij "boeoe!", zoals een echte scheepstoeter. Dan de deur: تُوت. "Toet! Dat zijn moerbeien."
-2. **Het bloembed.** De tuinman geeft geen water aan een bed zonder naam: "Geen naam, geen water." Op het bord van het bloembed zitten de lichtjes verkeerd: er staat بَنَات (meisjes). Dus zitten de drie zusjes tussen de bloemen: "Er staat meisjes. Dat zijn wij." Er liggen twee lichtjes klaar, één voor boven en één voor onder, en het kind ruilt ze om. Staat er نَبَات (planten), dan komt de gieter, en wie nog in het bed zit wordt nat. De zusjes krijgen hun eigen bord, voor op hun bankje.
-3. **Het tuinhuis.** Daal is het schuine dakje. Het huis krijgt zijn bord: دَار. "Daar! Daar is het huis." De moerbeiboom krijgt zijn naam op een stokje (تُوت), en nu pas geeft de tuinman hem water.
-4. **Twee namen.** Jaa is de hand met twee jojo's; die zijn van Yara. De toeter krijgt het i-streepje, onder de letter: "bi!" Met Jaa erachter: "bieee!" Het kind schrijft de naamborden van de zusjes: نُورَا en يَارَا. Het leest wat er op de brievenbus van Yara staat: بَرِيد (post). En wat er op de wegwijzer staat, die de vorm van een hand heeft: يَد.
-5. **De nacht.** Het wordt donker op de heuvel. Op de lantaarn mist de middelste letter. Schrijf je Alif, dan staat er نَار (vuur), en de tuinman maakt een vuurtje: ook goed, daar warmen ze hun poten aan. Schrijf je Waaw, dan staat er نُور (licht), en de lantaarn brandt. Dan de lucht: vier letters, vier bootjes. **Op het briefje licht één vorm op: و.**
+1. **De tuindeur.** Op de heuvel ligt een tuin achter een deur. Taa vind je door de beslagen ruit van de kas: je veegt de vorm, en erachter staat het theeblad met twee glazen. Waaw is de worm in een moerbei. De toeter, die Rana heeft meegesleept, krijgt de oe-krul en zegt "boe!", en met Waaw erbij "boeoe!", zoals een echte scheepstoeter. Dan de deur: تُوت. "Toet! Moerbeien. Dat zijn bessen van een boom."
+2. **Het bloembed.** De tuinman geeft alleen water aan wat een naam heeft: "Geen naam, geen water." Zijn zaadjes weten niet wat ze moeten worden. Schrijf je een letter op het stokje, dan groeit er een plant in die vorm, met een bloem op elk lichtje. Op het bord van het bloembed zitten de lichtjes verkeerd: er staat بَنَات (meisjes). Dus zitten de drie zusjes tussen de bloemen: "Er staat meisjes. Dat zijn wij." Er liggen twee lichtjes klaar, één voor boven en één voor onder. Het kind kiest er een voor het eerste tandje, en het andere vliegt naar het tweede. Staat er نَبَات (planten), dan komt de gieter, en wie nog in het bed zit wordt nat. Dan krijgt de moerbeiboom zijn naam op een stokje (تُوت), en nu pas water. Hij groeit, en tilt met een tak de klimop op.
+3. **Het tuinhuis.** Achter de klimop staat iets groots, en niemand weet wat het is: er staat niets op. Daal is het schuine dakje dat erbovenuit steekt. Het ding krijgt zijn bord: دَار. "Daar? Waar dan?" "Niet daar. Daar! Dat is een huis." De tuinman past er niet in, en de zusjes precies. Boven haar raam krijgt Noera haar naam: نُورَا. De eerste letter van Yara slaapt nog.
+4. **De naam van Yara.** Nabil heeft post voor Noera en Yara. Noera woont hier, dat ziet hij. Yara staat voor zijn neus, maar hij gelooft alleen wat er staat. Jaa is de hand met twee jojo's; die zijn van Yara. Het kind leest wat er op de wegwijzer staat, die de vorm van een wijzende hand heeft: يَد. Het schrijft het naambord van Yara: يَارَا. De toeter krijgt het i-streepje, onder Raa: "ri!" Met Jaa erachter: "rie!" Zo kan het kind de brievenbus lezen: بَرِيد (post). In het pakje zit een lantaarn van Baba. Op zijn bordje mist de middelste letter: die mogen de zusjes zelf kiezen.
+5. **De nacht.** Het wordt donker op de heuvel. Yara wil een vuurtje, en Noera wil licht. Op de lantaarn mist de middelste letter. Schrijf je Alif, dan staat er نَار (vuur), en de tuinman maakt een vuurtje. Schrijf je Waaw, dan staat er نُور (licht), en de lantaarn brandt. Het kind kiest wat er eerst komt. Dan de lucht: vier letters, vier bootjes. Baba komt welterusten zeggen, ook al is het er hoog. **Op het briefje licht één vorm op: و.**
 
-Eigen bord: بَنَات, voor het bankje van de zusjes.
+Eigen bord: بَنَات, voor het bankje dat de zusjes zelf meebrachten.
 
 ## Verhaal 3: كِتَاب (kitaab), het boek
 
