@@ -1,6 +1,6 @@
 # Wat Baab van Leesspel leent
 
-**Het bouwen is begonnen.** Op 23 december 2026 groeide het spel uit een proefje met 36 bestanden van Leesspel en 9 kleine plaatsvervangers. Hoe het nu in elkaar zit staat in `BOUW.md`. Dit document is er voor de volgende hoofdstukjes: wat er al van Leesspel in zit, wat er daar nog te halen valt, en waar je op let.
+Op 23 december 2026 groeide het spel uit een proefje met 36 bestanden van Leesspel en 9 kleine plaatsvervangers. Hoe het nu in elkaar zit staat in `BOUW.md`. Dit document is er voor de volgende verhalen: wat er al van Leesspel in zit, wat er daar nog te halen valt, en waar je op let.
 
 Leesspel is openbaar: https://github.com/YacobBY/Leesspel (ook Godot 4.7.2 in de browser, met GDScript). Paden onder "in Leesspel" tellen vanaf de wortel daarvan, stand 23 december 2026 (commit `e42052db`). Er wordt daar doorgewerkt: neem een kopie van wat je nodig hebt.
 
@@ -16,7 +16,8 @@ Leesspel is openbaar: https://github.com/YacobBY/Leesspel (ook Godot 4.7.2 in de
 | Rondlopen | `spel/schermen/wereld/`, `spel/kern/platen.gd` | bijna zo. Alleen in `wereld.gd` kwamen er ongeveer zestig regels bij, voor de regie. Houd dat klein: dan kun je een nieuwere versie van Leesspel nog overnemen |
 | Stijl, knoppen, ballon, letters | `spel/ui/stijl.gd`, `pixelvak.gd`, `ballon.gd`, `spel/letters/` | bijna zo. De letters (OFL 1.1) hebben geen ā ī ḥ ṣ ʿ: dat worden blokjes. Wil je die laten zien, maak de letter dan opnieuw met `gereedschap/spel/letters.py` van Leesspel |
 | Plekken, dieren en spullen tekenen | `gereedschap/kunst/` | zo, met eigen plekken en onderdelen. Zie hieronder |
-| Drie dieren: konijn, muis, olifant | `spel/beeld/dieren/` | zo |
+| Drie dieren: konijn, muis, olifant | `spel/beeld/dieren/` | zo. De olifant is er alleen nog voor een dier dat geen eigen vel heeft (`INVAL` in `ui/portret.gd`) |
+| De poes, en het portret van poes en olifant | `gereedschap/kunst/kern/dieren/` (`baba.gd`, `rana.gd`, `nabil.gd`) | daar bouwen Baba, Rana en Nabil op voort: hun kleuren, hun kleren en Baba's lijf zijn eigen werk. De vellen zelf zijn hier gebakken |
 | Schrijven | `spel/ui/tekenvlak.gd`, `spel/kern/schrijver.gd`, `spel/tests/kinderhand.gd` | het idee en de afspraken; de code is grotendeels nieuw (`TECHNIEK.md`) |
 | Hoofdscherm, bewaren, geluid, brug, onderpaneel, portret | `spel/hoofd.gd`, `spel/kern/`, `spel/ui/` | naar Leesspel, en veel kleiner |
 | Het oor | `oor/` | de microfoon, het omrekenen en het ophalen. Het vergelijken is nieuw: op klank, en niet op letters (`oor/tinyasr/LEESMIJ.md`) |
@@ -31,7 +32,6 @@ In `spel/los/` staan nog zes **plaatsvervangers** voor stukken die `wereld.gd` k
 
 | onderdeel | in Leesspel | grootte | wanneer, en hoe |
 |---|---|---|---|
-| **De poes** (Baba en Rana), en de **portretten** van poes en olifant | `spel/beeld/dieren/poes.*`, `spel/beeld/portretten/` | 13 tot 110 kB per stuk | hoofdstukje 2. Neem de poes zonder pak: de pakken zijn figuren van Leesspel. Schort, strik en pet zijn nieuw tekenwerk |
 | Dierentaal: korte geluidjes van echte dieren | `spel/geluid/taal.*`, `gereedschap/geluid/taal.py`, `knip.py` en `opname/` | 1,3 MB, bron 6 MB | als een dier iets zegt wat het kind leest. Echte opnames: CC0, publiek domein en CC BY 3.0; `opname/HERKOMST.md` moet mee, en de makers in de aftiteling |
 | Een bord waar een letter mist | `spel/schermen/letterbord/` | 46 kB | alleen het idee, voor de puntjesborden: een andere letter geeft een ander woord, en dat gebeurt dan. De code zet losse letters naast elkaar, en dan valt Arabisch uit elkaar |
 | Letterproef: een scherm om letters te voelen | `spel/schermen/letterproef/` | 5 kB | handig bij nieuwe letters; aanpassen |
@@ -40,7 +40,7 @@ In `spel/los/` staan nog zes **plaatsvervangers** voor stukken die `wereld.gd` k
 | Spelletjes in een vaste vorm | `spel/kern/speelvorm.gd`, `spel/ui/spelstrook.gd`, `spel/schermen/proefspel/` | 38 kB | pas als er een spelletje bij komt. Houd de afspraak dat elk spel zelf zijn volgende goede zet kan geven: daarmee toets je alles vanzelf |
 | Kaart | `spel/schermen/kaart/`, `gereedschap/kunst/onderdelen/kaart.gd` en `kaarten.gd` | 47 kB | later: vanaf verhaal 2 zijn er genoeg plekken |
 | Meer kinderen op een toestel, en bewaren in een bestand | `spel/kern/spellen.gd`, `spel/web/bewaar.js`, `spel/schermen/spellen/` en `bestand/` | 56 kB | later, met eigen namen (hoofdstuk 3) |
-| Pakketten: later laden wat je later nodig hebt | `spel/pakketten.json`, `spel/kern/pakket.gd`, `gereedschap/spel/pakket.gd` en `toets_pakketten.mjs` | 28 kB | pas als het eerste bezoek boven de 12 MB komt. Nu is het 6,8 MB (`ONTWERP.md`, hoofdstuk 12) |
+| Pakketten: veel losse pakketten, elk pas als iemand het nodig heeft | `spel/pakketten.json`, `spel/kern/pakket.gd`, `gereedschap/spel/pakket.gd` en `toets_pakketten.mjs` | 28 kB | bij verhaal 2 en verder. Voor verhaal 1 zijn er twee pakketten, en dat is hier zelf gemaakt en veel kleiner (`BOUW.md`, "Een uitgave heeft twee pakketten") |
 | Toetsen op het verhaal | `gereedschap/spel/toets_puzzels.js`, `toets_inhoud.mjs` | 70 kB | als voorbeeld: loopt er niemand vast, en staan er geen verboden woorden in (`VERBODEN`)? Die tweede toets heeft Baab nog niet |
 | Een hele zin die meekleurt | `spel/ui/leeszin.gd` | 9 kB | pas bij zinnen, in een tweede seizoen. Zoals hij is staan Arabische woorden in de verkeerde volgorde; met `layout_direction = Control.LAYOUT_DIRECTION_RTL` klopt het ([foto van voor en na](beeld/start-rechts-naar-links.png)) |
 | Jaargetijden, kleren | `spel/jaargetijden/`, `spel/kern/kleren.gd`, `spel/beeld/kleren/` | 6 MB elk | later. Kleren kunnen een beloning zijn |

@@ -2,7 +2,7 @@
 
 Per onderwerp staat eerst wat er **nu in het spel** zit. Daaronder staat kort wat de **proef** uitwees: die proefjes zijn van 23 december 2026, van voor er iets gebouwd was, en staan in `klad/`. Wat gemeten is staat er met een getal bij; de rest is een advies. Hoe de stukken op elkaar passen staat in `BOUW.md`.
 
-**In welke browsers:** het hele hoofdstukje is op 23 december 2026 gespeeld in Chromium 148, Firefox 150 en WebKit 27 (waar Safari op draait; op een Mac, met een echte grafische kaart), met een nagedaan kind dat tikt, schrijft en roept, en met het echte oor (`gereedschap/spel/andere-browser.mjs`). **Nog niet nagekeken:** een echte telefoon of tablet. Er heeft ook nog geen kind mee gespeeld.
+**In welke browsers:** alle vijf de hoofdstukjes zijn van begin tot eind gespeeld in Chromium 148, Firefox 150 en WebKit 27 (waar Safari op draait; op een Mac, met een echte grafische kaart), met een nagedaan kind dat tikt, schrijft en roept: hoofdstukje 1 op 23 december 2026, de andere vier op 24 december (`gereedschap/spel/speel.mjs` en `andere-browser.mjs`). Met het echte oor erbij is dat in Chromium voor alle vijf gedaan, en in Firefox en WebKit alleen voor hoofdstukje 1. **Nog niet nagekeken:** een echte telefoon of tablet. Er heeft ook nog geen kind mee gespeeld.
 
 **Safari** vroeg twee dingen. De koppen COOP en COEP, die Leesspel voor zijn oor nodig heeft, zitten er niet meer in: Safari weigerde er een werker om, en dan was het oor er pas bij een tweede poging. En een iPhone laat een pagina zwijgen als het schuifje op stil staat, tenzij ze zegt dat het om het geluid gaat (`navigator.audioSession`): `toestel.js` zegt dat, en `oor/microfoon.js` zegt het anders zodra de microfoon opengaat, want anders geeft Safari hem niet. Op een echte iPhone is dat nog niet geprobeerd.
 
@@ -12,16 +12,44 @@ Per onderwerp staat eerst wat er **nu in het spel** zit. Daaronder staat kort wa
 - لا is een teken voor twee letters: die lichten samen op.
 - Een gewone knop of ballon kan ook Arabisch laten zien (`hoofd.gd` zet de letter van de borden achter de drie andere). Waar je dan op let staat in `LENEN.md`, hoofdstuk 2.
 - **Lees een plaatje nooit terug uit de grafische kaart** (`ImageTexture.get_image()`) terwijl er gespeeld wordt. Op een computer kost dat niets, in de browser 0,3 tot 1 ms per keer, en voor een gouden letter gebeurde het honderden keren: 163 ms voor een letter, en 349 ms voor de twee bootjes. Er wordt nu gerekend met een `Image` in het geheugen (8 ms, en niet meer te meten).
-- **Wat er achter de deur ligt wordt al klaargezet terwijl het spel nog laadt** (`Hoofd._laad_vooruit`, en `vooruit()` van het hoofdstukje): de wereld, de bootjes, de film, het tekenvlak en het bord. Vroeger bleef het beeld na de tik op de deur 0,9 s stilstaan, en in een browser die vier keer zo traag is gezet 2,6 s; nu nergens meer langer dan 0,25 s. Het laden duurt er zelf iets langer door.
-- **Het eerste bezoek begint meteen met de twee grote bestanden** (`shell.html`, en `waker.js` neemt ze over), nog voor de rest van de pagina er is. Op een lijn met een tiende tel vertraging en 1,5 MB per tel scheelt dat een halve tel: de titel staat er na 7,1 s. Wie er al eens was heeft ze op zijn toestel.
+- **Wat er achter de deur ligt wordt al klaargezet terwijl het spel nog laadt** (`Hoofd.laad_vooruit`, en `vooruit()` van het hoofdstukje): de wereld, de bootjes, de film, het tekenvlak en het bord. Vroeger bleef het beeld na de tik op de deur 0,9 s stilstaan, en in een browser die vier keer zo traag is gezet 2,6 s; nu nergens meer langer dan 0,3 s. Het laden duurt er zelf iets langer door. De letters en het bord van hoofdstukje 1 komen daarom pas als het beginscherm er al staat (`EERST_KLAAR`): dat scheelt een derde tel wachten op een browser die vier keer zo traag is.
+- **Van plek naar plek lopen hapert niet.** Een nieuwe plek opbouwen kost 5 tot 35 ms, en op een vier keer zo trage browser 20 tot 70. Van de tik op een uitgang tot je er bent duurt het anderhalve tel (dat is het lopen zelf), en geen beeld duurt langer dan 0,09 s. De plekken en dieren van een hoofdstukje blijven daarom in het geheugen (`Platen.houd_vast`). Ze worden klaargezet tijdens het laden of het slot ervoor (`Reis.vooruit`). Waar een plaatje niet doorzichtig is, voor de tikken, leest het spel uit het bestand zelf (`wereld._uit_bestand`): 3 tot 30 ms per vel. Eerst kwam dat uit de grafische kaart; dat kostte daar 0,06 tot 0,24 s per vel, en op een drukke computer zonder grafische kaart 0,8 s, midden in het slot.
+- **Het spel komt in twee pakketten binnen.** Het eerste is wat het beginscherm en hoofdstukje 1 nodig hebben; de rest komt vanzelf zodra het beginscherm er staat. Zo wordt het begin niet trager van een hoofdstukje erbij. Hoe het gaat staat in `BOUW.md` ("Een uitgave heeft twee pakketten"), wat het scheelt hieronder bij "Vlug en licht". Alleen het hoofdstukje waar het kind is wordt vooruit klaargezet.
+- **Het eerste bezoek begint meteen met de twee grote bestanden** (`shell.html`, en `waker.js` neemt ze over), nog voor de rest van de pagina er is. Op een lijn met een tiende tel vertraging en 1,5 MB per tel scheelt dat een halve tel. Wie er al eens was heeft ze op zijn toestel.
 - **Het spel start in stukken** (`spel/start.gd`). Eerst deed de motor alles in een keer: op een browser die vier keer zo traag is stond de pagina 7,8 s stil, en kon een kind op het wachtvel niets. Nu staat ze hoogstens 0,5 s stil, op een keer na: de motor zelf (1,8 s). `hoofd.gd` noemt de regie daarom niet bij naam, want dan komt bijna elk script in een keer mee.
 
 **De proef** (`klad/woord.gd`) tekende een woord rechtstreeks uit het lettertype, elke letter in zijn eigen kleur. Zo bleek dat het kan.
+
+## Vlug en licht
+Gemeten op 24 december 2026 met `gereedschap/spel/meet.mjs`, in Chromium op een computer, met een lijn en een processor die trager gezet zijn. Vier keer zo traag is ongeveer een goedkope telefoon. Op een echte telefoon is nog niets gemeten.
+
+**Het eerste bezoek.** Zoveel tellen duurt het tot het beginscherm er staat en het kind op de deur kan tikken; het midden van vijf keer, om de beurt gemeten:
+
+| lijn | alleen hoofdstukje 1, de uitgave van 24 december (6,9 MB) | alle vijf in een pakket (10,0 MB) | in twee pakketten (7,0 MB, en 3,2 erna) |
+|---|---|---|---|
+| 1,5 MB per tel | 6,7 | 8,8 | 6,8 |
+| 3 MB per tel | 4,4 | 5,6 | 4,4 |
+| 10 MB per tel | 2,9 | 3,3 | 2,8 |
+| 1,5 MB, en vier keer zo traag | 10,6 | 13,2 | 11,2 |
+| 3 MB, en vier keer zo traag | 8,4 | 9,9 | 8,7 |
+| 10 MB, en vier keer zo traag | 7,1 | 7,6 | 6,9 |
+
+Van de tik op de deur tot het kind binnen is duurt het in alle drie even lang: 3,8 tellen, en dat is Stip die hallo zegt en de deur die opengaat. Het tweede pakket is er een paar tellen na het beginscherm; een kind heeft het pas nodig als hoofdstukje 1 uit is. Zonder grafische kaart (`BAAB_KAART=nee`) duurt alles een halve tot anderhalve tel langer, met dezelfde verschillen. Met een processor die vier keer zo traag is gaat meer dan de helft van de tijd naar de motor en het inlezen van de scripts, en die worden er met elk hoofdstukje wat meer. Wat hoofdstukje 1 niet nodig heeft laadt daarom pas daarna (`DAARNA` in `hoofd.gd`).
+
+**Haperen.** Het hele verhaal achter elkaar gespeeld, veertien minuten, vier keer zo traag: een beeld duurt gewoonlijk 17 ms, en 1 op de 100 langer dan 29. Negentien beelden duurden langer dan 80 ms. Vier daarvan zie je niet, want dan is het doek dicht. Vijf zijn er aan het eind van een hoofdstukje, als het volgende wordt klaargezet: hoogstens 0,28 tel, een halve tel nadat de knoppen er staan. De andere tien zijn het moment dat er een tekenvlak opengaat of een letter wakker wordt: hoogstens 0,13 tel. De nacht op het dak hapert niet, en de toeter ook niet meer. Wat er te herstellen was:
+- **Een letter met ogen werd elke keer opnieuw uitgerekend,** ook als hij al was klaargezet: 13 ms op een computer, en ruim een tiende tel op een trage telefoon. Dat gaf een hik bij het wekken van de letters, en als ze aan het eind zwaaien. Nu gebeurt het een keer per letter en maat (`letterfiguur.gd`).
+- **Een zin die begint** kost 3 tot 4 ms, en 10 tot 14 ms op een toestel dat vier keer zo traag is.
+- **Meten kost zelf ook tijd.** De proefspeler vraagt steeds hoe het ervoor staat, en dat duurt vier keer vertraagd elke keer 10 ms. Een debug-bouw is zelf ook trager: meet met een gewone. En kijk of de computer niet te druk is, want dan lijkt alles te haperen.
+
+**Geheugen.** Chromium gebruikt 240 MB bij het beginscherm, en 320 na alle vijf de hoofdstukjes achter elkaar. Het spel zelf gaat daarin van 38 naar 59, en zijn beeld van 38 naar 77. Luistert het oor mee, dan komt er 130 tot 240 MB bij. Een telefoon met 3 GB zou dat moeten kunnen hebben, maar op een echte is het niet geprobeerd. Het groeit niet door: een kind dat 160 keer een plek op liep gebruikte daarna precies evenveel, en wie na het eind hoofdstukje 3 nog eens speelt ook.
+- **Elke maat letters kost vier MB.** Voor elke maat van een lettertype maakt de motor een eigen vel (op een telefoon 1024 x 1024, in het gewone geheugen en nog eens in de grafische kaart), en dat gaat nooit meer weg. Een hokje dat oplicht en de klank uit de toeter groeiden, en kwamen zo door tien tot vijftien maten heen: samen 30 MB in het gewone geheugen en 27 MB aan beeld, en elk nieuw vel gaf een hik. Laat een lettermaat dus nooit meelopen met een beweging: teken op een vaste maat, en laat het vlak groeien (`draw_set_transform`; `MATEN` in `bord.gd`).
 
 ## Letters op het scherm
 **In het spel** is het Arabisch `spel/letters/Bordletter-Bold.ttf`. Dat is Scheherazade New (SIL, OFL), vet en ingekort door `gereedschap/letters/letters.py`; "Scheherazade" en "SIL" zijn voorbehouden namen, dus die versie heet anders. Vet, omdat dun op een donker bord wegvalt. De Latijnse regel is Andika, de leesletter van Leesspel, van dezelfde makers.
 - Van de vijf letters die naast elkaar lagen was dit de duidelijkste, met ruim plaats voor klinkertekens. Playpen Sans Arabic lijkt op handschrift, maar schrijft twee puntjes als een streepje, zoals volwassenen dat doen: verwarrend voor wie de puntjes net leert.
 - Klinkertekens zijn klein: onder de 40 eenheden zijn ze op een telefoon slecht te zien. Leeswoorden dus groot; op het bord zijn ze minstens 72.
+- **Een woord op een bord in een plek** (24 december, op het oog vergeleken: de acht woorden van de wand in de werkplaats, op zes maten naast elkaar): recht van voren is het vanaf lettermaat 14 te lezen, op een bord van 25 tot 45 kunstpixels breed. Schuin mee met een muur (`helling` 0,5) vallen dezelfde woorden tot maat 16 uit elkaar, en worden ze pas vanaf 18 goed. Daarom heeft de werkplaats een platte achterwand, en staan de woorden daar op 16 of meer.
+- **Op een bord in de plek** is er maar ongeveer 40 bij 17 kunstpixels, en dan kosten de klinkertekens te veel: خُبْز past er mét zijn tekens op in lettermaat 12, en zonder in 18. Onder de 18 zijn de lijnen een beeldpunt dik en vallen ze weg. `spel/ui/opschrift.gd` laat de tekens daar weg bij woorden waar het kind alleen letters op wekt. De vijf leeswoorden hebben ze wel: die zijn voor zo'n klein bord met de hand getekend. Een letter die wakker wordt kost 0,2 ms rekenen, een heel bord de eerste keer 1 tot 3 ms (op een gewone computer).
 - In een woord schuiven de puntjes van buren naar elkaar toe: in بيت lijken er drie op een rij te staan. De woorden zijn daarom uitgerekt met een verbindingsstreepje (tatweel, `ـ`): بَـيْـت. Dat laat ook goed zien dat de letters elkaar vasthouden. `gereedschap/woorden/spel.py` zet het erin.
 
 ### Een letter zonder zijn puntje
@@ -44,6 +72,9 @@ De tabel is `spel/letters/lichtjes.json`: het nummer van de romp en de plek van 
 2. Dan worden de puntjes geteld, en gekeken of ze boven of onder zitten. Een ander aantal is geen fout maar een andere letter, en dat is precies de grap van het spel. De tabel staat in `VERHAAL.md`, "Zo gaat een andere letter".
 3. Twee puntjes die een kind als een streepje schrijft tellen als twee, maar pas als dat streepje minstens drie keer zo lang is als dik. Korter is het één uitgesmeerd puntje.
 4. Welke kant een streek op gaat telt niet mee. Alleen in de gleuf doet dat ertoe: daar loopt het licht van de groene pijl af, en tikken is geen schrijven.
+5. In een woord zit een letter vast. Zijn arm mag dan elke lengte hebben, en de losse vorm, zoals het kind hem leerde, is op een smalle plek ook goed: hij wordt daar smal.
+6. Zijn er meer letters goed (in de lucht), dan wint wie het best past. Kan het ook nog een halve van de gevraagde letter zijn, dan gloeit eerst de rest, en is het pas na vijf tellen die andere: een halve Baa lijkt op Raa.
+7. Een a-streepje is goed als het een streepje is, en boven de letter staat: schuin, plat, dun of wat krom maakt niet uit.
 
 De streken komen uit het lettertype zelf (`gereedschap/streken/streken.py`), dus de gleuf ligt precies over de letter van het bord. Er zijn er veertien: de acht van verhaal 1, en de letters die om de hoek komen kijken.
 
@@ -51,16 +82,36 @@ Gemeten met de nagemaakte kinderhand (`gereedschap/spel/test.sh schrijver`):
 
 | | |
 |---|---|
-| goede letter goedgekeurd | 97,8 % van 462 |
-| een broertje met andere puntjes goedgekeurd | 0,4 % van 252; 98 % wordt herkend als wie het wel is |
+| goede letter goedgekeurd | 98,1 % van 462 |
+| per vorm, elk 200 keer | los 97,5 tot 99 %; Baa en Noen vooraan 98,5 en 99 %, Alif achteraan 95,5 %, het a-streepje 100 % |
+| hetzelfde bij een kind dat anderhalf keer zo slordig is | los 86 tot 95,5 %; in een woord 89 tot 92,5 %, het a-streepje 94 % |
+| met een veel te lange of te korte arm | 97 % van 360 |
+| een van de vier, zonder te weten welke | 97,5 % van 240 goed herkend |
+| op een heel bord, met de pijlen, de eerste keer | 71 van de 72; bij anderhalf keer zo slordig 67 van de 72 |
+| een broertje met andere puntjes goedgekeurd | geen van de 252; 98 % wordt herkend als wie het wel is |
 | een heel andere letter goedgekeurd | 3 van 456, en bij Baa en Alif los geen enkele |
 
-**Nog te doen.** Iemand die Arabisch schrijft kijkt naar volgorde en richting. De andere letters en hun vormen in een woord: 22 letters hebben er vier, zes letters (ا د ذ ر ز و) twee. Begin en midden verschillen vaak alleen door het lijntje rechts, dus het zijn ongeveer 80 echt verschillende tekeningen, en veel daarvan zijn dezelfde romp met andere puntjes. En een heel woord schrijven, letter voor letter in de vorm van die plek: nu schrijft het kind de losse letter, en die springt in het bord.
+**Een heel woord onder de hand** (`spel/ui/tekenbord.gd`, `spel/kern/streken.gd`) is hetzelfde bord als erboven, maar zo dichtbij dat er een vinger in past. De letters liggen op precies dezelfde plek als die van het lettertype en zijn van dezelfde streken als de gleuf, dus wat het kind schreef is meteen de letter. Een letter van dichtbij uitrekenen kost ongeveer 3 ms, het oordeel 8 tot 9 ms, en een van de vier herkennen 12 ms.
+
+**Hoe zwaar het is.** Gemeten op een draad van een processor, zonder grafische kaart, op 720 bij 1280, met het vorige tekenvlak ernaast. Zoveel ms komt er per beeld bovenop de plek zelf:
+
+| | niets doen | schrijven |
+|---|---|---|
+| het tekenvlak zoals het in hoofdstukje 1 online ging, in de gleuf | 27 | 28 |
+| het tekenvlak nu, in de gleuf | 17 | 16 |
+| een heel bord, in de gleuf | 27 | 25 |
+| in de lucht, uit het hoofd: bij nacht · overdag | 1 · 7 | 8 · 12 |
+| met de kwast | | 21 |
+| het leitje van de toeter | | 17 |
+
+Het licht wordt nog steeds een beeldpunt per kunstpixel gemengd, maar nu alleen waar er iets te zien is (`TekenLicht.Stuk`). Daardoor is schrijven over het hele beeld goedkoper dan het oude vlak.
+
+**Nog te doen.** Iemand die Arabisch schrijft kijkt naar volgorde en richting. De andere letters en hun vormen in een woord: 22 letters hebben er vier, zes letters (ا د ذ ر ز و) twee. Begin en midden verschillen vaak alleen door het lijntje rechts, dus het zijn ongeveer 80 echt verschillende tekeningen, en veel daarvan zijn dezelfde romp met andere puntjes.
 
 **De proef** deed hetzelfde met het tekenvlak van Leesspel en 28 ruwe letters uit het hoofd (`klad/letters-klad.json`): 97 % van de goede letters goedgekeurd en geen heel andere, maar ook 22 % van de broertjes met andere puntjes. Daarom tellen de puntjes nu apart.
 
 ## Luisteren
-**In het spel** (de map `oor/`, gemeten op 23 december met `oor/proef/meet.mjs`) vergelijkt het oor op klank en niet op letters, met een eigen toevoeging aan tinyasr (GPL-3.0-or-later) en zijn Arabische model (31 MB; `oor/haal-modellen.sh` haalt het op, op een vaste versie). Bij elk woord staat hoe goed het minstens moet passen, en een paar klanken die erop lijken en waar het van moet winnen. Op kinderen waar niet op is afgesteld, met ook de zachte en onduidelijke opnames: Alif 89 %, Baa 89 %, *baab* 95 % de eerste keer goed; juffen en meesters die het klassiek uitspreken 97 tot 100 %. De rest is meestal "een stem", en dat is in het spel ook genoeg. Zegt een kind iets anders, dan telt dat bij Alif in 2 %, bij Baa in 9 % en bij *baab* in 11 % van de gevallen toch als goed; met alleen een grens was dat 10, 21 en 17 %. Het is een oor om te antwoorden, geen toets. De kinderen in die opnames spreken thuis Arabisch; een kind dat thuis Nederlands spreekt is niet gemeten, en een echte telefoon ook niet. De hele tabel staat in `oor/LEESMIJ.md`.
+**In het spel** (de map `oor/`, gemeten op 23 december met `oor/proef/meet.mjs`) vergelijkt het oor op klank en niet op letters, met een eigen toevoeging aan tinyasr (GPL-3.0-or-later) en zijn Arabische model (31 MB; `oor/haal-modellen.sh` haalt het op, op een vaste versie). Bij elk woord staat hoe goed het minstens moet passen, en een paar klanken die erop lijken en waar het van moet winnen. Op kinderen waar niet op is afgesteld, met ook de zachte en onduidelijke opnames: Alif 89 %, Baa 89 %, *baab* 95 % de eerste keer goed; juffen en meesters die het klassiek uitspreken 97 tot 100 %. De rest is meestal "een stem", en dat is in het spel ook genoeg. Zegt een kind iets anders, dan telt dat bij Alif in 2 %, bij Baa in 9 % en bij *baab* in 11 % van de gevallen toch als goed; met alleen een grens was dat 10, 21 en 17 %. Het is een oor om te antwoorden, geen toets. Kiezen tussen twee bootjes is op 24 december ook in het spel zelf gespeeld, in Chromium, met het echte oor en de opnames van Stip: vraagt het verhaal om Alif en roept het kind "raa", dan komt het bootje van Raa. Sinds de letters een Arabische stem hebben is het nog eens gedaan: het nagedane kind roept met die opnames, en alle 33 keer dat het in het verhaal iets hardop zegt was het meteen goed. De kinderen in de opnames waar het oor op gemeten is spreken thuis Arabisch; een kind dat thuis Nederlands spreekt is niet gemeten, en een echte telefoon ook niet. De hele tabel staat in `oor/LEESMIJ.md`.
 - **Het oor is dicht zolang het spel zelf iets zegt**, en nog een halve tel erna. Anders hoort het zichzelf.
 - Er mag nooit iets van het oor afhangen, en het spel zegt nooit dat een klank fout was (`ONTWERP.md`, hoofdstuk 8).
 - De kinderopnames zijn Abjad-Kids (Hugging Face, `Aziz-snoubra/Abjad-Kids`, MIT). Alleen het oor is ermee afgesteld en gemeten: ze zitten niet in het spel en niet in git, en de namen uit de bestandsnamen nemen we nergens over (`gereedschap/stem/online/LEESMIJ.md`).
@@ -74,14 +125,68 @@ Gemeten met de nagemaakte kinderhand (`gereedschap/spel/test.sh schrijver`):
 
 Zonder de kaartjes als verwachting was het maar 36 en 39 %: geef dus altijd mee wat er kan komen. Harder maken van zachte opnames hielp bijna niets. Verwisseld werd vooral ش met س, خ met ح, en ت met ط.
 
+## Baba, Rana en Nabil
+**In het spel** zijn het ronde dieren, net als het konijn en de muis: gladde vormen die per beeldpunt getekend worden (`gereedschap/kunst/kern/dier_rond.gd`). Baba en Rana hebben de kop van de poes van Leesspel, Nabil is een slankere versie van de olifant. Gemeten op 24 december 2026:
+
+| | in rust, in kunstpixels | houdingen | vel (png) | zoals het in het spel gaat |
+|---|---|---|---|---|
+| Baba | 46 x 64 | 35 | 84 kB | 75 kB |
+| Rana | 42 x 43 | 29 | 47 kB | 45 kB |
+| Nabil | 74 x 61 | 37 | 121 kB | 106 kB |
+| Nabil zonder pet | 74 x 59 | 30 | 102 kB | 90 kB |
+| vier portretten | 88 x 97 | 7 gevoelens | 44 kB | 38 kB |
+| de losse platen | | 24 | 14 kB | 12 kB |
+
+Ter vergelijking: het konijn is 49 x 58 en Stip 39 x 41. Samen, met hun `.json`, is het 489 kB in git. Het gaat mee met het spel, en het eerste bezoek wordt er ongeveer 0,4 MB groter van; in het geheugen komt een vel pas als die figuur in beeld komt.
+- **Een vel met hoogstens 256 kleuren** wordt als png met een vast palet bewaard. Dat verandert geen beeldpunt, en scheelt ruim een kwart (de olifant: van 136 naar 100 kB).
+- **Een dier van Leesspel in dit spel zetten** kan nu met een klein bestand dat ervan erft. Nagekeken: 112 platen van de muis en 120 van het konijn kwamen er zo precies uit als ze al in het spel zaten, en van de poes, het konijn en de muis van Leesspel veranderde er door dit werk op 464 platen geen beeldpunt.
+- **Bakken** duurt 25 tot 45 tellen per figuur, alles naast elkaar een halve minuut. Een paar houdingen bekijken zonder te bakken duurt er twee (`keur.sh dier rana gaapt zit`).
+
 ## Stemmen
-**In het spel** zit een stem: die van Stip, in het Nederlands en in het Arabisch. De eigenaar vroeg daarom (23 december 2026), en koos na het beluisteren voor deze stem.
-- **Stip** is een computerstem: VoxCPM2 (Apache-2.0), hetzelfde programma als bij Leesspel, op een eigen computer. De stem is ontworpen uit een omschrijving, dus van niemand. Hoe een zin gemaakt en nageluisterd wordt staat in `spel/stem/LEESMIJ.md`.
-- **Het Arabisch** zegt ze ook zelf: de letters, de stukjes, de woorden, en de namen midden in haar zinnen. Het programma krijgt dan Arabisch met klinkertekens te lezen (`gereedschap/stem/arabisch.json`), en drie luisteraars die klanken opschrijven keuren precies dat stukje geluid. Hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`. Is er van een klank geen opname, dan blijft het daar stil en gaat het verhaal door.
+**In het spel** zitten vier Nederlandse stemmen: Stip, Baba, Rana en Nabil. Het zijn computerstemmen: VoxCPM2 (Apache-2.0), hetzelfde programma als bij Leesspel, op een eigen computer. Elke stem is ontworpen uit een omschrijving, dus van niemand. De eigenaar koos op 23 december 2026 die van Stip; bij de andere drie kan hij nog kiezen. Hoe een zin gemaakt en nageluisterd wordt staat in `spel/stem/LEESMIJ.md`.
+- **Een letter of een Arabisch woord midden in een zin** zegt de Arabische stem, ook als de rest Nederlands is (zijn wens, 24 december). De Nederlandse stem zegt alleen wat eromheen staat.
+- **Die Arabische stem** is een ander programma, SILMA TTS (Apache-2.0), en lijkt op die van Stip. Hoe dat gaat staat in `gereedschap/stem/arabisch/LEESMIJ.md`, en hoe zeker het is in `spel/stem/ar/HERKOMST.md`. Is er van een klank geen opname, dan blijft het daar stil en gaat het verhaal door.
+- **Baba, Nabil en Rana** midden in een zin zegt het dier zelf, op zijn Arabisch. Het programma krijgt die naam met klinkertekens te lezen (`gereedschap/stem/arabisch.json`), en drie luisteraars die klanken opschrijven keuren precies dat stukje geluid.
+- **Groot:** alle 264 Nederlandse zinnen samen 3,3 MB in 277 bestanden, 12,7 kB per zin. Per hoofdstukje is dat 0,8 MB voor het eerste, en 0,76, 0,72, 0,59 en 0,47 MB voor de volgende. Het Arabisch is 0,4 MB: 53 geluiden, van alle 28 letters de naam, en de klanken, stukjes, woorden en groeten van verhaal 1.
 
-**De proef** liet dat programma ook Arabisch spreken. Whisper verstond 25 tot 28 van de 30 losse woorden letterlijk, en alle zinnetjes, maar van de 28 letternamen kwamen er maar 20 terug. Voor een spel dat letters leert moet dat kloppen. Daarom zeiden mensen eerst de letters.
+**Een zin met een gat erin** (24 december, `gereedschap/stem/stukken.py`). Los ingesproken klinkt "Hij heet" alsof de zin uit is. Daarom zegt de stem de hele zin, met de naam erin, en knippen we die eruit. Twaalf zinnen van Stip, elk twaalf keer:
 
-**Twee wegen om Stip Arabisch te laten zeggen** (23 december, `gereedschap/stem/mond.py` en `oren.py`). De eigenaar wilde klassieke uitspraak, en toch bijna dezelfde stem. Op dezelfde klanken van hoofdstukje 1, met dezelfde luisteraars:
+| zo stond de naam in de tekst | de naam zat vast aan het Nederlands | schone pogingen |
+|---|---|---|
+| "Hij heet Baa." | 38 van de 48 | 9 van de 48 |
+| "Hij heet... Baa." | 6 van de 48 | 28 van de 48 |
+| "Hij heet, Baa." | 1 van de 48 | 33 van de 48 |
+
+Het gaat mis bij een t, een p of een n vlak voor de naam: wie doorpraat maakt die niet af. Met een rust erbij hoor je hem wel, en het stukje houdt zijn wachttoon.
+
+**Drie stemmen erbij zoeken** (24 december, `gereedschap/stem/ontwerp.py`). Baba 84 stemmen uit 7 omschrijvingen, Nabil 120 uit 10, Rana 288 uit 20. Van elk dier zeiden de beste 18 tot 26 negen zinnen uit het verhaal, en vier rijtjes met lastige klanken (ij, ui, eu, g, sch).
+- **Een kinderstem scoort slecht bij de meter die zegt hoe natuurlijk iets klinkt** (UTMOS): 1,4 tot 3, ook als hij schoon is. Kies daar dus niet alleen op. Twee andere maten hielpen wel: een die ruis en vervorming hoort (DNSMOS), en een die leeftijd schat. Die laatste hoorde in de eerste ronde bij 74 van de 96 stemmen een kind, maar 60 van de 96 zaten boven de 400 Hz: dat piept. Een rustiger voorbeeldzin hielp (nog 23 boven de 400), en "a little girl with a small warm voice playing a cheeky kitten" gaf de stem die het werd: 295 Hz, en volgens die meter acht jaar.
+- **Een heel lage stem** krijg je niet door er vaak om te vragen: van de 120 "very deep bass" kwamen er zes onder de 100 Hz.
+- **Een programma dat vragen over een stem kan beantwoorden** (Qwen2-Audio) hielp niets: het noemde Baba een kind, en bijna iedereen "geen moedertaalspreker".
+- **Uit elkaar te houden:** hoe erg twee stemmen op elkaar lijken, volgens een stemafdruk die niet meekoos (WavLM; dezelfde stem in een andere zin: rond de 0,9). Tussen haakjes hoeveel halve tonen ze schelen.
+
+| | Baba | Rana | Nabil |
+|---|---|---|---|
+| Stip | 0,41 (13) | 0,89 (1) | 0,49 (19) |
+| Baba | | 0,42 (13) | 0,58 (6) |
+| Rana | | | 0,32 (20) |
+
+Stip en Rana praten bijna even hoog, en dan hoort dat programma weinig verschil. Een andere stemafdruk (CAM++) wel: 0,39, waar Stip met zichzelf 0,75 haalt. En de meter die leeftijd schat hoort bij Stip een vrouw van 23, bij Rana een kind van acht.
+
+Nog vier dingen die bleken:
+- **Het voorbeeld bepaalt het tempo.** Baba moest traag praten, maar ging op 4,7 lettergrepen per tel: zo vlot als een gewone voorlezer. Met een voorbeeld dat een kwart trager is afgespeeld (de toon blijft gelijk; het werd uiteindelijk 0,78 keer het tempo) werd het 4,0, met minder verkeerd verstane woorden (0 in plaats van 2, op 24 zinnen) en bijna even natuurlijk (3,66 in plaats van 3,75).
+- **Een lage stem valt weg uit een klein speakertje.** Laat je onder de 400 Hz niets door, zoals een telefoon, dan verliest Nabil 4,5 dB en de anderen 0,8 tot 1,5. Daarom krijgt hij 3 dB meer boven de 600 Hz, en klinkt hij in het geheel 1 dB harder (`helder` en `harder` in `stemmen.json`). Nu schelen ze door zo'n speakertje nog hoogstens anderhalve dB.
+- **Een voorbeeld waarin de stem schrikt** (om "Rana! Niet van de leuning!" echt geschrokken te laten klinken) werd schreeuwen: hoe natuurlijk het klinkt zakte van 3,3 naar 1,9. Het gevoel komt nu uit het kiezen: uit de goede pogingen wint voor "schrik" een hoge en levendige, voor "sip" een lage en rustige.
+- **Een woord dat hij niet kent:** "roetsj" werd "roetsje". Met "roetch" zegt hij het goed; gevonden met een luisteraar die klanken opschrijft in plaats van woorden.
+
+**Een Arabische stem die op Stip lijkt** (24 december, `gereedschap/stem/arabisch/`). Vijf stemmakers met een vrije licentie zeiden elke klank een keer, en drie luisteraars die niet meekozen telden hoe vaak ze de goede medeklinkers hoorden, van de 18 keer. SILMA TTS haalde 9,4 en lijkt op haar; twee andere haalden 11 tot 12, maar lijken niet. Vaak laten zeggen en dan kiezen maakt er 14,2 van. Mensen met een nette uitspraak halen op die meetlat 9,1: zo'n programma houdt van duidelijk, en zegt niet dat iets mooi klinkt. Hoeveel de stem op Stip lijkt: 0,69, waar Stip zelf 0,90 haalt en een vreemde 0,38.
+- **Een letter moet uitklinken.** Bij een mens is "baa'" na de hamza 20 dB zachter in 50 ms, en 35 dB in 125 ms, en dan hoor je de kamer nog. De eerste versie was in 40 ms helemaal stil, en dat hoorde de eigenaar meteen: afgeknipt. Nu zakt de stem weg zoals bij mensen, met een heel lichte kamer erachter.
+- **Een letter die laag zakt klinkt somber.** "Daal" zakte negen halve tonen. Nu ligt elke letter rond dezelfde toon, en blijft er van elke val drie vijfde over. Dat maakte de stem ook wat vlakker: hij vindt hem nog een beetje robotisch.
+- Hoe zeker elke klank is staat in `spel/stem/ar/HERKOMST.md`; de zwakste zijn ث, ظ en ض.
+
+**De proef** liet het Nederlandse stemprogramma ook Arabisch spreken. Whisper verstond 25 tot 28 van de 30 losse woorden letterlijk, en alle zinnetjes, maar van de 28 letternamen kwamen er maar 20 terug. Voor een spel dat letters leert moet dat kloppen. Daarom zeiden mensen eerst de letters.
+
+**Twee wegen om Stip zelf Arabisch te laten zeggen** (23 december, `gereedschap/stem/mond.py` en `oren.py`; zo klonk het een dag lang). De eigenaar wilde klassieke uitspraak, en toch bijna dezelfde stem. Op dezelfde klanken van hoofdstukje 1, met dezelfde luisteraars:
 
 | | een mens, omgezet naar Stips stem (Seed-VC, OpenVoice) | Stip zelf, met klinkertekens (VoxCPM2) |
 |---|---|---|
@@ -90,14 +195,73 @@ Zonder de kaartjes als verwachting was het maar 36 en 39 %: geef dus altijd mee 
 | pogingen waarbij elke luisteraar het goede hoort | 15 van de 100 | 27 van de 44 |
 | wat er misgaat | een b wordt een d, en de laatste b van *baab* bij alle 20 pogingen een n of een d | een hamza en een l aan het eind; te verhelpen, zie hieronder |
 
-Het werd dus de tweede. Wat daarbij bleek:
+Het werd dus de tweede, voor een dag: op 24 december koos de eigenaar voor de letters een Arabische stem. De namen in een Nederlandse zin gaan nog zo. Wat daarbij bleek:
 - **Los zegt het een woord slordig, in een zinnetje niet.** *Baab* alleen: hooguit 1 van de 18 goed. In "schrijf: baab. goed zo!": 11 van de 24.
 - **Een hamza aan het eind laat het altijd weg** (0 van 16), maar *baa'an* zegt het bijna elke keer goed. Dus: *baa'an* laten zeggen en knippen waar de keel dicht zit. Alleen knippen is niet genoeg: dan horen de meeste luisteraars de hamza niet. Met een tiende tel later het zachte tikje waarmee de keel loslaat wel, bijna zo goed als bij een mens. Zo ook de l van *Nabil*: die wordt dik (0 van 8 goed), en met een staartje erachter licht (5 van 8). En de laatste b van *baab*, die anders halverwege zijn stem verliest. De f van *Alif* zegt het zo zacht dat hij harder gemaakt moest worden.
 - **De luisteraars moeten het geluid krijgen zoals ze het gewend zijn:** een hoge stem een vijfde lager en trager, met een vloertje ruis. Anders horen ze in "baa" van Stip een d; zo horen ze een b, en "baap" en "taa" van een Nederlandse stem nog steeds als fout.
-- **Wie kiest, moet niet ook keuren.** De drie luisteraars die de pogingen kozen vonden ook "saa" voor ث, "zaal" voor ذ en "kaaf" voor ق goed. Negen andere hoorden dat wel. Die twee eerste letters zitten nu niet in het spel, en van ق staat er een eerdere poging. Bij Baa kozen vijf andere luisteraars uit 96 pogingen: in de gekozen horen ze lager afgespeeld allemaal een b, en op haar eigen toon vier van de vijf; de vijfde hoort daar vaker een d. Twee van de vijf schrijven ook elke keer de hamza op; de andere drie doen dat ook bij een mens niet. Zo goed was geen enkele poging waar alleen de eerste drie over gingen. (Drie van die vijf zitten in `gereedschap/stem/online/naluisteren.py`.)
+- **Wie kiest, moet niet ook keuren.** De drie luisteraars die de pogingen kozen vonden ook "saa" voor ث, "zaal" voor ذ en "kaaf" voor ق goed. Negen andere hoorden dat wel. Die twee eerste letters kwamen toen niet in het spel. Bij Baa kozen vijf andere luisteraars uit 96 pogingen: in de gekozen horen ze lager afgespeeld allemaal een b, en op haar eigen toon vier van de vijf; de vijfde hoort daar vaker een d. Twee van de vijf schrijven ook elke keer de hamza op; de andere drie doen dat ook bij een mens niet. Zo goed was geen enkele poging waar alleen de eerste drie over gingen. (Drie van die vijf zitten in `gereedschap/stem/online/naluisteren.py`.)
 - **De moeilijke letters van later:** ajn, ghajn en chaa zegt ze goed, qaaf, de dikke t en h na veel proberen. ذ lukte half: bij de beste 6 van de 72 pogingen hoorden twee of drie van de vijf een dh. ث niet (0 van de 72), en de dikke s, d en z (ص ض ظ) ook niet. Een mens met een open licentie zegt die wel goed; hoger en kleiner gemaakt, tot het bij Stip past, horen alle vijf de luisteraars zijn ذ nog als een dh (25 van de 25; nog lager afgespeeld 10 van de 25).
 
-**Nog te doen.** Laat iemand die van huis uit Arabisch spreekt alles naluisteren, en inspreken wat er mist. Liefst in één keer de 28 letters, de klanken met a, ie en oe, en de woorden van het eerste verhaal: ongeveer 150 korte opnames, een half uur, op een simpele opnamepagina die op het toestel blijft. Tot dan is het een probeerversie, en dat staat er overal bij.
+**Nog te doen.** Laat iemand die van huis uit Arabisch spreekt alles naluisteren. Klinkt een deel niet goed, laat die dan alles inspreken. Liefst in één keer de 28 letters, de klanken met a, ie en oe, en de woorden van het eerste verhaal: ongeveer 150 korte opnames, een half uur, op een simpele opnamepagina die op het toestel blijft. Tot dan is het een probeerversie, en dat staat er overal bij.
+
+## Geluid
+**In het spel** is alles wat geen stem is uitgerekend (`gereedschap/geluid/`), en er luisterde nog geen mens naar wat er op 24 december bij kwam. Gemeten op de gemaakte bestanden, met `keur.py`:
+
+| | hoofdstukje 1 | alle vijf |
+|---|---|---|
+| geluidjes | 54 bestanden, 390 kB | 82 bestanden, 614 kB |
+| lagen die rondlopen | 1 (de zee), 61 kB | 5, 294 kB |
+
+- Het eerste bezoek wordt daar 0,46 MB groter van. Een laag op 8 kHz in plaats van 12 zou 18 kB per stuk schelen; dat is niet gedaan.
+- Elk nieuw geluidje is op zijn luidste moment -22,6 tot -26,4 LUFS, een Nederlandse zin -14 en een Arabisch stukje -17. De lagen klinken in het spel op -37 tot -41. Waar een laag over zichzelf heen loopt verschilt de sterkte minder dan 2 dB (bij de zee, met haar golven, 4). Niets springt in een vijftigste tel meer dan 15 dB omhoog; in hoofdstukje 1 was dat hoogstens 24.
+- **Twee modellen die geluid herkennen luisterden mee** (AST en CLAP, open modellen, alleen op de eigen computer). Ze horen in de ketel een stoomfluit en iets dat volloopt, in de thee "gieten", in de lucifer en het vuur geknetter, een snurker, een poes, een schuifdeur in de poort, en kloppen op hout in de luiken.
+  Een schot of een alarm staat nergens meer tussen de eerste zes dingen die ze noemen. Wat ze niet herkennen: het laken, de slurf, de lantaarn en het smakken.
+- **Zoeken met zo'n model werkt, maar kijk waarheen.** De eerste ketel klonk als een telefoon en het schenken als een kikker; na een paar honderd pogingen niet meer. Bij het laken koos het zoeken eerst iets dat op schoten leek: zet daarom ook in de opdracht wat het niet mag zijn.
+
+### Alles door elkaar
+Elk bestand los meten is niet genoeg: in het spel klinkt het samen. Op 24 december 2026 speelde de proefspeler alle vijf de hoofdstukjes terwijl er werd opgenomen wat er uit de luidsprekers komt (`speel.mjs --geluid`), en `meng.py` mat het na. Wat er aan het spel lag is hersteld:
+
+| | eerst | nu |
+|---|---|---|
+| twee stemmen door elkaar | 0 keer | 0 keer |
+| een stem die wordt afgekapt | 14 van de 367 | 4 van de 367: het kind schreef, tikte of gaf de microfoon al |
+| een Arabische letter of een woord waarvan het begin onder iets anders verdwijnt (de eerste tiende tel geen 6 dB erboven: "aa" in plaats van "raa") | 22 van de 131, tot 3 dB eronder | 0 van de 131 |
+| rust tussen de naam van een letter en zijn klank | 0,09 tot 0,20 s: "noen-n" | 0,24 tot 0,35 s |
+| een stem boven al het andere | meestal 25 dB, minstens 6 | meestal 26 dB, minstens 7 (de toeter en het roepbord klinken met opzet mee) |
+| hoogste piek; boven 1 kraakt het | 0,88 | 0,89 |
+
+- **Iedereen is even hard.** Stip, Baba, Nabil, Rana en de Arabische stem zitten in het spel tussen -18,5 en -20,3 LUFS. Het spel als geheel is -21 tot -22 LUFS, wat zachter dan de meeste apps. Harder kan niet zomaar: de pieken zitten er al.
+- **Een model dat letters hoort luisterde mee** (wav2vec2 voor het Nederlands, op de eigen computer) naar 203 Nederlandse zinnen zoals ze in het spel klinken. Van de letters verstond het er 3,2 van de 100 verkeerd als alleen de stem klonk, 3,6 met al het andere erbij, en 5,4 als alles ook nog door een nagedaan telefoonspeakertje ging, waar onder de 700 Hz niets uit komt. Nabil, met zijn lage stem, was daar juist het best te verstaan (2,7).
+- **Wat op een telefoon wel bijna wegvalt:** `ar/klank_noen`, de "n" van "Hij zegt: n." Die opname is haast alleen een bromtoon van 250 Hz, en klinkt daar 18 tot 22 dB zachter dan de andere klanken. Minder erg: `naam_noen` (11 tot 13) en `stuk_na` (6). Dat kan het spel niet goedmaken.
+- **Een telefoontje, een wekker, een ander tabblad:** `onderbroken.mjs` pakt midden in een zin het geluid af. In Chromium en WebKit wacht het spel dan, en gaat er geen woord verloren. Eerst liep het verhaal stil door, en klonk daarna alles tegelijk wat er intussen gezegd was.
+- Meet je op een computer zonder luidsprekers, dan speelt de browser op 44,1 kHz; `meng.py` rekent dat om. Kan de computer het spel niet bijhouden, dan zegt `speel.mjs` aan het eind hoeveel de band achterliep: gooi zo'n opname weg.
+
+## Hoe lang een hoofdstukje duurt
+Gespeeld op 24 december 2026 met een nagedaan kind (`gereedschap/spel/speel.mjs`), in Chromium op 60 beelden per tel. In minuten en tellen, van het begin tot het slot:
+
+| het nagedane kind | 1 | 2 | 3 | 4 | 5 | samen |
+|---|---|---|---|---|---|---|
+| alles lukt meteen | 2:16 | 2:36 | 2:48 | 2:38 | 2:30 | 12:47 |
+| het zegt niets | 2:24 | 3:01 | 3:14 | 3:07 | 2:54 | 14:40 |
+| er is geen microfoon | 2:31 | 3:10 | 3:34 | 3:19 | 3:04 | 15:37 |
+| het doet steeds eerst iets anders | 2:46 | 3:18 | 3:37 | 3:20 | 3:00 | 16:02 |
+
+Alle vijf achter elkaar (`--verder`), met de slotvellen ertussen, duurt 13:05 als alles lukt. Bij hoofdstukje 1 zit de film erin, 25 tellen. Als alles lukt is het spel zelf per hoofdstukje 1:47 tot 2:19 bezig (praten, lopen, iets laten zien), en het kind maar 0:21 tot 0:43. Een echt kind kijkt eerst, en schrijft rustiger. Doet het vier keer zo lang over zijn deel, dan duurt een hoofdstukje 3:20 tot 4:44. Vandaar de "vier tot vijf minuten" in de andere documenten: dat is een schatting, tot er een kind mee speelt.
+
+## Een plek met lucht om in te schrijven
+Op het dak schrijft het kind in de lucht van de plek zelf. Op een tablet ligt de balk met de tas over de onderkant, en dan schuift het toneel een stukje omhoog: er valt dus lucht weg. Zoveel blijft er over (gemeten op 24 december 2026, met `lucht` uit `spel/plekken/dak/dak.json`; `test_dak.gd` bewaakt het):
+
+| scherm, in eenheden | het toneel schuift | lucht zonder iets erin |
+|---|---|---|
+| telefoon 360 x 640 | niet | 256 x 240 |
+| telefoon 390 x 844 | niet | 277 x 260 |
+| tablet 480 x 640 | 52 kunstpixels | 341 x 227 |
+| tablet 540 x 720 | 41 | 384 x 278 |
+| tablet 600 x 800 | 32 | 427 x 329 |
+
+Naast deze lucht is er nog wat lucht boven de toren en de heuvel; het vlak om op te schrijven mag dus breder zijn dan de letter. Een cameragat gaat er nog af. Het hele dak, met twee lichten, is 64 kB.
+
+**'s Nachts kost elk ding meer.** Overdag tekent het dak net zo vlot als de kade. 's Nachts gaat elke pixel van een los ding door `avond.gdshader`, en die vergelijkt hem met veertien lampkleuren. In een browser zonder grafische kaart (390 x 844, op een computer die ook ander werk deed) kostte een beeld 35 ms met dat lusje, en 21 ms zonder. De meeste pixels kun je er vooraf uithalen: elke lampkleur heeft meer dan 0.80 rood, en minstens 0.14 meer rood dan blauw. Dan is het 24 ms, en er verandert geen beeldpunt. Ook een plaat over de hele lucht kost tijd en ruimte, al staat er bijna niets op. Daarom is elke ster die twinkelt een eigen ding van drie bij drie.
 
 ## Ondertitels
 Maak ze nooit met de hand. `gereedschap/woorden/arabisch.py` haalt uit een woord met klinkertekens de letters, de vorm van elke letter, de Nederlandse schrijfwijze (heel, of per hokje) en wat er aan tekens mist. `spel.py` ernaast maakt er de borden van het spel mee, en stopt bij een letter of een teken dat nog niet aan de beurt is geweest.

@@ -6,15 +6,23 @@ Een avontuur om in rond te lopen, waarin kinderen van groep 3 de Arabische lette
 
 Het is het zusje van [Leesspel](https://github.com/YacobBY/Leesspel), en leent daar veel van.
 
-**[Speel het eerste hoofdstukje](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Het is de kade: Baa, Alif en het woord بَاب, ongeveer vier minuten.
+**[Speel het eerste verhaal](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Het heeft vijf hoofdstukjes van naar schatting vier tot vijf minuten: vier letters (Baa, Alif, Noen en Raa) en vijf korte woorden (deur, slagtand, vuur, papa, en de naam Rana). Na elk hoofdstukje kun je stoppen, en onderweg ook: het spel weet nog waar je was.
 
-**Dit is een probeerversie (24 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). De andere vier hoofdstukjes van het eerste verhaal zijn uitgeschreven, en nog niet gebouwd.
+**Dit is een probeerversie (24 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). Het moeten zeven verhalen worden; de andere zes staan in het kort op papier (`docs/SEIZOEN.md`).
 
 ![de kade, het schrijven, het bord en wat er achter de poort staat](docs/beeld/hoofdstuk1.png)
 
 In een havenstadje hangt op alles een bord, en de puntjes op de letters zijn kleine lichtjes. Op een nacht gaat de lamp van de vuurtoren uit, en alle lichtjes vliegen weg. Zonder zijn lichtje weet een letter niet meer wie hij is, en met zijn lichtje op de verkeerde plek is hij een ander: op een deur staat nu *slagtand* in plaats van *deur*, en dus staat er een olifant te wachten. Jij bent nieuw, en je wordt de leerling van de bordenschilder. Schrijf je een letter en roep je zijn naam, dan komt zijn lichtje naar huis.
 
 ![letters zonder hun lichtjes, en met](docs/beeld/lichtjes.png)
+
+Het verhaal duurt een dag en een nacht. Het gaat van de kade naar het plein, de werkplaats van de bordenschilder en het dak.
+
+![Nabil voor de deur, de werkplaats van Baba, en de hut van Rana](docs/beeld/verhaal1-dag.png)
+
+Onderweg schrijf je op steeds meer manieren: een letter volgieten met licht, een heel bord, een streepje op de toeter, en in de nacht groot in de lucht, uit je hoofd. Dan vinden de bootjes de haven weer. En met je eigen kwast schilder je een bord dat blijft hangen.
+
+![schrijven in de nacht, vier bootjes, en je eigen bord](docs/beeld/verhaal1-nacht.png)
 
 ## Zelf bouwen
 
@@ -25,7 +33,7 @@ node gereedschap/spel/serveer.js      # en zet hem op http://localhost:8655/
 
 Nodig: Godot 4.7.2, node, Python 3 en curl. De eerste keer haalt het bouwen het model op waarmee het spel luistert, 31 MB.
 
-Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde huis erbij, met een QR-code. De proeven draaien met `gereedschap/spel/test.sh`, en `node gereedschap/spel/speel.mjs` speelt het hele hoofdstukje in een browser zonder scherm (met Playwright).
+Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde huis erbij, met een QR-code. De proeven draaien met `gereedschap/spel/test.sh`, en `node gereedschap/spel/speel.mjs --verder` speelt het hele verhaal in een browser zonder scherm (met Playwright).
 
 ## Wat er al is
 
@@ -36,7 +44,7 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 | `gereedschap/` | alles waarmee beeld, geluid, stemmen, letters en streken gemaakt worden, en de proefspeler |
 | `docs/BOUW.md` | hoe het spel in elkaar zit |
 | `docs/ONTWERP.md` | wat een kind leert en hoe |
-| `docs/VERHAAL.md` | het eerste verhaal, helemaal uitgeschreven |
+| `docs/VERHAAL.md` | het eerste verhaal, zin voor zin |
 | `docs/SEIZOEN.md` | de zes verhalen daarna |
 | `docs/TECHNIEK.md` | wat er in het spel zit, en wat er gemeten en uitgeprobeerd is |
 | `docs/LENEN.md` | wat er van Leesspel geleend is, en wat er nog te halen valt |
@@ -55,7 +63,7 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 - **Voor een kind voor wie alles nieuw is:** geen letter, en ook geen Arabisch thuis.
 - **Ook tijdens het laden is er iets te doen.** Lichtjes zweven door de nacht; tik er een aan, en het vliegt naar zijn letter. En is het spel er, dan gaat de deur meteen open.
 - **Twee stemmen.** De Nederlandse stemmen zeggen de Nederlandse woorden, en een Arabische stem zegt de letters en de Arabische woorden, ook midden in een zin: "Hij heet… *baa*." De eigenaar koos dat op 24 december 2026.
-- **Klassiek Arabisch, met een stem die op die van Stip lijkt.** De Arabische stem komt uit een programma dat alleen Arabisch en Engels kent. Ze praat klassiek, zonder Nederlands accent, en elke klank is nagekeken door zes luisterprogramma's, waarvan er drie niet meekozen (`spel/stem/ar/HERKOMST.md`). De eigenaar luisterde mee, op 24 december 2026: daarna kreeg elke letter ongeveer dezelfde toon, en klinkt hij uit in plaats van op te houden. Aan het eind van *baa'* en *taa'* hoor je het hikje goed; dat koos hij die ochtend. De groeten zeggen Nabil, Baba en Rana elk met hun eigen stem. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
+- **Klassiek Arabisch, met een stem die op die van Stip lijkt.** De Arabische stem komt uit een programma dat alleen Arabisch en Engels kent. Ze praat klassiek, zonder Nederlands accent. Elke letter en elk woord is nagekeken door zes luisterprogramma's, waarvan er drie niet meekozen, en elke groet door drie (`spel/stem/ar/HERKOMST.md`). De eigenaar luisterde mee, op 24 december 2026: daarna kreeg elke letter ongeveer dezelfde toon, en klinkt hij uit in plaats van op te houden. Aan het eind van *baa'* en *taa'* hoor je het hikje goed; dat koos hij die ochtend. De groeten klinken met een stem die op die van Nabil, Baba of Rana lijkt. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
 - **Een eigen project, met een eigen verhaal.** Er is veel geleend van Leesspel, maar het is geen vertaling.
 
 ## Licentie

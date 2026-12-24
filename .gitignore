@@ -10,6 +10,6 @@ gereedschap/woorden/cache_wiktionary/
 *.uid
 # de plaatjes bij LIJST.md; gereedschap/kunst/bak.sh lijst maakt ze
 gereedschap/kunst/lijst/
-# het model van het oor (31 MB); oor/haal-modellen.sh haalt het op
-oor/modellen/
+# het model van het oor (31 MB); oor/haal-modellen.sh haalt het op. Zonder schuine streep erachter: ook een koppeling naar een map hoort er niet in
+oor/modellen
 .claude/
