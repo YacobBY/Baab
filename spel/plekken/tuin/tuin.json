@@ -1,0 +1,31 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_tuin.gd vergelijkt ze met het beeld.",
+ "toren_uitleg": "top = hier komen de lichtjes vandaan: de vuurtoren, ver weg boven de muur.",
+ "toren": {"top": [146, 114]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt hier recht: helling 0. Geeft een bord licht, zet er dan <bord>#licht bij: bloembedbord#licht, boombord#licht.",
+ "borden": {
+  "bloembed": {"midden": [136.5, 219], "breed": 41, "hoog": 24, "helling": 0},
+  "boom": {"midden": [26.5, 228], "breed": 41, "hoog": 34, "helling": 0}
+ },
+ "planten_uitleg": "voet = hier staat het stokje in de aarde, en komt de stengel eruit; het stokje is 42 hoog. De letter hangt er links aan, als een vlag: van voet - 35 tot voet + 2. hoog = zo hoog is een Alif op die maat, in kunstpixels: dan past elke letter, met zijn staart en zijn bloemen, boven het hekje en naast zijn buur. bordje = het lege hout. Van de tuindeur af staan ze op 1, 2, 3 en 4; los staat naast het bloembed.",
+ "planten": {
+  "1": {"voet": [213, 183], "hoog": 24, "bordje": {"midden": [203.5, 192], "breed": 19, "hoog": 10}},
+  "2": {"voet": [176, 183], "hoog": 24, "bordje": {"midden": [166.5, 192], "breed": 19, "hoog": 10}},
+  "3": {"voet": [139, 183], "hoog": 24, "bordje": {"midden": [129.5, 192], "breed": 19, "hoog": 10}},
+  "4": {"voet": [102, 183], "hoog": 24, "bordje": {"midden": [92.5, 192], "breed": 19, "hoog": 10}},
+  "los": {"voet": [219, 262], "hoog": 24, "bordje": {"midden": [209.5, 271], "breed": 19, "hoog": 10}}
+ },
+ "bed_uitleg": "Het voetpunt van een kop tussen de bloemen, voor Kijkgat: [x, y, laag]. laag = voor het bord en de bloemen, en achter de rand van het bed. Op dezelfde plek staat eerst een bloem met een strik.",
+ "bed": {"rana": [102, 269, 271], "noera": [136, 269, 271], "yara": [170, 269, 271]},
+ "kruiwagen_uitleg": "wie = hier ligt de tuinman als hij slaapt: midden op de rand van de bak, en de laag waarop hij hangt.",
+ "kruiwagen": {"wie": [250, 215, 254]},
+ "valt_uitleg": "Een blad dat naar beneden dwarrelt: await r.toon(\"geel_blad\", r.kade[\"valt\"][\"geel_blad\"]) uit de boom, of bloemblad van een bloem in het bed. Daarna is het weer weg. Op de neus van Stip: r.toon(\"geel_blad\", [{\"beeld\": \"geel_blad#1\"}, {\"dwarrel\": 1, \"ms\": 2600}]).",
+ "valt": {
+  "geel_blad": [{"beeld": "geel_blad#0", "ms": 160}, {"beeld": "geel_blad#1", "schuif": [5, 5], "ms": 150}, {"beeld": "geel_blad#1", "schuif": [6, 8], "ms": 150}, {"beeld": "geel_blad#0", "schuif": [3, 10], "ms": 150}, {"beeld": "geel_blad#1", "schuif": [-4, 10], "ms": 150}, {"beeld": "geel_blad#2", "schuif": [-7, 9], "ms": 150}, {"beeld": "geel_blad#0", "schuif": [-3, 10], "ms": 150}, {"beeld": "geel_blad#1", "schuif": [4, 10], "ms": 150}, {"beeld": "geel_blad#1", "schuif": [6, 10], "ms": 150}, {"beeld": "geel_blad#0", "schuif": [2, 11], "ms": 150}, {"beeld": "geel_blad#2", "schuif": [-3, 10], "ms": 150}, {"beeld": "geel_blad#1", "schuif": [-5, 10], "ms": 150}, {"beeld": "geel_blad#0", "schuif": [-2, 11], "ms": 150}, {"wacht": 700}, {"beeld": "niets"}, {"terug": true}],
+  "bloemblad": [{"beeld": "bloemblad#0", "ms": 160}, {"beeld": "bloemblad#1", "schuif": [-3, 4], "ms": 170}, {"beeld": "bloemblad#1", "schuif": [-5, 6], "ms": 170}, {"beeld": "bloemblad#0", "schuif": [-2, 8], "ms": 170}, {"beeld": "bloemblad#2", "schuif": [3, 8], "ms": 170}, {"beeld": "bloemblad#1", "schuif": [3, 9], "ms": 170}, {"beeld": "bloemblad#0", "schuif": [-2, 8], "ms": 170}, {"wacht": 700}, {"beeld": "niets"}, {"terug": true}]
+ },
+ "zoom_uitleg": "[x, vergroting, op een tablet, op een telefoon]: x komt in het midden; de laatste twee = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"strook": [141, 1.6, 90, 150], "bed": [131, 2.0, 146, 160], "boom": [67.5, 2.0, 106, 104], "klimop": [67.5, 2.0, 147, 157]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn zo hoog, van boven gerekend: in de lucht, boven de muur.",
+ "zwaai": 8
+}

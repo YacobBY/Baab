@@ -81,8 +81,10 @@ static func baba() -> Array:
 static func baba_vol() -> Array:
 	return [[Vector2(25, 69), Vector2(31, 70), Vector2(33, 78), Vector2(57, 78), Vector2(59, 70), Vector2(65, 69), Vector2(69, 89), Vector2(21, 89)]]
 
-static func maak(naam: String) -> Image:
-	var lijnen: Array = load("res://onderdelen/licht.gd").call(naam)
+## `waar`: het script waar dit plaatje in staat, met zijn eigen ALLE, VOL en STIPPEN (licht2.gd heeft die van verhaal 2).
+static func maak(naam: String, waar := "res://onderdelen/licht.gd") -> Image:
+	var hier = load(waar)
+	var lijnen: Array = hier.call(naam)
 	var af := PackedFloat32Array()
 	af.resize(MAAT * MAAT)
 	af.fill(99.0)
@@ -93,9 +95,9 @@ static func maak(naam: String) -> Image:
 				var p := Vector2(x + 0.5, y + 0.5)
 				af[y * MAAT + x] = minf(af[y * MAAT + x], p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) + dun)
 	for l: Array in lijnen: for i in l.size() - 1: raak.call(l[i] + Vector2(0.5, 0.5), l[i + 1] + Vector2(0.5, 0.5), 0.0)
-	var vol: Array = load("res://onderdelen/licht.gd").call(naam + "_vol") if naam in VOL else []
-	for s: Array in STIPPEN.get(naam, []): raak.call(Vector2(s[0], s[1]), Vector2(s[0], s[1]), -float(s[2]))
-	for s: Array in ALLE[naam]:
+	var vol: Array = hier.call(naam + "_vol") if naam in hier.VOL else []
+	for s: Array in hier.STIPPEN.get(naam, []): raak.call(Vector2(s[0], s[1]), Vector2(s[0], s[1]), -float(s[2]))
+	for s: Array in hier.ALLE[naam]:
 		var m := Vector2(s[0] + 0.5, s[1] + 0.5)
 		for q: Vector2 in [Vector2(1, 0), Vector2(0, 1)]: raak.call(m - q * float(s[2]), m + q * float(s[2]), 1.0)
 		raak.call(m, m, -0.4)

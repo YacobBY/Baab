@@ -15,9 +15,10 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 | `effecten.py` | de korte geluidjes die Baab van Leesspel leent, met dezelfde recepten |
 | `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de meeuw, de lichtjes, de poort, de bootjes, de film, het slot |
 | `huis.py` | wat er klinkt op het plein, in de werkplaats en op het dak: de toeter, de ketel, vuur en thee, de fontein, deuren en luiken, de slurf, lichtjes boven de daken |
-| `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, en `nacht` (het dak en de kade als het donker is) |
+| `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker en een koe |
+| `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, `nacht` (als het donker is), `heuvel` (ook bij het tuinhuis) en `tuin`. En `vuurtje`: dat is geen plek, maar klinkt over een laag heen (`Geluid.lus`) |
 
-**Een geluid erbij:** een recept in `stad.py` of `huis.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
+**Een geluid erbij:** een recept in `stad.py`, `huis.py` of `tuin.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
 **Luisteren** doe je op het vel dat `keur.py` maakt: elk geluid los, en bovenaan knoppen voor de toeter en het roepbord met de stem erbij, en elke laag zo zacht als in het spel.
 **Een laag erbij:** hetzelfde in `sfeer.py`. Het spel zet de laag van een plek zelf aan (`geluid` in `plek.json`); wordt het daar nacht, dan zegt het verhaal `Geluid.sfeer("nacht")`.
 
@@ -26,6 +27,10 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 Alif b4, Baa d5, Noen e5, Raa g5: `Geluid.speel("letter_baa")`. Zo na elkaar (lang, kort, kort, lang) zijn ze het begin van het liedje van de stad. Dat liedje zit ook in de
 titeldeur, de film en het slot van een hoofdstukje. Elk woord krijgt vanzelf zijn eigen wijsje; baabaa is de roep waarmee elk kind zijn papa roept. Alles staat in dezelfde
 gewone ladder (g a b d e), dus een letter past ook over een lichtje of het akkoord van de poort heen.
+
+De letters van verhaal 2: Taa a5, Jaa b5, Waaw a4, Daal g4. In die volgorde, weer lang, kort, kort, lang, zijn ze het tweede stukje van het liedje. Het eerste klimt en blijft open, dit komt thuis op de g. Zo is
+*daar* (huis: daal alif raa) g b g, het akkoord van thuis, en klinkt *toet* (taa waaw taa) als een hoorn: hoog, laag, hoog. Elke letter doet er iets bij dat bij hem past: bij Taa tikken twee glazen, Waaw zingt
+*oe*, Daal komt in twee treden het dak af, en Jaa wipt op en neer als een jojo.
 
 ## De toeter en het roepbord
 
@@ -54,7 +59,7 @@ Slaat een kind de film over: `Geluid.demp(true)`, een kwart tel wachten, `Geluid
 - **Geen klik** aan het begin of het eind, en elke noot klopt op een paar honderdste na.
 - **Niemand schrikt.** Niets springt in een vijftigste tel meer dan 24 dB omhoog. Zo hoog kwam alleen `klik` uit hoofdstukje 1; wat er daarna bij kwam blijft onder de 15. Wat met een bons eindigt (een luik, de kast, de poort) hoor je
   aankomen: eerst het scharnier of de zwiep, dan pas de bons.
-- **Zonder de lagen samen onder 650 kB.** Hoofdstukje 1 had 390 kB, alle vijf samen 614. Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner. Een laag is 55 tot 60 kB.
+- **Een grens per verhaal,** want elk verhaal is een eigen pakket. Verhaal 1 blijft zonder de lagen onder 650 kB: hoofdstukje 1 had 390, alle vijf samen 614. Verhaal 2 blijft mét zijn lagen onder 400: het is er ruim 300. Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner. Een laag is 55 tot 60 kB.
 - **Een ander aantal puntjes klinkt nooit als iets dat mis is:** `lichtje_op` gaat omhoog en blijft hangen, als een vraag.
 
 ## Waarom het zo gemaakt is
@@ -76,6 +81,11 @@ Er kon bij het maken niemand luisteren. Daarom luisterden er twee modellen mee d
 | een briefje dat openvouwt | een fototoestel: een paar losse klikken | gekraak: negentig kleine knakjes in drie golven |
 | iemand die snurkt | een rits of een windvlaag | een keel die zo'n zeventig keer per tel klappert, nooit gelijk, en een fluitje eruit |
 | het roepbord | "fout": twee koperen tonen die zakken | een open akkoord op hout |
+| een koe, ver weg | monniken die zingen: een stem met de mond van een mens | een koe: haar keel is zo lang dat er elke 450 Hz een klank bij komt, negen in totaal |
+| een kikker | een kraai: te hoog | kwaak: een lage keel die vijftig keer per tel klappert |
+| bijen in de tuin | een mug bij je oor, en een auto die langsrijdt | bijen: laag en rond, elk apart, en blaadjes die los van elkaar ritselen |
+| twee glazen | een belletje: het klonk te lang na | tik: na een zesde tel is het weg |
+| een vuurtje | wind en regen: te veel geruis | geknetter met bijna niets eronder, en af en toe een blokje dat knapt met vonkjes erna |
 
-De laatste acht zijn van 24 december 2026. De getallen in die recepten zijn gezocht: tientallen tot honderden pogingen per geluid, en de twee modellen kozen. Van het laken, de slurf, de lantaarn en het smakken weten
+Van de ketel tot en met het roepbord is van 24 december 2026, en wat eronder staat van die avond. De getallen in die recepten zijn gezocht: tientallen tot honderden pogingen per geluid, en de twee modellen kozen. Van het laken, de slurf, de lantaarn en het smakken weten
 ze nog steeds niet wat het is: luister die het eerst na.

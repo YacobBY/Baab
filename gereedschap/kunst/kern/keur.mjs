@@ -12,10 +12,9 @@ const [B, H] = j.maat;
 const EIGEN = j.eigen_zit ?? [];      // staplekken waar een figuur IN iets zit (een hoed, een boot aan tafel): die mogen bedekt zijn en dicht bij elkaar (erbij/_bouw.gd)
 
 // --- vorm van plek.json
-const GELUID = ['bos', 'water', 'wind', 'binnen', 'markt', 'zee', 'grot', 'kermis', 'nacht', 'weide', 'molen', 'trein', 'hol'];
 for (const [k, t] of Object.entries({ id: 'string', naam: 'string', gebied: 'string', binnen: 'boolean', geluid: 'string' })) if (typeof j[k] !== t || j[k] === '') fout(`${k} ontbreekt of is geen ${t}`);
 if (![270, 405, 540].includes(B) || H !== 360) fout(`maat ${B} x ${H}: breed mag 270, 405 of 540 zijn, hoog 360`);
-if (!GELUID.includes(j.geluid)) let_(`geluid "${j.geluid}" staat niet in de lijst: ${GELUID.join(' ')}`);
+if (!existsSync(`${plekken}/../geluid/sfeer/${j.geluid}.ogg`)) let_(`geluid "${j.geluid}": die laag is er nog niet (spel/geluid/sfeer/)`);
 if (j.vloer.length < 3) fout('vloer heeft geen veelhoek');
 
 // --- vloer: waar kan een dier staan?
@@ -98,7 +97,10 @@ if (!j.dingen.some((d) => d.lus)) fout('niets beweegt vanzelf: zet minstens een 
 const DEELTJES = ['ster', 'blad', 'druppel', 'stof', 'hart', 'noot', 'kruimel', 'sneeuw'];
 const STAP = ['beeld', 'hop', 'schud', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug'];
 // 5 tot 8 is het doel. Tot 10 mag: wat eruitziet alsof je erop kunt tikken, moet iets doen (de appels en het schilderij in de bakkerij).
-if (j.grapjes.length < 5 || j.grapjes.length > (j.erbij ? 18 : 10)) fout(`${j.grapjes.length} grapjes; het moeten er 5 tot 10 zijn`);
+// Van een ding dat er pas is als het verhaal het neerzet (zijn eerste beeld heet "niets") telt het grapje niet mee: het kind ziet ze niet allemaal tegelijk.
+// En iets wat alleen even schudt ook niet: dat is geen grapje, maar een ding waar het verhaal naar luistert (een bord, een stokje).
+const er_al = j.grapjes.filter((g) => j.dingen.find((d) => d.id === g.ding)?.beeld[0] !== 'niets' && !(g.doet?.length === 1 && g.doet[0].schud)).length;
+if (er_al < 5 || er_al > (j.erbij ? 18 : 10)) fout(`${er_al} grapjes; het moeten er 5 tot 10 zijn`);
 const gids = new Set();
 for (const g of j.grapjes) {
   if (gids.has(g.id)) fout(`grapje ${g.id} staat er twee keer in`);

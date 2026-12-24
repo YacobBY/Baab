@@ -2,6 +2,7 @@
 class_name Stadslichtjes
 extends Node2D
 ## De letters op de borden van de stad, 's nachts vanaf het dak gezien (docs/VERHAAL.md, hoofdstukje 5). Eerst is alles donker; komt een letter thuis, dan gaan zijn huizen aan.
+## Het werkt op elke plek met `stad` (en `toren.top` en `lucht`) in zijn .json, een ding dat `stad` heet, en letterlicht/<letter>#0 tot #2 in zijn vel: ook bij het tuinhuis.
 ##   var s := Stadslichtjes.maak(r.wereld, r.kade)       r.kade = dak.json. Hangt zichzelf in het toneel: voor de stad, achter alles wat op het dak staat
 ##   await s.gaat_aan("baa")                             uit de toren komt een sliert lichtjes, en bij elke Baa in de stad landt er een. Alif en Raa hebben geen lichtje:
 ##                                                       die worden een voor een goud, van rechts naar links
@@ -15,6 +16,7 @@ const VONKEN := 16                     ## die vliegen mee en doven
 const TOON := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21]
 
 var dak := {}
+var _plek := "dak"                   ## hier hangen de plaatjes in
 var _aan := {}                         ## letter -> hoe ver elk huis al aan is, 0 tot 1
 var _vlucht: Array[Dictionary] = []    ## {van, om, naar, t, na, huis: [letter, nummer] of []}
 var _t := 0.0
@@ -22,7 +24,8 @@ var _t := 0.0
 static func maak(wereld: Scherm, dak_: Dictionary) -> Stadslichtjes:
 	var s := Stadslichtjes.new()
 	s.dak = dak_
-	s.z_index = wereld.laag(Vector2(dak_["rand"]["hoofd"][0], dak_["rand"]["hoofd"][1])) - 1
+	s._plek = wereld.plek["id"]
+	s.z_index = wereld.laag(Vector2(dak_["rand"]["hoofd"][0], dak_["rand"]["hoofd"][1])) - 1 if dak_.has("rand") else wereld.ding("stad")["s"].z_index + 1
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	wereld.toneel().add_child(s)
 	return s
@@ -73,7 +76,7 @@ func _draw() -> void:
 			var d: float = _aan[l][i]
 			if d <= 0.0: continue
 			var k := posmod(int(_t * 2.2 + waar[i].x * 0.7), 9)              # af en toe twinkelt er een
-			var q := Platen.ding("dak", "letterlicht/%s#%d" % [l, k if k < 3 else 0])
+			var q := Platen.ding(_plek, "letterlicht/%s#%d" % [l, k if k < 3 else 0])
 			draw_texture(q.tex, waar[i] + q.schuif, Color(1, 1, 1, d))
 			if d < 1.0: _ster(waar[i], 1.0 - d, 3)
 	for v in _vlucht:

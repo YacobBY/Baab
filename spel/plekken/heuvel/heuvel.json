@@ -1,0 +1,19 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_heuvel.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [240, 140], "raam": [240, 173]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt hier recht: helling 0. Is het bord wakker, zet er dan tuindeurbord#licht bij.",
+ "borden": {
+  "tuindeur": {"midden": [42, 165], "breed": 41, "hoog": 32, "helling": 0},
+  "leitje": {"midden": [182.5, 298.5], "breed": 20, "hoog": 18, "helling": 0}
+ },
+ "tak_uitleg": "vak = [x, y, breed, hoog]: hier ligt de letter Waaw precies over de worm in de dikke bes (tak#0). letter = hier zweeft hij daarna (het midden), hoog = hoe groot hij dan is, in eenheden. muur = hier staat hij op de dekstenen van de muur, als hij van de tak gegleden is; ook het midden van de letter. Is hij eruit, dan is de tak tak#zonder.",
+ "tak": {"hoog": 42, "letter": [102, 117], "vak": [115.2, 109.7, 28.8, 39.3], "muur": [120, 137]},
+ "valt_uitleg": "Er valt een bes uit de tak op de neus van Stip, met paarse spetters, als ze op haar gewone plek staat en naar ons kijkt: await r.loop(\"maatje\", \"maatje\"), r.kijk_naar_ons(), en dan await r.toon(\"bes\", r.kade[\"valt\"][\"bes\"]). Er blijft even een vlekje op haar neus zitten, en dan is hij weer weg.",
+ "valt": {"bes": [{"beeld": "bes", "schuif": [0, -3], "ms": 110}, {"schuif": [-63, 170], "ms": 480}, {"geluid": "plop"}, {"beeld": "bes#spat", "ms": 90}, {"beeld": "bes#vlek", "ms": 700}, {"beeld": "niets", "schuif": [63, -167], "ms": 1}]},
+ "deur_uitleg": "De opening van de tuindeur: [x, y, breed, hoog], bovenin rond.",
+ "deur": {"gat": [12, 192, 60, 70]},
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"kasraam": [138, 2.0, 102, 122], "tak": [142, 2.0, 40, 62], "toeter": [202, 2.0, 160, 168], "tuindeur": [67.5, 2.0, 98, 116]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven de tak en het dakje.",
+ "zwaai": 40
+}

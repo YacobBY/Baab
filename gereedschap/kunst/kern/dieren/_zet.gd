@@ -18,6 +18,7 @@ static func om(d: Object, t: Transform3D, maat := 1.0, sinds: Array = [0, 0, []]
 		for k: String in ["straal", "vloei", "r", "ra", "rb", "h", "ro", "rond"]: if w.has(k): w[k] *= maat
 		if w.has("inv"): w["inv"] = stelsel.call(w["inv"])
 		elif w.has("bus"): w["bus"] = stelsel.call(w["bus"])
+		elif w.has("doos"): w["doos"] = stelsel.call(w["doos"])
 		else:
 			w["a"] = naar.call(w["a"])
 			w["b"] = naar.call(w["b"])

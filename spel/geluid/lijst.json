@@ -74,14 +74,34 @@
   "snurk": ["dier", 1],
   "roepbord_dreun": ["deun", 1],
   "lantaarn": ["licht", 1],
-  "lichtjes_sliert": ["licht", 1]
+  "lichtjes_sliert": ["licht", 1],
+  "letter_taa": ["deun", 1],
+  "letter_waaw": ["deun", 1],
+  "letter_daal": ["deun", 1],
+  "letter_jaa": ["deun", 1],
+  "veeg": ["natuur", 3],
+  "druppel": ["natuur", 2],
+  "groeit": ["grap", 1],
+  "gieten": ["natuur", 1],
+  "splasj": ["natuur", 1],
+  "kikker": ["dier", 1],
+  "klimop_valt": ["ding", 1],
+  "plop_los": ["grap", 1],
+  "jojo": ["grap", 1],
+  "klep": ["ding", 1],
+  "glazen": ["natuur", 1],
+  "vuur_uit": ["ding", 1],
+  "koe": ["ver", 1]
  },
  "sfeer": {
   "zee": 16.0,
   "plein": 16.0,
   "binnen": 16.0,
   "dak": 16.0,
-  "nacht": 16.0
+  "nacht": 16.0,
+  "heuvel": 16.0,
+  "tuin": 16.0,
+  "vuurtje": 9.0
  },
  "sfeer_db": -13.0
 }

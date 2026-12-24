@@ -75,7 +75,8 @@ static func _donker_ver(img: Image, v: Vector2, k: int) -> void:
 static func _p(x: float, y: float) -> Array: return [VOET.x + x, VOET.y - y]
 static func _ps(l: Array) -> Array: return l.map(func(q): return _p(q[0], q[1]))
 
-static func boot(lading: String, k := 0) -> Art.Plaat:
+## `eigen`: wat een ander vel (bootjes2.gd) aan dek legt: {"laad": f(t), achter het boord; "voor": f(t), wie eroverheen kijkt}.
+static func boot(lading: String, k := 0, eigen := {}) -> Art.Plaat:
 	var t := Penseel.new(B, H)
 	t.schuif = Vector2(0, -OP[k])
 	var ho: Array = Palet.HOUT
@@ -86,7 +87,8 @@ static func boot(lading: String, k := 0) -> Art.Plaat:
 	# de binnenkant van de romp, met het verre boord
 	t.vh(_ps([[-22, 17], [-14, 14.5], [0, 13], [14, 13.6], [22, 15.5], [20, 8], [-19, 8]]), ho, {"toon": 5, "glad": true})
 	t.st(_ps([[-22, 17], [-14, 14.5], [0, 13], [14, 13.6], [22, 15.5]]), 1.6, ho, {"toon": 2, "glad": true})
-	if lading != "leeg" and lading != "nacht": _laad(t, lading)
+	if eigen.has("laad"): eigen["laad"].call(t)
+	elif lading != "leeg" and lading != "nacht": _laad(t, lading)
 	# de romp: rond, met een licht boord en een witte band
 	var romp := [[-24, 16.5], [-14, 12], [0, 10], [14, 11], [23.5, 14.5], [22.5, 7], [19.5, 1], [16, -4], [-15, -4], [-19.5, 1], [-22.6, 8]]
 	t.vh(_ps(romp), ROMP, {"toon": 1})
@@ -94,6 +96,7 @@ static func boot(lading: String, k := 0) -> Art.Plaat:
 	t.verf(Rect2i(0, VOET.y - 4, B, 8), func(_x: int, _y: int, c: Color) -> Color: return ROMP[3] if c in ROMP else c)
 	t.st(_ps([[-24.4, 16.6], [-14, 12.4], [0, 10.4], [14, 11.4], [24, 14.8]]), 2.0, ho, {"toon": 1, "glad": true})
 	_zeil(t)
+	if eigen.has("voor"): eigen["voor"].call(t)
 	if lading == "nacht": _lantaarn(t)
 	var img := t.klaar()
 	_waterlijn(img, k)

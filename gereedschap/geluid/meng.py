@@ -108,7 +108,7 @@ def keur(map_, verloop=False):
     # ---- hoort de laag bij de plek? 's Nachts klinkt die overal hetzelfde
     for g in b.geluiden:
         w = [b.waar(g['van'] + dt) for dt in (1.0, 2.0)]; hoort = geluid_van(w[0]['plek'])
-        if g['naam'].startswith('sfeer/') and g['naam'] != 'sfeer/nacht' and hoort and w[0]['scherm'] == 'wereld' and w[0]['plek'] == w[1]['plek'] and g['af'] - g['van'] > 2 and g['naam'] != 'sfeer/' + hoort:
+        if g['naam'].startswith('sfeer/') and g['naam'] not in ('sfeer/nacht', 'sfeer/vuurtje') and hoort and w[0]['scherm'] == 'wereld' and w[0]['plek'] == w[1]['plek'] and g['af'] - g['van'] > 2 and g['naam'] != 'sfeer/' + hoort:
             mis.append("%.1f s: op '%s' klinkt %s, en niet %s" % (g['van'], w[0]['plek'], g['naam'], hoort))
     # ---- de rust rond een Arabisch woord, en tussen twee zinnen
     in_, tussen, buren = [], [], naast(zinnen)

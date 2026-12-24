@@ -13,6 +13,7 @@ const BREED := 64
 const TOP := 100                   ## rijen boven het voetpunt
 const LAMP := Vector2i(0, LIJF + 10)      ## het midden van de lamp boven het voetpunt
 const RAAM := Vector2i(1, LIJF - 9)       ## het midden van het bovenste raam
+const RAAM_LAGER := Vector2i(1, LIJF - 33)      ## en dat van het raam eronder: daar zit het schildpadje in verhaal 2
 
 const ROOD := [Color("#F2A08D"), Color("#E5796A"), Color("#CB5F5B"), Color("#A84D54")]
 const WIT := [Color("#FFFEFA"), Color("#FAF3E9"), Color("#E6DCD9"), Color("#C9BECA")]
@@ -140,9 +141,27 @@ static func zwerm(p := {}) -> Art.Plaat:
 	return Art.Plaat.new(img, -32, -27)
 
 ## Het schildpadje in het bovenste raam. 0 kijkt, 1 knippert, 2 zakt weg, 3 weg.
+const SCHILDPAD := ["...ssss..", "..sSssSs.", ".gggSsSs.", "gggggsSss", "gogogSsss", "gogoggsss", "ggggg.sSs"]
 static func schildpad(p := {}) -> Art.Plaat:
 	var k: int = p.get("beeld", 0)
-	var beeld := ["...ssss..", "..sSssSs.", ".gggSsSs.", "gggggsSss", "gogogSsss", "gogoggsss", "ggggg.sSs"]
+	var beeld := SCHILDPAD.duplicate()
 	if k == 1: beeld[4] = "gggggSsss"
 	if k > 1: beeld = beeld.slice(0, 3) if k == 2 else ["."]
 	return Teken.vel(beeld, {"g": Color("#9CCB74"), "o": Color("#3E3550"), "s": Color("#B98F62"), "S": Color("#8A6549")}, -4, -beeld.size() + 1)
+
+## Een raam lager, in verhaal 2: het smalle raampje van de toren is dan een echt raam, met het schildpadje erin. doet: "" (hij kijkt), "knipper", "duikt" (nog net te zien) of "leeg".
+## Voetpunt: het midden van het raam.
+static func schildpad_lager(p := {}) -> Art.Plaat:
+	var beeld := SCHILDPAD.duplicate()
+	match p.get("doet", ""):
+		"knipper":
+			beeld[4] = "gggggSsss"
+			beeld[5] = "gggggSsss"
+		"duikt": beeld = beeld.slice(0, 3)
+		"leeg": beeld.clear()
+	var img := Image.create_empty(11, 11, false, Image.FORMAT_RGBA8)
+	for y in 11: for x in 11: img.set_pixel(x, y, WIT[0] if x > 2 else WIT[2])
+	for y in range(1, 9): for x in range(1, 10): img.set_pixel(x, y, Palet.GROT[5])
+	var kl := {"g": Color("#9CCB74"), "o": Color("#3E3550"), "s": Color("#B98F62"), "S": Color("#8A6549")}
+	for j in beeld.size(): for i in 9: if beeld[j][i] != ".": img.set_pixel(1 + i, 9 - beeld.size() + j, kl[beeld[j][i]])
+	return Art.Plaat.new(img, -5, -5)

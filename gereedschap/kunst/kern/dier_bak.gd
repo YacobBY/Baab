@@ -59,14 +59,16 @@ static func portret(id: String, map: String) -> void:
 ## De fouten die je op een vel makkelijk over het hoofd ziet.
 static func _kijk_na(id: String, beeld: Dictionary) -> void:
 	var let: Array = []
-	var gelijk := func(a: String, b: String) -> bool: return beeld[a].img.get_data() == beeld[b].img.get_data()
+	var gelijk := func(a: String, b: String) -> bool: return beeld.has(a) and beeld.has(b) and beeld[a].img.get_data() == beeld[b].img.get_data()
 	for w in [["rust", "knipper"], ["loopA", "loopB"], ["loopA", "loopM"], ["loopM", "loopB"], ["praatA", "praatB"], ["wuifA", "wuifB"], ["juichA", "juichB"],
 			["schrikA", "schrikB"], ["slaaptA", "slaaptB"], ["blijA", "blijB"], ["hap1", "hap2"], ["rust", "sip"], ["rust", "wijs"], ["rust", "zit"], ["rust", "kijk"]]:
 		if gelijk.call(w[0] + "/0", w[1] + "/0"): let.append("%s en %s zijn hetzelfde plaatje" % w)
+	if not beeld.has("rust/0"): return                        # een tweede vel (baba2)
 	var r: Image = beeld["rust/0"].img
 	if r.get_width() > 74 or r.get_height() > 78: let.append("groot: %d x %d px in rust (de hond is 50 x 47, de kangoeroe 70 hoog)" % [r.get_width(), r.get_height()])
 	if r.get_width() < 28 or r.get_height() < 28: let.append("klein: %d x %d px in rust" % [r.get_width(), r.get_height()])
 	for h in ["rust", "zit", "loopM", "praatA"]:
+		if not beeld.has(h + "/0"): continue                  # een dier dat iets vasthoudt (tuinman@thee) heeft niet elke houding
 		var p = beeld[h + "/0"]
 		var onder: int = p.dy + p.img.get_height()
 		if onder < 2 or onder > 18: let.append("%s: de voeten staan %d px van het voetpunt; de onderkant hoort op y 0 en het midden op x 13, z 7.5" % [h, onder])

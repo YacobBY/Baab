@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier.gd"
 ## EEN ROND DIER. In voxels wordt een groot rond dier op deze maat een doos met treden. Wie hiervan erft bouwt in `model()` geen voxels
-## maar gladde vormen (_bol, _staf, _blad, _bus) die in elkaar overvloeien; per pixel wordt gekeken welke vorm je daar ziet. Tinten,
+## maar gladde vormen (_bol, _staf, _blad, _bus, _doos) die in elkaar overvloeien; per pixel wordt gekeken welke vorm je daar ziet. Tinten,
 ## omlijning en ogen zijn die van de andere dieren. Vormen in dezelfde groep `g` horen bij elkaar (`vloei` = hoe zacht ze overlopen);
 ## tussen twee groepen komt een lijntje waar de een voor de ander langs gaat. De kop heet altijd "kop".
 ## Maten: het raster van dier.gd, vanaf het voetpunt: x naar voren, y omhoog (0 = vloer), z opzij (+ = de kant die je ziet).
@@ -10,7 +10,7 @@ extends "res://kern/dier.gd"
 
 # --------------------------------------------------------------------- vormen verzamelen
 
-var _vorm: Array = []             ## {a, b, ra, rb} staaf of {inv, r} bol; altijd k (kleur), g (groep), vloei, m en straal (omhulling)
+var _vorm: Array = []             ## {a, b, ra, rb} staaf, {inv, r} bol, {bus, ...} schijf of {doos, r, rond}; altijd k (kleur), g (groep), vloei, m en straal (omhulling)
 var _vlek: Array = []             ## [inv, r, kleur, groep]: kleurt wat erin valt
 var _ruim: Array[Vector3] = []    ## tot hier moet er plaats zijn voor losse pixels
 var _punt := {}                   ## punten om iets in pixels op te tekenen
@@ -39,6 +39,11 @@ static func _vlak(langs: Vector3, dwars: Vector3) -> Basis:
 func _bus(m: Vector3, half_: float, ro: float, rb: float, k: Color, g: String, rond := 0.5) -> void:
 	var t := _T * Transform3D(Basis.IDENTITY, m)
 	_vorm.append({"bus": t.affine_inverse(), "h": half_, "ro": ro, "rb": rb, "rond": rond, "k": k, "g": g, "vloei": 0.0, "m": t.origin, "straal": maxf(half_, maxf(ro, rb)) + 1.0})
+
+## Een doos met ronde randen (een pakje, een opgevouwen handdoek): r = halve lengte, hoogte en breedte.
+func _doos(m: Vector3, r: Vector3, k: Color, g: String, rond := 0.6, hoek := Vector3.ZERO) -> void:
+	var t := _T * Transform3D(Basis.from_euler(hoek), m)
+	_vorm.append({"doos": t.affine_inverse(), "r": r, "rond": rond, "k": k, "g": g, "vloei": 0.0, "m": t.origin, "straal": r.length()})
 
 func _kleur(m: Vector3, r: Vector3, k: Color, g: String, hoek := Vector3.ZERO) -> void:
 	_vlek.append([(_T * Transform3D(Basis.from_euler(hoek), m)).affine_inverse(), r, k, g])
@@ -96,6 +101,7 @@ func _kijk(zicht: int) -> Dictionary:
 		var w := q.duplicate()
 		if q.has("inv"): w["inv"] = q["inv"] * terug
 		elif q.has("bus"): w["bus"] = q["bus"] * terug
+		elif q.has("doos"): w["doos"] = q["doos"] * terug
 		else:
 			w["a"] = draai * (q["a"] as Vector3)
 			w["b"] = draai * (q["b"] as Vector3)
@@ -207,6 +213,9 @@ func _veld(vs: Array, q: Vector3) -> float:
 			var l: Vector3 = w["bus"] * q
 			var o: Vector2 = Vector2(Vector2(l.x, l.z).length() - lerpf(w["ro"], w["rb"], clampf(l.y / (2.0 * w["h"]) + 0.5, 0.0, 1.0)), absf(l.y) - w["h"]) + Vector2.ONE * w["rond"]
 			d = minf(maxf(o.x, o.y), 0.0) + Vector2(maxf(o.x, 0.0), maxf(o.y, 0.0)).length() - w["rond"]
+		elif w.has("doos"):
+			var o: Vector3 = (w["doos"] * q as Vector3).abs() - (w["r"] as Vector3) + Vector3.ONE * w["rond"]
+			d = minf(maxf(o.x, maxf(o.y, o.z)), 0.0) + o.max(Vector3.ZERO).length() - w["rond"]
 		else:
 			var a: Vector3 = w["a"]
 			var ab: Vector3 = w["b"] - a

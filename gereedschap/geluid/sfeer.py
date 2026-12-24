@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """De lagen die rondlopen: het geluid van een plek, zacht en zonder iets dat opvalt: geen toon, geen ritme, niets schels.  (De zee, de kamer en de krekels zijn die van Leesspel.)
-De zee hoor je in de hele stad: dichtbij op de kade, achter de huizen op het plein, onder je op het dak, en door de muur in de werkplaats.
+De zee hoor je in de hele stad: dichtbij op de kade, achter de huizen op het plein, onder je op het dak, en door de muur in de werkplaats. Op de heuvel ligt ze ver beneden je.
+`vuurtje` is geen plek maar een ding: het klinkt over de laag van de plek heen (Geluid.lus("vuurtje")), en is daarom ook een ronde die eindeloos doorgaat.
 
 Een laag duurt `ronde` + LAP seconden. De eerste en laatste LAP seconden zwellen aan en af; het spel begint elke `ronde` seconden opnieuw, zodat eind en
 begin over elkaar liggen. Het geruis is op beide plekken anders, dus samen blijft het even hard, ook als de volgende ronde een paar beelden te laat
@@ -67,3 +68,38 @@ def _(r, D): return strooi(0.4 * ruis(D, r, 330, 1100, -2) * traag(r, D, 0.7, 1,
 def _(r, D): return 0.6 * ruisglij(D, r, np.exp(traag(r, D, np.log(480), np.log(980), 2.2)), 0.45) * traag(r, D, 0.3, 1, 2) + 0.2 * ruis(D, r, 700, 2600, -3) * traag(r, D, 0.1, 1, 1.5) + 0.55 * filter_(filter_(golven(r, D), 'low', 900, 1), 'high', 240, 1)
 @laag("nacht", "de nacht: een rustige zee, en heel ver weg een krekel", 16.0, 3.0)
 def _(r, D): return 0.8 * filter_(golven(r, D), 'low', 700, 1) + 0.35 * ruis(D, r, 220, 1100, -4) * traag(r, D, 0.6, 1, 2) + 0.05 * krekels(r, D, 3)
+
+# ------------------------------------------------------------------ verhaal 2
+def bijen(r, D, hoeveel):
+    """Een bij die langskomt, om een bloem hangt en weer gaat. Elke bij heeft haar eigen toon, en die staat nooit stil. Aan het begin en het eind hangt er ook een: anders is het op de naad ineens stil."""
+    uit = np.zeros(n_(D)); wanneer = [((k + r.uniform(0.1, 0.9)) * (D - 2.0) / hoeveel, r.uniform(1.0, 2.2)) for k in range(hoeveel)] + [(-0.7, 2.6), (D - 1.9, 2.6)]
+    for t0, d in wanneer:
+        n = n_(d); hang = PchipInterpolator(np.linspace(0, 1, 7), r.uniform(0.94, 1.06, 7))(np.linspace(0, 1, n)); w = uniform_filter1d(r.normal(size=n), 500)
+        x = toon(r.uniform(165, 215) * hang * (1 + 0.03 * w / np.std(w)), [1 / (1 + (j / 3.2) ** 2) for j in range(1, 18)])      # laag en rond: hoger en scherper is het een mug
+        leg(uit, x * bol(d, 0.35, 0.35) * (0.6 + 0.4 * PchipInterpolator(np.linspace(0, 1, 12), r.uniform(0, 1, 12))(np.linspace(0, 1, n))), t0, r.uniform(0.35, 0.9))
+    return uit
+def vogeltje(r):
+    """Heel in de verte: drie of vier piepjes."""
+    h = r.uniform(2300, 3100); return rij(0.8, *[(toon(glij(0.07, (0, h * r.uniform(0.9, 1.1)), (0.5, h * r.uniform(1.0, 1.2)), (1, h * r.uniform(0.85, 1)))) * bol(0.07, 0.3, 0.5), 0.11 * i) for i in range(int(r.integers(3, 5)))])
+def blaadjes(r, D, per_s):
+    """Blaadjes in een zuchtje wind, elk apart: een golf van geruis klinkt als een auto die langsrijdt."""
+    uit = np.zeros(n_(D))
+    for t in r.uniform(0, D - 0.1, int(per_s * D)): l = r.uniform(0.02, 0.08); leg(uit, ruis(l, r, 1500, 6000, -2) * bol(l, 0.3, 0.6), t, r.random() ** 2)
+    return uit
+
+@laag("heuvel", "op de heuvel: wind door het gras, en heel ver beneden je de haven", 16.0, 1.5)
+def _(r, D):
+    uit = 0.62 * ruisglij(D, r, np.exp(traag(r, D, np.log(420), np.log(1050), 1.9)), 0.5) * traag(r, D, 0.25, 1, 1.8) + 0.24 * ruis(D, r, 1300, 4200, -3) * traag(r, D, 0.05, 1, 1.2) ** 1.5 + 0.34 * filter_(filter_(golven(r, D), 'low', 700, 1), 'high', 240, 1)
+    return strooi(uit, r, 0.4, lambda: filter_(galm(staven(0.12, [(1450, 1, 0.1), (2230, 0.5, 0.06)]), 0.6, 0.8, 1800), 'low', 1700, 1), 0.012, 0.035)      # een touw dat tegen een mast tikt, beneden
+@laag("tuin", "de tuin: bijen bij de bloemen, en blaadjes in een zuchtje wind", 16.0, 2.0)
+def _(r, D): return 0.12 * bijen(r, D, 8) + 0.40 * blaadjes(r, D, 11) + 0.05 * ruis(D, r, 400, 3000, -3) + strooi(np.zeros(n_(D)), r, 0.35, lambda: vogeltje(r), 0.002, 0.007)
+@laag("vuurtje", "een klein vuurtje dat zacht knettert", 9.0, 0.5)
+def _(r, D):
+    uit = 0.02 * ruis(D, r, 100, 500, -3) * traag(r, D, 0.6, 1, 0.5) + 0.024 * ruis(D, r, 900, 4000, -2) * traag(r, D, 0.3, 1, 0.35); t = 0.0
+    while t < D - 0.05: l = r.uniform(0.0015, 0.0052); leg(uit, ruis(l, r, 1290, 7000) * omhul(l, 0.0003), t, 0.1 + r.random() ** 3.6 * 2.2); t += r.exponential(1 / 18)
+    t = r.exponential(1 / 1.3)
+    while t < D - 0.2:                                       # een blokje dat knapt, met wat vonkjes erna
+        leg(uit, ruis(0.02, r, 300, 3000) * omhul(0.02, 0.0015), t, 0.75)
+        for _ in range(int(r.integers(3, 9))): leg(uit, ruis(0.004, r, 700, 6800) * omhul(0.004, 0.0003), t + r.exponential(0.04), r.uniform(0.2, 0.9))
+        t += r.exponential(1 / 1.3)
+    return uit

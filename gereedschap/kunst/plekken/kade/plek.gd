@@ -4,12 +4,14 @@ extends "res://kern/plekbouw.gd"
 ## komt bij de poort. Van achter naar voren: lucht, zee, de vuurtoren op zijn rots, de stadsmuur met de poort, de kade.
 ## De punten die het verhaal nodig heeft staan in spel/plekken/kade/kade.json: verschuif je hier iets, kijk die dan ook na (test_kade.gd).
 ## Beeldjes voor het verhaal, naast die van de grapjes: poort#open, poort#kier, torenlamp#aan, poortbord#licht, stadsbord#licht, meeuw#glijdt.
-## Pas te zien als het verhaal erom vraagt: krukbord (en krukbord#licht), het bord van Nabil op de muur boven zijn kruk; en heuveldeur, ver weg in de nacht.
+## Pas te zien als het verhaal erom vraagt: krukbord (en krukbord#licht), het bord van Nabil op de muur boven zijn kruk; heuveldeur, ver weg in de nacht; en voor verhaal 2 bankje, het
+## bankje van de zusjes naast de kruk, en schildpad_lager, het schildpadje een raam lager in de toren.
 const Water := preload("res://texturen/water.gd")
 const Zee := preload("res://texturen/zee.gd")
 const Toren := preload("toren.gd")
 const Modellen := preload("modellen.gd")
 const Textuur := preload("texturen.gd")
+const Dak := preload("res://plekken/dak/plek.gd")
 
 const EINDER: int = Textuur.EINDER      ## de rij waar de zee ophoudt
 const NAAD: int = Textuur.NAAD
@@ -24,7 +26,8 @@ const PAAL := Vector2i(173, 199)
 const KIST := Vector2i(238, 284)
 const KRUK := Vector2i(34, 268)
 const HEUVEL := Vector2i(262, 77)
-const LATER := ["niets", "krukbord", "krukbord#licht", "heuveldeur#0", "heuveldeur#1", "heuveldeur#2"]      ## platen die er na hoofdstukje 1 bij kwamen
+const BANKJE := Vector2i(113, 248)
+const LATER := ["niets", "krukbord", "krukbord#licht", "heuveldeur#0", "heuveldeur#1", "heuveldeur#2", "bankje", "schildpad_lager#0", "schildpad_lager#6", "schildpad_lager#duikt", "schildpad_lager#leeg"]      ## platen die er na hoofdstukje 1 bij kwamen
 
 func gegevens() -> Dictionary:
 	return {
@@ -34,12 +37,16 @@ func gegevens() -> Dictionary:
 		"staan": {"speler": [66, 28, 3], "maatje": [48, 40, 0], "midden": [50, 53, 3], "paal": [48, 32, 0], "sloep": [70, 26, 1],
 			"stip_sloep": [56, 18, 0], "poort": [24, 49, 1], "stip_poort": [27, 29, 3],
 			# Nabil zit op zijn kruk: zijn voetpunt is dat van de kruk, en hij staat er net voor
-			"nabil_kruk": [33, 75, 0, 0, 1], "stip_kruk": [41, 61, 3], "stip_plein": [27, 29, 3]},
+			"nabil_kruk": [33, 75, 0, 0, 1], "stip_kruk": [41, 61, 3], "stip_plein": [27, 29, 3],
+			# verhaal 2: Noera en Yara stappen hier aan wal, en Stip wijst de poort aan (het is dezelfde)
+			"noera_kade": [20, 16, 0], "yara_kade": [29.5, 12.5, 0], "stip_heuvel": [27, 29, 3]},
 		# hier staat nooit een ander dier tegelijk ("midden", "sloep", "paal"), of alleen Stip ("stip_poort", naast wie er op "poort" staat, en "stip_sloep",
 		# waar ze de sloep aanwijst en niets bedekt): dichterbij mag
-		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal", "nabil_kruk", "stip_kruk", "stip_plein"],
+		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal", "nabil_kruk", "stip_kruk", "stip_plein", "noera_kade", "yara_kade", "stip_heuvel"],
+		"bij": {"noera_kade": [66, 28], "yara_kade": [66, 28]},      # wie met de zusjes praat blijft op de kade: ze staan vlak langs het water
 		# De poort zelf is het grapje; de uitgang is er voor wie door de poort komt of gaat. In hoofdstukje 1 is hij dicht: de regie laat er dan geen pijl zien.
-		"uitgangen": [{"id": "plein", "naar": "plein", "vlak": [58, 128, 50, 66], "loop": [7, 19], "richting": "deur"}],
+		# Achter de poort ligt in verhaal 1 het plein, en in verhaal 2 de heuvel: het spel kiest die van de twee die het hoofdstukje kent.
+		"uitgangen": ["plein", "heuvel"].map(func(n: String) -> Dictionary: return {"id": n, "naar": n, "vlak": [58, 128, 50, 66], "loop": [7, 19], "richting": "deur"}),
 		"grapjes": [
 			{"id": "sloep", "ding": "sloep", "vlak": [206, 168, 64, 50], "geluid": "plonsje",
 				"doet": [{"beeld": "sloep#schommelt0", "ms": 220}, {"beeld": "sloep#0", "ms": 90}, {"beeld": "sloep#schommelt1", "ms": 220}, {"deeltjes": "druppel"}, {"beeld": "sloep#0", "ms": 90},
@@ -58,10 +65,15 @@ func gegevens() -> Dictionary:
 					{"beeld": "krab#loopt1", "schuif": [16, -4], "ms": 180}, {"beeld": "krab#staat", "schuif": [0, 10], "ms": 160}, {"geluid": "plop"}, {"beeld": "krab#duikt", "ms": 700}, {"beeld": "krab#0", "ms": 100}]},
 			{"id": "kruk", "ding": "pet", "vlak": [11, 224, 46, 56], "geluid": "klop", "doet": [{"hop": 6}, {"hop": 3}]},
 			{"id": "stadsbord", "ding": "stadsbord", "vlak": [2, 140, 51, 60], "geluid": "klop", "doet": [{"schud": 1}, {"deeltjes": "stof"}]},
+			# het bord dat het kind schilderde: te tikken zodra het er hangt. Het hangt voor de voet van de toren en boven het stadsbord: wat je ziet wint
+			{"id": "krukbord", "ding": "krukbord", "vlak": [3, 104, 50, 46], "geluid": "klop", "doet": [{"schud": 1}]},
 			{"id": "poortbord", "ding": "poortbord", "vlak": [56, 76, 58, 46], "geluid": "klop", "doet": [{"schud": 1}, {"deeltjes": "stof"}]},
 			# het vlak begint boven het beeld: het toneel schuift op een tablet omhoog tot het midden van het hoogste vlak, en dan blijft de top te zien
 			{"id": "toren", "ding": "schildpad", "vlak": [2, -88, 48, 196], "geluid": "plop",
 				"doet": [{"beeld": "schildpad#1", "ms": 260}, {"beeld": "schildpad#2", "ms": 130}, {"beeld": "schildpad#3", "ms": 1300}, {"beeld": "schildpad#2", "ms": 260}, {"beeld": "schildpad#0", "ms": 100}]},
+			# in verhaal 2 zit hij een raam lager. Van deze twee is er altijd maar een
+			{"id": "schildpad_lager", "ding": "schildpad_lager", "vlak": [2, -88, 48, 196], "geluid": "plop",
+				"doet": [{"beeld": "schildpad_lager#6", "ms": 260}, {"beeld": "schildpad_lager#duikt", "ms": 130}, {"beeld": "schildpad_lager#leeg", "ms": 1300}, {"beeld": "schildpad_lager#duikt", "ms": 260}, {"beeld": "schildpad_lager#0", "ms": 100}]},
 			{"id": "poort", "ding": "poort", "vlak": [58, 128, 50, 66], "geluid": "poort_dicht",
 				"doet": [{"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 90}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 200}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 100}]}],
 		"verstop": [
@@ -131,6 +143,10 @@ func bouw() -> void:
 	beeldje("niets", "niets")
 	_straks("krukbord", pixel(1, 35, 34), {"": {}, "licht": {"licht": true}})
 	_straks("heuveldeur", HEUVEL, _reeks(3), true)
+	_straks("schildpad_lager", TOREN + Vector2i(Toren.RAAM_LAGER.x, -Toren.RAAM_LAGER.y), {"0": {}, "6": {"doet": "knipper"}, "duikt": {"doet": "duikt"}, "leeg": {"doet": "leeg"}}, true)
+	for i in range(1, 6): verschoven("schildpad_lager#%d" % i, "schildpad_lager#0", Vector2i.ZERO)      # met lus erbij knippert hij af en toe
+	_straks("bankje", BANKJE, {"": {}})
+	dingen[-1]["d"] = -10                                     # Nabil en Stip staan er vlak voor
 	vooraan("tak", 0, 360)
 
 ## De lucht erboven: overdag een paar wolkjes, 's nachts sterren.
@@ -177,11 +193,14 @@ func naar_voren(vloer: Array, avond_ = null) -> void:
 	vel.convert(Image.FORMAT_RGBA8)
 	var palet := {}
 	for c in vel.get_data().to_int32_array(): palet[c] = true
+	var geen_lamp := palet.duplicate()                       # het bankje heeft een gele plank, en die mag in de nacht niet branden
+	for c: int in palet: if Dak._is_lamp(Color8(c & 255, c >> 8 & 255, c >> 16 & 255)): geen_lamp.erase(c)
 	for n: String in platen: platen[n] = Art.Plaat.new(vel.get_region(Rect2i(at[1][n].x, at[1][n].y, at[1][n].b, at[1][n].h)), platen[n].dx, platen[n].dy)
 	for n: String in later:
 		var img: Image = later[n].img.duplicate()
 		img.convert(Image.FORMAT_RGBA8)
-		for y in img.get_height(): for x in img.get_width(): if img.get_pixel(x, y).a > 0.0: img.set_pixel(x, y, _dichtst(img.get_pixel(x, y), palet))
+		_dicht.clear()
+		for y in img.get_height(): for x in img.get_width(): if img.get_pixel(x, y).a > 0.0 and img.get_pixel(x, y).to_rgba32() != Modellen.GRONDSCHADUW.to_rgba32(): img.set_pixel(x, y, _dichtst(img.get_pixel(x, y), geen_lamp if n == "bankje" else palet))
 		platen[n] = Art.Plaat.new(img, later[n].dx, later[n].dy)
 
 var _dicht := {}

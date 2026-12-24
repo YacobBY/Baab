@@ -1,6 +1,9 @@
 {"plekken":{
  "dak":{"naam":"Het dak","gebied":"stad","binnen":false,"maat":[270,360],"uitgangen":["werkplaats"],"avond":true,"voor":false,"dingen":true},
- "kade":{"naam":"De kade","gebied":"water","binnen":false,"maat":[270,360],"uitgangen":["plein"],"avond":true,"voor":true,"dingen":true},
+ "heuvel":{"naam":"De heuvel","gebied":"stad","binnen":false,"maat":[270,360],"uitgangen":["kade","tuin"],"avond":false,"voor":true,"dingen":true},
+ "kade":{"naam":"De kade","gebied":"water","binnen":false,"maat":[270,360],"uitgangen":["plein","heuvel"],"avond":true,"voor":true,"dingen":true},
  "plein":{"naam":"Het plein","gebied":"stad","binnen":false,"maat":[270,360],"uitgangen":["kade","werkplaats"],"avond":false,"voor":true,"dingen":true},
+ "tuin":{"naam":"De tuin","gebied":"heuvel","binnen":false,"maat":[270,360],"uitgangen":["heuvel","tuinhuis"],"avond":false,"voor":false,"dingen":true},
+ "tuinhuis":{"naam":"Het tuinhuis","gebied":"heuvel","binnen":false,"maat":[270,360],"uitgangen":["tuin"],"avond":true,"voor":false,"dingen":true},
  "werkplaats":{"naam":"De werkplaats","gebied":"dorp","binnen":true,"maat":[270,360],"uitgangen":["plein","dak"],"avond":false,"voor":true,"dingen":true}
 }}

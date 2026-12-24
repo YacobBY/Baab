@@ -11,16 +11,18 @@ import base64, html, json, os, sys
 from multiprocessing import Pool
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import effecten, huis, maak, sfeer, stad
+import effecten, huis, maak, sfeer, stad, tuin
 from klank import *
 
 VEL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(maak.UIT, '../../tmp/geluid')
 STEM = -20.0                    # LUFS van een stem
-NIEUW = [n for n, l in effecten.LIJST.items() if l[3].__module__ in ('stad', 'huis')]
-KREUNT = {'poort_open', 'poort_toe', 'deur_titel', 'deur_schuur', 'luik_open', 'lucifer', 'vuur_aan'}          # krakend hout en vuur zijn een reeks tikjes, dus daar horen sprongen in de golf
-L = stad.LETTER
+NIEUW = [n for n, l in effecten.LIJST.items() if l[3].__module__ in ('stad', 'huis', 'tuin')]
+KREUNT = {'poort_open', 'poort_toe', 'deur_titel', 'deur_schuur', 'luik_open', 'lucifer', 'vuur_aan', 'groeit', 'plop_los', 'klimop_valt', 'vuur_uit'}          # krakend hout en vuur zijn een reeks tikjes, dus daar horen sprongen in de golf
+L = {**stad.LETTER, **tuin.LETTER}
+VERHAAL_2 = {'heuvel', 'tuin', 'vuurtje'}          # deze lagen, en alles uit tuin.py
+GRENS = {1: 650e3, 2: 400e3}          # bytes per verhaal: in 1 zonder de lagen, in 2 met. Elk verhaal is een eigen pakket
 # Wat er te horen moet zijn: (s na het begin, noot)
-NOTEN = {**{'letter_' + n: [(0.11 if n == 'raa' else 0, m)] for n, m in L.items()}, 'lichtje_land': [(0.095, stad.G6)],
+NOTEN = {**{'letter_' + n: [({'raa': 0.11, 'daal': 0.15}.get(n, 0), m)] for n, m in L.items()}, 'lichtje_land': [(0.095, stad.G6)],
     **{n: [(bij + tel * sum(l for _, l in noten[:i]), m) for i, (m, _) in enumerate(noten)] for n, (bij, tel, noten) in stad.WIJS.items()}}
 fouten = []
 def eis(ja, tekst):
@@ -57,6 +59,8 @@ def meet(w):
     if naam in NIEUW: teken(m, x)
     return m
 
+def verhaal(m): return 2 if m['naam'] in VERHAAL_2 or m['soort'] != 'sfeer' and effecten.LIJST[m['naam']][3].__module__ == 'tuin' else 1
+
 def teken(m, x):
     """De golf, en eronder wat er op welke hoogte klinkt; tussen de stippellijnen is een oor het gevoeligst."""
     fig, (a, b) = plt.subplots(2, 1, figsize=(6.4, 3.6), height_ratios=(1, 3), sharex=True); t = np.arange(len(x)) / HZ; a.plot(t, x, lw=0.4, color='#2f6f8f'); a.set_ylim(-0.5, 0.5); a.axis('off')
@@ -76,7 +80,8 @@ def vel(alles):
         beeld = '<img alt="" src="data:image/png;base64,%s">' % bin_('%s/%s.png' % (VEL, m['pad'])) if m['naam'] in NIEUW else ''
         return '<div class="kaart"><b>%s</b> <small>%s, %.2f s</small><br>%s<audio id="%s" controls preload="none" src="data:audio/ogg;base64,%s"></audio>%s</div>' % (m['pad'], m['soort'], m['duur'], html.escape(m['uitleg']), m['pad'], bin_(os.path.join(maak.UIT, m['pad'] + '.ogg')), beeld)
     rij = ''.join('<tr><td>%s<td>%s<td>%.2f<td>%.1f<td>%s<td>%s<td>%.0f<td>%.0f' % (m['pad'], m['soort'], m['duur'], m['luid'], *('%.1f' % m[k] if k in m else '' for k in ('telefoon', 'schel')), m['begin'], m['eind']) for m in alles)
-    woorden = {'het begin van het liedje': 'alif baa noen raa', 'baab': 'baa alif baa', 'naab': 'noen alif baa', 'naar': 'noen alif raa', 'ranaa': 'raa noen alif', 'baabaa': 'baa alif baa alif'}
+    woorden = {'het begin van het liedje': 'alif baa noen raa', 'en hoe het verder gaat': 'taa jaa waaw daal', 'alle acht, zoals aan het eind van een hoofdstukje': 'baa alif noen raa taa waaw daal jaa', 'toet': 'taa waaw taa', 'banaat': 'baa noen alif taa',
+        'nabaat': 'noen baa alif taa', 'daar': 'daal alif raa', 'noeraa': 'noen waaw raa alif', 'jad': 'jaa daal', 'jaaraa': 'jaa alif raa alif', 'baried': 'baa raa jaa daal', 'noer': 'noen waaw raa', 'baab': 'baa alif baa', 'naab': 'noen alif baa', 'naar': 'noen alif raa', 'ranaa': 'raa noen alif', 'baabaa': 'baa alif baa alif'}
     knop = lambda tekst, wat: '<button onclick="speel(%s)">%s</button> ' % (html.escape(json.dumps(wat)), tekst)          # wat = [[geluid, wanneer in s, hoe hard (0 tot 1)], ...]
     samen = ''.join(knop(w, [['letter_' + n, 0.42 * i] for i, n in enumerate(l.split())]) for w, l in woorden.items())
     # onder een stem zakt al het andere tot 0,4 (ONDER_STEM in kern/geluid.gd), en de toeter en het roepbord krijgen daar 6 dB bij: samen 0,8. Ze beginnen op de klinker (KLINKER_S). Een laag speelt altijd al zachter
@@ -84,13 +89,13 @@ def vel(alles):
     erbij = ''.join(knop(t, [['stem_' + n, 0, 1], [g, 0.1, 0.8]]) for t, g, n in (('de toeter, kort', 'toeter_kort', 'stuk_ra'), ('de toeter, lang', 'toeter_lang', 'stuk_naa'), ('het roepbord', 'roepbord_dreun', 'woord_baabaa')) if os.path.exists(stemmen['stem_' + n]))
     erbij += ''.join(knop('op de achtergrond: ' + n, [['sfeer/' + n, 0, zacht]]) for n in sfeer.LIJST); los = ''.join('<audio id="%s" preload="none" src="data:audio/ogg;base64,%s"></audio>' % (n, bin_(q)) for n, q in stemmen.items() if os.path.exists(q))
     uit = {w: {n for n, l in effecten.LIJST.items() if l[3].__module__ == w} for w in ('huis', 'stad')}
-    groep = lambda m: 0 if m['naam'] in uit['huis'] or m['soort'] == 'sfeer' and m['naam'] != 'zee' else 1 if m['naam'] in uit['stad'] else 2
+    groep = lambda m: 0 if verhaal(m) == 2 else 1 if m['naam'] in uit['huis'] or m['soort'] == 'sfeer' and m['naam'] != 'zee' else 2 if m['naam'] in uit['stad'] else 3
     with open(VEL + '/luister.html', 'w') as f:
         f.write('<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Het geluid van Baab</title><style>%s</style><h1>Het geluid van Baab</h1>' % STIJL
             + '<p>Alles is uitgerekend en nagemeten. Of het <b>mooi</b> is kon nog niemand horen: luister liefst op een telefoon, op gewone sterkte. Hoor je wat het moet zijn? Is iets te hard, te scherp of eng?</p>'
             + '<h2>De letters na elkaar, en de film</h2><p>%s</p><p>%s%s</p>' % (samen, knop('de film van het begin (28 tellen)', list(stad.FILM.items())), knop('stil', []))
             + '<h2>Zoals het in het spel klinkt</h2><p>Met de stem erbij, en de lagen zo zacht als op hun plek.</p><p>%s%s</p>%s' % (erbij, knop('stil', []), los)
-            + '<h2>Het plein, de werkplaats, het dak en de nacht</h2><div class="vak">%s</div><h2>De stad en de film</h2><div class="vak">%s</div><h2>Uit Leesspel</h2><div class="vak">%s</div>' % tuple(''.join(kaart(m) for m in alles if groep(m) == q) for q in range(3))
+            + '<h2>Verhaal 2: de heuvel, de tuin en het tuinhuis</h2><div class="vak">%s</div><h2>Het plein, de werkplaats, het dak en de nacht</h2><div class="vak">%s</div><h2>De stad en de film</h2><div class="vak">%s</div><h2>Uit Leesspel</h2><div class="vak">%s</div>' % tuple(''.join(kaart(m) for m in alles if groep(m) == q) for q in range(4))
             + '<h2>Gemeten</h2><table><tr><th>geluid<th>soort<th>s<th>LUFS<th>telefoon (dB)<th>schel (dB, onder 1)<th>begin (dB)<th>eind (dB)%s</table>' % rij
             + '<script>let bezig = []; function speel(wat) { bezig.forEach((b) => { clearTimeout(b.t); b.pause(); }); bezig = wat.map(([n, s, v]) => { const a = document.getElementById(n).cloneNode(); a.volume = v ?? 1; a.t = setTimeout(() => a.play(), s * 1000); return a; }); }</script>')
 
@@ -101,7 +106,8 @@ if __name__ == '__main__':
         fouten += m['fout']
         print('%-15s %-6s %5.2f s %6.1f LUFS  begin %4.0f eind %4.0f dB' % (m['pad'], m['soort'], m['duur'], m['luid'], m['begin'], m['eind']) + ('  telefoon %5.1f  schel %5.1f  sprong %4.1f' % (m['telefoon'], m['schel'], m['sprong']) if 'schel' in m else '  naad %+.1f' % m['naad'])
             + ('  %d tikjes van %.2f tot %.2f s' % (len(m['knik']), m['knik'][0], m['knik'][-1]) if len(m['knik']) else '') + ''.join('  noot %d %+.0f cent (%+.0f dB)' % q[1:] for q in m.get('noten', [])))
-    klein = sum(os.path.getsize(os.path.join(maak.UIT, m['pad'] + '.ogg')) for m in alles if m['soort'] != 'sfeer'); eis(klein < 650e3, 'zonder de lagen %.0f kB, meer dan 650' % (klein / 1e3)); vel(alles)
-    print('%d geluiden, zonder de lagen %.0f kB; luistervel: %s/luister.html' % (len(alles), klein / 1e3, VEL))
+    groot = {nr: sum(os.path.getsize(os.path.join(maak.UIT, m['pad'] + '.ogg')) for m in alles if verhaal(m) == nr and (nr > 1 or m['soort'] != 'sfeer')) for nr in GRENS}
+    for nr, b in groot.items(): eis(b < GRENS[nr], 'verhaal %d heeft %.0f kB, meer dan %.0f' % (nr, b / 1e3, GRENS[nr] / 1e3))
+    vel(alles); print('%d geluiden; verhaal 1 %.0f kB zonder de lagen, verhaal 2 %.0f kB met; luistervel: %s/luister.html' % (len(alles), groot[1] / 1e3, groot[2] / 1e3, VEL))
     for f in fouten: print('FOUT', f)
     print('GELUID FOUT' if fouten else 'GELUID GOED'); sys.exit(bool(fouten))

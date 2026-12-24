@@ -47,7 +47,7 @@ func gegevens() -> Dictionary:
 	}
 	g["ook"] = {"nabil@kruk/rust": "kruk", "nabil@kruk/praatB": "kruk", "nabil@kruk/praat": "kruk_praatA", "nabil@kruk/wuif": "kruk_wuifA"}
 	for h: String in g["eigen"]: if h.begins_with("kruk_"): g["ook"]["nabil@kruk/" + h.trim_prefix("kruk_")] = h
-	g["los"] = {"slurfje": {}, "slurfje_mand": {}, "slurfje_kussens": {}}                                # voor onderdelen/figuren.gd
+	g["los"] = {"slurfje": {}, "slurfje_mand": {}, "slurfje_kussens": {}, "petje": {}}                   # voor onderdelen/figuren.gd en figuren2.gd
 	for h: String in ["gluurt", "gluurt_pakt"]: g["los"].merge({h: {"oor": "perk"}, h + "_knipper": {"oor": "perk", "oog": 3}, h + "_blij": {"oor": "perk", "oog": 1}, h + "_praat": {"oor": "vooruit"}, h + "_blij_praat": {"oor": "vooruit", "oog": 1}})
 	g["alleen_voor"] = ["verlegenA", "verlegenB", "kruk_knipper", "kruk_kijk", "kruk_praatA", "kruk_wuifA", "kruk_wuifB", "kruk_pakt"]
 	return g
@@ -73,7 +73,11 @@ func plaat(naam: String, rot: int) -> Art.Plaat:
 	return _teken(m["zicht"][0], 0, rot == 2)
 
 func model() -> void:
-	if str(p["naam"]).begins_with("gluurt"):          # alleen zijn hoofd, recht van voren (onderdelen/figuren.gd)
+	if p["naam"] == "petje":                          # alleen zijn pet, van opzij en met de klep naar rechts: zo loopt hij achter een muur langs (onderdelen/figuren2.gd)
+		_T = Transform3D(Basis(Vector3(1, 0, -1).normalized(), -0.62) * Basis(Vector3.UP, PI / 4.0 - 0.20), Vector3.ZERO) * Transform3D(Basis.IDENTITY, Vector3(-21.6, -20.0, -7.5))
+		_hoed()
+		Zet.zonder_kop(self)
+	elif str(p["naam"]).begins_with("gluurt"):        # alleen zijn hoofd, recht van voren (onderdelen/figuren.gd)
 		_wijs("rug", Vector3.ZERO)
 		_kop(Transform3D(Basis.IDENTITY, Vector3(-4.0, 0, -7.5)), 0.0)
 		Zet.om(self, Transform3D(Basis(Vector3.UP, 0.34 - PI / 4.0), Vector3.ZERO))

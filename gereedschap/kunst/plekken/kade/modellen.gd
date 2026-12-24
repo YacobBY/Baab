@@ -26,7 +26,7 @@ static func tabel() -> Dictionary:
 	return {"poorthuis": poorthuis, "stadsmuur": stadsmuur, "poort": poort, "bord": bord, "toren": Toren.toren, "torenrots": Toren.rots,
 		"sloep": Plat.sloep, "paal": Plat.paal, "torenlamp": Toren.lamp, "zwerm": Toren.zwerm, "schildpad": Toren.schildpad,
 		"meeuw": meeuw, "krab": krab, "kist": kist, "dichte_kist": dichte_kist, "kruk": kruk, "pet": Plat.pet, "bloempol_roze": bloempol_roze, "tak": Plat.tak,
-		"niets": niets, "krukbord": krukbord, "heuveldeur": Plat.heuveldeur}
+		"niets": niets, "krukbord": krukbord, "heuveldeur": Plat.heuveldeur, "bankje": bankje, "schildpad_lager": Toren.schildpad_lager}
 
 # ------------------------------------------------------------------ de muur en de poort
 
@@ -267,6 +267,36 @@ static func kruk(_p := {}) -> Array:
 	Vorm.cil(v, 0, 10, 0, 6.8, 1, HOUT[2])
 	for q in v: if q["y"] == 10 and Vector2(q["x"], q["z"]).length() < 5.6: q["k"] = HOUT[1] if posmod(int(q["x"]) - int(q["z"]), 6) else HOUT[2]
 	return v
+
+## Het bankje van Noera en Yara, dat zolang bij Nabil blijft: hout, met een gele en een blauwe plank. Het staat met zijn rug naar de muur, net als zijn kruk.
+const PLANK := {"geel": [Color("#FFE08A"), Color("#F2C04F"), Color("#D59B43")], "blauw": [Color("#8FBDE6"), Color("#5C8FCB"), Color("#4672A8")]}
+static func bankje(_p := {}) -> Art.Plaat:
+	const LANG := 23
+	var v: Array = []
+	for x: int in [2, LANG - 4]:                              # twee zijkanten: poten, en een stijl voor de rug
+		Vorm.bx(v, x, 0, 8, 2, 8, 2, HOUT[4])
+		Vorm.bx(v, x, 0, 0, 2, 20, 2, HOUT[4])
+		Vorm.bx(v, x, 6, 2, 2, 2, 6, HOUT[5])
+	for i in 3: Vorm.bx(v, 0, 8, 1 + i * 3, LANG, 1, 2, HOUT[1 if i % 2 else 2])      # de zitting: drie latten
+	Vorm.bx(v, 0, 11, 1, LANG, 3, 1, PLANK["blauw"][1])       # de rug: een gele plank boven een blauwe
+	Vorm.bx(v, 0, 16, 1, LANG, 3, 1, PLANK["geel"][1])
+	return _met_schaduw(Vorm.draai(v))
+
+## Iets dat er pas later staat neemt zijn schaduw zelf mee: de grond is dan al gebakken. Ze valt zoals bij alles op de kade (SCHADUW_X en SCHADUW_Z in kern/plekbouw.gd).
+const GRONDSCHADUW := Color("#5c4d8552")
+static func _met_schaduw(v: Array) -> Art.Plaat:
+	var pl := Art.bak(v)
+	var plek := {}
+	for q: Dictionary in v:
+		var x := roundi(q["x"] - 0.14 * (q["y"] + 1.0))
+		var z := roundi(q["z"] + 0.36 * (q["y"] + 1.0))
+		for r: Array in [[-1, 0], [0, 0], [-2, 1], [-1, 1], [0, 1], [1, 1]]: plek[Vector2i((x - z) * 2 + r[0], x + z + r[1])] = true
+	var om := Rect2i(pl.dx, pl.dy, pl.img.get_width(), pl.img.get_height())
+	for q: Vector2i in plek: om = om.merge(Rect2i(q, Vector2i.ONE))
+	var img := Image.create_empty(om.size.x, om.size.y, false, Image.FORMAT_RGBA8)
+	for q: Vector2i in plek: img.set_pixelv(q - om.position, GRONDSCHADUW)
+	img.blit_rect_mask(pl.img, pl.img, Rect2i(Vector2i.ZERO, pl.img.get_size()), Vector2i(pl.dx, pl.dy) - om.position)
+	return Art.Plaat.new(img, om.position.x, om.position.y)
 
 ## De dichte kist erachter.
 static func dichte_kist(_p := {}) -> Array:
