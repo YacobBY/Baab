@@ -8,7 +8,7 @@ Het is het zusje van [Leesspel](https://github.com/YacobBY/Leesspel), en leent d
 
 **[Speel het eerste hoofdstukje](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Het is de kade: Baa, Alif en het woord بَاب, ongeveer vier minuten.
 
-**Dit is een probeerversie (23 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). De andere vier hoofdstukjes van het eerste verhaal zijn uitgeschreven, en nog niet gebouwd.
+**Dit is een probeerversie (24 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). De andere vier hoofdstukjes van het eerste verhaal zijn uitgeschreven, en nog niet gebouwd.
 
 ![de kade, het schrijven, het bord en wat er achter de poort staat](docs/beeld/hoofdstuk1.png)
 
@@ -54,7 +54,7 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 - **Nooit fout.** Een puntje te veel is een andere letter, en die komt even hallo zeggen.
 - **Voor een kind voor wie alles nieuw is:** geen letter, en ook geen Arabisch thuis.
 - **Ook tijdens het laden is er iets te doen.** Lichtjes zweven door de nacht; tik er een aan, en het vliegt naar zijn letter. En is het spel er, dan gaat de deur meteen open.
-- **Klassiek Arabisch, in één stem.** Stip zegt alles, ook de letters en de woorden, met een computerstem. Haar Arabisch is klassiek uitgesproken, zonder Nederlands accent, en elke klank is nagekeken door luisterprogramma's die op klassieke voordracht en op schoolarabisch geleerd zijn (`spel/stem/LEESMIJ.md`). De eigenaar koos dit zelf, op 23 december 2026. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
+- **Klassiek Arabisch, in één stem.** Stip zegt alles, ook de letters en de woorden, met een computerstem. Haar Arabisch is klassiek uitgesproken, zonder Nederlands accent, en elke klank is nagekeken door luisterprogramma's die op klassieke voordracht en op schoolarabisch geleerd zijn (`spel/stem/LEESMIJ.md`). De eigenaar koos deze stem zelf, op 23 december 2026. Een dag later koos hij voor de losse letters de versie waarin je aan het eind van *baa'* en *taa'* het hikje goed hoort. Er zit geen opname van YouTube in het spel. (Het model waarmee het oor luistert is door zijn makers getraind op vrije YouTube-filmpjes.)
 - **Een eigen project, met een eigen verhaal.** Er is veel geleend van Leesspel, maar het is geen vertaling.
 
 ## Licentie
