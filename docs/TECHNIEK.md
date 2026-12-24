@@ -34,15 +34,35 @@ Gemeten op 24 december 2026 met `gereedschap/spel/meet.mjs`, in Chromium op een 
 | 3 MB, en vier keer zo traag | 8,4 | 9,9 | 8,7 |
 | 10 MB, en vier keer zo traag | 7,1 | 7,6 | 6,9 |
 
-Van de tik op de deur tot het kind binnen is duurt het in alle drie even lang: 3,8 tellen, en dat is Stip die hallo zegt en de deur die opengaat. Het tweede pakket is er een paar tellen na het beginscherm; een kind heeft het pas nodig als hoofdstukje 1 uit is. Zonder grafische kaart (`BAAB_KAART=nee`) duurt alles een halve tot anderhalve tel langer, met dezelfde verschillen. Met een processor die vier keer zo traag is gaat meer dan de helft van de tijd naar de motor en het inlezen van de scripts, en die worden er met elk hoofdstukje wat meer. Wat hoofdstukje 1 niet nodig heeft laadt daarom pas daarna (`DAARNA` in `hoofd.gd`).
+Van de tik op de deur tot het kind binnen is duurt het in alle drie even lang: 3,8 tellen, en dat is Stip die hallo zegt en de deur die opengaat. Het tweede pakket is er een paar tellen na het beginscherm; een kind heeft het pas nodig als hoofdstukje 1 uit is. Zonder grafische kaart (`BAAB_KAART=nee`) duurt alles een halve tot anderhalve tel langer, met dezelfde verschillen. Met een processor die vier keer zo traag is gaat meer dan de helft van de tijd naar de motor en het inlezen van de scripts, en die worden er met elk hoofdstukje wat meer. Wat hoofdstukje 1 niet nodig heeft laadt daarom pas daarna (`DAARNA` in `hoofd.gd`). En sinds deze meting komen ook de letters en het bord van hoofdstukje 1 pas als het beginscherm er al staat (`EERST_KLAAR`).
 
-**Haperen.** Het hele verhaal achter elkaar gespeeld, veertien minuten, vier keer zo traag: een beeld duurt gewoonlijk 17 ms, en 1 op de 100 langer dan 29. Negentien beelden duurden langer dan 80 ms. Vier daarvan zie je niet, want dan is het doek dicht. Vijf zijn er aan het eind van een hoofdstukje, als het volgende wordt klaargezet: hoogstens 0,28 tel, een halve tel nadat de knoppen er staan. De andere tien zijn het moment dat er een tekenvlak opengaat of een letter wakker wordt: hoogstens 0,13 tel. De nacht op het dak hapert niet, en de toeter ook niet meer. Wat er te herstellen was:
+Hoeveel de pagina zelf rekent tot het beginscherm er staat hangt niet af van de lijn, en ook niet van wat de computer verder doet (`meet.mjs laden`, bij "rekent"): 1,88 tel voor de uitgave van 24 december, 2,11 met alles in een pakket, 2,06 in twee pakketten, en nu 1,92. Reken voor een trage telefoon vier keer zoveel.
+
+**Haperen.** Het hele verhaal achter elkaar gespeeld, veertien minuten, vier keer zo traag: een beeld duurt gewoonlijk 17 ms, en 1 op de 100 langer dan 29. Negentien beelden duurden langer dan 80 ms. Vier daarvan zie je niet, want dan is het doek dicht. Vijf zijn er aan het eind van een hoofdstukje, als het volgende wordt klaargezet: hoogstens 0,28 tel, een halve tel nadat de knoppen er staan. Tikt een kind al op verder voor dat klaar is, dan duurt het inlezen een halve tel aan een stuk; daar gaat sindsdien eerst het doek voor dicht (`_doek_voor` in `hoofd.gd`). De andere tien zijn het moment dat er een tekenvlak opengaat of een letter wakker wordt: hoogstens 0,13 tel. De nacht op het dak hapert niet, en de toeter ook niet meer. Wat er te herstellen was:
 - **Een letter met ogen werd elke keer opnieuw uitgerekend,** ook als hij al was klaargezet: 13 ms op een computer, en ruim een tiende tel op een trage telefoon. Dat gaf een hik bij het wekken van de letters, en als ze aan het eind zwaaien. Nu gebeurt het een keer per letter en maat (`letterfiguur.gd`).
 - **Een zin die begint** kost 3 tot 4 ms, en 10 tot 14 ms op een toestel dat vier keer zo traag is.
 - **Meten kost zelf ook tijd.** De proefspeler vraagt steeds hoe het ervoor staat, en dat duurt vier keer vertraagd elke keer 10 ms. Een debug-bouw is zelf ook trager: meet met een gewone. En kijk of de computer niet te druk is, want dan lijkt alles te haperen.
 
 **Geheugen.** Chromium gebruikt 240 MB bij het beginscherm, en 320 na alle vijf de hoofdstukjes achter elkaar. Het spel zelf gaat daarin van 38 naar 59, en zijn beeld van 38 naar 77. Luistert het oor mee, dan komt er 130 tot 240 MB bij. Een telefoon met 3 GB zou dat moeten kunnen hebben, maar op een echte is het niet geprobeerd. Het groeit niet door: een kind dat 160 keer een plek op liep gebruikte daarna precies evenveel, en wie na het eind hoofdstukje 3 nog eens speelt ook.
 - **Elke maat letters kost vier MB.** Voor elke maat van een lettertype maakt de motor een eigen vel (op een telefoon 1024 x 1024, in het gewone geheugen en nog eens in de grafische kaart), en dat gaat nooit meer weg. Een hokje dat oplicht en de klank uit de toeter groeiden, en kwamen zo door tien tot vijftien maten heen: samen 30 MB in het gewone geheugen en 27 MB aan beeld, en elk nieuw vel gaf een hik. Laat een lettermaat dus nooit meelopen met een beweging: teken op een vaste maat, en laat het vlak groeien (`draw_set_transform`; `MATEN` in `bord.gd`).
+
+## Hoe het scherm verdeeld is
+Een telefoon van nu is ruim twee keer zo lang als breed. De plek vult de breedte, en eerst kreeg de balk onderin alles wat er dan nog over was: veel leeg papier, om een kleine ballon. Op 24 december 2026 zijn er drie verdelingen in het spel zelf getekend en naast elkaar gelegd: alles in de balk groter, alleen meer plek, en van allebei wat. Dat laatste is het geworden. Is alleen de balk groter, dan blijft er toch papier over, en het tekenvlak net zo klein; is er alleen meer plek, dan blijven de letters in de ballon zo klein als ze waren.
+
+| op 390 x 844, in eenheden (het scherm is dan 360 x 779) | eerst | nu |
+|---|---|---|
+| de balk | 299 hoog, 38 % van het scherm | 216 hoog, 28 % |
+| de plek | 480 hoog | 563 hoog: 62 kunstpixels lucht of muur erbij |
+| het tekenvlak | 344 x 352 | 344 x 398 |
+| de letters in de ballon | 22, en 38 als er staat hoe je iets zegt | 30, en 46 |
+| de ballon | 254 x 94 | 344 x 93 |
+| het hoofd van wie praat | 88 x 88 | 117 x 117: een beeldpunt is nu net zo groot als een van de plek |
+| de twee knoppen | 48 x 48 | 54 x 54 |
+
+- **Met de adresbalk van de browser erbij** is zo'n telefoon korter (412 x 784 is 360 x 685). Dan krijgt de balk alles wat er over is, en blijft de plek zoals ze was. Vanaf 698 hoog komt er lucht bij. Met een cameragat en een veegbalk is dat op 390 x 844 nog 39 kunstpixels.
+- **Een korte telefoon en een tablet** houden de verdeling die ze hadden. Op 360 x 640 zijn alleen de letters groter: 26 in plaats van 22, als de zin zo past. Op een tablet 30 in plaats van 25, en daar is ook het hoofd 117.
+- **De Arabische letter achter Andika** (voor een woord in een ballon) maakt elke regel van een Label 2,07 keer zo hoog als de letter in plaats van 1,44, ook als er geen Arabisch in staat. Daardoor pasten er geen twee regels van 26 in de ballon. Een `FontVariation` met een negatieve `SPACING_TOP` en `SPACING_BOTTOM` haalt dat er weer af (`Paneel._zet_letters`).
+- **De lucht erboven** is een eigen plaat van 270 x 120 per plek, 0,5 tot 1,3 kB. Aan de platen die er al waren veranderde niets.
 
 ## Letters op het scherm
 **In het spel** is het Arabisch `spel/letters/Bordletter-Bold.ttf`. Dat is Scheherazade New (SIL, OFL), vet en ingekort door `gereedschap/letters/letters.py`; "Scheherazade" en "SIL" zijn voorbehouden namen, dus die versie heet anders. Vet, omdat dun op een donker bord wegvalt. De Latijnse regel is Andika, de leesletter van Leesspel, van dezelfde makers.
@@ -137,7 +157,7 @@ Zonder de kaartjes als verwachting was het maar 36 en 39 %: geef dus altijd mee 
 | vier portretten | 88 x 97 | 7 gevoelens | 44 kB | 38 kB |
 | de losse platen | | 24 | 14 kB | 12 kB |
 
-Ter vergelijking: het konijn is 49 x 58 en Stip 39 x 41. Samen, met hun `.json`, is het 489 kB in git. Het gaat mee met het spel, en het eerste bezoek wordt er ongeveer 0,4 MB groter van; in het geheugen komt een vel pas als die figuur in beeld komt.
+Ter vergelijking: het konijn is 49 x 58 en Stip 39 x 41. Samen, met hun `.json`, is het 489 kB in git. Ze zitten in het tweede pakket: het eerste bezoek wordt er niet groter van. In het geheugen komt een vel pas als die figuur in beeld komt.
 - **Een vel met hoogstens 256 kleuren** wordt als png met een vast palet bewaard. Dat verandert geen beeldpunt, en scheelt ruim een kwart (de olifant: van 136 naar 100 kB).
 - **Een dier van Leesspel in dit spel zetten** kan nu met een klein bestand dat ervan erft. Nagekeken: 112 platen van de muis en 120 van het konijn kwamen er zo precies uit als ze al in het spel zaten, en van de poes, het konijn en de muis van Leesspel veranderde er door dit werk op 464 platen geen beeldpunt.
 - **Bakken** duurt 25 tot 45 tellen per figuur, alles naast elkaar een halve minuut. Een paar houdingen bekijken zonder te bakken duurt er twee (`keur.sh dier rana gaapt zit`).
@@ -241,27 +261,47 @@ Gespeeld op 24 december 2026 met een nagedaan kind (`gereedschap/spel/speel.mjs`
 
 | het nagedane kind | 1 | 2 | 3 | 4 | 5 | samen |
 |---|---|---|---|---|---|---|
-| alles lukt meteen | 2:16 | 2:36 | 2:48 | 2:38 | 2:30 | 12:47 |
-| het zegt niets | 2:24 | 3:01 | 3:14 | 3:07 | 2:54 | 14:40 |
-| er is geen microfoon | 2:31 | 3:10 | 3:34 | 3:19 | 3:04 | 15:37 |
-| het doet steeds eerst iets anders | 2:46 | 3:18 | 3:37 | 3:20 | 3:00 | 16:02 |
+| alles lukt meteen | 2:20 | 2:50 | 3:04 | 3:02 | 2:41 | 13:58 |
+| het zegt niets | 2:28 | 3:17 | 3:34 | 3:34 | 3:09 | 16:02 |
+| er is geen microfoon | 2:35 | 3:26 | 3:42 | 3:46 | 3:18 | 16:46 |
+| het doet steeds eerst iets anders | 2:50 | 3:46 | 3:59 | 3:47 | 3:13 | 17:36 |
+| zo lang kijkt het hoogstens achter elkaar toe, zonder zelf iets te doen | 0:37 | 0:18 | 0:20 | 0:19 | 0:18 | |
 
-Alle vijf achter elkaar (`--verder`), met de slotvellen ertussen, duurt 13:05 als alles lukt. Bij hoofdstukje 1 zit de film erin, 25 tellen. Als alles lukt is het spel zelf per hoofdstukje 1:47 tot 2:19 bezig (praten, lopen, iets laten zien), en het kind maar 0:21 tot 0:43. Een echt kind kijkt eerst, en schrijft rustiger. Doet het vier keer zo lang over zijn deel, dan duurt een hoofdstukje 3:20 tot 4:44. Vandaar de "vier tot vijf minuten" in de andere documenten: dat is een schatting, tot er een kind mee speelt.
+Alle vijf achter elkaar (`--verder`), met de slotvellen ertussen, duurt 14:15 als alles lukt. Bij hoofdstukje 1 zit de film erin, 25 tellen: daar is ook het langste stuk alleen kijken. (Voor er in 2 tot en met 5 kleine tikken bij kwamen was dat in 4 nog 42 tellen, en in 5 28.) Als alles lukt is het spel zelf per hoofdstukje 1:56 tot 2:33 bezig (praten, lopen, iets laten zien), en het kind maar 0:22 tot 0:50. Een echt kind kijkt eerst, en schrijft rustiger. Doet het vier keer zo lang over zijn deel, dan duurt een hoofdstukje 3:25 tot 5:32. Het langst is dan 4: daar schrijft het het meest. Vandaar de "vier tot vijf minuten" in de andere documenten: dat is een schatting, tot er een kind mee speelt.
 
 ## Een plek met lucht om in te schrijven
-Op het dak schrijft het kind in de lucht van de plek zelf. Op een tablet ligt de balk met de tas over de onderkant, en dan schuift het toneel een stukje omhoog: er valt dus lucht weg. Zoveel blijft er over (gemeten op 24 december 2026, met `lucht` uit `spel/plekken/dak/dak.json`; `test_dak.gd` bewaakt het):
+Op het dak schrijft het kind in de lucht van de plek zelf. Op een tablet ligt de balk met de tas over de onderkant, en dan schuift het toneel een stukje omhoog: er valt dus lucht weg. Op een lange telefoon staat het juist lager, met meer lucht erboven. Zoveel is er (gemeten op 24 december 2026, met `lucht` uit `spel/plekken/dak/dak.json`; `test_dak.gd` en `test_balk.gd` bewaken het):
 
 | scherm, in eenheden | het toneel schuift | lucht zonder iets erin |
 |---|---|---|
 | telefoon 360 x 640 | niet | 256 x 240 |
-| telefoon 390 x 844 | niet | 277 x 260 |
-| tablet 480 x 640 | 52 kunstpixels | 341 x 227 |
-| tablet 540 x 720 | 41 | 384 x 278 |
-| tablet 600 x 800 | 32 | 427 x 329 |
+| telefoon 360 x 779 (dat is 390 x 844) | 62 kunstpixels omlaag | 256 x 323 |
+| tablet 480 x 640 | 52 omhoog | 341 x 227 |
+| tablet 540 x 720 | 41 omhoog | 384 x 278 |
+| tablet 600 x 800 | 32 omhoog | 427 x 329 |
 
-Naast deze lucht is er nog wat lucht boven de toren en de heuvel; het vlak om op te schrijven mag dus breder zijn dan de letter. Een cameragat gaat er nog af. Het hele dak, met twee lichten, is 64 kB.
+Naast deze lucht is er nog wat lucht boven de toren en de heuvel; het vlak om op te schrijven mag dus breder zijn dan de letter. Een cameragat gaat er nog af. Het hele dak, met twee lichten en de lucht erboven, is 67 kB.
 
 **'s Nachts kost elk ding meer.** Overdag tekent het dak net zo vlot als de kade. 's Nachts gaat elke pixel van een los ding door `avond.gdshader`, en die vergelijkt hem met veertien lampkleuren. In een browser zonder grafische kaart (390 x 844, op een computer die ook ander werk deed) kostte een beeld 35 ms met dat lusje, en 21 ms zonder. De meeste pixels kun je er vooraf uithalen: elke lampkleur heeft meer dan 0.80 rood, en minstens 0.14 meer rood dan blauw. Dan is het 24 ms, en er verandert geen beeldpunt. Ook een plaat over de hele lucht kost tijd en ruimte, al staat er bijna niets op. Daarom is elke ster die twinkelt een eigen ding van drie bij drie.
 
 ## Ondertitels
 Maak ze nooit met de hand. `gereedschap/woorden/arabisch.py` haalt uit een woord met klinkertekens de letters, de vorm van elke letter, de Nederlandse schrijfwijze (heel, of per hokje) en wat er aan tekens mist. `spel.py` ernaast maakt er de borden van het spel mee, en stopt bij een letter of een teken dat nog niet aan de beurt is geweest.
+
+## Geprobeerd het stuk te krijgen
+Op 24 december 2026 hebben nagedane kinderen, broertjes en telefoons geprobeerd het hele eerste verhaal stuk te krijgen. Wat er stukging is hersteld, en heeft een proef of een regel in `stukmaken.py`. Zo is het nu, in Chromium en in de proeven:
+
+| wat | hoe vaak | hoe het afloopt |
+|---|---|---|
+| een bewaard spel van een van de drie vorige uitgaven | 112 bestanden, van elk bewaarpunt | alles is er nog, en het kind kan door naar hoofdstukje 2 |
+| een half, leeg of vreemd bestand | 244 | het spel begint altijd; alleen het stuk dat niet klopt is weg |
+| weggaan, vanaf elk bewaarpunt op elk beeld | ruim 8000 keer | het verhaal gaat verder waar het was |
+| de bladzijde opnieuw, op willekeurige momenten | 370 keer | er is niets kwijt |
+| een kind dat alles door elkaar doet | 400 in de proeven, ruim 100 in de browser | het komt altijd aan het eind |
+| een haastig kind: tikken voor het beginscherm er goed staat, en binnen een tel van raampje naar raampje | 140 keer | de goede plek, met het geluid dat daarbij hoort |
+| draaien, een telefoontje, een kwartier weg, geen geluid of microfoon meer, twee vingers, een afgebroken veeg, de terugknop, toetsen, de grafische kaart die wegvalt | elk bij 27 soorten beurten | het kind maakt de beurt gewoon af |
+| een scherm van 280 x 653, van 320 x 1024 of van 2560 x 1440, en duizend beelden per tel | elk hoofdstukje | alles is te zien en aan te tikken |
+| twaalf minuten op tafel | op drie plekken | er groeit niets in het geheugen, en Stip blijft helpen |
+
+- **De opslag kan wegvallen.** Een browser mag de verbinding met zijn database dichtdoen. Van Safari op een iPad is bekend dat het gebeurt als een pagina lang uit beeld was. Eerst bewaarde het spel dan tot het herladen niets meer, en niemand merkte het. Nu opent `web/opslag.js` een nieuwe. In WebKit is dat nagedaan door het proces te stoppen waar de opslag in zit: zonder die regels was daarna niets bewaard, met die regels alles. Op een echte iPad is het nog niet gezien.
+- **Een browser die niets mag bewaren.** Zet een groot mens alle cookies dicht, dan zeggen Chrome 148 en Firefox 150 nee tegen de opslag, de kas, de service worker en (Firefox) tegen praten met een ander raam. Eerst begon het spel daar niet: in Firefox bleef het wachtvel hangen, en in Chrome lag er "Het spel komt niet binnen" overheen. Nu speelt het gewoon, maar het weet de volgende keer niets meer. Dat zegt het nog tegen niemand. `bezoek.mjs` kijkt het na.
+- **Niet geprobeerd:** een echte telefoon of tablet, een echt telefoontje, en een echt kind.

@@ -13,7 +13,7 @@ Leesspel is openbaar: https://github.com/YacobBY/Leesspel (ook Godot 4.7.2 in de
 | onderdeel | in Baab | wat ermee gedaan is |
 |---|---|---|
 | De kleine Godot, en hoe je hem bouwt | `gereedschap/godot/` | zo overgenomen. De licentie van Godot (MIT) gaat mee in elke bouw. Zelf bouwen hoeft alleen als je een klasse mist: `weg.txt` zegt wat eruit is |
-| Rondlopen | `spel/schermen/wereld/`, `spel/kern/platen.gd` | bijna zo. Alleen in `wereld.gd` kwamen er ongeveer zestig regels bij, voor de regie. Houd dat klein: dan kun je een nieuwere versie van Leesspel nog overnemen |
+| Rondlopen | `spel/schermen/wereld/`, `spel/kern/platen.gd` | bijna zo. Alleen in `wereld.gd` kwamen er ruim tweehonderd regels bij: voor de regie, voor tikken die goed vallen, voor de grote letter die voor niemand mag staan, en voor de lucht boven de plek op een lange telefoon. Houd dat klein: dan kun je een nieuwere versie van Leesspel nog overnemen |
 | Stijl, knoppen, ballon, letters | `spel/ui/stijl.gd`, `pixelvak.gd`, `ballon.gd`, `spel/letters/` | bijna zo. De letters (OFL 1.1) hebben geen ā ī ḥ ṣ ʿ: dat worden blokjes. Wil je die laten zien, maak de letter dan opnieuw met `gereedschap/spel/letters.py` van Leesspel |
 | Plekken, dieren en spullen tekenen | `gereedschap/kunst/` | zo, met eigen plekken en onderdelen. Zie hieronder |
 | Drie dieren: konijn, muis, olifant | `spel/beeld/dieren/` | zo. De olifant is er alleen nog voor een dier dat geen eigen vel heeft (`INVAL` in `ui/portret.gd`) |

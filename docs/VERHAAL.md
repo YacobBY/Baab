@@ -13,7 +13,7 @@ Het eerste verhaal van Baab, helemaal uitgeschreven. Wat een kind leert en waaro
 | Woorden | بَاب (baab, deur), نَاب (naab, slagtand), نَار (naar, vuur), رَنَا (ranaa, de naam Rana), بَابَا (baabaa, papa) |
 | Plekken | de kade, het plein, de werkplaats, het dak |
 | Wie | jij (een jong konijn), Stip, Nabil, Baba, Rana; en de vier letters |
-| Hoe lang | vijf hoofdstukjes van vier tot vijf minuten. Dat is geschat. Een nagedaan kind, dat nooit hoeft na te denken, doet er 2:16 tot 2:48 over als alles meteen lukt, en hoogstens 3:37 als het steeds eerst iets anders doet |
+| Hoe lang | vijf hoofdstukjes van vier tot vijf minuten. Dat is geschat. Een nagedaan kind, dat nooit hoeft na te denken, doet er 2:20 tot 3:04 over als alles meteen lukt, en hoogstens 3:59 als het steeds eerst iets anders doet |
 
 ## Zo lees je dit
 
@@ -28,11 +28,11 @@ Het eerste verhaal van Baab, helemaal uitgeschreven. Wat een kind leert en waaro
 
 ### In beeld, op elke plek
 
-Het scherm staat rechtop. De plek vult de bovenste drie kwart; daaronder staan de ballon en de tas. Wie praat staat op de plek zelf, en zijn hoofd staat klein naast de ballon. Zijn de bootjes aan de beurt, dan zoomt het beeld in op de zee, en bollen de zeilen op tot ze zeventig breed zijn (de vier in de laatste nacht: vijftig). Wordt er gelezen, dan zoomt het in op het bord. Naast Stip en jou zijn er nooit meer dan twee dieren in beeld. Klein leven zonder stem (de meeuw, de krab, het schildpadje) telt daarbij niet mee.
+Het scherm staat rechtop. De plek vult ongeveer de bovenste drie kwart; daaronder staan de ballon en de tas. Op een lange telefoon zit er boven de plek nog een stuk lucht of muur. Wie praat staat op de plek zelf, en zijn hoofd staat bij de ballon. Zijn de bootjes aan de beurt, dan zoomt het beeld in op de zee, en bollen de zeilen op tot ze zeventig breed zijn (de vier in de laatste nacht: vijftig). Wordt er gelezen, dan zoomt het in op het bord. Naast Stip en jou zijn er nooit meer dan twee dieren in beeld. Klein leven zonder stem (de meeuw, de krab, het schildpadje) telt daarbij niet mee.
 
 ### Zo gaat roepen, elke keer
 
-Is een letter of een bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip naast de ballon: haar hoofd komt omhoog, en boven haar oren lopen golfjes, meer als je harder roept. (Krijgt ze haar eigen tekenwerk, dan zet ze ook haar oren rechtop en houdt ze een poot achter haar oor.) De regels, en wat het oor als kaartjes meekrijgt, staan in `ONTWERP.md`, hoofdstuk 8. In het kort:
+Is een letter of een bord aan de beurt, dan gaat het oor open. Dat zie je aan Stip bij de ballon: haar hoofd komt omhoog, en boven haar oren lopen golfjes, meer als je harder roept. (Krijgt ze haar eigen tekenwerk, dan zet ze ook haar oren rechtop en houdt ze een poot achter haar oor.) In de ballon blijft intussen staan wat er gevraagd werd, ook als een ander dat deed: vraagt Nabil of jij de bootjes roept, dan staat dat er tot er een komt. De regels, en wat het oor als kaartjes meekrijgt, staan in `ONTWERP.md`, hoofdstuk 8. In het kort:
 
 1. **Alleen een stem telt.** Hoort het oor het goede, of iets dat erop lijkt, dan gebeurt het meteen, en de letter of het bord zegt het zelf nog eens, hard en blij. Zegt het spel zelf iets (ook na een tik), dan is het oor dicht.
 2. **Een stem die het oor niet herkent:** de letter zegt zacht alleen zijn klank ("b…") en wacht nog één keer. De tweede stem telt altijd.
@@ -54,13 +54,15 @@ Alleen bij bootjes kiest het oor: het bootje dat het hoorde vaart binnen. Ze moe
 Staat er een woord klaar, dan staat Stip onder het bord, bij de groene pijl, op een plank aan twee touwen: zo werken bordenschilders. Van daar hupt ze met de letters mee. De hokjes onder het bord bewegen niet. Ze lichten op met de stukjes, en niet met de namen: een naam is iets anders dan wat je daar zegt.
 
 - **Voorgedaan**, bij het allereerste woord (de poort) en bij het eerste bord dat het kind helemaal zelf schreef (het fornuis): elke letter zegt zijn naam terwijl hij oplicht. Dan lichten de stukjes op en zeggen wat ze samen zeggen. Dan is het kind. Blijft het stil, dan gaat het verder zoals hieronder bij *zelf*: na zes tellen de stukjes nog eens, en na nog eens zes het schrijven.
-- **Zelf**, bij alle andere woorden: de letters lichten een voor een op zonder geluid, en het oor is meteen open. Zes tellen niets: de letters zeggen hun naam. Nog eens zes: de stukjes. Nog eens zes: **Stip:** «Schrijf de eerste letter maar.» Die letter stapt uit het woord en blijft daar staan in zijn losse vorm, zoals het kind hem leerde. Het kind schrijft hem zo; dan springt hij terug en maakt zich weer smal, en het bord zegt het woord zelf.
+- **Zelf**, bij alle andere woorden: vroeg er nog niemand om, dan zegt **Stip:** «Nu jij.» De letters lichten een voor een op zonder geluid, en het oor is meteen open. Zes tellen niets: de letters zeggen hun naam. Nog eens zes: de stukjes. Nog eens zes: **Stip:** «Schrijf de eerste letter maar.» Die letter stapt uit het woord en blijft daar staan in zijn losse vorm, zoals het kind hem leerde. Het kind schrijft hem zo; dan springt hij terug en maakt zich weer smal, en het bord zegt het woord zelf.
 
 Leest het kind, dan zegt het bord het hard na en verschijnt boven het bord het plaatje van licht. Wat het bord zegt staat zolang in de ballon van Stip, in de kleur van de hokjes: de naam van elke letter, de stukjes, en dan het hele woord (baab). Zo ook als een letter ergens anders zijn naam of zijn klank zegt. In een ballon lees je zoals op school; onder een bord ga je met het Arabisch mee.
 
 ### Zo gaat een heel bord schrijven
 
 Het ding waar het bord bij hoort fluistert zijn woord in stukjes; een tik herhaalt dat. Het vak dat aan de beurt is licht op. Zes tellen niets: het vak zegt de naam van zijn letter. In hoofdstukje 1 tot en met 3 springt het a-streepje vanzelf op zijn plek, in dezelfde kleur. Vanaf de toeter (hoofdstukje 4) schrijft het kind het zelf, na de letter.
+
+Gaat het kind midden in een bord weg, dan staan de letters die er al waren er straks weer, met hun glas thee. Stond in hoofdstukje 4 het hele woord er al, dan hoeft er niets meer geschreven, en vraagt **Stip** het: «Die ken je allemaal. Lees maar hard!»
 
 ### Zo gaat een andere letter
 
@@ -77,10 +79,11 @@ Het spel kijkt eerst naar de romp en telt dan de puntjes. Een ander aantal is no
 - **Later:** de letter kijkt om de hoek en zegt zijn naam (*Arabisch:* "taa", "jaa", "thaa" of "zaaj"). **Stip:** «Die komt later.» Het gat is weer open.
 - **Zoekt:** zo'n letter bestaat niet. Het lichtje zweeft weer op. **Stip:** «Dat lichtje zoekt nog een plekje.» De tweede keer hupt het zelf naar de goede plek.
 - **Wacht:** er licht niets op. **Stip:** «En zijn lichtje?»
+- **Te klein in de lucht** (hoofdstukje 4 en 5): van ver zie je hem niet. Hij blijft nog even staan, en van de toren komt een lichtje kijken. Halverwege zoekt het rond, het ziet niets, en het gaat weer terug. Dan waait weg wat er stond, en licht de letter op zo groot als hij hoort. **Stip** (hoofdstukje 4): «Zwaai met de letter. Schrijf groot!» **Baba** (hoofdstukje 5): «Schrijf groot!» Begint het kind meteen opnieuw, dan hoeft het daar niet op te wachten.
 
 ### Hints, en als het stil blijft
 
-Een tik op Stip, of op haar ballon, geeft een hint, in drie treden. De eerste zegt op welke plek, de tweede bij wie of wat, en bij de derde hupt Stip ernaartoe en wijst. Bij de derde vraagt ze het ook nog een keer; vroeg er niemand iets, dan zegt ze haar laatste hint weer. Zo blijft een kind dat niet kan lezen het horen. Doet het kind tien tellen niets terwijl het spel op een tik wacht, dan zegt Stip trede 1 vanzelf, na nog eens tien trede 2, en dan hupt ze. De allereerste keer dat het stil blijft zegt ze eerst: «Weet je het niet? Tik op mij.» In het tekenvlak doet het vuurvliegje van Leesspel de streek voor. Een tik op Stip laat het meteen vliegen, en dan zegt ze haar laatste zin nog eens. De hints staan per hoofdstukje in een tabel.
+Een tik op Stip, of op haar ballon, geeft een hint, in drie treden. De eerste zegt op welke plek, de tweede bij wie of wat, en bij de derde hupt Stip ernaartoe en wijst. Bij de derde vraagt ze het ook nog een keer; vroeg er niemand iets, dan zegt ze haar laatste hint weer. Zo blijft een kind dat niet kan lezen het horen. Doet het kind tien tellen niets terwijl het spel op een tik wacht, dan zegt Stip trede 1 vanzelf, na nog eens tien trede 2, en dan hupt ze. De allereerste keer dat het stil blijft zegt ze eerst: «Weet je het niet? Tik op mij.» Op een paar plekken praten de dieren lang met elkaar, en daar doet het kind tussendoor iets kleins: het raam en de deur van Baba, en de kwast (hoofdstukje 2), de kast van Rana (hoofdstukje 3), het luik en de thee (hoofdstukje 4), en de pet boven het muurtje en het briefje (hoofdstukje 5). Doet het daar niets, ook niet nadat Stip het aanwees, dan gebeurt het tien tellen later vanzelf: wie liever toekijkt mist niets. In het tekenvlak doet het vuurvliegje van Leesspel de streek voor. Een tik op Stip laat het meteen vliegen, en dan zegt ze haar laatste zin nog eens. De hints staan per hoofdstukje in een tabel.
 
 ---
 
@@ -187,7 +190,7 @@ Op de borden van de fontein, de bakker en het raam staan echte woorden uit de wo
 | het bankje | Stip gaat er even op zitten en veert meteen weer op |
 | de waslijn | de sokken wapperen |
 | het luik van de bakker | er klinkt gesnurk |
-| het raam, zolang het dicht is | achter het glas zwiept een rosse staart: daar wil iemand naar buiten |
+| het raam, zolang het dicht is | achter het glas zwiept een rosse staart: daar wil iemand naar buiten. In stap 4 doet het kind het open |
 | de toren | de lichtjes tinkelen |
 
 ### Stap voor stap
@@ -195,10 +198,10 @@ Op de borden van de fontein, de bakker en het raam staan echte woorden uit de wo
 1. **Stip:** «Dat is Nabil! Van de haven.» «Nabil! De bootjes wachten op je!» **[tik]** Nabil. Hij blijft staan waar hij staat, en draait alleen zijn hoofd om.
 2. *Arabisch,* Nabil: مَرْحَبًا, "marhaban." **Stip:** «Hallo Nabil!»
 3. **Nabil:** «Ik kan niet weg.» «Kijk maar wat hier staat.» Het bord boven de deur leest zichzelf voor. De letters: "noen… alif… baa." De stukjes, met de hokjes `naa` en `b`: "naa… b." Het bord: "naab." Erboven een slagtand van licht. **Nabil:** «Slagtand. Ik heb er twee.» Hij draait zich om en laat ze zien. «Dus ze bedoelen mij.»
-4. Het raam vliegt open, en iedereen schrikt. Met grote ogen roept **Baba:** «Nabil! Dat is mijn deur!» «Ik kan er niet uit!» *Arabisch,* Nabil, achter zijn oren: آسِف, "aasif." **Stip:** «Sorry, zegt hij.» **Nabil:** «Maar het staat er, Baba.» Vanaf nu hangt Baba uit zijn raam.
+4. Klop klop. Achter het raam zwiept een rosse staart heen en weer, en iedereen kijkt ernaar. **Stip:** «Zie je dat raam?» Het gloeit. **[tik]** het raam. Het vliegt open, en iedereen schrikt. Met grote ogen roept **Baba:** «Nabil! Dat is mijn deur!» «Ik kan er niet uit!» *Arabisch,* Nabil, achter zijn oren: آسِف, "aasif." **Stip:** «Sorry, zegt hij.» **Nabil:** «Maar het staat er, Baba.» Vanaf nu hangt Baba uit zijn raam.
 5. Stip komt vlak naast je staan, en zegt het alleen tegen jou. **Stip:** «Hier kwamen de lichtjes al terug.» «Maar één landde boven.» «Wie heeft er één lichtje boven?» Het nest op de schoorsteen gloeit. **[tik]** het nest. Het wordt de letter ن, met ogen, op de plek van het nest; het ei is zijn lichtje. **Stip:** «Hij heet Noen.» «Hij zegt: n.» *Arabisch,* Noen: "n." **Stip:** «Roep zijn naam!» **[nazeggen]** "noen". Noen wiebelt en neuriet.
 6. Het tekenvlak. **Stip:** «Giet hem vol. Diep, als een nest.» «En zijn ei? Eén. Boven.» **[schrijven]** Noen, los, *gleuf*: eerst de romp, diep; dan het puntje erin. Het lichtje komt van de toren. **Stip:** «Stip!» «Noen is thuis.»
-7. **De letters wekken.** Op je tas zitten drie speldjes. **Stip:** «Overal op het plein slapen letters.» «Roep ze wakker!» De Baa op je tas wordt groot. **[roepen]** "baa". Van de toren komen lichtjes; elke Baa op het plein krijgt zijn puntje en wordt goud, met een toon. Dan Alif: **[roepen]** "alif". **Stip:** «En Noen schrijf je groot. Op de muur!» **[schrijven]** Noen, los, *pijlen*. **[roepen na schrijven]** "noen". Elke Noen wordt goud. Het luik van de bakker gaat open, en er zwaait iemand.
+7. **De letters wekken.** Op je tas zitten drie speldjes. **Stip:** «Overal op het plein slapen letters.» «Roep ze wakker!» De Baa op je tas wordt groot. **[roepen]** "baa". Van de toren komen lichtjes; elke Baa op het plein krijgt zijn puntje en wordt goud, met een toon. Dan Alif: **[roepen]** "alif". **Stip:** «En Noen schrijf je groot. Op de muur!» **[schrijven]** Noen, los, *pijlen*. Hij springt van de muur. **Stip:** «Roep zijn naam!» **[roepen na schrijven]** "noen". Elke Noen wordt goud. Het luik van de bakker gaat open, en er zwaait iemand.
 8. **De deur.** Nabil wijst met zijn slurf naar het bord. Het bord vult het tekenvlak: eerst een gat in de vorm van een tandje, dan Alif en Baa, die al goud zijn. Het verkeerde lichtje zweeft erboven. **Stip:** «Hier hoort Baa.» «Baa en Noen zijn hier even smal.» «Kijk naar het lichtje.»
 9. **[schrijven]** Baa, vooraan, *gleuf* voor het tandje. Het puntje zet het kind zelf; daar is geen gleuf voor. Een tik is genoeg, en het mag het zwevende lichtje ook oppakken en erheen brengen. Laat het dat ergens anders los, dan springt het terug.
     - **Puntje onder:** Baa springt in het bord. Verder bij stap 10.
@@ -207,7 +210,7 @@ Op de borden van de fontein, de bakker en het raam staan echte woorden uit de wo
     - **Weet het kind het niet**, dan komen de hints hieronder, bij een tik op Stip en ook vanzelf. Daarna springt Baa uit de tas en gaat naast het bord staan.
 10. *Zo gaat lezen, zelf.* **[lezen]** "baab". Het bord: "baab!" Een deur van licht.
 11. **Nabil:** «Baab. O. Een deur.» «Dan bedoelen ze mij niet.» *Arabisch,* Nabil: آسِف, "aasif." Hij schuifelt opzij, met hangende oren. **Nabil:** «Waar is mijn pet?» **[tik]** Nabil. Heb je de pet, dan hupt die al in je tas, en krijgt hij hem. Heb je hem nog niet, dan wacht Nabil: de pet ligt op de kruk, op de kade. (Pak je hem daar, dan ziet Stip hem ook, net als in hoofdstukje 1.) *Arabisch,* Nabil: شُكْرًا, "sjoekran." **Stip:** «Dank je, zegt hij.» Heb je nog bananen, dan eet hij die eerst op. Dan stapt hij door de poort naar de kade, met zijn pet op.
-12. Baba duikt naar binnen. De deur gaat open, naar buiten, en daar is hij. *Arabisch,* Baba: مَرْحَبًا, "marhaban!" **Stip:** «Hallo Baba!» **Baba:** «Wie schreef die Baa?» **Stip:** «Die daar. Die is nieuw.» **Baba:** «Nieuw! Daar komen lichtjes op af.» Er komen er een paar van de toren om je heen kijken. «Mij kennen ze al.» «Jij wordt mijn leerling.» «Hier. Jouw kwast.» De kwast gaat in de tas. Baba ziet de potten in je tas. **Baba:** «En verf! Precies op tijd.» De verf gaat naar Baba.
+12. Baba duikt naar binnen. Klop klop, op de deur, van binnen. **Stip:** «Hé. Wie staat daar?» De deur gloeit. **[tik]** de deur. Ze gaat open, naar buiten, en daar is hij. *Arabisch,* Baba: مَرْحَبًا, "marhaban!" **Stip:** «Hallo Baba!» **Baba:** «Wie schreef die Baa?» **Stip:** «Die daar. Die is nieuw.» **Baba:** «Nieuw! Daar komen lichtjes op af.» Er komen er een paar van de toren om je heen kijken. «Mij kennen ze al.» «Jij wordt mijn leerling.» Hij steekt zijn poot uit, en daar ligt iets op dat gloeit. «Hier. Jouw kwast.» **[tik]** Baba, of de kwast. De kwast gaat in de tas. Baba ziet de potten in je tas. **Baba:** «En verf! Precies op tijd.» De verf gaat naar Baba.
 13. Uit het huis klinkt gegiechel, en een klein stemmetje. *Arabisch,* Rana (nog niet in beeld): أَنَا هُنَا, "anaa hoenaa!" **Baba:** «Rana! Waar zit je nou weer?» Het spel bewaart. Dat deed het onderweg ook, na elke stap hierboven die af was; en bij de deur ook meteen als het lichtje van Baa goed lag, en bij Baba zodra je de kwast hebt.
 
 ### Hints
@@ -215,10 +218,13 @@ Op de borden van de fontein, de bakker en het raam staan echte woorden uit de wo
 | als het kind niet verder komt bij | trede 1 | trede 2 |
 |---|---|---|
 | Nabil aanspreken | «Kijk eens bij de deur.» | «Bij die grote grijze rug.» |
+| het raam opendoen | «Kijk eens bij de deur.» | Stip wijst het aan, en vraagt het nog eens |
 | het nest vinden | «Kijk eens omhoog.» | «Bij de schoorsteen.» |
 | het puntje van Baa | «Kijk eens op je tas.» | «Tik op Baa.» Hij komt naast het bord staan |
 | de pet zoeken | «Kijk eens op de kade.» | «Bij de lege kruk.» |
 | de pet geven | «Kijk eens bij de deur.» | «Bij Nabil.» |
+| de deur opendoen | «Kijk eens bij de deur.» | Stip wijst haar aan, en vraagt het nog eens |
+| de kwast pakken | «Kijk eens bij de deur.» | «Bij Baba.» |
 
 **Klein einde:** de deur is open, Nabil is terug naar zijn haven, en je hebt een kwast. **Wat nog open is:** wie riep daar?
 
@@ -258,7 +264,7 @@ Op de acht borden staan woorden uit de woordenbank waar Alif, Baa, Noen en Raa e
 
 1. **Eerst: wat er al is.** Op het plein. **Stip:** «Wie riep daar? Kom, naar binnen.» Jullie lopen de werkplaats in. Baba staat bij de trap, en wijst met zijn staart naar de wand. **Baba:** «Honderd borden. Eén staart.» «En allemaal donker.» **Stip:** «Roep je letters wakker!» De speldjes op je tas worden een voor een groot. **[roepen]** "baa". **[roepen]** "alif". **[roepen]** "noen". Bij elke roep worden al die letters op de wand goud, elk met een toon. *Arabisch,* Baba: يَا سَلَام, "jaa salaam!" **Stip:** «Tjonge, zegt Baba.»
 2. **Baba:** «Eerst thee. Zonder thee geen bord.» Hij loopt naar het fornuis en kijkt naar het donkere bordje erboven. **Baba:** «Hm. Er staat niets op.» «Eerst lezen. Dan pas doen.» «Zo werkt een bordenschilder.»
-3. De verfkast vliegt open. *Arabisch,* Rana: أَنَا هُنَا, "anaa hoenaa!" Een poesje met een rode strik springt eruit, rent de trap op, en glijdt van de leuning naar beneden: roetsj. **Baba:** «Rana! Niet van de leuning!» Ze glijdt dan al. **Rana:** «Nog een keer!» Ze rent weer naar boven, en blijft daar klaar zitten.
+3. Er giechelt iemand, en door een kier van de verfkast kijken twee ogen. **Baba:** «Rana! Waar zit je nou weer?» De kast gloeit. **[tik]** de kast. (Of de mand: daar glipt dan net een staart weg.) De kast vliegt open. *Arabisch,* Rana: أَنَا هُنَا, "anaa hoenaa!" Een poesje met een rode strik springt eruit, rent de trap op, en glijdt van de leuning naar beneden: roetsj. **Baba:** «Rana! Niet van de leuning!» Ze glijdt dan al. **Rana:** «Nog een keer!» Ze rent weer naar boven, en blijft daar klaar zitten.
 4. De leuning gloeit. **[tik]** de leuning, of Rana. Ze wordt de letter ر, met ogen. **Stip:** «Hij heet Raa.» «Hij zegt: r.» *Arabisch,* Raa: "r." **Stip:** «Roep zijn naam!» **[nazeggen]** "raa". Rana glijdt nog eens, en Raa glijdt achter haar aan.
 5. Het tekenvlak. **Stip:** «Begin boven.» «En roetsj, tot onder de lijn.» **[schrijven]** Raa, los, *gleuf*: één streek van boven schuin naar beneden. Raa wordt goud. **Stip:** «Raa heeft geen lichtje.» «Wel een glas thee. Net als Alif.» Dan komt Raa groot in beeld, voor de wand. **Stip:** «Roep zijn naam!» **[roepen na schrijven]** "raa". Alle Raa's op de wand worden goud.
 6. **Het bord van het fornuis.** **Stip:** «Nu het bord van dit ding.» «Tik erop. Het fluistert zijn naam.» **[tik]** het fornuis. *Arabisch,* het fornuis, zacht: "naa… r." Baba pakt zijn eigen kwast met zijn staart. **Baba:** «Kijk. Zo houd ik hem vast.» Het bordje vult het tekenvlak: drie doffe vormen, met de groene pijl.
@@ -268,12 +274,12 @@ Op de acht borden staan woorden uit de woordenbank waar Alif, Baa, Noen en Raa e
    - **[schrijven]** Raa, los, *pijlen*. **Stip:** «Alif geeft de volgende geen hand.» «Hij morst niet graag.»
 
    *Zo gaat lezen, voorgedaan.* De letters: "noen… alif… raa." De stukjes, met de hokjes `naa` en `r`: "naa… r." **[lezen]** "naar". Het bord: "naar!" Erboven een vlam van licht; die blijft hangen tot Stip heeft gezegd wat het is. **Baba:** «Naar! Vuur! Natuurlijk!» **Stip:** «Naar. Dat is vuur.» **Hier kan een kind ook stoppen:** het bord van het fornuis geeft licht, en het spel bewaart. Ook na elke letter: wie midden in het bord weggaat, gaat daar verder.
-8. **Baba:** «Nu nog lucifers.» «En de ketel is leeg.» De ketel rammelt. Dan ziet hij de thee in je tas, uit hoofdstukje 1. *Arabisch,* Baba: يَا سَلَام, "jaa salaam!" **Baba:** «Je hebt al thee!» De ketel kan nu in de tas: **[tik]** de ketel.
-9. **Water.** Op het plein: **[tik]** de fontein. De ketel vliegt uit de tas en loopt vol onder de straal. **Stip:** «Vol. Niet morsen.»
+8. **Baba:** «Nu nog lucifers.» «En de ketel is leeg.» De ketel rammelt. Dan ziet hij de thee in je tas, uit hoofdstukje 1. *Arabisch,* Baba: يَا سَلَام, "jaa salaam!" **Baba:** «Je hebt al thee!» Vanaf nu haalt het kind iets, en zegt Stip er steeds meteen bij waar het verder kan: op welke plek, en niet wat daar is. Haalt het kind in een andere volgorde, dan zegt ze een andere plek. **Stip:** «Kijk eens bij het fornuis.» De ketel gloeit, en kan nu in de tas: **[tik]** de ketel. **Stip:** «Kijk eens op het plein.»
+9. **Water.** Op het plein: **[tik]** de fontein. De ketel vliegt uit de tas en loopt vol onder de straal. **Stip:** «Vol. Niet morsen.» «Kijk eens op de kade.»
 10. **Lucifers.** Op de kade zit Nabil op zijn kruk, met zijn pet op. *Arabisch,* Nabil: مَرْحَبًا, "marhaban." Het beeld zoomt in op de zee: twee zeilbootjes, met ن en ر op het zeil. Je ziet wat er aan dek ligt: bij ن een reuzendoos lucifers, bij ر een berg laarzen. **Nabil:** «Roep jij ze? Ik sjouw.»
     - **[roepen]** "noen". Het bootje vaart binnen. Nabil tilt de doos met zijn slurf van het dek. **Nabil:** «Lucifers. Voor Baba.» Ze gaan in de tas.
-    - **Stip:** «Daar wacht er nog een!» **[roepen]** "raa". **Nabil:** «Laarzen. Allemaal voor dezelfde voet.» **Stip:** «Wie bestelt dat nou?» De laarzen blijven liggen.
-11. Terug in de werkplaats. Heeft het kind alles, dan zwaait Baba. **[tik]** Baba. Hij strijkt een lucifer af; het vuur brandt onder de ketel. **Baba:** «Vuur. Water. Thee.» «Nu kan ik denken.» De ketel begint te fluiten.
+    - **Stip:** «Daar wacht er nog een!» **[roepen]** "raa". **Nabil:** «Laarzen. Allemaal voor dezelfde voet.» **Stip:** «Wie bestelt dat nou?» De laarzen blijven liggen. «Kijk eens in de werkplaats.»
+11. Terug in de werkplaats. Heeft het kind alles, dan zwaait Baba. **[tik]** Baba. Hij strijkt een lucifer af; het vuur brandt onder de ketel. **Baba:** «Vuur. Water. Thee.» «Nu kan ik denken.» De ketel begint te fluiten. Buiten zakt de zon: het licht wordt langzaam goud, en er valt een lange baan door de deur over de vloer. Zo is het op het dak straks vanzelf het eind van de middag.
 12. Rana glijdt naar beneden. *Arabisch,* Rana: هَيَّا, "hajjaa!" **Rana:** «Thee op het dak! Kom!» Ze rent de trap op, het luik gaat open, en weg is ze. Baba kijkt naar boven en slikt. **Baba:** «Het dak. Hm.» «Gaan jullie maar vast.» Jij en Stip lopen naar de trap. Het spel bewaart.
 
 ### Waar alles is
@@ -290,17 +296,18 @@ Op de acht borden staan woorden uit de woordenbank waar Alif, Baa, Noen en Raa e
 | het kind | wat er gebeurt |
 |---|---|
 | tikt op de fontein zonder ketel | de fontein spuit. **Stip:** «Waar doen we het water in?» |
-| komt bij Baba met water, zonder lucifers | **Baba:** «Water heb ik. Nu nog lucifers.» |
-| komt bij Baba met lucifers, zonder water | **Baba:** «Vuur heb ik. Nu nog water.» |
+| komt bij Baba met water, zonder lucifers | **Baba:** «Water heb ik. Nu nog lucifers.» En Stip zegt waar: de kade |
+| komt bij Baba met lucifers, zonder water | **Baba:** «Vuur heb ik. Nu nog water.» En Stip zegt waar: het plein, of eerst het fornuis, want daar staat de ketel |
 | komt met het ene terug, en mist het andere nog | Baba zegt het meteen, zonder tik |
 | loopt naar de kade voor het bord van het fornuis licht geeft | Nabil groet, en Stip groet terug. De zee is nog leeg |
-| roept eerst "raa" | de laarzen komen eerst, en daarna mag het om de lucifers roepen |
+| roept eerst "raa" | de laarzen komen eerst. Dan zegt Stip dat er nog een wacht, en mag het om de lucifers roepen |
 | heeft de bananen nog, en tikt op Nabil | hij eet de hele tros in één hap, met schil |
 
 ### Hints
 
 | als het kind niet verder komt bij | trede 1 | trede 2 |
 |---|---|---|
+| Rana vinden | «Kijk eens achterin.» | «Bij de trap.» |
 | de leuning vinden | «Kijk eens achterin.» | «Bij de trap.» |
 | wat er op het bord hoort | «Het ding weet het zelf.» | «Tik op het fornuis.» |
 | de ketel | «Kijk eens bij het fornuis.» | «Daar staat iets dat rammelt.» |
@@ -316,7 +323,7 @@ Op de acht borden staan woorden uit de woordenbank waar Alif, Baa, Noen en Raa e
 
 **Wat het kind hier leert:** het a-streepje, kort en lang; het schrijft en leest een naam; en het leest een woord zonder er een letter van te schrijven.
 
-**Open:** alleen het dak. Het luik is dicht. Wil het kind weg, dan zegt **Rana:** «Niet weggaan! Eerst mijn hut!»
+**Open:** alleen het dak. Het luik is dicht. Wil het kind weg, dan zegt **Rana:** «Niet weggaan! Eerst mijn hut!» Dat zegt ze niet meer zodra er iemand klopt (stap 8): dan wil er juist iemand binnen.
 
 ### In beeld
 
@@ -343,9 +350,9 @@ Het is eind van de middag; het licht wordt goud.
 
 ### Stap voor stap
 
-1. **Eerst: wat er al is.** **Stip:** «Rana zit al op het dak.» Boven het laken steken twee oren uit. Dan springt ze tevoorschijn. **Rana:** «Dit is mijn hut.» Het laken waait op. **Rana:** «Mijn knijpers zitten nog op de boot!» Ze wijst naar zee: twee zeilbootjes, heel ver, met ا en ن op het zeil. **[tik]** een van de twee. **Stip:** «Ze zijn ver. Ze horen ons niet.» «Zwaai met de letter. Schrijf groot!» Is de letter goud, dan vliegt hij naar zijn zeil. Het bootje waar het kind op tikte is het eerst aan de beurt; schrijft het de letter van het andere, dan is dat ook goed, en komt dat eerst.
-   - **[schrijven]** Alif, los, *pijlen*, groot in de lucht. **[roepen na schrijven]** "alif". Het bootje vaart binnen. Even later komt de slurf van Nabil over de rand van het dak, met een mand. **Nabil** (van beneden): «Knijpers. Voor Rana.» Ze gaan een voor een op de lijn, en de hut staat.
-   - **[schrijven]** Noen, los, *pijlen*. **[roepen na schrijven]** "noen". De slurf komt nog eens, met kussens. **Rana:** «Kussens!» Ze duikt erin, met haar kop vooruit, en hupt er weer uit.
+1. **Eerst: wat er al is.** **Stip:** «Rana zit al op het dak.» Boven het laken steken twee oren uit. Dan springt ze tevoorschijn. **Rana:** «Dit is mijn hut.» Het laken waait op. **Rana:** «Mijn knijpers zitten nog op de boot!» Ze wijst naar zee: twee zeilbootjes, heel ver, met ب en ن op het zeil. **[tik]** een van de twee. **Stip:** «Ze zijn ver. Ze horen ons niet.» «Zwaai met de letter. Schrijf groot!» Is de letter goud, dan vliegt hij naar zijn zeil. Het bootje waar het kind op tikte is het eerst aan de beurt; schrijft het de letter van het andere, dan is dat ook goed, en komt dat eerst.
+   - **[schrijven]** Baa, los, *pijlen*, groot in de lucht. Zijn lichtje komt van de toren. **Stip:** «Roep zijn naam!» **[roepen na schrijven]** "baa". Het bootje vaart binnen. Even later komt de slurf van Nabil over de rand van het dak, met een mand. **Nabil** (van beneden): «Knijpers. Voor Rana.» Ze gaan een voor een op de lijn, en de hut staat.
+   - **[schrijven]** Noen, los, *pijlen*. **Stip:** «Roep zijn naam!» **[roepen na schrijven]** "noen". De slurf komt nog eens, met kussens. **Rana:** «Kussens!» Ze duikt erin, met haar kop vooruit, en hupt er weer uit.
 2. **Rana:** «Niemand weet dat hij van mij is.» **Stip:** «Zullen we je naam schrijven?» **Rana:** «Ja! Ja! Ja!»
 3. **De toeter.** Stip hupt naar de toeter. **Stip:** «De toeter zegt wat erop staat.» **[tik]** de toeter. Hij komt dichtbij. Op het leitje staat ر. **Stip:** «Wie staat erop?» **[roepen]** "raa". De toeter: "pfff." **Stip:** «Hij mist zijn streepje.» **[schrijven]** het a-streepje, boven, *gleuf*. De toeter stoot kort: "ra!" **Stip:** «Ra! Kort.» Op het leitje komt Noen, met Alif erachter. Ook die mist zijn streepje. **[schrijven]** het a-streepje, boven, *pijlen*. De toeter toetert lang: "naaa!" **Stip:** «Naa! Alif maakt hem lang.» **Rana:** «Ra! Naa! Dat ben ik!»
 4. **[tik]** Rana, of het lege bordje. Ze fluistert haar naam, langzaam. *Arabisch,* Rana: "ra… naa." Het bordje vult het tekenvlak: drie doffe vormen. *Zo gaat een heel bord schrijven.*
@@ -357,10 +364,10 @@ Het is eind van de middag; het licht wordt goud.
 5. **Rana:** «Baba moet ook komen.» «Maar Baba durft niet omhoog.» «Niet verder vertellen.» Stip hupt naar het roepbord. **Stip:** «Dit is het roepbord.» «Het roept over het hele plein.» Rana schrikt: het was net een geheim.
 6. **De letters wekken.** **[tik]** het roepbord. Het beeld zoomt in op jou en het bord. Net als op het plein vraagt Stip om ze wakker te roepen. Op je tas worden twee speldjes groot. **[roepen]** "baa". **[roepen]** "alif". De vier vormen op het roepbord worden goud: Baa, Alif, Baa, Alif.
 7. **Stip:** «Die ken je allemaal. Lees maar hard!» *Zo gaat lezen, zelf.* **[lezen]** "baabaa". Het bord dreunt over het plein: "BAABAA!" Het dak trilt mee, en beneden vliegen de duiven op. Erboven het gezicht van Baba, van licht. Rana doet mee. *Arabisch,* Rana: يَا بَابَا, "jaa baabaa!"
-8. Iemand klopt onder tegen het luik. Van beneden, klein. **Baba:** «Ik kom… zo.» «Is het hoog?» *Arabisch,* Rana: لَا, "laa!" **Stip:** «Nee, zegt ze.» En zacht, tegen jou: «Het is best hoog.»
-9. Het luik gaat open. Baba komt zelf de trap op, tree voor tree, met zijn ogen dicht en de theepot tegen zijn buik. Hij doet het luik achter zich dicht. **Baba:** «Zijn we er al?» **Rana:** «Je bent er, Baba.» Baba doet één oog open. **Baba:** «O. Het valt mee.»
-10. Thee. Rana haalt een blad uit haar hut, met twee lege glazen. Jullie gaan eromheen staan. Baba houdt zijn ene oog open en schenkt in: eerst het ene glas, dan het andere. **Stip:** «Twee glazen op één blad.» Achter de glazen kijkt een verlegen letter omhoog. *Arabisch,* de letter: "taa!" **Stip:** «Die komt later.» De letter duikt weg.
-11. Ze lopen naar de rand van het dak en kijken over zee. De bootjes varen weer uit, en de zon gaat onder. Nergens gaat een lamp aan. De stad wordt donker. **Baba:** «Kijk. De stad blijft donker.» Op zee dobberen kleine lantaarns, alle kanten op. **Rana:** «Daar varen de bootjes!» «Ze zien ons niet!» **Stip:** «Dan maken wij licht.» Het spel bewaart.
+8. Iemand klopt onder tegen het luik. Van beneden, klein. **Baba:** «Ik kom… zo.» «Is het hoog?» *Arabisch,* Rana: لَا, "laa!" **Stip:** «Nee, zegt ze.» En zacht, tegen jou: «Het is best hoog.» Dan wacht hij tot er iemand opendoet. Het luik gloeit, en af en toe klopt hij nog eens. **[tik]** het luik.
+9. Het luik gaat open. Baba komt de trap op, tree voor tree, met zijn ogen dicht en de theepot tegen zijn buik. Hij doet het luik achter zich dicht. **Baba:** «Zijn we er al?» **Rana:** «Je bent er, Baba.» Baba doet één oog open. **Baba:** «O. Het valt mee.»
+10. Thee. Rana haalt een blad uit haar hut, met twee lege glazen. Jullie gaan eromheen staan. Baba houdt zijn ene oog open en schenkt in: eerst het ene glas, dan het andere. **Stip:** «Twee glazen op één blad.» Achter de glazen kijkt een verlegen letter omhoog. *Arabisch,* de letter: "taa!" **Stip:** «Die komt later.» De letter duikt weg. **Rana:** «Thee op het dak! Kom!» **[tik]** het blad met de thee, of Rana. Jij gaat aan de ene kant van het blad staan en Rana aan de andere, en jullie drinken elk je glas. **Stip:** «Vol. Niet morsen.»
+11. Ze lopen naar de rand van het dak en kijken over zee. De zon gaat onder, en de twee bootjes varen weer uit, het donker in. Ze worden steeds kleiner, tot je alleen hun lantaarn nog ziet. Nergens gaat een lamp aan. De stad wordt donker. **Baba:** «Kijk. De stad blijft donker.» Op zee dobberen nu alleen nog lantaarns, alle kanten op: vier, en heel ver weg nog een heleboel. Zo begint hoofdstukje 5 ook. **Rana:** «Daar varen de bootjes!» «Ze zien ons niet!» **Stip:** «Dan maken wij licht.» Het spel bewaart.
 
 ### Hints
 
@@ -370,6 +377,8 @@ Het is eind van de middag; het licht wordt goud.
 | de toeter | «Kijk eens bij het trapgat.» | «Bij de koperen hoorn.» |
 | wat er op het bordje hoort | «Rana weet het zelf.» | «Tik op Rana.» |
 | het roepbord | «Kijk eens bij het trapgat.» | «Bij het grote bord.» |
+| het luik | «Kijk eens bij het trapgat.» | Stip wijst het aan, en van beneden hoor je nog eens **Baba:** «Ik kom… zo.» |
+| de thee | Stip wijst het blad meteen aan, en nog eens **Rana:** «Thee op het dak! Kom!» | |
 
 **Klein einde:** thee op het dak, met zijn allen. **Wat nog open is:** de bootjes varen in het donker.
 
@@ -383,9 +392,9 @@ Het is eind van de middag; het licht wordt goud.
 
 ### In beeld
 
-Dezelfde plek, nacht. De hele bovenste helft van het scherm is de lucht: dat is nu het tekenvlak. Het bord van de hut en het roepbord geven licht. De stad is een rij donkere daken. Op zee, heel ver weg: vier kleine lantaarns, die ronddobberen. Links de toren, met het wolkje lichtjes om de top.
+Dezelfde plek, nacht. De hele bovenste helft van het scherm is de lucht: dat is nu het tekenvlak. Het bord van de hut en het roepbord geven licht. De stad is een rij donkere daken. Op zee, heel ver weg: vier kleine lantaarns, die ronddobberen, net als aan het eind van hoofdstukje 4. Tegen de einder nog vierentwintig puntjes licht: de bootjes van alle letters die later komen. Links de toren, met het wolkje lichtjes om de top.
 
-Wat je in hoofdstukje 4 op het dak kon aantikken doet het nog. Ook het roepbord leest zich nu voor bij een tik, en dan zwaait Baba. Twee dingen zijn anders. Slaapt Rana, dan blijft het laken dicht bij een tik, en hoor je haar zacht snurken. En kijkt Nabil over de rand, dan duikt hij bij een tik even weg. Daarna komt hij weer boven, en zegt hij zijn laatste zin nog eens.
+Wat je in hoofdstukje 4 op het dak kon aantikken doet het nog. Ook het roepbord leest zich nu voor bij een tik, en dan zwaait Baba. Drie dingen zijn anders. De toeter is ook nu van het kind: het schrijft er letters op en blaast, zodra het verhaal op een tik wacht. Maar het is nacht, dus hij klinkt zacht, en Rana snurkt er gewoon doorheen. Slaapt Rana, dan blijft het laken dicht bij een tik, en hoor je haar zacht snurken. En kijkt Nabil over de rand, dan duikt hij bij een tik even weg. Daarna komt hij weer boven, en zegt hij zijn laatste zin nog eens.
 
 ### Stap voor stap
 
@@ -395,7 +404,7 @@ Wat je in hoofdstukje 4 op het dak kon aantikken doet het nog. Ook het roepbord 
 4. **Stip:** «Nu Raa. Roetsj!» **[schrijven]** Raa, los, *hoofd*. Raa heeft geen lichtje: de letter in de lucht valt uiteen, en op de daken worden de Raa's goud. **Rana:** «Raa! Mijn letter!»
 5. **Stip:** «En Alif. Lang en recht.» **[schrijven]** Alif, los, *hoofd*. De helft van de stad geeft licht. Vier bootjes varen op de haven af, met ا, ر, ب en ن op het zeil, zo naast elkaar dat ze samen geen woord zijn. **Stip:** «Daar komen ze! Roep ze binnen.» **[roepen]** "alif". **[roepen]** "raa". **[roepen]** "baa". **[roepen]** "noen". Ze leggen aan, met hun lantaarn aan.
 6. Stip telt, op haar tenen, en bij elke tel hupt er een speldje op je tas, en daarna een bootje: op een rijtje af, zoals je leest, dan kan een kind meetellen. **Stip:** «Vier letters thuis.» «Vier bootjes binnen.» «Nog vierentwintig varen in het donker.» Rana gaapt en kruipt in haar hut. Het laken valt dicht. Je hoort haar zacht snurken.
-7. Plof. Plof. Daar komt iemand aan die zwaar is. Over de dakrand komt het hoofd van Nabil, tot aan zijn ogen. **Nabil:** «Dat bord, van vanmorgen.» «Slagtand.» «Niemand schreef ooit iets over mij.» **Baba:** «Dan krijg jij een bord, Nabil.» «Van mijn leerling.»
+7. Plof. Plof. Daar komt iemand aan die zwaar is. Boven de dakrand wipt een blauwe pet. **Stip:** «Hé. Wie staat daar?» **[tik]** de pet. Het hoofd van Nabil komt erbovenuit, tot aan zijn ogen. **Nabil:** «Dat bord, van vanmorgen.» «Slagtand.» «Niemand schreef ooit iets over mij.» **Baba:** «Dan krijg jij een bord, Nabil.» «Van mijn leerling.»
 8. **Je eigen bord.** Baba zet drie potten verf neer: de verf die jij van de kade meebracht. **Baba:** «Kies een kleur.» **[tik]** een pot. De andere twee gaan weg, en je kwast vliegt uit je tas en gaat even in de verf. Het lege bord vult het tekenvlak, met de groene pijl. Erboven verschijnt de slagtand van licht. **Nabil:** «Schrijf je slagtand voor mij?» *Arabisch,* het lege bord, zacht: "naa… b." *Zo gaat een heel bord schrijven,* met de kwast:
    - **[schrijven]** Noen, vooraan, *hoofd*. **[schrijven]** het a-streepje, boven, *hoofd*.
    - **[schrijven]** Alif, achteraan, *hoofd*.
@@ -403,7 +412,7 @@ Wat je in hoofdstukje 4 op het dak kon aantikken doet het nog. Ook het roepbord 
 
    De streken blijven staan zoals het kind ze zette, in zijn kleur. *Zo gaat lezen, zelf.* **[lezen]** "naab". Het bord: "naab!"
 9. Het bord wordt klein, en Nabil pakt het heel voorzichtig aan met zijn slurf. **Nabil:** «Naab. Dat ben ik.» *Arabisch,* Nabil: شُكْرًا, "sjoekran." Hij knikt erbij, met bord en al. **Stip:** «Dank je, zegt hij.» «Dat hangen we boven zijn kruk.»
-10. Uit de toren dwarrelt een papiertje naar beneden. Het landt op het theeblad, en komt groot in beeld. Er staan drie doffe vormen op. **Stip:** «Een briefje! Uit de toren!» Iedereen kijkt ernaar. Baba houdt het scheef, eerst zo en dan zo, en zijn kop ook. **Baba:** «Ik kan het niet lezen.» «Er mist te veel.» Het beeld gaat naar de toren. **Stip:** «Wie woont daar eigenlijk?» In het raam trekt een klein figuurtje zich terug. Het briefje gaat in de tas.
+10. Uit de toren dwarrelt een papiertje naar beneden. Het landt op het theeblad, en de wind tilt het af en toe even op. **Stip:** «Een briefje! Uit de toren!» **[tik]** het briefje. Het komt groot in beeld. Er staan drie doffe vormen op. Iedereen kijkt ernaar. Baba houdt het scheef, eerst zo en dan zo, en zijn kop ook. **Baba:** «Ik kan het niet lezen.» «Er mist te veel.» Het beeld gaat naar de toren. **Stip:** «Wie woont daar eigenlijk?» In het raam trekt een klein figuurtje zich terug. Het briefje gaat in de tas.
 11. Het beeld zakt naar de kade. Boven de kruk van Nabil hangt je eigen bord al, en hij zwaait. Het bord boven de poort geeft licht. De hokjes eronder zijn klein en leeg, behalve bij een letter die het kind nog niet zonder hulp schreef. **Stip:** «Lees jij hem nog één keer?» *Zo gaat lezen, zelf.* **[lezen]** "baab". Het bord: "baab." Baba doet de poort zacht dicht, voor de nacht.
 12. **Baba:** «Morgen komen Rana's zusjes.» «Die willen ook een bord.» Ver weg, op de heuvel, glimt een tweede deur. **Baba:** «Eerst slapen.» Jij en Stip gaan liggen en slapen al. Het laatste beeld: de kade bij nacht, vier bootjes met licht, en boven de kruk van Nabil het bord in jouw kleur.
 
@@ -414,6 +423,8 @@ Wat je in hoofdstukje 4 op het dak kon aantikken doet het nog. Ook het roepbord 
 | een letter uit het hoofd | «Kijk eens op je tas.» | «Tik op de letter.» De letter laat zich dan even groot zien |
 | de verf | «Kijk eens op het dak.» | «Bij de drie potten.» |
 | wat er op het lege bord hoort | «Het bord weet het zelf.» | «Tik op het bord.» |
+| de pet boven het muurtje | Stip wijst er meteen naar: «Hé. Wie staat daar?» | |
+| het briefje | Stip wijst er meteen naar: «Een briefje! Uit de toren!» | |
 
 **Klein einde:** vier letters thuis, vier bootjes binnen, en je eigen bord in de stad. **Wat nog open is:** het briefje, de zusjes, en vierentwintig bootjes.
 
@@ -440,8 +451,8 @@ Van de 33 keer hardop gaan er 26 over één losse letter. Zelf herkend, per lett
 
 | | los | vooraan | achteraan | samen | gleuf | pijlen | hoofd |
 |---|---|---|---|---|---|---|---|
-| Baa | 4 | 1 | | 5 | 2 | 1 | 2 |
-| Alif | 4 | | 3 | 7 | 2 | 3 | 2 |
+| Baa | 5 | 1 | | 6 | 2 | 2 | 2 |
+| Alif | 3 | | 3 | 6 | 2 | 2 | 2 |
 | Noen | 4 | 3 | | 7 | 2 | 3 | 2 |
 | Raa | 4 | | | 4 | 1 | 2 | 1 |
 | het a-streepje | | | | 5 | 1 | 3 | 1 |
@@ -479,7 +490,7 @@ Maak voor een volgend verhaal van elke plek eerst een schets op ware grootte, me
 | de vier letters | nieuw: de letter met ogen | stuiteren, rekken, neuriën, glijden; om de hoek kijken; naast een bord staan |
 | klein leven, zonder stem | meeuw, krab, schildpadje in het raam | |
 
-Dat zijn vier dieren met een stem, jijzelf, vier letters met ogen, en vier letters van later die alleen om een hoek kijken (Taa, Jaa, Thaa, Zaaj). Gesprekken blijven op de plek zelf; naast de ballon staat een klein portret van wie praat. Dat zijn vier portretten: Stip, Baba, Rana en Nabil (met en zonder pet).
+Dat zijn vier dieren met een stem, jijzelf, vier letters met ogen, en vier letters van later die alleen om een hoek kijken (Taa, Jaa, Thaa, Zaaj). Gesprekken blijven op de plek zelf; bij de ballon staat een klein portret van wie praat. Dat zijn vier portretten: Stip, Baba, Rana en Nabil (met en zonder pet).
 
 ### Voorwerpen
 
@@ -537,7 +548,7 @@ De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren 
 
 ### Nederlandse zinnen
 
-264 verschillende, hints en grapjes meegeteld: Stip 187, Baba 43, Nabil 18, Rana 16. Ze zijn allemaal ingesproken (`spel/stem/nl/`). In het verhaal zelf klinken er 210: 47, 48, 42, 41 en 32 per hoofdstukje. Elke zin is hoogstens negen woorden. (`tel.py` telt er 275: een paar zinnen staan hierboven vaker.)
+264 verschillende, hints en grapjes meegeteld: Stip 187, Baba 43, Nabil 18, Rana 16. Ze zijn allemaal ingesproken (`spel/stem/nl/`). In het verhaal zelf klinken er 223: 47, 51, 47, 45 en 33 per hoofdstukje. Elke zin is hoogstens negen woorden. (`tel.py` telt er 303: een paar zinnen staan hierboven vaker.)
 
 ### Geluid
 

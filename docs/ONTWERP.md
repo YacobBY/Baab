@@ -22,7 +22,7 @@ Woorden die uitleg nodig hebben, één keer:
 | De stad | heeft een naam die niemand hardop zegt | Hij staat op het grote bord aan de kade en het kind leest hem zelf voor, in verhaal 5: مَنَارَة (vuurtoren). Als titel is dat woord al van anderen |
 | Voor wie | een kind in groep 3 voor wie alles nieuw is: geen Arabische letter, en ook geen Arabisch thuis. Het speelt alleen | Alle uitleg wordt gezegd of getoond. De stem staat altijd aan |
 | Letters eerst | in elk verhaal gaat minstens de helft van alle leesmomenten over één losse letter | Zien, zijn naam roepen, en er gebeurt iets. Woorden komen daarna, kort, en alleen van letters die al thuis zijn |
-| Hoeveel | zeven verhalen van vier letters; een verhaal is vijf hoofdstukjes van vier tot vijf minuten (geschat; gemeten met een nagedaan kind, dat nooit hoeft na te denken: 2:16 tot 3:37) | Zes jaar is te jong voor twintig minuten achter elkaar. Elk hoofdstukje heeft een eigen klein einde |
+| Hoeveel | zeven verhalen van vier letters; een verhaal is vijf hoofdstukjes van vier tot vijf minuten (geschat; gemeten met een nagedaan kind, dat nooit hoeft na te denken: 2:20 tot 3:59) | Zes jaar is te jong voor twintig minuten achter elkaar. Elk hoofdstukje heeft een eigen klein einde |
 | Eerste vier letters | **ا ب ن ر** | Twee letters die alleen in hun puntje verschillen (de grap van het spel), en twee die er nergens op lijken. Geen enkel woord heeft nog een letter in het midden |
 | Verder komen | door te schrijven en te roepen, **nooit door te tikken** | Er is geen knop Klaar en geen andere weg langs het lezen. Hoort het spel het kind niet, dan doet de hand het werk (hoofdstuk 8) |
 | Een tik op een woord | eerst elke letter met zijn naam, dan de stukjes, dan het hele woord | Hetzelfde als in Leesspel: het woord *het* wordt daar "haa, ee, tee, het" |
@@ -324,6 +324,7 @@ Elk zinnetje zegt drie dingen tegelijk: de klank, hoeveel puntjes, en waar ze zi
 **De oplossing: geen regel, maar hokjes.** Onder elk stukje van het Arabische woord hangt een hokje met wat je daar zegt, in de volgorde van het Arabisch.
 - Een hokje hoort bij een letter met zijn teken: onder بَ hangt `ba`. Maakt de volgende letter de klank lang, dan is het één breed hokje onder allebei: onder بَا hangt `baa`. Een breed hokje is dus een lange klank. Zo zie je ook de lange oe, die in het Nederlands geen eigen spelling heeft.
 - Een hokje hangt er pas als zijn letters wakker zijn. Een slapende letter zegt niets.
+- Twee hokjes raken elkaar nooit, ook niet als het hele woord klinkt en ze allemaal oplichten. Het kind leest daar de stukjes.
 - بَاب krijgt twee hokjes: `baa` en `b`. رَنَا: `ra` en `naa`. كِتَاب krijgt er drie: `ki`, `taa`, `b`. بِنْت ook: `bi`, `n`, `t`.
 - Wie de hokjes van links naar rechts leest, leest onzin. Wie bij de groene pijl begint en met het Arabisch meegaat, leest het woord. De ondertitel leert zo de richting in plaats van hem tegen te werken.
 - **Het hele woord in gewone letters staat er alleen op het moment dat het bord het zegt**, en dan in de ballon van Stip, in de kleur van de hokjes (baab). Ook de naam van een letter en een stukje staan daar zolang ze klinken. In een ballon lees je zoals op school; onder een bord ga je met het Arabisch mee. De hokjes zelf schuiven niet samen: dan zou er "bbaa" staan. Het is voor de ouder ernaast, die geen Arabisch leest. Het kind hoort op dat moment het Arabisch, dus "daar" is dan geen Nederlands woord.
@@ -534,7 +535,7 @@ Wat er van Leesspel komt staat in `LENEN.md`. Dit is wat Baab zelf moest maken, 
 
 ### Wat er nu speelt: heel verhaal 1
 
-Alle vijf de hoofdstukjes spelen van begin tot eind, op 360 bij 640 en op een staande tablet, ook voor een kind dat niets zegt en voor een kind zonder microfoon:
+Alle vijf de hoofdstukjes spelen van begin tot eind, op een korte telefoon (360 bij 640), een lange (390 bij 844) en een staande tablet, ook voor een kind dat niets zegt en voor een kind zonder microfoon:
 
 - het beginscherm met vijf raampjes, "Voor grote mensen", de film (een kleine halve minuut, op de kade zelf), en vier plekken: de kade, het plein, de werkplaats en het dak. De kade en het dak zijn er ook bij nacht. Het konijn en de muis komen uit Leesspel; Baba, Rana en Nabil bouwen voort op de poes en de olifant daarvan; de plekken, de bootjes en de spullen zijn eigen beeld;
 - Baa, Alif, Noen en Raa met ogen, en vijf woorden: بَاب, نَاب, نَار, رَنَا en بَابَا, met hokjes of met de gewone regel, en de knop daartussen;
@@ -578,7 +579,7 @@ Het eerste bezoek moet onder de 12 MB blijven; `pagina.sh` rekent het bij elke b
 | 11 | **Dialect.** Een kind dat thuis Marokkaans of Syrisch hoort zegt sommige woorden anders, en een ouder kan het spel "verbeteren" | we kiezen het Arabisch van school en zeggen dat bij "Voor grote mensen" | Vraag het de eerste twee ouders die meekijken |
 | 12 | **ك en ل lijken op elkaar** vooraan in een woord en komen samen in verhaal 3 | ze heten en klinken heel anders | Dezelfde meting als bij 1, na verhaal 3 |
 | 13 | **Het werk.** Ongeveer tachtig tekeningen van streken, 28 letters met ogen en plaatje, en zeven keer nieuwe plekken | verhaal 1 is klein gehouden, en af: vier plekken, vier dieren met een stem, acht tekeningen | Laat eerst een kind verhaal 1 spelen, voor je aan verhaal 2 begint |
-| 14 | **Een hoofdstukje duurt langer dan vijf minuten.** (Een nagedaan kind, dat nooit hoeft na te denken, doet over elk van de vijf 2:16 tot 3:37: `TECHNIEK.md`, "Hoe lang een hoofdstukje duurt".) In verhaal 1 klinken er 32 tot 48 zinnen per hoofdstukje, en het kind schrijft 28 keer | er is in het praten van Stip al gesneden; hoofdstukje 3 heeft een tweede plek om te stoppen | Neem bij het eerste kind de tijd op. Meer dan zes minuten: eerst minder zinnen, dan pas minder schrijven |
+| 14 | **Een hoofdstukje duurt langer dan vijf minuten.** (Een nagedaan kind, dat nooit hoeft na te denken, doet over elk van de vijf 2:20 tot 3:59: `TECHNIEK.md`, "Hoe lang een hoofdstukje duurt".) In verhaal 1 klinken er 33 tot 51 zinnen per hoofdstukje, en het kind schrijft 28 keer | er is in het praten van Stip al gesneden; hoofdstukje 3 heeft een tweede plek om te stoppen | Neem bij het eerste kind de tijd op. Meer dan zes minuten: eerst minder zinnen, dan pas minder schrijven |
 
 ## 15. Waar het Arabisch nog niet zeker is
 
@@ -590,7 +591,7 @@ Voor wie het naloopt. Er heeft nog geen moedertaalspreker gekeken. De vijf hoofd
 3. **De vijf woorden die het kind leest:** بَاب, نَاب, نَار, رَنَا, بَابَا. Ze zijn uitgerekt met een verbindingsstreepje, en de laatste letter heeft geen teken. Leest dat gewoon?
 4. **Hoe het kind schrijft:** waar elke streek begint en welke kant hij op gaat, los en in een woord. Twee dingen zijn een keuze. Het puntje en het a-streepje komen meteen na elke letter, en niet pas als het hele stuk er staat, zoals volwassenen het doen. En het a-streepje gaat van rechtsboven naar linksonder; daar is geen bron voor gevonden.
 5. **De groeten,** hieronder. Let op "jaa salaam", en op أَنَا: in een zin zeggen de meeste sprekers "ana", met een korte a aan het eind. In de ballon staat "anaa hoenaa" en "anaa ranaa".
-6. **Losse letters die naast elkaar staan** en samen iets zeggen wat niemand bedoelde. Van rechts naar links: op het wachtvel ب ن ت, ي ز ش, ب ي ت, ن ز ش, ز ي ت en ش ن ب; op de tas en aan het eind van een hoofdstukje ب ا ن ر; op de zeilen in de laatste nacht ن ب ر ا; en de lichtjes op de daken. Ze zijn nagekeken met `grof.txt`. Wat daar niet in staat weten we niet.
+6. **Losse letters die naast elkaar staan** en samen iets zeggen wat niemand bedoelde. Van rechts naar links: op het wachtvel ب ن ت, ي ز ش, ب ي ت, ن ز ش, ز ي ت en ش ن ب; op de tas en aan het eind van een hoofdstukje ب ا ن ر; op de twee zeilen in hoofdstukje 4 ن ب, en op de vier in de laatste nacht ن ب ر ا; en de lichtjes op de daken. Ze zijn nagekeken met `grof.txt`. Wat daar niet in staat weten we niet.
 
 **En verder:**
 - **بَابَا** en **مَامَا** zijn kindertaal, geen deftig Arabisch (dat is أَب en أُمّ). Elk kinderboek gebruikt ze.
