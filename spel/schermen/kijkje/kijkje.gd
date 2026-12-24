@@ -84,8 +84,8 @@ func _speel(zin: String) -> void:
 ## Stip zegt een zin. false = dit scherm is intussen weg.
 func _zeg(zin: String) -> bool:
 	_laatst = zin
-	var z: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"][zin]
-	_paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), str(z["tekst"]))
+	var z := Zinnen.van(zin)
+	_paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), Zinnen.tekst(zin))
 	_paneel.hoofd.praat = true
 	_praat = true
 	Geluid.stem("nl/" + zin)

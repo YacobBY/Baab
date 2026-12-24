@@ -33,7 +33,7 @@ func test_weg_terwijl_een_letter_zijn_naam_zegt() -> void:
 
 ## Het kind schreef de letter net, en hij springt in het bord. Dan tikt het op het bord, of op een speldje.
 func test_een_tik_terwijl_de_letter_in_het_bord_springt() -> void:
-	for q: Array in [["bord_alif", "bord", "nl/bord_wil_nog_een_baa"], ["bord_lezen", "speldje", "nl/baab_dat_is_een_deur"]]:
+	for q: Array in [["bord_alif", "bord", "nl/bord_wil_nog_een_baa"], ["bord_lezen", "speldje", "nl/baab_dat_is_een_deur-1"]]:
 		await _vanaf("alif")
 		if await _tot(q[0], "schrijf"):
 			var r: Regie = h.regie

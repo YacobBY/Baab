@@ -13,7 +13,6 @@ var _x := 0.0                          ## waar het plaatje begint
 var _y := 0.0
 var _open := false
 var _bezig := false
-var _zinnen := {}
 var _bord := Bord.new()
 var _kier := -1                        ## de deur gaat open: 0 tot 2, dan is hij open
 var _jij := Stipje.maak("konijn", 2)
@@ -27,7 +26,6 @@ var _beurt := 0
 var _t := 0.0
 
 func begin(_g: Dictionary) -> void:
-	_zinnen = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"]
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_deur.name = "deur"
 	for k: Button in [_deur, _muisdeur]:
@@ -259,7 +257,7 @@ func _zeg(ids: Array) -> void:
 	var b := _beurt
 	for id: String in ids:
 		_ballon.show()
-		_ballon.pas(str(_zinnen[id]["tekst"]), minf(size.x - 60.0, 230.0))
+		_ballon.pas(Zinnen.tekst(id), minf(size.x - 60.0, 230.0))
 		_ballon.position = Vector2(clampf(_stip.position.x - _ballon.size.x * 0.75, 14.0, size.x - _ballon.size.x - 14.0), _stip.position.y - 74.0 - _ballon.size.y)
 		_stip.houding = "praat"
 		_stip._even = 0.0

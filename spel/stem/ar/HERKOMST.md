@@ -46,7 +46,7 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Oren": hoeveel van de drie luisteraars in h
 | `stuk_raa.ogg` | رَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,48 s |
 | `woord_baab.ogg` | بَابْ | gezegd met -oen erachter; het staartje is eraf, op het nastootje na | 3 van 3 | lange klinker 0,38 s, F2/F1 1,91 |
 | `woord_naar.ogg` | نَارْ | uit een zinnetje geknipt | 3 van 3 |  |
-| `woord_ranaa.ogg` | رَنَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,33 s |
+| `woord_ranaa.ogg` | رَنَا | uit een zinnetje geknipt | 3 van 3 | van een eerdere ronde, want in de laatste zat een tikje voor de r ("branaa") |
 | `woord_naab.ogg` | نَابْ | gezegd met -oen erachter; het staartje is eraf, op het nastootje na | 3 van 3 | lange klinker 0,38 s, F2/F1 1,92 |
 | `woord_baabaa.ogg` | بَابَا | uit een zinnetje geknipt | 3 van 3 | lange klinker 0,38 s, F2/F1 1,81 |
 

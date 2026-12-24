@@ -122,7 +122,6 @@ var _klinkt := false              ## er klinkt echt een opname
 var _eind := 0.0                  ## dan is de stem uit
 var _meldt := false
 var _later: Array[String] = []
-var _zinnen := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -295,9 +294,8 @@ func _klaar(id: String) -> void:
 
 func _ongeveer(id: String) -> float:
 	if id.begins_with("ar/"): return LETTER_S if id.begins_with("ar/naam_") or id.begins_with("ar/klank_") else STUKJE_S
-	if _zinnen.is_empty(): _zinnen = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"]
-	var z: Dictionary = _zinnen.get(id.trim_prefix("nl/"), {"tekst": "zoiets als een gewone zin"})
-	return ZIN_S[0] + ZIN_S[1] * str(z.get("zeg", z["tekst"])).split(" ", false).size()
+	var t := Zinnen.woorden_van(id)
+	return ZIN_S[0] + ZIN_S[1] * (t if t != "" else "zoiets als een gewone zin").split(" ", false).size()
 
 # ------------------------------------------------------------------ stil als het oor luistert
 

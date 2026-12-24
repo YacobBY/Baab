@@ -135,10 +135,9 @@ func test_zonder_opname() -> void:
 		loop(0.1)
 		gelijk(af.pop_back(), q[0], "komt toch klaar")
 	Geluid.stemmap = "res://niets/"
-	var zinnen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"]
-	for id: String in zinnen:
+	for id: String in Zinnen.alle():
 		Geluid.stem("nl/" + id)
-		var n := str(zinnen[id].get("zeg", zinnen[id]["tekst"])).split(" ").size()
+		var n := Zinnen.tekst(id).split(" ").size()
 		waar(absf(Geluid.stem_duur() - 0.8 - 0.25 * n) < 0.001, "%s: %d woorden, %.2f s" % [id, n, Geluid.stem_duur()])
 	_eind()
 

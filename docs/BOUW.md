@@ -91,11 +91,12 @@ Namen van Arabische opnames: `naam_<letter>` (met een hikje aan het eind), `klan
 
 ### Zinnen (`verhaal/zinnen.json`)
 ```
-<id>: {"wie": "stip", "tekst": "Hij zegt: b.", "gevoel": "blij"}     wat er in de ballon staat; ook wat de stem zegt (nl/<id>), tenzij:
-      "zeg": "Hij zegt..."                                       de stem zegt iets anders dan de ballon
-      "voor": "woord_baab"   "na": "klank_baa"                   een Arabische opname ervoor of erna. Een Nederlandse stem zegt nooit een Arabische klank
+<id>: {"wie": "stip", "tekst": "Kijk. De poort is dicht.", "gevoel": "blij"}     wat er in de ballon staat en wat de stem zegt (stem/nl/<id>.ogg)
+      "tekst": "Hij heet {Baa}."   "{Baab|woord_baab}. Dat is een deur."      tussen accolades zegt de Arabische stem het: de naam van die letter (naam_baa), of de opname achter het streepje
       "vanaf": 2                                                 pas nodig vanaf dit hoofdstukje
 ```
+In de ballon staat zo'n zin zonder accolades (`Zinnen.tekst`). Zijn Nederlandse stukjes heten `<id>-1`, `<id>-2`; `Zinnen.delen` zegt wat er na elkaar klinkt. Zijn die stukjes er nog niet, dan klinkt `<id>.ogg`, de hele zin door een Nederlandse stem. Zo is de Arabische stem later in een keer te verwisselen: alleen `stem/ar/` verandert.
+
 `gereedschap/verhaal/zinnen.py` kijkt of elke zin hoogstens negen woorden heeft en letterlijk in `VERHAAL.md` staat, en meldt wie er nog geen opname heeft. `gereedschap/spel/namen.py` kijkt of elke zin die de code noemt bestaat, en andersom. Een zin inspreken: `spel/stem/LEESMIJ.md`.
 
 ### Bord (`ui/bord.gd`, Control)

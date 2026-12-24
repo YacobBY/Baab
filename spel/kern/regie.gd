@@ -29,7 +29,6 @@ var _klein := false                    ## het bord staat klein boven het tekenvl
 var figuur: LetterFiguur               ## de letter die nu leeft
 var _weg_ding := ""                    ## het ding dat nu even een letter is
 var stil_geroepen := 0                 ## zo vaak bleef het kind stil in dit hoofdstukje
-var zinnen := {}
 
 var _stap := ""
 var stappen: Array[String] = []        ## alles wat al geweest is, voor proeven
@@ -56,7 +55,6 @@ var _gespeeld := 0.0                   ## s: zo lang speelt het kind dit hoofdst
 func speel(hoofdstuk: int) -> void:
 	nummer = hoofdstuk
 	_gespeeld = float(Staat.gegevens.get("gebleven", {}).get("s", 0.0)) if gebleven() != "" else 0.0
-	zinnen = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/zinnen.json"))["zinnen"]
 	var script := load("res://verhaal/hoofdstuk%d.gd" % hoofdstuk) as GDScript
 	await script.new().speel(self)
 
@@ -193,15 +191,11 @@ func les() -> bool: return figuur != null and is_instance_valid(figuur) or vlak 
 func _zeg_een(id: String) -> void:
 	_beurt += 1
 	var b := _beurt
-	var z: Dictionary = zinnen[id]
+	var z := Zinnen.van(id)
 	_spreekt = id
 	_laatste = id
-	paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), str(z["tekst"]))
-	var delen: Array = []
-	if z.has("voor"): delen.append("ar/" + str(z["voor"]))
-	delen.append("nl/" + id)
-	if z.has("na"): delen.append("ar/" + str(z["na"]))
-	for deel: String in delen:
+	paneel.zeg(str(z["wie"]), str(z.get("gevoel", "neutraal")), Zinnen.tekst(id))
+	for deel: String in Zinnen.delen(id):                    # de Nederlandse woorden, en waar een letter of een leeswoord staat de Arabische stem
 		await _klink(deel, b)
 		if gestopt or b != _beurt: return
 	await pauze(0.16)

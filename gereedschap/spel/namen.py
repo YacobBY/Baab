@@ -27,9 +27,11 @@ woorden = set(re.findall(r'"([a-z0-9_]+)"', alles))
 fout += [f"zin '{i}' wordt nergens gebruikt" for i, z in zinnen.items() if "vanaf" not in z and i not in woorden and not re.fullmatch(r"hoi_\w+_kijken|bord_wacht_op_\w+", i)]
 for p in (S / "verhaal").glob("*.gd"):
     for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor)\(([^)]*)\)", p.read_text()): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
-for i, z in zinnen.items():
-    for k in ("voor", "na"):
-        if k in z and not (S / f"stem/ar/{z[k]}.ogg").exists(): fout.append(f"opname ar/{z[k]} (bij '{i}') is er nog niet")
+gebouwd = [int(p.stem[9:]) for p in (S / "verhaal").glob("hoofdstuk?.gd")]
+for i, z in zinnen.items():                                  # wat de Arabische stem midden in een zin zegt: "Hij heet {Baa}."
+    for wat, k in re.findall(r"\{([^{}|]*)(?:\|([^{}]*))?\}", z["tekst"]):
+        k = k or "naam_" + wat.lower()
+        if z.get("vanaf", 1) in gebouwd and not (S / f"stem/ar/{k}.ogg").exists(): fout.append(f"opname ar/{k} (bij '{i}') is er nog niet")
 bron = json.loads(re.search(r"BRON = (.*?);", (S / "web/wachtnamen.js").read_text())[1])      # de letters op het wachtvel zeggen hun naam uit een eigen bestand
 fout += [f"web/wachtnamen.js heeft nog de oude {n}: draai gereedschap/kunst/beeld1/wachtletters.sh" for n, h in bron.items() if hashlib.sha256((S / f"stem/ar/naam_{n}.ogg").read_bytes()).hexdigest()[:12] != h]
 print(f"{len(geluid)} geluiden, {len(zinnen)} zinnen; " + (f"{len(fout)} fout" if fout else "alles klopt")); [print("  FOUT", f) for f in fout]
