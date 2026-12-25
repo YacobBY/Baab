@@ -225,6 +225,8 @@ func lichtje_plek(i: int) -> Array[Vector2]:
 	return uit
 
 func _wijs(x: float) -> void: wijst.emit((get_global_transform() * Vector2(x, 0.0)).x)
+## Licht er nu een letter op? Dan staat Stip daaronder.
+func wijst_aan() -> bool: return _letters.any(func(q: Stuk) -> bool: return q.doel > 0.0)
 
 # ------------------------------------------------------------------ oplichten
 

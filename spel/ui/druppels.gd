@@ -7,6 +7,7 @@ extends Node2D
 ##   await Druppels.boog(r.wereld, van, naar)                          van de gieter naar de aarde, twee punten in de plek
 
 const WATER := {"rand": Color("4f8fb0"), "vol": Color("9ad4ea"), "licht": Color("e9f8ff")}
+const THEE := {"rand": Color("7d3f16"), "vol": Color("d9822b"), "licht": Color("ffe3b0")}
 const VAL := 190.0                     ## kunstpixels per tel per tel
 
 var _l: Array = []                     ## per druppel: {p, v, na (s), groot, soort}
@@ -14,6 +15,7 @@ var _t := 0.0
 var _duur := 4.0
 var _dier: Node2D
 var _straks := 0.0
+var _kleur := WATER
 var _lot := RandomNumberGenerator.new()
 
 # ------------------------------------------------------------------ op het glas
@@ -103,11 +105,12 @@ func _teken_vallend() -> void:
 
 # ------------------------------------------------------------------ uit de gieter
 
-## Een straal van druppels, met een boog. Klaar als de laatste geland is.
-static func boog(wereld: Scherm, van: Vector2, naar: Vector2, s := 1.1) -> void:
+## Een straal van druppels, met een boog. Klaar als de laatste geland is. `kleur`: WATER of THEE.
+static func boog(wereld: Scherm, van: Vector2, naar: Vector2, s := 1.1, kleur := WATER) -> void:
 	if Hoofd.rust: return
 	var d := Druppels.new()
 	d._duur = s
+	d._kleur = kleur
 	d._lot.randomize()
 	d.z_index = 3500
 	wereld.toneel().add_child(d)
@@ -126,10 +129,10 @@ func _teken_boog() -> void:
 		if x < 1.0:
 			var p: Vector2 = (q["p"] as Vector2).lerp(q["top"], x).lerp((q["top"] as Vector2).lerp(q["naar"], x), x).round()
 			var g: int = q["groot"]
-			draw_rect(Rect2(p - Vector2(1, 1), Vector2(g + 2, g + 2)), Color(WATER["rand"], 0.55))
-			draw_rect(Rect2(p, Vector2(g, g)), WATER["vol"])
-			draw_rect(Rect2(p, Vector2(1, 1)), WATER["licht"])
-		else: for kant: float in [-1.0, 1.0]: draw_rect(Rect2((q["naar"] + Vector2(kant * (x - 1.0) * 14.0, -3.0 + (x - 1.0) * 6.0)).round(), Vector2(q["groot"], 1)), WATER["vol"])
+			draw_rect(Rect2(p - Vector2(1, 1), Vector2(g + 2, g + 2)), Color(_kleur["rand"], 0.55))
+			draw_rect(Rect2(p, Vector2(g, g)), _kleur["vol"])
+			draw_rect(Rect2(p, Vector2(1, 1)), _kleur["licht"])
+		else: for kant: float in [-1.0, 1.0]: draw_rect(Rect2((q["naar"] + Vector2(kant * (x - 1.0) * 14.0, -3.0 + (x - 1.0) * 6.0)).round(), Vector2(q["groot"], 1)), _kleur["vol"])
 
 # ------------------------------------------------------------------ elk beeld
 

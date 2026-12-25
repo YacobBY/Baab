@@ -81,6 +81,7 @@ func _ga(a: Vector2, b: Vector2, langs_iets: bool, groter: float) -> void:
 		_beeld = "1" if _draad != Vector2.INF else "0"
 		rotation = (PI * 0.5 if b.y > a.y else -PI * 0.5) * (1.0 if scale.x < 0.0 else -1.0) if langs_iets or b.y < a.y else 0.0
 		var t := create_tween()
+		if not _loopt: Geluid.speel("glijdt", -7.0)          # naar beneden gaat het vanzelf: wiie
 		t.tween_property(self, "position", hoek, clampf(absf(b.y - a.y) / ZAKT, 0.5, 1.8)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await r.tot(func() -> bool: return not t.is_running(), 2.5)
 	_draad = Vector2.INF
@@ -120,7 +121,10 @@ func _rol_op(binnen: Rect2) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _loopt: _beeld = str(int(_t / STAP_S) % 2)
+	if _loopt:
+		var stap := str(int(_t / STAP_S) % 2)
+		if stap == "1" and _beeld != "1": Geluid.toon("kruipt", int(_t / STAP_S / 2.0) % 2 * 3, -3.0)      # bij elke stap een pipje, om de beurt hoog en laag
+		_beeld = stap
 	queue_redraw()
 
 func _draw() -> void:

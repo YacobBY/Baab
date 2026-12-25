@@ -150,7 +150,8 @@ var _vaart := 0.0                      ## hoe hard hij gaat, van 0 tot 1: zo lan
 var _warm := 0.0                       ## zo heet is het licht onder de vinger
 var _schim := 0.0                      ## zo licht is de letter die even oplicht ...
 var _op_s := 0.0                       ## ... en zo lang doet hij dat nog
-var _los_oud := true
+static var _hangen := 0                  ## zoveel tekenvlakken zijn er nu
+static var _los_oud := true
 var _bewegingen: Array[Tween] = []
 var _groep := Node2D.new()             ## de letter en alles wat meebeweegt als hij stuitert of springt
 var _licht := TekenLicht.Stuk.new()    ## _doek, op het vlak
@@ -197,11 +198,13 @@ func _init() -> void:
 	TekenLicht.gloed()                                  # dan hoeft het niet als de vinger al beweegt
 
 func _enter_tree() -> void:
-	_los_oud = Input.use_accumulated_input
+	if _hangen == 0: _los_oud = Input.use_accumulated_input
+	_hangen += 1
 	Input.use_accumulated_input = false                 # elke tussenstap van de vinger telt, ook als het toestel hapert
 
 func _exit_tree() -> void:
-	Input.use_accumulated_input = _los_oud
+	_hangen -= 1
+	if _hangen == 0: Input.use_accumulated_input = _los_oud      # er kan nog een vlak hangen: dat wat er klaargezet wordt, of dat van het kind
 
 ## De gouden letter als plaatje, met zijn lichtjes of nog zonder; allebei even groot. `hoog` = hoe hoog 100 letterhonderdsten worden (Alif is er 150), in
 ## eenheden. Teken hem PixelVak.PX keer zo groot.
@@ -1222,12 +1225,19 @@ func vlakken(van: Control = null) -> Dictionary:
 		b = _punt[tot]
 		if _lijnen.is_empty() and _heeft_een_lus(o.x): return _in_een_keer(o.x, van)
 	elif _romp and _lichtjes.size() < _gaten.size():
-		a = _gaten[_lichtjes.size()]
+		a = _vrij_gat()
 		b = a + Vector2(3, 0)
 	elif not _mist.is_empty() and _stap == 2: return _haal_langs(_mist[0], van)      # er gloeit nog een stuk: dat trekt het kind na
 	else: return {}
 	var schuif := (global_position - van.global_position if van != null else Vector2.ZERO) - Vector2(12, 12)
 	return {"pen_van": Rect2(a + schuif, Vector2(24, 24)), "pen_naar": Rect2(b + schuif, Vector2(24, 24))}
+
+## Waar er nog geen lichtje ligt. Zette het kind het eerste op de plek van het tweede, dan is de eerste nog vrij. Buiten de gleuf ligt een lichtje zelden precies goed: het hoort bij de plek
+## die het dichtst bij is.
+func _vrij_gat() -> Vector2:
+	var vrij := Array(_gaten)
+	for l in _lichtjes: vrij.erase(TekenLicht.dichtst(l.naar, PackedVector2Array(vrij)))
+	return vrij[0]
 
 ## Komt de streek die hier begint verderop weer bij zichzelf uit (de kop van Waaw)? Is het kind dan aan de ene kant geweest, dan telt de andere kant al als geraakt, en zou een
 ## proefspeler die overslaan. Een tandje gaat langs dezelfde lijn weer terug, en heeft geen gat: dat is geen lus.

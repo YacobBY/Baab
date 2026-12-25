@@ -7,6 +7,7 @@ extends Bord
 ##   b.schrijft = [0]             deze letters worden geschreven: die moeten passen. b.ook = ["noen_begin"]: en die letter ook, met zijn lichtje
 ##   b.kijk_naar(1)               schuift tot letter 1 goed ligt; kijk_naar(1, true) = tot je de plek van zijn klinkerteken ziet. `schuift` = het is nog bezig
 ##                                De oe-krul is boven een letter kleiner dan een vingertop: daar komt het bord dichterbij, tot de krul zo groot is als een letter
+##                                Vallen bij een streepje de lichtjes van de letter er aan de andere kant af (Baa, Jaa), dan gaat het bord een stukje naar achteren, tot ze erop staan
 ##   b.past(1)                    van letterhonderdsten (kern/letters.json) naar eenheden op dit bord: zo ligt een streek precies over letter 1
 ##   b.past(1, true)              hetzelfde voor zijn klinkerteken
 ##   b.tussen(licht, true)        dit beeld komt tussen het hout en de letters te liggen; onwaar = erbovenop
@@ -23,6 +24,9 @@ const RAND_THEE := 3.0                 ## kunstpixels: zo ver blijft een glas th
 const KRUL_HOOG := 0.6                 ## zo'n deel van het bord wordt de oe-krul hoog als het kind hem schrijft ...
 const KRUL_GROOT := 4.0                ## ... maar nooit groter dan dit, in eenheden per letterhonderdste
 const KRUL_KOP := 0.07                 ## en zoveel van de letter eronder blijft in beeld, in delen van de lettermaat: zo zie je waar hij hoort
+const VERDERAF := 0.7                  ## zoveel kleiner wordt een letter hoogstens als het bord naar achteren gaat om ook zijn lichtjes te laten zien ...
+const BOVEN_HET_TEKEN := 12.0          ## ... en zoveel hout blijft er dan boven het streepje (en onder het i-streepje), in eenheden ...
+const NAAST_EEN_LICHTJE := 6.0         ## ... en naast zijn lichtjes
 const SNIPPER := 0.16                  ## steekt er onderin minder dan dit deel van het beeld van een letter uit, dan kijkt het bord zoveel hoger dat hij weg is: een snipper in de hoek zegt niets
 
 var stijl := "hout"
@@ -123,7 +127,9 @@ func _ligt() -> void:
 
 ## Kijken we naar de plek van een oe-krul, dan komt het bord dichterbij: tot hij met een randje van zijn letter mooi in beeld is.
 func _hoe_dichtbij() -> Vector3:
-	if not _erboven or not _mag_dichterbij or not erbij.is_empty() or klinker(_naar) != "krul": return Vector3(0.0, 0.0, 1.0)
+	if not _erboven or not erbij.is_empty(): return Vector3(0.0, 0.0, 1.0)
+	if klinker(_naar) != "krul": return _met_zijn_lichtjes()
+	if not _mag_dichterbij: return Vector3(0.0, 0.0, 1.0)
 	var krul := _s.vlak_streepje(_naar)
 	var kop := _s.vlak(_naar).position.y
 	var samen := krul.merge(Rect2(krul.position.x, kop, krul.size.x, KRUL_KOP)) if kop > krul.position.y else krul
@@ -131,6 +137,21 @@ func _hoe_dichtbij() -> Vector3:
 	var keer := maxf(1.0, minf(minf(KRUL_HOOG * size.y / (krul.size.y * px), KRUL_GROOT / (px / Schrift.HONDERD)), minf(0.9 * size.y / (samen.size.y * px), 0.8 * size.x / (samen.size.x * px))))
 	_midden = samen.get_center() - Vector2(0.0, _snipper(samen.get_center(), size / (px * keer)))
 	var hier := size * 0.5 - (_doel + _midden * _maat) * PX * keer
+	return Vector3(hier.x, hier.y, keer)
+
+## Bij het a-streepje kijkt het bord omhoog, en op een laag vlak vielen de lichtjes van Baa of Jaa er dan onder af; net als Stip zegt dat je naar hun lichtjes moet kijken. Staat er een niet
+## helemaal op, dan gaat het bord zoveel naar achteren dat de hele letter erop past, met zijn streepje. Bij de volgende letter komt het weer terug.
+func _met_zijn_lichtjes() -> Vector3:
+	var straal: float = _s.straal_lichtje(_maat) * PX + NAAST_EEN_LICHTJE - 1.0
+	var erop := func(p: Vector2) -> bool: return absf((_doel.y + p.y * _maat) * PX - size.y * 0.5) < size.y * 0.5 - straal
+	if Array(_s.letters[_naar]["lichtjes"]).all(erop): return Vector3(0.0, 0.0, 1.0)
+	var samen := _s.vlak(_naar).merge(_s.vlak_streepje(_naar))
+	var px := _maat * PX
+	var keer := clampf((size.y - BOVEN_HET_TEKEN - NAAST_EEN_LICHTJE) / (samen.size.y * px), VERDERAF, 1.0)
+	var over := size.y - BOVEN_HET_TEKEN - NAAST_EEN_LICHTJE - samen.size.y * px * keer
+	var top := (BOVEN_HET_TEKEN if klinker(_naar) != "istreepje" else NAAST_EEN_LICHTJE) + over * 0.5
+	var hier := Vector2(size.x * 0.5 * (1.0 - keer), top - (_doel.y * PX + samen.position.y * px) * keer)      # opzij blijft alles om het midden heen staan
+	_midden = ((size * 0.5 - hier) / (PX * keer) - _doel) / _maat
 	return Vector3(hier.x, hier.y, keer)
 
 ## Kijkt het bord naar dit punt, en is er zoveel te zien: steekt er dan onderin nog net een puntje van een letter uit (de linkerarm van Baa)? Dan zoveel hoger, en anders 0.
@@ -216,7 +237,7 @@ func _teken_hout() -> void:
 	var n: Node2D = _lagen["hout"]
 	var kleur: Dictionary = TekenGrond.KLEUR[stijl]
 	var a := (-Vector2(_dichtbij.x, _dichtbij.y) / _dichtbij.z / PX).floor()      # van dichtbij zie je maar een stuk, en soms net over de rand
-	var b := a + (size / PX / _dichtbij.z).ceil() + Vector2.ONE * float(_dichtbij.z > 1.0)
+	var b := a + (size / PX / _dichtbij.z).ceil() + Vector2.ONE * float(_dichtbij.z != 1.0)
 	var lot := RandomNumberGenerator.new()
 	if stijl == "lei": TekenGrond.vegen(n, Rect2(Vector2.ZERO, size))
 	else: for rij in range(floori((a.y - _nul.y) / RIJ) - 1, ceili((b.y - _nul.y) / RIJ) + 1):
