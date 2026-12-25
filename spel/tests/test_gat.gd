@@ -27,7 +27,7 @@ func test_licht_of_vuur() -> void:
 			var r := await _nacht(maat)
 			var af: Variant = await _kind(r, r.vul_het_gat.bind("noer", 1, HOE), _schrijft([q[0]]))
 			gelijk([af, r.bord.woord, r.bord.stand()["standen"], r.vlak, r.bord.scale], [q[1], q[2], GOUD, null, Vector2.ONE], "%s: het bord staat er groot, met zijn klinkerteken" % q[0])
-			gelijk([r.tuinwerk()._los, r.tuinwerk()._plaatjes], [[], {}], "en er hangt niets meer los")
+			gelijk([r.tuinwerk("gat")._los, r.tuinwerk("gat")._plaatjes], [[], {}], "en er hangt niets meer los")
 			gelijk(Staat.gegevens["geschreven"].get(q[1], {}).get("hoofd", 0), 1, "%s telt" % q[1])
 			waar("vuur_of_licht" in _gezegd, "%s" % [_gezegd])
 			await _weg()
@@ -77,10 +77,10 @@ func test_de_plaatjes_fluisteren() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(390, 844), Vector2i(480, 640), Vector2i(768, 1024)]:
 		var r := await _nacht(maat)
 		var uit := _start(r.vul_het_gat.bind("noer", 1, HOE))
-		await _tot(func() -> bool: return _mag(r.vlak) and r._spreekt == "" and not r.tuinwerk()._plaatjes.is_empty(), "het vlak")
+		await _tot(func() -> bool: return _mag(r.vlak) and r._spreekt == "" and not r.tuinwerk("gat")._plaatjes.is_empty(), "het vlak")
 		var klein := r.bord.get_global_transform() * Rect2(Vector2.ZERO, r.bord.size)
 		for l: String in ["waaw", "alif"]:
-			var p: Control = r.tuinwerk()._plaatjes[l]
+			var p: Control = r.tuinwerk("gat")._plaatjes[l]
 			var hier := p.get_global_rect()
 			waar(hier.size.x >= 48.0 and hier.size.y >= 48.0, "%s %s: %s is groot genoeg" % [maat, l, hier])
 			waar(Rect2(Vector2.ZERO, maat).grow(1.0).encloses(hier), "%s %s: %s is helemaal in beeld" % [maat, l, hier])
@@ -91,7 +91,7 @@ func test_de_plaatjes_fluisteren() -> void:
 			var klank := "stuk_noeoe" if l == "waaw" else "stuk_naa"
 			await _tot(func() -> bool: return "klank_raa" in _gezegd and r._spreekt == "", "het fluistert")
 			gelijk(_gezegd, [klank, "klank_raa"], l)
-		waar(r.tuinwerk()._plaatjes["alif"].position.x < r.tuinwerk()._plaatjes["waaw"].position.x, "de vlam links, de lantaarn rechts")
+		waar(r.tuinwerk("gat")._plaatjes["alif"].position.x < r.tuinwerk("gat")._plaatjes["waaw"].position.x, "de vlam links, de lantaarn rechts")
 		_streek(r.vlak, "waaw_eind")
 		await _tot(func() -> bool: return uit[1], "klaar")
 		await _weg()
@@ -116,7 +116,7 @@ func test_alif_op_de_rand() -> void:
 	var zag := [[]]
 	var schrijf := _schrijft(["alif_los", "baa_los", "waaw_eind"])
 	var af: Variant = await _kind(r, r.vul_het_gat.bind("noer", 1, HOE.merged({"zinnen": ["en_nu_nog_licht"], "rand": "alif"}, true)), func(r_: Regie, v: TekenVlak) -> bool:
-		var t: Tuinwerk = r_.tuinwerk()
+		var t: TuinGat = r_.tuinwerk("gat")
 		if t._bij_het_gat.has("alif") and is_instance_valid(t._bij_het_gat["alif"]): zag[0] = [t._bij_het_gat["alif"].position.x < v.get_global_rect().get_center().x - 90.0, t._plaatjes.keys()]
 		return schrijf.call(r_, v))
 	gelijk([af, r.bord.woord], ["waaw", "noer"], "en dan licht")

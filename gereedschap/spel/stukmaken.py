@@ -15,6 +15,7 @@ WORTEL = Path(__file__).resolve().parents[2]
 REIS, WACHTEN, HAVEN = "kern/regie/reis.gd", "kern/regie/wachten.gd", "kern/regie/haven.gd"
 REGIE, WERELD, PANEEL, VLAK = "kern/regie.gd", "schermen/wereld/wereld.gd", "ui/paneel.gd", "ui/tekenvlak.gd"
 BORDWERK, SCHRIJVER, GELUID = "kern/regie/bordwerk.gd", "kern/schrijver.gd", "kern/geluid.gd"
+KIJKERS = "kern/regie/meekijkers.gd"
 DAK = "verhaal/hoofdstuk4.gd"
 DIER = "schermen/wereld/dier.gd"
 STIPJE, GLINSTER = "ui/stipje.gd", "ui/glinster.gd"
@@ -26,7 +27,8 @@ TUINDEUR = "verhaal/hoofdstuk6.gd"
 BLOEMBED = "verhaal/hoofdstuk7.gd"
 YARA = "verhaal/hoofdstuk9.gd"
 TUINNACHT = "verhaal/hoofdstuk10.gd"
-TUINWERK, DAMP, LETTERPLANT = "kern/regie/tuinwerk.gd", "ui/damp.gd", "ui/letterplant.gd"
+SPELSTUK, VEGEN, GROEIEN, RUILEN, GAT, INSTAP = (f"kern/regie/tuin_{s}.gd" for s in ("basis", "vegen", "groeien", "ruilen", "gat", "instap"))      # van verhaal 2
+DAMP, LETTERPLANT = "ui/damp.gd", "ui/letterplant.gd"
 VUUR = "verhaal/hoofdstuk3.gd"
 HUIS = "verhaal/hoofdstuk8.gd"
 BORDJE = "ui/opschrift.gd"
@@ -35,20 +37,21 @@ WEG = None                      # de hele regel waar dit in staat gaat weg
 MERKT = WORTEL / "tmp/gemerkt.json"      # naam van een regel -> de proeven die hem de vorige keer merkten
 EERST = {                       # bestand -> stukjes van namen van proeven, een per regel: die merken het bijna altijd
     "plekken/kade/plek.json": "kade\nreis", "plekken/heuvel/plek.json": "heuvel\nreis", "plekken/heuvel/heuvel.json": "heuvel",
-    REGIE: "h1_\nroepen\npraten\nbalk\nlange_namen\neen_stip\nstip_letters\nstip_glinster\nstip_plek", WERELD: "reis\nh1_\nplein\nh3_e\nbalk\nomhoog\nstip_letters\nstip_plek", PANEEL: "tas\nbalk\nh1_\nreis\nstip_letters", VLAK: "schrijf\nschrijver\ntekens\nmidden\ntoeter\nbordwerk\nh1_", SCHRIJVER: "schrijf\nschrijver\nmidden\ntekens\nlange_namen", "kern/woorden.gd": "lange_namen\nschrift", BORDWERK: "bord\nschrijf\ntoeter\nh4_\nh5_\nomhoog",
+    REGIE: "h1_\nroepen\npraten\nbalk\nlange_namen\neen_stip\nstip_letters\nstip_glinster\nstip_plek", WERELD: "reis\nh1_\nplein\nh3_e\nbalk\nomhoog\nstip_letters\nstip_plek", PANEEL: "tas\nbalk\nh1_\nreis\nstip_letters", VLAK: "lichtjes\nschrijf\nschrijver\ntekens\nmidden\ntoeter\nbordwerk\nh1_", SCHRIJVER: "schrijf\nschrijver\nmidden\ntekens\nlange_namen", "kern/woorden.gd": "lange_namen\nschrift", BORDWERK: "bord\nschrijf\ntoeter\nh4_\nh5_\nomhoog",
     REIS: "reis\nh1_ander\nzusjes", WACHTEN: "reis\ntas\nomhoog", HAVEN: "reis", "kern/regie/slot.gd": "slot\nh10_beeld\ntest_reis.gd\nh5_beeld\nreis.gd", "kern/staat.gd": "staat\ntitel\nreis_bewaren\noude", "hoofd.gd": "h1_\nhoofd\nvooruit\ntitel\nstraks", "kern/geluid.gd": "geluid\nh1_",
     BLOEMBED: "h7_", "plekken/tuin/tuin.json": "tuin", "plekken/tuin/plek.json": "tuin\nreis",
-    "ui/tekenbord.gd": "bord\ntekens", "kern/streken.gd": "tekens\nschrijf_bord", "ui/bord.gd": "bord\nschrift\nh1_\nhokjes", "ui/letterfiguur.gd": "kade\nroepen\nbeeld\nhalf_bord", "ui/toeter.gd": "toeter", "kern/brug.gd": "brug", "kern/straks.gd": "straks",
+    "ui/tekenbord.gd": "bord\ntekens\nlichtjes", "kern/streken.gd": "tekens\nschrijf_bord", "ui/bord.gd": "bord\nschrift\nh1_\nhokjes", "ui/letterfiguur.gd": "kade\nroepen\nbeeld\nhalf_bord", "ui/toeter.gd": "toeter", "kern/brug.gd": "brug", "kern/straks.gd": "straks",
     "kern/platen.gd": "spul\nfiguren", "ui/kleintje.gd": "tas",
     "ui/opschrift.gd": "kade\nschrift\nroepen\ntekens\nhalf_bord", "plekken/dak/dak.json": "dak\nh5_",
     "schermen/wereld/avond.gdshader": "h10_beeld",
     TUINNACHT: "h10_hints\nh10_borden\nh10_tikken\nh10_weg_en\nh10_andere\nh10_beeld\nh10_stil\nh10_",
-    TUINWERK: "vegen\ngroeien\nplanten\nruilen\ngat\ninstappen\ntuinwerk_echt", DAMP: "vegen\ntuinwerk_echt", LETTERPLANT: "planten\ngroeien",
+    SPELSTUK: "vegen\ngroeien\nruilen\ngat\ninstappen\ntuinwerk_echt", VEGEN: "vegen\ntuinwerk_echt", GROEIEN: "groeien\nplanten\ntuinwerk_echt", RUILEN: "ruilen\nh7_draai\nvegen\ntuinwerk_echt",
+    GAT: "gat\nh10_andere\nvegen\ntuinwerk_echt", INSTAP: "instappen\ntuinwerk_echt", DAMP: "vegen\ntuinwerk_echt", LETTERPLANT: "planten\ngroeien",
     "plekken/tuinhuis/tuinhuis.json": "tuinhuis", "plekken/tuinhuis/avondzon.gd": "tuinhuis", "plekken/tuinhuis/verre_lantaarn.gd": "tuinhuis", "plekken/dak/stadslichtjes.gd": "tuinhuis\ndak",
     "beeld/figuren2.json": "figuren", "schermen/wereld/dier.gd": "figuren\nreis", "ui/portret.gd": "figuren\npraten\nstip\nbalk",
     "ui/bootje.gd": "kade\nh1_", "ui/eigenbord.gd": "toeter\nbord\nh5_", ROEPEN: "roepen\nplanten", PRATEN: "praten\nzusjes", TITEL: "titel", HOOFDSTUK: "h1_", FILM: "h1_", SLOT: "h1_slot\nbalk", TUINDEUR: "h6_", PLEIN: "h2_", VUUR: "h3_", DAK: "h4_\noude_spellen_dak", NACHT: "h5_",
     HUIS: "h8_", "plekken/tuinhuis/plek.json": "tuinhuis\nh8_te_zien\nreis",
-    YARA: "h9_",
+    YARA: "h9_", KIJKERS: "kijkers",
     DIER: "stip", STIPJE: "stip", GLINSTER: "stip_glinster", "ui/plank.gd": "stip"}
 LIJST = [                       # naam, bestand in spel/, wat er staat (precies een keer), en wat ervoor in de plaats komt
     ("niets", REGIE, "const HINT_S := 10.0", "const HINT_S := 10.0 "),
@@ -134,6 +137,18 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("een streepje onder de letter is ook goed", SCHRIJVER, '"onder" if k.get_center().y', '"goed" if k.get_center().y'),
     # een heel bord, de deur, de lucht, de toeter en het eigen bord
     ("het wijsje van een letter klinkt over zijn eigen klank heen", BORDWERK, "\tawait r.pauze(Geluid.KLINKER_S)\n\tr.hoor(\"letter_\" + wie)", "\tr.hoor(\"letter_\" + wie)"),
+    ("er landt een letter, en niemand kijkt op", BORDWERK, "if _kijkers != null: _kijkers.landt(str(_per(_doen, i)), plof)", "pass"),
+    ("bij een letter die van de tas springt juicht er niemand", BORDWERK, "\t_geef_thee(i)\n\t_er_landt(i)\n\tawait", "\t_geef_thee(i)\n\tawait"),
+    ("landt er een letter hard, dan hangt het bord doodstil", KIJKERS, 'if wat == "schrik": _schommel()', WEG),
+    ("op een tablet staat iedereen er dubbel", KIJKERS, "if _is_te_zien(n): _doet(n, wat)", "if false: pass"),
+    ("wie over de rand kijkt hangt met zijn poten in de lucht", KIJKERS, "minf(boven, ogen - 2.0 - maxf(0.0, BOVEN + WIP - boven) * 0.6)", "boven"),
+    ("wie over de rand kijkt zit met zijn kop achter het kleine bord", KIJKERS, "absf(oog - (q.y if links else q.x)) > OOG * r.wereld.maat() and oog > q.x and oog < q.y", "true"),
+    ("op een tablet is wie over de rand kijkt opzij recht afgesneden", KIJKERS, "if over >= 0.0 or not naar", "if true or not naar"),
+    ("er kijkt iemand over de rand waar Taa al zit", KIJKERS, "\tif not links and is_instance_valid(r.bordwerk()._erbij): return []\n", ""),
+    ("het verhaal wacht tot iedereen uitgekeken is", BORDWERK, "# hoort er nog een klinkerteken bij, dan zegt het bord nog niets", "\n\tif _kijkers != null: await r.pauze(1.8)"),
+    ("een letter die hard landt ploft over wat het bord zegt", BORDWERK, '_er_landt(i, stand == "kaal")', "_er_landt(i, true)"),
+    ("Stip blijft op haar plank voor iemands ogen zitten", REGIE, "\t_maak_plaats(delta)\n", ""),
+    ("Stip hupt weg bij de letter die het bord aanwijst", REGIE, " or bord.wijst_aan()", ""),
     ("het vak dat aan de beurt is licht niet op", BORDWERK, "r.bord.licht_vak(i)\n\tv.vraag_letter", "v.vraag_letter"),
     ("wie halverwege verdergaat begint vooraan", BORDWERK, 'return "er" if i < al else str(', "return str("),
     ("wie halverwege verdergaat mist het glas thee op het kleine bord", BORDWERK, '\tfor i in standen.size(): if wie[i] in ["er", "teken"]: _geef_thee(i)\n\tif al >=', "\tif al >="),
@@ -166,7 +181,9 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("met acht letters valt het plaatje naast het bord boven het beeld uit", BORDWERK, "minf(minf(PixelVak.PX, (rand - hier.x) * 2.0 / maat.x), (tot - van) / maat.y)", "minf(PixelVak.PX, (rand - hier.x) * 2.0 / maat.x)"),
     ("bij de grote krul steekt er een snipper van Baa in de hoek", "ui/tekenbord.gd", "return uit if uit < SNIPPER * hoeveel.y else 0.0", "return 0.0"),
     ("op de kruising van de krul mist er een hap uit het licht", VLAK, "_dik / PX if Schrijver.letter(teken) in KRUIST else 0.0", "0.0"),
-    ("de krul is te klein voor een vinger", "ui/tekenbord.gd", 'or klinker(_naar) != "krul": return', "or true: return"),
+    ("de krul is te klein voor een vinger", "ui/tekenbord.gd", "if not _mag_dichterbij: return", "if true: return"),
+    ("bij het a-streepje vallen de lichtjes van Baa en Jaa van het bord", "ui/tekenbord.gd", "return _met_zijn_lichtjes()", "return Vector3(0.0, 0.0, 1.0)"),
+    ("het vlak wijst een plek aan waar al een lichtje ligt", VLAK, "a = _vrij_gat()", "a = _gaten[_lichtjes.size()]"),
     ("na de krul blijft het bord dichtbij", VLAK, "bord.ga_terug()", WEG),
     ("de lus van de krul loopt dicht", "kern/streken.gd", "const DIK_KRUL := 7.0", "const DIK_KRUL := 14.0"),
     ("klein is de krul een veegje", BORDJE, '"krul": [27,', '"krul": [9,'),
@@ -454,6 +471,9 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("huis: een tik op de klimop zegt niets", HUIS, 'r.grapjes = {"klimop": ["yara_een_deurknop"]}', "pass"),
     ("huis: Daal wordt op de paal ook wakker", HUIS, "await r.meeroepen(DAAL)", "await r.wek([DAAL], true)"),
     ("huis: de letters op de paal brommen niet", HUIS, "r._opschriften[bord].brom()", "pass"),
+    ("huis: bij het bord van het huis landt er iets, en niemand kijkt op", HUIS, ', "kijkers": ["schrik", "op", "juich"]', ""),
+    ("huis: bij het bord van Noera landt er iets, en niemand kijkt op", HUIS, ', "kijkers": ["op", "schrik", "", "juich"]', ""),
+    ("yara: staat er baried, dan juicht er niemand", YARA, ', "kijkers": "juich"', ""),
     ("huis: na een half bord begint het kind vooraan", HUIS, 'r.af("daar_%d" % i)', "pass"),
     ("huis: na een half bord begint het kind vooraan bij Noera", HUIS, 'r.af("noeraa_%d" % i)', "pass"),
     ("huis: in de ballon staat niet dat het kind mag lezen", HUIS, "# anders denkt r.lees dat iemand het al vroeg", WEG),
@@ -629,7 +649,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("onder haar plank hangt haar stip voor een ander bord", REGIE, "stip.mag = wereld.stip_mag", WEG),
     ("springt ze op haar plank, dan komt haar stip er bovenuit", STIPJE, "clampf(absf(_doel - _van) / PixelVak.PX * 0.2, 9.0, 16.0)", "clampf(absf(_doel - _van) / PixelVak.PX * 0.2, 9.0, 34.0)"),
     ("haar plank hangt voor iemands ogen", REGIE, "\t_ogen_vrij(ook.call() if ook.is_valid() else [])\n", ""),
-    ("bij een losse letter staat ze voor de ogen van Noera", TUINWERK, "return range(n).map(func(i: int) -> float: return stap.plek(i).x))", "return [])"),
+    ("bij een losse letter staat ze voor de ogen van Noera", INSTAP, "return range(n).map(func(i: int) -> float: return stap.plek(i).x))", "return [])"),
     ("yara: het bord komt terwijl het beeld nog zoomt, en haar plank hangt voor de zusjes", YARA, "# eerst het beeld, dan het bord", WEG),
     ("yara: de druppel valt op het achterhoofd van Stip", YARA, "# met haar neus naar ons", WEG),
     ("bij het vuurtje schuift de wereld het konijn op, en Stip half het beeld uit", TUINNACHT, '"tuinman_vuur": [-5.5, 13.5, 0]', '"tuinman_vuur": [-4.0, 15.0, 0]'),
@@ -760,24 +780,28 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("een rondje om het lichtje heen telt niet op het raam", DAMP, "return l.size() > 6 and l[0].distance_to(l[-1]) < _dik * 3.0 and", "return false and"),
     ("op het raam loopt maar een keer een druppel", DAMP, "if _wacht_s > WEER_NA and not _pen: _laat_lopen()", "pass"),
     ("de damp komt niet terug op het raam", DAMP, "if not _pen: _over -= delta", WEG),
-    ("een lichtje te veel bij de lantaarn zet het beeld stil", TUINWERK, '\t\tawait r.zeg_nu("lichtje_zoekt")', '\t\treturn r.zeg_nu("lichtje_zoekt")'),
-    ("het raam blijft hangen als de letter ervoor weg is", TUINWERK, "hij.tree_exiting.connect(func() -> void: if is_instance_valid(r) and r.vlak == v: r.sluit_vlak())", "pass"),
-    ("wie zomaar op het raam tekent houdt het verhaal op", TUINWERK, "return not _wachtte or r.wachten.wacht_nu and r.wachten._raak == null and r.wachten._door == \"\"", "return true"),
+    ("een lichtje te veel bij de lantaarn zet het beeld stil", GAT, '\t\tawait r.zeg_nu("lichtje_zoekt")', '\t\treturn r.zeg_nu("lichtje_zoekt")'),
+    ("het raam blijft hangen als de letter ervoor weg is", VEGEN, "hij.tree_exiting.connect(func() -> void: if is_instance_valid(r) and r.vlak == v: r.sluit_vlak())", "pass"),
+    ("wie zomaar op het raam tekent houdt het verhaal op", SPELSTUK, "return not _wachtte or r.wachten.wacht_nu and r.wachten._raak == null and r.wachten._door == \"\"", "return true"),
     ("de lichtjes van Jaa groeien in de aarde", LETTERPLANT, "\t_til_op(voet)\n", ""),
     ("de twee bloemen van een plant lopen in elkaar", LETTERPLANT, "if p.size() == 2 and p[0].distance_to(p[1]) < 9.0:", "if false:"),
-    ("een plant die in een vorig hoofdstukje wakker werd slaapt nooit meer", TUINWERK, ".get(letter, 0)) >= r.nummer", ".get(letter, 0)) > 0"),
-    ("van dichtbij valt de plant onder de balk", TUINWERK, "var boven: float = w._meer - (w._zak + r.paneel.position.y * 0.5) / w._f ", "var boven := 0.0 "),
-    ("in de tuin groeit alleen de letter die het verhaal wil", TUINWERK, "v.ook = ook.map(", "[].map("),
+    ("wie meteen op verder tikt krijgt de rest nooit klaargezet", HOOFD, "if _leest_traag and not rust and Staat.verhaal(nr) > 1: _zet_de_rest_klaar(nr)", "pass"),
+    ("met een bord in beeld gaat het klaarzetten gewoon door", HOOFD, " or regie.les() or not regie._wacht", " or not regie._wacht"),
+    ("het klaarzetten tijdens het verhaal hangt er een tweede wereld bij", REIS, 'if bij.has_meta("tijdens_het_verhaal"): return', "pass"),
+    ("is het klaargezette tekenvlak weg, dan telt bij het andere niet elke tussenstap meer", VLAK, "\tif _hangen == 0: Input.use_accumulated_input = _los_oud", "\tInput.use_accumulated_input = _los_oud"),
+    ("een plant die in een vorig hoofdstukje wakker werd slaapt nooit meer", GROEIEN, ".get(letter, 0)) >= r.nummer", ".get(letter, 0)) > 0"),
+    ("van dichtbij valt de plant onder de balk", GROEIEN, "var boven: float = w._meer - (w._zak + r.paneel.position.y * 0.5) / w._f ", "var boven := 0.0 "),
+    ("in de tuin groeit alleen de letter die het verhaal wil", GROEIEN, "v.ook = ook.map(", "[].map("),
     ("een tik op een plant die slaapt helpt niet bij het roepen", ROEPEN, "if p.letters[0] == _nu: help_nu()", "pass"),
-    ("bij het ruilen gaat het tweede lichtje naar dezelfde kant", TUINWERK, "(w if boven == _staat_boven(w, een) else a)", "(a if boven == _staat_boven(w, een) else w)"),
-    ("bij het ruilen past het woord niet op het bord", TUINWERK, '{"heel": true, "letters": Tuinwerk._kale_streken(w, paar)}', '{"letters": Tuinwerk._kale_streken(w, paar)}'),
-    ("het bord dat naar je toe komt laat de vorm van Waaw zien", TUINWERK, "# niet de vorm van Waaw: die verklapt wat erin past", WEG),
-    ("het bord verklapt zelf wie er in het gat past", TUINWERK, 'func licht_op() -> void: if hulp != "hoofd" or not is_equal_approx(_stil, LOKT_NA * 0.4): super()', "func licht_op() -> void: super()"),
-    ("de letters voor het gat staan niet klaar, en dan hapert het", TUINWERK, 'for standen: Array in [Gatvlak._open_gat(w, i), vol, _allemaal("goud", w)]', "for standen: Array in [Gatvlak._open_gat(w, i)]"),
-    ("het glas thee bij het gat hangt half buiten beeld", TUINWERK, "\tif is_instance_valid(v): v.glas_naast_zijn_kop(i)\n", ""),
-    ("op een lange telefoon valt de letter voor het gat half van het bord", TUINWERK, 'if i > 0: vlak_ = vlak_.merge(s.letters[i - 1]["vlak"])', "pass"),
-    ("bij elke keer ruilen worden alle letters opnieuw uitgerekend", TUINWERK, "if not _gemaakt.has(sleutel): _gemaakt[sleutel] = maak.call()", "_gemaakt[sleutel] = maak.call()"),
-    ("na het instappen is de groene pijl kwijt", TUINWERK, "\tr.bord._leg()\n", ""),
+    ("bij het ruilen gaat het tweede lichtje naar dezelfde kant", RUILEN, "(w if boven == _staat_boven(w, een) else a)", "(a if boven == _staat_boven(w, een) else w)"),
+    ("bij het ruilen past het woord niet op het bord", RUILEN, '{"heel": true, "letters": TuinRuilen._kale_streken(w, paar)}', '{"letters": TuinRuilen._kale_streken(w, paar)}'),
+    ("het bord dat naar je toe komt laat de vorm van Waaw zien", GAT, "# niet de vorm van Waaw: die verklapt wat erin past", WEG),
+    ("het bord verklapt zelf wie er in het gat past", GAT, 'func licht_op() -> void: if hulp != "hoofd" or not is_equal_approx(_stil, LOKT_NA * 0.4): super()', "func licht_op() -> void: super()"),
+    ("de letters voor het gat staan niet klaar, en dan hapert het", GAT, 'for standen: Array in [Gatvlak._open_gat(w, i), vol, _allemaal("goud", w)]', "for standen: Array in [Gatvlak._open_gat(w, i)]"),
+    ("het glas thee bij het gat hangt half buiten beeld", GAT, "\tif is_instance_valid(v): v.glas_naast_zijn_kop(i)\n", ""),
+    ("op een lange telefoon valt de letter voor het gat half van het bord", GAT, 'if i > 0: vlak_ = vlak_.merge(s.letters[i - 1]["vlak"])', "pass"),
+    ("bij elke keer ruilen worden alle letters opnieuw uitgerekend", SPELSTUK, "if not _gemaakt.has(sleutel): _gemaakt[sleutel] = maak.call()", "_gemaakt[sleutel] = maak.call()"),
+    ("na het instappen is de groene pijl kwijt", INSTAP, "\tr.bord._leg()\n", ""),
     # hoofdstukje 6, de tuindeur
     ("in hoofdstukje 6 mag het kind door de poort voor de zusjes er zijn", TUINDEUR, 'r.sluit("heuvel", "eerst_de_zusjes")', WEG),
     ("de zusjes praten over het bankje voor ze aan wal staan", TUINDEUR, '_hut).na(["boot_2", "koffer", "doek"])', '_hut).na("boot_1")'),
@@ -824,6 +848,11 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("de tuinman staat met zijn rug naar Yara als ze hem iets vraagt", BLOEMBED, 'if _wie("tuinman") != null: _wie("tuinman").draai(0)     # hij goot net', 'pass     # hij goot net'),
     ("de zusjes merken de druppel niet", BLOEMBED, '"plons": _lekt()', '"plons": pass'),
     ("van de plons tot de boom kijkt het kind alleen maar", BLOEMBED, '\tr.hoor("nies")\n', '\tawait r.pauze(12.0)\n\tr.hoor("nies")\n'),
+    ("Baa krijgt gewoon water uit de gieter", BLOEMBED, '"baa": hoe.merge({"water": _kikker_spat.bind(nr), "dichtbij": false})', '"baa": pass'),
+    ("Taa krijgt geen thee", BLOEMBED, '"taa": hoe["water"] = _krijgt_jouw_thee.bind(nr)', '"taa": pass'),
+    ("na de vier planten blijft jouw glas leeg", BLOEMBED, '\tr.gewoon("glas")\n', ""),
+    ("wie niet op het glas tikt wacht voorgoed", WACHTEN, "if r._stil > vanzelf_na: dan_maar_vanzelf()", "pass"),
+    ("je hoort het kleintje niet glijden", "ui/kleintje.gd", 'if not _loopt: Geluid.speel("glijdt", -7.0)', "pass"),
     ("wie niets doet wacht voorgoed onder de boom", BLOEMBED, '.zegt("toet_net_als_op_de_deur").anders_vanzelf()', '.zegt("toet_net_als_op_de_deur")'),
     # hoofdstukje 9
     ("yara: de pet loopt voor het huis langs", YARA, "const PET_LAAG := 250.0", "const PET_LAAG := 262.0"),
@@ -857,9 +886,13 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("yara: het kaartje blijft hangen als het pakje open is", YARA, "if k != null: k.queue_free()", "pass"),
     ("yara: als Nabil op het pakje kijkt steekt er een stukje van Stip in beeld", YARA, "const PAKJE := [[1.9, 121.0, 332.0]", "const PAKJE := [[1.9, 108.0, 332.0]"),
     ("yara: een tik op het pakje in de tas doet niets", YARA, '["tik:brievenbus", "tas:pakje"]', '"tik:brievenbus"'),
+    ("yara: Nabil toetert niet terug", YARA, "\t_nabil_toetert()\n", ""),
+    ("yara: de brievenbus klapt achter het grote bord", YARA, "const BIJ_DE_BUS := [[2.0, 67.5, 310.0], [1.5, 90.0, 304.0]]", "const BIJ_DE_BUS := [[2.0, 67.5, 322.0], [1.5, 90.0, 326.0]]"),
     # hoofdstukje 10: de tuin bij nacht
     ("in het donker zie je niet waar het verhaal op wacht", "schermen/wereld/avond.gdshader", "uit += max(meng.rgb - 1.0", WEG),
     ("tuin bij nacht: op zee ligt een scheldwoord", TUINNACHT, '{"jaa": 0, "taa": 1, "daal": 2, "waaw": 3}', '{"daal": 0, "jaa": 1, "waaw": 2, "taa": 3}'),
+    ("tuin bij nacht: het bootje van Waaw is te klein om op te tikken", TUINNACHT, "\t\t\t\tif not r.gestopt: _dichtbij(IN_DE_HAVEN if l == \"waaw\" else BIJ_YARA)\n", ""),
+    ("tuin bij nacht: Daal vaart pas als hij geroepen is", TUINNACHT, 'if l == "daal": await _recht_op_de_kade_af()', "if false: pass"),
     ("tuin bij nacht: alleen de letter die Stip vraagt is goed", TUINNACHT, "r.schrijf_een_van(over, ", "r.schrijf_een_van([over[0]], "),
     ("tuin bij nacht: een tik op Stip helpt niet bij het schrijven", TUINNACHT, 'if wat == "ballon": zeg.call()', "pass"),
     ("tuin bij nacht: op de lantaarn staat al een doffe Waaw", TUINNACHT, '\to.standen[1] = "weg"\n', ""),

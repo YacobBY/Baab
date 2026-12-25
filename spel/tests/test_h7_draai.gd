@@ -37,10 +37,10 @@ func test_bij_de_lichtjes() -> void:
 	_met_microfoon("goed")
 	var r := await _na("dorst", RECHTOP)
 	await _tikt("bloembed")
-	if await _wacht(func() -> bool: return r.vlak is Tuinwerk.Ruilvlak and r.vlak._fase == "schrijft" and r.vlak.tweede != null, "de lichtjes zweven"):
+	if await _wacht(func() -> bool: return r.vlak is TuinRuilen.Ruilvlak and r.vlak._fase == "schrijft" and r.vlak.tweede != null, "de lichtjes zweven"):
 		await _s(0.5)
 		await _draai("het kind de lichtjes ruilt")
-		var v := r.vlak as Tuinwerk.Ruilvlak
+		var v := r.vlak as TuinRuilen.Ruilvlak
 		for l: Node2D in [v._zwever, v.tweede]: waar(Rect2(Vector2.ZERO, v.size).has_point(l.position), "het lichtje hangt in het vlak: %s in %s" % [l.position, v.size])
 		await _kies_kant(true)
 		await _wacht(func() -> bool: return "nabaat_dat_zijn_planten" in zinnen, "en het kind kiest gewoon")

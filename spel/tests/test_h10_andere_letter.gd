@@ -37,8 +37,8 @@ func test_eerst_vuur_dan_licht() -> void:
 		gelijk([r.is_af("licht"), str(r.wereld.ding("kring")["naam"]).begins_with("kring#vuur"), r.wereld.ding("lantaarn")["naam"]], [false, true, "lantaarn#uit"], "het vuurtje brandt, en de lantaarn nog niet")
 		if await _tot("gat_licht", "schrijf") and await _uitgepraat():
 			waar("en_nu_nog_licht" in zinnen, "en nu nog licht")
-			gelijk(r.tuinwerk()._bij_het_gat.keys(), ["alif"], "Alif zit op de rand")
-			gelijk(r.tuinwerk()._plaatjes.keys(), ["waaw"], "alleen het plaatje van de lantaarn hangt er nog")
+			gelijk(r.tuinwerk("gat")._bij_het_gat.keys(), ["alif"], "Alif zit op de rand")
+			gelijk(r.tuinwerk("gat")._plaatjes.keys(), ["waaw"], "alleen het plaatje van de lantaarn hangt er nog")
 			await _wacht(func() -> bool:
 				if is_instance_valid(r.vlak): _schrijf(r.vlak)
 				return r.is_af("licht"), "licht")

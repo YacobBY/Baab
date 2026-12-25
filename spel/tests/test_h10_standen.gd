@@ -12,4 +12,4 @@ func test_wie_de_hints_volgt() -> void:
 
 func test_alle_standen() -> void:
 	var naar := await _alle_standen(10)
-	gelijk(naar.size(), 8, "zeven keer wachten op een tik, en een einde: %s" % [naar.keys()])
+	gelijk(naar.size(), 9, "acht keer wachten op een tik, en een einde: %s" % [naar.keys()])

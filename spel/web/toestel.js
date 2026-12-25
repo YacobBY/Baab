@@ -7,6 +7,16 @@ const schil = window.baabSchil, meld = window.BaabBrug.meld;
 // dat niet kan lezen hoort alles van Stip. Gaat de microfoon open, dan heet het anders (oor/microfoon.js).
 if (navigator.audioSession) navigator.audioSession.type = 'playback';
 
+// --- Zet de motor een beeld op het scherm, dan vraagt hij eerst of de schaar aanstaat (SCISSOR_TEST). Chrome weet dat zelf niet, en wacht dan elk beeld tot de grafische kaart met alles
+// klaar is: op een toestel dat vier keer zo traag is gemiddeld 4 van de 16 ms die een beeld mag duren. Hier houden we het zelf bij.
+const GL = window.WebGL2RenderingContext?.prototype, SCHAAR = 0x0c11;
+if (GL) {
+  const { enable, disable, getParameter } = GL, aan = new WeakMap();
+  GL.enable = function (wat) { if (wat === SCHAAR) aan.set(this, true); enable.call(this, wat); };
+  GL.disable = function (wat) { if (wat === SCHAAR) aan.set(this, false); disable.call(this, wat); };
+  GL.getParameter = function (wat) { return wat === SCHAAR ? aan.get(this) ?? false : getParameter.call(this, wat); };
+}
+
 // --- De terugknop. Een eigen stap in de geschiedenis ligt bovenop; "terug" haalt hem eraf en is dan een bericht aan het spel.
 // Chrome slaat een stap over die er voor de eerste tik lag, dus pas bij een tik leggen.
 const eigen = () => history.state?.baab === 'terug';

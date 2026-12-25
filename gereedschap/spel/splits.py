@@ -18,9 +18,9 @@ from pathlib import Path
 
 EERST = {"plekken": {"kade"}, "dieren": {"konijn", "stip"}, "letters": {"baa", "alif"}, "woorden": {"baab"}}      # waar het beginscherm en hoofdstukje 1 het mee doen
 TWEEDE = {"plekken": {"heuvel", "tuin", "tuinhuis"}, "dieren": {"noera", "yara", "tuinman", "rana@handdoeken", "nabil@bankje", "nabil@pakje", "baba@verf"}, "vellen": ("bootjes2.", "figuren2.", "licht2.", "spul2."),
-          "scripts": ["kern/regie/tuinwerk.gd", "ui/damp*", "ui/letterplant.gd", "ui/druppels.gd", "ui/kleintje.gd", "plekken/heuvel/*.gd", "plekken/tuin/*.gd", "plekken/tuinhuis/*.gd"]}      # alleen van verhaal 2
+          "scripts": ["kern/regie/tuin*.gd", "ui/tekenvlak_kind.gd", "ui/damp*", "ui/letterplant.gd", "ui/druppels.gd", "ui/kleintje.gd", "plekken/heuvel/*.gd", "plekken/tuin/*.gd", "plekken/tuinhuis/*.gd"]}      # alleen van verhaal 2
 TWEEDE_VANAF = 6
-PAS_LATER = ["kern/regie/bordwerk.gd", "ui/toeter.gd", "ui/eigenbord.gd", "ui/tekenbord.gd", "plekken/dak/*.gd"]      # deze scripts zitten in index.pck, maar er loopt er geen in hoofdstukje 1
+PAS_LATER = ["kern/regie/bordwerk.gd", "kern/regie/meekijkers.gd", "ui/toeter.gd", "ui/eigenbord.gd", "ui/tekenbord.gd", "plekken/dak/*.gd"]      # deze scripts zitten in index.pck, maar er loopt er geen in hoofdstukje 1
 KOP, RIJ = 40 + 64, 32                                            # de kop van een pck (versie 3 en later) is 104 bytes; elk bestand begint op een veelvoud van 32
 
 def lees(pad):

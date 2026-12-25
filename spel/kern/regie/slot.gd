@@ -46,6 +46,11 @@ static func speel(r_: Regie, zin: String) -> void:       # static: gaat het kind
 	for c: Control in [s, r_.paneel]: c.resized.connect(s._begin_met_leggen)
 	r_.wereld.wijk(true)
 	r_.paneel.toon_oor(false)                                # hier wordt niet geluisterd
+	var er: bool = Hoofd.is_er(r_.nummer + 1)
+	# In verhaal 2 begint het klaarzetten nu al, en niet pas als de knoppen er staan: zolang Stip haar laatste zin zegt beweegt er weinig, en dan zie je niet dat er grote scripts worden
+	# ingelezen. En wie meteen op verder tikt heeft dan al bijna alles.
+	var vroeg := er and Staat.verhaal(r_.nummer + 1) > 1
+	if vroeg: Hoofd.nu.laad_vooruit(r_.nummer + 1, 0.15)
 	if zin != "": await r_.zeg(zin)
 	await r_.pauze(0.8)
 	if r_.gestopt: return
@@ -58,11 +63,10 @@ static func speel(r_: Regie, zin: String) -> void:       # static: gaat het kind
 		r_.hoor("letter_" + s.letters[i].letter)
 		await r_.pauze(0.45)
 		if r_.gestopt: return
-	var er: bool = Hoofd.is_er(r_.nummer + 1)
 	if not er and Staat.verhaal(r_.nummer + 1) == Staat.verhaal(r_.nummer): await r_.zeg("die_komt_later")      # na het laatste van een verhaal wacht er niets
 	if r_.gestopt: return
 	s._zet_knoppen(er)
-	if er: Hoofd.nu.laad_vooruit(r_.nummer + 1, 0.15)
+	if er and not vroeg: Hoofd.nu.laad_vooruit(r_.nummer + 1, 0.15)
 
 static func hoog(breed: float, verhaal := 0) -> float:
 	if (verhaal if verhaal > 0 else Staat.verhaal(Staat.nu)) < 2: return HOOG

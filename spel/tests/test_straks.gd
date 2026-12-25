@@ -153,5 +153,29 @@ func test_wat_over_is_komt_achter_het_doek() -> void:
 	await _wacht(func() -> bool: return h.regie != null, "het verhaal")
 	gelijk([h._nog_te_lezen(6), h._doek.color.a], [[], 1.0], "alles wat het hoofdstukje nodig heeft is er, en het doek is nog dicht")
 	await _wacht(func() -> bool: return h.naam == "wereld" and not h._wisselt, "de plek")
-	gelijk(Hoofd.klaar_voor, 1, "het klaarzetten hield op: wat er nog in beeld moet komen zet het hoofdstukje zelf klaar")
+	await _klaar()
+
+## Wat er dan nog in beeld moet komen staat er even later ook: stuk voor stuk terwijl het verhaal al speelt, maar nooit als er iemand loopt, of als het kind iets onder zijn hand heeft.
+func test_de_rest_komt_tijdens_het_verhaal() -> void:
+	Hoofd.boek = {6: "res://tests/nep/rest.gd"}
+	var rest: GDScript = load("res://tests/nep/rest.gd")
+	rest.set("gezet", [])
+	await _begin({"kent_stip": true, "weet_van_stip": true, "zonder_mic": true, "zag_film": true})
+	await _wacht(func() -> bool: return not h._wisselt, "de deur")
+	h._leest_traag = true
+	h.speel(6)
+	await _wacht(func() -> bool: return h.regie != null and h.regie._wacht["soort"] == "tik", "het verhaal wacht op een tik")
+	var werelden := func() -> int: return boom().root.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.has_method("van_dichtbij")).size()
+	await _wacht(func() -> bool: return rest.get("gezet").size() >= 3, "de eerste drie stukken")
+	gelijk(werelden.call(), 1, "een tweede wereld komt er niet bij")
+	h.regie.toon_bord("naab", ["goud", "goud", "goud"])
+	await beelden(3)
+	var toen: int = rest.get("gezet").size()
+	for i in 90: await beelden()
+	gelijk(rest.get("gezet").size(), toen, "met een bord in beeld wacht het")
+	h.regie.sluit_bord()
+	await _wacht(func() -> bool: return rest.get("gezet").size() == rest.STUKKEN, "en daarna komt de rest")
+	gelijk(rest.get("gezet"), range(rest.STUKKEN), "elk stuk een keer, op volgorde")
+	for i in 4: await beelden()
+	gelijk(h.get_children().filter(func(n: Node) -> bool: return n is CanvasLayer and n.layer == -1).size(), 0, "en er blijft niets achter hangen")
 	await _klaar()

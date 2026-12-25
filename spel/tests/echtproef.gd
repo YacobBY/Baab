@@ -194,11 +194,11 @@ func _tik(p: Vector2) -> void:
 	_vinger(1, p, true)
 	_vinger(1, p, false)
 
-## Op een ding van de plek ("paal"), op wie er staat ("dier:maatje"), of op iets in de tas ("tas:briefje").
+## Op een ding van de plek ("paal"), op wie er staat ("dier:maatje"), op een bootje waar het verhaal op wacht ("bootje:waaw"), of op iets in de tas ("tas:briefje").
 func _tik_op(wat: String) -> void:
 	if wat.begins_with("tas:"): return _tik_midden(h.regie.paneel.vakje(wat.replace(":", "/")))
 	var w: Scherm = h.regie.wereld
-	var v: Dictionary = w.vlakken()
+	var v: Dictionary = w.vlakken() if not wat.begins_with("bootje:") else h.regie.vlakken()
 	var k := wat if wat.contains(":") else "ding:" + wat
 	if v.has(k): _tik(w.get_global_transform() * v[k].get_center())
 	else: fout("op %s kan het kind niet tikken" % wat)

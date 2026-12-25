@@ -37,7 +37,7 @@ func test_eerst_twee_keer_meisjes() -> void:
 		await r.zeg("yara_ja_hoor")}), _kiest("oob", keer))
 	gelijk([af, keer[0]], [2, 3], "twee keer iets anders")
 	gelijk(bij, [[1, "banaat", true, true, false], [2, "banaat", true, true, true]], "elke keer staat er meisjes; na twee keer komt Noen kijken")
-	gelijk([r.bord.woord, r.bordwerk()._erbij, r.tuinwerk()._los], ["nabaat", null, []], "en dan planten, en verder hangt er niets meer los")
+	gelijk([r.bord.woord, r.bordwerk()._erbij, r.tuinwerk("ruilen")._los], ["nabaat", null, []], "en dan planten, en verder hangt er niets meer los")
 	gelijk(_gezegd.count("stip"), 1, "Stip zegt pas haar naam als het klopt: %s" % [_gezegd])
 	await _weg()
 
@@ -51,7 +51,7 @@ func test_het_andere_lichtje_gaat_naar_de_andere_kant() -> void:
 	await _kind(r, r.ruil_lichtjes.bind("nabaat", "banaat", {}), func(r_: Regie, v: TekenVlak) -> bool:
 		if _mag(v) and v._lichtjes.is_empty(): wenk.append(v.wenk)
 		var uit: bool = kies.call(r_, v)
-		if v is Tuinwerk.Ruilvlak and v.tweede != null and not v._lichtjes.is_empty() and v.tweede.naar != Vector2.INF:
+		if v is TuinRuilen.Ruilvlak and v.tweede != null and not v._lichtjes.is_empty() and v.tweede.naar != Vector2.INF:
 			var hier := [v._lichtjes[0].naar.y < v.tweede.naar.y, absf(v._lichtjes[0].naar.x - v.tweede.naar.x) > 12.0]
 			if kanten.size() < keer[0]: kanten.append(hier)
 		return uit)
@@ -67,7 +67,7 @@ func test_een_lichtje_oppakken() -> void:
 		var af: Variant = await _kind(r, r.ruil_lichtjes.bind("nabaat", "banaat", {}), func(_r: Regie, v: TekenVlak) -> bool:
 			if not _mag(v) or deed[0]: return true
 			deed[0] = true
-			var van: Vector2 = v._zwever.position if welk == 0 else (v as Tuinwerk.Ruilvlak).tweede.position
+			var van: Vector2 = v._zwever.position if welk == 0 else (v as TuinRuilen.Ruilvlak).tweede.position
 			var naar := v._op_vlak() * Vector2(30.0, -120.0)
 			_pen_neer(v, van)
 			for i in 12: _pen_naar(v, van.lerp(naar, i / 11.0))
@@ -91,7 +91,7 @@ func test_het_hele_woord_past() -> void:
 		var r := await _tuin(maat)
 		var uit := _start(r.ruil_lichtjes.bind("nabaat", "banaat", {}))
 		await _tot(func() -> bool: return _mag(r.vlak), "het vlak")
-		var v := r.vlak as Tuinwerk.Ruilvlak
+		var v := r.vlak as TuinRuilen.Ruilvlak
 		var alles := Rect2(Vector2.ZERO, v.bord.size)
 		for i in 4: waar(alles.encloses(v.bord.vlak_van(i)), "%s: letter %d %s in %s" % [maat, i, v.bord.vlak_van(i), alles])
 		for l: TekenLicht.Lichtje in [v._zwever, v.tweede]: waar(Rect2(Vector2.ZERO, v.size).grow(-10.0).has_point(l.position) and l.position.y < v.bord.vlak_van(0).position.y, "%s: een lichtje zweeft op %s" % [maat, l.position])

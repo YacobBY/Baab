@@ -45,7 +45,7 @@ func test_hulp_bij_het_gat() -> void:
 		_tik_op("klimop")
 		await _wacht(func() -> bool: return h.regie.vlak != null and h.regie.vlak._fase == "schrijft", "het gat")
 		var v: TekenVlak = h.regie.vlak
-		var t: Tuinwerk = h.regie.tuinwerk()
+		var t: TuinGat = h.regie.tuinwerk("gat")
 		var licht := [0.0]
 		var van := tijd
 		var kwamen := 0.0

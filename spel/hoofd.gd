@@ -15,12 +15,18 @@ signal _beeld()                 ## elk beeld een keer; is het hoofd er niet meer
 const OVERGANG := 0.14          ## s dicht en s open
 const STAPPEN := 4              ## in vier treden, dat past bij de pixels
 const ADEM_S := 0.4             ## zo lang na het begin van een slot begint het klaarzetten van het volgende hoofdstukje
+const TUSSENDOOR_S := 0.25      ## s tussen twee stukken die tijdens het verhaal nog klaargezet worden
 const ALLES := 1000             ## alle stukken van vooruit()
 const ARABISCH := preload("res://letters/Bordletter-Bold.ttf")
 ## Scripts die pas vanaf hoofdstukje 2 nodig zijn. Elk een eigen stuk, van klein naar groot: anders komen ze in een keer mee met het hoofdstukje, en staat het beeld dan te lang stil.
 const DAARNA: Array[String] = ["res://plekken/dak/kijkgat.gd", "res://ui/eigenbord.gd", "res://ui/toeter.gd", "res://kern/regie/bordwerk.gd"]
-## En pas vanaf hoofdstukje 6, het tweede verhaal. Wat er in deze uitgave niet is wordt overgeslagen.
-const VERHAAL_2: Array[String] = ["res://plekken/dak/stadslichtjes.gd", "res://plekken/tuinhuis/avondzon.gd", "res://plekken/tuinhuis/verre_lantaarn.gd", "res://ui/kleintje.gd", "res://ui/damp.gd", "res://ui/letterplant.gd", "res://kern/regie/tuinwerk.gd"]
+## En wat er in het tweede verhaal bij komt: pad -> de hoofdstukjes die het nodig hebben. Een kind dat meteen op verder tikt wacht zo niet op wat het nu nog niet nodig heeft. Wat hier niet
+## bij staat komt gewoon als het nodig is, maar dan staat alles even stil. Wat er in deze uitgave niet is wordt overgeslagen.
+const VERHAAL_2 := {
+	"res://ui/kleintje.gd": [6, 7], "res://kern/regie/tuin_basis.gd": [6, 7, 8, 9, 10], "res://ui/tekenvlak_kind.gd": [6, 7, 10], "res://ui/damp.gd": [6], "res://kern/regie/tuin_vegen.gd": [6], "res://ui/letterplant.gd": [7, 8, 9],
+	"res://ui/druppels.gd": [7, 8, 9], "res://kern/regie/tuin_groeien.gd": [7, 8, 9], "res://kern/regie/tuin_ruilen.gd": [7], "res://plekken/tuinhuis/avondzon.gd": [9],
+	"res://kern/regie/tuin_instap.gd": [9], "res://plekken/dak/stadslichtjes.gd": [10], "res://plekken/tuinhuis/verre_lantaarn.gd": [10], "res://kern/regie/tuin_rand.gd": [10],
+	"res://kern/regie/tuin_gat.gd": [10], "res://kern/regie/tuinwerk.gd": [6, 7, 8, 9, 10]}
 
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.
@@ -48,6 +54,7 @@ var _beelden: Array[float] = []
 var _met_gegevens := false      ## de proefspeler wil bij elke stap ook weten wat er bewaard is (speel.mjs --bewaar)
 var _vast := {}                 ## scripts die alvast geladen zijn: pad -> script. Zonder dit gaan ze weer weg
 var _gelezen := {}              ## nummer -> true: het script van dit hoofdstukje is ingelezen
+var _zover := {}                ## nummer -> zoveel stukken van vooruit() staan er al klaar
 var _leest_traag := Brug.aan()  ## in de browser van een trage telefoon duurt dat een halve tel, en al die tijd staat alles stil
 
 func _ready() -> void:
@@ -139,30 +146,73 @@ func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
 		if not verder.call(): continue
 		achter.queue_free()                                  # het kind is al verder: wat er nog over is las speel() in, achter het doek
 		return
-	var script: GDScript = load(hoofdstuk(nr))
-	klaar_voor = nr
-	_gelezen[nr] = true
-	var stukken: Array = script.call("vooruit") if script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "vooruit") else []
-	for stuk: Callable in stukken.slice(van, tot):
+	var stukken := _stukken(nr)
+	for i in range(van, mini(tot, stukken.size())):
 		if verder.call(): break                              # het kind is al ergens anders: dan zou dit stuk de plek en het geluid van daarnet terugzetten
 		var t := Time.get_ticks_usec()
-		stuk.call(onder)
+		stukken[i].call(onder)
+		_zover[nr] = maxi(int(_zover.get(nr, 0)), i + 1)
 		var t2 := Time.get_ticks_usec()
 		if rustig > 0.0 or _haalt:                           # een wereld zet zijn eigen plek en geluid: hier blijven die van nu. Ook op dezelfde plek: 's nachts klinkt die anders
 			if Staat.plek != hier[0]: Platen.houd_vast([Staat.plek])
 			Staat.plek = hier[0]
 			if Geluid._plek_laag != klinkt: Geluid.sfeer(klinkt)
 		await _beeld
-		if proef: print("[proef] vooruit %d + %d ms" % [(t2 - t) / 1000, (Time.get_ticks_usec() - t2) / 1000])
-		if rustig > 0.0: await _adem(rustig)
+		if proef: print("[proef] vooruit %d: %d + %d ms" % [i, (t2 - t) / 1000, (Time.get_ticks_usec() - t2) / 1000])
+		if rustig > 0.0: await _adem(_na_een_stuk(t2 - t, rustig))
 	achter.queue_free()
 	if rustig <= 0.0: return
 	await _beeld                                             # nu gaat de wereld weg die daar hing, en die doet het licht en het geluid uit
 	if not _wisselt and scherm == hier[1] and Geluid._plek_laag != klinkt: Geluid.sfeer(klinkt)
 
+## Leest het script van dit hoofdstukje in, en geeft wat het klaar wil hebben staan.
+func _stukken(nr: int) -> Array:
+	var script: GDScript = load(hoofdstuk(nr))
+	klaar_voor = nr
+	_gelezen[nr] = true
+	return script.call("vooruit") if script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "vooruit") else []
+
+## Staat alles van dit hoofdstukje klaar?
+func staat_klaar(nr: int) -> bool: return _gelezen.has(nr) and _zover.has(nr) and int(_zover[nr]) >= _stukken(nr).size()
+
+## Hoe lang beweegt alles weer gewoon na een stuk dat zoveel usec duurde? Vier keer zo lang, en hoogstens `rustig`: op een vlug toestel staat alles er zo veel eerder.
+static func _na_een_stuk(usec: int, rustig: float) -> float: return clampf(usec * 4.0 / 1000000.0, minf(0.03, rustig), rustig)
+
+## Ging het kind al verder voor alles klaarstond, of koos het een raampje, dan komt de rest tijdens het verhaal zelf: stukje voor stukje, als er iemand praat of het verhaal op een tik
+## wacht, en er niets onder de hand van het kind ligt. Eerst bleef het beeld dan hangen als het kind aan een bord begon. Alleen in verhaal 2: in verhaal 1 blijft alles zoals het is.
+func _zet_de_rest_klaar(nr: int) -> void:
+	var hier := regie
+	var stukken := _stukken(nr)
+	if int(_zover.get(nr, 0)) >= stukken.size(): return
+	var achter := CanvasLayer.new()
+	achter.layer = -1
+	var onder := Control.new()
+	onder.size = _onder.size
+	onder.theme = theme
+	onder.set_meta("tijdens_het_verhaal", true)              # een wereld hoeft niet meer: die is er al, en een tweede zou het geluid en de plek van deze overnemen
+	achter.add_child(onder)
+	add_child(achter)
+	while int(_zover.get(nr, 0)) < stukken.size():
+		await _adem(TUSSENDOOR_S)
+		while is_instance_valid(hier) and hier == regie and not _even_niets(): await _beeld
+		if not is_instance_valid(hier) or hier != regie or hier.gestopt or hier._stap == "klaar": break      # is het hoofdstukje uit, dan is het volgende aan de beurt (slot.gd)
+		var t := Time.get_ticks_usec()
+		stukken[int(_zover.get(nr, 0))].call(onder)
+		_zover[nr] = int(_zover.get(nr, 0)) + 1
+		var t2 := Time.get_ticks_usec()
+		for i in 2: await _beeld
+		for n in onder.get_children(): if n is CanvasItem and n.visible: n.hide()      # het stond een beeld lang achter wat er te zien is, en dat is genoeg
+		if proef: print("[proef] tussendoor %d: %d + %d ms" % [int(_zover[nr]) - 1, (t2 - t) / 1000, (Time.get_ticks_usec() - t2) / 1000])
+	achter.queue_free()
+
+## Kan er nu een stukje tussendoor? Als er niemand loopt, het kind niets onder zijn hand heeft en er niet geluisterd wordt.
+func _even_niets() -> bool:
+	if _wisselt or _haalt or naam != "wereld" or blad() != null or regie.les() or not regie._wacht["soort"] in ["", "tik"]: return false
+	return (regie._spreekt != "" or regie._wacht["soort"] == "tik") and not scherm.dieren().values().any(func(n: Node2D) -> bool: return n.loopt())
+
 ## De scripts die dit hoofdstukje straks nodig heeft, en die er nog niet zijn.
 func _nog_te_lezen(nr: int) -> Array:
-	return ((DAARNA if nr > 1 else []) + (VERHAAL_2 if Staat.verhaal(nr) > 1 else [])).filter(func(pad: String) -> bool: return not _vast.has(pad) and ResourceLoader.exists(pad))
+	return ((DAARNA if nr > 1 else []) + VERHAAL_2.keys().filter(func(pad: String) -> bool: return nr in VERHAAL_2[pad])).filter(func(pad: String) -> bool: return not _vast.has(pad) and ResourceLoader.exists(pad))
 
 ## Zoveel tellen, beeld voor beeld. Niet met een timer van de boom: is het hoofd er intussen niet meer, dan geeft die een fout.
 func _adem(s: float) -> void:
@@ -269,6 +319,7 @@ func speel(nr: int) -> void:
 	regie = load("res://kern/regie.gd").new()
 	add_child(regie)
 	regie.speel(nr)
+	if _leest_traag and not rust and Staat.verhaal(nr) > 1: _zet_de_rest_klaar(nr)
 
 ## Het kind tikte zo vlug op verder dat het volgende hoofdstukje nog niet ingelezen is, of het koos een raampje. Dan eerst het doek ervoor: anders lijkt het of de tik niets doet.
 ## Daarachter komt ook wat er van het klaarzetten nog over was. Dat kwam eerst midden in het verhaal: vlak na het begin van hoofdstukje 6 stond het beeld er een halve tel op stil.

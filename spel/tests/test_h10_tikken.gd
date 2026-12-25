@@ -159,3 +159,51 @@ func test_jullie_blijven_staan_als_er_iemand_langs_loopt() -> void:
 			verst = maxf(verst, jij.voet().distance_to(hier))
 		waar(verst < 2.0, "je blijft waar je bent, en niet %.0f verderop" % verst)
 	await _eind()
+
+## Het bootje van Waaw ligt in de haven te wippen, zo dichtbij dat een vinger het raakt. Een tik, en het toetert; er antwoordt een koe. Doet het kind niets, dan toetert het vanzelf.
+func test_het_bootje_van_waaw() -> void:
+	var hoort: Array[String] = []
+	var hoor := func(naam: String, _db: float) -> void: hoort.append(naam.get_file())
+	Geluid.begint.connect(hoor)
+	for q: Array in [[Vector2i(360, 640), true], [Vector2i(390, 844), true], [Vector2i(480, 640), true], [Vector2i(768, 1024), false]]:
+		_met_microfoon("goed")
+		var r := await _na("lucht_taa", q[0])
+		if await _tot("lucht_waaw", "schrijf"):
+			_schrijf(r.vlak)
+			if await _wacht(func() -> bool: return r._wacht == {"soort": "tik", "wat": "bootje:waaw"} and _beeld_ligt_stil(r.wereld), "%s: zijn bootje wacht" % q[0]):
+				var knop: Rect2 = r.vlakken()["bootje:waaw"]
+				waar(minf(knop.size.x, knop.size.y) >= 48.0, "%s: groot genoeg voor een vinger: %s" % [q[0], knop.size])
+				waar(Rect2(0, 0, r.wereld.size.x, r.paneel.position.y).encloses(knop), "%s: en helemaal in beeld: %s" % [q[0], knop])
+				var begon := tijd
+				hoort.clear()
+				if q[1]: _tik(r.wereld.get_global_transform() * knop.get_center())
+				await _wacht(func() -> bool: return "toeter_lang" in hoort, "het toetert")
+				waar(tijd - begon < 2.0 if q[1] else tijd - begon > 2.0 and tijd - begon < 8.0, "%s: na %.1f tellen" % [q[0], tijd - begon])
+				await _wacht(func() -> bool: return "koe" in hoort, "en ver weg antwoordt er een")
+			if await _tot("lucht_daal", "schrijf"): waar(r.wereld._zoom.x < 1.01, "%s: bij de volgende letter is het beeld weer gewoon" % q[0])
+		await _eind()
+	Geluid.begint.disconnect(hoor)
+
+## Daal wacht niet tot hij geroepen is: hij ligt al voor de kade als het kind hem mag roepen. Bij Jaa jojoot Yara mee, en daarna zit ze weer gewoon.
+func test_daal_en_jaa_komen_binnen() -> void:
+	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640)]:
+		var lag := []
+		_met_microfoon("goed", func() -> void:
+			if h.regie._wacht["wat"] == "daal" and lag.is_empty(): lag.append(h.regie.bootjes.any(func(b: Variant) -> bool: return is_instance_valid(b) and b.letter == "daal")))
+		var r := await _na("lucht_waaw", maat)
+		if await _tot("lucht_daal", "schrijf"):
+			_schrijf(r.vlak)
+			await _tot("lucht_jaa", "schrijf")
+			gelijk(lag, [true], "zijn bootje vaart al")
+			var lig: Array = r.punten["boot"]["lig"][2]
+			waar(r.bootjes.any(func(b: Variant) -> bool: return is_instance_valid(b) and b.letter == "daal" and b.position.is_equal_approx(Vector2(lig[0], lig[1]))), "en ligt nu op zijn plek")
+			if await _wacht(func() -> bool:
+					if r._wacht["soort"] == "schrijf" and is_instance_valid(r.vlak): _schrijf(r.vlak)
+					return r.wereld.dier("yara").houding == "jojo", "Yara jojoot mee"):
+				await _wacht(func() -> bool: return r.wereld._zoom.z > 1.0 and _beeld_ligt_stil(r.wereld), "van dichtbij")
+				var v: Rect2 = r.wereld.dier("yara").vlak()
+				waar(Rect2(0, 0, r.wereld.size.x, r.paneel.position.y).grow(4.0).encloses(Rect2(r.wereld.op_scherm(v.position), Vector2.ZERO).expand(r.wereld.op_scherm(v.end))), "%s: en dat zie je" % maat)
+			await _wacht(func() -> bool: return "acht_bootjes_binnen" in zinnen, "acht bootjes")
+			gelijk(r.wereld._zoom.z, 1.0, "%s: het beeld is weer gewoon" % maat)
+			await _wacht(func() -> bool: return r.wereld.dier("yara").houding == "zit", "en Yara zit weer")
+		await _eind()

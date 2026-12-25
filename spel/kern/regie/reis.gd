@@ -156,6 +156,7 @@ static func vooruit(plekken_: Array, dieren_: Array = [], nacht := false) -> Arr
 	var laatste: int = Staat.verhaal(Hoofd.klaar_voor) * Staat.PER_VERHAAL
 	for l: String in Staat.BEGIN[laatste]["thuis"]: uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak(l, Slot.hoog(bij.size.x, Staat.verhaal(Hoofd.klaar_voor)))))      # aan het eind zwaaien ze allemaal
 	uit.append(func(bij: Control) -> void:
+		if bij.has_meta("tijdens_het_verhaal"): return       # het kind loopt er al rond
 		var w := Hoofd._maak("wereld")
 		w.size = bij.size
 		bij.add_child(w)

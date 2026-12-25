@@ -46,6 +46,7 @@ func test_iedereen_nat() -> void:
 		var r := await _na("ruilen", maat)
 		await _tikt("dier:tuinman")
 		if await _wacht(func() -> bool: return r._spreekt == "yara_allemaal_even_nat", "iedereen is nat"):
+			await _s(0.5)                                     # ze stapt nog naar voren (praten.gd): in het eerste beeld staat ze half achter Noera
 			var allen := ["speler", "maatje", "noera", "yara", "rana", "tuinman"]
 			for wie: String in allen:
 				waar(_beeld_vrij().grow(6.0).encloses(_vak(wie, 0.8)), "%s: %s is in beeld: %s" % [maat, wie, _vak(wie, 0.8)])

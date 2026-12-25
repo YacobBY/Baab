@@ -159,6 +159,34 @@ func tik(dingen: Array, hints: Array, vraag: String) -> String:
 	t.hints = hints
 	return _op if await _kies([t]) != null else ""
 
+## Midden in een taak: hier mag het kind op tikken, en het hoeft niet. Om de zoveel tellen gebeurt er iets waar je op wilt tikken (`lokt`), en doet het kind een poosje niets, dan gaat het
+## verhaal vanzelf verder. Zo breek je een stuk waarin er alleen iets te zien is. `hoe` zoals bij een taak: "tik:glas", "dier:nabil", "bootje:waaw". false = gestopt.
+##   if not await r.lok("tik:glas", _glas_rinkelt): return
+func lok(hoe: String, lokt: Callable, om_de: float, vanzelf_na: float) -> bool:
+	if r.gestopt: return false
+	var t := Taak.new().anders_vanzelf()
+	t.plek = r.reis.plek
+	t.hoe = [hoe]
+	t.licht = hoe.begins_with("tik:")
+	var klaar := [false]
+	_lokt(lokt, om_de, vanzelf_na, klaar)
+	var uit := await _kies([t])
+	klaar[0] = true
+	return uit != null and r.op_plek()
+
+func _lokt(lokt: Callable, om_de: float, vanzelf_na: float, klaar: Array) -> void:
+	var s := 0.0
+	var keer := 0
+	while true:
+		await r.get_tree().process_frame
+		if klaar[0] or not is_instance_valid(r) or r.gestopt: return
+		if not wacht_nu or _raak != null or r._spreekt != "" or r.les() or Hoofd.nu.blad() != null: continue
+		if s >= keer * om_de:
+			keer += 1
+			lokt.call()
+		s += r.get_process_delta_time()
+		if r._stil > vanzelf_na: dan_maar_vanzelf()
+
 ## Het kind tikte ergens op ("tik", "dier", "bootje" of "tas"). true = daar wachtte het verhaal op.
 func getikt(soort: String, id: String) -> bool:
 	if not wacht_nu: return false

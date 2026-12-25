@@ -40,7 +40,7 @@ func _schrijf(v: TekenVlak) -> void:
 			else: _pen_naar(v, v._punt[i])
 		_pen_op(v)
 	elif v._lichtjes.size() < v._gaten.size():
-		_pen_neer(v, v._gaten[v._lichtjes.size()])
+		_pen_neer(v, v._vrij_gat())
 		_pen_op(v)
 
 func _pen_neer(v: TekenVlak, p: Vector2) -> void: v._neer(p, 0)

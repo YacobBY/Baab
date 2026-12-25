@@ -324,6 +324,7 @@ func _process(delta: float) -> void:
 	roep.stap()
 	_gespeeld += minf(delta, 0.5)                            # was de app even weg, dan telt dat niet
 	if bord != null and is_instance_valid(bord) and bord.tikbaar != (_spreekt == ""): bord.tikbaar = _spreekt == ""      # niet door elkaar heen praten
+	_maak_plaats(delta)
 	if _spreekt == "" and not _bord_praat and not _tussendoor.is_empty() and _mag_ertussen():
 		_ertussen += 1
 		_zeg_een(str(_tussendoor.pop_front()))
@@ -335,6 +336,8 @@ func _process(delta: float) -> void:
 ## Wacht op een tik op dit ding (of een van deze). Blijft het stil, dan komen de hints vanzelf; een tik op Stip vraagt erom. `vraag` = de zin waarmee Stip erom
 ## vroeg: die zegt ze nog eens als ze het aanwijst.
 func tik(ding: Variant, hints: Array = [], vraag := "") -> String: return await wachten.tik(ding if ding is Array else [ding], hints, vraag)
+## Hier mag het kind op tikken, en het hoeft niet: "tik:glas", "dier:nabil", "bootje:waaw". `lokt` = wat er steeds gebeurt tot het tikt. Doet het niets, dan gaat het vanzelf verder.
+func lok(hoe: String, lokt: Callable, om_de := 1.4, vanzelf_na := 4.0) -> bool: return await wachten.lok(hoe, lokt, om_de, vanzelf_na)
 
 func _hint_klok(delta: float) -> void:
 	if _wacht["soort"] == "schrijf": _schrijf_klok()
@@ -830,8 +833,25 @@ func _ogen_vrij(ook := []) -> void:
 const BIJ_DE_PIJL: Array[float] = [0.0, -12.0, -24.0, -36.0, -48.0, -60.0, -72.0]
 const OPZIJ: Array[float] = [0.0, -10.0, 10.0, -20.0, 20.0, -30.0, 30.0, -40.0, 40.0, -50.0, 50.0]
 func _op_de_plank(x: float, opzij: Array[float] = OPZIJ) -> float:
-	var hier := _plek_op_de_plank(x, opzij, _ogen_op_het_scherm())
+	var ogen := _ogen_op_het_scherm()
+	var hier := _plek_op_de_plank(x, opzij, ogen)
+	if hier == INF: hier = _plek_op_de_plank(x, VER_OPZIJ, ogen)      # vlakbij is er geen plaats: dan liever een eind verder dan voor iemands ogen
 	return hier if hier != INF else clampf(x, 30.0, wereld.size.x - 30.0)
+
+## Kijkt er straks toch iemand langs het bord, precies waar zij zit, dan hupt ze op haar plank opzij: ook terwijl het kind leest. Wijst het bord net een letter aan, dan blijft ze daarbij.
+## Ze wacht even of diegene niet alleen langskomt, en hupt niet heen en weer.
+const VER_OPZIJ: Array[float] = [0.0, 10.0, -10.0, 20.0, -20.0, 30.0, -30.0, 40.0, -40.0, 50.0, -50.0, 60.0, -60.0, 70.0, -70.0, 80.0, -80.0, 95.0, -95.0, 110.0, -110.0, 130.0, -130.0]
+const ERVOOR_S := 0.2
+const BLIJFT_S := 1.0
+var _ervoor := 0.0                     ## zo lang zit ze al voor iemands ogen; onder nul = ze hupte net
+func _maak_plaats(delta: float) -> void:
+	if not is_instance_valid(stip) or not stip.visible or stip._sprong < 1.0 or _bord_praat or not is_instance_valid(bord) or bord.wijst_aan() or not op_plek() or not wereld.staat_stil(): return
+	var ogen := _ogen_op_het_scherm()
+	_ervoor = minf(0.0, _ervoor + delta) if _plek_op_de_plank(stip.position.x, [0.0], ogen) != INF else _ervoor + delta
+	if _ervoor < ERVOOR_S: return
+	_ervoor = -BLIJFT_S
+	var hier := _plek_op_de_plank(stip.position.x, VER_OPZIJ, ogen)
+	if hier != INF: stip.hup_naar(hier)
 
 func _plek_op_de_plank(x: float, opzij: Array[float], ogen: Array) -> float:
 	var y := _stip_y() - 58.0
@@ -1153,7 +1173,7 @@ func krijg(ding: String, van: Variant) -> void: if not gestopt: await reis.krijg
 func geef(ding: String, aan: Variant) -> void: if not gestopt: await reis.geef(ding, aan)
 func ruil(was: String, wordt: String) -> void: if not gestopt: reis.ruil(was, wordt)
 func zet_bootje(letter: String, lading: String, nr: int, doek := true) -> Bootje: return reis.haven.zet_bootje(letter, lading, nr, doek)
-func vaart_binnen(letter: String, nr: int, s := Haven.VAART_S) -> Bootje: return await reis.haven.vaart_binnen(letter, nr, s)
+func vaart_binnen(letter: String, nr: int, s := Haven.VAART_S, weg: Array = []) -> Bootje: return await reis.haven.vaart_binnen(letter, nr, s, weg)
 func uitladen(b: Variant, naar := "") -> void: await reis.haven.uitladen(b, naar)
 func taak(naam: String, plek: String, hoe: Variant, doe: Callable, hints: Array = []) -> Wachten.Taak: return wachten.taak(naam, plek, hoe, doe, hints)
 func taken(lijst: Array) -> void: if not gestopt: await wachten.doe(lijst)
@@ -1205,20 +1225,20 @@ func wek(letters: Array, net_geschreven := false) -> void: await roep.wek(letter
 ## Al deze letters op de borden van deze plek worden goud, zonder dat iemand roept.
 func maak_wakker(letter: String) -> void: await roep.maak_wakker(letter)
 # --- v2: spelstukken (kern/regie/tuinwerk.gd) ---
-var _tuinwerk: RefCounted
-func tuinwerk() -> RefCounted:                                # pas geladen als een hoofdstukje het nodig heeft
-	if _tuinwerk == null: _tuinwerk = load("res://kern/regie/tuinwerk.gd").new(self)
-	return _tuinwerk
-func veeg(letter: String, hoe := {}) -> bool: return await tuinwerk().veeg(letter, hoe)
-func ruit_poot() -> void: await tuinwerk().ruit_poot()
-func veeg_vrij() -> void: await tuinwerk().veeg_vrij()
+var _tuinwerk := {}
+func tuinwerk(deel := "groeien") -> RefCounted:               # pas geladen als een hoofdstukje het nodig heeft; welke delen er zijn staat in tuinwerk.gd
+	if not _tuinwerk.has(deel): _tuinwerk[deel] = load("res://kern/regie/tuin_%s.gd" % deel).new(self)
+	return _tuinwerk[deel]
+func veeg(letter: String, hoe := {}) -> bool: return await tuinwerk("vegen").veeg(letter, hoe)
+func ruit_poot() -> void: await tuinwerk("vegen").ruit_poot()
+func veeg_vrij() -> void: await tuinwerk("vegen").veeg_vrij()
 func zet_planten(hoe := {}) -> void: tuinwerk().zet_planten(hoe)
 func groei(nr: String, letter: String, hulp := "hoofd", hoe := {}) -> String: return await tuinwerk().groei(nr, letter, hulp, hoe)
 func groei_vrij(nr := "los") -> void: await tuinwerk().groei_vrij(nr)
-func ruil_lichtjes(woord: String, anders: String, hoe := {}) -> int: return await tuinwerk().ruil_lichtjes(woord, anders, hoe)
-func vul_het_gat(woord: String, i: int, hoe := {}) -> String: return await tuinwerk().vul_het_gat(woord, i, hoe)
-func wissel_letter(woord: String, i: int) -> void: await tuinwerk().wissel_letter(woord, i)
-func stap_in_het_woord(woord: String, hoe := {}) -> bool: return await tuinwerk().stap_in_het_woord(woord, hoe)
+func ruil_lichtjes(woord: String, anders: String, hoe := {}) -> int: return await tuinwerk("ruilen").ruil_lichtjes(woord, anders, hoe)
+func vul_het_gat(woord: String, i: int, hoe := {}) -> String: return await tuinwerk("gat").vul_het_gat(woord, i, hoe)
+func wissel_letter(woord: String, i: int) -> void: await tuinwerk("gat").wissel_letter(woord, i)
+func stap_in_het_woord(woord: String, hoe := {}) -> bool: return await tuinwerk("instap").stap_in_het_woord(woord, hoe)
 func nat_scherm(s := 4.0) -> void: tuinwerk().nat_scherm(s)
 func druipt(wie: String, s := 8.0) -> void: tuinwerk().druipt(wie, s)
 # --- einde spelstukken ---

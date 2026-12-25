@@ -22,7 +22,7 @@ func _doe_iets(h: Hoofd, r: Regie, gril: float) -> void:
 	speelde += 1
 	var kans := lot.randf()
 	if kans < 0.15: v.get_node("toeter_klaar").pressed.emit()
-	elif kans < 0.6 and v is Tuinwerk.Ruilvlak and v._lichtjes.is_empty():
+	elif kans < 0.6 and v is TuinRuilen.Ruilvlak and v._lichtjes.is_empty():
 		_pen_neer(v, v.bord.past(0) * Schrijver.puntjes("baa_begin")[0])
 		_pen_op(v)
 	else: _schrijf(v)

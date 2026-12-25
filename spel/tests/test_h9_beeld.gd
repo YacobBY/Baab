@@ -255,3 +255,18 @@ func test_geen_sterretje_bij_de_raa() -> void:
 		waar(raak[0] > 0, "er waren sterretjes")
 		gelijk(raak[1], 0, "en geen een bij de Raa")
 	await _eind()
+
+## Leest het kind wat er op de brievenbus staat, dan hangt de rode bus net onder het grote bord. En is het woord gelezen, dan klapt zijn klep.
+func test_de_bus_hangt_onder_het_bord() -> void:
+	for maat in MATEN:
+		var zag := []
+		_met_microfoon("goed", func() -> void:
+			var r: Regie = h.regie
+			if r._wacht["wat"] == "baried": zag.append([_op_scherm(r, Rect2(6, 257, 28, 8)), r.bord.get_global_rect(), r.paneel.position.y]))
+		var r := await _na("toeter", maat)
+		var klapt := [false]
+		await _tot("pakje", "", func(r_: Regie) -> void: klapt[0] = klapt[0] or r_.is_af("toeter") and not r_.is_af("baried") and r_.wereld.ding("brievenbus")["naam"] == "brievenbus#klap")
+		gelijk(zag.size(), 1, "%s: het kind mag lezen" % maat)
+		if zag.size() == 1: waar(zag[0][0].position.y > zag[0][1].end.y - 4.0 and zag[0][0].end.y < zag[0][2], "%s: de bus is te zien, onder het bord: %s, het bord tot %.0f, de balk op %.0f" % [maat, zag[0][0], zag[0][1].end.y, zag[0][2]])
+		waar(klapt[0], "%s: en hij klapt" % maat)
+		await _eind()

@@ -99,3 +99,18 @@ func test_het_a_streepje() -> void:
 		var k := Schrijver.kader(l)
 		goed += int(Schrijver.streepje(l, Rect2(k.get_center() + Vector2(-45, 40), Vector2(90, 120))) == "goed")
 	waar(_deel(goed, 120) >= 95.0, "van een kinderhand: %.1f %%" % _deel(goed, 120))
+
+## Hangt er een tekenvlak, dan telt elke tussenstap van de vinger. Er kan er nog een zijn: dat wat vast klaargezet wordt terwijl het kind schrijft. Wie er ook het eerst weggaat, pas na het
+## laatste is het weer gewoon.
+func test_elke_tussenstap_telt_zolang_er_een_vlak_hangt() -> void:
+	var was := Input.use_accumulated_input
+	Input.use_accumulated_input = true
+	for eerst: int in [0, 1]:
+		var v := [TekenVlak.new(), TekenVlak.new()]
+		for n: TekenVlak in v: boom().root.add_child(n)
+		gelijk(Input.use_accumulated_input, false, "er hangen er twee")
+		v[eerst].free()
+		gelijk(Input.use_accumulated_input, false, "nummer %d is weg, en er hangt er nog een" % eerst)
+		v[1 - eerst].free()
+		gelijk(Input.use_accumulated_input, true, "en nu geen meer")
+	Input.use_accumulated_input = was

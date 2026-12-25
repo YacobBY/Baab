@@ -10,7 +10,7 @@ func test_jad() -> void:
 		var af: Variant = await _kind(r, r.stap_in_het_woord.bind("jad", {"wie": ["tas", "er"], "zinnen": [["jaa_maakt_zich_smal"], ["jaa_geeft_daal_een_hand"]]}))
 		gelijk([af, _gezegd], [true, ["jaa_maakt_zich_smal", "jaa_geeft_daal_een_hand"]], "bij elke stap een zin")
 		gelijk([r.bord.woord, r.bord.stand()["standen"], r.vlak], ["jad", ["goud", "goud"], null], "het bord is af")
-		gelijk(r.bord.get_children().filter(func(n: Node) -> bool: return n is Tuinwerk.Instap and not n.is_queued_for_deletion()).size(), 0, "en er hangt niets meer overheen")
+		gelijk(r.bord.get_children().filter(func(n: Node) -> bool: return n is TuinInstap.Instap and not n.is_queued_for_deletion()).size(), 0, "en er hangt niets meer overheen")
 		waar(r.bord._pijl.position.x > 0.0, "de groene pijl is er weer")
 		waar(await _kind(r, r.lees.bind("jad", false)) != "", "en het is te lezen")
 		await _weg()
@@ -23,7 +23,7 @@ func test_waar_ze_staan() -> void:
 			r.sluit_bord()
 			r.toon_bord(woord, [])
 			var w := Woorden.woord(woord)
-			var n := Tuinwerk.Instap.new()
+			var n := TuinInstap.Instap.new()
 			n.zet(r.bord, w)
 			var binnen := Rect2(Vector2.ZERO, r.bord.size / PixelVak.PX).grow(-Bord.LIJST)
 			var ls: Array = w["letters"]

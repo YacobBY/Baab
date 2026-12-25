@@ -20,7 +20,7 @@ func _speel_voor() -> void:
 		if stuk != "" and not _bewaard.has(stuk): _bewaard[stuk] = {"gebleven": Staat.gegevens["gebleven"].duplicate(true), "eigen_borden": Staat.gegevens.get("eigen_borden", {}).duplicate(true)}
 		if r._stap == "klaar": break
 		match str(r._wacht["soort"]):
-			"tik": (r.paneel if str(r._wacht["wat"]).begins_with("tas:") else r.wereld).getikt.emit(r._wacht["wat"])
+			"tik": if not r.wachten.dan_maar_vanzelf(): (r.paneel if str(r._wacht["wat"]).begins_with("tas:") else r.wereld).getikt.emit(r._wacht["wat"])
 			"schrijf": if r.vlak != null and is_instance_valid(r.vlak): _schrijf(r.vlak)
 	h_.stop_verhaal()
 	await beelden(3)

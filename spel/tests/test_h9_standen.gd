@@ -8,8 +8,8 @@ func test_wie_de_hints_volgt() -> void:
 		var stappen := await _volgt_de_hints(9)
 		for t: String in ["nat", "post", "nabil", "wekken", "hand", "jaa", "wijzer", "yara", "toeter", "baried", "pakje", "bus", "kaartje", "cadeau", "klaar"]: waar(t in stappen, "%s: %s is geweest (%s)" % [q, t, stappen])
 
-## De pet, waar Yara woont, haar jojo's, haar bordje, de brievenbus, het pakje: bij alle zes mag het kind ook de tuin in. Dat zijn twaalf standen, en het einde.
+## De pet, waar Yara woont, haar jojo's, haar bordje, Nabil die terug wil toeteren, de brievenbus, het pakje: bij alle zeven mag het kind ook de tuin in. Dat zijn veertien standen, en het einde.
 func test_alle_standen() -> void:
 	oor = "goed"
 	var naar := await _alle_standen(9)
-	gelijk(naar.size(), 13, "zes keer wachten op een tik, op twee plekken, en een einde: %s" % [naar.keys()])
+	gelijk(naar.size(), 15, "zeven keer wachten op een tik, op twee plekken, en een einde: %s" % [naar.keys()])

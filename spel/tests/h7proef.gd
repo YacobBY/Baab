@@ -70,7 +70,7 @@ func _alles_staat_stil() -> bool:
 ## Het kind zet een lichtje boven of onder het eerste tandje (r.ruil_lichtjes), en wacht daarvoor tot ze zweven.
 func _kies_kant(boven: bool, wat := "") -> bool:
 	var r: Regie = h.regie
-	if not await _wacht(func() -> bool: return r.vlak is Tuinwerk.Ruilvlak and r.vlak._fase == "schrijft" and r.vlak.tweede != null and r.vlak._lichtjes.is_empty(), "de lichtjes zweven " + wat): return false
+	if not await _wacht(func() -> bool: return r.vlak is TuinRuilen.Ruilvlak and r.vlak._fase == "schrijft" and r.vlak.tweede != null and r.vlak._lichtjes.is_empty(), "de lichtjes zweven " + wat): return false
 	await _s(0.4)
 	var v := r.vlak
 	_pen_neer(v, v.bord.past(0) * Schrijver.puntjes("noen_begin" if boven else "baa_begin")[0])

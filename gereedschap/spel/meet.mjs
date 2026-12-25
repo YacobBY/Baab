@@ -5,9 +5,10 @@
 //        hoe lang duurt het eerste bezoek tot het beginscherm er staat, en dan van de tik op de deur tot het kind binnen is? Leg de uitgave die online staat ernaast. De bouwen gaan
 //        om de beurt, dan is het eerlijk als de computer ook iets anders doet; je krijgt het midden van alle keren. "rekent" is hoeveel de pagina zelf rekent tot het beginscherm er
 //        staat: dat klopt ook op een drukke computer (alleen op Linux; kijk ernaar met --traag 1)
-//   node gereedschap/spel/meet.mjs haperen <bouw> [--hoofdstuk 3] [--traag 4] [--grens 100] [--maat 360x640] [--oor nep|geen] [--zwijg] [--mis]
+//   node gereedschap/spel/meet.mjs haperen <bouw> [--hoofdstuk 3] [--traag 4] [--grens 100] [--maat 360x640] [--oor nep|geen] [--zwijg] [--mis] [--vanaf <bestand>:<stap>] [--slot 0] [--tot <stap>]
 //        elk beeld dat langer duurt dan de grens (ms), met wat er toen gebeurde. Zonder --hoofdstuk alles achter elkaar, zoals een kind het speelt. Neem een gewone bouw: een debug-bouw
-//        is zelf al trager. Meteen naar een hoofdstukje kan alleen met een debug-bouw
+//        is zelf al trager. Meteen naar een hoofdstukje kan alleen met een debug-bouw. --vanaf: begint waar speel.mjs --bewaar het bewaarde. --slot: na het hoofdstukje wacht het kind zoveel
+//        tellen bij de knoppen, en speelt dan het volgende (tot --tot): met 0 zie je hoe het gaat als er nog niet alles klaarstaat. Vergelijk oud en nieuw altijd tegelijk, op dezelfde computer
 //   node gereedschap/spel/meet.mjs geheugen <debug-bouw> [--lopen 40]
 //        MB na elk hoofdstukje, en hoeveel dingen er in het spel hangen. --lopen: het kind loopt in hoofdstukje 3 zo vaak heen en weer; dan hoort er niets te groeien. Alleen op Linux
 // Traag 4 = de processor doet er vier keer zo lang over: een gewone telefoon. Tekent de computer zonder grafische kaart, dan duurt elk beeld langer dan op een telefoon.
@@ -17,7 +18,7 @@ import path from 'node:path';
 import { open, opties, wacht } from './besturing.mjs';
 import { begin_bij, speel } from './speel.mjs';
 
-const o = opties(['net', 'traag', 'keer', 'hoofdstuk', 'grens', 'maat', 'oor', 'lopen'], ['zwijg', 'mis']), [wat, ...bouwen] = o._, lijst = (t) => t.split(',').map(Number);
+const o = opties(['net', 'traag', 'keer', 'hoofdstuk', 'grens', 'maat', 'oor', 'lopen', 'vanaf', 'slot', 'tot'], ['zwijg', 'mis']), [wat, ...bouwen] = o._, lijst = (t) => t.split(',').map(Number);
 const midden = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)], op = ([x, y, b, h]) => [x + b / 2, y + h / 2], s1 = (ms) => (ms / 1000).toFixed(1);
 /** De pagina schrijft elk beeld op: wanneer het begon en hoe lang het duurde. */
 const kijkMee = (page) => page.addInitScript(() => {
@@ -51,7 +52,7 @@ async function laden() {
 }
 
 async function haperen() {
-  const { traag = 4, grens = 100, maat = '360x640', oor = 'nep', zwijg, mis, hoofdstuk } = o;
+  const { traag = 4, grens = 100, maat = '360x640', oor = 'nep', zwijg, mis, hoofdstuk, vanaf = '', slot, tot = '' } = o;
   const spel = await open(bouwen[0], { maat, traag: +traag, vraag: { oor, proef: 1 }, voor: kijkMee }), gebeurt = [];
   await spel.begonnen(); await wacht(1500);
   await spel.page.evaluate(() => {                                   // de proefspeler vraagt steeds hoe het ervoor staat. Dat doet een kind niet, dus wat dat kost telt niet mee
@@ -66,9 +67,19 @@ async function haperen() {
       if (wat !== gebeurt.at(-1)?.[1]) gebeurt.push([t, wat]);
     }
   })();
-  if (hoofdstuk > 1) await begin_bij(spel, +hoofdstuk, oor);         // meteen erheen, zonder de deur: dat is niet klaargezet, dus de eerste beelden tellen niet mee
+  const [, bestand, stap] = /^(.*):([^:]*)$/.exec(vanaf) ?? [], gegevens = bestand ? JSON.parse(fs.readFileSync(bestand, 'utf8'))[stap] : null;
+  if (gegevens || hoofdstuk > 1) await begin_bij(spel, gegevens?.gebleven.hoofdstuk ?? +hoofdstuk, oor, gegevens);      // meteen erheen, zonder de deur: dat is niet klaargezet, dus de eerste beelden tellen niet mee
   const van = await nu(spel);
-  try { await speel(spel, { oor, zwijg, mis, verder: !hoofdstuk }); } catch (e) { reden = e.message.split('\n')[0]; }
+  try {
+    await speel(spel, { oor, zwijg, mis, verder: !hoofdstuk && !gegevens, tot: slot === undefined ? tot : '' });
+    if (slot !== undefined) {                                        // even kijken bij de knoppen, en dan verder
+      await spel.tot((s) => s.knoppen?.verder && !s.wisselt, 60000, 'de knop verder');
+      console.log(`${s1(await nu(spel) - van).padStart(8)} s de knoppen staan er`);
+      await wacht(+slot * 1000); await spel.tik(op((await spel.stand()).knoppen.verder));
+      await spel.tot((s) => s.verhaal?.stap && s.verhaal.stap !== 'klaar' && !s.wisselt, 60000, 'het volgende hoofdstukje');
+      await speel(spel, { oor, zwijg, mis, tot });
+    }
+  } catch (e) { reden = e.message.split('\n')[0]; }
   await wacht(2500);
   const [beelden, regels, vroeg] = await spel.page.evaluate(() => [window.__beelden, window.__regels, window.__vroeg]);
   const mijn = beelden.filter(([t]) => t > van).map(([t, d]) => [t, d - vroeg.filter(([s]) => s >= t && s < t + d).reduce((som, [, q]) => som + q, 0)]), duur = mijn.map(([, d]) => d).sort((a, b) => a - b), lang = mijn.filter(([, d]) => d >= +grens);

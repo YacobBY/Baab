@@ -181,7 +181,7 @@ func test_zomaar_op_het_raam_tekenen() -> void:
 	await beelden(2)
 	waar(r.vlak is Damp and not uit[1], "en het mag nog eens")
 	r.vlak._stil = 9.0
-	r.tuinwerk()._niets_s = Tuinwerk.UITGESPEELD_S - 0.01
+	r.tuinwerk("vegen")._niets_s = TuinBasis.UITGESPEELD_S - 0.01
 	await _tot(func() -> bool: return r.vlak == null, "doet het kind niets, dan gaat het raam vanzelf dicht", 40)
 	await _weg()
 
@@ -220,7 +220,7 @@ func test_vooruit() -> void:
 func test_wat_klaarstaat_is_genoeg() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640), Vector2i(390, 844)]:
 		LetterFiguur._gemaakt.clear()
-		Tuinwerk._gemaakt.clear()
+		TuinBasis._gemaakt.clear()
 		Schrift._bekend.clear()
 		var r := await _tuin(maat, 10)
 		Staat.gegevens["thuis"] = Staat.BEGIN[10]["thuis"].duplicate()
@@ -250,7 +250,7 @@ func test_wat_klaarstaat_is_genoeg() -> void:
 		for teken: String in ["alif_eind", "waaw_eind"]:
 			var uit := _start(r.vul_het_gat.bind("noer", 1, {"ook": {"alif": "naar"}, "plaatjes": {"waaw": "lantaarn", "alif": "vlam"}}))
 			await _tot(func() -> bool: return _mag(r.vlak), "het gat")
-			for l: String in ["waaw", "alif"]: r.tuinwerk()._op_de_rand(l)
+			for l: String in ["waaw", "alif"]: r.tuinwerk("gat")._op_de_rand(l)
 			_streek(r.vlak, teken)
 			await _tot(func() -> bool: return uit[1], teken)
 		r.sluit_bord()
@@ -259,5 +259,5 @@ func test_wat_klaarstaat_is_genoeg() -> void:
 
 func _uitgerekend() -> Array:
 	var uit := LetterFiguur._gemaakt.keys()
-	for bron: Dictionary in [Schrift._bekend, Tuinwerk._gemaakt]: for k: Variant in bron: for q: Variant in bron[k]._platen: uit.append("%s %s %d" % [k, q, bron[k].get_instance_id()])
+	for bron: Dictionary in [Schrift._bekend, TuinBasis._gemaakt]: for k: Variant in bron: for q: Variant in bron[k]._platen: uit.append("%s %s %d" % [k, q, bron[k].get_instance_id()])
 	return uit

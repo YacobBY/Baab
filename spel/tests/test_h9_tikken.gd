@@ -152,3 +152,24 @@ func test_in_de_tuin() -> void:
 		await _wacht(func() -> bool: return r.wereld.dier("speler").voxel.distance_to(r.wereld.staplek("speler_kring")) < 1.5, "jij staat weer op je plek")
 		gelijk([r.wereld.dier("nabil") != null, r.wereld.dier("yara").houding], [true, "jojo"], "Nabil bleef bij het huis, en Yara jojoot nog")
 	await _eind()
+
+## Na de lange toeter wipt de slurf van Nabil: een tik, en hij toetert terug. Doet het kind niets, dan toetert hij na een paar tellen vanzelf.
+func test_nabil_toetert_terug() -> void:
+	var gehoord: Array[String] = []
+	var hoor := func(naam: String, _db: float) -> void: gehoord.append(naam)
+	Geluid.begint.connect(hoor)
+	for tikt: bool in [true, false]:
+		_met_microfoon("goed")
+		var r := await _na("yara")
+		if await _tot("toeter", "tik"):
+			gelijk([r._wacht["wat"], r.toeter_in_beeld()], ["dier:nabil", null], "de toeter is weg, en Nabil wil ook")
+			var begon := tijd
+			gehoord.clear()
+			if tikt:
+				await _s(0.6)
+				_tik_op("dier:nabil")
+			await _wacht(func() -> bool: return "slurf" in gehoord, "hij toetert terug")
+			waar(tijd - begon < 3.0 if tikt else tijd - begon > 3.5 and tijd - begon < 8.0, "na %.1f tellen" % (tijd - begon))
+			await _wacht(func() -> bool: return "nabil_rie_niet_op_het_pakje" in zinnen, "en dan kijkt hij op het pakje")
+		await _eind()
+	Geluid.begint.disconnect(hoor)

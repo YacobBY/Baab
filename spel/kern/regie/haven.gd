@@ -5,7 +5,8 @@ extends RefCounted
 ## (reis.gd); een hoofdstukje gebruikt `r`:
 ##   r.zet_bootje("baa", "bananen", 0)               in de functie van de plek, elke keer als het kind er binnenkomt. 0 = de eerste plaats in `boot.wacht` van <plek>.json.
 ##                                                   Kwam hij al binnen, dan ligt hij aan de kade. Met false erachter ligt er geen doek over de lading
-##   var b := await r.vaart_binnen("baa", 0)         hij vaart naar ligplaats 0, legt aan, en het doek gaat eraf. Roepen doet het hoofdstukje eerst zelf
+##   var b := await r.vaart_binnen("baa", 0)         hij vaart naar ligplaats 0, legt aan, en het doek gaat eraf. Roepen doet het hoofdstukje eerst zelf. Is hij al onderweg, zet dan
+##                                                   zijn s en de rest van zijn weg erachter: r.vaart_binnen("daal", 2, 0.9, [[99, 173], [87, 174]])
 ##   await r.uitladen(b)                             wat er aan dek ligt vliegt naar de tas; daarna is hij leeg
 ##   await r.uitladen(b, "bankje")                   ... of naar het ding `bankje` op de plek, dat er tot dan nog niet is: te groot voor de tas
 ## Ging het kind intussen weg, dan geeft vaart_binnen null, en doet uitladen niets.
@@ -43,14 +44,14 @@ func _blik_op_zee() -> void:
 	var z: Dictionary = r.kade.get("zoom", {})
 	if Paneel.rijen().size() > 1 and z.has("zee_2"): r.kade = r.kade.merged({"zoom": z.merged({"zee": z["zee_2"]}, true)}, true)
 
-func vaart_binnen(letter: String, nr: int, s := VAART_S) -> Bootje:
+func vaart_binnen(letter: String, nr: int, s := VAART_S, weg: Array = []) -> Bootje:
 	var hier := r.bootjes.filter(func(q: Variant) -> bool: return is_instance_valid(q) and q.letter == letter)
 	if not r.op_plek() or hier.is_empty(): return null
 	var b: Bootje = hier[0]
 	var boot: Dictionary = r.punten["boot"]
-	r.hoor("bootje_vaart")
+	if weg.is_empty(): r.hoor("bootje_vaart")
 	r.zoom_uit_na(1.3)
-	await b.vaar(boot["vaart"][nr] if boot.has("vaart") else [boot["lig"][nr]], s)
+	await b.vaar(weg if not weg.is_empty() else boot["vaart"][nr] if boot.has("vaart") else [boot["lig"][nr]], s)
 	if not r.op_plek() or not is_instance_valid(b): return null
 	b.z_index = r.wereld.laag(b.position) - 1
 	r.hoor("bootje_aan")
