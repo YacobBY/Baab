@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## Hoofdstukje 9: De naam van Yara (docs/VERHAAL-2.md, hoofdstukje 4). Jaa, het i-streepje, en drie borden. Elke taak hieronder is een stap daaruit, en na elke taak kan een kind stoppen.
-## Het speelt bij het tuinhuis, laat in de middag. Zes keer wacht het verhaal op een tik (de pet, drie keer Yara, de brievenbus, het pakje): dan mag het kind ook rondkijken, op de toeter
-## spelen, of de tuin in.
+## Het speelt bij het tuinhuis, laat in de middag. Zeven keer wacht het verhaal op een tik (de pet, drie keer Yara, de slurf van Nabil, de brievenbus, het pakje): dan mag het kind ook
+## rondkijken, op de toeter spelen, of de tuin in.
 
 const Avondzon := preload("res://plekken/tuinhuis/avondzon.gd")
 const LAAT := 0.4                      ## zo laat is het: 0 = dag, 1 = de zon raakt de zee
@@ -20,6 +20,7 @@ const BIJ_DE_PAAL := {"speler": Vector2(62, 300), "maatje": Vector2(28, 302)}   
 const MUURTJE := [[2.0, 67.5, 322.0], [2.0, 67.5, 322.0]]
 const BORDEN := [[2.0, 67.5, 357.0], [1.4, 96.5, 354.0]]      ## de twee borden aan de paal, met onder ieders voeten plaats voor de grote letter van je tas
 const PAAL := [[2.0, 67.5, 322.0], [1.5, 90.0, 326.0]]
+const BIJ_DE_BUS := [[2.0, 67.5, 310.0], [1.5, 90.0, 304.0]]      ## zo hangt de rode bus net onder het grote bord, en Stip op haar plank voor niemands ogen
 const BANKJE := [[2.0, 182.0, 326.0], [2.0, 182.0, 326.0]]
 const BIJ_YARA := [[2.0, 202.5, 322.0], [1.5, 180.0, 326.0]]      ## Yara, met haar bordje erboven
 const RAMEN := [[1.65, 160.0, 330.0], [1.5, 160.0, 334.0]]        ## de zusjes in hun ramen, met Stip er helemaal bij
@@ -745,6 +746,8 @@ func _toeter() -> void:
 	r.toeter("raa", false, "istreepje")
 	await r.toeter_pfff()
 	if not await r.toeter_streepje("gleuf", []): return
+	Geluid.toon("slurf", 7, -7.0)                            # en ergens achter de toeter antwoordt iemand, ook kort. Straks zie je wie
+	await r.pauze(0.45)
 	await r.zeg("boven_ra_onder_ri")
 	if not await r.toeter_lang("pijlen", ["nu_lang_jaa_erachter"]): return
 	await r.klank("stuk_ie")
@@ -754,23 +757,43 @@ func _toeter() -> void:
 	r.grapjes["toeter"] = _op_de_toeter
 	_dichtbij(PAKJE)
 	_kijk_naar("nabil")
-	await r.pauze(0.4)
-	if _wie("nabil") != null:                                # hij toetert terug, met zijn slurf
-		_wie("nabil").doe("wiebelt", 950)
-		r.hoor("slurf", -1.0)
-		await r.pauze(1.0)
+	if not await r.lok("dier:nabil", _slurf_wipt): return
+	_nabil_toetert()
+	await r.pauze(0.9)
 	if r.gestopt: return
 	r.hoor("giechel", -8.0)
 	if _wie("nabil") != null: _wie("nabil").doe("sip", 900)      # en dan kijkt hij eens goed op het pakje aan zijn slurf
-	await r.pauze(0.6)
+	await r.pauze(0.4)
 	await r.zeg("nabil_rie_niet_op_het_pakje")
 
+## Hij heeft er zelf ook een, aan zijn kop. Die wipt al: tik maar.
+func _slurf_wipt() -> void:
+	var n := _wie("nabil")
+	if n == null: return
+	n.doe("wiebelt", 520)
+	_glans(n.vlak().get_center() - Vector2(0, 8), 14.0, 3)
+
+## Dan toetert hij terug, zo hard dat de blaadjes van de haag waaien en iedereen opspringt.
+func _nabil_toetert() -> void:
+	var n := _wie("nabil")
+	if n == null: return
+	n.doe("wiebelt", 950)
+	r.hoor("slurf")
+	r.wereld.beef(Vector2(0, 1.0), 0.7)
+	r.wereld.deeltjes().strooi("blad", n.vlak().get_center() - Vector2(0, 30), 12, 46.0)
+	for id: String in ["speler", "maatje", "noera", "yara"]: if _wie(id) != null: _wie(id).doe("schrik", 700)
+
+const KLAPT := [{"beeld": "brievenbus#klap", "ms": 110}, {"beeld": "brievenbus#dicht", "ms": 80}, {"beeld": "brievenbus#klap", "ms": 90}, {"beeld": "brievenbus#dicht", "ms": 80}, {"beeld": "brievenbus#klap", "ms": 90}, {"beeld": "brievenbus#dicht"}]
+
 func _baried() -> void:
-	_gewoon()
+	_dichtbij(BIJ_DE_BUS)
 	await _beeld_ligt()
 	r._laatste = "er_mist_nog_een_streepje"                  # dat zegt Stip nog eens, als het kind stil blijft
-	if not await r.schrijf_bord("baried", {"wie": ["er", "teken", "er", "er"], "streepje": "pijlen"}): return
+	if not await r.schrijf_bord("baried", {"wie": ["er", "teken", "er", "er"], "streepje": "pijlen", "kijkers": "juich"}): return
 	if await r.lees("baried", false) == "": return
+	r.hoor("klep")                                           # klep, klep, klep: de bus onder het bord klapt voor je
+	r.toon("brievenbus", KLAPT)
+	await r.pauze(0.5)
 	await r.zeg("baried_dat_is_post")
 	if r.gestopt: return
 	r.sluit_bord()
@@ -778,11 +801,12 @@ func _baried() -> void:
 	r.beeld("brievenbusbord", "brievenbusbord#licht")
 	_dichtbij(PAAL)
 	_kijk(_bord("brievenbus"))
-	await r.pauze(0.5)
+	await r.pauze(0.15)                                      # het beeld is er al
+	if r.gestopt: return
 	r.hoor("klep")
 	r.beeld("brievenbus", "brievenbus#open")
 	r.geen_grapje("brievenbus")                              # nu is hij open: klapperen hoort er niet meer bij
-	await r.pauze(0.8)
+	await r.pauze(0.45)
 
 # ------------------------------------------------------------------ 8: het pakje
 

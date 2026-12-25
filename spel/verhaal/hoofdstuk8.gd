@@ -536,7 +536,7 @@ func _fluistert() -> void:
 func _daar() -> void:
 	if not _net("fluistert"): await _fluister("daar", MOND)
 	await _weer_gewoon()
-	if not await r.schrijf_bord("daar", {"hulp": ["pijlen", "hoofd", "hoofd"], "streepje": "hoofd", "zinnen": [[], [], ["raa_zakt_daal_niet"]], "al": _al("daar"),
+	if not await r.schrijf_bord("daar", {"hulp": ["pijlen", "hoofd", "hoofd"], "streepje": "hoofd", "zinnen": [[], [], ["raa_zakt_daal_niet"]], "al": _al("daar"), "kijkers": ["schrik", "op", "juich"],
 		"na": func(i: int) -> void: r.af("daar_%d" % i)}): return
 	await r.zeg("drie_glazen_thee")
 	r.stap("daar_lezen")
@@ -556,10 +556,9 @@ func _daar() -> void:
 	await r.pauze(0.7)
 
 ## Na het lezen staat Stip op haar plank onder het woord. Zit ze daar voor iemands ogen, dan hupt ze opzij: nu praat er een ander.
-const OPZIJ: Array[float] = [0.0, 10.0, -10.0, 20.0, -20.0, 30.0, -30.0, 40.0, -40.0, 50.0, -50.0, 60.0, -60.0, 70.0, -70.0, 80.0, -80.0, 95.0, -95.0, 110.0, -110.0, 130.0, -130.0]
 func _stip_opzij() -> void:
 	if not is_instance_valid(r.stip): return
-	var x := r._plek_op_de_plank(r.stip.position.x, OPZIJ, r._ogen_op_het_scherm())
+	var x := r._plek_op_de_plank(r.stip.position.x, r.VER_OPZIJ, r._ogen_op_het_scherm())
 	if x != INF and absf(x - r.stip.position.x) > 1.0: r.stip.hup_naar(x)
 
 ## Daar? Waar dan? Hij kijkt om zich heen, naar alle kanten.
@@ -773,7 +772,7 @@ func _naam() -> void:
 func _noeraa() -> void:
 	if not _net("naam"): await _fluister("noeraa", "noera")
 	await _weer_gewoon()
-	if not await r.schrijf_bord("noeraa", {"wie": ["kind", "kind", "tas", "tas"], "hulp": "hoofd", "streepje": "hoofd", "zinnen": [[], [], ["waaw_heeft_een_kop"], []], "al": _al("noeraa"),
+	if not await r.schrijf_bord("noeraa", {"wie": ["kind", "kind", "tas", "tas"], "hulp": "hoofd", "streepje": "hoofd", "zinnen": [[], [], ["waaw_heeft_een_kop"], []], "al": _al("noeraa"), "kijkers": ["op", "schrik", "", "juich"],
 		"na": func(i: int) -> void: r.af("noeraa_%d" % i)}): return
 	r.opschrift("yara", "jaaraa", [])                        # en op dat van Yara ook: daar zie je ze landen, onder het grote bord
 	r.wek_op("yara", [2, 3])
@@ -964,7 +963,7 @@ static func vooruit() -> Array[Callable]:
 	uit.append_array(Roepen.vooruit(PLANTEN))
 	uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak(DAAL, float(hier["punt"]["hoog"]))))
 	uit.append(func(bij: Control) -> void: (_erbij(bij, TekenVlak.new(), Regie.maten(bij.size)["vlak"].size.round()) as TekenVlak).vraag(DAAL, "los", "gleuf"))
-	uit.append_array(Bordwerk.vooruit(["daar", "noeraa"]))
+	uit.append_array(load("res://kern/regie/bordwerk.gd").vooruit(["daar", "noeraa"]))      # niet bij naam: dan rekent de motor dat hele bestand nog eens uit als dit hoofdstukje ingelezen wordt
 	for q: Array in [["daar", "dof"], ["daar", "goud"], ["noeraa", "dof"], ["noeraa", "goud"]]: uit.append(func(bij: Control) -> void:
 		(_erbij(bij, Bord.new(), Regie.maten(bij.size)["bord"]) as Bord).zet(q[0], Woorden.woord(q[0])["letters"].map(func(_l: Dictionary) -> String: return q[1])))
 	for q: Array in [["huis", "daar", ["daal", "alif", "raa"]], ["noera", "noeraa", ["noen", "waaw", "raa", "alif"]], ["yara", "jaaraa", ["raa"]], ["wegwijzer", "jad", []], ["brievenbus", "baried", []]]: uit.append(func(bij: Control) -> void:

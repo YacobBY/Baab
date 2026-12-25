@@ -50,13 +50,14 @@ def _(r, i):
 def _(r, i): return galm(rij(0.3, (druppel_((930, 1180)[i], 0.07, 1.7), 0, 1.0), (druppel_((1500, 1750)[i], 0.035), 0.07, 0.22)), 0.18, 0.5)
 
 # ================================================================== de neus van Stip
-@klank("nies", "dier", "een klein beestje niest: ha, tsjoe")
+@klank("nies", "dier", "een klein beestje niest: ha, tsjie")
 def _(r):
-    uit = np.zeros(n_(1.0)); een = lambda x: x / np.abs(x).max(); d = 0.3                                                               # eerst lucht happen: hees, en steeds hoger ...
-    leg(uit, een(stem(glij(d, 440, 600), [(0, (700, 1400, 2700)), (1, (850, 1650, 2900))], schor=0.7, r=r, val=-10) * bol(d, 0.55, 0.25)) * 0.4 + een(ruisglij(d, r, glij(d, 1400, 3200), 0.7) * bol(d, 0.6, 0.2)) * 0.6, 0, 0.4)
-    t = 0.4; leg(uit, een(ruis(0.2, r, 2200, 10500, 0) * omhul(0.2, 0.002, 0.35)), t, 1.2); leg(uit, een(ruis(0.03, r, 300, 3000) * omhul(0.03, 0.001)), t, 0.6)      # ... dan de ts, vooral lucht ...
-    leg(uit, een(stem(glij(0.32, (0, 780), (0.25, 842), (1, 420)), [(0, (320, 900, 2600)), (1, (300, 750, 2500))], schor=0.6, r=r, val=-8) * bol(0.32, 0.06, 0.65)), t + 0.05, 0.7)      # ... en de joe
-    leg(uit, een(ruis(0.3, r, 900, 6000, -3) * omhul(0.3, 0.01, 0.5)), t + 0.1, 0.25); return uit
+    """Kort, en alles los van elkaar: ademt hij lang in, of loopt de ts over in de stem, dan is het een zucht. De getallen zijn gezocht (LEESMIJ.md)."""
+    uit = np.zeros(n_(1.9)); een = lambda x: x / (np.abs(x).max() + 1e-9); d = 0.2577
+    leg(uit, een(stem(glij(d, 557.4, 730.4), [(0, (760, 1450, 2800)), (1, (900, 1700, 3000))], schor=1.147, r=r, val=-10) * bol(d, 0.55, 0.25)), 0, 0.504)      # ha: hees, en omhoog
+    t = 0.343; leg(uit, een(ruis(0.1686, r, 1689, 8713, 0) * omhul(0.1686, 0.0135, 0.746)), t, 1.379); leg(uit, een(ruis(0.05, r, 250, 3000) * omhul(0.05, 0.003)), t, 0.297)      # dan even niets, en ts!
+    leg(uit, een(stem(glij(0.1, (0, 548.9), (0.22, 720.2), (1, 192.1)), [(0, (566, 2115, 3615)), (1, (481, 1797, 3415))], schor=0.967, r=r, val=-8) * bol(0.1, 0.07, 0.65)), t + 0.12, 0.582)      # jie: maar een tiende tel
+    leg(uit, een(ruis(0.1357, r, 1395, 6138, -3) * omhul(0.1357, 0.012, 0.176)), t + 0.15, 0.412); return uit
 
 # ================================================================== de tuin
 @klank("groeit", "grap", "een plant groeit: hij rekt zich uit, blaadjes klappen open, en hij staat")
@@ -84,6 +85,15 @@ def _(r):
         puls = (0.5 + 0.5 * np.cos(2 * np.pi * np.cumsum(glij(d, (0, 39), (0.5, 49), (1, 42))) / HZ)) ** 5.1      # zijn keel klappert: rrr
         x = stem(glij(d, (0, 145), (0.5, 171), (1, 154)), [(0, (638, 1391, 2700)), (0.45, (911, 1637, 3000)), (1, (683, 1310, 2700))], val=-3.8) * puls * bol(d, 0.15, 0.3); leg(uit, x / np.abs(x).max(), t0, s)
     return galm(uit, 0.12, 0.4)
+
+@klank("glijdt", "grap", "een heel klein wormpje glijdt naar beneden: wiie, en hup")
+def _(r):
+    d = 0.95; f = glij(d, (0, 1180), (0.12, 1260), (0.82, 560), (1, 700)); t = tijd_(d)                       # een fluitje dat zakt, en onderaan even opveert
+    fluit = toon(f * (1 + 0.012 * np.sin(2 * np.pi * 7.5 * t)), (1, 0.16, 0.05)) * bol(d, 0.12, 0.2); uit = rij(d + 0.1, (fluit, 0, 0.5), (ruisglij(d, r, f * 1.5, 0.35) * bol(d, 0.15, 0.25), 0, 0.3))
+    for i in range(6): leg(uit, ruis(0.02, r, 1500, 6000, -2) * omhul(0.02, 0.003), 0.12 + 0.13 * i + r.uniform(0, 0.03), 0.16)      # onderweg komt het langs een paar blaadjes
+    return galm(uit, 0.1, 0.4)
+@klank("kruipt", "knop", "het zet een stapje: pip")
+def _(r): return rij(0.09, (toon(glij(0.05, 700, 980), (1, 0.15)) * omhul(0.05, 0.006, 0.07), 0, 1.0), (tikje(r, 0.008, 1200, 5000), 0, 0.12))
 
 # ================================================================== het tuinhuis
 @klank("klimop_valt", "ding", "de klimop glijdt van het huis: het ritselt naar beneden, en ploft neer")

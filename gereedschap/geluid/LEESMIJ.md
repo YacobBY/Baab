@@ -15,7 +15,7 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 | `effecten.py` | de korte geluidjes die Baab van Leesspel leent, met dezelfde recepten |
 | `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de meeuw, de lichtjes, de poort, de bootjes, de film, het slot |
 | `huis.py` | wat er klinkt op het plein, in de werkplaats en op het dak: de toeter, de ketel, vuur en thee, de fontein, deuren en luiken, de slurf, lichtjes boven de daken |
-| `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker en een koe, en Stip die niest |
+| `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker en een koe, het kleintje dat naar beneden glijdt en verder kruipt, en Stip die niest |
 | `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, `nacht` (als het donker is), `heuvel` (ook bij het tuinhuis) en `tuin`. En `vuurtje`: dat is geen plek, maar klinkt over een laag heen (`Geluid.lus`) |
 
 **Een geluid erbij:** een recept in `stad.py`, `huis.py` of `tuin.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
@@ -85,7 +85,8 @@ Er kon bij het maken niemand luisteren. Daarom luisterden er twee modellen mee d
 | een kikker | een kraai: te hoog | kwaak: een lage keel die vijftig keer per tel klappert |
 | bijen in de tuin | een mug bij je oor, en een auto die langsrijdt | bijen: laag en rond, elk apart, en blaadjes die los van elkaar ritselen |
 | twee glazen | een belletje: het klonk te lang na | tik: na een zesde tel is het weg |
+| Stip die niest | een zucht, of een zwiep: eerst lang ademhalen, en dan een ts die overliep in een lange "joe" | ha, tsjie: kort en hees, dan even niets, een ts van een zesde tel, en maar een tiende tel stem. Het eerste model noemt nu zelf *Sneeze* als eerste (0,15; het was 0,03, met een zucht op 0,18), ook door een kleine luidspreker en iets hoger of lager |
 | een vuurtje | wind en regen: te veel geruis | geknetter met bijna niets eronder, en af en toe een blokje dat knapt met vonkjes erna |
 
-Van de ketel tot en met het roepbord is van 24 december 2026, en wat eronder staat van die avond. De getallen in die recepten zijn gezocht: tientallen tot honderden pogingen per geluid, en de twee modellen kozen. Van het laken, de slurf, de lantaarn en het smakken weten
+Van de ketel tot en met het roepbord is van 24 december 2026, en wat eronder staat van die avond; Stip die niest is van de nacht erna. De getallen in die recepten zijn gezocht: tientallen tot honderden pogingen per geluid, en de twee modellen kozen. Van het laken, de slurf, de lantaarn en het smakken weten
 ze nog steeds niet wat het is: luister die het eerst na.

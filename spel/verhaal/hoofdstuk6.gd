@@ -94,13 +94,12 @@ func _heuvel() -> void:
 	for d: String in ["karretje", "leitje"]: w.sta_bij(d, w.staplek("toeter"))
 	w.plek = w.plek.merged({"bij": w.plek.get("bij", {}).merged({"tuinman": [hier.x, hier.y]}, true)}, true)
 	if r.is_af("open") and not r.is_af("thee"): _van_dichtbij(BIJ_DE_DEUR, true)
-	if Hoofd.klaar_voor != 6 and not Hoofd.rust and not r.is_af("raam"): _zet_het_raam_klaar()
+	if not Hoofd.nu.staat_klaar(6) and not Hoofd.rust and not r.is_af("raam"): _zet_het_raam_klaar()
 	_gluurt()
 
-## Kwam het kind hier langs een raampje op het beginscherm, dan is er niets vast klaargezet (vooruit(), onderaan). Het raam vol damp is het zwaarst: op een trage telefoon stond het beeld
+## Kwam het kind hier langs een raampje op het beginscherm, of tikte het meteen op verder, dan is misschien nog niet alles klaargezet (vooruit(), onderaan). Het raam vol damp is het zwaarst: op een trage telefoon stond het beeld
 ## daar ruim een tel stil. Dat gaat dan nu alsnog, achter het dichte doek.
 func _zet_het_raam_klaar() -> void:
-	Hoofd.klaar_voor = 6
 	var onder := Control.new()
 	onder.size = r.wereld.size
 	onder.modulate.a = 0.01

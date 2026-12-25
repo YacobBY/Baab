@@ -86,6 +86,8 @@
   "gieten": ["natuur", 1],
   "splasj": ["natuur", 1],
   "kikker": ["dier", 1],
+  "glijdt": ["grap", 1],
+  "kruipt": ["knop", 1],
   "klimop_valt": ["ding", 1],
   "plop_los": ["grap", 1],
   "jojo": ["grap", 1],

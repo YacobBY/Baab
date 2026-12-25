@@ -172,13 +172,13 @@ Op de kade gaat alles zoals in verhaal 1. Dit komt erbij:
 
 1. **Stip:** «De zusjes renden de tuin in. Zie jij ze?» **[tik]** een bloem met een strik. Stip draait zich om, net te laat: de strik duikt weg, en er giechelt iemand. **Stip:** «Waar? Ik zie niks.» De tuinman kijkt er recht naar. **Tuinman:** «Ik zie alleen bloemen.»
 2. Hij buigt zich over de strook aarde. **Tuinman:** «Mijn zaadjes doen niets.» «Geen naam, geen water.» **Stip:** «Een zaadje weet niet wat het wordt.» «Schrijf er maar een letter op!»
-3. *Zo gaat groeien,* vier keer, van het stokje bij de deur af. **Eerst: wat er al is.** Het speldje dat aan de beurt is hupt op je tas, en zegt niets: zijn naam komt van het kind.
+3. *Zo gaat groeien,* vier keer, van het stokje bij de deur af, en elke keer komt het water ergens anders vandaan. **Eerst: wat er al is.** Het speldje dat aan de beurt is hupt op je tas, en zegt niets: zijn naam komt van het kind.
     - **[schrijven]** Noen, los, *hoofd*. De tuinman wil gieten, en er komt niets. **Tuinman:** «O. Mijn gieter is leeg.» **[tik]** de regenton. **Stip:** «Vol. Niet morsen.» «Roep zijn naam!» **[roepen na schrijven]** "noen". Er groeit een diep nest van blaadjes, en erboven gaat één bloem open.
-    - **Tuinman:** «En deze? Wie wordt dat?» **[schrijven]** Baa, los, *hoofd*. **Stip:** «Wie staat erop?» **[roepen na schrijven]** "baa". Een platte boot van blad, en eronder gaat één bloem open. In het bloembed giechelt iemand, en Stip kijkt weer net te laat.
-    - **Tuinman:** «Het werkt! Nog een.» **[schrijven]** Taa, los, *pijlen*. **Stip:** «Roep zijn naam!» **[roepen na schrijven]** "taa". Net zo'n boot, maar nu met twee bloemen erboven. Op het bord van het bloembed wordt de laatste letter ook goud. Nu giechelt het hele bed.
-    - **Tuinman:** «En de laatste. Dan is er thee.» **[schrijven]** Waaw, los, *pijlen*. **Stip:** «Wie staat erop?» **[roepen na schrijven]** "waaw". Een dikke kop en een staart, en alleen blaadjes. Het kleintje glijdt er langs naar beneden, en gaat op het hekje zitten.
+    - **Tuinman:** «En deze? Wie wordt dat?» **[schrijven]** Baa, los, *hoofd*. **Stip:** «Wie staat erop?» **[roepen na schrijven]** "baa". De tuinman tilt zijn gieter al op, maar de kikker is hem voor. Die springt, en plonst terug in zijn ton: het water vliegt in een boog over de hele tuin, precies op de plant. Een platte boot van blad, en eronder gaat één bloem open. In het bloembed giechelt iemand, en Stip kijkt weer net te laat.
+    - **Tuinman:** «Het werkt! Nog een.» **[schrijven]** Taa, los, *pijlen*. **Stip:** «Roep zijn naam!» **[roepen na schrijven]** "taa". Jouw glas rinkelt op het hekje: ting, ting. Taa krijgt thee! **[tik]** het glas, en de thee gaat in een boog naar de plant. Net zo'n boot als Baa, maar nu met twee bloemen erboven. Op het bord van het bloembed wordt de laatste letter ook goud. Nu giechelt het hele bed.
+    - **Tuinman:** «En de laatste. Dan is er thee.» **[schrijven]** Waaw, los, *pijlen*. **Stip:** «Wie staat erop?» **[roepen na schrijven]** "waaw". Nu geven ze allebei water, de tuinman en de kikker. Een dikke kop en een staart, en alleen blaadjes. Hij heeft geen bloem, maar boven op zijn stok kijkt het kleintje om zich heen. **[tik]** het kleintje. Wiie: het glijdt naar beneden, en gaat op het hekje zitten.
 
-    **Tuinman:** «Nu weten ze wie ze zijn.» Hij drinkt jouw glas leeg, en schenkt het weer vol.
+    **Tuinman:** «Nu weten ze wie ze zijn.» Hij schenkt jouw glas weer vol.
 4. **Stip:** «En de bloemen? Daar staat wel iets.» De tuinman knikt. **[tik]** het bord. Het komt groot naar je toe. De tweede letter houdt aan twee kanten iemand vast. **Stip:** «Kijk. Die geeft twee handen.» *Zo gaat lezen, voorgedaan.* De letters: "baa… noen… alif… taa." De stukjes, met de hokjes `ba`, `naa` en `t`: "ba… naa… t." **[lezen]** "banaat". Het bord: "banaat." Erboven drie poesjes van licht. **Stip:** «Banaat. Dat zijn meisjes.»
 5. De strikken wippen op. **[tik]** een strik. Uit de bloemen komt een kop omhoog. *Arabisch,* Rana: أَنَا هُنَا, "anaa hoenaa!" En dan nog twee: drie koppen, tegen elkaar aan. *Arabisch,* met zijn drieën: نَحْنُ هُنَا, "nahnoe hoenaa!" **Noera:** «Er staat meisjes.» **Yara:** «Dat zijn wij!» Er valt een bloemblaadje. Stip fluistert, dicht bij jou. **Stip:** «Maar de bloemen hebben dorst.»
 6. De tuinman staat klaar met zijn gieter, en kijkt naar het bord. **[tik]** de tuinman: geef ze water! **Tuinman:** «Meisjes krijgen geen water.» «Die worden nat.» De drie koppen knikken. **Stip:** «Twee lichtjes hebben geruild.» «De bloemen weten het zelf. Tik erop.» **[tik]** het bloembed. *Arabisch,* de bloemen, zacht: "na… baa… t." De twee lichtjes springen van het bord en blijven erboven zweven.
@@ -186,7 +186,7 @@ Op de kade gaat alles zoals in verhaal 1. Dit komt erbij:
     - **Boven:** dat is Noen. Het andere lichtje vliegt onder het tweede tandje: Baa. Er staat نَبَات, "nabaat": planten. Verder bij stap 8.
     - **Onder:** dat is Baa. Het andere lichtje vliegt boven het tweede tandje: Noen. Er staat weer بَنَات, "banaat": meisjes. Het bord zegt het. **Yara:** «Ja hoor. Dat zijn wij!» De zusjes gaan er nog eens goed voor zitten: eerst met het kussen uit de kruiwagen, dan met de deken, en de derde keer drinken ze de thee van de tuinman op. De lichtjes huppen er weer af. Na de tweede keer springt Noen van de tas en gaat naast het bord staan, met zijn ei boven. **Stip:** «Kijk eens naar Noen.» Na de derde keer gloeit er een zacht plekje boven het eerste tandje.
 8. *Zo gaat lezen, zelf.* **[lezen]** "nabaat". Het bord: "nabaat!" Erboven plantjes van licht. **Stip:** «Nabaat. Dat zijn planten.» **Tuinman:** «Planten! Die krijgen water.» De zusjes zitten er nog in. Er valt vast een druppel uit de gieter, en ze duiken weg: alleen hun oren steken er nog uit. **[tik]** de tuinman, en nu geeft hij wel water. *Arabisch,* de zusjes: لَا, "laa!" Splasj. Alle bloemen schieten overeind. De zusjes klimmen eruit, druipend. **Tuinman:** «O. Daar waren ze.» **[tik]** een nat zusje. Ze schudden zich uit, en nu is iedereen nat: er zitten druppels tot op het glas van je scherm. **Yara:** «Allemaal even nat. Eerlijk delen!» **Rana:** «Ik haal handdoeken!» Ze rent de tuindeur uit. **Hier kan een kind ook stoppen:** de bloemen staan overeind, en het spel bewaart.
-9. **De boom.** Er dwarrelt een geel blad naar beneden, en het landt op Stips neus. **Stip:** «Er kriebelt iets op mijn neus.» **[tik]** Stip. Ha… tsjoe! Het blad vliegt op de hoed van de tuinman. Die merkt niets. **Stip:** «En deze boom? Die heeft ook dorst.» **Tuinman:** «Geen naam, geen water.» **[tik]** de moerbeiboom. *Arabisch,* de boom, zacht: "toe… t." *Zo gaat groeien,* met een heel woord. Bij elke letter krijgt de boom nieuwe bladeren.
+9. **De boom.** Er dwarrelt een geel blad naar beneden, en het landt op Stips neus. **Stip:** «Er kriebelt iets op mijn neus.» **[tik]** Stip. Ha… tsjie! Het blad vliegt op de hoed van de tuinman. Die merkt niets. **Stip:** «En deze boom? Die heeft ook dorst.» **Tuinman:** «Geen naam, geen water.» **[tik]** de moerbeiboom. *Arabisch,* de boom, zacht: "toe… t." *Zo gaat groeien,* met een heel woord. Bij elke letter krijgt de boom nieuwe bladeren.
     - **[schrijven]** Taa, vooraan, *pijlen*: het tandje, met twee lichtjes boven. **[schrijven]** de oe-krul, boven, *pijlen*. Dan springen Waaw en de laatste Taa samen van je tas.
 
     *Zo gaat lezen, zelf.* **[lezen]** "toet". Het bordje: "toet!" **Stip:** «Toet! Moerbeien, net als op de deur.» De tuinman giet. De boom schudt zich uit, en hangt vol. **[tik]** de boom. Plop, plop, plop: rijpe bessen, recht in ieders mond. Stip kijkt eerst even in de hare. **Stip:** «Niemand thuis? Hap!» **Noera:** «Mijn tong is paars!» **Yara:** «En hoe heet jij, tuinman?» De tuinman kijkt op zijn schort. **Tuinman:** «Er staat niets op. Dus drink ik thee.»
@@ -197,7 +197,7 @@ Op de kade gaat alles zoals in verhaal 1. Dit komt erbij:
 | het kind | wat er gebeurt |
 |---|---|
 | tikt in stap 1 op Stip, of tien tellen nergens op | dan giechelt het bloembed vanzelf, en gaat het verder. Stip geeft hier geen hint: ze ziet de zusjes zelf ook niet |
-| tikt niet op iets dat alleen voor de grap is (een strik, de tuinman, een nat zusje, Stip, de klimop) | dan gaat het na een tel of zes vanzelf. Intussen gebeurt er steeds iets waar je op wilt tikken |
+| tikt niet op iets dat alleen voor de grap is (het glas, het kleintje, een strik, de tuinman, een nat zusje, Stip, de klimop) | dan gaat het na een paar tellen vanzelf. Intussen gebeurt er steeds iets waar je op wilt tikken |
 | tikt meteen op het bord van het bloembed | de bloemen ritselen, en er giechelt iemand. Het bord komt bij stap 4 |
 | schrijft op een stokje een andere letter die het kent | die groeit ook, en zegt zijn naam. Dan waait het bordje leeg, en hupt het speldje nog eens. Zo staan aan het eind altijd deze vier er |
 
@@ -254,15 +254,15 @@ Het is midden op de dag, en warm. In **de tuin** hebben de vier letterplanten hu
 4. De punt gloeit zacht. **Stip:** «Er steekt iets uit. Wie is dat?» **[tik]** de punt. Hij wordt de letter د, met ogen. **Stip:** «Hij heet Daal.» «Hij zegt: d.» *Arabisch,* Daal: "d." **Stip:** «Roep zijn naam!» **[nazeggen]** "daal".
 5. Het tekenvlak. **Stip:** «Daal daalt van het dak.» «En dan de hoek om.» **[schrijven]** Daal, los, *gleuf*. Ook hij krijgt een glas thee. **Stip:** «Daal is thuis.» **[roepen na schrijven]** "daal". Goud glijdt hij van zijn eigen dak, de hoek om. Het hele ding trilt, de klimop zakt, en ploft neer. Eronder: een deurtje, twee ramen met luiken, een schoorsteen, en een schuin dak. Bij het muurtje komt een paal tevoorschijn, met een wegwijzer en een brievenbus. Hun borden zijn dof. **Tuinman:** «Een bloempot met ramen.»
 6. Boven het deurtje hangt een leeg bord. **Tuinman:** «Ik gaf zijn bord water. Toen was het leeg.» **Stip:** «Het ding weet het zelf. Tik erop.» **[tik]** het ding. *Arabisch,* het ding, zacht: "daa… r." *Zo gaat een heel bord schrijven.*
-    - **[schrijven]** Daal, los, *pijlen*. **[schrijven]** het a-streepje, boven, *hoofd*.
+    - **[schrijven]** Daal, los, *pijlen*. Hij landt hard: het kleine bord schommelt, en wie eromheen staat schrikt. **[schrijven]** het a-streepje, boven, *hoofd*.
     - **[schrijven]** Alif, los, *hoofd*. Daal pakt hem niet vast: hij heeft een glas thee in zijn hand.
-    - **[schrijven]** Raa, los, *hoofd*. **Stip:** «Raa zakt onder de lijn. Daal niet.» «Drie letters. Drie glazen thee.»
+    - **[schrijven]** Raa, los, *hoofd*. **Stip:** «Raa zakt onder de lijn. Daal niet.» Iedereen juicht. «Drie letters. Drie glazen thee.»
 
     *Zo gaat lezen, zelf.* **[lezen]** "daar". Het bord: "daar!" Erboven een huisje van licht. De tuinman kijkt om zich heen. **Tuinman:** «Daar? Waar dan?» **Stip:** «Niet daar. Daar! Dat is een huis.» (De eerste keer zegt ze het gewone woord, de tweede keer zegt de Arabische stem het.)
 7. Het deurtje gaat open, en de luiken ook. De tuinman wil naar binnen, en blijft steken: alleen zijn billen steken er nog uit. **Tuinman** (van binnen): «O jee. Ik zit vast!» **Stip:** «Trek hem maar los!» **[tik]** het deurtje: jij trekt, en trekt, en plop. Hij vliegt met een boog over iedereen heen, en jij valt om. **Tuinman:** «Te klein. Ik houd mijn kruiwagen.» **Yara:** «Mogen wij erin?» **Tuinman:** «Graag. Jullie passen precies.» **Noera:** «Een huis! Nog beter dan een hut!» «Waar is onze koffer?» De koffer hupt in je tas. **[tik]** Noera. (Yara is ook goed, en de koffer zelf ook.) Hij gaat uit de tas. *Arabisch,* de zusjes: شُكْرًا, "sjoekran!" Er zitten kussens in, en twee jojo's. **Yara:** «Mijn jojo's!» **Noera:** «Geen handdoek. Waar blijft Rana toch?» **Hier kan een kind ook stoppen:** het bord van het huis geeft licht, en het spel bewaart.
 8. **Het bordje van Noera.** Yara rent naar binnen, en steekt haar kop uit een raam. Boven elk raam hangt een klein leeg bordje. **Yara:** «Twee ramen. Eerlijk delen!» **Noera:** «Mag mijn naam erboven?» **[tik]** Noera, of haar bordje. *Arabisch,* Noera, zacht: "noe… raa." *Zo gaat een heel bord schrijven.*
     - **[schrijven]** Noen, vooraan, *hoofd*. **[schrijven]** de oe-krul, boven, *hoofd*.
-    - **[schrijven]** Waaw, achteraan, *hoofd*. Dan springen Raa, met zijn a-streepje, en Alif samen van je tas, op het bordje van Noera én op dat van Yara. **Stip:** «Waaw heeft een kop. Raa niet.» **Noera:** «Raa! Dat hebben we allebei.»
+    - **[schrijven]** Waaw, achteraan, *hoofd*. Nu schrikken ze weer: hij landt op zijn kop. Dan springen Raa, met zijn a-streepje, en Alif samen van je tas, op het bordje van Noera én op dat van Yara. **Stip:** «Waaw heeft een kop. Raa niet.» **Noera:** «Raa! Dat hebben we allebei.»
 
     *Zo gaat lezen, zelf.* **[lezen]** "noeraa". Het bord: "noeraa!" Erboven het gezicht van Noera, van licht. *Arabisch,* Noera: أَنَا نُورَا, "anaa noeraa!"
 9. Op het bordje van Yara is alleen het eind goud. Vooraan staat een donker tandje. **Yara:** «En mijn naam?» **[tik]** Yara, of haar bordje. De letter bromt. **Stip:** «Jouw eerste letter slaapt nog.»
@@ -329,11 +329,11 @@ Het is laat in de middag. De tuinman ligt weer in zijn kruiwagen, in de tuin.
 
     *Zo gaat lezen, zelf.* **[lezen]** "jaaraa". Het bord: "jaaraa!" Erboven het gezicht van Yara, van licht. *Arabisch,* Yara: أَنَا يَارَا, "anaa jaaraa!" Ze springt op en neer op het bankje, en Noera juicht mee. **Nabil:** «Noera. Yara. Nu staat het er.» **Hier kan een kind ook stoppen:** de twee namen geven licht, en het spel bewaart.
 7. **De brievenbus.** **Nabil:** «En waar moet het pakje in?» Op de brievenbus is alles goud, maar onder Raa is het nog leeg. **Stip:** «Er mist nog een streepje.» De toeter komt groot in beeld, met ر op zijn leitje, zoals toen op het dak. "Pfff."
-    - **[schrijven]** het i-streepje, onder, *gleuf*. De toeter stoot kort: "ri!" **Stip:** «Boven was het ra. Onder: ri!» «En nu lang! Zet Jaa erachter.»
-    - **[schrijven]** Jaa, los, *pijlen*, achter Raa op het leitje. De toeter toetert lang: "rie!" *Arabisch,* Jaa: "ie." **Stip:** «Jaa maakt hem lang. Hij zegt nu: ie!» Nabil toetert terug, met zijn slurf, en de zusjes giechelen. Dan kijkt hij op het pakje. **Nabil:** «Rie? Die staat niet op het pakje.»
-    - Nu het bord zelf. **[schrijven]** het i-streepje, onder, *pijlen*.
+    - **[schrijven]** het i-streepje, onder, *gleuf*. De toeter stoot kort: "ri!" Ergens erachter antwoordt een slurf, ook kort. **Stip:** «Boven was het ra. Onder: ri!» «En nu lang! Zet Jaa erachter.»
+    - **[schrijven]** Jaa, los, *pijlen*, achter Raa op het leitje. De toeter toetert lang: "rie!" *Arabisch,* Jaa: "ie." **Stip:** «Jaa maakt hem lang. Hij zegt nu: ie!» Het was de slurf van Nabil, en die wipt alweer. **[tik]** Nabil. Hij toetert terug, nu ook lang, en zo hard dat er blaadjes waaien en iedereen opspringt. De zusjes giechelen. Dan kijkt hij op het pakje. **Nabil:** «Rie? Die staat niet op het pakje.»
+    - Nu het bord zelf. **[schrijven]** het i-streepje, onder, *pijlen*. Nabil en de zusjes juichen.
 
-    *Zo gaat lezen, zelf.* **[lezen]** "baried". Het bord: "baried!" Erboven een envelop van licht. **Stip:** «Baried. Dat is post.» De klep springt open.
+    *Zo gaat lezen, zelf.* **[lezen]** "baried". Het bord: "baried!" Erboven een envelop van licht, en eronder klapt de brievenbus met zijn klep: klep, klep, klep. **Stip:** «Baried. Dat is post.» Dan springt de klep open.
 8. Nabil wiebelt met zijn slurf naar de bus. **Nabil:** «Stop jij het erin? Mijn slurf past niet.» Het pakje gaat in je tas. **[tik]** de brievenbus. (Hier wacht het verhaal: het kind mag eerst nog toeteren.) Het rommelt door het hele huis: de bus schudt, dan het deurtje, dan de luiken, en iedereen kijkt mee. Poef! Uit de schoorsteen floept het er weer uit, en het landt bij de zusjes op schoot. Er hangt een kaartje aan met twee regels, en de onderste komt groot naar je toe. Er staat وَيَارَا, al helemaal in goud. *Zo gaat lezen, zelf.* **[lezen]** "wajaaraa". Het bord: "wajaaraa!" Erboven het gezicht van Yara, van licht. **Nabil:** «Voor Noera… Wajaaraa? Die woont hier niet!» De eerste letter licht op. **Stip:** «Wa. Dat is: en.» **Nabil:** «Voor Noera en Yara. Klopt precies.» *Arabisch,* de zusjes: شُكْرًا, "sjoekran!" Het pakje wiebelt en ritselt. **Noera:** «Maak jij het open?» **[tik]** het pakje. In het papier zit een lantaarn, met een bordje eraan. **Noera:** «Een lantaarn! Van Baba!» **Yara:** «Er mist een letter. In het midden.» **Nabil:** «Klopt. Die mogen jullie zelf kiezen.» De zon zakt in de zee. Het spel bewaart.
 
 ### Als het anders loopt
@@ -343,7 +343,7 @@ Het is laat in de middag. De tuinman ligt weer in zijn kruiwagen, in de tuin.
 | zet bij Yara de twee lichtjes boven | dat is Taa, en die zit er al. *Zo gaat een andere letter:* hij zegt hallo, en het bordje wacht nog op Jaa |
 | speelde met de toeter, en er staat iets anders op het leitje | is het uitgespeeld, dan staat Raa met Jaa er weer op |
 | loopt naar de tuin | Nabil blijft bij het huis, en kijkt om zich heen |
-| tikt niet op de pet, op Yara die zwaait, of op het pakje op schoot | na een poosje gebeurt het vanzelf: wie toekijkt mist niets |
+| tikt niet op de pet, op Yara die zwaait, op Nabil, of op het pakje op schoot | na een poosje gebeurt het vanzelf: wie toekijkt mist niets |
 | tikt op het pakje in zijn tas, en niet op de brievenbus | ook goed: het gaat erin |
 
 ### Hints
@@ -386,11 +386,11 @@ Dezelfde plek, nacht. De hele bovenste helft van het scherm is de lucht: dat is 
     - **Waaw:** de oe-krul springt mee. Er staat نُور, "noer": licht. Verder bij stap 2. Daarna springt Yara op, en vraagt **Yara:** «En mijn vuurtje?» De stenen van de kring gloeien. **[tik]** de kring, of Yara. Alif springt even op de plek van Waaw, en dan komt het vuurtje er ook.
     - **Alif:** het a-streepje springt mee. Er staat نَار, "naar": vuur. Het bord zegt het, met een vlam van licht. **Tuinman:** «Vuur! Komt eraan.» In de kring van stenen maakt hij een klein vuurtje, en de zusjes warmen hun poten. Alif gaat op de rand van het bordje zitten, en het gat is weer open. **Stip:** «En nu nog licht.»
 2. *Zo gaat lezen, zelf.* **[lezen]** "noer". Het bord: "noer!" De lantaarn springt aan. **Stip:** «Noer. Dat is licht.» **Noera:** «Noer! Dat lijkt op Noera!»
-3. Ver weg dobberen de vier lantaarns alle kanten op. **Stip:** «Op zee is het nog donker. Schrijf groot!» Door de lucht loopt een dunne lijn van licht: daar staan de letters op. Stip vraagt ze een voor een, met hun plaatje; een van de andere drie is ook goed. Is een letter goud, dan gaat hij in de stad overal aan, het kind roept hem, en zijn bootje vaart meteen de haven in.
+3. Ver weg dobberen de vier lantaarns alle kanten op. **Stip:** «Op zee is het nog donker. Schrijf groot!» Door de lucht loopt een dunne lijn van licht: daar staan de letters op. Stip vraagt ze een voor een, met hun plaatje; een van de andere drie is ook goed. Is een letter goud, dan gaat hij in de stad overal aan, het kind roept hem, en zijn bootje vaart de haven in, elk op zijn eigen manier.
     - **Stip:** «Eerst Taa. Twee glazen thee.» **[schrijven]** Taa, los, *hoofd*. **[roepen na schrijven]** "taa". Zijn bootje rinkelt: ting, ting, als twee glazen.
-    - **Stip:** «Nu Waaw. Dikke kop, lange staart.» **[schrijven]** Waaw, los, *hoofd*. **[roepen na schrijven]** "waaw". Zijn bootje toetert: "boeoe!" Ver weg, in het donker, antwoordt een koe. **Rana:** «Dat was een echte!»
-    - **Stip:** «Nu Daal. Het dak af, de hoek om.» **[schrijven]** Daal, los, *hoofd*. **[roepen na schrijven]** "daal". Zijn bootje vaart recht op de kade af, en gaat op het laatst scherp de hoek om.
-    - **Stip:** «En Yara's letter. Met zijn twee jojo's.» **[schrijven]** Jaa, los, *hoofd*. **[roepen na schrijven]** "jaa". Zijn bootje wipt op en neer, als een jojo.
+    - **Stip:** «Nu Waaw. Dikke kop, lange staart.» **[schrijven]** Waaw, los, *hoofd*. **[roepen na schrijven]** "waaw". Het beeld gaat mee naar de haven, en daar ligt zijn bootje te wippen. **[tik]** het bootje. Het toetert: "boeoe!" Ver weg, in het donker, antwoordt een koe. **Rana:** «Dat was een echte!»
+    - **Stip:** «Nu Daal. Het dak af, de hoek om.» **[schrijven]** Daal, los, *hoofd*. Zijn bootje wacht niet: het vaart recht op de kade af, en iedereen schrikt. **[roepen na schrijven]** "daal". Net op tijd gaat het de hoek om.
+    - **Stip:** «En Yara's letter. Met zijn twee jojo's.» **[schrijven]** Jaa, los, *hoofd*. **[roepen na schrijven]** "jaa". Zijn bootje wipt op en neer, als een jojo. Yara jojoot mee, en alle bootjes in de haven wippen ook.
 
     **Stip:** «Acht bootjes binnen! Nog twintig in het donker.»
 4. De zusjes gapen, om de beurt, en springen van het bankje door het raam naar binnen. Daar hangen ze met zijn drieën over de rand. De tuinman kijkt naar het vuurtje. **Tuinman:** «Vuur heeft een naam. Dus ook water.» **[tik]** het vuurtje. Tsss. Dan kijkt hij naar de lantaarn. Die heeft ook een naam. *Arabisch,* de zusjes, uit het raam: لَا, "laa!" Hij laat zijn gieter zakken, en sjokt voor het bankje langs naar zijn kruiwagen. In het raam wordt weer gegaapt. **Noera:** «Doe jij de luiken dicht?» **[tik]** de luiken. Dan klinkt er gesnurk. **Hier kan een kind ook stoppen:** er is licht, de bootjes zijn binnen, en het spel bewaart.
@@ -412,6 +412,7 @@ Dezelfde plek, nacht. De hele bovenste helft van het scherm is de lucht: dat is 
 |---|---|
 | schrijft op de lantaarn een andere letter | hij komt even kijken. **Stip:** «Dit bord wacht op vuur of licht.» |
 | schrijft in de lucht een letter van verhaal 1 | die is al thuis. Hij komt even kijken, en Stip vraagt de hare nog eens |
+| tikt niet op het bootje van Waaw | dan toetert het na een tel of vijf vanzelf |
 
 ### Hints
 
@@ -438,11 +439,11 @@ Geteld met `gereedschap/verhaal/tel.py VERHAAL-2.md`, uit de tekens **[…]** hi
 | hoofdstukje | zinnen (in verhaal 1) | letters geschreven | streepjes en krullen | hardop | ongeveer |
 |---|---|---|---|---|---|
 | 1 | 50 (47) | 4 | 1 | 6 | 4,4 minuten |
-| 2 | 47 (51) | 5 | 1, en een lichtje gekozen | 7 | 5,3 |
+| 2 | 47 (51) | 5 | 1, en een lichtje gekozen | 7 | 5,4 |
 | 3 | 39 (47) | 6 | 2 | 8 | 4,9 |
 | 4 | 42 (45) | 3 | 3 | 9 | 4,8 |
-| 5 | 33 (33) | 9 | 2 | 8 | 5,4 |
-| samen | 211 (223) | 27 | 9 | 38 | 24,8 |
+| 5 | 33 (33) | 9 | 2 | 8 | 5,5 |
+| samen | 211 (223) | 27 | 9 | 38 | 25,0 |
 
 De tijd is geschat. `tel.py` rekent ruim twee tellen per zin en veertien per letter of gelezen woord, voor een kind dat rustig aan doet. Met dezelfde som komt hoofdstukje 1 van verhaal 1 op 3,7 minuten; gemeten was dat drie tot vier. De hoofdstukjes 2 tot en met 5 hebben halverwege een tweede plek om te stoppen.
 
@@ -615,7 +616,7 @@ De toeter gebruikt de stukjes, met een koperen klank eroverheen. Voor vrij spele
 
 ### Geluid
 
-Een toon per letter (vier), die samen het tweede stukje van het liedje van de stad zijn. Vegen over nat glas; een plant die groeit; gieten, en splasj; klimop die valt; plop, uit een te kleine deur; een jojo; de klep van de brievenbus; een vuurtje dat zacht knettert, en tsss; twee glazen die rinkelen; een koe, ver weg. Twee plekken krijgen hun eigen stilte: de heuvel (wind, en ver weg de haven) en de tuin (bijen). De nacht is er al.
+Een toon per letter (vier), die samen het tweede stukje van het liedje van de stad zijn. Vegen over nat glas; een plant die groeit; het kleintje dat naar beneden glijdt (wiie) en weer verder kruipt; gieten, en splasj; klimop die valt; plop, uit een te kleine deur; een jojo; de klep van de brievenbus; een vuurtje dat zacht knettert, en tsss; twee glazen die rinkelen; een koe, ver weg. Twee plekken krijgen hun eigen stilte: de heuvel (wind, en ver weg de haven) en de tuin (bijen). De nacht is er al.
 
 ### Waar je bij het bouwen op let
 
