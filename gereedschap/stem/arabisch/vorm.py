@@ -1,55 +1,38 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Maakt van de geknipte stukjes in bron/ de Arabische geluiden van het spel: hoe elke letter eindigt, zijn toon, een heel lichte kamer eromheen, en allemaal even hard. Zonder modellen, en steeds hetzelfde.
+"""Maakt van de geknipte stukjes in bron/ de Arabische geluiden van het spel: hoe elke klank eindigt, een heel lichte kamer eromheen, en allemaal even hard. Zonder modellen, en steeds hetzelfde.
   vorm.py <uitmap> [klank...]        wav's om te beluisteren         vorm.py --spel [klank...]      naar spel/stem/ar/*.ogg         vorm.py --gelijk      zit dit precies zo in het spel?
-Waarom zo: een letter die meteen helemaal stil is klinkt afgeknipt. Bij mensen is "baa'" na een hamza 20 dB zachter in ongeveer 50 ms en 35 dB in 125 ms, en dan hoor je de kamer nog even. Wat er per klank gebeurt staat in keus.json:
-  hamza     de stem zakt weg in `trager` keer zoveel tijd als het programma deed, de keel is `stil` s dicht, en laat dan heel zacht los (`tik` dB)
-  nastoot   na een d of b gaat de mond open; dat nastootje sterft uit (`tau` s)
-  kort      ba, na, ra en de losse b en r: de klinker duurt `lang` s en sterft dan uit
-  houd      een n die je aanhoudt       trager   alleen het wegzakken langer       eigen   het einde is al goed
-  toon      het midden gaat naar zoveel Hz, en de val aan het eind wordt kleiner: een daal die negen halve tonen zakte klonk somber       kamer   zoveel dB onder de stem klinkt de kamer na"""
-import sys, os, json; HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HIER))
+Waarom zo: een letter die meteen helemaal stil is klinkt afgeknipt. Bij mensen is "baa'" na een hamza 20 dB zachter in ongeveer 50 ms en 35 dB in 125 ms, en dan hoor je de kamer nog even. En de klinker
+blijft zoveel mogelijk zoals ze hem zei: wie hem rekt of rechttrekt haalt het leven eruit, en dan klinkt ze als een robot. Wat er per klank gebeurt staat in keus.json:
+  einde: eigen      het einde is al goed
+         hamza      alleen het wegzakken, de laatste 35 ms, duurt `trager` keer zo lang; de keel is `stil` s dicht, en laat dan heel zacht los (`tik` dB). Daarvoor klinkt het geluid zelf
+         nastoot    na een d of b gaat de mond open; dat nastootje sterft uit (`tau` s)
+         kort       ba, na, ra en de losse b en r: de klinker duurt `lang` s en sterft dan uit
+  leef              staat er alleen waar het moest. Leeg: wat te diep zakt wordt begrensd. `toon`: zoveel halve tonen hoger. `rek`: van, tot, en hoeveel keer zo lang. Haar eigen toonbeweging blijft; zie leef.py
+  kamer             zoveel dB onder de stem klinkt de kamer na
+De rest vertelt waar het vandaan komt: `zin` is wat ze zei, `keer` de hoeveelste keer daarin, `zaad` welke beurt, `voorbeeld` welke Stip ze nadeed, `uit` van welke klank dit een stukje is."""
+import sys, os, json; HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HIER, os.path.dirname(HIER)]
 import numpy as np, soundfile as sf
 from oren import STAP, niveau, dal, klinkers, rek, randen
 from stem import volume
+from leef import leef
 KWALITEIT = 4                                                      # Ogg Vorbis, -q:a
-SPAN = .6                                                          # van elke val blijft zoveel over
 
-def einde(x, sr, r):
-    e = r["einde"]
+def einde(x, sr, r, tijd=lambda t: t):
+    e = r["einde"]; a, b = map(tijd, r.get("sluit", (0, 0)))
     if e == "hamza":
-        a, b = r["sluit"]; t, _ = dal(x, sr, a - .02, b + .05); d = niveau(x, sr); i = j = min(int(t / STAP), len(d) - 2); top = np.percentile(d[max(0, i - 60):i], 80)
+        t, _ = dal(x, sr, a - .02, b + .05); d = niveau(x, sr); i = j = min(int(t / STAP), len(d) - 2); top = np.percentile(d[max(0, i - 60):i], 80)
         while j < len(d) - 1 and (d[j] < top - 14 or j < i + 4): j += 1                                    # hier laat de keel los
         s = int((j * STAP - .004) * sr); los = np.array(x[s:s + int(.045 * sr)]); n = int(.005 * sr); los[:n] *= np.linspace(0, 1, n); los *= np.exp(-np.arange(len(los)) / (.013 * sr)) * 10 ** (r["tik"] / 20)
         van, tot = max(.05, t - .032), t + .003; y = np.array(rek(x[:int((t + .03) * sr)], sr, van, tot, r["trager"])[:int((t + (tot - van) * (r["trager"] - 1) + .012) * sr)]); n = int(.03 * sr); y[-n:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, n))
-        return randen(harder(np.concatenate([y, np.zeros(int(r["stil"] * sr)), los]), sr, r.get("f")), sr, .004, .002)
+        p, n = int(max(0, van - .03) * sr), int(.012 * sr); h = .5 - .5 * np.cos(np.linspace(0, np.pi, n)); y[p:p + n] = x[p:p + n] * (1 - h) + y[p:p + n] * h; y[:p] = x[:p]                                 # tot vlak voor het wegzakken blijft het het geluid zelf
+        return randen(np.concatenate([y, np.zeros(int(r["stil"] * sr)), los]), sr, .004, .002)
     if e == "nastoot":
-        a, b = r["sluit"]; d = niveau(x, sr, .012, 300); i = min(int(max(0, a) / STAP), len(d) - 12); q = d[i:max(i + 12, int((b + .05) / STAP) + 4)]; t = (i + int(np.argmax(q[4:] - q[:-4]))) * STAP
+        d = niveau(x, sr, .012, 300); i = min(int(max(0, a) / STAP), len(d) - 12); q = d[i:max(i + 12, int((b + .05) / STAP) + 4)]; t = (i + int(np.argmax(q[4:] - q[:-4]))) * STAP
         return randen(sterf(x, sr, t + .014, r["tau"], t + .16), sr, .004, .03)
-    if e == "kort": S = klinkers(x, sr)[0]; v = max(S[0], min(r["na"], S[1] - .03) - .04) + r["lang"]; return randen(sterf(x, sr, v, r["tau"], v + (.13 if r["lang"] > .1 else .12)), sr, .003, .03)
-    if e == "houd": y = np.array(rek(x, sr, .05, len(x) / sr - .03, r["keer"])); n = int(r["uit"] * sr); y[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2; return y
-    if e == "trager":
-        d = niveau(x, sr); top = np.percentile(d, 90); S = max(klinkers(x, sr), key=lambda s: s[1] - s[0]); i = int(S[1] / STAP) - 12
-        while i < len(d) - 1 and d[i] > top - 20: i += 1
-        return rek(x, sr, i * STAP - .032, i * STAP + .002, r["trager"])
+    if e == "kort": S = klinkers(x, sr)[0]; v = max(S[0], min(tijd(r["na"]), S[1] - .03) - .04) + r["lang"]; return randen(sterf(x, sr, v, r["tau"], v + (.13 if r["lang"] > .1 else .12)), sr, .003, .03)
     return x
-
 def sterf(x, sr, van, tau, tot):
     y = np.array(x[:int(tot * sr)]); s = int(van * sr); y[s:] *= np.exp(-np.arange(len(y) - s) / (tau * sr)); return y
-def harder(y, sr, f):
-    if not f: return y
-    import mond; return mond.harder(y, sr, ["f"])
-
-def toon(w, sr, hz):
-    """Het midden van de toon naar hz, en de val aan het eind kleiner; trilling voor trilling (Praat), de klank blijft."""
-    import parselmouth; from parselmouth.praat import call
-    s = parselmouth.Sound(w, sr); f = call(s, "To Pitch (cc)", .005, 120, 15, "no", .03, .45, .01, .35, .14, 550).selected_array["frequency"]; g = f[f > 0]
-    if len(g) < 12: return w
-    m = float(np.median(g)); d = max(-3.2, min(3.2, 12 * np.log2(hz / m))); M = call(s, "To Manipulation", .005, 120, 550); t = call(M, "Extract pitch tier")
-    P = [(call(t, "Get time from index", i), call(t, "Get value at index", i)) for i in range(1, call(t, "Get number of points") + 1)]; call(t, "Remove points between", 0, s.duration)
-    for x, v in P:
-        v = 12 * np.log2(v / m)
-        if abs(v) < 9.5: call(t, "Add point", x, m * 2 ** ((v * (SPAN if v < 0 else .8) + d) / 12))
-    call([M, t], "Replace pitch tier"); y = call(M, "Get resynthesis (overlap-add)").values[0][:len(w)]; y = np.pad(y, (0, len(w) - len(y))); return np.clip(y * np.sqrt((w ** 2).mean() / max(1e-9, (y ** 2).mean())), -.98, .98)
 
 def kamer(w, sr, onder, galm=.34):
     """De klank zelf blijft; erachteraan klinkt heel zacht een gewone kamer na, en dan gaat het rustig naar stil."""
@@ -58,14 +41,14 @@ def kamer(w, sr, onder, galm=.34):
     w = np.concatenate([w, np.zeros(n)]); y = w + fftconvolve(w, r)[:len(w)] * 10 ** (-onder / 20); n = int(.01 * sr); e = np.array([np.sqrt((y[i:i + n] ** 2).mean()) for i in range(0, len(y) - n, n)]); y = y[:min(len(y), (np.flatnonzero(e > e.max() * 10 ** (-52 / 20))[-1] + 2) * n)]
     f = min(len(y) // 3, int(.08 * sr)); y[-f:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, f)); return y
 
-def maak(k, r):
-    x, sr = sf.read(f"{HIER}/bron/{k}.flac"); y = einde(x, sr, r)
-    if r["einde"] in ("hamza", "nastoot"): y = volume(y.astype("f4"))
-    if "toon" in r: y = toon(np.asarray(volume(y.astype("f4")) if r["einde"] == "kort" and k.startswith("stuk") else y, "f8"), sr, r["toon"]) if not (r["einde"] == "kort" and k.startswith("klank")) else y
+def maak(k, r, bron=HIER + "/bron"):
+    x, sr = sf.read(f"{bron}/{k}.flac"); tijd = lambda t: t
+    if "leef" in r: x, tijd = leef(x, sr, eind=r["sluit"][1] if "sluit" in r else r.get("na", 99) + .1, **r["leef"])
+    y = einde(x, sr, r, tijd)
     return np.clip(volume(kamer(np.asarray(y, "f8"), sr, r["kamer"], r.get("galm", .34))), -.98, .98), sr
 
 if __name__ == "__main__":
-    from stem import ogg; import subprocess, tempfile, filecmp
+    from stem import ogg; import tempfile, filecmp
     A = sys.argv[1:]; doe = A.pop(0) if A else "--gelijk"; K = json.load(open(HIER + "/keus.json", encoding="utf-8")); SPEL = HIER + "/../../../spel/stem/ar"; mis = [k for k in A if k not in K]
     if mis: raise SystemExit("staat niet in keus.json: " + " ".join(mis))
     if not doe.startswith("--"): os.makedirs(doe, exist_ok=True)

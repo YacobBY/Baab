@@ -123,7 +123,7 @@ Hele beurten, met dezelfde code en kaartjes als in het spel. De kaartjes zijn be
 
 **Wat er na de keuring nog veranderde.** Bij Baa staat nu را in plaats van بابا. Daardoor telt "baa-baa!" in een adem weer (9 van de 10; het was 1 van de 10 geworden), en "raa" niet meer als Baa. Bij Alif is سين weg: dat deed niets.
 
-**Klassiek uitgesproken.** Alle namen en woorden in `spel/stem/ar/` tellen bij hun eigen kaartje. Op 24 december is dat nog eens gemeten, toen de letters een Arabische stem kregen: alle 28 namen en de vijf woorden de eerste keer goed. Heel lang aangehouden (kunstmatig uitgerekt, 1 tot 4,5 s) telt "baaaa'" 120 van de 120 keer en "raaaa" 110 van de 110. Bij Alif gaat het bij kinderen tot ruim twee tellen goed (35 van de 36), en daarna in 19 van de 24. Juffen en meesters: 30 van de 36, en 11 van de 24; dat was 33 en 14.
+**Klassiek uitgesproken.** Alle namen en woorden in `spel/stem/ar/` tellen bij hun eigen kaartje. Op 24 december is dat nog eens gemeten, toen de letters een Arabische stem kregen, en op 25 december met de versie die er nu in zit: alle 28 namen en de vijf woorden de eerste keer goed. Heel lang aangehouden (kunstmatig uitgerekt, 1 tot 4,5 s) telt "baaaa'" 120 van de 120 keer en "raaaa" 110 van de 110. Bij Alif gaat het bij kinderen tot ruim twee tellen goed (35 van de 36), en daarna in 19 van de 24. Juffen en meesters: 30 van de 36, en 11 van de 24; dat was 33 en 14.
 
 | verder, oud > nieuw | |
 |---|---|
@@ -141,7 +141,7 @@ Hoe kort "baa" van een kind is: midden 0,35 s stem, een op de twintig korter dan
 
 **Snelheid**, in Chromium, vanaf het echte eind van het woord tot de uitslag op de pagina: 0,2 tot 0,4 s op een snelle bureaucomputer; op een vier keer zo traag toestel 0,5 tot 0,7 s; acht keer zo traag ongeveer 1 s. Rekenen kost 0,1 s per vraag, met een draad. Voor de vijf kaartjes van verhaal 1 gaan er nu gemiddeld zes woorden mee in plaats van vijf; dat kost 3 tot 16 duizendsten meer. 95 van de 100 keer is de eerste vraag (0,06 s na de stem) al genoeg. Het laden duurt 0,4 s uit de opslag; de herkenner neemt 112 MB geheugen.
 
-Hoofdstukje 1 is met dit oor vele keren helemaal gespeeld, in Chromium, Firefox en WebKit, en liep altijd door tot het eind: met Stips eigen Arabisch (elke roep meteen goed), met een stem die eerst iets anders zegt, met een die alleen "nee" roept, en met een kind dat fluistert. In hoofdstukje 1 merk je het strengere oor op alle vijf de roepmomenten: herkent het een letter niet, dan komt er een tweede beurt, en die telt altijd. Op 24 december speelde het door alle vijf de hoofdstukjes, in Chromium, met de Arabische stem die er nu in zit: alle 33 keer meteen goed.
+Hoofdstukje 1 is met dit oor vele keren helemaal gespeeld, in Chromium, Firefox en WebKit, en liep altijd door tot het eind: met Stips eigen Arabisch (elke roep meteen goed), met een stem die eerst iets anders zegt, met een die alleen "nee" roept, en met een kind dat fluistert. In hoofdstukje 1 merk je het strengere oor op alle vijf de roepmomenten: herkent het een letter niet, dan komt er een tweede beurt, en die telt altijd. Op 24 en op 25 december speelde het door alle vijf de hoofdstukjes, in Chromium, met de Arabische stem van dat moment: alle 33 keer meteen goed.
 
 **Zwak:** wie de letter groet. "Hoi Baa" telt 7 van de 10 keer meteen, "hallo Baa" 2 van de 10; de tweede keer telt altijd.
 

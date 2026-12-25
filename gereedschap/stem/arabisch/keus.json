@@ -2,23 +2,31 @@
  "klank_alif": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-3"
+  "zin": "مَرْحَبًا! آا! أَحْسَنْتَ!",
+  "zaad": 1010
  },
  "klank_baa": {
   "einde": "kort",
-  "na": 0.0944,
-  "lang": 0.055,
+  "na": 0.1475,
+  "lang": 0.075,
   "tau": 0.012,
-  "kamer": 24,
-  "galm": 0.3,
-  "poging": "2-3"
+  "kamer": 23,
+  "zin": "بَاءُنْ!",
+  "zaad": 5200
  },
  "klank_noen": {
-  "einde": "houd",
-  "keer": 1.9,
-  "uit": 0.19,
+  "einde": "eigen",
+  "leef": {
+   "rek": [
+    [0.03, 0.174, 1.6]
+   ],
+   "leven": 0.5,
+   "toon": 1.0
+  },
   "kamer": 23,
-  "poging": "2-3"
+  "zin": "نُونْنْ!",
+  "zaad": 3011,
+  "uit": "naam_noen"
  },
  "klank_raa": {
   "einde": "kort",
@@ -27,332 +35,326 @@
   "tau": 0.02,
   "kamer": 24,
   "galm": 0.3,
-  "poging": "2-5"
+  "zin": "أَلِفٌ، رَاءٌ، تَاءٌ.",
+  "zaad": 212
  },
  "naam_ajn": {
   "einde": "eigen",
-  "toon": 258,
   "kamer": 23,
-  "poging": "laatste woord 0-0"
+  "zin": "عَيْنْ، عَيْنْ، عَيْنْ. نَعَمْ!",
+  "zaad": 1000
  },
  "naam_alif": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "1-4"
+  "zin": "نَعَمْ! أَلِفْ!",
+  "zaad": 100
  },
  "naam_baa": {
   "einde": "hamza",
-  "sluit": [
-   0.4692,
-   0.5322
-  ],
+  "sluit": [0.409, 0.441],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "1-3"
+  "zin": "نَعَمْ! بَاءَنْ!",
+  "zaad": 100
  },
  "naam_chaa": {
   "einde": "hamza",
-  "sluit": [
-   0.4732,
-   0.5047
-  ],
+  "sluit": [0.441, 0.472],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "0-4"
+  "zin": "خَاا أَنْ، خَاا أَنْ!",
+  "keer": 2,
+  "zaad": 1001
  },
  "naam_daad": {
-  "einde": "eigen",
-  "toon": 258,
+  "einde": "nastoot",
+  "sluit": [0.4091, 0.4406],
+  "tau": 0.022,
   "kamer": 23,
-  "poging": "laatste woord 3-8"
+  "zin": "ضَاادُنْ، ضَاادُنْ!",
+  "zaad": 1026
  },
  "naam_daal": {
-  "einde": "nastoot",
-  "sluit": [
-   0.4774,
-   0.5404
-  ],
-  "tau": 0.022,
-  "toon": 258,
+  "einde": "eigen",
   "kamer": 23,
-  "poging": "0-8"
+  "zin": "دَالُنْ؟ نَعَمْ!",
+  "zaad": 4011
  },
  "naam_dhaal": {
   "einde": "eigen",
+  "leef": {
+   "rek": [
+    [0.074, 0.18, 1.75],
+    [0.216, 0.269, 1.6]
+   ],
+   "leven": 0.45,
+   "zaad": 3
+  },
   "kamer": 23,
-  "poging": "t_dhaal_a-19"
+  "zin": "هَذَا ذَالُنْ.",
+  "zaad": 319
  },
  "naam_djiem": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-7"
+  "zin": "جِيمْ، جِيمْ!",
+  "zaad": 1003
  },
  "naam_faa": {
   "einde": "hamza",
-  "sluit": [
-   0.5097,
-   0.5411
-  ],
+  "sluit": [0.346, 0.378],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "0-1"
+  "zin": "مَرْحَبًا! فَاا أَنْ! أَحْسَنْتَ!",
+  "zaad": 1009
  },
  "naam_ghajn": {
   "einde": "eigen",
+  "leef": {},
   "kamer": 23,
-  "poging": "2-0"
+  "zin": "غَيْنْ؟ نَعَمْ!",
+  "zaad": 4011
  },
  "naam_haa": {
   "einde": "hamza",
-  "sluit": [
-   0.4832,
-   0.5147
-  ],
+  "sluit": [0.441, 0.472],
   "trager": 1.6,
   "stil": 0.07,
   "tik": -6,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "0-4"
+  "zin": "هَاا أَنْ، هَاا أَنْ!",
+  "zaad": 1025
  },
  "naam_haa_dik": {
   "einde": "hamza",
-  "sluit": [
-   0.5436,
-   0.5751
-  ],
+  "sluit": [0.441, 0.472],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "0-1"
+  "zin": "نَعَمْ! حَاا أَنْ!",
+  "zaad": 1001
  },
  "naam_jaa": {
   "einde": "hamza",
-  "sluit": [
-   0.5188,
-   0.5503
-  ],
+  "sluit": [0.346, 0.661],
   "trager": 1.6,
   "stil": 0.07,
   "tik": -6,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "3-9"
+  "zin": "يَاا أَنْ، يَاا أَنْ!",
+  "zaad": 1001
  },
  "naam_kaaf": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-7"
+  "zin": "نَعَمْ! كَافْ!",
+  "zaad": 1000
  },
  "naam_laam": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "1-1"
+  "zin": "لَاامْ، لَاامْ!",
+  "zaad": 1001
  },
  "naam_miem": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "1-3"
+  "zin": "اُكْتُبْ: {}.",
+  "zaad": 942
  },
  "naam_noen": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-1"
+  "zin": "نُونْ؟ نَعَمْ!",
+  "zaad": 1001
  },
  "naam_qaaf": {
   "einde": "eigen",
+  "leef": {},
   "kamer": 23,
-  "poging": "1-7"
+  "zin": "قَااافْ، قَااافْ، قَااافْ. نَعَمْ!",
+  "keer": 2,
+  "zaad": 590,
+  "voorbeeld": "stip-9"
  },
  "naam_raa": {
   "einde": "hamza",
-  "sluit": [
-   0.5513,
-   0.5827
-  ],
+  "sluit": [0.378, 0.409],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "0-9"
+  "zin": "مَرْحَبًا! رَاءَنْ! أَحْسَنْتَ!",
+  "zaad": 1004
  },
  "naam_saad": {
   "einde": "nastoot",
-  "sluit": [
-   0.4882,
-   0.5511
-  ],
+  "sluit": [0.3462, 0.4091],
   "tau": 0.022,
-  "toon": 258,
   "kamer": 23,
-  "poging": "1-3"
+  "zin": "صَادُنْ، صَادُنْ، صَادُنْ. نَعَمْ!",
+  "keer": 2,
+  "zaad": 1044
  },
  "naam_sien": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-7"
+  "zin": "سِينْ، سِينْ!",
+  "zaad": 1001
  },
  "naam_sjien": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "1-1"
+  "zin": "شِينْ؟ نَعَمْ!",
+  "zaad": 1027
  },
  "naam_taa": {
   "einde": "hamza",
-  "sluit": [
-   0.4882,
-   0.5197
-  ],
+  "sluit": [0.346, 0.378],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "3-0"
+  "zin": "تَااءَنْ، تَااءَنْ!",
+  "keer": 2,
+  "zaad": 1010
  },
  "naam_taa_dik": {
   "einde": "hamza",
-  "sluit": [
-   0.4842,
-   0.5157
-  ],
+  "sluit": [0.283, 0.315],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
   "kamer": 23,
-  "poging": "0-1"
+  "zin": "نَعَمْ! طَاءَنْ!",
+  "zaad": 1000
  },
  "naam_thaa": {
-  "einde": "trager",
-  "trager": 2.3,
+  "einde": "hamza",
+  "sluit": [0.378, 0.409],
+  "trager": 1.9,
+  "stil": 0.075,
+  "tik": -12,
+  "leef": {},
   "kamer": 23,
-  "poging": "t_thaa_a-22"
+  "zin": "هَذَا ثَااءَنْ.",
+  "zaad": 5200
  },
  "naam_waaw": {
   "einde": "eigen",
-  "toon": 258,
   "kamer": 23,
-  "poging": "laatste woord 3-12"
+  "zin": "وَااوْ، وَااوْ!",
+  "zaad": 1021
  },
  "naam_zaa_dik": {
   "einde": "hamza",
-  "sluit": [
-   0.6176,
-   0.6805
-  ],
+  "sluit": [0.535, 0.566],
   "trager": 1.9,
   "stil": 0.075,
   "tik": -12,
-  "f": false,
-  "toon": 258,
+  "leef": {},
   "kamer": 23,
-  "poging": "0-2"
+  "zin": "ظَااا أَنْ، ظَااا أَنْ!",
+  "zaad": 1011
  },
  "naam_zaaj": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "1-0"
+  "zin": "زَاايْ؟ نَعَمْ!",
+  "zaad": 1001
  },
  "stuk_ba": {
   "einde": "kort",
-  "na": 0.0944,
+  "na": 0.1259,
   "lang": 0.125,
   "tau": 0.024,
-  "toon": 258,
   "kamer": 23,
-  "poging": "2-3"
+  "zin": "مَرْحَبًا! بَاءُنْ! أَحْسَنْتَ!",
+  "zaad": 1024
  },
  "stuk_baa": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-1"
+  "zin": "نَعَمْ! بَاا!",
+  "zaad": 4021
  },
  "stuk_na": {
   "einde": "kort",
   "na": 0.0944,
   "lang": 0.125,
   "tau": 0.024,
-  "toon": 258,
   "kamer": 23,
-  "poging": "2-7"
+  "zin": "نَاءُنْ، نَاءُنْ، نَاءُنْ. نَعَمْ!",
+  "keer": 2,
+  "zaad": 1000
  },
  "stuk_naa": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-7"
+  "zin": "نَاا، نَاا!",
+  "zaad": 1005
  },
  "stuk_ra": {
   "einde": "kort",
   "na": 0.0944,
-  "lang": 0.125,
+  "lang": 0.108,
   "tau": 0.024,
-  "toon": 258,
   "kamer": 23,
-  "poging": "2-5"
+  "zin": "رَاءُنْ، رَاءُنْ، رَاءُنْ. نَعَمْ!",
+  "keer": 2,
+  "zaad": 1024
  },
  "stuk_raa": {
   "einde": "eigen",
+  "leef": {
+   "toon": 1.57
+  },
   "kamer": 23,
-  "poging": "2-1"
+  "zin": "مَا هٰذَا؟ رَاا؟ نَعَمْ!",
+  "zaad": 7001
  },
  "woord_baab": {
   "einde": "nastoot",
-  "sluit": [
-   0.4542,
-   0.5172
-  ],
+  "sluit": [0.3462, 0.4406],
   "tau": 0.022,
-  "toon": 258,
   "kamer": 23,
-  "poging": "1-2"
+  "zin": "مَرْحَبًا! بَاابُنْ! أَحْسَنْتَ!",
+  "zaad": 1002
  },
  "woord_baabaa": {
   "einde": "eigen",
-  "kamer": 27,
-  "poging": "0-1"
+  "kamer": 23,
+  "zin": "بَابَا، بَابَا، بَابَا. نَعَمْ!",
+  "zaad": 1004
  },
  "woord_naab": {
   "einde": "nastoot",
-  "sluit": [
-   0.4791,
-   0.542
-  ],
+  "sluit": [0.3462, 0.4406],
   "tau": 0.022,
-  "toon": 258,
   "kamer": 23,
-  "poging": "0-1"
+  "zin": "نَعَمْ! نَاابُنْ!",
+  "zaad": 1006
  },
  "woord_naar": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "3-4"
+  "zin": "نَارْ، نَارْ، نَارْ. نَعَمْ!",
+  "keer": 2,
+  "zaad": 1020
  },
  "woord_ranaa": {
   "einde": "eigen",
   "kamer": 23,
-  "poging": "2-10"
+  "zin": "رَنَاا؟ نَعَمْ!",
+  "zaad": 1001
  },
  "groet_marhaban_nabil": {
   "einde": "eigen",
