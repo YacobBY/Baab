@@ -4,7 +4,7 @@
 
 - **Het programma** is **SILMA TTS** (code en model Apache-2.0), dat alleen Arabisch en Engels kent. Het draait op een eigen computer: er gaat niets naar buiten.
 - **De stem** doet het na van een voorbeeld van zeven tot negen tellen: Stip (of Nabil, Baba, Rana, een zusje, de tuinman) die Arabisch praat, ook uit de computer (`gereedschap/stem/arabisch/voorbeeld/`). Het lijkt goed, maar het is niet dezelfde: leg je rijtjes van zes letters naast Stip, dan haalt deze stem 0,67 op een maat waar opnames van andere mensen 0,50 halen. De eerste versie haalde daar ook 0,67.
-- **De eigenaar koos deze stem op 25 december 2026.** Hij hoorde er drie: de versie van toen, dezelfde stem opnieuw gezegd en gekozen, en een die half Stip en half een echte voorlezeres nadeed. Het werd de tweede. Eerder veranderde er op zijn gehoor al drie dingen: "daal" zakte te diep, een letter hield te plotseling op, en ze klonk nog "een klein beetje robotisch". Over deze versie zei hij dat de losse letters goed klinken, en dat de woorden op het einde nog een beetje afgekapt zijn. Daarna zijn de woorden, de stukjes en de losse klanken opnieuw gemaakt, zodat ze uitklinken. **Die vijftien heeft nog niemand gehoord.** De letters en de groeten bleven zoals ze waren.
+- **De eigenaar koos deze stem op 25 december 2026.** Hij hoorde er drie: de versie van toen, dezelfde stem opnieuw gezegd en gekozen, en een die half Stip en half een echte voorlezeres nadeed. Het werd de tweede. Eerder veranderde er op zijn gehoor al drie dingen: "daal" zakte te diep, een letter hield te plotseling op, en ze klonk nog "een klein beetje robotisch". Over deze versie zei hij dat de losse letters goed klinken, en dat de woorden op het einde nog een beetje afgekapt zijn. Daarna zijn de vijf woorden, de stukjes en de losse klanken van verhaal 1 opnieuw gemaakt, zodat ze uitklinken. **Die hoorde hij op 25 december ook, oud naast nieuw, en hij vond ze nog niet goed.** In verhaal 1 staan daarom weer de vijftien van ervoor (de rijen hieronder), tot er betere zijn. De woorden van verhaal 2 zijn wel op die nieuwe manier gemaakt; een andere versie is er niet.
 - **Gekeurd** is elke klank eerst door de drie strenge luisterprogramma's van het gereedschap (`gereedschap/stem/oren.py`) en door drie andere, die elk zes keer luisteren, op haar eigen toon en lager. Die drie horen gemiddeld 14,7 van de 18 keer precies de goede medeklinkers (de eerste versie 13,8); bij opnames van mensen met een nette uitspraak was dat 9,1. Zij kozen ook mee uit de pogingen, dus dat cijfer is geflatteerd.
 - **Daarna is het blind nagekeken**, met vier versies door elkaar en in omstandigheden die bij het kiezen niet voorkwamen (hoger, lager, met ruis, in een kamer, uit een klein luidsprekertje). Drie programma's schreven op wat ze hoorden. Precies goed was:
 
@@ -27,10 +27,10 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Hoe gemaakt": in wat voor zinnetje ze het z
 
 | bestand | zegt | hoe gemaakt | oren | opgeschreven |
 |---|---|---|---|---|
-| `klank_alif.ogg` | آ | het laatste wat ze zei | 18 van 18 | 72 van 72 |
-| `klank_baa.ogg` | بْ, heel kort | het begin van بَا, dat met een stilte erachter gezegd is | 13 van 18 | 67 van 72 |
-| `klank_noen.ogg` | نْ, aangehouden | de laatste n van نُونْ, 1,6 keer zo lang aangehouden; hij loopt langzaam weg | 7 van 18 | 2 van 72 |
-| `klank_raa.ogg` | رْ, heel kort | het begin van رَا, dat met een stilte erachter gezegd is | 17 van 18 | 61 van 72 |
+| `klank_alif.ogg` | آ | als uitroep gezegd | 18 van 18 | 35 van 36 |
+| `klank_baa.ogg` | بْ, heel kort | als uitroep gezegd, het begin * | 16 van 18 | 31 van 36 |
+| `klank_noen.ogg` | نْ, aangehouden | de laatste n van نُونْ, 1,6 keer zo lang aangehouden | 6 van 18 | 0 van 36 |
+| `klank_raa.ogg` | رْ, heel kort | uit een rijtje, het begin * | 17 van 18 | 24 van 36 |
 | `naam_ajn.ogg` | عَيْنْ | uit een rijtje | 9 van 18 | 36 van 36 |
 | `naam_alif.ogg` | أَلِفْ | als uitroep gezegd | 18 van 18 | 27 van 36 |
 | `naam_baa.ogg` | بَاءْ | als uitroep gezegd, met -an | 18 van 18, hamza 11 | 35 van 36 |
@@ -59,17 +59,17 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Hoe gemaakt": in wat voor zinnetje ze het z
 | `naam_waaw.ogg` | وَاوْ | uit een rijtje | 14 van 18 | 34 van 36 |
 | `naam_zaa_dik.ogg` | ظَاءْ | uit een rijtje, met -an; het zakken begrensd | 8 van 18, hamza 6 | 0 van 36 |
 | `naam_zaaj.ogg` | زَايْ | als vraag gezegd | 17 van 18 | 32 van 36 |
-| `stuk_ba.ogg` | بَ | het begin van بَا, dat met een stilte erachter gezegd is | 18 van 18 | 63 van 72 |
-| `stuk_baa.ogg` | بَا | als uitroep gezegd | 18 van 18 | 72 van 72 |
-| `stuk_na.ogg` | نَ | het begin van نَا, dat met een stilte erachter gezegd is | 13 van 18 | 42 van 72 |
-| `stuk_naa.ogg` | نَا | uit een rijtje | 15 van 18 | 41 van 72 |
-| `stuk_ra.ogg` | رَ | het begin van رَا, dat met een stilte erachter gezegd is | 17 van 18 | 61 van 72 |
-| `stuk_raa.ogg` | رَا | als vraag gezegd; 1,6 halve toon hoger * | 18 van 18 | 50 van 72 |
-| `woord_baab.ogg` | بَابْ | het laatste wat ze zei; de b laat harder los | 15 van 18 | 72 van 72 |
-| `woord_baabaa.ogg` | بَابَا | met een stilte erachter gezegd | 18 van 18 | 71 van 72 |
-| `woord_naab.ogg` | نَابْ | het laatste wat ze zei; de b laat harder los | 15 van 18 | 64 van 72 |
-| `woord_naar.ogg` | نَارْ | met een stilte erachter gezegd | 17 van 18 | 72 van 72 |
-| `woord_ranaa.ogg` | رَنَا | met een stilte erachter gezegd | 15 van 18 | 72 van 72 |
+| `stuk_ba.ogg` | بَ | als uitroep gezegd, het begin | 18 van 18 | 35 van 36 |
+| `stuk_baa.ogg` | بَا | als uitroep gezegd | 18 van 18 | 35 van 36 |
+| `stuk_na.ogg` | نَ | uit een rijtje, het begin | 12 van 18 | 26 van 36 |
+| `stuk_naa.ogg` | نَا | uit een rijtje | 15 van 18 | 21 van 36 |
+| `stuk_ra.ogg` | رَ | uit een rijtje, het begin | 17 van 18 | 27 van 36 |
+| `stuk_raa.ogg` | رَا | als vraag gezegd; 1,6 halve toon hoger * | 18 van 18 | 25 van 36 |
+| `woord_baab.ogg` | بَابْ | als uitroep gezegd, met -oen | 18 van 18 | 35 van 36 |
+| `woord_baabaa.ogg` | بَابَا | uit een rijtje | 18 van 18 | 36 van 36 |
+| `woord_naab.ogg` | نَابْ | als uitroep gezegd, met -oen | 18 van 18 | 33 van 36 |
+| `woord_naar.ogg` | نَارْ | uit een rijtje | 17 van 18 | 33 van 36 |
+| `woord_ranaa.ogg` | رَنَا | als vraag gezegd | 12 van 18 | 28 van 36 |
 | `groet_marhaban_nabil.ogg` | مَرْحَبًا | Nabil, met zijn eigen stem | 2 van 3 | |
 | `groet_aasif_nabil.ogg` | آسِف | Nabil, met zijn eigen stem | 3 van 3 | |
 | `groet_sjoekran_nabil.ogg` | شُكْرًا | Nabil, met zijn eigen stem | 2 van 3 | |
@@ -181,7 +181,7 @@ De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook 
 
 ## Wat je moet weten
 
-- **Waarom de woorden nu uitklinken.** Eerst was *baab* het woord *baaboen* met het staartje eraf geknipt, kwamen *naar*, *ranaa* en *baabaa* uit een rijtje, en werden *ba*, *na* en *ra* in 50 ms uitgezet. Dan houdt de stem op volle sterkte op. Bij mensen loopt het einde langzaam weg. Nu zijn het andere pogingen (gekozen uit 4800), waarin het woord het laatste was wat ze zei: ze laat het zelf uitsterven. Er is niets gerekt of rechtgetrokken. Achter een woord klinkt de kamer iets langer na dan achter een letter. *Baa*, *naa* en *raa* zijn dezelfde als eerst, alleen met die langere kamer. Zo lang duurt het tot het einde 40 dB zachter is, in duizendsten van een tel:
+- **Woorden die uitklinken.** (Zo zijn die van verhaal 2 gemaakt. Voor verhaal 1 zijn ze er ook, maar de eigenaar vond ze nog niet goed; daar staan nog de eerste.) Eerst was *baab* het woord *baaboen* met het staartje eraf geknipt, kwamen *naar*, *ranaa* en *baabaa* uit een rijtje, en werden *ba*, *na* en *ra* in 50 ms uitgezet. Dan houdt de stem op volle sterkte op. Bij mensen loopt het einde langzaam weg. Nu zijn het andere pogingen (gekozen uit 4800), waarin het woord het laatste was wat ze zei: ze laat het zelf uitsterven. Er is niets gerekt of rechtgetrokken. Achter een woord klinkt de kamer iets langer na dan achter een letter. *Baa*, *naa* en *raa* zijn dezelfde als eerst, alleen met die langere kamer. Zo lang duurt het tot het einde 40 dB zachter is, in duizendsten van een tel:
 
 | | mensen | eerst | nu |
 |---|---|---|---|
