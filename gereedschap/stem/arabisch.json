@@ -13,7 +13,16 @@
   "naam_thaa": "ثَاءْ", "naam_dhaal": "ذَالْ", "naam_saad": "صَادْ", "naam_daad": "ضَادْ", "naam_taa_dik": "طَاءْ", "naam_zaa_dik": "ظَاءْ", "naam_haa_dik": "حَاءْ", "naam_haa": "هَاءْ", "naam_ajn": "عَيْنْ", "naam_faa": "فَاءْ",
   "klank_alif": {"zeg": "آ", "lang": 0.55}, "klank_baa": {"zeg": "بَدَأَ", "houd": 2, "tot": 0.06}, "klank_noen": {"zeg": "نُونْ", "van": 2, "lang": 0.35}, "klank_raa": {"zeg": "رَبَطَ", "houd": 2, "tot": 0.06}, "stuk_ba": {"zeg": "بَاءٌ", "houd": 2, "tot": 0.13}, "stuk_baa": {"zeg": "بَا", "lang": 0.48},
   "stuk_na": {"zeg": "نَاءٌ", "houd": 2, "tot": 0.13}, "stuk_naa": {"zeg": "نَا", "lang": 0.48}, "stuk_ra": {"zeg": "رَاءٌ", "houd": 2, "tot": 0.13}, "stuk_raa": {"zeg": "رَا", "lang": 0.48}, "woord_baab": "بَابْ", "woord_naar": "نَارْ",
-  "woord_ranaa": "رَنَا", "woord_naab": "نَابْ", "woord_baabaa": "بَابَا"
+  "woord_ranaa": "رَنَا", "woord_naab": "نَابْ", "woord_baabaa": "بَابَا",
+  "woord_toet": "تُوتْ", "woord_banaat": "بَنَاتْ", "woord_nabaat": "نَبَاتْ", "woord_daar": "دَارْ", "woord_noeraa": "نُورَا",
+  "woord_jad": "يَدْ", "woord_jaaraa": "يَارَا", "woord_baried": "بَرِيدْ", "woord_noer": "نُورْ", "woord_wajaaraa": "وَيَارَا",
+  "klank_taa": {"zeg": "تَاءٌ", "houd": 2, "tot": 0.06}, "klank_waaw": {"zeg": "وَاءٌ", "houd": 2, "tot": 0.06}, "klank_daal": {"zeg": "دَاءٌ", "houd": 2, "tot": 0.06}, "klank_jaa": {"zeg": "يَاءٌ", "houd": 2, "tot": 0.06},
+  "stuk_toe": {"zeg": "تُوءٌ", "houd": 2, "tot": 0.13}, "stuk_boe": {"zeg": "بُوءٌ", "houd": 2, "tot": 0.13}, "stuk_noe": {"zeg": "نُوءٌ", "houd": 2, "tot": 0.13}, "stuk_da": {"zeg": "دَاءٌ", "houd": 2, "tot": 0.13}, "stuk_ja": {"zeg": "يَاءٌ", "houd": 2, "tot": 0.13}, "stuk_ri": {"zeg": "رِيءٌ", "houd": 2, "tot": 0.13},
+  "stuk_roe": {"zeg": "رُوءٌ", "houd": 2, "tot": 0.13}, "stuk_ta": {"zeg": "تَاءٌ", "houd": 2, "tot": 0.13}, "stuk_wa": {"zeg": "وَاءٌ", "houd": 2, "tot": 0.13}, "stuk_bi": {"zeg": "بِيءٌ", "houd": 2, "tot": 0.13}, "stuk_ni": {"zeg": "نِيءٌ", "houd": 2, "tot": 0.13}, "stuk_ti": {"zeg": "تِيءٌ", "houd": 2, "tot": 0.13},
+  "stuk_wi": {"zeg": "وِيءٌ", "houd": 2, "tot": 0.13}, "stuk_di": {"zeg": "دِيءٌ", "houd": 2, "tot": 0.13}, "stuk_ji": {"zeg": "يِيءٌ", "houd": 2, "tot": 0.13}, "stuk_woe": {"zeg": "وُوءٌ", "houd": 2, "tot": 0.13}, "stuk_doe": {"zeg": "دُوءٌ", "houd": 2, "tot": 0.13}, "stuk_joe": {"zeg": "يُوءٌ", "houd": 2, "tot": 0.13},
+  "stuk_toeoe": {"zeg": "تُو", "lang": 0.48}, "stuk_boeoe": {"zeg": "بُو", "lang": 0.48}, "stuk_noeoe": {"zeg": "نُو", "lang": 0.48}, "stuk_daa": {"zeg": "دَا", "lang": 0.48}, "stuk_jaa": {"zeg": "يَا", "lang": 0.48}, "stuk_rie": {"zeg": "رِي", "lang": 0.48}, "stuk_taa": {"zeg": "تَا", "lang": 0.48}, "stuk_waa": {"zeg": "وَا", "lang": 0.48},
+  "stuk_bie": {"zeg": "بِي", "lang": 0.48}, "stuk_nie": {"zeg": "نِي", "lang": 0.48}, "stuk_tie": {"zeg": "تِي", "lang": 0.48}, "stuk_wie": {"zeg": "وِي", "lang": 0.48}, "stuk_die": {"zeg": "دِي", "lang": 0.48}, "stuk_jie": {"zeg": "يِي", "lang": 0.48}, "stuk_woeoe": {"zeg": "وُو", "lang": 0.48}, "stuk_doeoe": {"zeg": "دُو", "lang": 0.48},
+  "stuk_joeoe": {"zeg": "يُو", "lang": 0.48}, "stuk_roeoe": {"zeg": "رُو", "lang": 0.48}, "stuk_oeoe": {"zeg": "أُو", "lang": 0.48}, "stuk_ie": {"zeg": "إِي", "lang": 0.48}
  },
  "nog_niet": {},
  "ook_nederlands": ["Daal"],

@@ -42,6 +42,7 @@
   "woord_noeraa": {"zo": ["نورا", "نورة"], "grens": -13, "naast": {}},
   "woord_jad": {"zo": ["يد"], "grens": -13, "naast": {}},
   "woord_jaaraa": {"begin": "naam_jaa", "zo": ["يارا"], "grens": -13, "naast": {}},
+  "woord_wajaaraa": {"zo": ["ويارا", "وايارا"], "grens": -13, "naast": {}},
   "woord_baried": {"begin": "naam_baa", "zo": ["بريد"], "grens": -13, "naast": {}},
   "woord_noer": {"zo": ["نور"], "grens": -13, "naast": {}},
   "woord_sjams": {"zo": ["شمس"], "grens": -12, "naast": {"ج": 1, "يا": -1}},
