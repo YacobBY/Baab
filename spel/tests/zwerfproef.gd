@@ -188,7 +188,7 @@ func _stand_van(r: Regie) -> Dictionary:
 	var af: Array = r.reis.klaar.duplicate()
 	var tas: Array = Staat.tas.duplicate()
 	for l: Array in [af, tas]: l.sort()
-	return {"naam": "%s | %s | %s | %s" % [" ".join(af), r.reis.plek, " ".join(tas), r._wacht["wat"]], "waar": r.reis.zo_staat_het("-"), "knoppen": _te_tikken(r).keys().filter(func(k: String) -> bool: return not k in ["dier:speler", "dier:maatje"]) + ([r._wacht["wat"]] if str(r._wacht["wat"]).begins_with("tas:") else [])}
+	return {"naam": "%s | %s | %s | %s" % [" ".join(af), r.reis.plek, " ".join(tas), r._wacht["wat"]], "waar": r.reis.zo_staat_het("-"), "knoppen": _te_tikken(r).keys().filter(func(k: String) -> bool: return not k in ["dier:speler", "dier:maatje"] or k == r._wacht["wat"]) + ([r._wacht["wat"]] if str(r._wacht["wat"]).begins_with("tas:") else [])}
 
 func _alle_standen(nr: int) -> Dictionary:
 	grillig = 0.0

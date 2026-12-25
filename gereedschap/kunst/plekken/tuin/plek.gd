@@ -23,7 +23,7 @@ const STAAN := {
 	"strook": [206, 302, 2], "bed": [53, 304, 1], "boom": [116, 302, 2], "regenton": [64, 306, 2],
 	"tuinman_strook": [245, 212, 3], "tuinman_bed": [242, 302, 2], "tuinman_giet": [215, 299, 2], "tuinman_ton": [66, 294, 3], "tuinman_boom": [70, 302, 2], "tuinman_klimop": [134, 298, 2], "tuinman_kruiwagen": [242, 300, 3],
 	"noera_bed": [141, 298, 3], "yara_bed": [166, 300, 3], "rana_bed": [201, 298, 3], "noera_boom": [160, 299, 2], "yara_boom": [190, 301, 2],
-	"stip_strook": [101, 313, 1], "stip_bloembed": [101, 313, 1], "stip_moerbeiboom": [26, 314, 1], "stip_regenton": [58, 313, 2], "stip_klimop": [56, 306, 1], "stip_tuinhuis": [56, 306, 1],
+	"stip_strook": [101, 313, 1], "stip_bloembed": [101, 313, 1], "stip_moerbeiboom": [33, 314, 1], "stip_regenton": [58, 313, 2], "stip_klimop": [56, 306, 1], "stip_tuinhuis": [56, 306, 1],
 	"stip_heuvel": [200, 304, 1], "stip_kruiwagen": [202, 306, 1],
 }
 ## Tikt het kind op iemand, dan staat het hier met hem te praten: ernaast, en voor geen bord en geen bloem met een strik.

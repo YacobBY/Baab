@@ -6,8 +6,8 @@ func test_wie_de_hints_volgt() -> void:
 	for q: String in ["goed", "stil", "geen"]:
 		oor = q
 		var stappen := await _volgt_de_hints(7)
-		for t: String in ["zoek", "noen", "waaw", "koppen", "ruilen", "plons", "boom", "bessen", "klaar"]: waar(t in stappen, "%s: %s is geweest (%s)" % [q, t, stappen])
+		for t: String in ["zoek", "noen", "waaw", "koppen", "dorst", "ruilen", "plons", "schud", "kriebel", "boom", "bessen", "klaar"]: waar(t in stappen, "%s: %s is geweest (%s)" % [q, t, stappen])
 
 func test_alle_standen() -> void:
 	var naar := await _alle_standen(7)
-	gelijk(naar.size(), 10, "negen keer wachten op een tik, en een einde: %s" % [naar.keys()])
+	gelijk(naar.size(), 13, "twaalf keer wachten op een tik, en een einde: %s" % [naar.keys()])

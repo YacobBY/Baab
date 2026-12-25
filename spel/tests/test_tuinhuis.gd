@@ -9,7 +9,7 @@ const BEELDJES := ["klimop#dicht", "klimop#ritselt", "klimop#valt0", "klimop#val
 	"brievenbus#klap", "brievenbus#open", "brievenbusbord", "brievenbusbord#licht", "karretje", "toeter#0", "toeter#stoot0", "toeter#stoot1", "leitje", "koffer", "cadeau#pakje", "cadeau#open", "kring#leeg", "kring#vuur0",
 	"kring#vuur3", "kring#as", "verfpot_1", "verfpot_2", "verfpot_3", "toren#schildpad", "toren#duikt", "toren#0", "toren#luikje", "trapdeur", "trapdeur#0"]
 const STRAKS := ["rook", "bankje", "bankjebord", "lantaarn", "lantaarnbord", "kleintje", "karretje", "toeter", "leitje", "koffer", "cadeau", "kring", "verfpot_1", "verfpot_2", "verfpot_3", "trapdeur"]      ## die zijn er pas als het verhaal ze neerzet
-const STAAN := ["speler", "maatje", "tuin", "noera_huis", "yara_huis", "noera_bankje", "yara_bankje", "rana_bankje", "noera_deur", "yara_deur", "rana_deur", "rana_tuin", "tuinman_huis", "tuinman_deur", "tuinman_kring", "nabil",
+const STAAN := ["speler", "maatje", "tuin", "noera_huis", "yara_huis", "noera_bankje", "yara_bankje", "rana_bankje", "noera_deur", "yara_deur", "rana_deur", "rana_tuin", "tuinman_huis", "tuinman_deur", "nabil",
 	"nabil_huis", "baba", "baba_bankje", "speler_bankje", "maatje_bankje", "speler_kring", "maatje_kring", "speler_brievenbus", "maatje_brievenbus", "stip_punt", "stip_huis", "stip_paal", "stip_lantaarn", "stip_bankje",
 	"stip_verfpotten", "stip_tuin"]
 const OP_HET_BANKJE := ["noera_bankje", "yara_bankje", "rana_bankje", "baba_bankje", "speler_bankje", "maatje_bankje"]
@@ -231,11 +231,12 @@ func test_iedereen_past_erop() -> void:
 		["8, voor het grote ding", [["maatje", "maatje"], ["speler", "speler"], ["noera", "noera_huis"], ["yara", "yara_huis"], ["tuinman", "tuinman_huis"]], alles, false],
 		["9, Nabil met het bankje", [["maatje", "maatje"], ["speler", "speler"], ["noera", "noera_huis"], ["yara", "yara_huis"], ["nabil", "nabil", "nabil@bankje"]], alles, false],
 		["9, bij de brievenbus", [["maatje", "maatje_brievenbus"], ["speler", "speler_brievenbus"], ["nabil", "nabil_huis"], ["noera", "noera_bankje"], ["yara", "yara_bankje"]], alles, false],
-		["10, bij het vuurtje", [["maatje", "maatje_kring"], ["speler", "speler_kring"], ["tuinman", "tuinman_kring"], ["rana", "rana_bankje"], ["noera", "noera_bankje"], ["yara", "yara_bankje"]], alles + ["lantaarn"], true],
+		["10, bij het vuurtje", [["maatje", "maatje_vuur"], ["speler", "speler_vuur"], ["tuinman", "tuinman_vuur"], ["rana", "rana_bankje"], ["noera", "noera_bankje"], ["yara", "yara_bankje"]], alles + ["lantaarn"], true],
 		["10, Baba komt", [["maatje", "maatje"], ["speler", "speler"], ["baba", "baba"]], alles + ["lantaarn"], true],
 		["10, het laatste beeld", [["baba", "baba_bankje"], ["speler", "speler_bankje"], ["maatje", "maatje_bankje"]], alles + ["lantaarn", "bankje"], true]]:
 		var w := await _wereld(MATEN[0], {"avond": q[3]})
 		_open(w, q[3])
+		w.plek = w.plek.merged({"staan": w.plek["staan"].merged(load("res://verhaal/hoofdstuk10.gd").STAAN)}, true)      # om het vuurtje
 		await _staan(w, q[1], q[2], q[0])
 		ruim_op()
 

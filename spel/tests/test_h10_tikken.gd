@@ -91,3 +91,71 @@ func test_weer_op_het_bankje() -> void:
 	await _tot("daar")
 	gelijk(["speler", "maatje"].map(func(id: String) -> Array: return [r.wereld.dier(id).houding, r.wereld.dier(id).hoogte > 0.0]), [["zit", true], ["zit", true]], "jullie zitten er weer")
 	await _eind()
+
+## Ook wie er staat geeft antwoord. Om vuur vroeg Yara; Rana zegt wie ze is. Wie op een dicht luik tikt klopt aan, en hangen de zusjes uit het raam, dan giechelen ze.
+func test_wie_er_staat_zegt_iets() -> void:
+	var hoort: Array[String] = []
+	var hoor := func(naam: String, _db: float) -> void: hoort.append(naam.get_file())
+	Geluid.begint.connect(hoor)
+	var r := await _na("lantaarn")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "kring", "het verhaal wacht op het vuurtje")
+	await _uitgepraat()
+	zinnen.clear()
+	r.wereld.dier_getikt.emit("rana")
+	await _wacht(func() -> bool: return "groet:rana:anaa_ranaa" in zinnen, "ik ben Rana")
+	await _uitgepraat()
+	_tik_op("luiken")
+	await _wacht(func() -> bool: return "klop" in hoort, "klop klop")
+	r.wereld.dier_getikt.emit("yara")
+	await _wacht(func() -> bool: return "tuinman_vuur_komt_eraan" in zinnen, "een tik op Yara, en haar vuurtje komt")
+	await _eind()
+	r = await _na("gapen")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "kring", "de zusjes hangen uit het raam")
+	await _uitgepraat()
+	hoort.clear()
+	_tik_op("luiken")
+	await _wacht(func() -> bool: return hoort.any(func(n: String) -> bool: return n.begins_with("giechel")), "en ze giechelen: %s" % [hoort])
+	Geluid.begint.disconnect(hoor)
+	await _eind()
+
+## Mocht Baba van Yara weer op het bankje, dan zegt hij bij een tik niet nog eens dat hij opstaat, maar welterusten. Ook als het spel intussen dicht was.
+func test_baba_zegt_welterusten() -> void:
+	for stuk: String in ["bord", "meisjes"]:
+		var r := await _na(stuk)
+		await _wacht(func() -> bool: return r._wacht["wat"] == "tas:briefje", "het verhaal wacht op het briefje")
+		await _uitgepraat()
+		zinnen.clear()
+		r.wereld.dier_getikt.emit("baba")
+		await _wacht(func() -> bool: return not zinnen.is_empty(), "Baba zegt iets")
+		gelijk(zinnen[0], "groet:baba:toesbihoena_alaa_chajr", "na %s: welterusten" % stuk)
+		await _eind()
+
+## Er staat licht. Stip zegt het en iedereen kijkt naar de lantaarn; praat Noera dan, dan draaien jullie weer om naar het bankje en het kind.
+func test_jullie_kijken_naar_wie_er_praat() -> void:
+	_met_microfoon("goed")
+	var r := await _na("wens")
+	if await _tot("gat", "schrijf") and await _uitgepraat():
+		await _wacht(func() -> bool:
+			if is_instance_valid(r.vlak): _schrijf(r.vlak)
+			return r._spreekt == "noer_dat_is_licht", "licht")
+		waar(r.wereld.dier("speler").kijkt in [1, 2], "eerst naar de lantaarn")
+		await _wacht(func() -> bool: return r._spreekt == "noera_lijkt_op_noera", "Noera zegt iets")
+		await beelden(3)
+		waar(["speler", "maatje", "tuinman"].all(func(id: String) -> bool: return r.wereld.dier(id).kijkt in [0, 3]), "en dan niet meer: %s" % [["speler", "maatje", "tuinman"].map(func(id: String) -> int: return r.wereld.dier(id).kijkt)])
+	await _eind()
+
+## Komt er iemand vlak langs jullie als het kind tikt, dan blijven jij en Stip staan: ze staan al goed. Anders zoeken ze een omweg naar hun eigen plek, en springen ze heen en weer.
+func test_jullie_blijven_staan_als_er_iemand_langs_loopt() -> void:
+	var r := await _na("rie")
+	if await _wacht(func() -> bool: return r._wacht["wat"] == "toeter", "het verhaal wacht op de toeter"):
+		await _uitgepraat()
+		var jij: Node2D = r.wereld.dier("speler")
+		var hier: Vector2 = jij.voet()
+		r.wereld.dier("baba").zet_neer(jij.voxel + Vector2(6, -6))
+		_tik_op("toeter")
+		var verst := 0.0
+		for i in 90:
+			await beelden()
+			verst = maxf(verst, jij.voet().distance_to(hier))
+		waar(verst < 2.0, "je blijft waar je bent, en niet %.0f verderop" % verst)
+	await _eind()

@@ -9,7 +9,8 @@ extends RefCounted
 
 var r: Regie
 var _zwerm: Zwerm
-var _randen: Array[ColorRect] = []     ## donker boven en onder, als het scherm langer is dan het beeld
+var _rand: ColorRect                   ## donker onder het beeld, op een lange telefoon: daar komt straks de balk
+var _lucht := 0.0                      ## zoveel kunstpixels lucht is er boven het beeld te zien
 var _scherm := Control.new()
 var _boten: Array = []
 var _mee: Sprite2D                     ## het konijn en Stip in de sloep
@@ -26,12 +27,11 @@ func zet_klaar(regie: Regie, bootjes: Array) -> void:
 		b.wakker = true
 	var w := r.wereld
 	r.paneel.hide()
-	for i in 2:
-		var c := ColorRect.new()
-		c.color = Color("171b38")
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		w.hang_op(c)
-		_randen.append(c)
+	_rand = ColorRect.new()
+	_rand.name = "filmrand"
+	_rand.color = Color("171b38")
+	_rand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.hang_op(_rand)
 	_scherm.gui_input.connect(_op_tik)                   # vangt elke tik: dit is om naar te kijken
 	w.hang_op(_scherm)
 	r.leg_anders = _leg
@@ -48,18 +48,22 @@ func zet_klaar(regie: Regie, bootjes: Array) -> void:
 	var top := _punt(r.kade["toren"]["top"])
 	_zwerm.begin(_plekken(), top)
 
-## Het beeld in het midden, met donker erboven en eronder, zoals in een bioscoop. Ook als het toestel draait.
+## Het beeld onder een grote lucht, tot boven aan het scherm: er ligt nog geen balk, dus er is meer te zien dan straks. Op een lange telefoon blijft er onderin een donkere strook over,
+## waar de balk komt. Ook als het toestel draait.
 func _leg() -> void:
 	var w := r.wereld
-	var hoog := minf(360.0 * w.size.x / 270.0, w.size.y)
-	var over := w.size.y - hoog
-	w.position.y = roundf(over * 0.5)
-	for i in 2:
-		_randen[i].position = Vector2(0.0, [-over, hoog][i])
-		_randen[i].size = Vector2(w.size.x, over)
-	_scherm.position = Vector2(0.0, -over)
-	_scherm.size = Vector2(w.size.x, w.size.y + over)
+	var px := w.size.x / 270.0
+	_lucht = minf(maxf(0.0, floorf(w.size.y / px - 360.0)), w.lucht_erbij())
+	w.zet_meer(_lucht)
+	_leg_rand(_lucht)
+	_scherm.position = Vector2.ZERO
+	_scherm.size = w.size
 	w.zet_vrij(w.size.y)
+
+func _leg_rand(lucht: float) -> void:
+	var w := r.wereld
+	_rand.position = Vector2(0.0, (360.0 + lucht) * w.size.x / 270.0)
+	_rand.size = Vector2(w.size.x, maxf(0.0, w.size.y - _rand.position.y))
 
 func _op_tik(e: InputEvent) -> void:
 	if not Scherm.is_tik(e): return
@@ -95,6 +99,7 @@ func speel() -> void:
 	r.hoor("film_ochtend")
 	w.zet_tijd({"licht": "dag"}, "zacht")
 	for b: Variant in bootjes: if is_instance_valid(b): w.create_tween().tween_property(b, "modulate", Color.WHITE, 1.2)
+	if is_instance_valid(_rand): w.create_tween().tween_property(_rand, "color", Stijl.PAPIER, 1.2)      # ook onderin wordt het licht: dat is het papier waar straks de balk op ligt
 	await r.pauze(2.2)
 	await _sloep_komt()
 	for b: Variant in bootjes: if is_instance_valid(b):
@@ -179,17 +184,10 @@ func _af() -> void:
 	r.leg_anders = Callable()
 	r.einde_film()
 	Staat.vlag("zag_film")
-	if Hoofd.rust or w.position.y == 0.0:
-		w.position.y = 0.0
-		for c in _randen: c.queue_free()
-		if not Hoofd.rust: r.paneel_komt()
-		return
-	r.paneel_komt()
-	var t := w.create_tween().set_parallel()
-	t.tween_property(w, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	for c in _randen:
-		t.tween_property(c, "color:a", 0.0, 0.5)
-		t.tween_callback(c.queue_free).set_delay(0.55)
+	if Hoofd.rust: return _rand.queue_free()
+	r.paneel_komt(_lucht, _leg_rand)                         # de balk duwt het beeld omhoog, tot het ligt waar het hoort
+	var rand := _rand
+	w.create_tween().tween_callback(func() -> void: if is_instance_valid(rand): rand.queue_free()).set_delay(0.55)
 
 ## Met een boog uit de sloep de kade op. Stip springt zoals ze altijd springt.
 func _spring(n: Node2D, van: Vector2, na: float) -> void:

@@ -6,10 +6,10 @@ func test_wie_de_hints_volgt() -> void:
 	for q: String in ["goed", "stil", "geen"]:
 		oor = q
 		var stappen := await _volgt_de_hints(9)
-		for t: String in ["nat", "nabil", "wekken", "hand", "jaa", "wijzer", "yara", "toeter", "baried", "pakje", "bus", "cadeau", "klaar"]: waar(t in stappen, "%s: %s is geweest (%s)" % [q, t, stappen])
+		for t: String in ["nat", "post", "nabil", "wekken", "hand", "jaa", "wijzer", "yara", "toeter", "baried", "pakje", "bus", "kaartje", "cadeau", "klaar"]: waar(t in stappen, "%s: %s is geweest (%s)" % [q, t, stappen])
 
-## De pet, Yara, haar bordje, de brievenbus: bij alle vier mag het kind ook de tuin in. Dat zijn acht standen, en het einde.
+## De pet, waar Yara woont, haar jojo's, haar bordje, de brievenbus, het pakje: bij alle zes mag het kind ook de tuin in. Dat zijn twaalf standen, en het einde.
 func test_alle_standen() -> void:
 	oor = "goed"
 	var naar := await _alle_standen(9)
-	gelijk(naar.size(), 9, "vier keer wachten op een tik, op twee plekken, en een einde: %s" % [naar.keys()])
+	gelijk(naar.size(), 13, "zes keer wachten op een tik, op twee plekken, en een einde: %s" % [naar.keys()])

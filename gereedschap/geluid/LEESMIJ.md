@@ -15,7 +15,7 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 | `effecten.py` | de korte geluidjes die Baab van Leesspel leent, met dezelfde recepten |
 | `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de meeuw, de lichtjes, de poort, de bootjes, de film, het slot |
 | `huis.py` | wat er klinkt op het plein, in de werkplaats en op het dak: de toeter, de ketel, vuur en thee, de fontein, deuren en luiken, de slurf, lichtjes boven de daken |
-| `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker en een koe |
+| `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker en een koe, en Stip die niest |
 | `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, `nacht` (als het donker is), `heuvel` (ook bij het tuinhuis) en `tuin`. En `vuurtje`: dat is geen plek, maar klinkt over een laag heen (`Geluid.lus`) |
 
 **Een geluid erbij:** een recept in `stad.py`, `huis.py` of `tuin.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.

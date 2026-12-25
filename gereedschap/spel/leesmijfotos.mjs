@@ -34,7 +34,7 @@ const LIJST = {
     [5, 'bord', 'stuk_na', 200, 120, 10],
     [5, 'bord_lezen', '', 2400, 150, 1],                     // eerst vraagt Stip "Nu jij.", dan leest het kind, en dan staat de slagtand van licht er
     [5, 'dank', 'nabil_naab_dat_ben_ik', 400, 200, 2],
-    [5, 'nacht', 'baba_eerst_slapen', 1500, 300, 6]],
+    [5, 'nacht', 'goedenacht_baba', 1500, 300, 6]],
 };
 const MAAT = '360x780@1.5', ERTUSSEN = 14;                  // een telefoon van nu; zo is elke kunstpixel precies twee bij twee beeldpunten
 

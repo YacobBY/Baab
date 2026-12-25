@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Echtproef
-## De verdeling van een lange telefoon in echte tijd. In de film staat de plek midden in het scherm; daarna zakt ze in een beweging naar haar plaats, met lucht erboven en de balk eronder.
+## De verdeling van een lange telefoon in echte tijd. In de film loopt de lucht tot boven aan het scherm; daarna duwt de balk de plek in een beweging omhoog, naar haar plaats.
 
 const GEHAALD := ["binnen", "wand", "rana", "leuning", "raa", "ding", "fluistert", "fornuis", "lijstje", "ketel", "lucifers", "laarzen"]      ## in hoofdstukje 3: alleen het water nog, dus het verhaal wacht overal
 const KNEL := 700.0                    ## eenheden per tel: vlugger dan dit beweegt er niets; wat verder komt is een sprong
@@ -11,6 +11,7 @@ func test_na_de_film_springt_er_niets() -> void:
 	var vorig := [-1.0, 0.0]                               # wanneer, en waar een vast punt van de plek toen stond
 	var sprong := [0.0, "nergens"]
 	var ochtend := [-1.0]
+	var gat := [0.0]                                       # hoeveel er tussen de plek en de balk even niets ligt
 	var kijk := func(r: Regie) -> void:
 		if r._stap != "film_ochtend" or not is_instance_valid(r.wereld): return
 		if ochtend[0] < 0.0: ochtend[0] = tijd
@@ -19,10 +20,15 @@ func test_na_de_film_springt_er_niets() -> void:
 		var ver: float = absf(y - vorig[1]) - (tijd - vorig[0]) * KNEL
 		if vorig[0] >= 0.0 and ver > sprong[0]: sprong.assign([ver, "van %.0f naar %.0f in %.3f s" % [vorig[1], y, tijd - vorig[0]]])
 		vorig.assign([tijd, y])
+		var onder: float = r.wereld.op_scherm(Vector2(0, 360)).y
+		var tot: float = r.paneel.position.y if r.paneel.visible else r.wereld.size.y
+		var strook: Array = r.wereld._over.get_children().filter(func(c: Node) -> bool: return c.name == "filmrand" and not c.is_queued_for_deletion())
+		if onder < tot - 1.5 and (strook.is_empty() or strook[0].position.y > onder + 1.5 or strook[0].position.y + strook[0].size.y < tot - 1.5): gat[0] = maxf(gat[0], tot - onder)
 	if await _tot("opening", "", kijk):
 		var r: Regie = h.regie
 		waar(vorig[0] > 0.0 and tijd - vorig[0] < 1.0, "er is tot het eind gekeken")
 		waar(sprong[0] < 12.0, "de plek springt niet: %s" % sprong[1])
+		waar(gat[0] == 0.0, "onder de plek zie je nergens een gat: %.0f" % gat[0])
 		await _wacht(func() -> bool: return r.wereld.position.y == 0.0 and r.wereld._meer == r._meer, "de plek ligt op haar plaats")
 		waar(r._meer > 50.0 and absf(r.wereld.op_scherm(Vector2(0, 360)).y - r.paneel.position.y) < 1.0, "met lucht erboven, en de balk er meteen onder: %s" % r._meer)
 	await _eind()

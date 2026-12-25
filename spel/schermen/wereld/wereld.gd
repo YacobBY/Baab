@@ -459,7 +459,7 @@ func zet_vrij(y: float, ballon := INF) -> void:
 	_vrij_tot = y
 	if not plek.is_empty(): _leg()
 
-## Kijk omhoog: op een tablet komt de bovenkant van de plek in beeld, en wat voorin staat zakt zolang achter de balk. `false` = weer gewoon; loopt je dier, dan gaat dat vanzelf. Past de
+## Kijk omhoog: op een tablet komt de bovenkant van de plek in beeld, en wat voorin staat zakt zolang achter de balk. Zo blijft het tot je `false` zegt, ook als je dier intussen loopt. Past de
 ## hele plek op het scherm (een telefoon), dan verandert er niets. Zelf kijkt het kind ook wel eens omhoog, met zijn vinger: daar blijft `false` van af.
 var _omhoog := false
 func kijk_omhoog(ja := true) -> void:
@@ -475,7 +475,7 @@ func _zak_doel() -> float:
 	if _tijd - _zak_rand.z > 700.0: _zak_rand = _zoek_rand()      # de regie zet onderweg andere dingen tikbaar
 	var rij := maxf(_zak_rand.x, _zak_rand.y - vrij)
 	var l := _leider()
-	if l != null and l.loopt(): _zak_hand = -1.0
+	if l != null and l.loopt() and not _omhoog: _zak_hand = -1.0      # tikt het kind ergens op terwijl een bootje binnenvaart, dan zou de volgende letter over de haven en de borden vallen
 	if _zak_hand >= 0.0: rij = _zak_hand
 	elif l != null: rij = minf(maxf(rij, l.voet().y + 8.0 - vrij), l.voet().y - 52.0)
 	rij = maxf(rij, _zak_min)
@@ -1141,7 +1141,7 @@ func _tik_ding(id: String) -> void:
 			if _dingen.has(id) and _dingen[id]["g"].has("loop"):            # hoog, of achter iets: het ding zegt zelf waar je ervoor staat
 				doel = Vector2(_dingen[id]["g"]["loop"][0], _dingen[id]["g"]["loop"][1])
 				bij = Platen.op_plek(plek, doel.x, doel.y)
-				if _bezet(bij, [l, _volger()]): doel = Vector2.INF
+				if _bezet(bij, [l, _volger()]) and l.voxel.distance_to(doel) > 1.0: doel = Vector2.INF      # wie er al staat blijft staan, ook met iemand vlak naast zich
 				af = 40.0
 			await l.ga(_route(l, doel if doel != Vector2.INF else _plek_naast(bij, af, [l, _volger()], l.voet())))
 			if o != _opdracht: return
@@ -1389,6 +1389,8 @@ var letters := Callable()              ## f() -> [Rect2]: waar er nu letters los
 var _letters: Array = []
 var _staart: Array = []                ## hoe zij erbij stond, en wat er om haar heen stond, toen dit voor het laatst uitgerekend is; leeg = nog niet
 var _net := 0                          ## en wat er een beeld geleden om haar heen stond
+const STIP_RUST := 5000.0              ## ms: zo lang draait ze niet nog eens om terwijl ze blijft staan. Schrijft het kind letter na letter in de lucht, dan zwaait ze anders steeds heen en weer
+var _gewisseld := -INF                 ## toen (_tijd) deed ze dat voor het laatst
 func _staart_vrij() -> void:
 	var m: Node2D = _dieren.get("maatje")
 	if m == null or m.stip_af("rust", 0) == Vector2.INF: return
@@ -1410,10 +1412,19 @@ func _staart_vrij() -> void:
 	var zelfde: bool = not _staart.is_empty() and _staart[0] == zij                  # zij staat nog net zo: er deint alleen een bootje, of er kwam een letter bij
 	_staart = [zij, rond]
 	if zelfde and _nog_goed(m, h): return
+	if zelfde and _tijd - _gewisseld < STIP_RUST:            # ze wisselde net: niet weer omdraaien. Haar staart achter haar rug mag altijd, en daar blijft hij dan even
+		_staart = [zij, 0]                               # en straks nog eens kijken, ook als er niets meer beweegt
+		if m.staart_weg or not _zit_klem(m, m.position + m.stip_af(h, m.kant())): return
+		m.staart_weg = true
+		_gewisseld = _tijd
+		return
+	var stond := [m.om, m.staart_weg]
 	_speling = STIP_RUIM if zelfde else STIP_KRAP
 	if l != m: l.om = false
 	m.om = h != "wijs" and _in_de_weg(m, h, 3 - m.kijkt) < _in_de_weg(m, h, m.kijkt)
 	m.staart_weg = _zit_klem(m, m.position + m.stip_af(h, m.kant()))
+	if zelfde and m.staart_weg: m.om = stond[0]              # kan hij nergens hangen, dan hoeft ze ook niet om te draaien
+	if zelfde and [m.om, m.staart_weg] != stond: _gewisseld = _tijd
 	if l != m and not l.loopt() and l.kant() in [0, 3] and _voor_het_gezicht(m, h, m.kant(), l) > 0:
 		l.om = true
 		if _voor_het_gezicht(m, h, m.kant(), l) > 0: l.om = false
@@ -2277,14 +2288,24 @@ func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f - _meer, _zicht(), minf
 func kijk_op(x: float) -> void: _kijk_camera(x)
 ## Alles `keer` zo groot, met x in het midden. Hele getallen, anders worden de pixels scheef.
 func van_dichtbij(keer: float, x := 0.0, op := 0.0) -> void:
-	if keer > 1.0: _zoom_op = op
-	var naar := x if keer > 1.0 else _zoom.y
-	if keer > 1.0 and _zoom.z > 1.0 and naar != _zoom.y and not Hoofd.rust:      # al dichtbij: schuif erheen
-		create_tween().tween_method(func(q: float) -> void:
-			_zoom.y = q
-			_zet_camera(), _zoom.y, naar, 0.5).set_trans(Tween.TRANS_SINE)
-	else: _zoom.y = naar
+	if _schuift != null: _schuift.kill()
+	var hier := Vector2(_zoom.y, _zoom_op)
+	var naar := Vector2(x, op) if keer > 1.0 else hier
+	if maxf(_zoom.x, _zoom.z) > 1.0 and naar != hier and not Hoofd.rust:      # al dichtbij, of nog onderweg terug: schuif erheen, opzij en ook omhoog of omlaag
+		_schuift_tot = _tijd + 500.0
+		_schuift = create_tween()
+		_schuift.tween_method(func(q: Vector2) -> void:
+			_zoom.y = q.x
+			if hier.y != naar.y: _zoom_op = q.y              # blijft het even hoog, dan mag een hoofdstukje dat zelf doen (hoofdstukje 9)
+			_zet_camera(), hier, naar, 0.5).set_trans(Tween.TRANS_SINE)
+	else:
+		_zoom.y = naar.x
+		_zoom_op = naar.y
 	_zoom.z = keer
+## Is het beeld klaar met zoomen, en van dichtbij met schuiven? Tot dan is iedereen straks ergens anders op het scherm.
+func staat_stil() -> bool: return _tijd >= _schuift_tot and absf(_zoom.x - _zoom.z) <= 0.03
+var _schuift_tot := 0.0
+var _schuift: Tween
 ## Alles trilt even, zo ver en zo lang (s).
 func beef(ver: Vector2, s: float) -> void: if not Hoofd.rust: _beeft = [ver, s, 0.0]
 

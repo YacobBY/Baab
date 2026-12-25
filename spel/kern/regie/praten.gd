@@ -28,11 +28,13 @@ const GEBAAR := {
 	"marhaban": ["blij", "wuif"], "aasif": ["sip", "buig"], "sjoekran": ["blij", "buig"], "jaa_salaam": ["blij", "juich"], "anaa_hoenaa": ["blij", "juich"],
 	"jaa_baabaa": ["blij", "wuif"], "hajjaa": ["blij", "juich"], "laa": ["neutraal", "nee"], "anaa_ranaa": ["blij", "juich"],
 	"ahlan_wasahlan": ["blij", "buig"], "anaa_noeraa": ["blij", "wuif"], "anaa_jaaraa": ["blij", "juich"],
+	"man_hoewa": ["denkt", "kijk"], "hoewa_nabiel": ["blij", "juich"], "man_antoem": ["schrik", "schrik"], "nahnoe_hoenaa": ["blij", "juich"],
+	"sabaahoe_l_chajr": ["blij", "wuif"], "toesbihoena_alaa_chajr": ["blij", "wuif"], "wa_antoem_bichajr": ["blij", "wuif"],
 }
 
 var r: Regie
 var laatste := {}                      ## wie -> wat hij het laatst zei: dat zegt hij nog eens bij een tik
-var fluisteraars := {}                 ## ding of dier -> het woord dat het fluistert
+var fluisteraars := {}                 ## ding of dier -> het woord dat het fluistert, of "daar:deurtje" als iets anders het voor hem zegt
 var monden := {}                       ## wie -> Callable(ja): zie laat_praten
 var _nu := ""                          ## wie er nu praat
 var _zelf := -1                        ## in deze beurt van de regie zegt hij het Arabisch zelf (een groet, een fluistering); anders zegt een letter of een bord het
@@ -236,7 +238,7 @@ func _wip(wat: String) -> void:
 ## Fluistert dit ding of dier zijn woord, dan doet het dat bij elke tik nog eens; alleen niet als het kind net mag roepen. true = gedaan.
 func fluister_weer(wat: String) -> bool:
 	if not fluisteraars.has(wat) or r._wacht["soort"] in ["roep", "zelf"]: return false
-	r.tussendoor(["fluister:%s:%s" % [fluisteraars[wat], wat]])
+	r.tussendoor(["fluister:" + (str(fluisteraars[wat]) if ":" in str(fluisteraars[wat]) else "%s:%s" % [fluisteraars[wat], wat])])
 	return true
 
 ## Een dier zegt zijn laatste zin nog eens. Midden in de les, of als het verhaal zelf op deze tik wacht, zegt het niets.

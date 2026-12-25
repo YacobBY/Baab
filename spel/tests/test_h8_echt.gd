@@ -2,7 +2,7 @@
 extends H8proef
 ## Hoofdstukje 8 in echte tijd, met een vinger op het glas: van de slapende tuin tot het natte huis.
 
-const KIJKT := 20.0                    ## s: langer kijkt het kind nooit alleen maar
+const KIJKT := 18.5                    ## s: langer kijkt het kind nooit alleen maar
 const STIL := 7.0                      ## s: langer zegt er nooit niemand iets
 
 func test_van_begin_tot_eind() -> void:
@@ -34,7 +34,7 @@ func test_van_begin_tot_eind() -> void:
 		["huis#nat", "huisbord#licht", "noerabord#licht", "yarabord", "deurtje#open", "luiken#open", "koffer", "", ""], "het huis is nat, twee borden geven licht, en de klimop is weg")
 	if await _wacht(func() -> bool: return r._boven.get_node_or_null("slot/verder") != null, "de knoppen"):
 		_tik_midden(r._boven.get_node("slot/nogeens"))
-		await _wacht(func() -> bool: return h.regie != null and h.regie != r and h.regie.paneel != null and not h._wisselt, "nog eens")
+		await _wacht(_ander_verhaal.bind(r.get_instance_id()), "nog eens")
 		gelijk([h.regie.reis.plek, _platen(h.regie), "koffer" in Staat.tas, Staat.is_thuis("daal")], ["tuin", ["tuinman/kruiwagen"], true, false], "van voren af aan: hij snurkt weer, en de koffer zit in de tas")
 	await _eind()
 

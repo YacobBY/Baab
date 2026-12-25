@@ -87,6 +87,10 @@ func test_bij_het_tuinhuis() -> void:
 		waar(r._opschriften[d]._bromt > 0.0, "%s: de letters brommen" % d)
 	r = await _bij(h, "ramen")
 	gelijk(await _tik_nu(r, "ding:deurtje", 24), ["yara_wie_is_daar", "ar/woord_daar"], "klop, klop. Wie is daar? Daar!")
+	r = await _bij(h, "billen")
+	for wie: String in ["noera", "yara"]: gelijk(await _tik_nu(r, "dier:" + wie, 6), ["ar/groet_hajjaa_zusjes"] if ResourceLoader.exists("res://stem/ar/groet_hajjaa_zusjes.ogg") else [], "als er iemand vastzit moedigt %s je aan" % wie)
+	r = await _bij(h, "ramen")
+	gelijk(await _tik_nu(r, "ding:yarabord"), ["yara_twee_ramen-1", "yara_twee_ramen-2"] if ResourceLoader.exists("res://stem/nl/yara_twee_ramen-1.ogg") else ["yara_twee_ramen"], "Yara in haar raam zegt nog eens wat ze het laatst zei")
 	r = await _bij(h, "ramen")
 	r.wereld.tik(r.wereld.vlakken()["ding:huisbord"].get_center())
 	await beelden(3)
@@ -110,8 +114,9 @@ func test_hints() -> void:
 	var h := await _begin(0)
 	await _met_de_bewaarde(h)
 	for q: Array in [["roepen", "uitgang:tuinhuis", ["hint_groene_muur", "groet:zusjes:hajjaa", "hint_loop_het_paadje_in"], "hint_groene_muur"], ["ding", "punt", ["hint_omhoog", "hint_schuine_punt"], "er_steekt_iets_uit"],
-			["klimop", "huisbord", ["hint_het_ding_weet_het", "hint_tik_op_het_ding"], "het_ding_weet_het"], ["billen", "deurtje", ["hint_bij_het_deurtje"], "hint_bij_het_deurtje"],
-			["plop", "dier:noera", ["hint_bij_het_deurtje", "hint_gele_strik"], "noera_waar_is_onze_koffer"], ["ramen", "dier:noera", ["hint_noera_weet_het", "hint_tik_op_de_gele_strik"], "noera_mag_mijn_naam"]]:
+			["klimop", "huisbord", ["hint_het_ding_weet_het", "hint_tik_op_het_ding"], "het_ding_weet_het"], ["billen", "deurtje", ["hint_bij_het_deurtje"], "trek_hem_los"],
+			["plop", "dier:noera", ["hint_bij_het_deurtje", "hint_gele_strik"], "noera_waar_is_onze_koffer"], ["ramen", "dier:noera", ["hint_noera_weet_het", "hint_tik_op_de_gele_strik"], "noera_mag_mijn_naam"],
+			["noeraa", "yarabord", ["hint_omhoog", "hint_tik_op_de_blauwe_strik"], "yara_en_mijn_naam"]]:
 		var r := await _bij(h, q[0])
 		gelijk([r._wacht["wat"], r._hints, r._vraag if r._vraag != "" else r._hints[-1]], [q[1], q[2], q[3]], "de hints bij " + q[0])
 		var zei := []

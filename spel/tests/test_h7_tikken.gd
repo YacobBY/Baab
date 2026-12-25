@@ -65,7 +65,7 @@ func _schrijf_zomaar(v: TekenVlak, letter: String) -> void:
 func test_een_andere_letter_op_het_bordje() -> void:
 	var r := await _na("noen")
 	if await _tot("baa", "schrijf"):
-		gelijk(r.paneel.tekst(), "", "in de ballon staat niets: zijn naam komt van het kind")
+		gelijk(r.paneel.tekst(), Zinnen.tekst("tuinman_en_deze"), "de tuinman vraagt wie het wordt, en niet wie hij wil: zijn naam komt van het kind")
 		_schrijf_zomaar(r.vlak, "raa")
 		await _wacht(func() -> bool: return "naam_raa" in zinnen, "Raa groeit, en zegt zijn naam")
 		await _wacht(func() -> bool: return r._wacht == {"soort": "schrijf", "wat": "baa"} and is_instance_valid(r.vlak) and r.vlak._fase == "schrijft", "en dan wacht het bordje weer op Baa")
@@ -110,7 +110,7 @@ func test_wie_weg_wil() -> void:
 
 ## Is het bloembed fris, dan mag het kind de lichtjes nog eens ruilen, zo vaak als het wil. Bij meisjes klimmen de zusjes er weer in, bij planten komt het water.
 func test_nog_eens_ruilen() -> void:
-	var r := await _na("blad")
+	var r := await _na("kriebel")
 	if await _wacht(func() -> bool: return r._wacht == {"soort": "tik", "wat": "moerbeiboom"}, "het verhaal wacht op de boom") and await _uitgepraat():
 		for q: Array in [[false, "banaat", 0], [true, "nabaat", 2], [false, "banaat", 0]]:
 			await _s(1.0)

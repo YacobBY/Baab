@@ -23,7 +23,8 @@ func test_alles_staat_er_nog() -> void:
 	for q: Array in [
 			["wens", 4, 4, "kring#leeg", "lantaarn#uit", "luiken#dicht", 0, 0, z3],
 			["licht", 4, 4, "kring#leeg", "lantaarn#aan", "luiken#dicht", 0, 0, z3],
-			["lantaarn", 4, 4, "kring#vuur", "lantaarn#aan", "luiken#dicht", 0, 0, z3],
+			["lantaarn", 4, 4, "kring#leeg", "lantaarn#aan", "luiken#dicht", 0, 0, z3],
+			["vuurtje", 4, 4, "kring#vuur", "lantaarn#aan", "luiken#dicht", 0, 0, z3],
 			["lucht_waaw", 6, 6, "kring#vuur", "lantaarn#aan", "luiken#dicht", 0, 0, z3],
 			["lucht", 8, 8, "kring#vuur", "lantaarn#aan", "luiken#dicht", 0, 0, z3],
 			["gapen", 8, 8, "kring#vuur", "lantaarn#aan", "luiken#open", 1, 0, ["tuinman"]],

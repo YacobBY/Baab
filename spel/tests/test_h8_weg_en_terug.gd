@@ -12,7 +12,7 @@ func _planten_wakker(r: Regie) -> int: return r.borden().filter(func(o: Opschrif
 ## [na welk stuk, op welke plek, wie er is, de klimop, het deurtje, het bord van het huis, dat van Noera, dat van Yara, de koffer in de tas]
 func test_alles_staat_er_nog() -> void:
 	for q: Array in [
-			["klimop", "tuinhuis", ["noera", "tuinman", "yara"], "", "deurtje#dicht", "---", "", "", true],
+			["klimop", "tuinhuis", ["noera", "tuinman", "yara"], "", "deurtje#dicht", "", "", "", true],
 			["daar_0", "tuinhuis", ["noera", "tuinman", "yara"], "", "deurtje#dicht", "---", "", "", true],
 			["daar", "tuinhuis", ["noera", "tuinman", "yara"], "", "deurtje#open", "ooo", "", "", true],
 			["billen", "tuinhuis", ["noera", "tuinman", "yara"], "", "deurtje#open", "ooo", "", "", true],
@@ -52,7 +52,8 @@ func _weg_en_terug() -> Regie:
 
 ## Het verhaal wacht op een tik, en het kind gaat weg. Terug zegt Stip waar het verhaal was, en een tik is weer genoeg.
 func test_weg_bij_een_tik() -> void:
-	for q: Array in [["ding", "punt", "er_steekt_iets_uit"], ["klimop", "huisbord", "het_ding_weet_het"], ["billen", "deurtje", "hint_bij_het_deurtje"], ["plop", "dier:noera", "noera_waar_is_onze_koffer"], ["ramen", "dier:noera", "noera_mag_mijn_naam"]]:
+	for q: Array in [["ding", "punt", "er_steekt_iets_uit"], ["klimop", "huisbord", "het_ding_weet_het"], ["billen", "deurtje", "trek_hem_los"], ["plop", "dier:noera", "noera_waar_is_onze_koffer"], ["ramen", "dier:noera", "noera_mag_mijn_naam"],
+			["noeraa", "yarabord", "yara_en_mijn_naam"]]:
 		var r := await _na(q[0])
 		if await _wacht_op(q[1]) and await _uitgepraat():
 			r = await _weg_en_terug()

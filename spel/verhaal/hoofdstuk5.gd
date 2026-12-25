@@ -442,7 +442,7 @@ func _plof() -> void:
 	if r.gestopt: return
 	_zet_pet()
 	await r.pauze(0.3)
-	await r.zeg("wie_staat_daar")
+	await r.zeg(["groet:baba:man_hoewa", "wie_staat_daar"])      # "wie is dat?": Baba vraagt het in het Arabisch, en Stip meteen in het Nederlands
 
 func _nabil_komt() -> void:
 	r.toeter_weg()                                           # het kind speelde er nog op, en tikte ernaast
@@ -727,8 +727,9 @@ func _nacht() -> void:
 	r.beeld("heuveldeur", "heuveldeur", true)
 	await r.pauze(1.7)
 	r.zoom("")
+	_kijk_naar_baba()
+	await r.zeg(["groet:baba:toesbihoena_alaa_chajr", "goedenacht_baba"])      # welterusten, zegt hij tegen iedereen, en Stip zegt het terug
 	_kijk_naar_ons()
-	await r.zeg("baba_eerst_slapen")
 	r.hoor("gaap")
 	for id: String in ["maatje", "speler"]:
 		if _wie(id) != null: _wie(id).houding = "slaapt"

@@ -2,7 +2,7 @@
 extends Zwerfproef
 ## De tabel "Als het anders loopt" bij hoofdstukje 1 in docs/VERHAAL-2.md: door de poort voor de bootjes er zijn, Raa eerst, en de tak voor het raam. En wie terugloopt naar de kade.
 
-const VOOR_HET_RAAM := ["boot_1", "noen", "raa", "koffer", "boot_2", "hut", "rana"]
+const VOOR_HET_RAAM := ["boot_1", "noen", "raa", "koffer", "doek", "boot_2", "hut", "staart", "karretje", "rana"]
 
 ## Een oor dat steeds de laatste hoort van wat er mag: bij de bootjes dus Raa.
 class Eigenwijs extends "res://tests/nep_oor.gd":
@@ -45,8 +45,8 @@ func test_raa_eerst() -> void:
 		if r == null or r.paneel == null or h._wisselt: continue
 		if r._stap == "raam": break
 		_doe_iets(h, r, 0.0)
-	gelijk(h.regie.reis.klaar.slice(0, 7), ["raa", "boot_1", "noen", "boot_2", "koffer", "hut", "rana"], "eerst het bankje, dan de zusjes met hun koffer")
-	_in_volgorde(["zie_je_die_bootjes", "nabil_bankje_op_een_boot", "daar_wacht_er_nog_een", "noera_ik_ben_noera", "yara_onze_koffer", "yara_voor_onze_hut", "nabil_waar_is_die_hut", "noera_die_zoeken_we_nog", "hoor_je_dat_rana"],
+	gelijk(h.regie.reis.klaar.slice(0, 8), ["raa", "boot_1", "doek", "noen", "boot_2", "koffer", "hut", "staart"], "eerst het bankje, dan de zusjes met hun koffer")
+	_in_volgorde(["zie_je_die_bootjes", "wat_zit_eronder", "nabil_bankje_op_een_boot", "daar_wacht_er_nog_een", "noera_ik_ben_noera", "yara_onze_koffer", "nabil_baba_komt_vanavond", "yara_voor_onze_hut", "nabil_waar_is_die_hut", "noera_die_zoeken_we_nog", "hoor_je_dat_rana"],
 		"wat de zusjes over het bankje zeggen, zeggen ze als ze aan wal staan")
 	gelijk(zei.count("yara_voor_onze_hut"), 1, "en maar een keer")
 	await _eind(h)

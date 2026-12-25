@@ -57,6 +57,6 @@ func test_wie_er_praat_is_te_zien() -> void:
 			for ander: String in r.wereld.dieren():              # wie lager staat, staat ervoor
 				var n: Node2D = r.wereld.dier(ander)
 				if ander != wie and n.voet().y > r.wereld.dier(wie).voet().y and n.vlak().grow_individual(-8, -3, -8, 0).intersects(_gezicht(r, wie)): fout("op %s praat %s (%s), en %s staat voor zijn gezicht" % [maat, wie, zin[0], ander]))
-		for wat: String in ["bootje:noen", "uitgang:heuvel", "kasraam", "tak", "tuindeur", "dier:tuinman"]: waar(wachtte.has(wat), "%s: het verhaal wachtte op %s: %s" % [maat, wat, wachtte.keys()])
+		for wat: String in ["bootje:noen", "bootje:raa", "uitgang:heuvel", "karretje", "kasraam", "tak", "tuindeur", "dier:tuinman"]: waar(wachtte.has(wat), "%s: het verhaal wachtte op %s: %s" % [maat, wat, wachtte.keys()])
 		for wie: String in WIE: waar(gezien.values().count(wie) >= 1, "%s: %s praatte: %s" % [maat, wie, gezien])
 		await _eind()

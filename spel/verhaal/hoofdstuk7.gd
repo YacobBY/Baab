@@ -3,13 +3,16 @@ extends RefCounted
 ## Hoofdstukje 7. Het bloembed: meisjes of planten. Wat er gebeurt staat in docs/VERHAAL-2.md, bij hoofdstukje 2; elke taak hieronder is een stap daaruit, en na elke taak kan een kind
 ## stoppen: komt het terug, dan klinkt eerst nog eens waar het verhaal was (.zegt). Het speelt helemaal in de tuin. Het grapje waar het om draait: de zusjes zitten als bloemen in het bed, en dat ziet iedereen behalve Stip.
 ## Eerst zijn het drie bloemen met een strik (STRIK), dan drie koppen in het bed (`koppen`), en na de plons gewone dieren.
-## Op zes plekken wacht het verhaal even op een tik die nergens voor hoeft: dan mag het kind het laten gebeuren. Doet het niets, dan gaat het daar na een paar tellen vanzelf (LOKT).
+## Op negen plekken wacht het verhaal even op een tik die nergens voor hoeft: dan mag het kind het laten gebeuren. Doet het niets, dan gaat het daar na een paar tellen vanzelf (LOKT).
 
+const Dier := preload("res://schermen/wereld/dier.gd")
 const STRIK := {"rana": "strik_rood", "noera": "strik_geel", "yara": "strik_blauw"}
 const PLANTEN := {"noen": "1", "baa": "2", "taa": "3", "waaw": "4"}      ## in deze volgorde, van de poort af
 const GOUD: Array[String] = ["goud", "goud", "goud", "goud"]
+## Wat er bij een leeg bordje gezegd wordt. Wie erop hoort zegt niemand: het speldje hupt, en zijn naam komt van het kind.
+const LEEG_BORDJE := {"noen": "schrijf_er_een_letter_op", "baa": "tuinman_en_deze", "taa": "tuinman_het_werkt", "waaw": "tuinman_en_de_laatste"}
 ## s: zo vaak gebeurt er iets waar je op wilt tikken, en doet het kind zo lang niets, dan gaat het vanzelf verder. Stip geeft daar geen hint.
-const LOKT := {"zoek": [2.6, 9.5], "banaat": [2.4, 7.0], "koppen": [1.5, 6.0], "plons": [1.4, 6.0], "bessen": [2.0, 7.0], "paadje": [1.5, 6.0]}
+const LOKT := {"zoek": [2.6, 9.5], "banaat": [2.4, 7.0], "koppen": [1.5, 6.0], "dorst": [1.6, 6.0], "plons": [1.4, 6.0], "schud": [1.1, 5.0], "kriebel": [1.6, 6.5], "bessen": [2.0, 7.0], "paadje": [1.5, 6.0]}
 
 ## Kunstpixels van de tuin.
 const BED := Vector2(136, 252)
@@ -30,7 +33,7 @@ func speel(regie: Regie) -> void:
 	r.plekken = {"tuin": _tuin}
 	if r.van_voren():
 		r.sluit("heuvel", "nog_niet_klaar")
-		r.sluit("tuinhuis", "nog_niet_klaar")
+		r.sluit("tuinhuis", [])                              # hij ritselt alleen: dat erachter een paadje loopt weet nog niemand
 		r.zet("tuinman", "tuin/tuinman_strook", {"plaat": "tuinman@gieter"})
 	await r.begin("tuin")
 	var strikken := STRIK.values().map(func(s: String) -> String: return "tik:" + s)
@@ -46,11 +49,13 @@ func speel(regie: Regie) -> void:
 		r.taak("bloemen", "tuin", "vanzelf", _bloemen).na("waaw"),
 		r.taak("banaat", "tuin", ["tik:bloembedbord", "tik:bloembed"], _banaat).na("bloemen").zegt("en_de_bloemen").gloeit().anders_vanzelf(),
 		r.taak("koppen", "tuin", strikken, _koppen).na("banaat").zegt("banaat_dat_zijn_meisjes").anders_vanzelf(),
-		r.taak("dorst", "tuin", "vanzelf", _dorst).na("koppen"),
+		r.taak("dorst", "tuin", ["dier:tuinman"] + bloemen, _dorst).na("koppen").zegt("bloemen_hebben_dorst").anders_vanzelf(),
 		r.taak("ruilen", "tuin", bloemen, _ruilen, ["hint_bloemen_weten_het", "hint_tik_op_de_bloemen"]).na("dorst").zegt("de_bloemen_weten_het").gloeit(),
 		r.taak("plons", "tuin", ["dier:tuinman"] + bloemen, _plons).na("ruilen").zegt("tuinman_planten_krijgen_water").anders_vanzelf(),
-		r.taak("blad", "tuin", "vanzelf", _blad).na("plons"),
-		r.taak("boom", "tuin", boom, _boom, ["hint_groene_muur", "hint_grote_boom"]).na("blad").zegt("en_deze_boom").gloeit(),
+		r.taak("schud", "tuin", ["dier:yara", "dier:noera", "dier:rana"], _schud).na("plons").zegt("tuinman_daar_waren_ze").anders_vanzelf(),
+		r.taak("blad", "tuin", "vanzelf", _blad).na("schud"),
+		r.taak("kriebel", "tuin", "dier:maatje", _kriebel).na("blad").zegt("kriebelt_op_mijn_neus").anders_vanzelf(),
+		r.taak("boom", "tuin", boom, _boom, ["hint_groene_muur", "hint_grote_boom"]).na("kriebel").zegt("en_deze_boom").gloeit(),
 		r.taak("bessen", "tuin", boom, _bessen).na("boom").zegt("toet_net_als_op_de_deur").anders_vanzelf().gloeit(),
 		r.taak("paadje", "tuin", "tik:klimop", _paadje).na("bessen").zegt("tuinman_dus_drink_ik_thee").anders_vanzelf(),
 	])
@@ -73,13 +78,17 @@ func _tuin() -> void:
 	if not r.is_af("plons"): r.grapjes["moerbeiboom"] = _geel_blad
 	if r.is_af("waaw"): r.grapjes["stok_los"] = _groeit_vrij
 	if r.is_af("banaat") and not r.is_af("koppen"): r.grapjes["bloembedbord"] = r.lees_bord.bind("banaat")      # een bord dat licht geeft leest zichzelf voor
-	if r.is_af("plons"): _bed_om_mee_te_spelen()
+	if r.is_af("schud"): _bed_om_mee_te_spelen()
 	if r.is_af("boom"): r.grapjes["moerbeiboom"] = _nog_een_bes
+	if r.is_af("blad") and not r.is_af("kriebel"): _leg_blad("maatje", Vector2.ZERO, 0.0)
 	koppen.clear()
 	erin = false
 	nat = false
 	if r.is_af("koppen") and not r.is_af("plons"): _hang_koppen(STRIK.keys())
 	_lokt()
+
+## Deze zin, als hij er al is.
+func _als_er_is(zin: String) -> Array: return [zin] if Zinnen.alle().has(zin) else []
 
 func _wie(id: String) -> Node2D: return r.wereld.dier(id) if r.op_plek() else null
 
@@ -128,6 +137,9 @@ func _lokt() -> void:
 		if r._stap == "zoek" and r.wachten.wacht_nu:             # Stip ziet de zusjes zelf ook niet: vraagt het kind het haar, dan zegt ze niets, en gaat het meteen verder
 			r._vraag = ""
 			if r._hint_nr > 0: r.wachten.dan_maar_vanzelf()
+		if r._stap == "kriebel" and r.wachten.wacht_nu:
+			r.wereld._verhaal_stuurt += 1                        # met een blad op haar neus blijft Stip staan: tikt het kind ergens anders, dan loopt ze niet mee, en het beeld uit
+			if r._hint_nr > 0: r.wachten.dan_maar_vanzelf()      # een tik op haar ballon is ook een tik op Stip
 		var q: Array = LOKT.get(r._stap, [])
 		if q.is_empty() or not r.wachten.wacht_nu or r.bezig() or Hoofd.nu.blad() != null:
 			tel = 0.0
@@ -142,7 +154,10 @@ func _lokt() -> void:
 		match r._stap:
 			"zoek", "banaat": _wipt([STRIK.keys()[keer % 3]])
 			"koppen": _wipt(STRIK.keys())
-			"plons": _lekt(STRIK.keys()[keer % 3])
+			"dorst": _doe("tuinman", "giet_leeg", 700)              # hij staat klaar met zijn gieter. Maar hij kijkt naar het bord
+			"plons": _lekt()
+			"schud": _rilt(["yara", "noera", "rana"][keer % 3])
+			"kriebel": _doe("maatje", "kijk", 420)                  # ze kijkt scheel naar haar neus
 			"bessen": r.toon("moerbeiboom", [{"geluid": "blad"}, {"schud": 1}])
 			"paadje": r.toon("klimop", [{"geluid": "blaadjes"}, {"beeld": "klimop#ritselt", "ms": 260}, {"beeld": "klimop#dicht", "ms": 200}, {"schud": 1}])
 
@@ -192,11 +207,11 @@ func _draai_om() -> void: for id: String in ["speler", "maatje"]: if _wie(id) !=
 
 ## Bij elke plant gebeurt er iets anders: een lege gieter en een kikker, gegiechel, een letter die goud wordt en nog meer gegiechel, en het kleintje.
 func _plant(letter: String) -> void:
-	r.paneel.stil()                                          # in de ballon staat nog wat de vorige letter zei. Bij deze zegt niemand iets: zijn naam komt van het kind
+	r.paneel.stil()                                          # in de ballon staat nog wat de vorige letter zei
 	var voor := func() -> void:                              # hij staat op het bordje. Wat geen naam heeft krijgt geen water
 		if letter == "noen": await _lege_gieter()
-		await r.zeg("roep_zijn_naam")
-	var hoe := {"giet": "tuinman", "voor": voor, "zinnen": ["schrijf_er_een_letter_op"] if letter == "noen" else []}
+		await r.zeg("roep_zijn_naam" if letter in ["noen", "taa"] else "wie_staat_erop")
+	var hoe := {"giet": "tuinman", "voor": voor, "zinnen": _als_er_is(LEEG_BORDJE[letter])}
 	if await r.groei(PLANTEN[letter], letter, "hoofd" if letter in ["noen", "baa"] else "pijlen", hoe) == "": return
 	if letter in ["taa", "waaw"]: _nog_even_dichtbij(PLANTEN[letter])
 	match letter:
@@ -212,6 +227,8 @@ func _plant(letter: String) -> void:
 			await _weer_gewoon()
 			await r.zeg("tuinman_ze_weten_wie_ze_zijn")
 			if r.op_plek(): r.grapjes["stok_los"] = _groeit_vrij
+			r.toon("glas", [{"geluid": "slok"}, {"beeld": "glas#leeg", "ms": 900}, {"geluid": "thee_schenk"}, {"wacht": 600}, {"beeld": "glas#vol", "ms": 100}])      # dan is er thee, zei hij
+			await r.pauze(0.7)
 
 ## Het beeld blijft bij deze plant: er gebeurt nog iets kleins.
 func _nog_even_dichtbij(nr: String) -> void: if r.op_plek() and r.tuinwerk().plant(nr) != null: r.tuinwerk()._kom_dichtbij(r.tuinwerk().plant(nr).vlak().get_center())
@@ -307,7 +324,7 @@ func _koppen_weg() -> void:
 	koppen.clear()
 	for id: String in STRIK.keys() + ["zusjes"]: r.laat_praten(id)
 
-## De bloemen duiken weg, en op hun plek komen er drie koppen boven: eerst die waar het kind op tikte.
+## De bloemen duiken weg, en op hun plek komt er een kop boven: Rana. Dan komen de andere twee, eerst die waar het kind op tikte. Een kop zegt *ik ben hier*, en drie koppen zeggen *wij zijn hier*.
 func _koppen() -> void:
 	r.grapjes.erase("bloembedbord")
 	for id: String in STRIK: _duikt(id)
@@ -317,28 +334,46 @@ func _koppen() -> void:
 	for id: String in STRIK: r.beeld(STRIK[id], "")
 	_hang_koppen(STRIK.keys())
 	for id: String in STRIK: koppen[id].hide()
-	var rij := STRIK.keys()
-	rij.sort_custom(func(a: String, _b: String) -> bool: return STRIK[a] == r.wachten._op)
 	_draai_om()
-	for id: String in rij:
+	await _komt_boven(["rana"])
+	_doe("maatje", "schrik", 900)                            # nu ziet Stip haar ook
+	await r.groet("rana", "anaa_hoenaa")
+	await _komt_boven(["yara", "noera"] if r.wachten._op == STRIK["yara"] else ["noera", "yara"])
+	await r.groet("zusjes", "nahnoe_hoenaa")
+	await r.zeg(["noera_er_staat_meisjes", "yara_dat_zijn_wij"])
+	r.zoom("")
+	r.toon("bloemblad", r.kade["valt"]["bloemblad"])
+	await r.pauze(0.7)
+	if _wie("maatje") != null: _wie("maatje").draai(3)       # dicht bij jou: ze fluistert
+	await r.zeg("bloemen_hebben_dorst")
+
+func _komt_boven(wie: Array) -> void:
+	for id: String in wie:
 		if r.gestopt or not is_instance_valid(koppen.get(id)): return
 		koppen[id].show()
 		r.hoor("plop")
 		gat.omhoog(koppen[id], 0.0, 0.26)
 		await r.pauze(0.24)
-	_doe("maatje", "schrik", 900)                            # nu ziet Stip ze ook
-	await r.groet("rana", "anaa_hoenaa")
-	await r.zeg(["noera_er_staat_meisjes", "yara_dat_zijn_wij"])
-	r.zoom("")
-	await r.zeg(["tuinman_meisjes_geen_water", "tuinman_die_worden_nat"])
 
 # ------------------------------------------------------------------ 6 en 7: twee lichtjes ruilen
 
+## Het kind tikt op de tuinman: geef ze water! Maar er staat meisjes, en die krijgen geen water. Straks staat er planten, en dan doet dezelfde tik iets heel anders: dat is de grap.
 func _dorst() -> void:
-	r.toon("bloemblad", r.kade["valt"]["bloemblad"])
-	await r.pauze(1.1)
-	if _wie("maatje") != null: _wie("maatje").draai(3)       # dicht bij jou: ze fluistert
-	await r.zeg(["bloemen_hebben_dorst", "twee_lichtjes_geruild", "de_bloemen_weten_het"])
+	var t := _wie("tuinman")
+	if t != null: t.draai(3)
+	await r.zeg("tuinman_meisjes_geen_water")
+	_knikken()
+	await r.zeg("tuinman_die_worden_nat")
+	if _wie("maatje") != null: _wie("maatje").draai(3)
+	await r.zeg(["twee_lichtjes_geruild", "de_bloemen_weten_het"])
+
+## Zo is het: drie koppen knikken.
+func _knikken() -> void:
+	for i in 2:
+		for id: String in koppen: if is_instance_valid(koppen[id]): gat.omlaag(koppen[id], 3.0, 0.12)
+		await r.pauze(0.16)
+		for id: String in koppen: if is_instance_valid(koppen[id]): gat.omhoog(koppen[id], 3.0, 0.12)
+		await r.pauze(0.16)
 
 func _ruilen() -> void:
 	await r.fluister("nabaat", "bloembed")
@@ -395,12 +430,16 @@ func _nog_eens_meisjes(keer: int) -> void:
 
 # ------------------------------------------------------------------ 8: planten krijgen water
 
-## Er valt vast een druppel uit de gieter, op een neus.
-func _lekt(id: String) -> void:
-	if not r.op_plek() or not is_instance_valid(koppen.get(id)): return
+## Er valt vast een druppel uit de gieter. De zusjes zien al wat er komt, en duiken weg: alleen hun oren en hun ogen steken er nog uit. Zo snapt ook wie meteen goed koos wat er
+## gebeurt: er staat nu planten, en zij zitten er nog in.
+const DUIKT := 10.0
+func _lekt() -> void:
+	if not r.op_plek(): return
 	r.hoor("druppel")
-	var t := _wie("tuinman")
-	if t != null: t.doe("giet_leeg", 500)
+	_doe("tuinman", "giet_leeg", 500)
+	for id: String in koppen: if is_instance_valid(koppen[id]): gat.omlaag(koppen[id], DUIKT, 0.14)
+	await r.pauze(0.6)
+	for id: String in koppen: if is_instance_valid(koppen[id]): gat.omhoog(koppen[id], DUIKT, 0.3)
 
 func _plons() -> void:
 	var t := _wie("tuinman")
@@ -431,11 +470,21 @@ func _plons() -> void:
 	await _klimmen_eruit(["rana", "noera", "yara"])
 	_doe("tuinman", "schrik", 700)
 	await r.zeg("tuinman_daar_waren_ze")
+
+## Daar staan ze te druipen. Een tik op een van de drie, en ze schudden zich uit: dan is iedereen nat, ook wie tikte.
+func _schud() -> void:
 	await _schudden()
 	await r.zeg(["yara_allemaal_even_nat", "rana_ik_haal_handdoeken"])
 	r.loopt("rana", "heuvel")                                # weg is ze; het verhaal wacht daar niet op
 	await r.pauze(0.4)
 	_bed_om_mee_te_spelen()
+
+## Brr. Ze druipt, en schudt even met haar vacht: daar wil je op tikken.
+func _rilt(id: String) -> void:
+	if _wie(id) == null: return
+	r.hoor("druppel")
+	r.druipt(id, 1.5)
+	_doe(id, "schud", 330)
 
 ## Nee! Ze roepen het met zijn drieen. (De stem van de zusjes samen is er nog niet: zolang zegt Rana het.)
 func _roepen_laa() -> void:
@@ -446,8 +495,8 @@ func _roepen_laa() -> void:
 	r.laat_praten("rana", _praat_kop.bind(["rana"]))
 
 func _schudden_nee() -> void:
-	for x: float in [2.0, -4.0, 4.0, -4.0, 4.0, -2.0]:
-		for id: String in koppen: if is_instance_valid(koppen[id]): koppen[id].position.x += x
+	for x: float in [2.0, -2.0, 2.0, -2.0, 2.0, 0.0]:
+		for id: String in koppen: if is_instance_valid(koppen[id]): koppen[id].position.x = koppen[id].get_meta("kijkgat").x + x
 		await r.pauze(0.11)
 
 ## Uit het bed, een voor een, druipend.
@@ -527,22 +576,110 @@ func _uit_het_bed() -> void:
 
 # ------------------------------------------------------------------ 9: de boom
 
+## Jullie staan nog nat te wezen, en er dwarrelt een geel blad uit de boom. Het landt op de neus van Stip, en daar blijft het liggen.
 func _blad() -> void:
 	r.grapjes.erase("moerbeiboom")
 	r.loopt("tuinman", "tuinman_boom")
 	r.loopt("zusjes", "boom")
 	r.loop("speler", "boom")
 	await r.loop("maatje", "stip_moerbeiboom")
-	await r.toon("geel_blad", [{"beeld": "geel_blad#1"}, {"dwarrel": 1, "ms": 1400}])
-	_doe("maatje", "snuif", 700)
+	await r.tot(func() -> bool: return not r.op_plek() or not r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt()), 2.0)      # anders loopt er iemand voorlangs
+	if r.gestopt: return
+	_naar_ons()
+	r.zoom("klimop")                                       # het beeld zakt met het blad mee: van dichtbij zie je waar het landt
+	await _leg_blad("maatje", KRUIN, VALT_S)
+	_doe("maatje", "schrik", 330)
+	await r.pauze(0.35)
+	await r.zeg(_als_er_is("kriebelt_op_mijn_neus"))
+
+## Een geel blad dat ergens op ligt: op de neus van Stip, en straks op de hoed van de tuinman. Het gaat mee waar die heen gaat, ook met een hupje. Het is groter dan de blaadjes aan de
+## boom: van een blad van zes kunstpixels ziet niemand waar het ligt.
+const VALT_S := 2.2
+const LIGT_OP := {"maatje": {"": Vector2(4, -14), "kijk": Vector2(6, -14), "schrikA": Vector2(3, -19), "schrikB": Vector2(2, -15)}, "tuinman": {"": Vector2(-3, -44)}}      ## vanaf de voet, als het dier naar rechts kijkt; "" = in elke andere houding
+const BLAD := [["....rrrrr....", "..rrglllgrr..", ".rglllgggggr.", "rgnnnnnnnnnrr", ".rggggngggnr.", "..rrgggngrr..", "....rrrrr...."],
+	["......rr.", "....rrlr.", "...rgllr.", "..rglngr.", ".rgglngr.", ".rggngr..", ".rgngr...", ".rnrr....", "rr......."],
+	["..rrrrrr...", ".rglllggrr.", "rgnnnnnnnrr", ".rrrrrrrr.."]]
+const GEEL := {"r": Color("8a5f1c"), "n": Color("c48f2a"), "g": Color("f0c63f"), "l": Color("ffe98c")}
+var blaadje: Blaadje
+class Blaadje extends Sprite2D:
+	var op: Node2D                         ## op dit dier
+	static var platen: Array = []
+	func _init() -> void:
+		if platen.is_empty(): platen = BLAD.map(func(rijen: Array) -> ImageTexture: return Dier.teken(rijen, GEEL))
+		beeld(0)
+	static func plek_op(d: Node2D) -> Vector2:
+		var zijn: Dictionary = LIGT_OP[d.wie]
+		var q: Vector2 = zijn.get(d.beeld(), zijn[""])
+		return (d.position + d.lijf().position + Vector2(q.x if d.kant() in [0, 1] else -q.x, q.y)).round()
+	func beeld(nr: int) -> void: texture = platen[nr % 3]
+	func _process(_delta: float) -> void:
+		if op == null: return
+		if not is_instance_valid(op): return queue_free()
+		position = plek_op(op)
+		visible = op.kant() in [0, 3] or op.wie == "tuinman"      # op haar rug zie je haar neus niet, een hoed wel
+		z_index = op.z_index + 1
+
+## Het blad vliegt van `van` naar waar het bij dit dier hoort, en blijft daar liggen. `s` = 0: het ligt er al.
+func _leg_blad(id: String, van: Vector2, s: float) -> void:
+	var d := _wie(id)
+	if d == null: return
+	if not is_instance_valid(blaadje):
+		blaadje = Blaadje.new()
+		blaadje.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		r.wereld.toneel().add_child(blaadje)
+	var b := blaadje
+	b.op = d
+	if s <= 0.0 or Hoofd.rust: return
+	b.op = null
+	b.z_index = 4000
+	b.position = van
+	r.hoor("blad")
+	var zwaai := [0]
+	var t := b.create_tween()
+	t.tween_method(func(q: float) -> void:                   # heen en weer, zoals een blad valt: eerst ver, en dan steeds minder
+		if not is_instance_valid(d): return
+		if int(q * s / 0.62) > zwaai[0]:                     # bij elke zwaai hoor je hem, steeds zachter
+			zwaai[0] += 1
+			r.hoor("blad", -3.0 * zwaai[0])
+		b.position = (van.lerp(Blaadje.plek_op(d), q) + Vector2(sin(q * TAU * 2.0) * 15.0 * (1.0 - q), 0.0)).round()
+		b.beeld(int(q * 9.0)), 0.0, 1.0, s)
+	await r.tot(func() -> bool: return not is_instance_valid(b) or not t.is_running(), s + 1.0)
+	if not is_instance_valid(b) or not is_instance_valid(d): return
+	b.beeld(0)
+	b.op = d
+
+func _blad_weg() -> void:
+	if not is_instance_valid(blaadje): return
+	var b := blaadje
+	blaadje = null
+	b.op = null
+	if Hoofd.rust: return b.queue_free()
+	var t := b.create_tween()                                # het glijdt eraf
+	t.tween_property(b, "position", b.position + Vector2(9, 34), 0.6).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(b, "modulate:a", 0.0, 0.6).set_ease(Tween.EASE_IN)
+	t.tween_callback(b.queue_free)
+
+## Ha... tsjoe! Het blad vliegt weg, iedereen schrikt, en het landt op de hoed van de tuinman. Die merkt niets.
+func _kriebel() -> void:
+	r.hoor("nies")
+	_doe("maatje", "kijk", 420)
+	await r.pauze(0.4)                                       # daar komt de tsjoe
+	if r.gestopt: return
+	_doe("maatje", "schrik", 500)
+	for id: String in ["speler", "noera", "yara"]: _doe(id, "schrik", 600)
+	var m := _wie("maatje")
+	r.zoom("")
+	await _leg_blad("tuinman", Blaadje.plek_op(m) if m != null else PAADJE, 0.9)
+	_draai_om()
 	await r.zeg("en_deze_boom")
-	r.beeld("geel_blad", "")
+	_naar_ons()
 	await r.zeg("tuinman_geen_naam_geen_water")
 
 ## Na een tik loopt ze jou achterna, en naast jou is het vol: dan zou ze half buiten beeld gaan staan.
 func _stip_bij_de_boom() -> void: r.loop("maatje", "stip_moerbeiboom")
 
 func _boom() -> void:
+	_blad_weg()
 	_stip_bij_de_boom()
 	if erin:                                                 # het kind speelde nog met het bed
 		r.opschrift("bloembed", "nabaat", "alles")
@@ -578,8 +715,10 @@ func _giet_op(naar: Vector2) -> void:
 ## Plop, plop, plop: rijpe bessen, recht in ieders mond. Alleen Stip kijkt eerst of er iemand in zit.
 func _bessen() -> void:
 	_stip_bij_de_boom()
+	for id: String in ["noera", "yara"]: if _wie(id) != null: _wie(id).draai(3)      # anders zie je hun rug, en niet dat hun bek open staat
 	r.houding("zusjes", "gaapt")
 	_naar_ons()
+	if _wie("tuinman") != null: _wie("tuinman").draai(0)     # hij goot net, en stond met zijn rug naar jullie toe
 	r.grapjes["moerbeiboom"] = _nog_een_bes
 	await r.pauze(0.25)
 	await r.samen(["speler", "noera", "yara", "tuinman"].map(func(id: String) -> Callable: return _bes_voor.bind(id, ["speler", "noera", "yara", "tuinman"].find(id) * 0.28)))
@@ -609,7 +748,7 @@ func _bes_voor(id: String, na: float) -> Sprite2D:
 	await r.pauze(na)
 	var d := _wie(id)
 	if d == null: return null
-	var bek := Vector2(d.voet().x, d.vlak().position.y + d.vlak().size.y * float({"tuinman": 0.04, "maatje": 0.7}.get(id, 0.42)))
+	var bek: Vector2 = d.gezicht().get_center() + Vector2(2.0 if d.kant() == 0 else -2.0, 7.0) if id != "tuinman" and d.gezicht().has_area() else Vector2(d.voet().x, d.vlak().position.y + 3.0)      # bij hem komt hij op zijn hoed
 	r.hoor("plop")
 	var bes := await _bes(Vector2(clampf(bek.x * 0.7, 24.0, 82.0), 150.0), bek)
 	if id == "maatje" or not is_instance_valid(d): return bes

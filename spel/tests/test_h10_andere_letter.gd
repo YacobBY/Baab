@@ -4,7 +4,7 @@ extends H10proef
 
 ## In de lucht zijn de andere drie ook goed: die letter komt thuis, en daarna vraagt Stip gewoon weer om Taa.
 func test_achterstevoren() -> void:
-	var r := await _na("lantaarn")
+	var r := await _na("vuurtje")
 	for l: String in ["jaa", "daal", "waaw", "taa"]:
 		if not await _wacht(func() -> bool: return r._wacht["soort"] == "schrijf" and is_instance_valid(r.vlak) and r.vlak._fase == "schrijft", "Stip vraagt een letter"): break
 		await _uitgepraat()
@@ -18,7 +18,7 @@ func test_achterstevoren() -> void:
 
 ## Een letter van verhaal 1 is al thuis: hij komt even kijken, en Stip vraagt de hare nog eens.
 func test_een_letter_van_verhaal_1() -> void:
-	var r := await _na("lantaarn")
+	var r := await _na("vuurtje")
 	if await _tot("lucht_taa", "schrijf") and await _uitgepraat():
 		zinnen.clear()
 		_schrijf_zelf(r.vlak, "noen")

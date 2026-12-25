@@ -4,9 +4,9 @@ extends Zwerfproef
 
 const ZINNEN := ["nu_slaapt_iedereen", "roep_je_planten_wakker", "tuinman_ik_sliep_niet", "noera_hier_staat_iets", "noera_een_berg", "yara_een_boot_op_zijn_kop", "tuinman_grote_bloempot", "er_steekt_iets_uit",
 	"hij_heet_daal", "hij_zegt_d", "roep_zijn_naam", "daal_daalt", "dan_de_hoek_om", "daal_is_thuis", "roep_zijn_naam", "tuinman_bloempot_met_ramen", "tuinman_zijn_bord_water", "het_ding_weet_het",
-	"raa_zakt_daal_niet", "drie_glazen_thee", "nu_jij", "tuinman_daar_waar_dan", "niet_daar_een_huis", "tuinman_te_klein", "yara_mogen_wij_erin", "tuinman_jullie_passen", "noera_een_huis",
+	"raa_zakt_daal_niet", "drie_glazen_thee", "nu_jij", "tuinman_daar_waar_dan", "niet_daar_een_huis", "tuinman_ik_zit_vast", "trek_hem_los", "tuinman_te_klein", "yara_mogen_wij_erin", "tuinman_jullie_passen", "noera_een_huis",
 	"noera_waar_is_onze_koffer", "yara_mijn_jojos", "noera_geen_handdoek", "yara_twee_ramen", "noera_mag_mijn_naam", "waaw_heeft_een_kop", "noera_raa_allebei", "nu_jij", "yara_en_mijn_naam",
-	"jouw_eerste_letter_slaapt", "tuinman_huis_heeft_een_naam", "nee_niet_het_huis"]
+	"jouw_eerste_letter_slaapt", "tuinman_huis_heeft_een_naam", "nee_niet_het_huis", "tuinman_nu_groeit_het"]
 const STAPPEN := ["wakker", "roepen", "ding", "punt", "daal_gieten", "klimop", "fluistert", "daar", "daar_lezen", "billen", "plop", "koffer", "ramen", "naam", "noeraa", "noeraa_lezen", "yara", "nat", "klaar"]
 
 func test_van_begin_tot_eind() -> void:

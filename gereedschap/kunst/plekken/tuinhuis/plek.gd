@@ -56,9 +56,8 @@ func gegevens() -> Dictionary:
 		"noera_opzij": _sta(144, 313, 0), "yara_opzij": _sta(175, 314, 0), "tuinman_opzij": _sta(222, 313, 3), "tuinman_raam": _sta(190, 313, 3), "tuinman_giet": _sta(112, 307, 2),
 		# op het bankje
 		"noera_bankje": _zit(178), "yara_bankje": _zit(210, 3), "rana_bankje": _zit(145), "baba_bankje": _zit(145), "speler_bankje": _zit(180), "maatje_bankje": _zit(212, 3),
-		# bij het vuurtje: de tuinman erachter, en jullie ervoor, aan de kant van het muurtje. Tussen hem en jou zit genoeg (36 opzij en 24 naar voren): anders schuift de wereld jou op,
-		# en dan staat Stip half buiten beeld
-		"tuinman_kring": _sta(102, 300, 0), "speler_kring": _sta(66, 324, 0), "maatje_kring": _sta(34, 326, 0),
+		# naast de kring, aan de kant van het muurtje. Brandt het vuurtje, dan staan jullie en de tuinman nog iets anders: dat staat in hoofdstuk10.gd (STAAN)
+		"speler_kring": _sta(62, 315, 0), "maatje_kring": _sta(26, 316, 0),
 		# en als Nabil bij de brievenbus staat (nabil_huis)
 		"speler_brievenbus": _sta(142, 316, 2), "maatje_brievenbus": _sta(36, 316, 0),
 		# waar Stip gaat staan om iets aan te wijzen

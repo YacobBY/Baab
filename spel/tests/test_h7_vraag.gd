@@ -2,7 +2,7 @@
 extends Zwerfproef
 ## Mag het kind in hoofdstukje 7 roepen of lezen, dan staat in de ballon wat er van hem gevraagd wordt, met en zonder microfoon; zie test_vraag_in_de_ballon.gd voor verhaal 1.
 
-const VRAGEN := {"noen": "roep_zijn_naam", "baa": "roep_zijn_naam", "taa": "roep_zijn_naam", "waaw": "roep_zijn_naam", "banaat": "nu_jij", "ruilen": "nu_jij", "boom": "nu_jij"}
+const VRAGEN := {"noen": "roep_zijn_naam", "baa": "wie_staat_erop", "taa": "roep_zijn_naam", "waaw": "wie_staat_erop", "banaat": "nu_jij", "ruilen": "nu_jij", "boom": "nu_jij"}
 var stond := {}                        ## stap -> wat er stond
 var _h: Hoofd
 

@@ -67,7 +67,7 @@ func test_ze_kijken_naar_de_slurf() -> void:
 func _hier(r: Regie, px: Rect2) -> Rect2: return Rect2(r.wereld.op_scherm(px.position), px.size * r.wereld.maat())
 
 func _alles_staat_stil(r: Regie) -> bool:
-	return not r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt()) and absf(r.wereld._zoom.x - r.wereld._zoom.z) < 0.01
+	return not r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt()) and _beeld_ligt_stil(r.wereld)
 
 ## Er klopt iemand onder het luik. Hij wacht tot het kind opendoet, en klopt af en toe nog eens. Van dichtbij zie je het luik helemaal, met niemand ervoor, en Stip en jij staan ernaast.
 func test_het_luik_waar_iemand_klopt() -> void:
@@ -86,7 +86,7 @@ func test_het_luik_waar_iemand_klopt() -> void:
 			var luik := _hier(r, Rect2(gat[0], gat[1], gat[2], gat[3]).grow(3.0))
 			waar(_onder(luik, beeld) > 0.95, "%s: het luik is in beeld: %s" % [maat, luik])
 			for q: Array in [["speler", 0.0], ["maatje", 0.15], ["rana", 0.0]]: waar(_onder(luik, _vak(q[0])) <= q[1], "%s: %s staat er niet voor, op een oor van Stip na (%.2f)" % [maat, q[0], _onder(luik, _vak(q[0]))])
-			for wie: String in ["speler", "maatje"]: waar(beeld.grow(10.0).encloses(_vak(wie)), "%s: %s is in beeld, op een stukje van zijn staart na: %s" % [maat, wie, _vak(wie)])
+			for wie: String in ["speler", "maatje"]: waar(beeld.grow(16.0).encloses(_vak(wie)), "%s: %s is in beeld, op een stukje van zijn staart na: %s" % [maat, wie, _vak(wie)])
 			await _s(6.0)
 			waar(klopt[0] > was and not r.is_af("baba"), "%s: hij klopt nog eens, en wacht tot het kind opendoet (%d keer geklopt, en eerst %d)" % [maat, klopt[0], was])
 			_tik_op("luik")

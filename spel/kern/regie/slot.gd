@@ -5,15 +5,18 @@ extends Control
 ## `verder`. Hier kan een kind goed stoppen: alles is al bewaard. Intussen komt het volgende hoofdstukje vast klaar te staan.
 ##   await r.slot()   of   await r.slot("wie_staat_daar")      wat Stip aan het eind nog zegt
 ##   LetterFiguur.maak("baa", Slot.hoog(bij.size.x, 2))        zo groot staan de letters er in verhaal 2, op een scherm dat zo breed is: voor vooruit()
-## Vanaf verhaal 2 staan de letters in twee rijen, net als op de tas: die van verhaal 1 boven, die van nu eronder, elk van rechts naar links. De knoppen staan dan in de balk, naast de
-## ballon: de balk is daar hoger en iedereen staat lager, en over de plek heen zouden ze voor jou en Stip hangen.
+## Vanaf verhaal 2 staan de letters in twee rijen, net als op de tas: die van verhaal 1 boven, die van nu eronder, elk van rechts naar links. Passen ze allemaal naast elkaar (op een tablet),
+## dan is het een rij: daar is weinig lucht, en de onderste zou over de zeilen en de borden hangen. De knoppen staan dan in de balk, naast de ballon: de balk is daar hoger en iedereen
+## staat lager, en over de plek heen zouden ze voor jou en Stip hangen.
 ## (Hoofdstukje 1 heeft een eigen slot: de blik door de poort, schermen/kijkje.)
 
 const DONKER := Color(0.1, 0.12, 0.28)
 const KNOP := Vector2(64, 64)
 const HOOG := 54.0                     ## van een letter ...
-const HOOG_TWEE := [44.0, 36.0]        ## ... en als er twee rijen staan: op een telefoon, en op een tablet. Daar is minder lucht boven de dieren, en is een eenheid groter
+const HOOG_TWEE := [44.0, 36.0, 30.0]      ## ... en vanaf verhaal 2: op een telefoon, op een tablet (daar is minder lucht boven de dieren, en is een eenheid groter), en op een heel kleine
+const KLEINE_TABLET := 520.0           ## smaller dan dit: met grotere letters hangt het lichtje van Baa daar op het zeil van Raa, en dat is een andere letter
 const TUSSEN_RIJEN := [5.0, 16.0]      ## minstens, en als er boven de dieren plaats voor is: een lichtje hangt dan duidelijk bij zijn eigen letter
+const TUSSEN_LETTERS := 6.0            ## minstens, als ze allemaal op een rij staan
 const BOVEN_SPRONG := 14.0             ## zo ver blijft een letter die opspringt onder de letter die boven hem hangt
 const TUSSEN_KNOPPEN := 8.0
 const ONDER_KNOP := 12.0               ## zo ver blijven de knoppen boven de balk ...
@@ -63,7 +66,7 @@ static func speel(r_: Regie, zin: String) -> void:       # static: gaat het kind
 
 static func hoog(breed: float, verhaal := 0) -> float:
 	if (verhaal if verhaal > 0 else Staat.verhaal(Staat.nu)) < 2: return HOOG
-	return HOOG_TWEE[1 if breed >= Scherm.TABLET else 0]
+	return HOOG_TWEE[0 if breed < Scherm.TABLET else 2 if breed < KLEINE_TABLET else 1]
 
 func _word_rustig() -> void:
 	if Hoofd.rust: _donker = 1.0
@@ -118,9 +121,10 @@ func _leg() -> void:
 	if r.wereld._zoom.x > 1.0: _kop = INF                    # nog van dichtbij: straks staat iedereen ergens anders
 	for n: Node2D in r.wereld.dieren().values(): _kop = minf(_kop, r.wereld.op_scherm(n.vlak().position).y)
 	var rijen: Array = Paneel.rijen().map(func(wie: Array) -> Array: return letters.filter(func(f: LetterFiguur) -> bool: return f.letter in wie)).filter(func(rij: Array) -> bool: return not rij.is_empty())
+	if rijen.size() > 1 and _naast_elkaar(rijen): rijen = [rijen[0] + rijen[1]]
 	var maten: Array = rijen.map(_rijmaat)
 	var vol: float = maten.reduce(func(som: float, m: Vector3) -> float: return som + m.z - m.y, 0.0)
-	var hoogst: float = _onder * 0.22 if rijen.size() < 2 else r.wereld.veilig().position.y + 8.0      # twee rijen mogen hoger beginnen: anders vallen ze over de dieren heen
+	var hoogst: float = _onder * 0.22 if not twee else r.wereld.veilig().position.y + 8.0      # in verhaal 2 mogen ze hoger beginnen: anders vallen ze over de dieren heen
 	var laagst := minf(_kop - 6.0, _onder - knoppen)
 	var lucht: float = clampf(laagst - hoogst - vol, TUSSEN_RIJEN[0], TUSSEN_RIJEN[1]) if rijen.size() > 1 else 0.0
 	var top := maxf(hoogst, laagst - vol - lucht)
@@ -141,6 +145,11 @@ func _leg() -> void:
 		var v := r.paneel.plaats()
 		if twee: b.position = Vector2(r.paneel.position + Vector2(v.end.x - KNOP.x * (2.0 if k == "nogeens" else 1.0) - (TUSSEN_KNOPPEN if k == "nogeens" else 0.0), v.get_center().y - KNOP.y * 0.5)).round()
 		else: b.position = Vector2(size.x * 0.5 + (-76.0 if k == "nogeens" else 12.0), _onder - KNOP.y - ONDER_KNOP)
+
+## Passen ze op een rij, met tussen elke twee letters nog wat lucht?
+func _naast_elkaar(rijen: Array) -> bool:
+	var breed: float = rijen.reduce(func(som: float, rij: Array) -> float: return som + _rijmaat(rij).x, 0.0)
+	return size.x >= Scherm.TABLET and breed + letters.size() * TUSSEN_LETTERS <= size.x - 24.0
 
 ## Van een rij letters: hoe breed ze samen zijn, en hoe ver de hoogste en de laagste boven en onder hun midden uitsteken.
 static func _rijmaat(rij: Array) -> Vector3:

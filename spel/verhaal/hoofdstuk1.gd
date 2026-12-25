@@ -121,7 +121,7 @@ func _baa() -> void:
 	r.stap("baa_gieten")
 	await r.naar_het_vlak()
 	await r.schrijf(BAA, "los", "gleuf", ["giet_hem_vol", "begin_groene_pijl"], true)
-	r.hoor("letter_baa")
+	r.eigen_geluid(BAA)                                  # "Baa is thuis": tegelijk is zijn b niet te horen
 	await r.zeg(["baa_is_thuis", "klein_is_niet_niks"])
 	await r.thuis(BAA)
 	if r.gestopt: return                                 # dan zijn de bootjes er misschien al niet meer

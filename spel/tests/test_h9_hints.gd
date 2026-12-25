@@ -39,12 +39,13 @@ func test_in_de_tuin() -> void:
 		await _stil(r, ["hint_bij_het_huis", "hint_loop_het_paadje_in"], "hint_bij_het_huis", "in de tuin")
 	await _eind()
 
-## Doet het kind bij de pet niets, dan komt Nabil toch, en mist het niets.
+## Doet het kind bij de pet, bij Yara of bij het pakje niets, dan gebeurt het toch, en mist het niets.
 func test_wie_alleen_toekijkt() -> void:
-	var r := await _na("nat")
-	await _wacht(func() -> bool: return r._wacht["wat"] == "muurtje", "daar wipt een pet")
-	await _wacht(func() -> bool: return "nabil_post" in zinnen, "Nabil komt vanzelf")
-	await _eind()
+	for q: Array in [["nat", "muurtje", "nabil_post"], ["post", "dier:yara", "yara_je_kent_me_toch"], ["kaartje", "cadeau", "noera_een_lantaarn"]]:
+		var r := await _na(q[0])
+		await _wacht(func() -> bool: return r._wacht["wat"] == q[1], "na %s wacht het verhaal op %s" % [q[0], q[1]])
+		await _wacht(func() -> bool: return q[2] in zinnen, "en %s komt vanzelf" % q[2])
+		await _eind()
 
 ## Zet het bij Yara de twee lichtjes boven, dan is dat Taa. Die zit er al bij, op de rand: hij zegt hallo, en het bordje wacht nog op Jaa.
 func test_twee_lichtjes_boven_is_taa() -> void:
@@ -69,4 +70,15 @@ func test_twee_lichtjes_boven_is_taa() -> void:
 		await _wacht(func() -> bool:
 			if is_instance_valid(r.vlak): _schrijf(r.vlak)
 			return r.is_af("yara"), "en daarna lukt het gewoon")
+	await _eind()
+
+## Komt het kaartje groot in beeld, dan staat in de ballon dat het kind mag lezen, en niet meer wat Nabil daarvoor vroeg.
+func test_bij_het_kaartje_mag_het_kind_lezen() -> void:
+	_oor = Oor.get_script()
+	Oor.set_script(load("res://tests/kind_oor.gd"))
+	Oor.antwoorden = []
+	Oor.daarna = "wacht"
+	var r := await _na("bus")
+	await _wacht(func() -> bool: return r._wacht == {"soort": "roep", "wat": "wajaaraa"}, "het kind mag lezen wat er op het kaartje staat")
+	waar("nu_jij" in zinnen and r.paneel.tekst() == Zinnen.tekst("nu_jij"), "dat staat er: %s" % r.paneel.tekst())
 	await _eind()

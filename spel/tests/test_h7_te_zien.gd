@@ -75,7 +75,7 @@ func test_het_scherm_droogvegen() -> void:
 func test_de_boom_en_het_paadje() -> void:
 	for maat in MATEN:
 		_met_microfoon("goed")
-		var r := await _na("blad", maat)
+		var r := await _na("kriebel", maat)
 		if await _wacht(func() -> bool: return r._wacht == {"soort": "tik", "wat": "moerbeiboom"} and _alles_staat_stil(), "het verhaal wacht op de boom"):
 			_niemand_ervoor("het bord van de boom", _hier(Rect2(6, 211, 41, 34)))
 			_niemand_ervoor("het bord van het bed", _hier(Rect2(116, 207, 41, 24)))

@@ -151,10 +151,7 @@ func _losse_letters(w: Scherm) -> Array:
 	return uit
 
 var _meer := 0.0                       ## zoveel kunstpixels lucht is er boven de plek te zien
-var leg_anders := Callable():          ## de film is bezig: die legt het beeld zelf. Er ligt dan geen balk, en de plek staat in het midden: dus ook geen lucht erbij
-	set(w):
-		leg_anders = w
-		if w.is_valid() and op_plek() and not paneel.visible: wereld.zet_meer(0.0)
+var leg_anders := Callable()           ## een ander legt het beeld nu zelf: de film (er ligt dan geen balk, en hij zegt hoeveel lucht er boven de plek te zien is), of de toeter
 func _leg() -> void:
 	if paneel == null or not is_instance_valid(paneel): return
 	_meer = paneel.leg_onder(wereld.size, wereld.lucht_erbij())
@@ -376,7 +373,7 @@ func _hint() -> void:
 func _wijs_aan(wat: String) -> void:
 	if not op_plek(): return
 	var m: Node2D = wereld.dier("maatje")
-	if m == null or wat == "": return
+	if m == null or wat in ["", "dier:maatje"]: return       # wacht het verhaal op een tik op haar, dan blijft ze staan waar ze staat
 	if wat.begins_with("tas:"): return _wijs_in_de_tas(m, paneel.vakje(wat.replace(":", "/")))
 	if not ":" in wat: wereld.gloei([wat])
 	var q := reis.wijsplek(wat)                              # waar ze gaat staan, en waar ze naar wijst
@@ -472,8 +469,9 @@ func _tik_eerst(px: Vector2, op_een_ding: bool) -> bool:
 		_zeg_wie(figuur.letter, figuur.doe.bind("stuiter"))
 		return true
 	if op_een_ding: return false
-	for b in bootjes:
-		if not is_instance_valid(b) or not b.vlak().has_point(px): continue
+	var geraakt := bootjes.filter(func(b: Variant) -> bool: return is_instance_valid(b) and b.vlak().has_point(px))
+	var wil := wachten.mogelijk()
+	for b: Bootje in geraakt.filter(func(b: Bootje) -> bool: return "bootje:" + b.letter in wil) + geraakt:      # ze liggen vlak naast elkaar: het bootje waar het verhaal op wacht gaat voor
 		_stil = 0.0
 		if wachten.getikt("bootje", b.letter):
 			b.hop()
@@ -758,8 +756,8 @@ func _bord_plek(klein := _klein) -> Vector3:
 	if klein: return Vector3(x, v.position.y + 4.0, clampf((_vlak_top() - v.position.y - 8.0) / bord.size.y, 0.2, 0.7))
 	return Vector3(x, roundf(v.position.y + (paneel.position.y - v.position.y) * 0.2), 1.0)
 
-## Het bord komt van de plek naar je toe; Stip gaat eronder staan, bij de groene pijl.
-func toon_bord(woord: String, standen: Array) -> void:
+## Het bord komt van de plek naar je toe; Stip gaat eronder staan, bij de groene pijl. Komt ze straks ook ergens anders te staan, dan geeft `ook` die plaatsen (x op het scherm).
+func toon_bord(woord: String, standen: Array, ook := Callable()) -> void:
 	if gestopt: return
 	_klein = false
 	plank = Plank.new()
@@ -772,7 +770,7 @@ func toon_bord(woord: String, standen: Array) -> void:
 	_leg_bord()
 	bord.zet(woord, standen)
 	_zet_hokjes(woord)
-	_ogen_vrij()
+	_ogen_vrij(ook.call() if ook.is_valid() else [])
 	bord.praat.connect(func(ja: bool) -> void:
 		_bord_praat = ja
 		if ja: Oor.stop())
@@ -806,19 +804,20 @@ func _stip_y() -> float: return roundf(minf(_bord_plek(false).y + bord.size.y + 
 ## Haar plank hangt voor de plek langs. Zit het hout voor iemands ogen, of zit zij er zelf voor waar ze het meest staat (bij de pijl, en midden onder het woord), dan hangt hij een stukje
 ## lager, of anders iets hoger. De eerste die goed is; is er geen, dan die waar het minst in de weg zit. Zoomt het beeld nog, dan is ieders gezicht straks ergens anders: dan telt alleen het
 ## hout, en blijft hij hoog. Laat het verhaal daar dus eerst op wachten (r.roep._zoom_klaar()), als er iemand vlak bij haar plank staat ...
-const LAGER: Array[float] = [0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0, 66.0, -10.0]
+const LAGER: Array[float] = [0.0, 6.0, 12.0, -12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0, 66.0]
 var _zakt := 0.0
-func _ogen_vrij() -> void:
+func _ogen_vrij(ook := []) -> void:
 	var ogen := _ogen_op_het_scherm()
 	var van := _bord_plek(false).x
-	var zoomt := absf(wereld._zoom.x - wereld._zoom.z) > 0.03
+	var stil: bool = wereld.staat_stil()
 	var minst := INF
 	var beste := 0.0
-	for lager in LAGER if not zoomt else LAGER.slice(0, 7):
+	for lager in LAGER if stil else LAGER.filter(func(q: float) -> bool: return q >= 0.0 and q <= 36.0):
 		_zakt = lager
 		var mis := 100 * int(ogen.any(func(g: Rect2) -> bool: return g.end.y > _stip_y() and g.position.y < _stip_y() + 9.0))
-		if not zoomt:
+		if stil and mis < minst:
 			mis += 10 * int(_plek_op_de_plank(van + bord.size.x - 34.0, BIJ_DE_PIJL, ogen) == INF) + 10 * int(_plek_op_de_plank(van + bord.midden(), OPZIJ, ogen) == INF)
+			for x: float in ook: mis += 10 * int(_plek_op_de_plank(x, OPZIJ, ogen) == INF)
 			for i in bord.schrift().letters.size(): mis += int(_plek_op_de_plank(van + bord._vlak(i).get_center().x, OPZIJ, ogen) == INF)
 		if mis >= minst: continue
 		minst = mis
@@ -835,9 +834,12 @@ func _op_de_plank(x: float, opzij: Array[float] = OPZIJ) -> float:
 	return hier if hier != INF else clampf(x, 30.0, wereld.size.x - 30.0)
 
 func _plek_op_de_plank(x: float, opzij: Array[float], ogen: Array) -> float:
+	var y := _stip_y() - 58.0
 	for af in opzij:
 		var hier := clampf(x + af, 30.0, wereld.size.x - 30.0)
-		if not ogen.any(func(g: Rect2) -> bool: return g.intersects(Rect2(hier - 24.0, _stip_y() - 58.0, 48.0, 58.0))): return hier
+		var vrij := true
+		for g: Rect2 in ogen: if g.intersects(Rect2(hier - 24.0, y, 48.0, 58.0)): vrij = false
+		if vrij: return hier
 	return INF
 
 func _ogen_op_het_scherm() -> Array:
@@ -1042,13 +1044,14 @@ func einde_film() -> void:
 	paneel.show()
 	_leg()
 
-## De balk schuift van onderen in beeld.
-func paneel_komt() -> void:
+## De balk schuift van onderen in beeld. `van` = zoveel kunstpixels lucht was er boven de plek te zien toen er nog geen balk lag (de film); `mee`: f(lucht), voor wat er meeschuift.
+func paneel_komt(van := 0.0, mee := Callable()) -> void:
 	if not op_plek() or Hoofd.rust: return
 	var y := paneel.position.y
 	var schuif := func(d: float) -> void:
 		paneel.position.y = lerpf(wereld.size.y, y, d)
-		wereld.zet_meer(_meer * d)                       # en op een lange telefoon komt er lucht bij: de film stond in het midden, en zo zakt de plek in een beweging naar haar plaats
+		wereld.zet_meer(lerpf(van, _meer, d))            # de film had het hele scherm: zo schuift de plek in een beweging naar haar plaats
+		if mee.is_valid(): mee.call(lerpf(van, _meer, d))
 		wereld.zet_vrij(paneel.position.y)               # op een tablet past er minder boven de balk: dan schuift het beeld mee
 	schuif.call(0.0)
 	paneel.create_tween().tween_method(schuif, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

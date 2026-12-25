@@ -128,7 +128,15 @@ func _boven_de_rand(r: Regie) -> Rect2:
 
 func _op_scherm(r: Regie, px: Rect2) -> Rect2: return Rect2(r.wereld.op_scherm(px.position), px.size * r.wereld.maat())
 
-func _stil(r: Regie) -> void: await _wacht(func() -> bool: return absf(r.wereld._zoom.x - r.wereld._zoom.z) < 0.01 and not r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt()), "alles staat stil")
+func _stil(r: Regie) -> void: await _wacht(func() -> bool: return _beeld_ligt_stil(r.wereld) and not r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt()), "alles staat stil")
+
+## Een punt op de gekko waar niemand voor staat. Stip staat er soms met een oor half voor, en een tik op haar geeft een hint.
+func _op_de_gekko(r: Regie) -> Vector2:
+	var vak: Rect2 = r.wereld.get_global_transform() * (r.wereld.vlakken()["ding:gekko"] as Rect2)
+	for y in 5: for x in 5:
+		var p := vak.position + vak.size * Vector2(0.1 + 0.2 * x, 0.1 + 0.2 * y)
+		if not ["speler", "maatje"].any(func(wie: String) -> bool: return _op_scherm(r, r.wereld.dier(wie).vlak()).has_point(p)): return p
+	return vak.get_center()
 
 ## Plof, plof, en dan wipt er een pet boven het muurtje. Hij is er pas half, tot het kind erop tikt: dan komt Nabil eronder vandaan. De gekko zit daar vlak onder; wie die raakt bedoelt de pet.
 func test_wie_staat_daar() -> void:
@@ -148,8 +156,12 @@ func test_wie_staat_daar() -> void:
 			waar(hoogte[0] > 8.0 and hoogte[1] < 17.0, "%s: je ziet alleen zijn pet en zijn oren: %s" % [q[0], hoogte])
 			waar(Rect2(0, 0, r.wereld.size.x, r.paneel.position.y).encloses(pet), "%s: en die is in beeld: %s" % [q[0], pet])
 			for wie: String in ["speler", "maatje"]: waar(not _op_scherm(r, r.wereld.dier(wie).vlak().grow(-3.0)).intersects(pet), "%s: %s staat er niet voor" % [q[0], wie])
-			_tik_op(q[1])
 			var begon := tijd
+			for keer in 3:                                       # schuift het beeld net nog een stukje, dan tikt een kind nog eens
+				if q[1] == "gekko": _tik(_op_de_gekko(r))
+				else: _tik_op(q[1])
+				await _s(1.0)
+				if r._wacht != {"soort": "tik", "wat": "rand"}: break
 			if await _wacht(func() -> bool: return r._spreekt == "nabil_dat_bord", "Nabil vertelt"):
 				waar(tijd - begon < 9.0, "%s: meteen, en niet pas omdat het kind niets deed: na %.0f tellen" % [q[0], tijd - begon])
 				waar(_boven_de_rand(r).size.y > 28.0 * r.wereld.maat(), "%s: nu zie je zijn ogen" % q[0])
@@ -176,7 +188,8 @@ func test_het_briefje_ligt_er() -> void:
 
 ## Eerst kijkt iedereen naar Nabil, en als Baba iets zegt naar Baba. Ook 's nachts op de kade.
 func test_iedereen_kijkt_naar_wie_er_praat() -> void:
-	for q: Array in [["rana_slaapt", "baba_van_mijn_leerling", ["speler", "maatje"]], ["poort", "baba_ook_een_bord", ["speler", "maatje", "nabil"]]]:
+	for q: Array in [["rana_slaapt", "baba_van_mijn_leerling", ["speler", "maatje"]], ["poort", "baba_ook_een_bord", ["speler", "maatje", "nabil"]],
+			["poort", "goedenacht_baba", ["speler", "maatje", "nabil"]]]:
 		var r := await _na(q[0])
 		if q[0] == "rana_slaapt": await _tikt("rand")
 		var fout_ := {}
@@ -188,6 +201,24 @@ func test_iedereen_kijkt_naar_wie_er_praat() -> void:
 					if n.kijkt != (0 if hij.x > n.voet().x else 3): fout_[id] = n.kijkt
 			return r._wacht["soort"] == "tik" or r._stap == "klaar", "Baba is uitgepraat")
 		gelijk([fout_, q[1] in zinnen], [{}, true], "na %s kijkt iedereen naar Baba, met zijn gezicht naar ons" % q[0])
+		await _eind()
+
+## Twee keer zegt Baba hier iets in het Arabisch dat het kind nog niet kent: wie is dat? en welterusten. Meteen daarna zegt Stip iets waaruit blijkt wat het is. In de ballon staat hoe je het zegt, met
+## zijn kop ernaast. Bij welterusten zwaait hij erbij, en pas als Stip goedenacht heeft gezegd gaan jullie liggen.
+func test_wat_baba_in_het_arabisch_zegt() -> void:
+	for q: Array in [["rana_slaapt", "groet:baba:man_hoewa", "wie_staat_daar", "man hoewa?"], ["poort", "groet:baba:toesbihoena_alaa_chajr", "goedenacht_baba", "toesbihoena 'alaa chajr"]]:
+		var r := await _na(q[0])
+		var ballon := {}
+		var doet := {}
+		await _wacht(func() -> bool:
+			if r._spreekt == q[1]:
+				ballon[[r.paneel.hoofd.wie, r.paneel.tekst()]] = true
+				doet[r.wereld.dier("baba").beeld().trim_suffix("A").trim_suffix("B")] = true
+			if r._spreekt == q[2]: for id: String in ["speler", "maatje"]: doet[id + " " + r.wereld.dier(id).houding] = true
+			return zinnen.has(q[2]) and r._spreekt == "", "Stip zegt er iets bij")
+		gelijk(ballon.keys(), [["baba", q[3]]], "%s: zo zeg je het, met de kop van Baba ernaast" % q[1])
+		gelijk(zinnen.slice(zinnen.find(q[1]), zinnen.find(q[1]) + 2), [q[1], q[2]], "%s: en dan Stip, meteen erna" % q[1])
+		if q[0] == "poort": waar(doet.has("wuif") and not doet.keys().any(func(d: String) -> bool: return d.ends_with(" slaapt")), "hij zwaait, en jullie slapen dan nog niet: %s" % [doet.keys()])
 		await _eind()
 
 ## Dank je wel: Nabil knikt, met zijn bord, en daarna hangt alles weer waar het hing. Wat hij zei vertelt Stip aan jou.

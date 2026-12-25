@@ -300,7 +300,8 @@ func _letter(v: TekenVlak, i: int, hulp: String, streepje: String, zinnen: Array
 	var heeft := v.bord.heeft_streepje(i)
 	await _landt(v, i, "kaal" if heeft else "goud")
 	if _is_weg(v): return false
-	r.hoor("letter_" + wie)
+	if heeft: r.hoor("letter_" + wie)
+	else: _wijsje_erna(wie)                                      # zo meteen zegt het bord al wat er staat
 	if v.kwast.is_empty(): _geef_thee(i)                         # met de kwast staat er alleen wat het kind zelf schreef
 	if heeft and streepje == "":
 		r.bord.zet_letter(i, "goud")
@@ -310,6 +311,11 @@ func _letter(v: TekenVlak, i: int, hulp: String, streepje: String, zinnen: Array
 	if _al_lang(i, streepje): await zeg_stuk(_hokje(i))
 	else: await r.klank("klank_" + wie)
 	return not r.gestopt
+
+## Het wijsje van een letter terwijl het bord iets zegt: een tiende tel later. De eerste klank van een stukje is zacht ("daa"), en daar gaat het juist om.
+func _wijsje_erna(wie: String) -> void:
+	await r.pauze(Geluid.KLINKER_S)
+	r.hoor("letter_" + wie)
 
 ## Houdt letter i de volgende nooit vast (Alif, Raa), dan heeft hij een glas thee: op het bord dat er hangt, en op dat onder de hand.
 func _geef_thee(i: int) -> void:
@@ -752,8 +758,8 @@ func _kruipt_erachter(v: TekenVlak, lange: String) -> void:
 	if r.gestopt or not is_instance_valid(v) or v.bord == null: return
 	v.bord.zet_letter(1, "goud")
 	v.pakt_een_hand(1)
-	r.hoor("letter_" + lange)
-	await r.pauze(0.35)
+	r.hoor("letter_" + lange, -4.0)                         # zacht, en dan even rust: meteen erna zegt de toeter het, en onder het gezoem van Waaw was de b van "boe" niet te horen
+	await r.pauze(0.55)
 
 ## Een glas thee naast de letter die net op het tekenvlak goud werd: hij houdt de volgende niet vast. Het gaat met de letter mee weg.
 func glas_thee() -> void:

@@ -5,7 +5,7 @@ const DINGEN := ["toren", "zwerm", "kasraam", "tuindeur", "tuindeurbord", "tak",
 const BEELDJES := ["kasraam#wit", "kasraam#schaduw0", "kasraam#schaduw1", "tuindeur#dicht", "tuindeur#rammel", "tuindeur#kier", "tuindeur#open", "tuindeurbord", "tuindeurbord#licht", "tak#0", "tak#wiebel0", "tak#wiebel1", "tak#zonder",
 	"bes", "karretje", "toeter#0", "toeter#stoot0", "toeter#stoot1", "leitje", "toren#schildpad", "toren#duikt", "toren#0", "toren#knipper", "kleintje#0", "kleintje#krul0", "kleintje#krul1"]
 const STRAKS := ["bes", "kleintje"]                      ## die zijn er pas als het verhaal ze neerzet
-const STAAN := ["speler", "maatje", "kade", "tuin", "kasraam", "tak", "tuindeur", "toeter", "noera_muur", "yara_muur", "rana_muur", "rana_karretje", "rana_deur", "tuinman", "stip_kasraam", "stip_tak", "stip_tuindeur", "stip_toeter", "stip_kade"]
+const STAAN := ["speler", "maatje", "kade", "tuin", "kasraam", "tak", "tuindeur", "toeter", "noera_muur", "yara_muur", "rana_muur", "rana_karretje", "rana_toeter", "rana_deur", "tuinman", "stip_kasraam", "stip_tak", "stip_tuindeur", "stip_karretje", "stip_toeter", "stip_kade"]
 const ERACHTER := ["rana_karretje"]                      ## hier hoort iemand half achter iets te staan
 const MATEN: Array[Vector2i] = [Vector2i(360, 640), Vector2i(390, 844), Vector2i(480, 640), Vector2i(768, 1024)]
 
@@ -232,6 +232,26 @@ func test_in_beeld() -> void:
 			w.van_dichtbij(1.0)
 			w._zoom.x = 1.0
 		ruim_op()
+
+## Is het beeld al dichtbij en gaat het naar een ander stuk, dan schuift het: opzij, en ook omhoog of omlaag. Omhoog versprong het in een keer.
+func test_van_het_ene_stuk_naar_het_andere() -> void:
+	var w := await _wereld()
+	Hoofd.rust = false
+	w.van_dichtbij(2.0, 140.0, 40.0)
+	w.van_dichtbij(1.5, 150.0, 100.0)
+	await beelden()
+	waar(w._zoom_op < 60.0 and w._zoom.y < 144.0, "het is nog onderweg: %s, %s" % [w._zoom_op, w._zoom.y])
+	for i in 400:
+		await beelden()
+		if w._zoom_op == 100.0 and w._zoom.y == 150.0: break
+	gelijk([w._zoom_op, w._zoom.y, w._zoom.z], [100.0, 150.0, 1.5], "en dan is het er")
+	w._zoom.x = 1.5
+	w.van_dichtbij(1.0)
+	w.van_dichtbij(2.0, 140.0, 40.0)
+	await beelden()
+	waar(w._zoom_op > 60.0, "ook als het beeld net weer gewoon werd: %s" % w._zoom_op)
+	Hoofd.rust = true
+	ruim_op()
 
 func test_grapjes() -> void:
 	var w := await _wereld()

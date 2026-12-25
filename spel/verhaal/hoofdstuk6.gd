@@ -8,15 +8,18 @@ const WAAW := "waaw"
 const WOORD := "toet"
 ## Zo liggen ze aan de kade. Van rechts naar links lees je dan Raa, Alif, Noen, Baa: dat is geen woord, ook niet als er nog maar een paar binnen zijn (test_h6_borden.gd).
 const LIGT := {"alif": 0, "baa": 1, "raa": 2, "noen": 3}
-const LADING := {"noen": "zusjes", "raa": "bankje"}      ## die twee voeren weer uit, en wachten nu op zee
+const LADING := {"noen": "zusjes", "raa": "doek"}        ## die twee voeren weer uit, en wachten nu op zee. Onder het doek ligt het bankje: dat trekt het kind er zelf af (_doek)
 const DRIE: Array[String] = ["rana", "noera", "yara"]
-## Waar jullie staan als de tuindeur opengaat, in kunstpixels van de heuvel: vlak ervoor, en niet voor de tuinman met zijn glazen.
-const VOOR_DE_DEUR := {"speler": Vector2(94, 316), "maatje": Vector2(138, 318)}
+## Waar jullie staan als de tuindeur opengaat, in kunstpixels van de heuvel: vlak ervoor, en niet voor de tuinman met zijn glazen. Stip zo ver van jou dat haar staart net niet tegen je aan
+## hangt: anders draait ze steeds om en om.
+const VOOR_DE_DEUR := {"speler": Vector2(94, 316), "maatje": Vector2(145, 318)}
 ## Van dichtbij: [keer, x in het midden, en hoeveel er boven uit beeld schuift], eerst op een telefoon en dan op een tablet.
 const BIJ_DE_ZUSJES := [[2.0, 150.0, 110.0], [2.0, 150.0, 122.0]]      ## op de kade: zo zie je wie de gele strik heeft, en wie de blauwe
-const BIJ_DE_DEUR := [[1.5, 84.0, 222.0], [1.5, 84.0, 214.0]]        ## op de heuvel: de tuinman met zijn glazen, de zusjes, en jullie
+const BIJ_DE_BOTEN := [[1.5, 180.0, 84.0], [1.0, 180.0, 0.0]]        ## en zo zie je op een telefoon wat er aan dek ligt: de koffer, of het doek waar iets onder zit. Op een tablet is het zo al groot
+const BIJ_DE_DEUR := [[1.5, 84.0, 222.0], [1.25, 84.0, 264.0]]      ## op de heuvel: het bord met wat het kind net schreef, de tuinman met zijn glazen, de zusjes, en jullie
 const RAAM := Vector2(138, 204)        ## daar kijken ze naar: het raam van de kas ...
-const DEUR := Vector2(42, 230)         ## ... en de deur
+const DEUR := Vector2(42, 230)         ## ... de deur ...
+const KARRETJE := Vector2(202, 290)    ## ... en het karretje van de toeter
 const KRING := {"midden": Vector2(130, 273), "ver": Vector2(26, 8), "s": 1.7}      ## hier dansen de zusjes om elkaar heen, in kunstpixels
 const IN_DE_KRING := {"noera": PI, "yara": PI * 0.5, "rana": 0.0}      ## zo staan ze al bij de muur, van links naar rechts
 const ZIJN_GLAS := Vector2(29, -18)    ## het glas dat de tuinman je voorhoudt, vanaf zijn voet ...
@@ -37,9 +40,12 @@ func speel(regie: Regie) -> void:
 	var alles := [
 		r.taak("boot_1", "kade", "vanzelf", _boot_1),
 		r.taak("koffer", "kade", ["bootje:noen", "dier:yara", "dier:noera"], _koffer).na("boot_1").zegt("yara_onze_koffer").tenzij(func() -> bool: return not r.is_af("noen")).anders_vanzelf(),
-		r.taak("boot_2", "kade", "vanzelf", _boot_2).na(["boot_1", "koffer"]),
-		r.taak("hut", "kade", "vanzelf", _hut).na(["boot_2", "koffer"]),
-		r.taak("rana", "heuvel", "vanzelf", _rana).na("hut"),
+		r.taak("doek", "kade", "bootje:raa", _doek).na("boot_1").zegt("wat_zit_eronder").tenzij(func() -> bool: return not r.is_af("raa") or r.is_af("hut")).anders_vanzelf(),
+		r.taak("boot_2", "kade", "vanzelf", _boot_2).na(["boot_1", "koffer", "doek"]),
+		r.taak("hut", "kade", "vanzelf", _hut).na(["boot_2", "koffer", "doek"]),
+		r.taak("staart", "heuvel", "vanzelf", _staart).na("hut").tenzij(func() -> bool: return r.is_af("rana")),
+		r.taak("karretje", "heuvel", ["tik:karretje", "dier:rana", "tik:toeter", "tik:leitje"], _karretje).na("staart").zegt("wie_staat_daar").tenzij(func() -> bool: return r.is_af("rana")).gloeit().anders_vanzelf(),
+		r.taak("rana", "heuvel", "vanzelf", _rana).na("karretje"),
 		r.taak("raam", "heuvel", "tik:kasraam", _raam, ["hint_bij_de_tuinmuur", "hint_witte_raam"]).na("rana").zegt("veeg_het_raam").gloeit(),
 		r.taak("tak", "heuvel", "tik:tak", _tak, ["hint_omhoog", "hint_tak_met_bessen"]).na("rana").zegt("iemand_in_die_bes"),
 		r.taak("toeter", "heuvel", "vanzelf", _toeter).na(["raam", "tak"]),
@@ -69,8 +75,9 @@ func _kade() -> void:
 		r.grapjes["krukbord"] = _jouw_bord
 	for l: String in LIGT:
 		if not LADING.has(l): r.reis.haven.binnen["kade/" + l] = {"nr": LIGT[l], "lading": "leeg"}
-		r.zet_bootje(l, LADING.get(l, "leeg"), LIGT[l], l == "raa")
+		r.zet_bootje(l, LADING.get(l, "leeg"), LIGT[l], false)
 	if r.van_voren(): for id: String in ["speler", "maatje"]: _dier(id).houding = "slaapt"      # gisteravond vielen jullie hier in slaap
+	for q: Array in [["noen", "koffer"], ["raa", "doek"]]: if r.is_af(q[0]) and not r.is_af(q[1]): _van_dichtbij(BIJ_DE_BOTEN, true)      # wie hier terugkomt ziet ook meteen wat er aan dek ligt
 	_lonk()
 
 func _heuvel() -> void:
@@ -84,9 +91,11 @@ func _heuvel() -> void:
 	var w := r.wereld
 	var hier := Platen.van_plek(w.plek, VOOR_DE_DEUR["speler"])
 	for d: String in ["tuindeur", "tuindeurbord"]: w.sta_bij(d, hier)
+	for d: String in ["karretje", "leitje"]: w.sta_bij(d, w.staplek("toeter"))
 	w.plek = w.plek.merged({"bij": w.plek.get("bij", {}).merged({"tuinman": [hier.x, hier.y]}, true)}, true)
 	if r.is_af("open") and not r.is_af("thee"): _van_dichtbij(BIJ_DE_DEUR, true)
 	if Hoofd.klaar_voor != 6 and not Hoofd.rust and not r.is_af("raam"): _zet_het_raam_klaar()
+	_gluurt()
 
 ## Kwam het kind hier langs een raampje op het beginscherm, dan is er niets vast klaargezet (vooruit(), onderaan). Het raam vol damp is het zwaarst: op een trage telefoon stond het beeld
 ## daar ruim een tel stil. Dat gaat dan nu alsnog, achter het dichte doek.
@@ -158,17 +167,28 @@ func _bes() -> void:
 		_doe("maatje", "blij", 700)
 	_valt = false
 
-## Een bootje kan niet gloeien. Wacht het verhaal op de koffer aan dek, dan springt het af en toe op, en Yara ook.
+## Een bootje kan niet gloeien. Wacht het verhaal op de koffer aan dek, of op wat er onder het doek zit, dan springt het af en toe op, en Yara ook.
 func _lonk() -> void:
 	var w := r.wereld
 	while _hier(w):
 		await r.pauze(1.5)
-		if not _hier(w) or not r.wachten.wacht_nu or r.bezig() or r._wacht["wat"] != "bootje:noen": continue
-		var b := _boot("noen")
+		if not _hier(w) or not r.wachten.wacht_nu or r.bezig() or not str(r._wacht["wat"]).begins_with("bootje:"): continue
+		var b := _boot(str(r._wacht["wat"]).get_slice(":", 1))
 		if b == null: continue
 		b.hop()
 		_doe("yara", "juich", 700)
 		for i in 3: w.deeltjes().glans((b.dek() + Vector2(randf_range(-10.0, 10.0), randf_range(-8.0, 4.0))).round(), i * 0.2)
+
+## Rana zit achter het karretje, en denkt dat niemand haar ziet: haar staart steekt eruit, en kwispelt. Af en toe giechelt ze.
+func _gluurt() -> void:
+	var w := r.wereld
+	var keer := 0
+	while _hier(w) and not r.is_af("karretje") and not r.is_af("rana"):
+		await r.pauze(1.4)
+		if not _hier(w) or not r.wachten.wacht_nu or r._wacht["wat"] != "karretje": continue
+		_doe("rana", "kwispel", 900)
+		keer += 1
+		if keer % 3 == 0 and not r.bezig(): r.hoor("giechel", -9.0)
 
 # ------------------------------------------------------------------ hulpjes
 
@@ -238,9 +258,10 @@ func _van_dichtbij(waar: Array, meteen := false) -> void:
 
 # ------------------------------------------------------------------ op de kade: 1 tot en met 4
 
-## De meeuw roept: het is ochtend. Stip is meteen wakker, want vandaag komen de zusjes.
+## De meeuw roept: het is ochtend. Stip is meteen wakker, want vandaag komen de zusjes. Nabil zegt goedemorgen; wie later terugkomt in het spel sliep hier niet, en hoort dat ook niet.
 func _boot_1() -> void:
-	if _dier("maatje") != null and _dier("maatje").houding == "slaapt":
+	var sliep: bool = _dier("maatje") != null and _dier("maatje").houding == "slaapt"
+	if sliep:
 		await r.pauze(0.7)
 		r.grapje("meeuw")
 		await r.pauze(0.5)
@@ -250,7 +271,12 @@ func _boot_1() -> void:
 		await r.pauze(0.6)
 		if _dier("speler") != null and _dier("speler").houding == "slaapt": _dier("speler").houding = ""
 	wakker.call()
-	await r.zeg("zusjes_komen_vandaag")
+	if sliep:
+		await r.pauze(0.7)
+		_kijk_naar("nabil")
+		await r.groet("nabil", "sabaahoe_l_chajr")
+		await r.zeg("goedemorgen_nabil")
+	await _zeg("zusjes_komen_vandaag")
 	_kijk(Vector2(200, 100))
 	r.zoom("zee")
 	await r.zeg("zie_je_die_bootjes")
@@ -258,6 +284,7 @@ func _boot_1() -> void:
 
 func _boot_2() -> void:
 	if LADING.keys().all(r.is_af): return                    # het kind ging net weg toen het laatste binnen was
+	_op_je_plek()
 	r.zoom("zee")
 	await r.zeg("daar_wacht_er_nog_een")
 	await _roep()
@@ -268,14 +295,26 @@ func _roep() -> void:
 	if over.is_empty(): return
 	var l := await r.roep_bootjes(over)
 	if l == "": return
+	_op_je_plek()
+	_vaart_mee()
 	var b := await r.vaart_binnen(l, LIGT[l], 2.8)
-	r.zoom("")
 	if r.gestopt or not is_instance_valid(b): return
 	r.kijk_naar_ons()
 	if l == "noen": await _zusjes(b)
-	else: await _bankje(b)
+	_van_dichtbij(BIJ_DE_BOTEN)
+	await r.pauze(0.3)
+	if r.gestopt: return
 	r.af(l)
-	if l == "noen": r.zeg("yara_onze_koffer")               # ze vraagt het nog als het kind er al op mag tikken
+	r.zeg("yara_onze_koffer" if l == "noen" else "wat_zit_eronder")      # dat klinkt nog als het kind er al op mag tikken
+
+## Jij en Stip gaan weer op jullie eigen plek staan. Tikte het kind op de poort, dan liepen jullie daarheen, en dan sprongen de zusjes vlak voor jullie neus aan wal.
+func _op_je_plek() -> void: for id: String in ["speler", "maatje"]: if _dier(id) != null: r.loop(id, id)
+
+## Vaart het bootje binnen, dan gaat het beeld mee naar de kade, tot daar waar je ziet wat er aan dek ligt.
+func _vaart_mee() -> void:
+	var w := r.wereld
+	while _hier(w) and w._zoom.z > 1.0: await r.get_tree().process_frame
+	if _hier(w): _van_dichtbij(BIJ_DE_BOTEN)
 
 ## 2. Ze springen aan wal.
 func _zusjes(b: Bootje) -> void:
@@ -288,19 +327,29 @@ func _zusjes(b: Bootje) -> void:
 	_van_dichtbij(BIJ_DE_ZUSJES)
 	await r.groet("zusjes", "marhaban")
 	await _zeg(["noera_ik_ben_noera", "yara_ik_ben_yara", "noera_bij_oma"])
-	r.zoom("")
-	await _zeg("nabil_baba_komt_vanavond")
 
 func _koffer() -> void:
 	var b := _boot("noen")
 	if b == null: return
 	b.hop()
+	r.zoom("")
 	await r.uitladen(b)
 	await r.tot(func() -> bool: return r._spreekt != "yara_onze_koffer", 4.0)      # wie vlug tikt hoort haar nog uitpraten, en ziet haar ook
 	_doe("yara", "juich", 700)
+	await _zeg("nabil_baba_komt_vanavond")
 
-## 3. Onder het doek: een bankje. Het blijft zolang bij Nabil.
-func _bankje(b: Bootje) -> void:
+## 3. Het kind trekt het doek eraf. Eronder ligt een bankje, en dat blijft zolang bij Nabil.
+func _doek() -> void:
+	var b := _boot("raa")
+	if b == null or b.lading == "leeg": return
+	r.zoom("")
+	_op_je_plek()                                            # stond je bij Nabil, dan komt het bankje op jouw plek neer
+	r.hoor("doek")
+	b.lading = "bankje"
+	b.hop()
+	r.wereld.deeltjes().strooi("ster", b.dek(), 8, 12.0)
+	await r.pauze(0.7)                                       # eerst zie je op de boot wat het is
+	if r.gestopt or not is_instance_valid(b): return
 	await r.uitladen(b, "bankje")
 	_doe("nabil", "schrik", 500)
 	for id: String in ["speler", "maatje"]: _doe(id, "schrik", 400)
@@ -327,10 +376,18 @@ func _hut() -> void:
 
 # ------------------------------------------------------------------ op de heuvel: 1 en 2, Rana
 
+## Er steekt een staart achter het karretje uit. Wie dat is mag het kind zelf uitzoeken.
+func _staart() -> void:
+	r.kijk_naar("karretje")
+	_kijk(KARRETJE, ["noera", "yara"])
+	await r.pauze(0.3)
+	r.zeg("wie_staat_daar")                                  # het kind mag al tikken
+
+func _karretje() -> void:
+	await r.springt("rana", "karretje", "rana_muur")
+
 func _rana() -> void:
 	r.kijk_naar_ons()
-	await r.pauze(0.5)
-	await r.springt("rana", "karretje", "rana_muur")
 	for id: String in ["noera", "yara", "speler", "maatje"]: _doe(id, "schrik", 450)
 	await r.groet("rana", "anaa_hoenaa")
 	await _dansen()
@@ -453,7 +510,7 @@ func _tak() -> void:
 # ------------------------------------------------------------------ 7: de toeter
 
 func _toeter() -> void:
-	await r.springt("rana", "rana", "rana_karretje")         # ze knijpt in de bal
+	await r.springt("rana", "rana", "rana_toeter")           # ze staat naast de bal, en knijpt erin
 	r.grapje("toeter")
 	await r.pauze(0.6)
 	r.toeter("baa", false, "krul")
@@ -463,6 +520,7 @@ func _toeter() -> void:
 	var van: Vector2 = r.wereld.ding_px("kleintje")
 	r.toon_ding("kleintje", false)
 	await r.kleintje(van, r.toeter_in_beeld(), true)
+	_schrikt_van_boe()
 	if not await r.toeter_streepje("gleuf", ["kleintje_krult_zich_op"]): return
 	await r.zeg("boe_kort")
 	if not await r.toeter_lang(): return
@@ -474,16 +532,28 @@ func _toeter() -> void:
 	r.toeter_weg()
 	if r.gestopt: return
 	r.beeld("kleintje", "kleintje#0")
-	await r.springt("rana", "karretje", "rana_muur")
+	_ga_staan(VOOR_DE_DEUR)                                  # vast bij de deur, naast elkaar: Stip stond er straks achter jou
+	await r.springt("rana", "rana", "rana_muur")
+	await r.tot(func() -> bool: return not r.op_plek() or not ["speler", "maatje"].any(func(id: String) -> bool: return _dier(id) != null and _dier(id).loopt()), 2.0)
 	_nu_de_deur()
 	r.kijk_naar("tuindeur")
 	_kijk(DEUR, DRIE)
 	r.zeg("nu_de_deur")
 
+## Boe! Iedereen springt omhoog. De toeter staat voor de dieren: daarom springt ook wat je ernaast ziet, de kop van Stip en alles op je tas.
+func _schrikt_van_boe() -> void:
+	if not await r.tot(func() -> bool: return r._spreekt == "stuk_boe" or r._stap != "toeter") or r._spreekt != "stuk_boe": return
+	r.paneel.hoofd.hop(12.0)
+	for wat: String in Staat.gegevens["thuis"].map(func(l: String) -> String: return "speld/" + l) + Staat.tas.map(func(d: String) -> String: return "tas/" + d): r.paneel.hup(wat)
+	if r.op_plek(): for id: String in r.wereld.dieren(): if not _dier(id).loopt(): _dier(id).opdracht("spring", true)
+
 # ------------------------------------------------------------------ 8: het bord van de deur
 
 func _deur() -> void:
 	r.toeter_weg()                                           # het kind speelde er nog op, en tikte ernaast
+	r.hoor("klop")                                           # je klopt aan: zo doet een tik meteen iets, ook als Stip nog praat
+	r.kijk_naar("tuindeur")
+	_ga("maatje", VOOR_DE_DEUR["maatje"])                    # kwam het kind net terug in het spel, dan staat ze waar jij nu bent
 	await r.fluister(WOORD, "tuindeur")
 
 ## Elke letter die er staat is bewaard: wie wegging gaat daar verder.
@@ -494,7 +564,7 @@ func _bord() -> void:
 	if await r.lees(WOORD, false) == "": return
 	if is_instance_valid(r.bord): r.bord.toon_plaatje("moerbeien")      # die blijft hangen tot Stip zegt wat het is
 	await r.zeg("toet_moerbeien")
-	await _zeg("rana_ik_dacht_een_toeter")
+	await r.zeg("rana_ik_dacht_een_toeter")                  # en iedereen blijft naar de deur kijken: draait het konijn zich om, dan hangt haar plank voor zijn ogen
 	if r.gestopt: return
 	r.sluit_bord()
 	r.wakker("tuindeur")
@@ -516,8 +586,11 @@ func _open() -> void:
 	_kijk(DEUR, ["speler", "maatje"] + DRIE)
 	await r.pauze(0.5)
 	r.hoor("glazen", -4.0)
-	await r.groet("tuinman", "ahlan_wasahlan")
-	await r.zeg("welkom_zegt_hij")
+	# hij verwachtte er een, en er staan er vijf. Zonder naam krijg je hier geen water: eerst een naam dus, en dan ben je welkom
+	await r.zeg(["groet:tuinman:man_antoem", "wie_zijn_jullie_vraagt_hij"])
+	for q: Array in [["rana", "anaa_ranaa"], ["tuinman", "ahlan_wasahlan"]]:
+		_kijk_naar(q[0])
+		await r.groet(q[0], q[1])
 	if r.gestopt: return
 	Platen.ding("tuin", "glas#vol")                          # vast klaar: het komt van de volgende plek
 	r.houding("tuinman", "wijs")                             # hij houdt je er een voor
@@ -525,11 +598,11 @@ func _open() -> void:
 
 ## Het tweede glas is voor jou: het kind pakt het aan, en jullie drinken samen.
 func _thee() -> void:
-	await r.tot(func() -> bool: return r._spreekt != "tuinman_bezoek", 4.0)
 	var t := _dier("tuinman")
 	var jij := _dier("speler")
 	if t == null or jij == null: return
 	var van: Vector2 = t.voet() + ZIJN_GLAS
+	_ga("maatje", VOOR_DE_DEUR["maatje"])                    # tikte het kind eerst nog op een ander, dan stond ze anders voor jouw neus
 	r.zet("tuinman", "", {"plaat": "tuinman", "houding": ""})
 	await r.wereld.loop("speler", Platen.van_plek(r.wereld.plek, VOOR_DE_DEUR["speler"]))
 	if not r.op_plek(): return
@@ -537,6 +610,7 @@ func _thee() -> void:
 	var glas := _glas(van)
 	r.hoor("zwiep", -6.0)
 	await _glas_vliegt(glas, jij.voet() + JOUW_GLAS)
+	await r.tot(func() -> bool: return r._spreekt != "tuinman_bezoek", 4.0)      # wie vlug tikt heeft zijn glas al, en hoort hem nog uitpraten
 	r.hoor("glazen")
 	_sta("tuinman", "hapA")
 	await r.pauze(0.5)

@@ -19,7 +19,7 @@ func test_vuur_of_licht() -> void:
 	await _eind()
 
 func test_een_letter_uit_het_hoofd() -> void:
-	var r := await _na("lantaarn")
+	var r := await _na("vuurtje")
 	if await _tot("lucht_taa", "schrijf") and await _uitgepraat():
 		zinnen.clear()
 		await _twee_hints("hint_op_je_tas", "hint_tik_op_de_letter")
@@ -76,9 +76,9 @@ func test_het_briefje() -> void:
 		gelijk(zinnen.slice(0, 3), ["hint_op_je_tas", "hint_daar_gloeit_iets", "er_gloeit_iets"], "op je tas, daar gloeit iets, en dan zegt Stip het nog eens")
 	await _eind()
 
-## Bij het vuurtje, de luiken en de toeter tikt het kind zelf. Doet het niets, dan wijst Stip het aan, en even later gebeurt het toch.
+## Bij het vuurtje (twee keer), de luiken (ook twee keer) en de toeter tikt het kind zelf. Doet het niets, dan wijst Stip het aan, en even later gebeurt het toch.
 func test_wie_niets_doet() -> void:
-	for q: Array in [["gapen", "kring", "vuur_uit"], ["vuur_uit", "luiken", "luiken"], ["rie", "toeter", "baba"]]:
+	for q: Array in [["lantaarn", "kring", "vuurtje"], ["gapen", "kring", "vuur_uit"], ["vuur_uit", "luiken", "luiken"], ["rie", "toeter", "baba"], ["baba", "luiken", "welterusten"]]:
 		var r := await _na(q[0])
 		if await _wacht(func() -> bool: return r._wacht["wat"] == q[1] and not r.bezig(), "het verhaal wacht op %s" % q[1]):
 			await _uitgepraat()

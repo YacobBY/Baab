@@ -6,7 +6,7 @@ func _ochtend(r: Regie, wat: String) -> void:
 	gelijk([r.nummer, r.reis.plek, r.avond], [6, "kade", false], wat + ": het is ochtend op de kade")
 	gelijk([r.wereld.dier("speler").houding, r.wereld.dier("maatje").houding], ["slaapt", "slaapt"], wat + ": jullie slapen nog")
 	gelijk([r.wereld.ding("poort")["naam"], r.wereld.dier("nabil").plaat, r.wereld.ding("pet")["s"].visible], ["poort#open", "nabil@kruk", false], wat + ": de poort is open, en Nabil zit op zijn kruk met zijn pet op")
-	gelijk(r.bootjes.map(func(b: Bootje) -> Array: return [b.letter, b.lading, b.wakker, b.position.y < 115.0]), [["alif", "leeg", true, false], ["baa", "leeg", true, false], ["raa", "bankje", true, true], ["noen", "zusjes", true, true]], wat + ": twee bootjes aan de kade en twee op zee")
+	gelijk(r.bootjes.map(func(b: Bootje) -> Array: return [b.letter, b.lading, b.wakker, b.position.y < 115.0]), [["alif", "leeg", true, false], ["baa", "leeg", true, false], ["raa", "doek", true, true], ["noen", "zusjes", true, true]], wat + ": twee bootjes aan de kade en twee op zee")
 	gelijk([Staat.tas, Staat.gegevens["thuis"]], [["kwast", "briefje"], ["baa", "alif", "noen", "raa"]], wat + ": in de tas zitten de kwast en het briefje, en vier letters zijn thuis")
 	await _wacht(func() -> bool: return r.wereld.dier("speler").houding == "" and r.wereld.dier("maatje").houding == "" and "zusjes_komen_vandaag" in zinnen, wat + ": Stip is wakker, en zegt wat er vandaag gebeurt")
 
@@ -16,7 +16,7 @@ func test_verder_na_hoofdstuk_5() -> void:
 	var r: Regie = h.regie
 	if await _wacht(func() -> bool: return r._boven.get_node_or_null("slot/verder") != null, "de knoppen"):
 		_tik_midden(r._boven.get_node("slot/verder"))
-		if await _wacht(func() -> bool: return h.regie != null and h.regie != r and h.regie.paneel != null and not h._wisselt, "hoofdstukje 6"): await _ochtend(h.regie, "na verder")
+		if await _wacht(_ander_verhaal.bind(r.get_instance_id()), "hoofdstukje 6"): await _ochtend(h.regie, "na verder")
 	await _eind()
 
 func test_vanaf_het_beginscherm() -> void:

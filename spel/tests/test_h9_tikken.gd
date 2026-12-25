@@ -48,7 +48,7 @@ func test_de_zusjes_zijn_binnen() -> void:
 	await _tikt_zomaar("luiken")
 	await _wacht(func() -> bool: return _losse(r, "yara/raam").all(func(k: Kijkgat.Stuk) -> bool: return not k.visible), "weg zijn ze")
 	await _wacht(func() -> bool: return _losse(r, "yara/raam").size() == 1 and _losse(r, "yara/raam")[0].visible and _losse(r, "noera/raam")[0].visible, "en daar zijn ze weer")
-	waar(r._wacht["wat"] == "muurtje" or r.is_af("nabil") or r._stap == "nabil", "en het verhaal gaat gewoon door")
+	waar(r._wacht["wat"] == "muurtje" or r.is_af("post") or r._stap == "post", "en het verhaal gaat gewoon door")
 	await _eind()
 
 ## Het bankje: Stip gaat erop zitten, veert weer op, en loopt terug naar haar plek.
@@ -58,7 +58,7 @@ func test_stip_op_het_bankje() -> void:
 	await _weer_gewoon(r)
 	await _tikt_zomaar("bankje")
 	await _wacht(func() -> bool: return r.wereld.dier("maatje").houding == "zit" and r.wereld.dier("maatje").hoogte > 0.0, "ze zit op de leuning")
-	await _wacht(func() -> bool: return r.wereld.dier("maatje").houding == "" and r.wereld.dier("maatje").hoogte == 0.0 and r.wereld.dier("maatje").voxel.distance_to(r.wereld.staplek("maatje_paal")) < 1.0, "en ze staat weer op haar plek")
+	await _wacht(func() -> bool: return r.wereld.dier("maatje").houding == "" and r.wereld.dier("maatje").hoogte == 0.0 and r.wereld.dier("maatje").voxel.distance_to(r.wereld.staplek("maatje_kring")) < 1.0, "en ze staat weer op haar plek")
 	await _eind()
 
 ## Een bord dat licht geeft leest zichzelf voor; de wegwijzer wiebelt eerst met zijn vinger.
@@ -78,6 +78,7 @@ func test_borden_lezen_voor() -> void:
 func test_de_toeter_met_drie_tekens() -> void:
 	var r := await _na("pakje")
 	await _wacht(func() -> bool: return r._wacht["wat"] == "brievenbus", "het verhaal wacht op de brievenbus")
+	await _weer_gewoon(r)
 	await _tikt_zomaar("toeter")
 	if await _wacht(func() -> bool: return r.toeter_in_beeld() != null, "de toeter komt groot in beeld"):
 		gelijk(r.bordwerk().kent_tekens(), ["streepje", "krul", "istreepje"], "het kent er nu drie")
@@ -91,6 +92,33 @@ func test_de_toeter_met_drie_tekens() -> void:
 		r.toeter_weg()
 	await _tikt("brievenbus")
 	waar(await _wacht(func() -> bool: return r.is_af("bus"), "het pakje gaat er toch in"), "")
+	await _eind()
+
+## Jij en Stip staan al bij de brievenbus. Tikt het kind erop, dan loop je niet eerst nog ergens anders heen: voor Stip langs, en weer terug.
+func test_je_staat_er_al() -> void:
+	var r := await _na("pakje")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "brievenbus", "het verhaal wacht op de brievenbus")
+	await _uitgepraat()
+	await _s(0.8)
+	var hier: Vector2 = r.wereld.dier("speler").voxel
+	var verst := [0.0]
+	_vaart(2.0)
+	_tik_op("brievenbus")
+	await _wacht(func() -> bool:
+		verst[0] = maxf(verst[0], r.wereld.dier("speler").voxel.distance_to(hier))
+		return r.wereld.ding("brievenbus")["naam"] == "brievenbus#dicht", "het pakje gaat erin")
+	_vaart(SNEL)
+	waar(verst[0] < 1.0, "je bleef staan: hoogstens %.1f ver" % verst[0])
+	await _eind()
+
+## Een tik op het pakje in de tas is ook goed: dan gaat het in de brievenbus.
+func test_het_pakje_in_de_tas() -> void:
+	var r := await _na("pakje")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "brievenbus", "het verhaal wacht op de brievenbus")
+	await _uitgepraat()
+	r._op_paneel("tas:pakje")
+	await _wacht(func() -> bool: return r.is_af("bus"), "het gaat erin, en komt er bij de zusjes weer uit")
+	waar(not "pakje" in Staat.tas, "het zit niet meer in de tas")
 	await _eind()
 
 ## In de tuin is het ook laat. De planten zijn wakker, de tuinman slaapt weer, en bij een tik schiet hij even overeind.
@@ -121,6 +149,6 @@ func test_in_de_tuin() -> void:
 		_tik_op("uitgang:tuinhuis")
 		await _wacht(func() -> bool: return r.reis.plek == "tuinhuis" and not h._wisselt, "en weer terug")
 		gelijk(r.wereld._zoom.z, 1.0, "wie uit de tuin komt ziet het hele huis")
-		await _wacht(func() -> bool: return r.wereld.dier("speler").voxel.distance_to(r.wereld.staplek("speler_paal")) < 1.5, "jij staat weer op je plek")
+		await _wacht(func() -> bool: return r.wereld.dier("speler").voxel.distance_to(r.wereld.staplek("speler_kring")) < 1.5, "jij staat weer op je plek")
 		gelijk([r.wereld.dier("nabil") != null, r.wereld.dier("yara").houding], [true, "jojo"], "Nabil bleef bij het huis, en Yara jojoot nog")
 	await _eind()

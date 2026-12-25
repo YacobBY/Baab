@@ -42,6 +42,8 @@ const vec3 GLOEI[14] = {                   // de laatste twee: de maan in de luc
 	vec3(255.0, 182.0, 101.0), vec3(247.0, 169.0, 81.0), vec3(209.0, 139.0, 74.0), vec3(255.0, 174.0, 84.0),
 	vec3(255.0, 243.0, 207.0), vec3(239.0, 224.0, 196.0)};
 
+const float BIJ_GLOEIEN = 0.8;
+
 varying vec2 plaats;                       // in de pixels van de plek
 varying vec2 los;                          // vanaf het voetpunt
 varying vec4 meng;
@@ -136,5 +138,6 @@ void fragment() {
 		vec3 goud = min(vec3(1.0), c * vec3(1.30, 1.10, 0.80) + vec3(0.05, 0.03, 0.0));      // de voorste rand is van goud
 		uit = mix(uit, mix(goud, c, clamp((af - 40.0) / 90.0, 0.0, 1.0)), min(1.0, dag_));
 	}
+	uit += max(meng.rgb - 1.0, vec3(0.0)) * BIJ_GLOEIEN;      // waar het verhaal op wacht krijgt een kleur boven wit (wereld.gd, _gloei). In het donker zie je maal niet: er komt ook licht bij
 	COLOR = vec4(uit, k.a) * meng;
 }

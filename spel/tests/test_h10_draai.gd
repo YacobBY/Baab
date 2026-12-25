@@ -19,7 +19,7 @@ func _draai(wat: String) -> void:
 
 ## Het beeld kijkt nog steeds omhoog, wat het kind schreef draait mee, en het kan gewoon verder.
 func test_in_de_lucht() -> void:
-	var r := await _na("lantaarn", RECHTOP)
+	var r := await _na("vuurtje", RECHTOP)
 	if await _tot("lucht_taa", "schrijf") and await _uitgepraat():
 		var v := r.vlak
 		_pen_neer(v, v._punt[0])

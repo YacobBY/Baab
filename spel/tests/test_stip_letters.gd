@@ -239,7 +239,11 @@ func test_ze_wacht_tot_het_stil_is() -> void:
 	gelijk(m.om, true, "nu hangt hij stil, vlak boven haar stip: dan hangt haar staart andersom")
 	erbij.clear()
 	await beelden(3)
-	gelijk(m.om, false, "en is hij weg, dan weer gewoon")
+	gelijk(m.om, true, "hij is weg, maar ze draaide net pas: ze zwaait niet heen en weer")
+	w._tijd += w.STIP_RUST                                   # een paar tellen later
+	await beelden(3)
+	gelijk(m.om, false, "en dan weer gewoon")
+	w._tijd += w.STIP_RUST
 	l.zet_neer(Platen.van_plek(w.plek, hier + Vector2(0, 14)))      # het konijn staat voor haar stip ...
 	await beelden(3)
 	gelijk([m.om, m.staart_weg], [true, false], "het konijn staat ervoor: andersom")
@@ -248,6 +252,32 @@ func test_ze_wacht_tot_het_stil_is() -> void:
 	w._staart_vrij()
 	gelijk([m.om, m.staart_weg], [false, false], "wie loopt telt niet mee")
 	l._loopt = false
+	await _weg()
+
+## Schrijft het kind letter na letter groot in de lucht, dan houdt ze haar staart achter haar rug tot het even rustig is: niet bij elke letter weg en weer terug.
+func test_ze_zwaait_niet_bij_elke_letter() -> void:
+	var r := await _toneel()
+	var w: Scherm = r.wereld
+	var m: Node2D = w.dier("maatje")
+	var erbij: Array = []
+	w.letters = func() -> Array: return erbij
+	w.dier("speler").zet_neer(Platen.van_plek(w.plek, Vector2(230, 300)))
+	m.zet_neer(Platen.van_plek(w.plek, Vector2(135, 300)))
+	await beelden(3)
+	var was := [m.om, m.staart_weg]
+	var wissels := 0
+	for i in 4:                                              # vier letters, elk een tel in beeld en een tel weg
+		for er: bool in [true, false]:
+			erbij.assign([Rect2(15, 18, 240, 187)] if er else [])
+			for k in 3:
+				w._tijd += 330.0
+				await beelden(2)
+				if [m.om, m.staart_weg] != was: wissels += 1
+				was = [m.om, m.staart_weg]
+	waar(wissels <= 3, "in acht tellen wisselde ze %d keer" % wissels)
+	w._tijd += w.STIP_RUST
+	await beelden(3)
+	gelijk([m.om, m.staart_weg], [false, false], "en is het klaar, dan hangt haar staart weer gewoon")
 	await _weg()
 
 ## Een letter op een zeil deint, en hangt haar stip dan net op de grens, dan twijfelt ze niet: ze draait hoogstens een keer om, en blijft zo staan. Is de letter echt weg, dan draait ze terug.
@@ -276,6 +306,7 @@ func test_ze_twijfelt_niet_bij_een_deinend_bootje() -> void:
 			was = [m.om, m.staart_weg]
 		waar(om_en_om <= 1, "%d opzij: ze draaide %d keer om" % [opzij, om_en_om])
 	erbij.clear()
+	w._tijd += w.STIP_RUST
 	await beelden(3)
 	gelijk([m.om, m.staart_weg], [false, false], "en is het bootje weg, dan staat ze weer gewoon")
 	await _weg()

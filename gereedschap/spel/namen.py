@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Klopt elke naam die in de code staat?  python3 namen.py
-Geluiden (Geluid.speel, toon, hoor van de regie, en "geluid" in een plek; en of alles wat er gemaakt is ook ergens klinkt), zinnen (elke zin die het verhaal noemt bestaat, en elke zin wordt ergens gebruikt) en opnames.
+Geluiden (Geluid.speel, toon, hoor van de regie, en "geluid" in een plek; en of alles wat er gemaakt is ook ergens klinkt), zinnen (elke zin die het verhaal noemt bestaat, en elke zin wordt ergens gebruikt), groeten (net zo) en opnames.
 Zolang een verhaal nog niet helemaal gebouwd is, is wat er dan nog niet klinkt een "let op" en geen fout. Zo ook een Arabische opname die in verhaal 2 nog mist: die komt later."""
 import hashlib, json, re, sys
 from pathlib import Path
@@ -31,12 +31,19 @@ zinnen = json.loads((S / "verhaal/zinnen.json").read_text())["zinnen"]
 alles = "\n".join(t for p, t in code.items())
 woorden = set(re.findall(r'"([a-z0-9_]+)"', alles))
 fout += [f"zin '{i}' wordt nergens gebruikt" for i, z in zinnen.items() if z.get("vanaf", 1) in gebouwd and i not in woorden and not re.fullmatch(r"hoi_\w+_kijken|bord_wacht_op_\w+", i)]
-for p in (S / "verhaal").glob("*.gd"):
-    for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor)\(([^)]*)\)", p.read_text()): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
+for p in (S / "verhaal").glob("*.gd"):                       # wat er alleen vergeleken wordt is geen zin: r.zeg("a" if l == "noen" else "b")
+    for blok in re.findall(r"r\.(?:zeg|zeg_nu|tussendoor)\(([^)]*)\)", re.sub(r'([=!]= "[^"]*"| in \[[^\]]*\])', "", p.read_text())): fout += [f"zin '{i}' ({p.name}) bestaat niet" for i in re.findall(r'"([a-z0-9_]+)"', blok) if i not in zinnen]
 for i, z in zinnen.items():                                  # wat de Arabische stem midden in een zin zegt: "Hij heet {Baa}."
     for wat, k in re.findall(r"\{([^{}|]*)(?:\|([^{}]*))?\}", z["tekst"]):
         k = k or "naam_" + wat.lower()
         if z.get("vanaf", 1) in gebouwd and not (S / f"stem/ar/{k}.ogg").exists(): (let_op if z.get("vanaf", 1) in VERHAAL_2 else fout).append(f"opname ar/{k} (bij '{i}') is er nog niet")
+groeten = json.loads((S / "kern/woorden.json").read_text())["groeten"]; verhalen = {p: p.read_text() for p in (S / "verhaal").glob("*.gd")}      # wat een dier in het Arabisch zegt: r.groet("nabil", "marhaban"), of "groet:nabil:marhaban" tussen de zinnen
+for p, t in verhalen.items():
+    for wie, welke in re.findall(r'\.groet\("([a-z@]+)", "([a-z_]+)"\)', t) + re.findall(r'"groet:([a-z@]+):([a-z_]+)"', t):
+        zelf = wie.split("@")[0]
+        if welke not in groeten: fout.append(f"groet '{welke}' ({p.name}) staat niet in GROETEN.md, bij \"In het spel\"")
+        elif not any((S / f"stem/ar/groet_{k}.ogg").exists() for k in [f"{welke}_{zelf}", welke] + [f"{welke}_zusjes"] * (zelf in ("noera", "yara"))): let_op.append(f"opname ar/groet_{welke}_{zelf} is er nog niet")
+fout += [f"groet '{k}' staat in GROETEN.md bij \"In het spel\", maar niemand zegt hem" for k in groeten if not nog_niet and not any(re.search(rf'[":]{k}"', t) for t in verhalen.values())]
 bron = json.loads(re.search(r"BRON = (.*?);", (S / "web/wachtnamen.js").read_text())[1])      # de letters op het wachtvel zeggen hun naam uit een eigen bestand
 fout += [f"web/wachtnamen.js heeft nog de oude {n}: draai gereedschap/kunst/beeld1/wachtletters.sh" for n, h in bron.items() if hashlib.sha256((S / f"stem/ar/naam_{n}.ogg").read_bytes()).hexdigest()[:12] != h]
 # en staat elk script van het spel in de tabel "Wie doet wat"?

@@ -7,7 +7,7 @@ func test_de_drie_treden() -> void:
 	for q: Array in [
 			["zoek", "regenton", ["hint_kijk_grote_boom", "hint_regenton"]],
 			["dorst", "bloembed", ["hint_bloemen_weten_het", "hint_tik_op_de_bloemen", "de_bloemen_weten_het"]],
-			["blad", "moerbeiboom", ["hint_groene_muur", "hint_grote_boom", "en_deze_boom"]]]:
+			["kriebel", "moerbeiboom", ["hint_groene_muur", "hint_grote_boom", "en_deze_boom"]]]:
 		var r := await _na(q[0])
 		if await _wacht(func() -> bool:
 				if r._wacht["soort"] == "schrijf" and is_instance_valid(r.vlak): _schrijf(r.vlak)
@@ -37,10 +37,11 @@ func test_stip_weet_niet_waar_de_zusjes_zijn() -> void:
 			waar(not r.grapjes.has("maatje"), "daarna helpt Stip weer gewoon")
 		await _eind()
 
-## Op een paar plekken mag het kind het zelf laten gebeuren: het bord van de bloemen, de koppen, de plons, de bessen, en wat er achter de klimop zit. Doet het niets, dan gaat het na een paar tellen vanzelf, en intussen
+## Op een paar plekken mag het kind het zelf laten gebeuren: het bord van de bloemen, de koppen, de tuinman die geen water geeft, de plons, de natte zusjes, het blad op de neus van Stip, de bessen, en wat er achter de klimop zit. Doet het niets, dan gaat het na een paar tellen vanzelf, en intussen
 ## gebeurt er steeds iets waar je op wilt tikken.
 func test_wie_toekijkt_mist_niets() -> void:
-	for q: Array in [["bloemen", "bloembedbord", "die_geeft_twee_handen"], ["banaat", "strik_rood", "groet:rana:anaa_hoenaa"], ["ruilen", "dier:tuinman", "tuinman_daar_waren_ze"], ["boom", "moerbeiboom", "niemand_thuis_hap"], ["bessen", "klimop", "wat_is_dat_daar"]]:
+	for q: Array in [["bloemen", "bloembedbord", "die_geeft_twee_handen"], ["banaat", "strik_rood", "groet:rana:anaa_hoenaa"], ["koppen", "dier:tuinman", "tuinman_meisjes_geen_water"],
+			["ruilen", "dier:tuinman", "tuinman_daar_waren_ze"], ["plons", "dier:yara", "yara_allemaal_even_nat"], ["blad", "dier:maatje", "en_deze_boom"], ["boom", "moerbeiboom", "niemand_thuis_hap"], ["bessen", "klimop", "wat_is_dat_daar"]]:
 		var r := await _na(q[0])
 		if await _wacht(func() -> bool: return r._wacht == {"soort": "tik", "wat": q[1]} and r._spreekt == "", "het verhaal wacht op %s" % q[1]):
 			zinnen.clear()

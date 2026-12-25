@@ -86,7 +86,7 @@ def vel(alles):
     samen = ''.join(knop(w, [['letter_' + n, 0.42 * i] for i, n in enumerate(l.split())]) for w, l in woorden.items())
     # onder een stem zakt al het andere tot 0,4 (ONDER_STEM in kern/geluid.gd), en de toeter en het roepbord krijgen daar 6 dB bij: samen 0,8. Ze beginnen op de klinker (KLINKER_S). Een laag speelt altijd al zachter
     stemmen = {'stem_' + n: os.path.join(maak.UIT, '../stem/ar', n + '.ogg') for n in ('stuk_ra', 'stuk_naa', 'woord_baabaa')}; zacht = round(10 ** (sfeer.IN_SPEL / 20), 3)
-    erbij = ''.join(knop(t, [['stem_' + n, 0, 1], [g, 0.1, 0.8]]) for t, g, n in (('de toeter, kort', 'toeter_kort', 'stuk_ra'), ('de toeter, lang', 'toeter_lang', 'stuk_naa'), ('het roepbord', 'roepbord_dreun', 'woord_baabaa')) if os.path.exists(stemmen['stem_' + n]))
+    erbij = ''.join(knop(t, [['stem_' + n, 0, 1], [g, 0.15, 0.8]]) for t, g, n in (('de toeter, kort', 'toeter_kort', 'stuk_ra'), ('de toeter, lang', 'toeter_lang', 'stuk_naa'), ('het roepbord', 'roepbord_dreun', 'woord_baabaa')) if os.path.exists(stemmen['stem_' + n]))
     erbij += ''.join(knop('op de achtergrond: ' + n, [['sfeer/' + n, 0, zacht]]) for n in sfeer.LIJST); los = ''.join('<audio id="%s" preload="none" src="data:audio/ogg;base64,%s"></audio>' % (n, bin_(q)) for n, q in stemmen.items() if os.path.exists(q))
     uit = {w: {n for n, l in effecten.LIJST.items() if l[3].__module__ == w} for w in ('huis', 'stad')}
     groep = lambda m: 0 if verhaal(m) == 2 else 1 if m['naam'] in uit['huis'] or m['soort'] == 'sfeer' and m['naam'] != 'zee' else 2 if m['naam'] in uit['stad'] else 3

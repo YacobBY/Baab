@@ -111,6 +111,12 @@ func _wacht(klaar: Callable, wat: String) -> bool:
 		await _beeld()
 	return true
 
+## Ligt het beeld stil? Van dichtbij kan het nog een halve tel opzij schuiven als het al groot genoeg is.
+func _beeld_ligt_stil(w: Node) -> bool: return absf(w._zoom.x - w._zoom.z) < 0.01 and (w._schuift == null or not w._schuift.is_running())
+
+## Is er een ander verhaal begonnen dan `was` (r.get_instance_id())? Vraag niet naar r zelf: die is dan al weg, en op een drukke computer kijkt de proef nog een paar beelden rond.
+func _ander_verhaal(was: int) -> bool: return is_instance_valid(h.regie) and h.regie.get_instance_id() != was and h.regie.paneel != null and not h._wisselt
+
 func _komt_niet(wat: String) -> void: fout("dit komt niet: %s; het laatst: %s" % [wat, h.regie.stand() if h.regie != null and is_instance_valid(h.regie) else h.naam])
 
 ## Speelt tot stap `tot` met wachten op `soort` ("" = zodra die stap er is), of tot "kijkje". `elke`: wordt elk beeld geroepen, met de regie. false = die stap

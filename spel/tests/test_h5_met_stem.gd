@@ -5,7 +5,7 @@ extends Zwerfproef
 const ZINNEN := ["het_is_donker", "baba_lichtjes_in_de_toren", "baba_ze_zien_ons_niet", "baba_schrijf_groot", "eerst_baa", "stip_stip_stip", "nu_noen", "nu_raa", "rana_mijn_letter", "en_alif", "daar_komen_ze",
 	"vier_letters_thuis", "vier_bootjes_binnen", "nog_vierentwintig", "wie_staat_daar", "nabil_dat_bord", "nabil_slagtand", "nabil_niemand_schreef", "baba_een_bord_voor_nabil", "baba_van_mijn_leerling", "baba_kies_een_kleur",
 	"nabil_schrijf_je_slagtand", "nabil_naab_dat_ben_ik", "dank_je_zegt_hij", "boven_zijn_kruk", "een_briefje", "baba_kan_het_niet_lezen", "baba_er_mist_te_veel", "wie_woont_daar", "lees_jij_hem_nog",
-	"baba_morgen_zusjes", "baba_ook_een_bord", "baba_eerst_slapen"]
+	"baba_morgen_zusjes", "baba_ook_een_bord", "goedenacht_baba"]
 
 func test_van_begin_tot_eind() -> void:
 	oor = "goed"

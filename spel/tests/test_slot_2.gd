@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Speelproef
-## Het slot vanaf verhaal 2: acht letters in twee rijen, op elke plek die er is en op elke maat. Van rechts naar links zoals op de tas, en voor niemand.
+## Het slot vanaf verhaal 2: acht letters in twee rijen, op elke plek die er is en op elke maat. Van rechts naar links zoals op de tas, en voor niemand. Op een tablet passen ze naast
+## elkaar: daar is het een rij, en hangt er geen letter over de zeilen of de borden.
 
 const Nep := preload("res://tests/nep/nepplekken.gd")
 const HIER_EINDIGT_HET := ["heuvel", "tuin", "tuinhuis"]      ## op deze plekken mag er nooit iemand achter een letter staan; ergens anders alleen als er boven zijn kop geen plaats is
@@ -85,9 +86,30 @@ func _kijk(r: Regie, streng: bool, wat: String) -> void:
 		for d: Control in [r.paneel._rij, r.paneel.hoofd, r.paneel._ballon]:
 			for v: Control in (r.paneel._rij.get_children() if d == r.paneel._rij else [d]): waar(not Rect2(v.get_global_rect()).grow(-0.6).intersects(k), "%s: een knop ligt over %s" % [wat, v.name])
 	waar(r.paneel._ballon.size.x > 100.0 and r.paneel._ballon.size.x == r.paneel._ballon.custom_minimum_size.x, "%s: de ballon heeft nog plaats voor een naam: %s" % [wat, r.paneel._ballon.size])
-	for i in range(1, vakken.size()):                        # de volgorde: van rechts naar links, en verhaal 2 eronder
-		if (i < 4) == (i - 1 < 4): waar(vakken[i].end.x < vakken[i - 1].position.x + 1.0, "%s: %s staat na %s" % [wat, wie[i], wie[i - 1]])
-	waar(vakken.slice(4).all(func(v: Rect2) -> bool: return vakken.slice(0, 4).all(func(b: Rect2) -> bool: return v.get_center().y > b.end.y - 6.0)), wat + ": de letters van nu staan onder die van verhaal 1")
+	var een_rij := slot.size.x >= Scherm.TABLET
+	for i in range(1, vakken.size()):                        # de volgorde: van rechts naar links, en verhaal 2 eronder; op een tablet erachteraan
+		if een_rij or (i < 4) == (i - 1 < 4): waar(vakken[i].end.x < vakken[i - 1].position.x + 1.0, "%s: %s staat na %s" % [wat, wie[i], wie[i - 1]])
+	if een_rij: waar(vakken.all(func(v: Rect2) -> bool: return v.position.y < vakken.map(func(b: Rect2) -> float: return b.end.y).min()), wat + ": op een tablet staan ze op een rij")
+	else: waar(vakken.slice(4).all(func(v: Rect2) -> bool: return vakken.slice(0, 4).all(func(b: Rect2) -> bool: return v.get_center().y > b.end.y - 6.0)), wat + ": de letters van nu staan onder die van verhaal 1")
+
+## Op een rij lees je ze achter elkaar: dan mag er nergens een naar woord in staan, in welke volgorde ze ook thuiskwamen (gereedschap/woorden/grof.txt).
+func test_op_een_rij_staat_er_geen_naar_woord() -> void:
+	var grof := ["ديوت"]
+	var lijst := ProjectSettings.globalize_path("res://").path_join("../gereedschap/woorden/grof.txt")
+	if FileAccess.file_exists(lijst): for regel in FileAccess.get_file_as_string(lijst).split("\n", false): if not regel.begins_with("#"): grof.append(regel.get_slice("\t", 0))
+	for nr in range(6, 11):
+		Staat.begin_van(nr)
+		var begin: Array = Staat.gegevens["thuis"].duplicate()
+		for bij: Array in [[], ["taa"], ["waaw"], ["taa", "waaw"], ["waaw", "taa"], ["daal"], ["jaa"]]:
+			Staat.gegevens["thuis"] = begin + bij.filter(func(l: String) -> bool: return not l in begin)
+			for om: bool in [false, true]:                       # wie Waaw eerst schreef houdt hem het hele verhaal voor Taa
+				var rij: Array = Paneel.rijen().reduce(func(a: Array, b: Array) -> Array: return a + b, [])
+				if om and "taa" in rij and "waaw" in rij:
+					var i := [rij.find("taa"), rij.find("waaw")]
+					rij[i[0]] = "waaw"
+					rij[i[1]] = "taa"
+				var woord := "".join(rij.map(func(l: String) -> String: return Woorden.letter(l)["ar"]))
+				for g: String in grof: waar(not g in woord, "aan het eind van hoofdstukje %d staat er %s in %s" % [nr, g, " ".join(rij)])
 
 ## Een lichtje hoort bij zijn eigen letter, ook als de onderste rij stuitert. Hing het lichtje onder Baa vlak boven de twee van Taa, dan stond er een andere letter.
 func _kijk_lichtjes(slot: Slot, wat: String) -> void:

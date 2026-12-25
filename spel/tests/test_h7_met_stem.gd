@@ -1,13 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Zwerfproef
-## Hoofdstukje 7 met een kind dat alles meteen goed roept, en doet wat Stip aanwijst: elke zin uit VERHAAL-2.md, in die volgorde, en niets dubbel. Erbij komt alleen "Roep zijn naam!", bij
-## elke plant: dat staat niet in het verhaal, en zonder weet een kind niet dat het mag roepen.
+## Hoofdstukje 7 met een kind dat alles meteen goed roept, en doet wat Stip aanwijst: elke zin uit VERHAAL-2.md, in die volgorde, en niets dubbel.
 
-const STAPPEN := ["zusjes", "zoek", "noen", "baa", "taa", "waaw", "bloemen", "banaat", "koppen", "dorst", "ruilen", "plons", "blad", "boom", "bessen", "paadje", "klaar"]
+const STAPPEN := ["zusjes", "zoek", "noen", "baa", "taa", "waaw", "bloemen", "banaat", "koppen", "dorst", "ruilen", "plons", "schud", "blad", "kriebel", "boom", "bessen", "paadje", "klaar"]
 const ZINNEN := ["zusjes_in_de_tuin", "waar_ik_zie_niks", "tuinman_alleen_bloemen", "tuinman_zaadjes_doen_niets", "tuinman_geen_naam_geen_water", "een_zaadje_weet_niet", "schrijf_er_een_letter_op",
-	"tuinman_gieter_is_leeg", "vol_niet_morsen", "roep_zijn_naam", "roep_zijn_naam", "roep_zijn_naam", "roep_zijn_naam", "tuinman_ze_weten_wie_ze_zijn", "en_de_bloemen", "die_geeft_twee_handen", "hieronder_staat", "nu_jij", "banaat_dat_zijn_meisjes", "noera_er_staat_meisjes",
-	"yara_dat_zijn_wij", "tuinman_meisjes_geen_water", "tuinman_die_worden_nat", "bloemen_hebben_dorst", "twee_lichtjes_geruild", "de_bloemen_weten_het", "een_boven_een_onder", "wie_hoor_je_hier", "nu_jij",
-	"nabaat_dat_zijn_planten", "tuinman_planten_krijgen_water", "tuinman_daar_waren_ze", "yara_allemaal_even_nat", "rana_ik_haal_handdoeken", "en_deze_boom", "tuinman_geen_naam_geen_water", "nu_jij",
+	"tuinman_gieter_is_leeg", "vol_niet_morsen", "roep_zijn_naam", "tuinman_en_deze", "wie_staat_erop", "tuinman_het_werkt", "roep_zijn_naam", "tuinman_en_de_laatste", "wie_staat_erop", "tuinman_ze_weten_wie_ze_zijn", "en_de_bloemen", "die_geeft_twee_handen", "hieronder_staat", "nu_jij", "banaat_dat_zijn_meisjes", "noera_er_staat_meisjes",
+	"yara_dat_zijn_wij", "bloemen_hebben_dorst", "tuinman_meisjes_geen_water", "tuinman_die_worden_nat", "twee_lichtjes_geruild", "de_bloemen_weten_het", "een_boven_een_onder", "wie_hoor_je_hier", "nu_jij",
+	"nabaat_dat_zijn_planten", "tuinman_planten_krijgen_water", "tuinman_daar_waren_ze", "yara_allemaal_even_nat", "rana_ik_haal_handdoeken", "kriebelt_op_mijn_neus", "en_deze_boom", "tuinman_geen_naam_geen_water", "nu_jij",
 	"toet_net_als_op_de_deur", "niemand_thuis_hap", "noera_tong_is_paars", "yara_hoe_heet_jij_tuinman", "tuinman_dus_drink_ik_thee", "wat_is_dat_daar", "tuinman_dat_weet_niemand"]
 const LICHTJES := ["en_zijn_lichtje", "en_zijn_lichtjes", "stip", "stip_stip"]      ## die zegt Stip bij het schrijven. (En "Die komt later" zegt ze in het slot, zolang hoofdstukje 8 er niet is)
 

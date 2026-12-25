@@ -133,7 +133,7 @@ func _deur() -> void:
 	r.wakker("tuindeur")
 	r.beeld("tuindeur", "tuindeur#open")
 	r.zet("tuinman", "tuinman", {"plaat": "tuinman@thee"})
-	await r.groet("tuinman", "ahlan_wasahlan")
+	await r.groet("tuinman", "man_antoem")
 	r.open("tuin")
 	await r.samen([r.loopt.bind("rana", "tuin"), r.loopt.bind("zusjes", "tuin")])
 	r.zet("tuinman", "tuin/tuinman_strook", {"plaat": "tuinman@gieter"})

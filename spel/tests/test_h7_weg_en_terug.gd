@@ -21,7 +21,10 @@ func test_alles_staat_er_nog() -> void:
 			["banaat", 4, 3, 0, "slap", "dorst", "banaat", false, ["tuinman"]],
 			["koppen", 4, 0, 3, "slap", "dorst", "banaat", false, ["tuinman"]],
 			["ruilen", 4, 0, 3, "slap", "dorst", "nabaat", false, ["tuinman"]],
-			["plons", 4, 0, 0, "fris", "dorst", "nabaat", false, ["tuinman", "noera", "yara"]],
+			["dorst", 4, 0, 3, "slap", "dorst", "banaat", false, ["tuinman"]],
+			["plons", 4, 0, 0, "fris", "dorst", "nabaat", false, ["tuinman", "rana", "noera", "yara"]],
+			["schud", 4, 0, 0, "fris", "dorst", "nabaat", false, ["tuinman", "noera", "yara"]],
+			["kriebel", 4, 0, 0, "fris", "dorst", "nabaat", false, ["tuinman", "noera", "yara"]],
 			["blad", 4, 0, 0, "fris", "dorst", "nabaat", false, ["tuinman", "noera", "yara"]],
 			["boom", 4, 0, 0, "fris", "vol", "nabaat", true, ["tuinman", "noera", "yara"]]]:
 		var r := await _na(q[0])
@@ -60,8 +63,8 @@ func test_de_planten_zijn_van_het_kind() -> void:
 
 ## Het verhaal wacht op een tik, en het kind gaat weg. Terug doet het dat nog, en klinkt eerst nog eens waar het verhaal was.
 func test_weg_bij_een_tik() -> void:
-	for q: Array in [["zusjes", "strik_rood", "zusjes_in_de_tuin", "zoek"], ["banaat", "strik_rood", "banaat_dat_zijn_meisjes", "koppen"], ["dorst", "bloembed", "de_bloemen_weten_het", "ruilen"],
-			["ruilen", "dier:tuinman", "tuinman_planten_krijgen_water", "plons"], ["blad", "moerbeiboom", "en_deze_boom", "boom"], ["boom", "moerbeiboom", "toet_net_als_op_de_deur", "bessen"],
+	for q: Array in [["zusjes", "strik_rood", "zusjes_in_de_tuin", "zoek"], ["banaat", "strik_rood", "banaat_dat_zijn_meisjes", "koppen"], ["koppen", "dier:tuinman", "bloemen_hebben_dorst", "dorst"], ["dorst", "bloembed", "de_bloemen_weten_het", "ruilen"],
+			["ruilen", "dier:tuinman", "tuinman_planten_krijgen_water", "plons"], ["plons", "dier:yara", "tuinman_daar_waren_ze", "schud"], ["blad", "dier:maatje", "kriebelt_op_mijn_neus", "kriebel"], ["kriebel", "moerbeiboom", "en_deze_boom", "boom"], ["boom", "moerbeiboom", "toet_net_als_op_de_deur", "bessen"],
 			["bessen", "klimop", "tuinman_dus_drink_ik_thee", "paadje"]]:
 		var r := await _na(q[0])
 		var wacht := func() -> bool: return h.regie._wacht == {"soort": "tik", "wat": q[1]} and h.regie._spreekt == ""
@@ -80,7 +83,7 @@ func test_weg_midden_in_een_stuk() -> void:
 		r = await _weg_en_terug()
 		gelijk(_zie(r).slice(1, 6), [0, 3, "slap", "dorst", "nabaat"], "de koppen zitten er weer, en de plons moet nog komen")
 	await _eind()
-	r = await _na("blad")
+	r = await _na("kriebel")
 	if await _wacht(func() -> bool: return r._wacht == {"soort": "tik", "wat": "moerbeiboom"}, "het verhaal wacht op de boom") and await _uitgepraat():
 		_tik_op("bloembed")
 		if await _kies_kant(false):

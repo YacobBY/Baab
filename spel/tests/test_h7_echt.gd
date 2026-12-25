@@ -2,7 +2,7 @@
 extends H7proef
 ## Hoofdstukje 7 in echte tijd, met een vinger op het glas: van begin tot eind, elke zin in de volgorde van het verhaal, en het kind kijkt nergens lang alleen maar toe.
 
-const KIJKT := 20.0                    ## s: langer kijkt het kind nooit achter elkaar alleen maar
+const KIJKT := 17.0                    ## s: langer kijkt het kind nooit achter elkaar alleen maar
 const STIL := 10.0                     ## s: langer zegt er nooit niemand iets. (De langste keer komt het water, groeit er een plant, en giechelt er iemand)
 
 ## De zinnen van het verhaal zelf, zoals ze in docs/VERHAAL-2.md bij "Het bloembed" onder "Stap voor stap" staan, op volgorde. Zonder dat bestand (in een bouw) niets.
@@ -44,7 +44,7 @@ func test_van_begin_tot_eind() -> void:
 	var verhaal := _uit_het_verhaal()
 	waar(verhaal.size() > 30, "de zinnen van het verhaal: %d" % verhaal.size())
 	gelijk(zinnen.filter(func(z: String) -> bool: return z in verhaal and z != "nu_jij"), verhaal.filter(func(z: String) -> bool: return z != "nu_jij"), "elke zin, in de volgorde van het verhaal")
-	gelijk(zinnen.filter(func(z: String) -> bool: return ":" in z), ["groet:rana:anaa_hoenaa", "fluister:nabaat:bloembed", "groet:rana:laa", "fluister:toet:moerbeiboom"], "en wat er in het Arabisch gezegd wordt")
+	gelijk(zinnen.filter(func(z: String) -> bool: return ":" in z), ["groet:rana:anaa_hoenaa", "groet:zusjes:nahnoe_hoenaa", "fluister:nabaat:bloembed", "groet:zusjes:laa", "fluister:toet:moerbeiboom"], "en wat er in het Arabisch gezegd wordt")
 	if await _wacht(func() -> bool: return r._boven.get_node_or_null("slot/verder") != null, "de knoppen aan het eind"):
 		gelijk([r.wereld.ding("bloembed")["naam"], r.wereld.ding("moerbeiboom")["naam"], r.wereld.ding("klimop")["naam"].get_slice("#", 1), r.wereld.ding("kleintje")["naam"].get_slice("#", 0)], ["bloembed#fris", "moerbeiboom#vol", "paadje", "kleintje"], "het bed en de boom hebben water, achter de klimop loopt een paadje, en het kleintje zit op het hekje")
 		gelijk([r.wereld.dier("rana"), r.wereld.dier("noera") != null, r.wereld.dier("yara") != null, r.wereld.dier("tuinman") != null], [null, true, true, true], "Rana haalt handdoeken, de anderen staan er")

@@ -49,6 +49,15 @@ def _(r, i):
 @klank("druppel", "natuur", "een druppel valt: plik", keer=2)
 def _(r, i): return galm(rij(0.3, (druppel_((930, 1180)[i], 0.07, 1.7), 0, 1.0), (druppel_((1500, 1750)[i], 0.035), 0.07, 0.22)), 0.18, 0.5)
 
+# ================================================================== de neus van Stip
+@klank("nies", "dier", "een klein beestje niest: ha, tsjoe")
+def _(r):
+    uit = np.zeros(n_(1.0)); een = lambda x: x / np.abs(x).max(); d = 0.3                                                               # eerst lucht happen: hees, en steeds hoger ...
+    leg(uit, een(stem(glij(d, 440, 600), [(0, (700, 1400, 2700)), (1, (850, 1650, 2900))], schor=0.7, r=r, val=-10) * bol(d, 0.55, 0.25)) * 0.4 + een(ruisglij(d, r, glij(d, 1400, 3200), 0.7) * bol(d, 0.6, 0.2)) * 0.6, 0, 0.4)
+    t = 0.4; leg(uit, een(ruis(0.2, r, 2200, 10500, 0) * omhul(0.2, 0.002, 0.35)), t, 1.2); leg(uit, een(ruis(0.03, r, 300, 3000) * omhul(0.03, 0.001)), t, 0.6)      # ... dan de ts, vooral lucht ...
+    leg(uit, een(stem(glij(0.32, (0, 780), (0.25, 842), (1, 420)), [(0, (320, 900, 2600)), (1, (300, 750, 2500))], schor=0.6, r=r, val=-8) * bol(0.32, 0.06, 0.65)), t + 0.05, 0.7)      # ... en de joe
+    leg(uit, een(ruis(0.3, r, 900, 6000, -3) * omhul(0.3, 0.01, 0.5)), t + 0.1, 0.25); return uit
+
 # ================================================================== de tuin
 @klank("groeit", "grap", "een plant groeit: hij rekt zich uit, blaadjes klappen open, en hij staat")
 def _(r):

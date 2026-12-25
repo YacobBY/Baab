@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Stipproef
 extends Hoofdstuk4Echt
-## Voor de proeven test_stip_h1_echt.gd tot en met test_stip_h5_echt.gd. Aan haar staart zit een gouden stip, en in dit spel is elke gouden stip het puntje van een letter. Speelt een
+## Voor de proeven test_stip_h1_echt.gd tot en met test_stip_h10_echt.gd. Aan haar staart zit een gouden stip, en in dit spel is elke gouden stip het puntje van een letter. Speelt een
 ## hoofdstukje in echte tijd, en kijkt elk beeld waar Stip staat:
 ##   - haar stip zit niet recht onder of boven een letter, dichterbij dan die letter hoog is, en niet op het hout van een bord;
 ##   - hij is te zien: helemaal in beeld, en niet achter een ding of een ander;
@@ -84,7 +84,7 @@ func _onder_de_plank(r: Regie) -> Array[String]:
 	if not is_instance_valid(r.stip) or not r.stip.visible or r.stip.modulate.a < 0.9 or r.stip._sprong < 1.0: return uit
 	for id: String in r.wereld.dieren():
 		var a: Node2D = r.wereld.dieren()[id]
-		if not a.is_visible_in_tree(): continue
+		if not a.is_visible_in_tree() or a.beeld() == "snuif": continue      # die zit even met zijn neus op de grond
 		var ogen := _ogen(a)
 		var weg := ogen.filter(func(o: Vector2) -> bool: return _voor_de_plank(r.stip, a.lijf().get_global_transform() * (a.lijf().offset + o + Vector2(0.5, 0.5)))).size()
 		if weg > ogen.size() * 0.1: uit.append("Stip op haar plank hangt voor de ogen van %s (%d van %d punten)" % [id, weg, ogen.size()])

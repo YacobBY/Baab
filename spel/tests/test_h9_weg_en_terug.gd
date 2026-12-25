@@ -12,14 +12,23 @@ func test_terwijl_de_pet_loopt() -> void:
 		waar(await _tot("wekken"), "en het gaat verder")
 	await _eind()
 
-func test_terwijl_het_bankje_glijdt() -> void:
+func test_terwijl_nabil_komt() -> void:
 	_met_microfoon("goed")
-	var r := await _weg_en_terug("nat", func(r_: Regie) -> bool: return r_.reis.dieren.get("nabil", {}).get("plaat", "") == "nabil@pakje", "het bankje glijdt van zijn rug")
+	var r := await _weg_en_terug("nat", func(r_: Regie) -> bool: return r_.wereld.dier("noera") != null, "de zusjes springen uit hun ramen")
 	if r != null:
-		gelijk([r._stap, r.wereld.dier("nabil"), _ding(r, "bankje"), _ding(r, "kleintje"), _losse(r, "nabil/pet").size(), _losse(r, "noera/raam").size()], ["nabil", null, "niets", "niets", 1, 1], "zijn pet staat er weer, en de zusjes kijken uit hun ramen")
+		gelijk([r._stap, r.wereld.dier("nabil"), _ding(r, "bankje"), _ding(r, "kleintje"), _losse(r, "nabil/pet").size(), _losse(r, "noera/raam").size()], ["post", null, "niets", "niets", 1, 1], "zijn pet staat er weer, en de zusjes kijken uit hun ramen")
 		gelijk(r.wereld.dier("noera"), null, "en niet ook nog op het gras")
 		waar(await _tot("wekken"), "en het gaat verder")
 		gelijk(_losse(r, "noera/raam").size(), 0, "nu zijn ze uit hun ramen")
+	await _eind()
+
+func test_terwijl_het_bankje_glijdt() -> void:
+	_met_microfoon("goed")
+	var r := await _weg_en_terug("post", func(r_: Regie) -> bool: return r_.reis.dieren.get("nabil", {}).get("plaat", "") == "nabil@pakje", "het bankje glijdt van zijn rug")
+	if r != null:
+		gelijk([r._stap, r.wereld.dier("nabil").plaat, _ding(r, "bankje"), _losse(r, "noera/raam").size(), r.wereld.dier("yara") != null], ["nabil", "nabil@bankje", "niets", 0, true], "Nabil heeft het weer op zijn rug, en de zusjes staan nog op het gras")
+		waar(await _tot("wekken"), "en het gaat verder")
+		gelijk(_ding(r, "bankje"), "bankje", "nu staat het er")
 	await _eind()
 
 func test_met_de_grote_hand() -> void:
@@ -48,6 +57,16 @@ func test_met_het_pakje_in_de_tas() -> void:
 		gelijk(["pakje" in Staat.tas, r.wereld.dier("nabil").plaat, _ding(r, "brievenbus"), _ding(r, "yarabord")], [true, "nabil", "brievenbus#open", "yarabord#licht"], "dat zit er nog in, en Nabil heeft het niet meer")
 		for b: String in ["wegwijzer", "brievenbus", "yara"]: waar(r._opschriften[b].standen.all(func(s: String) -> bool: return s == "goud"), "op %s is alles goud: %s" % [b, r._opschriften[b].standen])
 		waar(await _tot("klaar"), "en het gaat verder")
+	await _eind()
+
+## Het pakje ligt bij de zusjes op schoot, en het is nog dicht.
+func test_terwijl_het_pakje_wiebelt() -> void:
+	_met_microfoon("goed")
+	var r := await _weg_en_terug("pakje", func(r_: Regie) -> bool: return r_._wacht["wat"] == "cadeau", "het pakje wiebelt")
+	if r != null:
+		gelijk(["pakje" in Staat.tas, _ding(r, "cadeau"), _ding(r, "brievenbus")], [false, "cadeau#pakje", "brievenbus#dicht"], "het ligt er nog, en het is nog dicht")
+		waar(await _tot("klaar"), "en het gaat verder")
+		gelijk(_ding(r, "cadeau"), "cadeau#open", "nu is het open")
 	await _eind()
 
 ## De borden na elk stuk: na het wekken is overal alleen Jaa nog donker. Onder Raa mist nog zijn streepje.

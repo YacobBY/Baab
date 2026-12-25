@@ -28,8 +28,8 @@ const UIT_S := 0.3                ## s waarin de losse geluidjes uitsterven als 
 const ONDER_STEM := 0.4           ## zo hard klinkt al het andere onder een stem ...
 const ZAK_S := 0.1                ## ... en zo vlug zakt het (s van vol naar niets): voor de eerste letter goed en wel klinkt. In 0.25 s was de r van "raa" al voorbij
 const KOM_S := 0.6                ## en zo rustig komt het terug
-const KLINKER_S := 0.1            ## s: zo ver in een Arabische opname begint de klinker. Wat met opzet samen met een stem klinkt (de toeter, het roepbord) begint
-                                  ## dan pas: anders is de letter ervoor niet te horen, en om die letter gaat het
+const KLINKER_S := 0.15           ## s: zo ver in een Arabische opname begint de klinker: meestal na 0,12, en bij Baa bromt de b eerst tot 0,17. Wat met opzet samen
+                                  ## met een stem klinkt (de toeter, het roepbord) begint dan pas: anders is de letter ervoor niet te horen, en om die letter gaat het
 const MARGE := 0.7                ## s: zegt de speler zo lang na het eind nog niet dat hij klaar is, dan gaat het toch door
 ## Een stem zonder opname: de naam of de klank van een letter, een ander stukje Arabisch, en een zin (aanloop en s per woord; gemeten bij Leesspel).
 const LETTER_S := 0.5

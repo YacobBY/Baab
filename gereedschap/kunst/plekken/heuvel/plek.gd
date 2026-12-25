@@ -36,14 +36,15 @@ func gegevens() -> Dictionary:
 		# Niemand komt lager dan rij 320: op een kleine tablet begint daar de balk, en zo blijft bovenin de bes te zien.
 		"vloer": [_v(8, 263), _v(262, 263), _v(262, 320), _v(8, 320)],
 		# De zusjes staan bij de muur, tegen elkaar aan; jij en Stip ervoor, zo ver dat je alle gezichten ziet. De kant van de deur blijft vrij voor de tuinman.
-		# Een vierde getal (hoe hoog iemand staat) zegt ook: hier komt het kind niet lopend. Achter het karretje past alleen Rana
+		# Een vierde getal (hoe hoog iemand staat) zegt ook: hier komt het kind niet lopend. Achter het karretje past alleen Rana. Knijpt ze in de bal, dan staat ze ernaast: haar kop is
+		# dan te zien. Wijst Stip de tuindeur aan, dan staat ze eronder, en niet waar jij straks staat
 		"staan": {"speler": VOORAAN + [0], "maatje": _sta(98, 316, 0), "kade": _sta(238, 298, 3), "tuin": BIJ_DE_DEUR + [0],
 			"kasraam": VOORAAN + [2], "tak": VOORAAN + [2], "tuindeur": BIJ_DE_DEUR + [2], "toeter": VOORAAN + [0],
-			"noera_muur": _sta(104, 270, 0), "yara_muur": _sta(130, 270, 0), "rana_muur": _sta(156, 270, 3), "rana_karretje": _sta(225, 316, 3) + [0], "rana_deur": _sta(66, 284, 2), "tuinman": _sta(35, 272, 0),
-			"stip_kasraam": _sta(98, 316, 1), "stip_tak": _sta(98, 316, 1), "stip_tuindeur": _sta(88, 314, 2), "stip_toeter": _sta(246, 302, 3), "stip_kade": _sta(246, 302, 0)},
-		"eigen_zit": ["maatje", "tuin", "kasraam", "tak", "tuindeur", "toeter", "noera_muur", "yara_muur", "rana_muur", "rana_karretje", "rana_deur", "tuinman", "stip_kasraam", "stip_tak", "stip_tuindeur", "stip_toeter", "stip_kade"],
+			"noera_muur": _sta(104, 270, 0), "yara_muur": _sta(130, 270, 0), "rana_muur": _sta(156, 270, 3), "rana_karretje": _sta(225, 316, 3) + [0], "rana_toeter": _sta(240, 300, 3), "rana_deur": _sta(66, 284, 2), "tuinman": _sta(35, 272, 0),
+			"stip_kasraam": _sta(98, 316, 1), "stip_tak": _sta(98, 316, 1), "stip_tuindeur": _sta(52, 316, 2), "stip_karretje": _sta(98, 316, 0), "stip_toeter": _sta(246, 302, 3), "stip_kade": _sta(246, 302, 0)},
+		"eigen_zit": ["maatje", "tuin", "kasraam", "tak", "tuindeur", "toeter", "noera_muur", "yara_muur", "rana_muur", "rana_karretje", "rana_toeter", "rana_deur", "tuinman", "stip_kasraam", "stip_tak", "stip_tuindeur", "stip_karretje", "stip_toeter", "stip_kade"],
 		# wie met een van hen praat blijft vooraan staan: daar bedekt hij niemand
-		"bij": {"noera_muur": VOORAAN, "yara_muur": VOORAAN, "rana_muur": VOORAAN, "tuinman": BIJ_DE_DEUR},
+		"bij": {"noera_muur": VOORAAN, "yara_muur": VOORAAN, "rana_muur": VOORAAN, "rana_karretje": VOORAAN, "tuinman": BIJ_DE_DEUR},
 		# binnen = zo ver loop je door als je van de kade komt. Halverwege stond je voor het leitje
 		"uitgangen": [{"id": "kade", "naar": "kade", "vlak": [234, 206, 36, 62], "loop": _v(244, 282), "richting": "rechts", "binnen": VOORAAN},
 			# langs de muur, en dan achter de tuinman langs de deur in (buiten = daar ben je weg): zo loopt er niemand voor zijn glazen thee, en ook niet over zijn hoed

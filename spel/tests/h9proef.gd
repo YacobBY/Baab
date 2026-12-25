@@ -7,7 +7,7 @@ extends Echtproef
 ##   await _tikt("brievenbus")           het verhaal wacht hierop, iedereen is uitgepraat, en het kind tikt erop. Ook "dier:yara"
 ## Wat er na elk stuk bewaard is komt niet uit de proef: een kind zonder geduld speelt het hoofdstukje daarvoor eerst een keer door.
 
-const STUKKEN: Array[String] = ["nat", "nabil", "wekken", "hand", "jaa", "wijzer", "yara", "toeter", "baried", "pakje", "bus", "cadeau"]
+const STUKKEN: Array[String] = ["nat", "post", "nabil", "wekken", "hand", "jaa", "wijzer", "yara", "toeter", "baried", "pakje", "bus", "kaartje", "cadeau"]
 static var _bewaard := {}              ## stuk -> {"gebleven": ..., "wakker": ..., "geschreven": ...}
 
 func _speel_voor() -> void:

@@ -57,6 +57,19 @@ func test_bij_het_bankje_en_in_het_vlak() -> void:
 	waar(await _tot("wijzer"), "en het gaat verder")
 	await _eind()
 
+## De balk van de browser komt terug terwijl Jaa in de lucht hangt: dan is er boven minder plaats, en zakt hij mee. Zijn ogen blijven in beeld.
+func test_terwijl_jaa_in_de_lucht_hangt() -> void:
+	_met_microfoon("goed")
+	var r := await _na("wekken", HOGER)
+	if await _tikt("dier:yara") and await _wacht(func() -> bool: return r._spreekt == "yara_maar_hoe_heet_je", "Ja, maar hoe heet je?"):
+		await _draai("Jaa in de lucht hangt", TELEFOON)
+		if is_instance_valid(r.figuur) and r.vlak == null:
+			var top: float = r.wereld.op_scherm(r.figuur.position).y + r.figuur.ruimte().position.y
+			waar(top > -2.0, "zijn ogen zijn te zien: hij begint op %.0f" % top)
+		else: fout("Jaa was al weg, dan zegt deze proef niets")
+	waar(await _tot("wijzer"), "en het gaat verder")
+	await _eind()
+
 func test_terwijl_hij_op_het_bordje_schrijft() -> void:
 	_met_microfoon("goed")
 	var r := await _na("wijzer", RECHTOP)

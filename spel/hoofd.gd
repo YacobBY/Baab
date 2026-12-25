@@ -132,11 +132,13 @@ func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
 	achter.add_child(onder)
 	add_child(achter)
 	var klinkt: String = Geluid._plek_laag
-	for pad: String in (DAARNA if nr > 1 else []) + (VERHAAL_2 if Staat.verhaal(nr) > 1 else []):
-		if _vast.has(pad) or not ResourceLoader.exists(pad): continue
+	for pad: String in _nog_te_lezen(nr):
 		_vast[pad] = load(pad)
 		if rustig > 0.0: await _adem(rustig)
 		else: await _beeld
+		if not verder.call(): continue
+		achter.queue_free()                                  # het kind is al verder: wat er nog over is las speel() in, achter het doek
+		return
 	var script: GDScript = load(hoofdstuk(nr))
 	klaar_voor = nr
 	_gelezen[nr] = true
@@ -157,6 +159,10 @@ func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
 	if rustig <= 0.0: return
 	await _beeld                                             # nu gaat de wereld weg die daar hing, en die doet het licht en het geluid uit
 	if not _wisselt and scherm == hier[1] and Geluid._plek_laag != klinkt: Geluid.sfeer(klinkt)
+
+## De scripts die dit hoofdstukje straks nodig heeft, en die er nog niet zijn.
+func _nog_te_lezen(nr: int) -> Array:
+	return ((DAARNA if nr > 1 else []) + (VERHAAL_2 if Staat.verhaal(nr) > 1 else [])).filter(func(pad: String) -> bool: return not _vast.has(pad) and ResourceLoader.exists(pad))
 
 ## Zoveel tellen, beeld voor beeld. Niet met een timer van de boom: is het hoofd er intussen niet meer, dan geeft die een fout.
 func _adem(s: float) -> void:
@@ -258,19 +264,23 @@ func speel(nr: int) -> void:
 	if _haalt: return
 	stop_verhaal()
 	if not ligt_klaar(nr) and is_er(nr) and not await _haal(nr): return
-	if _leest_traag and not _gelezen.has(nr): await _doek_voor()
+	if _leest_traag and not _gelezen.has(nr): await _doek_voor(nr)
 	_gelezen[nr] = true
 	regie = load("res://kern/regie.gd").new()
 	add_child(regie)
 	regie.speel(nr)
 
 ## Het kind tikte zo vlug op verder dat het volgende hoofdstukje nog niet ingelezen is, of het koos een raampje. Dan eerst het doek ervoor: anders lijkt het of de tik niets doet.
-func _doek_voor() -> void:
+## Daarachter komt ook wat er van het klaarzetten nog over was. Dat kwam eerst midden in het verhaal: vlak na het begin van hoofdstukje 6 stond het beeld er een halve tel op stil.
+func _doek_voor(nr: int) -> void:
 	_haalt = true
 	while _wisselt: await gewisseld
 	_wisselt = true
 	await _trek(0.0, 1.0)
 	for i in 2: await get_tree().process_frame               # pas dan staat het er ook echt dicht: wat nu verandert is pas na dit beeld te zien
+	for pad: String in _nog_te_lezen(nr):
+		_vast[pad] = load(pad)
+		await get_tree().process_frame
 	_haalt = false
 	_dicht = true
 	_wisselt = false

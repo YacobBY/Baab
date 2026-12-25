@@ -477,7 +477,10 @@ func _kies_lichtje(w: Dictionary, a: Dictionary, paar: Array, keer: int, hoe: Di
 	var v := Ruilvlak.new()
 	v.stijl = "hout"
 	_hang(v)
+	if not Hoofd.rust: r._dekking(v, 0.0)                       # hij komt straks pas op
 	b._luister_naar(v)
+	await r.get_tree().process_frame                         # het woord en de lichtjes een beeld later: samen is het voor een trage telefoon te veel
+	if r.gestopt or not is_instance_valid(v) or hoe.get("vrij", false) and not _nog_vrij(): return ""
 	var ook := "%s_%s" % [a["letters"][een]["wie"], a["letters"][een]["vorm"]]
 	v.wenk = keer >= 3
 	v.leg_ruil(w, paar)
@@ -893,11 +896,12 @@ func stap_in_het_woord(woord: String, hoe := {}) -> bool:
 	var n: int = w["letters"].size()
 	var wie: Array = hoe.get("wie", [])
 	r.sluit_bord()
-	r.toon_bord(woord, _allemaal("weg", w))
-	r.bordwerk()._woord = w
 	var stap := Instap.new()
-	stap.zet(r.bord, w)
-	r.bord.add_child(stap)
+	r.toon_bord(woord, _allemaal("weg", w), func() -> Array:      # bij elke losse letter komt Stip even staan
+		stap.zet(r.bord, w)
+		r.bord.add_child(stap)
+		return range(n).map(func(i: int) -> float: return stap.plek(i).x))
+	r.bordwerk()._woord = w
 	r.bord._pijl.position.x = -400.0                          # de losse letters nemen het hele bord: de pijl komt terug als ze erin staan
 	for i in n: if i >= wie.size() or wie[i] != "tas": stap.toon(i)
 	await r.pauze(0.5)

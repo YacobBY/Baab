@@ -147,7 +147,7 @@ def naast(zinnen):
         rij, nl = [], 0
         for k, deel in enumerate(re.split(r'\{([^}]*)\}', z['tekst'])):
             if k % 2: rij.append([deel.split('|')[-1] if '|' in deel else 'naam_' + deel.lower(), False]); continue
-            if rij and re.match('[.!?:…]', deel): rij[-1][1] = True
+            if rij and re.match('[.,!?:…]', deel): rij[-1][1] = True      # na een komma haalt een stem ook even adem
             if deel.strip(' .,!?:…'): nl += 1; rij.append(['%s-%d' % (i, nl), bool(re.search(r'[.!?:…]\s*$', deel))])
         uit.update({(p[0], q[0]): p[1] for p, q in zip(rij, rij[1:])})
     return uit

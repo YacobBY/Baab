@@ -13,7 +13,7 @@
  "deur_uitleg": "De opening van de tuindeur: [x, y, breed, hoog], bovenin rond.",
  "deur": {"gat": [12, 192, 60, 70]},
  "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
- "zoom": {"kasraam": [138, 2.0, 102, 122], "tak": [142, 2.0, 40, 62], "toeter": [202, 2.0, 160, 168], "tuindeur": [67.5, 2.0, 98, 116]},
+ "zoom": {"kasraam": [138, 2.0, 102, 122], "tak": [142, 2.0, 40, 36], "toeter": [202, 2.0, 160, 168], "tuindeur": [67.5, 2.0, 98, 116]},
  "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven de tak en het dakje.",
  "zwaai": 40
 }

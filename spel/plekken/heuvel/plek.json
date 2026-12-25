@@ -7,7 +7,7 @@
  "oorsprong":[135,262],
  "geluid":"heuvel",
  "vloer":[[-31.25,32.25],[32.25,-31.25],[60.75,-2.75],[-2.75,60.75]],
- "staan":{"speler":[28.25,25.75,0],"maatje":[17.75,36.25,0],"kade":[43.75,-7.75,3],"tuin":[6.25,47.75,0],"kasraam":[28.25,25.75,2],"tak":[28.25,25.75,2],"tuindeur":[6.25,47.75,2],"toeter":[28.25,25.75,0],"noera_muur":[-3.75,11.75,0],"yara_muur":[2.75,5.25,0],"rana_muur":[9.25,-1.25,3],"rana_karretje":[49.5,4.5,3,0],"rana_deur":[-6.25,28.25,2],"tuinman":[-20.0,30.0,0],"stip_kasraam":[17.75,36.25,1],"stip_tak":[17.75,36.25,1],"stip_tuindeur":[14.25,37.75,2],"stip_toeter":[47.75,-7.75,3],"stip_kade":[47.75,-7.75,0]},
+ "staan":{"speler":[28.25,25.75,0],"maatje":[17.75,36.25,0],"kade":[43.75,-7.75,3],"tuin":[6.25,47.75,0],"kasraam":[28.25,25.75,2],"tak":[28.25,25.75,2],"tuindeur":[6.25,47.75,2],"toeter":[28.25,25.75,0],"noera_muur":[-3.75,11.75,0],"yara_muur":[2.75,5.25,0],"rana_muur":[9.25,-1.25,3],"rana_karretje":[49.5,4.5,3,0],"rana_toeter":[45.25,-7.25,3],"rana_deur":[-6.25,28.25,2],"tuinman":[-20.0,30.0,0],"stip_kasraam":[17.75,36.25,1],"stip_tak":[17.75,36.25,1],"stip_tuindeur":[6.25,47.75,2],"stip_karretje":[17.75,36.25,0],"stip_toeter":[47.75,-7.75,3],"stip_kade":[47.75,-7.75,0]},
  "uitgangen":[
   {"id":"kade","naar":"kade","vlak":[234,206,36,62],"loop":[37.25,-17.25],"richting":"rechts","binnen":[28.25,25.75]},
   {"id":"tuin","naar":"tuin","vlak":[12,192,60,70],"loop":[-9.75,15.75],"richting":"achter","buiten":[-25.75,22.75]}
@@ -43,6 +43,6 @@
   {"id":"voor_links","x":15.75,"z":58.25,"y":0,"achter":""},
   {"id":"voor_midden","x":35.75,"z":38.25,"y":0,"achter":""}
  ],
- "bij":{"noera_muur":[28.25,25.75],"yara_muur":[28.25,25.75],"rana_muur":[28.25,25.75],"tuinman":[6.25,47.75]},
- "eigen_zit":["maatje","tuin","kasraam","tak","tuindeur","toeter","noera_muur","yara_muur","rana_muur","rana_karretje","rana_deur","tuinman","stip_kasraam","stip_tak","stip_tuindeur","stip_toeter","stip_kade"]
+ "bij":{"noera_muur":[28.25,25.75],"yara_muur":[28.25,25.75],"rana_muur":[28.25,25.75],"rana_karretje":[28.25,25.75],"tuinman":[6.25,47.75]},
+ "eigen_zit":["maatje","tuin","kasraam","tak","tuindeur","toeter","noera_muur","yara_muur","rana_muur","rana_karretje","rana_toeter","rana_deur","tuinman","stip_kasraam","stip_tak","stip_tuindeur","stip_karretje","stip_toeter","stip_kade"]
 }

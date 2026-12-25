@@ -138,3 +138,20 @@ func test_het_doek_is_dicht_voor_het_inlezen() -> void:
 		await _wacht(func() -> bool: return h.naam == "wereld" and not h._wisselt, "de plek")
 		gelijk([h._doek.visible, h._dicht, h._haalt], [false, false, false], "en het doek is weer open")
 		await _klaar()
+
+## En wat er van het klaarzetten nog over was komt daar ook achter, in plaats van midden in het verhaal: daar stond het beeld op een trage telefoon een halve tel op stil.
+func test_wat_over_is_komt_achter_het_doek() -> void:
+	Hoofd.boek = {6: "res://tests/nep/hoofdstuk2.gd"}
+	await _begin({"kent_stip": true, "weet_van_stip": true, "zonder_mic": true, "zag_film": true})
+	await _wacht(func() -> bool: return not h._wisselt, "de deur")
+	h._leest_traag = true
+	Hoofd.klaar_voor = 1
+	h.laad_vooruit(6, 0.02)
+	await _wacht(func() -> bool: return not h._vast.is_empty(), "het klaarzetten is bezig")
+	waar(h._nog_te_lezen(6).size() > 3, "en nog lang niet klaar: %s" % [h._nog_te_lezen(6)])
+	h.speel(6)
+	await _wacht(func() -> bool: return h.regie != null, "het verhaal")
+	gelijk([h._nog_te_lezen(6), h._doek.color.a], [[], 1.0], "alles wat het hoofdstukje nodig heeft is er, en het doek is nog dicht")
+	await _wacht(func() -> bool: return h.naam == "wereld" and not h._wisselt, "de plek")
+	gelijk(Hoofd.klaar_voor, 1, "het klaarzetten hield op: wat er nog in beeld moet komen zet het hoofdstukje zelf klaar")
+	await _klaar()
