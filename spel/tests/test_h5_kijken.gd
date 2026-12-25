@@ -130,6 +130,14 @@ func _op_scherm(r: Regie, px: Rect2) -> Rect2: return Rect2(r.wereld.op_scherm(p
 
 func _stil(r: Regie) -> void: await _wacht(func() -> bool: return absf(r.wereld._zoom.x - r.wereld._zoom.z) < 0.01 and not r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt()), "alles staat stil")
 
+## Een punt op de gekko waar niemand voor staat. Stip staat er soms met een oor half voor, en een tik op haar geeft een hint.
+func _op_de_gekko(r: Regie) -> Vector2:
+	var vak: Rect2 = r.wereld.get_global_transform() * (r.wereld.vlakken()["ding:gekko"] as Rect2)
+	for y in 5: for x in 5:
+		var p := vak.position + vak.size * Vector2(0.1 + 0.2 * x, 0.1 + 0.2 * y)
+		if not ["speler", "maatje"].any(func(wie: String) -> bool: return _op_scherm(r, r.wereld.dier(wie).vlak()).has_point(p)): return p
+	return vak.get_center()
+
 ## Plof, plof, en dan wipt er een pet boven het muurtje. Hij is er pas half, tot het kind erop tikt: dan komt Nabil eronder vandaan. De gekko zit daar vlak onder; wie die raakt bedoelt de pet.
 func test_wie_staat_daar() -> void:
 	for q: Array in [[Vector2i(360, 640), "rand"], [Vector2i(360, 780), "gekko"], [Vector2i(480, 640), "rand"], [Vector2i(540, 720), "gekko"]]:
@@ -148,7 +156,8 @@ func test_wie_staat_daar() -> void:
 			waar(hoogte[0] > 8.0 and hoogte[1] < 17.0, "%s: je ziet alleen zijn pet en zijn oren: %s" % [q[0], hoogte])
 			waar(Rect2(0, 0, r.wereld.size.x, r.paneel.position.y).encloses(pet), "%s: en die is in beeld: %s" % [q[0], pet])
 			for wie: String in ["speler", "maatje"]: waar(not _op_scherm(r, r.wereld.dier(wie).vlak().grow(-3.0)).intersects(pet), "%s: %s staat er niet voor" % [q[0], wie])
-			_tik_op(q[1])
+			if q[1] == "gekko": _tik(_op_de_gekko(r))
+			else: _tik_op(q[1])
 			var begon := tijd
 			if await _wacht(func() -> bool: return r._spreekt == "nabil_dat_bord", "Nabil vertelt"):
 				waar(tijd - begon < 9.0, "%s: meteen, en niet pas omdat het kind niets deed: na %.0f tellen" % [q[0], tijd - begon])

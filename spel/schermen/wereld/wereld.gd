@@ -1379,6 +1379,8 @@ var letters := Callable()              ## f() -> [Rect2]: waar er nu letters los
 var _letters: Array = []
 var _staart: Array = []                ## hoe zij erbij stond, en wat er om haar heen stond, toen dit voor het laatst uitgerekend is; leeg = nog niet
 var _net := 0                          ## en wat er een beeld geleden om haar heen stond
+const STIP_RUST := 5000.0              ## ms: zo lang draait ze niet nog eens om terwijl ze blijft staan. Schrijft het kind letter na letter in de lucht, dan zwaait ze anders steeds heen en weer
+var _gewisseld := -INF                 ## toen (_tijd) deed ze dat voor het laatst
 func _staart_vrij() -> void:
 	var m: Node2D = _dieren.get("maatje")
 	if m == null or m.stip_af("rust", 0) == Vector2.INF: return
@@ -1400,10 +1402,19 @@ func _staart_vrij() -> void:
 	var zelfde: bool = not _staart.is_empty() and _staart[0] == zij                  # zij staat nog net zo: er deint alleen een bootje, of er kwam een letter bij
 	_staart = [zij, rond]
 	if zelfde and _nog_goed(m, h): return
+	if zelfde and _tijd - _gewisseld < STIP_RUST:            # ze wisselde net: niet weer omdraaien. Haar staart achter haar rug mag altijd, en daar blijft hij dan even
+		_staart = [zij, 0]                               # en straks nog eens kijken, ook als er niets meer beweegt
+		if m.staart_weg or not _zit_klem(m, m.position + m.stip_af(h, m.kant())): return
+		m.staart_weg = true
+		_gewisseld = _tijd
+		return
+	var stond := [m.om, m.staart_weg]
 	_speling = STIP_RUIM if zelfde else STIP_KRAP
 	if l != m: l.om = false
 	m.om = h != "wijs" and _in_de_weg(m, h, 3 - m.kijkt) < _in_de_weg(m, h, m.kijkt)
 	m.staart_weg = _zit_klem(m, m.position + m.stip_af(h, m.kant()))
+	if zelfde and m.staart_weg: m.om = stond[0]              # kan hij nergens hangen, dan hoeft ze ook niet om te draaien
+	if zelfde and [m.om, m.staart_weg] != stond: _gewisseld = _tijd
 	if l != m and not l.loopt() and l.kant() in [0, 3] and _voor_het_gezicht(m, h, m.kant(), l) > 0:
 		l.om = true
 		if _voor_het_gezicht(m, h, m.kant(), l) > 0: l.om = false
