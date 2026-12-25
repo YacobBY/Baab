@@ -724,6 +724,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("het beginscherm wacht op de letters van straks", HOOFD, '"EERST_KLAAR", ALLES', '"", ALLES'),
     ("na verhaal 1 begint de deur weer vooraan", HOOFD, "while v > 1 and not is_er(eerste_van(v)): v -= 1", "v = 1"),
     ("de deur gaat naar een verhaal dat er niet is", HOOFD, "while v > 1 and not is_er(eerste_van(v)): v -= 1", WEG),
+    ("de raampjes hangen voor het plaatje van de microfoon", TITEL, "move_child(k, _mic.get_index())", "move_child(k, _mic.get_index() + 1)"),
     ("het kleine bordje ruilt niet van plaats", TITEL, "\t_verhaal = _ander_verhaal()\n", ""),
     ("de deur van het andere verhaal gaat naar waar het kind was", TITEL, "_naar_binnen(Hoofd.achter_de_deur(_verhaal))", "_naar_binnen(Hoofd.achter_de_deur())"),
     ("wie op verhaal 2 wacht krijgt alleen verhaal 1", "kern/straks.gd", "while not open.has(i):", "while open.is_empty():"),

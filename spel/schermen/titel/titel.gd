@@ -151,7 +151,7 @@ func _zet_raampjes() -> void:
 		k.name = "raam%d" % k.nr
 		k.pressed.connect(_op_raam.bind(k.nr))
 		add_child(k)
-		move_child(k, _mic.get_index() + 1)              # ook na het ruilen achter de ballon
+		move_child(k, _mic.get_index())                  # achter het plaatje van de microfoon (sommige browsers vergeten een ja, dan vraagt Stip het nog eens), en ook na het ruilen achter de ballon
 
 class Raam extends Button:
 	var nr := 1

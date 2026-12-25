@@ -50,6 +50,7 @@ func test_de_raampjes() -> void:
 	for nr in range(1, 6):
 		var k: Control = h.scherm.get_node("raam%d" % nr)
 		waar(k.size.x >= 47.9 and k.size.y >= 47.9, "raampje %d is groot genoeg: %s" % [nr, k.size])
+		waar(k.get_index() < h.scherm.get_node("mic").get_index() and k.get_index() > h.scherm._bord.get_index(), "raampje %d hangt aan de muur: niet voor het plaatje van de microfoon" % nr)
 		for b in range(1, nr): waar(not k.get_global_rect().grow(-1.0).intersects(h.scherm.get_node("raam%d" % b).get_global_rect()), "raampje %d en %d liggen niet over elkaar" % [b, nr])
 	_tik_midden(h.scherm.get_node("raam5"))
 	await _wacht(func() -> bool: return "nl/die_komt_later" in stemmen, "5 is er nog niet")
