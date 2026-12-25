@@ -6,7 +6,7 @@ Om te laten **horen**, niet om te lezen: de meeste zijn te lang of hebben letter
 
 ## In het spel
 
-Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md`, en vanaf de tuinman `docs/VERHAAL-2.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt.
+Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md` en `docs/VERHAAL-2.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt.
 
 | woord | zeg | betekenis | wie zegt het | bron |
 |---|---|---|---|---|
@@ -19,9 +19,25 @@ Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md`, en vanaf de tuinman `do
 | هَيَّا | hajjaa | kom op! | Rana, de zusjes | W (zie hieronder) |
 | لَا | laa | nee | Rana, de zusjes | W (`woorden.tsv`) |
 | أَنَا رَنَا | anaa ranaa | ik ben Rana | Rana | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
-| أَهْلًا وَسَهْلًا | ahlan wasahlan | welkom | de tuinman | W, O, P (zie hieronder, bij أَهْلًا) |
+| أَهْلًا وَسَهْلًا | ahlan wasahlan | welkom | de tuinman, als hij een naam gehoord heeft | W, O, P (zie hieronder, bij أَهْلًا) |
 | أَنَا نُورَا | anaa noeraa | ik ben Noera | Noera | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
 | أَنَا يَارَا | anaa jaaraa | ik ben Yara | Yara | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
+| مَنْ هُوَ؟ | man hoewa? | wie is het? | Baba, de zusjes | W, de twee woorden (`woorden.tsv`), letterlijk "wie is hij?". Zo vraag je het bij een raadsel, en zo heet in het Arabisch ook het spel *Wie is het?* (gwho.net, kuwait777.com). In Irak en de Golf is er het gewone woord voor *wie?* uit gegroeid (W, bij منو). Je ziet hier alleen een pet, en je mag raden. Laat het dus als een raadsel klinken: iemand die schrikt, of iets hoort en niemand ziet, zegt eerder مَنْ هُنَاكَ؟ (man hoenaaka?, wie is daar?), en bij iemand die voor je neus staat is مَنْ هٰذَا؟ (man haadhaa?) gewoner. **Laat dit nakijken** |
+| هُوَ نَبِيل | hoewa nabiel | het is Nabil! | de zusjes | W, het eerste woord (`woorden.tsv`), en zijn naam (`namen.tsv`), letterlijk "hij is Nabil": het antwoord op مَنْ هُوَ؟ |
+| مَنْ أَنْتُمْ؟ | man antoem? | wie zijn jullie? | de tuinman | W, de twee woorden (`woorden.tsv`). أَنْتُمْ zeg je tegen drie of meer, als er een jongen of een man bij is, of als je dat niet weet: hier staan de drie zusjes, Stip en jij. Tegen alleen meisjes is het أَنْتُنَّ (antoenna). In oude verhalen vraagt men het een groep precies zo, en het antwoord begint met نَحْنُ (ar.wikipedia.org). Alleen is het kortaf: laat er bij bezoek dus een groet op volgen (أَهْلًا وَسَهْلًا). Goed om te weten: geblaft is het een beroemde zin uit een toespraak van de leider van Libie in 2011, waar nog steeds grappen over zijn. Dus nieuwsgierig en vriendelijk, nooit boos |
+| نَحْنُ هُنَا | nahnoe hoenaa | wij zijn hier! | de zusjes | W, de twee woorden (`woorden.tsv`); het is أَنَا هُنَا van Rana, maar nu met zijn allen |
+| صَبَاحُ الْخَيْر | sabaahoe l-chajr | goedemorgen | Nabil | W: "good morning"; op de bladzijde van خَيْر staat hij met deze klinkers. De ح mag ook een a krijgen (صَبَاحَ الْخَيْر); de taalrubriek van Al Jazeera (learning.aljazeera.net, "vraag het de leraar") noemt de oe beter als je het zelf zegt. In het echt laten de meesten die klinker weg: sabaah el-cheer |
+| تُصْبِحُونَ عَلَى خَيْر | toesbihoena 'alaa chajr | welterusten, goedenacht | Baba | W: "good night", letterlijk "word wakker in het goede". Dit is de vorm voor een groep met een jongen of een man erbij, of als je dat niet weet: Baba zegt het tegen iedereen. Tegen een jongen تُصْبِحُ, tegen een meisje تُصْبِحِينَ, tegen alleen meisjes تُصْبِحْنَ, tegen twee تُصْبِحَانِ |
+| وَأَنْتُمْ بِخَيْر | wa'antoem bichajr | jullie ook | de zusjes | letterlijk "en jullie in het goede": een antwoord op تُصْبِحُونَ عَلَى خَيْر. Een lijstje met zinnen (almthali.com, 36991) geeft het precies zo, voor een groep; andere geven وَأَنْتَ بِخَيْر, voor een. Het gewoonste antwoord is وَأَنْتُمْ مِنْ أَهْلِهِ (wa'antoem min ahlihi; tahniia.com), met أَهْلِ الْخَيْر voluit: dat is lang, en het kind hoort er het woord niet zo goed in terug |
+
+## Voor later
+
+Nog niet in het spel; `spel.py` leest deze tabel niet.
+
+| woord | zeg | betekenis | wie zou het zeggen | bron |
+|---|---|---|---|---|
+| صَبَاحُ النُّور | sabaahoe n-noer | goedemorgen (als antwoord) | wie dan ook, als een ander صَبَاحُ الْخَيْر zegt | W: "the answer" bij صَبَاح الْخَيْر. Letterlijk "morgen van licht", en نُور leest het kind aan het eind van verhaal 2 zelf. Vanaf verhaal 3 dus mooi om te laten horen |
+| يَا نَاس | jaa naas | hee, mensen! | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`): يَا om te roepen, نَاس mensen. In het echt roept men het ook als je iets niet kunt geloven (E) |
 
 ## Twaalf om te gebruiken
 
@@ -36,7 +52,7 @@ Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md`, en vanaf de tuinman `do
 | هَيَّا | hajjaa | hajja | kom op, we gaan! | deftig: uit boeken en tekenfilms. Overal begrepen, bijna niemand zegt het thuis. | W; "tekenfilms" E |
 | بْرَافُو | braafoe | bravo | goed zo! | leenwoord, overal bekend en begrepen | W; Marokko P; Irak E |
 | مُمْتَاز | moemtaaz | moemtaaz | uitstekend! | schoolwoord, dat zegt de juf; overal begrepen | W; "juf" E |
-| صَبَاح الْخَيْر | sabaah al-chajr | sabaah el-cheer; Marokko sbah el-chier | goedemorgen | overal | W, O |
+| صَبَاحُ الْخَيْر | sabaahoe l-chajr | sabaah el-cheer; Marokko sbah el-chier | goedemorgen | overal | W, O (zie "In het spel") |
 | مَعَ السَّلَامَة | ma'a as-salaama | ma'assalaame | dag! (tegen wie weggaat) | Syrie en Irak gewoon; in Marokko besslaama. Overal begrepen. Letterlijk "met veiligheid". | W, O, P |
 | بِالْهَنَاءِ وَالشِّفَاء | bil-hanaa'i wasj-sjifaa' | bil-hana wisj-sjifa | eet smakelijk | in deze vorm deftig, in Egypte en Libanon ook thuis. Overal te begrijpen, maar in Marokko, Syrie en Irak zegt men zelf iets anders (zie hieronder). | W, O |
 
@@ -55,6 +71,7 @@ Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md`, en vanaf de tuinman `do
 | بِالصِّحَّة (in het echt bssahha) | eet smakelijk (Marokko) | alleen in Noord-Afrika zo gezegd (O, P). Een figuur die uit Marokko komt kan dit goed zeggen. |
 | أَجِي (adjie) | kom! (Marokko) | alleen in Marokko en omgeving (P) |
 | هَلَا (hala) | hoi (Irak, Golf) | in Marokko niet gewoon (P; Marokko E) |
+| نَحْنُ بَنَات (nahnoe banaat) | wij zijn meisjes | er is niets mis met de zin, maar zo begint een beroemd strijdlied uit de tijd van de profeet (نَحْنُ بَنَاتُ طَارِق), dat vrouwen met zijn allen zongen. Wie erop zoekt vindt bijna alleen dat lied (op de Arabische Wikipedia 9 van de 11 keer). Roepen drie zusjes het in koor, dan denkt een ouder daaraan |
 | أُنْظُرْ (oenzoer) | kijk! | alleen boekentaal; niemand roept dit |
 | أَحْسَنْتَ (ahsanta) | goed gedaan (tegen een jongen) | schooltaal, wat deftig; tegen een meisje ahsanti |
 | يَلَّا (jalla) | kom op! | heel gewoon in alle drie de landen en elk kind kent het, maar het komt van "o God" (E). De meeste mensen horen dat er niet meer in. Wie elk geloof eruit wil houden neemt hajja. |

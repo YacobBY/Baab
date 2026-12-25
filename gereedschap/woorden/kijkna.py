@@ -52,7 +52,8 @@ def ingangen(titel, sectie):
             uit.append([m[1], vs or list(los), []])
         elif re.match(r"\s*\{\{ar-(verb form|verb-form)", r): uit.append(["werkwoordsvorm", re.findall(r"[\u0621-\u0671]+", r) or list(los), []])
         elif r.startswith("#") and not re.match(r"#+[*:]", r) and uit: uit[-1][2].append(leesbaar(r.lstrip("# ")))
-    return uit
+    heel = lambda v: v.strip("ـ") and not unicodedata.combining(v.strip("ـ")[0])      # bij وَ staan ook stukjes van een woord, die met een los klinkerteken beginnen
+    return [[soort, [v for v in vs if heel(v)], u] for soort, vs, u in uit]
 def pagina(w):
     p = pad(kaal(w))
     if not p.exists(): return None

@@ -36,6 +36,7 @@ Tussen haakjes hoe zeker dat is. **W** = zo gevonden op en.wiktionary.org (bij d
 ## Geloof
 عِيد (feest), جَنَّة (tuin, ook paradijs), مَلَاك (engel), رَبّ, نَبِيّ, مَسْجِد, صَلَاة, حَرَام, حَلَال. Ook فَجْر (dageraad), ظُهْر (middag), عَصْر en مَغْرِب, want zo heten ook de gebeden; فَانُوس (lantaarn), want die hoort bij de ramadan; خُلْد (mol), want dat is ook het eeuwige leven.
 Gebleven met een opmerking: هِلَال (maansikkel), بَدْر (volle maan), سَلَام (vrede, hallo), نَار (vuur).
+Gewoon in het dagelijks leven, maar met een zware betekenis in de godsdienst, en daarom niet in het spel: شَرِيك (maat, partner), حَدِيث (gesprek), عَظِيم (geweldig, en ook een naam van God met het lidwoord ervoor), كَرِيم (gul, idem). De laatste twee kunnen terug als iemand die van huis uit Arabisch spreekt zegt dat het kan.
 
 ## Wapens, drank, varken
 سَيْف (zwaard), سَهْم (pijl), قَوْس (boog), سِكِّين (mes), خَمْر en نَبِيذ (wijn), كَأْس (glas, vaak wijnglas), خِنْزِير (varken).
@@ -64,7 +65,7 @@ Een kind dat zelf puntjes zet kan ze maken; `puntjes.py --gevaar` zoekt ze op. G
 - طُبْشُور (krijt): geen eigen bladzijde; het woordenboek kent alleen طَبْشُور, met een andere eerste klinker. Het meervoud طَبَاشِير heeft zes letters.
 - وَادِي (dal), نَادِي (club): als los woord hoort het in Standaardarabisch وَادٍ en نَادٍ te zijn, zonder ي. Met het lidwoord is de ي er wel: الْوَادِي. Een kind zou dus los iets leren lezen dat later "fout" heet.
 - بَنَان (vingertoppen): deftig en zeldzaam; in Marokko, Algerije en Tunesie leest men er bananen in. سَرَاب (luchtspiegeling): een kind kent het niet, en met puntjes wordt het شَرَاب (zie bij drank).
-- وَ (en): een letter, en je schrijft hem altijd vast aan het volgende woord. Hij kan dus niet los op een bordje.
+- وَ (en) stond hier eerst: een letter, en je schrijft hem altijd vast aan het volgende woord. Hij kan nog steeds niet los op een bordje, maar wel zoals het hoort, aan een woord dat het kind kent: وَيَارَا (en Yara). Daarom staat hij sinds 25 december 2026 in de lijst.
 - Te lang (zes letters of meer): سُلَحْفَاة (schildpad), عَنْكَبُوت (spin), بُرْتُقَال (sinaasappels). Ze zijn opgezocht en goed, dus als plaatje met geluid mag het.
 - بَطِّيخ (watermeloenen) en نَعَم (ja) staan er al in, als بِطِّيخ en نَعَمْ.
 - قُلْ, كُلْ, قِفْ, خُذْ (zeg, eet, stop, pak): deze gebiedende vormen staan niet met klinkers op hun eigen bladzijde, dus niet na te kijken zoals de rest.

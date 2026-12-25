@@ -43,6 +43,12 @@ class Proef(unittest.TestCase):
             with self.subTest(w): self.assertEqual(("".join(t for t, _, _ in hokjes(w)), [i for _, n, _ in hokjes(w) for i in n]), (latijn(w), list(range(len(letters(w))))))
     def test_hokjes_dik(self): self.assertEqual({w: "".join("*" if d else "." for _, _, d in hokjes(w)) for w in ("بَاب", "حِصَان", "شَارِع", "قِطَّة", "ضَوْء", "ظَرْف")}, {"بَاب":"..", "حِصَان":"**.", "شَارِع":"..*", "قِطَّة":".*", "ضَوْء":"*..", "ظَرْف":"*.."})
     def test_lamalif(self): self.assertEqual((lamalif("لَا"), lamalif("هِلَال"), lamalif("سَلَام"), lamalif("لَوْن"), lamalif("الْأَسَد")), ([0], [1], [1], [], [1]))
+    def test_de_lijst_van_125(self):
+        """elk woord heeft al zijn klinkertekens en staat er een keer in; en wat ook in de woordenbank staat heeft daar 125 staan"""
+        hier = Path(__file__).parent; ws = [unicodedata.normalize("NFC", r) for r in (hier / "lijst125.txt").read_text().splitlines() if r.strip() and r[0] != "#"]
+        self.assertEqual([w for w in ws if mist(w)], []); self.assertEqual(len(ws), len(set(ws)))
+        rij = [r.split("\t") for r in (hier / "woorden.tsv").read_text().splitlines()]; self.assertEqual(rij[0][-1], "lijst"); self.assertEqual({len(r) for r in rij}, {11})
+        self.assertEqual({r[0] for r in rij[1:] if r[-1] == "125"}, {r[0] for r in rij[1:]} & set(ws))
     def test_mist_niets(self):
         for w in "بَاب بَيْت دُبّ سُكَّر قِطَّة مَاء مِرْآة هٰذَا عَلَى حَلْوَى فِي شُكْرًا غَدًا الشَّمْس الْقَمَر وَالْقَمَر لِلْبَيْت كَتَبُوا كُرْسِيّ شَيْء لُؤْلُؤ طَاوُوس آلَة اِبْن قَرَأَ بَابٌ يَا".split():
             with self.subTest(w): self.assertEqual(mist(w), [])
@@ -111,9 +117,16 @@ class ProefSpel(unittest.TestCase):
         self.assertEqual(self.fouten("", "1.1", "بَيْت"), [], "een dof bord mag elke letter hebben"); self.assertTrue(self.fouten("", "1.1", "بيت"), "maar wel met alle tekens")
     def test_groeten(self):
         g, fout = spel.groeten(); self.assertEqual(fout, [])
-        self.assertEqual(" ".join(g), "marhaban aasif sjoekran jaa_salaam anaa_hoenaa jaa_baabaa hajjaa laa anaa_ranaa ahlan_wasahlan anaa_noeraa anaa_jaaraa")
+        self.assertEqual(" ".join(g), "marhaban aasif sjoekran jaa_salaam anaa_hoenaa jaa_baabaa hajjaa laa anaa_ranaa ahlan_wasahlan anaa_noeraa anaa_jaaraa "
+            "man_hoewa hoewa_nabiel man_antoem nahnoe_hoenaa sabaahoe_l_chajr toesbihoena_alaa_chajr wa_antoem_bichajr")
+        self.assertEqual(g["man_hoewa"]["latijn"], "man hoewa?", "het vraagteken staat in de ballon, en niet in de naam van de opname")
         self.assertEqual(g["jaa_salaam"], {"ar": unicodedata.normalize("NFC", "يَا سَلَام"), "latijn": "jaa salaam", "nl": "tjonge!"})
         self.assertIn("groet_marhaban", spel.opnames(spel.maak()[0]))
+    def test_en_zit_vast_aan_het_woord_erna(self):
+        """وَ schrijf je nooit los: "en Yara" is een woord op het bord, en het mag zodra het kind Waaw, de a en de naam kent"""
+        w = "وَيَارَا"; b = spel.bank(); self.assertEqual((spel.betekent(unicodedata.normalize("NFC", w), b), spel.betekent("وَبَار", b)), ("en Yara", None))
+        self.assertEqual([(h["tekst"], h["klank"]) for h in spel.bord(w, "", True)["hokjes"]], [("wa", "stuk_wa"), ("jaa", "stuk_jaa"), ("raa", "stuk_raa")])
+        self.assertTrue(any("letter waaw" in f for f in self.fouten(w)), self.fouten(w))
     def test_een_groet_die_niet_klopt(self):
         for rij, reden in {"مرحبا | marhaban | hallo | Nabil | W": "geen klinkerteken", "مَرْحَبًا | marhaba | hallo | Nabil | W": "zo zeg je hem niet", "مَرْحَبًا | marhaban | hallo | Nabil |": "geen bron"}.items():
             with self.subTest(reden): self.assertTrue(any(reden in f for f in spel.groeten(f"| woord | zeg | betekenis | wie | bron |\n|---|---|---|---|---|\n| {rij} |")[1]))

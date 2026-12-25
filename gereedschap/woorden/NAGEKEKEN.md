@@ -65,3 +65,10 @@ Opgezocht op Wiktionary en naast Buckwalter gelegd, op dezelfde manier als de ee
 - فِلْفِل: het voorstel was فُلْفُل. Dat wordt veel gezegd, maar beide woordenboeken geven فِلْفِل als gewone vorm.
 - بِطْرِيق: het voorstel was بَطْرِيق; het woordenboek heeft een i vooraan.
 - `grof.txt` kreeg er drie bij die met deze woorden kunnen ontstaan: كسك, شر, جبار.
+
+## Later erbij: tien kleine woorden (25 december 2026)
+وَ, اِسْم, أَوْ, خَيْر, مَاذَا, جَاءَ, إِلَى, نَاس, أَنْتُمْ en أَنْتِ. Opgezocht op Wiktionary en naast Buckwalter gelegd, zoals de vorige keer: alle tien staan in allebei met dezelfde klinkers en dezelfde betekenis. Niet blind nagekeken.
+- خَيْر heeft precies de romp van خُبْز (brood), حِبْر (inkt) en خَبَر (nieuws): vier woorden uit de bank op een romp, en van de 30 uitkomsten staat er geen in `grof.txt`.
+- أَنْتُمْ is voor drie of meer met een jongen of een man erbij, of als je het niet weet. Voor alleen meisjes is het أَنْتُنَّ, voor twee أَنْتُمَا.
+- اِسْم begint met een Alif zonder vogeltje: na een ander woord valt zijn i weg. Los klinkt hij gewoon.
+- De groeten die erbij kwamen staan in `GROETEN.md`, met hun bron.

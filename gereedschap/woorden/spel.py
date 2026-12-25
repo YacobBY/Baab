@@ -21,12 +21,12 @@ TABEL = [
     ("2.1", "ت و", ["oe", "lange oe"], "تُوت", ""),                                                             # de tuindeur, en in 2.2 de moerbeiboom
     ("2.2", "", [], "بَنَات نَبَات", ""),                                                                        # het bloembed
     ("2.3", "د", [], "دَار نُورَا", ""),                                                                         # het tuinhuis, het bordje van Noera
-    ("2.4", "ي", ["i", "ie"], "يَد يَارَا بَرِيد", ""),                                                           # de wegwijzer, het bordje van Yara, de brievenbus
+    ("2.4", "ي", ["i", "ie"], "يَد يَارَا بَرِيد وَيَارَا", ""),                                                   # de wegwijzer, het bordje van Yara, de brievenbus, het kaartje aan het pakje (en Yara)
     ("2.5", "", [], "نُور", ""),                                                                                # de lantaarn
 ]
 LATER = "ث ز ذ"                                             # letters die nu alleen even om de hoek kijken
 # het plaatje van licht (beeld/licht en licht2) bij een woord, als dat anders heet dan wat het betekent
-PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba", "تُوت": "moerbeien", "نُورَا": "noera", "يَارَا": "yara", "نُور": "lantaarn"}
+PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba", "تُوت": "moerbeien", "نُورَا": "noera", "يَارَا": "yara", "وَيَارَا": "yara", "نُور": "lantaarn"}
 # =================================================
 
 ANDERS = {"ء": "hamza", "ة": "marboeta"}                    # geen van de 28, wel op een bord
@@ -72,13 +72,17 @@ def bank():
     """woord -> wat het betekent; een naam betekent zichzelf"""
     lees = lambda f: [r.split("\t") for r in (HIER / f).read_text().splitlines()[1:] if r.strip()]
     return {unicodedata.normalize("NFC", r[0]): r[n] for f, n in (("woorden.tsv", 4), ("namen.tsv", 2)) for r in lees(f)}
+EN = "و" + A                                                # en: die schrijf je altijd vast aan het woord erna, dus zo staat hij ook op een bord
+def betekent(w, b):
+    """wat er op dit bord staat, in het Nederlands; None = het staat niet in de bank. وَيَارَا is "en Yara": daarvoor moeten وَ en يَارَا er allebei in staan"""
+    return b.get(w) or (f"{b[EN]} {b[w[2:]]}" if w.startswith(EN) and EN in b and w[2:] in b else None)
 def groeten(tekst=None):
     """wat de dieren in het Arabisch zeggen, uit de tabel "In het spel" van GROETEN.md: (id -> {ar, latijn, nl}, wat er niet klopt). Het kind leest ze niet: elke letter mag"""
     tekst = tekst or (HIER / "GROETEN.md").read_text().split("## In het spel")[1].split("\n## ")[0]; uit = {}; fout = []
     for r in [[c.strip() for c in r.strip("| ").split(" | ")] for r in tekst.splitlines() if r.startswith("| ")][1:]:
         w, zeg, nl, _, bron = (r + [""] * 5)[:5]; w = unicodedata.normalize("NFC", w); l = latijn(w)
         fout += [f"groet {w} ({l}): letter {n} ({c}): {x}" for n, c, x in mist(w)] + [f"groet {w}: zo zeg je hem niet: {zeg}, maar {l}"] * (zeg != l) + [f"groet {w} ({l}): hier staat geen bron bij"] * (not bron)
-        uit[re.sub("[^a-z]+", "_", l)] = {"ar": w, "latijn": l, "nl": nl}
+        uit[re.sub("[^a-z]+", "_", l).strip("_")] = {"ar": w, "latijn": l, "nl": nl}      # "man hoewa?" heet man_hoewa
     return uit, fout
 def maak(tabel=TABEL, later=LATER):
     """(wat er in het json-bestand komt, wat er niet klopt)"""
@@ -87,13 +91,13 @@ def maak(tabel=TABEL, later=LATER):
         ken |= set(nieuw.split()); kent |= set(teken)
         for w, leesbaar in [(x, True) for x in lees.split()] + [(x, False) for x in dof.split()]:
             w = unicodedata.normalize("NFC", w); mis = [f"letter {n} ({c}): {r}" for n, c, r in mist(w)]
-            if w not in b: mis.append("staat niet in woorden.tsv of namen.tsv; zoek het eerst op en zet het erbij, met bron")
+            if not betekent(w, b): mis.append("staat niet in woorden.tsv of namen.tsv; zoek het eerst op en zet het erbij, met bron")
             mis += [f"{c} heeft nog geen naam; zet hem in ANDERS" for c in letters(w) if c not in NAAM and c not in ANDERS]
             if leesbaar:
                 mis += [f"de letter {wie(c)} ({c}) is dan nog niet aan de beurt geweest" for c in dict.fromkeys(letters(w)) if c not in ken and (c in NAAM or c in ANDERS)]
                 mis += [f"het klinkerteken '{t}' is dan nog niet aan de beurt geweest" for t in sorted(tekens(w) - kent)]
             if mis: fout += [f"{waar} {w} ({latijn(w)}): {m}" for m in mis]; continue
-            uit["woorden"][latijn(w)] = x = bord(w, b[w], leesbaar)
+            uit["woorden"][latijn(w)] = x = bord(w, betekent(w, b), leesbaar)
             for h in x["hokjes"]:                            # haa met een ه en haa met een ح zijn twee opnames
                 van = x["letters"][h["letters"][0]]["wie"]
                 if opname.setdefault(h["klank"], van) != van: fout.append(f"{waar} {w} ({latijn(w)}): de opname {h['klank']} is al van {opname[h['klank']]}, en dit is {van}")
