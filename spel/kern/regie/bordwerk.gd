@@ -172,7 +172,8 @@ func _letter(v: TekenVlak, i: int, hulp: String, streepje: String, zinnen: Array
 	Staat.schreef(wie, str(u["hulp"]))
 	var heeft := v.bord.heeft_streepje(i)
 	await _landt(v, i, "kaal" if heeft else "goud")
-	r.hoor("letter_" + wie)
+	if heeft: r.hoor("letter_" + wie)
+	else: _wijsje_erna(wie)                                      # zo meteen zegt het bord al wat er staat
 	if v.kwast.is_empty(): _geef_thee(i)                         # met de kwast staat er alleen wat het kind zelf schreef
 	if heeft and streepje == "":
 		r.bord.zet_letter(i, "goud")
@@ -182,6 +183,11 @@ func _letter(v: TekenVlak, i: int, hulp: String, streepje: String, zinnen: Array
 	if _al_lang(i, streepje): await zeg_stuk(_hokje(i))
 	else: await r.klank("klank_" + wie)
 	return not r.gestopt
+
+## Het wijsje van een letter terwijl het bord iets zegt: een tiende tel later. De eerste klank van een stukje is zacht ("daa"), en daar gaat het juist om.
+func _wijsje_erna(wie: String) -> void:
+	await r.pauze(Geluid.KLINKER_S)
+	r.hoor("letter_" + wie)
 
 ## Houdt letter i de volgende nooit vast (Alif, Raa), dan heeft hij een glas thee: op het bord dat er hangt, en op dat onder de hand.
 func _geef_thee(i: int) -> void:

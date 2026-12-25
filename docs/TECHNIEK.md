@@ -264,6 +264,8 @@ Elk bestand los meten is niet genoeg: in het spel klinkt het samen. Op 24 decemb
 | een stem boven al het andere | meestal 25 dB, minstens 6 | meestal 26 dB, minstens 7 (de toeter en het roepbord klinken met opzet mee) |
 | hoogste piek; boven 1 kraakt het | 0,88 | 0,89 |
 
+- **De Arabische stem van 25 december begint anders:** bij Baa bromt eerst zacht de b, 0,17 s lang. Het wijsje dat erbij klinkt begon tegelijk of na 0,1 s, en ging op twee plekken over dat begin heen. Nu begint het na 0,15 s (`KLINKER_S`), en `meng.py` vindt niets meer.
+  Drie luisterprogramma's schreven de namen van de vier letters 127 van de 144 keer goed op zonder wijsje, 88 keer als het tegelijk begint (een van de drie hoort er dan een letter voor), 110 keer na 0,1 s en 115 keer na 0,15 s.
 - **Iedereen is even hard.** Stip, Baba, Nabil, Rana en de Arabische stem zitten in het spel tussen -18,5 en -20,3 LUFS. Het spel als geheel is -21 tot -22 LUFS, wat zachter dan de meeste apps. Harder kan niet zomaar: de pieken zitten er al.
 - **Een model dat letters hoort luisterde mee** (wav2vec2 voor het Nederlands, op de eigen computer) naar 203 Nederlandse zinnen zoals ze in het spel klinken. Van de letters verstond het er 3,2 van de 100 verkeerd als alleen de stem klonk, 3,6 met al het andere erbij, en 5,4 als alles ook nog door een nagedaan telefoonspeakertje ging, waar onder de 700 Hz niets uit komt. Nabil, met zijn lage stem, was daar juist het best te verstaan (2,7).
 - **Wat op een telefoon wel bijna wegvalt:** `ar/klank_noen`, de "n" van "Hij zegt: n." Die opname is haast alleen een bromtoon van 250 Hz, en klinkt daar 18 tot 22 dB zachter dan de andere klanken. Minder erg: `naam_noen` (11 tot 13) en `stuk_na` (6). Dat kan het spel niet goedmaken.

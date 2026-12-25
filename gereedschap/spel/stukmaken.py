@@ -98,6 +98,7 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("een stip bij het a-streepje haalt het bord weg", VLAK, "\tif _streep: return\n\tif hulp", "\tif hulp"),
     ("een streepje onder de letter is ook goed", SCHRIJVER, '"onder" if k.get_center().y', '"goed" if k.get_center().y'),
     # een heel bord, de deur, de lucht, de toeter en het eigen bord
+    ("het wijsje van een letter klinkt over zijn eigen klank heen", BORDWERK, "\tawait r.pauze(Geluid.KLINKER_S)\n\tr.hoor(\"letter_\" + wie)", "\tr.hoor(\"letter_\" + wie)"),
     ("het vak dat aan de beurt is licht niet op", BORDWERK, "r.bord.licht_vak(i)\n\tv.vraag_letter", "v.vraag_letter"),
     ("wie halverwege verdergaat begint vooraan", BORDWERK, "for i in range(al, standen.size()):", "for i in standen.size():"),
     ("wie halverwege verdergaat mist het glas thee op het kleine bord", BORDWERK, "\tfor i in al: _geef_thee(i)\n\tif al >=", "\tif al >="),

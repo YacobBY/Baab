@@ -50,6 +50,19 @@ func test_een_heel_bord() -> void:
 	waar(zinnen.find("klank_noen") < zinnen.find("noen_geeft_een_hand") and zinnen.find("klank_alif") < zinnen.find("alif_geen_hand"), "eerst zegt de letter wie hij is, dan komt de volgende")
 	await _eind()
 
+## Schreef het kind een letter, dan zegt het bord wat er staat, en klinkt het wijsje van die letter. Dat begint een tiende tel later: de eerste klank is zacht, en was er anders niet te horen.
+func test_de_eerste_klank_is_te_horen() -> void:
+	await _toneel()
+	var toen := {}
+	var hoor := func(naam: String, _db: float) -> void: if not toen.has(naam): toen[naam] = tijd
+	Geluid.begint.connect(hoor)
+	await _speel_af(r.schrijf_bord.bind("naar", {"hulp": FORNUIS["hulp"]}))      # zonder zinnen: anders wacht de klank tot Stip is uitgepraat
+	Geluid.begint.disconnect(hoor)
+	for wie: String in ["alif", "raa"]:
+		var na: float = toen.get("letter_" + wie, INF) - toen.get("stem/ar/klank_" + wie, 0.0)
+		waar(na > 0.05 and na < 0.45, "%s: zijn wijsje begint %.2f s na zijn klank" % [wie, na])
+	await _eind()
+
 ## Doet het kind niets, dan zegt het vak na zes tellen zijn letter, en later zegt Stip haar zin nog eens. De regie zelf bemoeit zich er niet mee.
 func test_een_stil_kind() -> void:
 	await _toneel()
