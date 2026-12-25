@@ -404,7 +404,7 @@ Wat je in hoofdstukje 4 op het dak kon aantikken doet het nog. Ook het roepbord 
 4. **Stip:** «Nu Raa. Roetsj!» **[schrijven]** Raa, los, *hoofd*. Raa heeft geen lichtje: de letter in de lucht valt uiteen, en op de daken worden de Raa's goud. **Rana:** «Raa! Mijn letter!»
 5. **Stip:** «En Alif. Lang en recht.» **[schrijven]** Alif, los, *hoofd*. De helft van de stad geeft licht. Vier bootjes varen op de haven af, met ا, ر, ب en ن op het zeil, zo naast elkaar dat ze samen geen woord zijn. **Stip:** «Daar komen ze! Roep ze binnen.» **[roepen]** "alif". **[roepen]** "raa". **[roepen]** "baa". **[roepen]** "noen". Ze leggen aan, met hun lantaarn aan.
 6. Stip telt, op haar tenen, en bij elke tel hupt er een speldje op je tas, en daarna een bootje: op een rijtje af, zoals je leest, dan kan een kind meetellen. **Stip:** «Vier letters thuis.» «Vier bootjes binnen.» «Nog vierentwintig varen in het donker.» Rana gaapt en kruipt in haar hut. Het laken valt dicht. Je hoort haar zacht snurken.
-7. Plof. Plof. Daar komt iemand aan die zwaar is. Boven de dakrand wipt een blauwe pet. **Stip:** «Hé. Wie staat daar?» **[tik]** de pet. Het hoofd van Nabil komt erbovenuit, tot aan zijn ogen. **Nabil:** «Dat bord, van vanmorgen.» «Slagtand.» «Niemand schreef ooit iets over mij.» **Baba:** «Dan krijg jij een bord, Nabil.» «Van mijn leerling.»
+7. Plof. Plof. Daar komt iemand aan die zwaar is. Boven de dakrand wipt een blauwe pet. *Arabisch,* Baba, zacht: مَنْ هُوَ؟, "man hoewa?" **Stip:** «Hé. Wie staat daar?» **[tik]** de pet. Het hoofd van Nabil komt erbovenuit, tot aan zijn ogen. **Nabil:** «Dat bord, van vanmorgen.» «Slagtand.» «Niemand schreef ooit iets over mij.» **Baba:** «Dan krijg jij een bord, Nabil.» «Van mijn leerling.»
 8. **Je eigen bord.** Baba zet drie potten verf neer: de verf die jij van de kade meebracht. **Baba:** «Kies een kleur.» **[tik]** een pot. De andere twee gaan weg, en je kwast vliegt uit je tas en gaat even in de verf. Het lege bord vult het tekenvlak, met de groene pijl. Erboven verschijnt de slagtand van licht. **Nabil:** «Schrijf je slagtand voor mij?» *Arabisch,* het lege bord, zacht: "naa… b." *Zo gaat een heel bord schrijven,* met de kwast:
    - **[schrijven]** Noen, vooraan, *hoofd*. **[schrijven]** het a-streepje, boven, *hoofd*.
    - **[schrijven]** Alif, achteraan, *hoofd*.
@@ -414,7 +414,7 @@ Wat je in hoofdstukje 4 op het dak kon aantikken doet het nog. Ook het roepbord 
 9. Het bord wordt klein, en Nabil pakt het heel voorzichtig aan met zijn slurf. **Nabil:** «Naab. Dat ben ik.» *Arabisch,* Nabil: شُكْرًا, "sjoekran." Hij knikt erbij, met bord en al. **Stip:** «Dank je, zegt hij.» «Dat hangen we boven zijn kruk.»
 10. Uit de toren dwarrelt een papiertje naar beneden. Het landt op het theeblad, en de wind tilt het af en toe even op. **Stip:** «Een briefje! Uit de toren!» **[tik]** het briefje. Het komt groot in beeld. Er staan drie doffe vormen op. Iedereen kijkt ernaar. Baba houdt het scheef, eerst zo en dan zo, en zijn kop ook. **Baba:** «Ik kan het niet lezen.» «Er mist te veel.» Het beeld gaat naar de toren. **Stip:** «Wie woont daar eigenlijk?» In het raam trekt een klein figuurtje zich terug. Het briefje gaat in de tas.
 11. Het beeld zakt naar de kade. Boven de kruk van Nabil hangt je eigen bord al, en hij zwaait. Het bord boven de poort geeft licht. De hokjes eronder zijn klein en leeg, behalve bij een letter die het kind nog niet zonder hulp schreef. **Stip:** «Lees jij hem nog één keer?» *Zo gaat lezen, zelf.* **[lezen]** "baab". Het bord: "baab." Baba doet de poort zacht dicht, voor de nacht.
-12. **Baba:** «Morgen komen Rana's zusjes.» «Die willen ook een bord.» Ver weg, op de heuvel, glimt een tweede deur. **Baba:** «Eerst slapen.» Jij en Stip gaan liggen en slapen al. Het laatste beeld: de kade bij nacht, vier bootjes met licht, en boven de kruk van Nabil het bord in jouw kleur.
+12. **Baba:** «Morgen komen Rana's zusjes.» «Die willen ook een bord.» Ver weg, op de heuvel, glimt een tweede deur. Dan zwaait Baba naar iedereen. *Arabisch,* Baba: تُصْبِحُونَ عَلَى خَيْر, "toesbihoena 'alaa chajr." **Stip:** «Goedenacht, Baba!» Jij en Stip gaan liggen en slapen al. Het laatste beeld: de kade bij nacht, vier bootjes met licht, en boven de kruk van Nabil het bord in jouw kleur.
 
 ### Hints
 
@@ -529,7 +529,7 @@ Ze komen uit het lettertype van de borden (`gereedschap/streken/`). Het spel beo
 | het stadsbord | مَنَارَة | dof; voor verhaal 5 |
 | het briefje | drie doffe vormen | voor verhaal 7 |
 
-### Arabische opnames (33)
+### Arabische opnames (35)
 
 Een Arabische computerstem die op die van Stip lijkt zegt ze; de groeten klinken met een stem die op die van Baba, Rana of Nabil lijkt (`spel/stem/ar/HERKOMST.md`). Laat ze nalopen door iemand die van huis uit Arabisch spreekt.
 
@@ -540,7 +540,7 @@ Een Arabische computerstem die op die van Stip lijkt zegt ze; de groeten klinken
 | stukjes, open en lang | ba, baa, na, naa, ra, raa | 6 |
 | woorden | بَاب, نَاب, نَار, رَنَا, بَابَا | 5 |
 | letters van later, alleen de naam | taa, jaa, thaa, zaaj | 4 |
-| Baba | مَرْحَبًا, يَا سَلَام | 2 |
+| Baba | مَرْحَبًا, يَا سَلَام, مَنْ هُوَ؟, تُصْبِحُونَ عَلَى خَيْر | 4 |
 | Rana | أَنَا هُنَا, يَا بَابَا, هَيَّا, لَا, أَنَا رَنَا | 5 |
 | Nabil | مَرْحَبًا, آسِف, شُكْرًا | 3 |
 
@@ -548,7 +548,7 @@ De toeter gebruikt de stukjes, met een koperen klank eroverheen. Het fluisteren 
 
 ### Nederlandse zinnen
 
-264 verschillende, hints en grapjes meegeteld: Stip 187, Baba 43, Nabil 18, Rana 16. Ze zijn allemaal ingesproken (`spel/stem/nl/`). In het verhaal zelf klinken er 223: 47, 51, 47, 45 en 33 per hoofdstukje. Elke zin is hoogstens negen woorden. (`tel.py` telt er 303: een paar zinnen staan hierboven vaker.)
+264 verschillende, hints en grapjes meegeteld: Stip 188, Baba 42, Nabil 18, Rana 16. Ze zijn allemaal ingesproken (`spel/stem/nl/`). In het verhaal zelf klinken er 223: 47, 51, 47, 45 en 33 per hoofdstukje. Elke zin is hoogstens negen woorden. (`tel.py` telt er 303: een paar zinnen staan hierboven vaker.)
 
 ### Geluid
 
