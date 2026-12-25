@@ -1,7 +1,8 @@
 {
  "klank_alif": {
   "einde": "eigen",
-  "kamer": 23,
+  "kamer": 21,
+  "galm": 0.5,
   "zin": "مَرْحَبًا! آا! أَحْسَنْتَ!",
   "zaad": 1010
  },
@@ -328,9 +329,11 @@
  },
  "stuk_baa": {
   "einde": "eigen",
-  "kamer": 23,
-  "zin": "نَعَمْ! بَاا!",
-  "zaad": 4021
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "بَاا. بَاا.",
+  "zaad": 50003,
+  "voorbeeld": "rustig-2"
  },
  "stuk_na": {
   "einde": "kort",
@@ -344,7 +347,8 @@
  },
  "stuk_naa": {
   "einde": "eigen",
-  "kamer": 23,
+  "kamer": 21,
+  "galm": 0.5,
   "zin": "نَاا، نَاا!",
   "zaad": 1005
  },
@@ -360,12 +364,11 @@
  },
  "stuk_raa": {
   "einde": "eigen",
-  "leef": {
-   "toon": 1.57
-  },
-  "kamer": 23,
-  "zin": "مَا هٰذَا؟ رَاا؟ نَعَمْ!",
-  "zaad": 7001
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "رَاا. رَاا.",
+  "zaad": 50003,
+  "voorbeeld": "rustig-2"
  },
  "stuk_toe": {
   "einde": "kort",
@@ -459,9 +462,9 @@
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "تُووو، تُووو، تُووو. نَعَمْ!",
-  "keer": 3,
-  "zaad": 6301
+  "zin": "تُو. تُو.",
+  "zaad": 70011,
+  "voorbeeld": "rustig-2"
  },
  "stuk_boeoe": {
   "einde": "eigen",
@@ -481,22 +484,25 @@
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "دَا، دَا!",
-  "zaad": 6101
+  "zin": "دَا. دَا.",
+  "zaad": 50005,
+  "voorbeeld": "rustig-2"
  },
  "stuk_jaa": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "يَااا، يَااا!",
-  "zaad": 9003
+  "zin": "يَاا. يَاا.",
+  "zaad": 50004,
+  "voorbeeld": "rustig-2"
  },
  "stuk_rie": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "رِي؟ نَعَمْ!",
-  "zaad": 7002
+  "zin": "رِي. رِي.",
+  "zaad": 50002,
+  "voorbeeld": "rustig"
  },
  "stuk_ie": {
   "einde": "eigen",
@@ -642,16 +648,17 @@
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "بِي، بِي، بِي. نَعَمْ!",
-  "keer": 2,
-  "zaad": 6100
+  "zin": "بِي. بِي.",
+  "zaad": 50006,
+  "voorbeeld": "rustig-2"
  },
  "stuk_nie": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نِيي؟ نَعَمْ!",
-  "zaad": 6201
+  "zin": "نِي. نِي.",
+  "zaad": 50007,
+  "voorbeeld": "rustig-2"
  },
  "stuk_tie": {
   "einde": "eigen",
@@ -671,15 +678,17 @@
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "دِيي؟ نَعَمْ!",
-  "zaad": 6201
+  "zin": "دِي. دِي.",
+  "zaad": 50008,
+  "voorbeeld": "rustig-2"
  },
  "stuk_jie": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "يِي، يِي، يِي. نَعَمْ!",
-  "zaad": 7002
+  "zin": "يِي. يِي.",
+  "zaad": 50009,
+  "voorbeeld": "rustig-2"
  },
  "stuk_woeoe": {
   "einde": "eigen",
@@ -700,9 +709,9 @@
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "يُوو، يُوو!",
-  "keer": 2,
-  "zaad": 7003
+  "zin": "يُو. يُو.",
+  "zaad": 50008,
+  "voorbeeld": "rustig-2"
  },
  "stuk_roeoe": {
   "einde": "eigen",
@@ -712,111 +721,128 @@
   "zaad": 6200
  },
  "woord_baab": {
-  "einde": "nastoot",
-  "sluit": [0.3462, 0.4406],
-  "tau": 0.022,
-  "kamer": 23,
-  "zin": "مَرْحَبًا! بَاابُنْ! أَحْسَنْتَ!",
-  "zaad": 1002
+  "einde": "eigen",
+  "los": -18,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "بَابْ. بَابْ.",
+  "zaad": 40003,
+  "voorbeeld": "rustig-2"
  },
  "woord_baabaa": {
   "einde": "eigen",
-  "kamer": 23,
-  "zin": "بَابَا، بَابَا، بَابَا. نَعَمْ!",
-  "zaad": 1004
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "بَابَاا. بَابَاا.",
+  "zaad": 40014,
+  "voorbeeld": "rustig-2"
  },
  "woord_naab": {
-  "einde": "nastoot",
-  "sluit": [0.3462, 0.4406],
-  "tau": 0.022,
-  "kamer": 23,
-  "zin": "نَعَمْ! نَاابُنْ!",
-  "zaad": 1006
+  "einde": "eigen",
+  "los": -18,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَابْ. نَابْ.",
+  "zaad": 40000,
+  "voorbeeld": "rustig-2"
  },
  "woord_naar": {
   "einde": "eigen",
-  "kamer": 23,
-  "zin": "نَارْ، نَارْ، نَارْ. نَعَمْ!",
-  "keer": 2,
-  "zaad": 1020
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَاارْ. نَاارْ.",
+  "zaad": 40007,
+  "voorbeeld": "rustig-2"
  },
  "woord_ranaa": {
   "einde": "eigen",
-  "kamer": 23,
-  "zin": "رَنَاا؟ نَعَمْ!",
-  "zaad": 1001
+  "afloop": 0.256,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "رَنَاا.",
+  "zaad": 40004,
+  "voorbeeld": "rustig"
  },
  "woord_toet": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "تُوتْ. ... ... نَعَمْ.",
-  "zaad": 15000
+  "zin": "تُوتْ. تُوتْ.",
+  "zaad": 80045,
+  "voorbeeld": "rustig-3"
  },
  "woord_banaat": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "بَنَاتْ، بَنَاتْ، بَنَاتْ. نَعَمْ!",
-  "zaad": 7006
+  "zin": "بَنَاتْ.",
+  "zaad": 50004,
+  "voorbeeld": "rustig-2"
  },
  "woord_nabaat": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نَبَااتْ؟ نَعَمْ!",
-  "zaad": 7004
+  "zin": "نَبَاتْ. نَبَاتْ.",
+  "zaad": 50008,
+  "voorbeeld": "rustig-2"
  },
  "woord_daar": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نَعَمْ! دَاارْ!",
-  "zaad": 6201
+  "zin": "دَارْ. دَارْ.",
+  "zaad": 50015,
+  "voorbeeld": "rustig-2"
  },
  "woord_noeraa": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نُورَا، نُورَا، نُورَا. نَعَمْ!",
-  "zaad": 7003
+  "zin": "نُورَاا. نُورَاا.",
+  "zaad": 50009,
+  "voorbeeld": "rustig-2"
  },
  "woord_jad": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "يَدْ، يَدْ، يَدْ. نَعَمْ!",
-  "zaad": 6204
+  "los": -18,
+  "zin": "يَدْ.",
+  "zaad": 60000,
+  "voorbeeld": "rustig"
  },
  "woord_jaaraa": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "يَاارَاا، يَاارَاا!",
-  "keer": 2,
-  "zaad": 6201
+  "zin": "يَارَاا. يَارَاا.",
+  "zaad": 50009,
+  "voorbeeld": "rustig-2"
  },
  "woord_baried": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "بَرِييدْ، بَرِييدْ، بَرِييدْ. نَعَمْ!",
-  "keer": 2,
-  "zaad": 6401
+  "zin": "بَرِيدْ. بَرِيدْ.",
+  "zaad": 50028,
+  "voorbeeld": "rustig-2"
  },
  "woord_noer": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نُورْ، نُورْ، نُورْ. نَعَمْ!",
-  "zaad": 7004
+  "zin": "نُورْ. نُورْ.",
+  "zaad": 50021,
+  "voorbeeld": "rustig"
  },
  "woord_wajaaraa": {
   "einde": "eigen",
   "kamer": 21,
   "galm": 0.5,
-  "zin": "وَيَاارَاا! ... نَعَمْ!",
-  "zaad": 15001
+  "zin": "وَيَارَا. وَيَارَا.",
+  "zaad": 50005,
+  "voorbeeld": "rustig"
  },
  "groet_marhaban_nabil": {
   "einde": "eigen",

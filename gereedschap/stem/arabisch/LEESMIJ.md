@@ -4,7 +4,7 @@ Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de wo
 
 | | |
 |---|---|
-| `voorbeeld/` | zeven tot negen tellen Arabisch van Stip (drie keer), Baba, Nabil, Rana, de zusjes (twee keer) en de tuinman (twee keer), uit de computer. Daar doet de stem het van na. `tekst.txt` = wat ze zeggen, `tekst-korter.txt` = hetzelfde zonder het laatste woord |
+| `voorbeeld/` | zeven tot negen tellen Arabisch van Stip (drie keer, en `rustig`, `rustig-2` en `rustig-3` van vijf tot zes tellen), Baba, Nabil, Rana, de zusjes (twee keer) en de tuinman (twee keer), uit de computer. Daar doet de stem het van na. `tekst.txt` = wat ze zeggen, `tekst-korter.txt` = hetzelfde zonder het laatste woord |
 | `spreek.py` | laat SILMA TTS een klank of een groet een aantal keer zeggen: ruwe pogingen |
 | `bron/` | per geluid de gekozen poging, uit zijn zinnetje geknipt. Verder is er niets aan gedaan |
 | `keus.json` | per geluid hoe het einde gemaakt wordt, wat er verder nodig was, en wat ze zei |
@@ -38,9 +38,10 @@ De losse letters vond de eigenaar goed, de woorden "nog een beetje afgekapt op h
 |---|---|---|---|---|
 | mensen: zestien losse woorden en letters, zonder ons eigen uitfaden | 92 | 172 | 198 | 283 |
 | de vijf woorden, eerst | 65 | 122 | 152 | 180 |
-| **de vijf woorden, nu** | **110** | **165** | **188** | **272** |
+| de vijf woorden, uitklinkend | 110 | 165 | 188 | 272 |
+| **de vijf woorden, nu** (rustig, zie hieronder) | **130** | **173** | **225** | **283** |
 | ba, na, ra, eerst | 25 | 52 | 92 | 155 |
-| **ba, na, ra, nu** | **38** | **80** | **143** | **222** |
+| ba, na, ra, uitklinkend (zo zijn de korte stukjes van verhaal 2) | 38 | 80 | 143 | 222 |
 
 Zo maak je een woord, een lang stukje (*baa*) en de losse *aa*:
 1. **Het is het laatste wat ze zegt.** `spreek.py` heeft er eigen zinnetjes voor (`WOORD`): na een uitroep, of met een lange stilte erachter. Er zit niets aan vast, ook geen *-oen* achter een b, en er is een halve tel over om uit te sterven. Een h of een dubbele letter erachter schrijven helpt niet: dan horen de luisteraars een letter of een lettergreep te veel.
@@ -51,6 +52,29 @@ Zo maak je een woord, een lang stukje (*baa*) en de losse *aa*:
 6. ***ba*, *na*, *ra* en de losse *b* en *r* zijn het begin van een lange lettergreep.** Neem daar een *baa* voor die ook het laatste was wat ze zei. Na `lang` s loopt de klinker weg, eerst langzaam en dan sneller (`weg`). Is de klinker van de bron te kort, dan loopt dat open einde tegen de dichte keel aan, en horen luisteraars "raq" of "rab". Kijk ook of de toon in dat begin niet omhoog loopt: dan wordt het "na?", een vraag. Ze *ba* zelf laten zeggen lukte niet goed: de a wordt te lang, en *na* wordt *la*. Zo zijn ook alle korte stukjes en de losse *t*, *w*, *d* en *j* van verhaal 2 gemaakt. Bij een n, r, w of j hoort die letter er nog voor: laat de klinker daar 15 tot 55 ms later weglopen, en luister of het korte stukje nog duidelijk korter is dan het lange (*noe* moest daarom van 0,09 naar 0,055).
 
 Er is niets gerekt en niets rechtgetrokken. Wat het kost: ze lijkt iets minder op Stip (0,60 tegen 0,65), en van de vier meters voor "hoe natuurlijk" vinden er drie de nieuwe duidelijk beter en een (UTMOS) de oude.
+
+## Rustig, met een zacht einde: zo koos de eigenaar de woorden
+"Het laat zichzelf uitklinken" (hierboven) vond de eigenaar op 25 december 2026 "nog niet goed". Daarna hoorde hij er vier die echt anders klonken: even vlug met een hard nastootje (A), rustig met een hard nastootje (B), **rustig met een zacht einde (C)**, en rustig in een grotere kamer (D). **Hij koos C.** Alle woorden van verhaal 1 en 2 klinken nu zo, en elf van de 24 lange stukjes. A, B en D staan nog in git (commit a5e4499a, `voorstel/`), met wat erover gemeten is.
+
+**Wat er mis was, gemeten:** ze zei het vlug. De vijf woorden duurden 0,44 tot 0,74 s (tot het 40 dB zachter is); mensen die ze voorzeggen doen er 0,63 tot 1,06 s over. Nu is dat 0,78 tot 1,11 s.
+
+**Zo maak je er een:**
+1. **Een rustig voorbeeld geeft een rustig woord.** Langzamer vragen maakt alleen de pauzes langer. Ze doet het tempo na van wat ze hoort: `voorbeeld/rustig.flac` is vijf van haar eigen langste woorden achter elkaar, en `rustig-2` is uit de oogst daarvan. In `rustig-3` zitten een t aan het eind en een oe: die gebruikt `--rustig` bij woorden op een t. Hoor je bij een nieuw woord steeds dezelfde fout, kijk dan eerst of de klank wel in het voorbeeld zit. Dan duurt een lange aa vanzelf 0,3 tot 0,5 s, en er is niets gerekt. De toon zakt ook minder diep, en de keurders zijn zekerder: `spreek.py <uit> 32 --rustig woord_dar`, en dan `uitklink.py`.
+2. **Alles eindigt zoals ze het zelf zei** (`"einde": "eigen", "kamer": 21, "galm": 0.5`). Laat ze een b of d aan het eind heel zacht los, dan wordt alleen dat plofje harder (`"los": -18`).
+3. **Een zachte laatste b of d valt gauw weg.** NVIDIA schreef bij *naab* in de helft van de keren alleen een n. Laat bij zo'n woord daarom altijd vier luisteraars opschrijven wat ze horen (Cohere, NVIDIA, jonatasgrosman en Whisper), en kies er een waarin ze de letter alle vier horen.
+4. **Meet vier dingen die geen luisteraar opschrijft.** Alle vier kwamen langs in de voorraad voor verhaal 2, bij pogingen die ze (bijna) allemaal goed opschreven:
+   - gaat de toon aan het eind omhoog, dan is het een vraag (*waa?*, *nabaat?*). Het laatste zesde deel hoort onder het midden te liggen;
+   - klinkt de oe als een oo: in Arabisch schrift is *toot* hetzelfde als *toet*. Bij een zuivere oe is F1 lager dan ongeveer 430 Hz;
+   - is de aa donker: naast een letter die niet dik is hoort F2 ruim 1,8 keer F1 te zijn;
+   - is de laatste t er echt: kijk of er boven de 3 kHz nog een plofje komt. Van een *banaat* zonder t schreven ze toch *banaat*.
+5. **Een korte klinker moet kort blijven.** Van een rustig *jad* maakt ze gauw *jaad*. Geef een woord zonder lange klinker minder tijd; `--rustig` doet dat zelf.
+6. **Kijk naar het plaatje.** Vier van de 78 beste begonnen met een extra a (*anaab*) of met ruis, of kraakten in het midden. De keurders vonden die goed.
+
+**Een mens als voorbeeld laten horen? Alleen een hele opname.** Naast de vier lag ook een mens die hetzelfde woord zei, om te laten horen wat er bedoeld was. Vier van die vijf waren uit losse lettergrepen van dezelfde vrouw aan elkaar gezet. Dat hoorde de eigenaar meteen: "de echte stem klinkt helemaal niet echt". Is er van een woord geen hele opname, laat dan niets horen.
+
+**Als hij later toch een harder nastootje wil** (qalqala): laat haar er een klinker achter zeggen (*baaba*, *baabah*); dan gaat haar mond in 91 tot 100 % echt open, tegen 10 tot 14 % bij *baab*. Houd daar het begin van. Loopt het in 45 ms weg, dan hoort bijna niemand een lettergreep te veel, ook niet als het maar 8 dB zachter is dan de klinker; bij 80 ms horen de keurders *baaba*. Een r die tikt krijg je met een sjadda (*naarr*). De code daarvoor (`"einde": "open"`, `uitklink.py --open`) staat in dezelfde commit.
+
+**Verhaal 2** ging zo op 25 december 's avonds: 256 pogingen per woord, 96 per lang stukje, en nog zo'n 2400 voor wie het nodig had, bij elkaar zo'n veertig minuten op de kaart (RTX 5060 Ti). De tien woorden zijn allemaal nieuw. Van de 24 lange stukjes (met de losse *aa*) zijn er elf nieuw; de andere dertien zijn gebleven, omdat geen nieuwe beter verstaan werd of zuiverder was. *Aa* en *naa* kregen wel dezelfde kamer als de rest. Een lang stukje klinkt nu 1,9 tot 3,2 keer zo lang als het korte (alleen *noeoe* 1,6).
 
 ## Een nieuw dier
 Een groet zegt een dier met zijn eigen stem, en daar is een voorbeeld in het Arabisch voor nodig. Zo ging het op 25 december bij de zusjes en de tuinman:

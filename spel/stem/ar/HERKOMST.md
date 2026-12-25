@@ -4,7 +4,7 @@
 
 - **Het programma** is **SILMA TTS** (code en model Apache-2.0), dat alleen Arabisch en Engels kent. Het draait op een eigen computer: er gaat niets naar buiten.
 - **De stem** doet het na van een voorbeeld van zeven tot negen tellen: Stip (of Nabil, Baba, Rana, een zusje, de tuinman) die Arabisch praat, ook uit de computer (`gereedschap/stem/arabisch/voorbeeld/`). Het lijkt goed, maar het is niet dezelfde: leg je rijtjes van zes letters naast Stip, dan haalt deze stem 0,67 op een maat waar opnames van andere mensen 0,50 halen. De eerste versie haalde daar ook 0,67.
-- **De eigenaar koos deze stem op 25 december 2026.** Hij hoorde er drie: de versie van toen, dezelfde stem opnieuw gezegd en gekozen, en een die half Stip en half een echte voorlezeres nadeed. Het werd de tweede. Eerder veranderde er op zijn gehoor al drie dingen: "daal" zakte te diep, een letter hield te plotseling op, en ze klonk nog "een klein beetje robotisch". Over deze versie zei hij dat de losse letters goed klinken, en dat de woorden op het einde nog een beetje afgekapt zijn. Daarna zijn de vijf woorden, de stukjes en de losse klanken van verhaal 1 opnieuw gemaakt, zodat ze uitklinken. **Die hoorde hij op 25 december ook, oud naast nieuw, en hij vond ze nog niet goed.** In verhaal 1 staan daarom weer de vijftien van ervoor (de rijen hieronder), tot er betere zijn. De woorden van verhaal 2 zijn wel op die nieuwe manier gemaakt; een andere versie is er niet.
+- **De eigenaar koos deze stem op 25 december 2026.** Hij hoorde er drie: de versie van toen, dezelfde stem opnieuw gezegd en gekozen, en een die half Stip en half een echte voorlezeres nadeed. Het werd de tweede. Eerder veranderde er op zijn gehoor al drie dingen: "daal" zakte te diep, een letter hield te plotseling op, en ze klonk nog "een klein beetje robotisch". Over deze versie zei hij dat de losse letters goed klinken, en dat de woorden op het einde nog een beetje afgekapt zijn. Een versie die langer uitklonk vond hij nog niet goed. **Daarna koos hij uit vier: rustig, met een zacht einde.** Zo klinken nu alle vijftien woorden van verhaal 1 en 2, en elf van de 24 lange stukjes (zoals *baa* en *raa*). De vijf woorden van verhaal 1 zijn precies de opnames die hij hoorde. De tien van verhaal 2 zijn daarna op dezelfde manier gemaakt, en die heeft hij nog niet gehoord.
 - **Gekeurd** is elke klank eerst door de drie strenge luisterprogramma's van het gereedschap (`gereedschap/stem/oren.py`) en door drie andere, die elk zes keer luisteren, op haar eigen toon en lager. Die drie horen gemiddeld 14,7 van de 18 keer precies de goede medeklinkers (de eerste versie 13,8); bij opnames van mensen met een nette uitspraak was dat 9,1. Zij kozen ook mee uit de pogingen, dus dat cijfer is geflatteerd.
 - **Daarna is het blind nagekeken**, met vier versies door elkaar en in omstandigheden die bij het kiezen niet voorkwamen (hoger, lager, met ruis, in een kamer, uit een klein luidsprekertje). Drie programma's schreven op wat ze hoorden. Precies goed was:
 
@@ -23,11 +23,11 @@ In de aftiteling hoort: "De Arabische stem: SILMA TTS (Apache-2.0), door een com
 
 Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Hoe gemaakt": in wat voor zinnetje ze het zei, en wat er daarna nog aan gedaan is. Staat er niets achter, dan klinkt de klank precies zoals ze hem zei; alleen de kamer is erbij.
 *Met -an* en *met -oen*: ze zei "baa'an" of "saadoen". Dat staartje is er weer af; wat blijft is hoe de keel dichtgaat en loslaat, of het nastootje van de d of b. *Het begin*: van een lange lettergreep, die zacht uitsterft. Een sterretje: deze poging is van een ronde eerder.
-"Oren": hoe vaak de drie andere luisteraars precies de goede medeklinkers horen, en hoe vaak ze de hamza opschrijven. Bij de groeten: hoeveel van de drie strenge luisteraars het goed vinden. "Opgeschreven": hoe vaak de drie programma's uit de tabel hierboven precies deze letter of dit woord opschrijven. De letters kregen ze 36 keer te horen, de klanken, stukjes en woorden in een latere meting 72 keer.
+"Oren": hoe vaak de drie andere luisteraars precies de goede medeklinkers horen, en hoe vaak ze de hamza opschrijven. Bij de groeten: hoeveel van de drie strenge luisteraars het goed vinden. "Opgeschreven": hoe vaak de drie programma's uit de tabel hierboven precies deze letter of dit woord opschrijven. De letters kregen ze 36 keer te horen, de klanken, stukjes en woorden in een latere meting 72 keer. De woorden en de lange stukjes zijn daarna nog eens gemeten, met de opnames van nu: 36 keer.
 
 | bestand | zegt | hoe gemaakt | oren | opgeschreven |
 |---|---|---|---|---|
-| `klank_alif.ogg` | آ | als uitroep gezegd | 18 van 18 | 35 van 36 |
+| `klank_alif.ogg` | آ | als uitroep gezegd | 18 van 18 | 36 van 36 |
 | `klank_baa.ogg` | بْ, heel kort | als uitroep gezegd, het begin * | 16 van 18 | 31 van 36 |
 | `klank_noen.ogg` | نْ, aangehouden | de laatste n van نُونْ, 1,6 keer zo lang aangehouden | 6 van 18 | 0 van 36 |
 | `klank_raa.ogg` | رْ, heel kort | uit een rijtje, het begin * | 17 van 18 | 24 van 36 |
@@ -60,16 +60,16 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Hoe gemaakt": in wat voor zinnetje ze het z
 | `naam_zaa_dik.ogg` | ظَاءْ | uit een rijtje, met -an; het zakken begrensd | 8 van 18, hamza 6 | 0 van 36 |
 | `naam_zaaj.ogg` | زَايْ | als vraag gezegd | 17 van 18 | 32 van 36 |
 | `stuk_ba.ogg` | بَ | als uitroep gezegd, het begin | 18 van 18 | 35 van 36 |
-| `stuk_baa.ogg` | بَا | als uitroep gezegd | 18 van 18 | 35 van 36 |
+| `stuk_baa.ogg` | بَا | rustig gezegd, twee keer achter elkaar | 13 van 18 | 36 van 36 |
 | `stuk_na.ogg` | نَ | uit een rijtje, het begin | 12 van 18 | 26 van 36 |
-| `stuk_naa.ogg` | نَا | uit een rijtje | 15 van 18 | 21 van 36 |
+| `stuk_naa.ogg` | نَا | uit een rijtje | 15 van 18 | 19 van 36 |
 | `stuk_ra.ogg` | رَ | uit een rijtje, het begin | 17 van 18 | 27 van 36 |
-| `stuk_raa.ogg` | رَا | als vraag gezegd; 1,6 halve toon hoger * | 18 van 18 | 25 van 36 |
-| `woord_baab.ogg` | بَابْ | als uitroep gezegd, met -oen | 18 van 18 | 35 van 36 |
-| `woord_baabaa.ogg` | بَابَا | uit een rijtje | 18 van 18 | 36 van 36 |
-| `woord_naab.ogg` | نَابْ | als uitroep gezegd, met -oen | 18 van 18 | 33 van 36 |
-| `woord_naar.ogg` | نَارْ | uit een rijtje | 17 van 18 | 33 van 36 |
-| `woord_ranaa.ogg` | رَنَا | als vraag gezegd | 12 van 18 | 28 van 36 |
+| `stuk_raa.ogg` | رَا | rustig gezegd, twee keer achter elkaar | 14 van 18 | 35 van 36 |
+| `woord_baab.ogg` | بَابْ | rustig gezegd, twee keer achter elkaar | 17 van 18 | 34 van 36 |
+| `woord_baabaa.ogg` | بَابَا | rustig gezegd, twee keer achter elkaar | 10 van 18 | 34 van 36 |
+| `woord_naab.ogg` | نَابْ | rustig gezegd, twee keer achter elkaar | 15 van 18 | 27 van 36 |
+| `woord_naar.ogg` | نَارْ | rustig gezegd, twee keer achter elkaar | 17 van 18 | 36 van 36 |
+| `woord_ranaa.ogg` | رَنَا | rustig gezegd | 17 van 18 | 35 van 36 |
 | `groet_marhaban_nabil.ogg` | مَرْحَبًا | Nabil, met zijn eigen stem | 2 van 3 | |
 | `groet_aasif_nabil.ogg` | آسِف | Nabil, met zijn eigen stem | 3 van 3 | |
 | `groet_sjoekran_nabil.ogg` | شُكْرًا | Nabil, met zijn eigen stem | 2 van 3 | |
@@ -83,30 +83,30 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Hoe gemaakt": in wat voor zinnetje ze het z
 
 ## Verhaal 2
 
-Tien woorden, vier klanken, 38 stukjes en 16 groeten, gemaakt in de nacht van 25 december 2026: hetzelfde programma, hetzelfde voorbeeld en dezelfde manier van kiezen als hierboven, uit ruim zesduizend geknipte pogingen (de groeten uit dertienhonderd). **Nog door geen mens gehoord**, ook niet door de eigenaar.
-Er is niets gerekt en niets verschoven. Elke klank is geknipt, klinkt vanzelf uit, en er klinkt heel zacht een kamer na. Een woord is in 240 tot 300 ms 40 dB zachter, zonder een plotselinge val: over de woorden van verhaal 1 zei de eigenaar dat ze op het einde nog een beetje afgekapt waren. De korte stukjes en de losse klanken zijn, net als *ba*, *na* en *ra* hierboven, het begin van een lange lettergreep; ook die lopen open weg.
+Tien woorden, vier klanken, 38 stukjes en 16 groeten, gemaakt in de nacht van 25 december 2026: hetzelfde programma, hetzelfde voorbeeld en dezelfde manier van kiezen als hierboven, uit ruim zesduizend geknipte pogingen (de groeten uit dertienhonderd). **Nog door geen mens gehoord**, ook niet door de eigenaar. De tien woorden en elf van de lange stukjes zijn die avond opnieuw gemaakt, rustiger, nadat hij voor verhaal 1 zo gekozen had.
+Er is niets gerekt en niets verschoven. Elke klank is geknipt, klinkt vanzelf uit, en er klinkt heel zacht een kamer na. De korte stukjes en de losse klanken zijn, net als *ba*, *na* en *ra* hierboven, het begin van een lange lettergreep; ook die lopen open weg.
 
 "Opgeschreven": hoe vaak Cohere Transcribe 2.0, NVIDIA FastConformer en jonatasgrosman/wav2vec2 precies dit opschreven, elk twaalf keer, in omstandigheden die bij het kiezen niet voorkwamen. Cohere koos mee uit de pogingen. De andere twee niet, behalve bij de laatste keus voor zes ervan (jad, daa, nie, wie, jie en de losse oe). Whisper large-v3 koos nergens mee, en schreef de woorden van verhaal 2 in 95 en die van verhaal 1 in 93 van de 100 keer goed op.
 
 | precies goed, verhaal 1 en 2 | Cohere | NVIDIA | jonatasgrosman |
 |---|---|---|---|
-| de woorden (5 en **10**) | 97 en **98 %** | 90 en **92 %** | 97 en **98 %** |
-| lange stukjes (3 en **20**) | 89 en **91 %** | 64 en **76 %** | 100 en **86 %** |
+| de woorden (5 en **10**) | 97 en **100 %** | 88 en **85 %** | 92 en **95 %** |
+| lange stukjes (3 en **20**) | 86 en **82 %** | 64 en **87 %** | 100 en **92 %** |
 | korte stukjes (3 en **18**) | 86 en **84 %** | 61 en **66 %** | 89 en **79 %** |
 | losse klanken (b, r en **t, w, d, j**) | 83 en **90 %** | 83 en **58 %** | 92 en **73 %** |
 
 | bestand | zegt | hoe gemaakt | opgeschreven |
 |---|---|---|---|
-| `woord_toet.ogg` | تُوتْ | rustig gezegd | 36 van 36 |
-| `woord_banaat.ogg` | بَنَاتْ | uit een rijtje | 36 van 36 |
-| `woord_nabaat.ogg` | نَبَاتْ | als vraag gezegd | 36 van 36 |
-| `woord_daar.ogg` | دَارْ | als uitroep gezegd | 35 van 36 |
-| `woord_noeraa.ogg` | نُورَا | uit een rijtje | 36 van 36 |
-| `woord_jad.ogg` | يَدْ | uit een rijtje | 34 van 36 |
-| `woord_jaaraa.ogg` | يَارَا | uit een rijtje | 29 van 36 |
-| `woord_baried.ogg` | بَرِيدْ | uit een rijtje | 35 van 36 |
-| `woord_noer.ogg` | نُورْ | uit een rijtje | 36 van 36 |
-| `woord_wajaaraa.ogg` | وَيَارَا | als uitroep gezegd | 32 van 36 |
+| `woord_toet.ogg` | تُوتْ | rustig gezegd, twee keer achter elkaar | 30 van 36 |
+| `woord_banaat.ogg` | بَنَاتْ | rustig gezegd | 35 van 36 |
+| `woord_nabaat.ogg` | نَبَاتْ | rustig gezegd, twee keer achter elkaar | 36 van 36 |
+| `woord_daar.ogg` | دَارْ | rustig gezegd, twee keer achter elkaar | 36 van 36 |
+| `woord_noeraa.ogg` | نُورَا | rustig gezegd, twee keer achter elkaar | 34 van 36 |
+| `woord_jad.ogg` | يَدْ | rustig gezegd | 35 van 36 |
+| `woord_jaaraa.ogg` | يَارَا | rustig gezegd, twee keer achter elkaar | 35 van 36 |
+| `woord_baried.ogg` | بَرِيدْ | rustig gezegd, twee keer achter elkaar | 33 van 36 |
+| `woord_noer.ogg` | نُورْ | rustig gezegd, twee keer achter elkaar | 36 van 36 |
+| `woord_wajaaraa.ogg` | وَيَارَا | rustig gezegd, twee keer achter elkaar | 26 van 36 |
 | `klank_taa.ogg` | تْ, heel kort | het begin van تَا, uit een rijtje | 24 van 36 |
 | `klank_waaw.ogg` | وْ, heel kort | het begin van وَاءُنْ, uit een rijtje | 26 van 36 |
 | `klank_daal.ogg` | دْ, heel kort | het begin van دَا, als uitroep gezegd | 25 van 36 |
@@ -119,14 +119,14 @@ Er is niets gerekt en niets verschoven. Elke klank is geknipt, klinkt vanzelf ui
 | `stuk_ri.ogg` | رِ | het begin van رِي, als uitroep gezegd | 27 van 36 |
 | `stuk_roe.ogg` | رُ | het begin van رُوءُنْ, uit een rijtje | 33 van 36 |
 | `stuk_wa.ogg` | وَ | het begin van وَا, uit een rijtje | 30 van 36 |
-| `stuk_toeoe.ogg` | تُو | uit een rijtje | 30 van 36 |
-| `stuk_boeoe.ogg` | بُو | uit een rijtje | 29 van 36 |
-| `stuk_noeoe.ogg` | نُو | als uitroep gezegd | 31 van 36 |
-| `stuk_daa.ogg` | دَا | uit een rijtje | 33 van 36 |
-| `stuk_jaa.ogg` | يَا | uit een rijtje | 36 van 36 |
-| `stuk_rie.ogg` | رِي | als vraag gezegd | 35 van 36 |
-| `stuk_ie.ogg` | إِي | uit een rijtje | 29 van 36 |
-| `stuk_oeoe.ogg` | أُو | rustig gezegd | 26 van 36 |
+| `stuk_toeoe.ogg` | تُو | rustig gezegd, twee keer achter elkaar | 33 van 36 |
+| `stuk_boeoe.ogg` | بُو | uit een rijtje | 28 van 36 |
+| `stuk_noeoe.ogg` | نُو | als uitroep gezegd | 32 van 36 |
+| `stuk_daa.ogg` | دَا | rustig gezegd, twee keer achter elkaar | 33 van 36 |
+| `stuk_jaa.ogg` | يَا | rustig gezegd, twee keer achter elkaar | 36 van 36 |
+| `stuk_rie.ogg` | رِي | rustig gezegd, twee keer achter elkaar | 35 van 36 |
+| `stuk_ie.ogg` | إِي | uit een rijtje | 30 van 36 |
+| `stuk_oeoe.ogg` | أُو | rustig gezegd | 29 van 36 |
 | `stuk_ta.ogg` | تَ | het begin van تَا, als uitroep gezegd | 24 van 36 |
 | `stuk_bi.ogg` | بِ | het begin van بِي, als uitroep gezegd | 31 van 36 |
 | `stuk_ni.ogg` | نِ | het begin van نِي, als vraag gezegd | 17 van 36 |
@@ -137,18 +137,18 @@ Er is niets gerekt en niets verschoven. Elke klank is geknipt, klinkt vanzelf ui
 | `stuk_woe.ogg` | وُ | het begin van وُو, als uitroep gezegd | 14 van 36 |
 | `stuk_doe.ogg` | دُ | het begin van دُو, als uitroep gezegd | 25 van 36 |
 | `stuk_joe.ogg` | يُ | het begin van يُو, uit een rijtje | 29 van 36 |
-| `stuk_taa.ogg` | تَا | uit een rijtje | 34 van 36 |
-| `stuk_waa.ogg` | وَا | als uitroep gezegd | 33 van 36 |
-| `stuk_bie.ogg` | بِي | uit een rijtje | 35 van 36 |
-| `stuk_nie.ogg` | نِي | als vraag gezegd | 27 van 36 |
-| `stuk_tie.ogg` | تِي | als vraag gezegd | 29 van 36 |
-| `stuk_wie.ogg` | وِي | uit een rijtje | 32 van 36 |
-| `stuk_die.ogg` | دِي | als vraag gezegd | 28 van 36 |
-| `stuk_jie.ogg` | يِي | uit een rijtje | 30 van 36 |
-| `stuk_woeoe.ogg` | وُو | uit een rijtje | 18 van 36 |
-| `stuk_doeoe.ogg` | دُو | uit een rijtje | 32 van 36 |
-| `stuk_joeoe.ogg` | يُو | uit een rijtje | 31 van 36 |
-| `stuk_roeoe.ogg` | رُو | als uitroep gezegd | 29 van 36 |
+| `stuk_taa.ogg` | تَا | uit een rijtje | 35 van 36 |
+| `stuk_waa.ogg` | وَا | als uitroep gezegd | 31 van 36 |
+| `stuk_bie.ogg` | بِي | rustig gezegd, twee keer achter elkaar | 36 van 36 |
+| `stuk_nie.ogg` | نِي | rustig gezegd, twee keer achter elkaar | 30 van 36 |
+| `stuk_tie.ogg` | تِي | als vraag gezegd | 30 van 36 |
+| `stuk_wie.ogg` | وِي | uit een rijtje | 34 van 36 |
+| `stuk_die.ogg` | دِي | rustig gezegd, twee keer achter elkaar | 33 van 36 |
+| `stuk_jie.ogg` | يِي | rustig gezegd, twee keer achter elkaar | 24 van 36 |
+| `stuk_woeoe.ogg` | وُو | uit een rijtje | 19 van 36 |
+| `stuk_doeoe.ogg` | دُو | uit een rijtje | 30 van 36 |
+| `stuk_joeoe.ogg` | يُو | rustig gezegd, twee keer achter elkaar | 36 van 36 |
+| `stuk_roeoe.ogg` | رُو | als uitroep gezegd | 30 van 36 |
 
 De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook twaalf keer. Een groet die een dier in verhaal 1 al zei haalt op dezelfde meetlat 95 tot 100 %.
 
@@ -171,33 +171,37 @@ De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook 
 | `groet_wa_antoem_bichajr_zusjes.ogg` | وَأَنْتُمْ بِخَيْر | de zusjes, met drie stemmen tegelijk: het ene zusje voorop, het andere en Rana zachter | 100 % |
 | `groet_nahnoe_hoenaa_zusjes.ogg` | نَحْنُ هُنَا | de zusjes, met drie stemmen tegelijk: het ene zusje voorop, het andere en Rana zachter | 99 % |
 
-- **Lang en kort.** *Baa* klinkt twee keer zo lang als *ba*, en zo ook hier: toeoe 2,3 keer toe, boeoe 2,6 keer boe, noeoe 1,6 keer noe, daa 2 keer da, jaa 2 keer ja, rie 1,8 keer ri (gemeten zolang het harder is dan 10 dB onder de top). Alleen ji en jie schelen weinig, 1,3 keer. In *jad* is de a kort; de eerste versie klonk voor een van de luisteraars als *jaad* en is vervangen.
-- **De oe en de ie zijn zuiver.** Bij alle stukjes met een oe ligt de eerste formant tussen 310 en 380 Hz, en bij alle stukjes met een ie de tweede boven de 2700. Bij een o of een e is dat 450 of meer, en 2300 of minder.
+- **Lang en kort.** Een lang stukje klinkt nu 1,9 tot 3,2 keer zo lang als het korte (gemeten zolang het harder is dan 10 dB onder de top); alleen noeoe 1,6 keer. Eerst was dat bij ji en jie maar 1,3 keer. In *jad* is de a kort. Van een rustig *jad* maakt ze gauw *jaad*, dus daar is op gekozen.
+- **De oe en de ie zijn zuiver.** Bij alle stukjes met een oe ligt de eerste formant tussen 320 en 390 Hz (bij de losse lange oe rond 410), en bij alle stukjes met een ie de tweede boven de 2700. Bij een o of een e is dat 450 of meer, en 2300 of minder.
 - **Het zwakst zijn woe, woeoe en ni.** Een w voor een oe hoor je bijna niet; de luisteraars schrijven vaak alleen de klinker op, of iets anders. *Ni* is voor NVIDIA steeds *mi*. Ook *ji* en *ti* horen ze niet altijd. Deze stukjes komen alleen voor als een kind vrij op de toeter speelt.
-- **jaaraa en wajaaraa**: NVIDIA schrijft in een derde tot de helft van de keren iets anders ("jaa r"); de andere twee bijna altijd goed.
+- **wajaaraa**: NVIDIA schrijft in de helft van de keren iets anders ("waaraa"); de andere bijna altijd goed.
 - **hajjaa** van de zusjes: een van de drie strenge luisteraars hoort er een dikke h in. De andere twee horen een gewone, en Cohere, NVIDIA en Whisper schrijven het altijd goed op.
 - **Met zijn drieën**: *nahnoe hoenaa* en *wa'antoem bichajr* zijn echt drie stemmen tegelijk.
-- **Het oor van het spel** verstaat ze: het nagemaakte kind speelde hoofdstukje 6 tot en met 10 twee keer uit en riep daarbij 37 en 38 keer met deze opnames (alle vier de letters en alle negen woorden); het was elke keer meteen goed. Van elk woord zijn dertien verschillende pogingen geprobeerd, hoger en lager: 117 van de 117 goed. Iets anders telt in 0 tot 17 % van de keren ook als goed, net als bij verhaal 1 (0 tot 19 %). Met kinderen is het niet geprobeerd.
+- **Het oor van het spel** verstaat ze: het nagemaakte kind speelde hoofdstukje 6 tot en met 10 twee keer uit en riep daarbij 37 en 38 keer met deze opnames (alle vier de letters en alle negen woorden); het was elke keer meteen goed. Dat was met de eerste opnames. Met de rustige van nu is elk woord vijf keer geprobeerd, hoger en lager: 75 van de 75 goed (`oor/proef/meet.mjs`), dus aan `kaartjes.json` hoefde niets. Iets anders telt in 0 tot 17 % van de keren ook als goed, net als bij verhaal 1 (0 tot 19 %). Met kinderen is het niet geprobeerd.
 
 ## Wat je moet weten
 
-- **Woorden die uitklinken.** (Zo zijn die van verhaal 2 gemaakt. Voor verhaal 1 zijn ze er ook, maar de eigenaar vond ze nog niet goed; daar staan nog de eerste.) Eerst was *baab* het woord *baaboen* met het staartje eraf geknipt, kwamen *naar*, *ranaa* en *baabaa* uit een rijtje, en werden *ba*, *na* en *ra* in 50 ms uitgezet. Dan houdt de stem op volle sterkte op. Bij mensen loopt het einde langzaam weg. Nu zijn het andere pogingen (gekozen uit 4800), waarin het woord het laatste was wat ze zei: ze laat het zelf uitsterven. Er is niets gerekt of rechtgetrokken. Achter een woord klinkt de kamer iets langer na dan achter een letter. *Baa*, *naa* en *raa* zijn dezelfde als eerst, alleen met die langere kamer. Zo lang duurt het tot het einde 40 dB zachter is, in duizendsten van een tel:
+- **Rustig, met een zacht einde.** De eigenaar vond de woorden eerst afgekapt op het einde. Ze waren ook te vlug: 0,44 tot 0,74 s, waar mensen die ze voorzeggen er 0,63 tot 1,06 s over doen. Ze doet het tempo na van haar voorbeeld, dus nu is dat voorbeeld een rijtje van haar eigen langste woorden. Dan zegt ze een woord zoals iemand het een kind voorzegt, en laat ze het vanzelf wegsterven. Er is niets gerekt of rechtgetrokken. Achter een woord klinkt de kamer iets langer na dan achter een letter. Hoe lang een woord duurt, tot het 40 dB zachter is:
 
 | | mensen | eerst | nu |
 |---|---|---|---|
-| de vijf woorden | 283 | 180 | 272 |
-| ba, na en ra | | 155 | 222 |
+| de vijf woorden, gemiddeld | 0,86 s | 0,51 s | 0,89 s |
+| de tien woorden, gemiddeld | | 0,61 s | 0,82 s |
+| tot het einde 40 dB zachter is, de vijf woorden | 0,28 s | 0,18 s | 0,28 s |
 
-- **De laatste b** (baab, naab) laat ze uit zichzelf bijna onhoorbaar los; uit een klein speakertje werd *naab* dan *naa*. Dat ene plofje is harder gemaakt, ongeveer tot dat van *daad*. Alles ervoor en erna is van haar. Klinkt het als een tikje, dan mag het zachter (`los` in `keus.json`).
-- **Ze worden zeker zo goed verstaan als eerst.** Oud en nieuw door elkaar, in omstandigheden die bij het kiezen niet voorkwamen. Precies goed opgeschreven, of (bij de laatste drie) de kans op het goede woord als ze moesten kiezen; die drie kozen nooit mee:
+- **De laatste b en d** (*baab*, *naab*, *baried*, *jad*) laat ze zacht los. Uit een klein speakertje kan die letter dan wegvallen. Bij *naab* gebeurt dat het vaakst: NVIDIA schrijft dan alleen een n. De eigenaar hoorde precies deze *naab* en koos hem. Bij *baried* en *jad* is er een gekozen waarin alle vier de luisteraars de d opschrijven.
+- **Wat het kost.** Rustig gezegd lijkt ze iets minder op Stip: 0,38 tegen 0,44 (vijf losse woorden; dezelfde maat als bovenaan, maar over kortere stukjes).
+- **Vier luisteraars, oud en nieuw door elkaar**, in omstandigheden die bij het kiezen niet voorkwamen. Cohere, NVIDIA en jonatasgrosman schrijven vrij op wat ze horen; Whisper kiest uit het goede woord en de bekende missers. Bij de laatste keus telden ze alle vier mee, dus de cijfers van "nu" zijn iets te mooi:
 
-| | eerst | nu |
-|---|---|---|
-| Cohere, NVIDIA en jonatasgrosman, de vijf woorden | 98, 87 en 100 % | 100, 93 en 99 % |
-| dezelfde drie, woorden, stukjes en klanken samen | 85, 72 en 94 % | 92, 74 en 96 % |
-| een Koranluisteraar, Whisper en Qwen3-ASR, de vijf woorden | 68, 98 en 99 % | 78, 99 en 100 % |
+| precies goed | Cohere | NVIDIA | jonatasgrosman | Whisper |
+|---|---|---|---|---|
+| de vijf woorden, eerst | 95 % | 77 % | 97 % | 78 % |
+| **de vijf woorden, nu** | 97 % | 88 % | 92 % | 98 % |
+| de tien woorden, eerst | 98 % | 89 % | 98 % | 98 % |
+| **de tien woorden, nu** | 100 % | 85 % | 95 % | 98 % |
 
-  Niemand schreef een lettergreep te veel (*baabaa* voor *baab*); eerst hoorde NVIDIA nog wel eens *naaboe*. Alleen *naab* zelf doet het bij NVIDIA iets minder: 17 van de 24 keer in plaats van 20, dan hoort het alleen een n.
+  Whisper hoorde de eerste *baab* nooit goed: steeds *baaboe*. Nu altijd. De tien woorden van verhaal 2 verstonden ze eerst al goed, en nu ongeveer even goed. Het zwakst zijn *wajaaraa* (NVIDIA laat de laatste aa vaak weg, ook in de eerste versie), *naab* (NVIDIA, de b) en *toet* (NVIDIA en jonatasgrosman, elk drie van de twaalf keer).
+
 - **Waarom ze levender klinkt.** In de eerste versie waren de klinkers tot twee keer zo lang gerekt, en stond elke letter op dezelfde toon. Dat hoor je als een robot. Nu zijn het allemaal andere pogingen, de letters gekozen uit bijna 3400: aan 36 van de 43 is niets gerekt of verschoven, bij vier is alleen een te diepe val begrensd, en drie zijn een beetje bijgewerkt (`klank_noen`, `naam_dhaal` en `stuk_raa`), met een manier die de stem heel laat (`gereedschap/stem/arabisch/leef.py`). De letters liggen daardoor niet meer allemaal precies even hoog: de meeste tussen 236 en 278 Hz.
 
 | | mensen die letters voorzeggen | de eerste versie | nu |

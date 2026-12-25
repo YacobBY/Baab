@@ -10,7 +10,7 @@ Bij mensen die een los woord of een letter zeggen is dat ongeveer 90, 170, 200 e
 import sys, os, glob, subprocess; sys.dont_write_bytecode = True; HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HIER, os.path.dirname(HIER)]
 import numpy as np, soundfile as sf
 from oren import niveau, STAP
-VOOROP = ("q", "p", "r")                                          # bij deze zinnetjes staat het woord vooraan, met een stilte erachter
+VOOROP = ("q", "p", "r", "e")                                          # bij deze zinnetjes staat het woord vooraan, met een stilte erachter
 
 def lees(p): w = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ar", "24000", "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout; return np.frombuffer(w, "<f4").astype("f8"), 24000
 
