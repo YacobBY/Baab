@@ -156,9 +156,12 @@ func test_wie_staat_daar() -> void:
 			waar(hoogte[0] > 8.0 and hoogte[1] < 17.0, "%s: je ziet alleen zijn pet en zijn oren: %s" % [q[0], hoogte])
 			waar(Rect2(0, 0, r.wereld.size.x, r.paneel.position.y).encloses(pet), "%s: en die is in beeld: %s" % [q[0], pet])
 			for wie: String in ["speler", "maatje"]: waar(not _op_scherm(r, r.wereld.dier(wie).vlak().grow(-3.0)).intersects(pet), "%s: %s staat er niet voor" % [q[0], wie])
-			if q[1] == "gekko": _tik(_op_de_gekko(r))
-			else: _tik_op(q[1])
 			var begon := tijd
+			for keer in 3:                                       # schuift het beeld net nog een stukje, dan tikt een kind nog eens
+				if q[1] == "gekko": _tik(_op_de_gekko(r))
+				else: _tik_op(q[1])
+				await _s(1.0)
+				if r._wacht != {"soort": "tik", "wat": "rand"}: break
 			if await _wacht(func() -> bool: return r._spreekt == "nabil_dat_bord", "Nabil vertelt"):
 				waar(tijd - begon < 9.0, "%s: meteen, en niet pas omdat het kind niets deed: na %.0f tellen" % [q[0], tijd - begon])
 				waar(_boven_de_rand(r).size.y > 28.0 * r.wereld.maat(), "%s: nu zie je zijn ogen" % q[0])

@@ -187,7 +187,7 @@ func test_het_toestel_draait() -> void:
 	gelijk([r.wereld._meer, r.paneel.position, r.paneel.size, r.paneel._ballon.get_rect(), r.paneel.hoofd.get_rect(), r.paneel._oor.get_rect()], lang, "en terug staat alles weer waar het stond")
 	await _einde()
 
-## De film staat in het midden van het scherm, zonder balk: dan is er geen lucht bij. Daarna wel.
+## Tijdens de film ligt er geen balk: dan is er zoveel lucht te zien als er past. Daarna wat er boven de balk overblijft.
 func test_na_de_film() -> void:
 	var h := await hoofd(LANG)
 	h.speel(1)
@@ -198,8 +198,8 @@ func test_na_de_film() -> void:
 		if r == null or r.paneel == null: continue
 		if not r.paneel.visible and is_instance_valid(r.wereld): in_film[0] = r.wereld._meer
 		if r._stap == "sloep": break
-	gelijk(in_film[0], 0.0, "tijdens de film niet")
-	waar(h.regie.wereld._meer > 0.0 and h.regie.wereld.position.y == 0.0, "en daarna wel: %s" % h.regie.wereld._meer)
+	gelijk(in_film[0], 120.0, "tijdens de film alle lucht die er is")
+	waar(h.regie.wereld._meer > 0.0 and h.regie.wereld._meer < 120.0 and h.regie.wereld.position.y == 0.0, "en daarna zoveel als er boven de balk past: %s" % h.regie.wereld._meer)
 	ruim_op()
 
 ## Aan het eind van hoofdstukje 1 kijk je door de poort: dat scherm deelt de ruimte net zo in.

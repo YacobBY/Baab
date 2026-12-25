@@ -149,10 +149,7 @@ func _losse_letters(w: Scherm) -> Array:
 	return uit
 
 var _meer := 0.0                       ## zoveel kunstpixels lucht is er boven de plek te zien
-var leg_anders := Callable():          ## de film is bezig: die legt het beeld zelf. Er ligt dan geen balk, en de plek staat in het midden: dus ook geen lucht erbij
-	set(w):
-		leg_anders = w
-		if w.is_valid() and op_plek() and not paneel.visible: wereld.zet_meer(0.0)
+var leg_anders := Callable()           ## een ander legt het beeld nu zelf: de film (er ligt dan geen balk, en hij zegt hoeveel lucht er boven de plek te zien is), of de toeter
 func _leg() -> void:
 	if paneel == null or not is_instance_valid(paneel): return
 	_meer = paneel.leg_onder(wereld.size, wereld.lucht_erbij())
@@ -1009,13 +1006,14 @@ func einde_film() -> void:
 	paneel.show()
 	_leg()
 
-## De balk schuift van onderen in beeld.
-func paneel_komt() -> void:
+## De balk schuift van onderen in beeld. `van` = zoveel kunstpixels lucht was er boven de plek te zien toen er nog geen balk lag (de film); `mee`: f(lucht), voor wat er meeschuift.
+func paneel_komt(van := 0.0, mee := Callable()) -> void:
 	if not op_plek() or Hoofd.rust: return
 	var y := paneel.position.y
 	var schuif := func(d: float) -> void:
 		paneel.position.y = lerpf(wereld.size.y, y, d)
-		wereld.zet_meer(_meer * d)                       # en op een lange telefoon komt er lucht bij: de film stond in het midden, en zo zakt de plek in een beweging naar haar plaats
+		wereld.zet_meer(lerpf(van, _meer, d))            # de film had het hele scherm: zo schuift de plek in een beweging naar haar plaats
+		if mee.is_valid(): mee.call(lerpf(van, _meer, d))
 		wereld.zet_vrij(paneel.position.y)               # op een tablet past er minder boven de balk: dan schuift het beeld mee
 	schuif.call(0.0)
 	paneel.create_tween().tween_method(schuif, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

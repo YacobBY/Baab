@@ -159,7 +159,7 @@ Boven staat de plek, zo breed als het scherm; daaronder de balk met de ballon en
 - **lang** (er is onder de plek minstens 204 vrij): de ballon over de hele breedte, met grotere letters, en eronder een groter hoofd met twee rijen ernaast: de speldjes met het oortje, en de spullen met het pijltje terug. Meer dan 216 krijgt de balk niet. Wat er dan nog over is gaat naar de plek: die loopt naar boven door, met lucht, muur of zolder uit `plekken/<plek>/boven.png` (en `boven_avond.png`).
 ```
 var meer := paneel.leg_onder(scherm, wereld.lucht_erbij())     de balk onderin; geeft hoeveel kunstpixels de plek naar boven door mag lopen (0 tot 120)
-wereld.zet_meer(meer)                  de plek komt zoveel lager, met zoveel lucht erboven. Van dichtbij blijft onderin hetzelfde te zien. Tijdens de film staat het op 0
+wereld.zet_meer(meer)                  de plek komt zoveel lager, met zoveel lucht erboven. Van dichtbij blijft onderin hetzelfde te zien. Tijdens de film is het zoveel als er past: er ligt dan geen balk
 wereld.lucht_erbij() -> float          hoeveel lucht deze plek heeft; is er geen boven.png, dan 0
 Regie.maten(scherm) -> {"vlak": Rect2, "bord": Vector2}      zo groot worden het tekenvlak en het bord straks: voor vooruit(), waar er nog geen regie is
 Paneel.breek(zin, breed, maat)         waar de tweede regel begint: na een punt, en anders worden het er twee die even lang zijn
