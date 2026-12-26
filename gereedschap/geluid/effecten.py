@@ -149,5 +149,8 @@ def _(r): h = r.uniform(900, 1150); return stap_(r, 0.045, 700, 6500, tik=staven
 @klank("klik", "ding", "een klikje van steen of schelp")
 def _(r): return (staven(0.09, [(1650, 1, 0.05), (3100, 0.5, 0.03)]) + rij(0.09, (tikje(r, 0.006), 0, 0.5))) * lijn(0.09, (0, 0), (0.04, 1), (1, 1))
 
+@klank("hand_klik", "ding", "twee letters pakken elkaar vast: een zachte klik van hout, en een toontje dat even omhoog gaat")
+def _(r): return rij(0.34, (staven(0.12, [(620, 1, 0.05), (1310, 0.5, 0.03), (2480, 0.2, 0.015)]) + rij(0.12, (tikje(r, 0.006), 0, 0.3)), 0, 0.9), (staven(0.26, [(784, 0.5, 0.1), (1568, 0.16, 0.05)]), 0.045, 0.7)) * lijn(0.34, (0, 0), (0.012, 1), (0.8, 1), (1, 0))
+
 @klank("vleugels", "dier", "een vogel fladdert op")
 def _(r): return rij(0.8, *[(ruis(0.06, r, 250, 3000, -2) * bol(0.06, 0.4, 0.5), 0.068 * i, 1 - 0.07 * i) for i in range(11)])

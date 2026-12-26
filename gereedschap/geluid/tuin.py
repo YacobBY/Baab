@@ -28,7 +28,7 @@ def _(r):
     x = letter_(LETTER['waaw'], r, 1 + 0.004 * np.clip((tijd - 0.2) / 0.2, 0, 1) * np.sin(2 * np.pi * 4.8 * tijd)); d = 0.95; t = tijd_(d)
     oe = stem(glij(d, (0, hz(A4) * 0.94), (0.12, hz(A4)), (0.8, hz(A4)), (1, hz(A4) * 0.97)) * (1 + 0.005 * np.sin(2 * np.pi * 4.8 * t)), [(0, (300, 620, 2200)), (0.4, (340, 760, 2300)), (1, (300, 620, 2200))], val=-10) * bol(d, 0.2, 0.55)
     leg(x, oe / np.abs(oe).max(), 0.05, 0.2); return x
-@klank("letter_daal", "deun", "de toon van Daal: twee treden het dak af, en dan de hoek om")
+@klank("letter_daal", "deun", "de toon van Daal: twee treden omlaag, en dan komt hij thuis")
 def _(r):
     x = np.zeros(n_(1.9))
     for m, t, s in ((D5, 0.0, 0.34), (B4, 0.075, 0.42)): leg(x, snaar(hz(m), 0.4, r, 0.8, 0.99, 0.3) * omhul(0.4, 0.002, 0.3) + 0.35 * toon(np.full(n_(0.4), hz(m))) * omhul(0.4, 0.003, 0.25), t, s); leg(x, hout_(900, 0.012), t, 0.12)
@@ -95,6 +95,24 @@ def _(r):
 @klank("kruipt", "knop", "het zet een stapje: pip")
 def _(r): return rij(0.09, (toon(glij(0.05, 700, 980), (1, 0.15)) * omhul(0.05, 0.006, 0.07), 0, 1.0), (tikje(r, 0.008, 1200, 5000), 0, 0.12))
 
+# ================================================================== Dana, de dolfijn
+@klank("dolfijn_kek", "dier", "een dolfijn lacht: kek kek, kek kek kek")
+def _(r):
+    """Zoals dolfijnen boven water kletsen: korte, scherpe kekjes die elk even omhoog schieten, en achteraan een fluitje. Lager dan echt, want een telefoon maakt van een hoge piep iets schels."""
+    uit = np.zeros(n_(1.25))
+    for i, t in enumerate((0, 0.105, 0.33, 0.43, 0.53)):
+        d = 0.078; h = (760, 860, 820, 900, 980)[i]
+        kek = stem(glij(d, (0, h * 0.8), (0.35, h * 1.25), (1, h * 0.9)), [(0, (1250, 2300, 3600)), (0.4, (1500, 2700, 4000)), (1, (1200, 2200, 3500))], schor=0.5, r=r, val=-6)
+        leg(uit, kek / np.abs(kek).max() * omhul(d, 0.004, 0.13), t, (0.8, 1.0, 0.75, 0.85, 1.0)[i]); leg(uit, tikje(r, 0.006, 1500, 6000), t, 0.25)
+    leg(uit, toon(glij(0.24, (0, 1150), (0.5, 1750), (1, 1500)), (1, 0.18)) * bol(0.24, 0.2, 0.6), 0.64, 0.24)
+    return galm(uit, 0.14, 0.45)
+@klank("plons_groot", "natuur", "een dolfijn valt terug in zee: plons, en het spettert na")
+def _(r):
+    uit = np.zeros(n_(1.5)); leg(uit, toon(glij(0.26, 260, 70), (1, 0.3)) * omhul(0.26, 0.005), 0, 0.9)
+    leg(uit, ruis(0.9, r, 260, 4800, -3.5) * omhul(0.9, 0.018, 0.75), 0.02, 1.1); leg(uit, water_(r, 0.8, (0, 0.7, 1)), 0.15, 0.4)
+    for i in range(14): leg(uit, druppel_(r.uniform(420, 1300), r.uniform(0.04, 0.08)), 0.25 + 0.95 * r.random() ** 1.3, r.uniform(0.08, 0.32))
+    return uit
+
 # ================================================================== het tuinhuis
 @klank("klimop_valt", "ding", "de klimop glijdt van het huis: het ritselt naar beneden, en ploft neer")
 def _(r):
@@ -134,3 +152,13 @@ def _(r):
     for k in range(1, 48): h = k * f; x += np.sin(k * fase + 0.4 * k * k) * (sum(0.79 ** j / (1 + ((h - c) / (1.03 * (60 + 14 * j))) ** 2) for j, c in enumerate(mond)) + 0.02) * 10 ** ((-4.7 - 0.9 * (1 - open_)) * np.log2(k) / 20)
     x = x * (1 - 0.36 * (0.5 + 0.5 * np.sin(fase / 2))); x = (x / np.std(x) * 0.1 + 0.019 * ruisglij(d, r, np.full(n, 995.0), 1.0) * open_) * bol(d, 0.12, 0.3)
     return filter_(galm(x, 0.23, 0.8, 2200), 'low', 4100, 1)
+@klank("eend_kwak", "dier", "Yasmin, de eend: kwak! En de tweede keer: kwak-kwak", keer=2)
+def _(r, i):
+    """Kort, anders is het een kraai (twee luisterprogramma's horen hier een eend). Een eend heeft een keel als een rietje: een laag gezoem met heel veel boventonen, door een smalle neus. De k is een tikje, en dan valt de toon."""
+    def kwak(d, h, s):
+        n = n_(d); f = glij(d, (0, h * 0.92), (0.14, h * 1.10), (0.55, h), (1, h * 0.74)) * (1 + 0.02 * ongelijk_(r, d, 160)); fase = 2 * np.pi * np.cumsum(f) / HZ; u = np.linspace(0, 1, n)
+        f1 = np.interp(u, [0, 0.2, 0.7, 1], [620, 1300, 1100, 700]); x = np.zeros(n)
+        for k in range(1, 26): g = k * f; x += np.sin(k * fase + 0.5 * k * k) * (1 / (1 + ((g - f1) / 170) ** 2) + 0.55 / (1 + ((g - 2.05 * f1) / 260) ** 2) + 0.16 / (1 + ((g - 3250) / 420) ** 2) + 0.03)
+        x *= 1 - 0.6 * (0.5 + 0.5 * np.sin(fase / 2)); x = x / np.std(x) * 0.2 + 0.03 * ruisglij(d, r, f1 * 1.6, 0.8)      # om de slag zachter: dat geeft het rauwe
+        return rij(d + 0.02, (x * bol(d, 0.09, 0.45), 0.012, s), (ruis(0.02, r, 900, 5000) * omhul(0.02, 0.002), 0, 0.10 * s))
+    return galm(rij(0.4, (kwak(0.2, 250, 1.0), 0)) if i == 0 else rij(0.62, (kwak(0.15, 268, 0.85), 0), (kwak(0.2, 250, 1.0), 0.21)), 0.08, 0.35)

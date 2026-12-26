@@ -222,6 +222,16 @@ De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook 
 - **Heel korte stukjes** (`klank_baa`, `klank_raa`, `stuk_ba`, `stuk_na`, `stuk_ra`) komen uit een lange lettergreep (baa, naa, raa), en niet uit een woord waar meteen een andere letter op volgt: anders klinkt "ba" als "bat".
 - **marhaban en sjoekran** klinken met de n, zoals ze in de ballon staan. Wie heel netjes voorleest zegt aan het eind van een zin "marhabaa".
 
+## De a, de i en de oe in hun eentje
+
+Wat een klinkerteken zegt, los van zijn letter. Met dezelfde stem gemaakt als de rest, op 25 december; "opgeschreven" = zoveel van de luisteraars die niet meekozen schreven het goed op.
+
+| bestand | zegt | hoe gemaakt | opgeschreven |
+|---|---|---|---|
+| `stuk_a.ogg` | أَ | het begin van آ, uit een rijtje | 33 van 36 |
+| `stuk_i.ogg` | إِ | het begin van إِي, uit een rijtje | 27 van 36 |
+| `stuk_oe.ogg` | أُ | het begin van أُو, rustig gezegd | 21 van 36 |
+
 ## 23 en 24 december: Stip zegt het zelf
 
 Een dag lang zei Stip ook al het Arabisch, met dezelfde computerstem als haar Nederlandse zinnen (VoxCPM2, OpenBMB, Apache-2.0). Dat was klassiek uitgesproken, maar thaa en dhaal lukten niet. Die geluiden staan nog in git (tot en met uitgave f10b4e7), en hoe je ze maakt staat in `../LEESMIJ.md`.

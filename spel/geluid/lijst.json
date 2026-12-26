@@ -24,6 +24,7 @@
   "stap_hout": ["stap", 2],
   "stap_steen": ["stap", 2],
   "klik": ["ding", 1],
+  "hand_klik": ["ding", 1],
   "vleugels": ["dier", 1],
   "letter_alif": ["deun", 1],
   "letter_baa": ["deun", 1],
@@ -88,13 +89,16 @@
   "kikker": ["dier", 1],
   "glijdt": ["grap", 1],
   "kruipt": ["knop", 1],
+  "dolfijn_kek": ["dier", 1],
+  "plons_groot": ["natuur", 1],
   "klimop_valt": ["ding", 1],
   "plop_los": ["grap", 1],
   "jojo": ["grap", 1],
   "klep": ["ding", 1],
   "glazen": ["natuur", 1],
   "vuur_uit": ["ding", 1],
-  "koe": ["ver", 1]
+  "koe": ["ver", 1],
+  "eend_kwak": ["dier", 2]
  },
  "sfeer": {
   "zee": 16.0,

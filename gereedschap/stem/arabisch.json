@@ -22,6 +22,7 @@
   "stuk_wi": {"zeg": "وِيءٌ", "houd": 2, "tot": 0.13}, "stuk_di": {"zeg": "دِيءٌ", "houd": 2, "tot": 0.13}, "stuk_ji": {"zeg": "يِيءٌ", "houd": 2, "tot": 0.13}, "stuk_woe": {"zeg": "وُوءٌ", "houd": 2, "tot": 0.13}, "stuk_doe": {"zeg": "دُوءٌ", "houd": 2, "tot": 0.13}, "stuk_joe": {"zeg": "يُوءٌ", "houd": 2, "tot": 0.13},
   "stuk_toeoe": {"zeg": "تُو", "lang": 0.48}, "stuk_boeoe": {"zeg": "بُو", "lang": 0.48}, "stuk_noeoe": {"zeg": "نُو", "lang": 0.48}, "stuk_daa": {"zeg": "دَا", "lang": 0.48}, "stuk_jaa": {"zeg": "يَا", "lang": 0.48}, "stuk_rie": {"zeg": "رِي", "lang": 0.48}, "stuk_taa": {"zeg": "تَا", "lang": 0.48}, "stuk_waa": {"zeg": "وَا", "lang": 0.48},
   "stuk_bie": {"zeg": "بِي", "lang": 0.48}, "stuk_nie": {"zeg": "نِي", "lang": 0.48}, "stuk_tie": {"zeg": "تِي", "lang": 0.48}, "stuk_wie": {"zeg": "وِي", "lang": 0.48}, "stuk_die": {"zeg": "دِي", "lang": 0.48}, "stuk_jie": {"zeg": "يِي", "lang": 0.48}, "stuk_woeoe": {"zeg": "وُو", "lang": 0.48}, "stuk_doeoe": {"zeg": "دُو", "lang": 0.48},
+  "stuk_a": {"zeg": "آءٌ", "houd": 2, "tot": 0.13}, "stuk_i": {"zeg": "إِيءٌ", "houd": 2, "tot": 0.13}, "stuk_oe": {"zeg": "أُوءٌ", "houd": 2, "tot": 0.13},
   "stuk_joeoe": {"zeg": "يُو", "lang": 0.48}, "stuk_roeoe": {"zeg": "رُو", "lang": 0.48}, "stuk_oeoe": {"zeg": "أُو", "lang": 0.48}, "stuk_ie": {"zeg": "إِي", "lang": 0.48}
  },
  "nog_niet": {},

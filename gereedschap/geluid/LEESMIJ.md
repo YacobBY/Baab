@@ -15,7 +15,7 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 | `effecten.py` | de korte geluidjes die Baab van Leesspel leent, met dezelfde recepten |
 | `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de meeuw, de lichtjes, de poort, de bootjes, de film, het slot |
 | `huis.py` | wat er klinkt op het plein, in de werkplaats en op het dak: de toeter, de ketel, vuur en thee, de fontein, deuren en luiken, de slurf, lichtjes boven de daken |
-| `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker en een koe, het kleintje dat naar beneden glijdt en verder kruipt, en Stip die niest |
+| `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker, een koe en een eend, Dana de dolfijn (`dolfijn_kek`, `plons_groot`), het kleintje dat naar beneden glijdt en verder kruipt, en Stip die niest |
 | `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, `nacht` (als het donker is), `heuvel` (ook bij het tuinhuis) en `tuin`. En `vuurtje`: dat is geen plek, maar klinkt over een laag heen (`Geluid.lus`) |
 
 **Een geluid erbij:** een recept in `stad.py`, `huis.py` of `tuin.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
@@ -30,7 +30,7 @@ gewone ladder (g a b d e), dus een letter past ook over een lichtje of het akkoo
 
 De letters van verhaal 2: Taa a5, Jaa b5, Waaw a4, Daal g4. In die volgorde, weer lang, kort, kort, lang, zijn ze het tweede stukje van het liedje. Het eerste klimt en blijft open, dit komt thuis op de g. Zo is
 *daar* (huis: daal alif raa) g b g, het akkoord van thuis, en klinkt *toet* (taa waaw taa) als een hoorn: hoog, laag, hoog. Elke letter doet er iets bij dat bij hem past: bij Taa tikken twee glazen, Waaw zingt
-*oe*, Daal komt in twee treden het dak af, en Jaa wipt op en neer als een jojo.
+*oe*, Daal komt in twee treden omlaag, en Jaa wipt op en neer als een jojo.
 
 ## De toeter en het roepbord
 
