@@ -15,7 +15,7 @@ const BORD := [19, 70, 45, 98]             ## het lege hout: links, boven, recht
 const BORDVOET := Vector2i(32, 98)
 const RUIT := Rect2(13, 158, 20, 17)       ## het ruitje van de vuurdeur
 
-## aan: het vuur brandt; beeld 0 of 1 = de vlammen.
+## aan: het vuur brandt; beeld 0 of 1 = de vlammen. na: het vuur is uit en de blokken gloeien nog (de nacht van verhaal 3).
 static func fornuis(p := {}) -> Art.Plaat:
 	var aan: bool = p.get("aan", false)
 	var k: int = p.get("beeld", 0)
@@ -32,7 +32,8 @@ static func fornuis(p := {}) -> Art.Plaat:
 	v.blok(9, 154, 37, 181, R.IJZER, 3, {"rond": 4.0})
 	v.blok(11, 156, 35, 179, R.IJZER, 4, {"rond": 3.0, "lijn": false, "kant": false})
 	v.blok(RUIT.position.x - 1, RUIT.position.y - 1, RUIT.end.x + 1, RUIT.end.y + 1, R.GOUD, 3, {"rond": 4.0})
-	_vuur(v, aan, k)
+	if p.get("na", false): _gloeit_na(v, k)
+	else: _vuur(v, aan, k)
 	v.st([[36, 164], [36, 172]], 2.6, R.GOUD, 2, {"lijn": true})
 	for y: int in [158, 166, 174]: v.ov(43, y, 2.4, 2.4, R.GOUD, 2, {"bol": true})
 	v.blok(10, 183, 42, 187, R.IJZER, 4, {"rond": 1.0, "kant": false})
@@ -69,6 +70,21 @@ static func _vuur(v: Vel, aan: bool, k: int) -> void:
 		v.st([[16, 172.5], [26, 170.5]], 3.0, R.HOUT, 5, {"lijn": false})
 		v.st([[20, 173.5], [30, 172.5]], 3.0, R.HOUT, 4, {"lijn": false})
 	for x: int in [19, 26]: for y in range(int(RUIT.position.y), int(RUIT.end.y)): v.zet(x, y, R.IJZER, 4)      # de spijlen
+
+## Rode kooltjes onder een laagje as; bij beeld 1 gloeien er een paar feller.
+static func _gloeit_na(v: Vel, k: int) -> void:
+	var m := RUIT.get_center()
+	for y in range(int(RUIT.position.y), int(RUIT.end.y)):
+		for x in range(int(RUIT.position.x), int(RUIT.end.x)):
+			var d := (Vector2(x + 0.5, y + 0.5) - m).abs() - RUIT.size * 0.5 + Vector2(3, 3)
+			if minf(d.x, d.y) > 0.0 and d.length() > 3.0: continue
+			var hoog := RUIT.end.y - y - 1.0
+			var top: float = [4, 5, 7, 8, 8, 7, 6, 7, 6, 4][clampi(int((x - RUIT.position.x) / 2.0), 0, 9)]
+			if hoog > top: v.kleur(x, y, Color("#7C3640") if hoog < top + 3 + k else Color("#542E35") if hoog < top + 6 + k else Color("#402530"))
+			else:
+				var kool := posmod(x * 3 + y * 5 + (x / 4) * 7, 11)
+				v.kleur(x, y, Color("#542E35") if hoog >= top and kool % 3 else Palet.VUUR if kool in [0, 4] or k == 1 and kool == 7 else Palet.LICHT_D if kool == 8 and hoog < top * 0.6 else Color("#E5824A") if kool in [2, 5, 9] else Color("#C8553E"))
+	for x: int in [19, 26]: for y in range(int(RUIT.position.y), int(RUIT.end.y)): v.zet(x, y, R.IJZER, 4)
 
 ## Het vuur schijnt op de romp, en op de vloer ervoor.
 static func _gloed(pl: Art.Plaat, k: int) -> Art.Plaat:

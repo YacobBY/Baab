@@ -12,22 +12,31 @@ bekijken. Nodig: Godot 4.7.2 en Node. Het gereedschap komt uit Leesspel; hier st
 | `plekken/tuinhuis/` | het tuinhuis op de heuvel, overdag en 's nachts | `./keur.sh tuinhuis`; de bron is `gereedschap/kunst/plekken/tuinhuis/`. `klimop.gd` tekent een dikke laag blad over elke vorm (`_laag`) |
 | `plekken/plein/` | het plein, in de ochtend | `./keur.sh plein`; de bron is `gereedschap/kunst/plekken/plein/` |
 | `plekken/tuin/` | de moerbeituin van verhaal 2, overdag | `./keur.sh tuin`; de bron is `gereedschap/kunst/plekken/tuin/`, en waar alles staat is `maten.gd` |
+| `plekken/leeszaal/` | de leeszaal van verhaal 3, met de lampen aan; donker en middag legt het spel eroverheen | `./keur.sh leeszaal`; de bron is `gereedschap/kunst/plekken/leeszaal/`, en waar alles staat is `maten.gd`. De boekensteun volgt de streek van Laam (`kast.gd`) |
 | `plekken/werkplaats/` | de werkplaats van Baba | `./keur.sh werkplaats`; de bron is `gereedschap/kunst/plekken/werkplaats/`. `vel.gd` in die map is een doek om dingen recht van voren te tekenen |
 | `plekken/heuvel/` | de heuvel van verhaal 2, in de ochtend: de tuinmuur, de kas en de tak | `./keur.sh heuvel`; de bron is `gereedschap/kunst/plekken/heuvel/`. De worm in de bes volgt de streek van Waaw uit `spel/kern/letters.json` (`tak.gd`) |
+| `plekken/grotetrap/` | de grote trap van verhaal 3, in de ochtend en 's nachts: de boekdeur, twee trappen met een lantaarn per tree, de wijzer en de kar | `./keur.sh grotetrap`; de bron is `gereedschap/kunst/plekken/grotetrap/`, en waar alles staat is `maten.gd`. `trappen.gd` rekent uit welke tree je op elk beeldpunt ziet, `vel.gd` is een doek in pixels van de plek |
+| `plekken/markt/` | de markt van verhaal 3, midden op de dag, dicht en open | `./keur.sh markt`; de bron is `gereedschap/kunst/plekken/markt/`, en waar alles staat is `maten.gd`. De steelpan en Moenier de muis (`muis.gd`, ook in de leeszaal en de werkplaats) volgen de streken van Sien en Miem uit `spel/kern/letters.json` (`letters.gd`) |
 | `beeld/titel.*` | het beginscherm: de deur dicht, op een kier en open, en de raampjes | `./bak.sh titel` (`beeld1/voordeur.gd` en `raampje.gd`) |
 | `beeld/kijkje.*` | het plein zoals je het door de poort ziet: een foto van het echte plein, in het spel zelf gemaakt, met de muur erboven | `./bak.sh kijkje` (na elke verandering aan `plekken/plein/` of aan Nabil) |
 | `beeld/licht.*` | de plaatjes van licht: een deur, een slagtand, een vlam, en de gezichten van Rana en Baba (naar hun portret: verandert dat, teken het dan hier ook) | `./bak.sh licht` |
 | `beeld/licht2.*` | de plaatjes van licht van verhaal 2: moerbeien, drie meisjes, planten, een huis, een hand, Noera, Yara, post en een lantaarn (Noera en Yara naar hun portret) | `./bak.sh licht2` (`onderdelen/licht2.gd`; het tekenen zelf doet `licht.gd`) |
+| `beeld/licht3.*` | de plaatjes van licht bij de grote trap: een boek, de pijl van de wijzer naar elke kant, twee pijlen, en een bed | `./bak.sh licht3` (`onderdelen/licht3.gd`) |
+| `beeld/licht5.*` | de plaatjes van licht van de markt: een zon, een luipaard, een tak dadels en drie vissen | `./bak.sh licht5` (`onderdelen/licht5.gd`) |
 | `beeld/bootjes.*` | de zeilbootjes met hun lading, een voor de nacht, en een kleine voor in de verte | `./bak.sh bootjes` |
 | `beeld/bootjes2.*` | dezelfde bootjes met wat er in verhaal 2 aan dek ligt: de zusjes van Rana, hun koffer en hun bankje | `./bak.sh bootjes2`; het erft van `onderdelen/bootjes.gd` |
 | `beeld/spul.*` | de tas en wat erin zit, het briefje van dichtbij, het theeblad, de knopjes, en het plaatje bij de vraag om de microfoon | `./bak.sh spul` (`beeld1/spullen.gd`, `dakspul.gd` en `samen.gd`) |
 | `beeld/spul2.*` | wat er bij verhaal 2 in de tas zit, wat er achter het natte raam van de kas staat, een bes, druppels, en het kleintje van Waaw | `./bak.sh spul2` (`beeld1/tuinspul.gd`; daarin staat ook het karretje van de toeter, voor de heuvel en het tuinhuis) |
+| `beeld/licht4.*`, `beeld/spul4.*` | de plaatjes van licht van de leeszaal (een leeuw die nee schudt, een maan, een kaartje, het Arabische vraagteken ...), en wat er in de tas komt: het deksel en het bord van de leeuw | `./bak.sh licht4`, `./bak.sh spul4` |
 | `web/icoon-*.png`, `web/wacht.png` | het icoon, en de deur die op de pagina staat terwijl het spel laadt | `beeld1/web.sh` |
 | `web/wachtletters.js` | de letters en lichtjes van het spelletje op het wachtvel, met waar elk lichtje hoort; getekend door `kern/schrift.gd` van het spel zelf | `beeld1/wachtletters.sh` |
 | `beeld/dieren/baba.*` `rana.*` `nabil.*` `nabil@kaal.*`, en dezelfde namen in `beeld/portretten/` | Baba, Rana, en Nabil met en zonder pet | `./keur.sh dier baba` (`kern/dieren/baba.gd` en `baba_portret.gd`, enzovoort) |
 | `beeld/figuren.*` | losse platen van die drie: Nabils hoofd boven een rand, zijn slurf eroverheen, Baba in zijn raam, Rana's oren en staart ... | `./bak.sh figuren` |
 | `beeld/dieren/noera.*` `yara.*` `tuinman.*`, en dezelfde namen in `beeld/portretten/` | voor verhaal 2: de zusjes van Rana, en de tuinman | `./keur.sh dier noera` |
 | `beeld/dieren/tuinman@thee.*` `tuinman@gieter.*` `rana@handdoeken.*` `nabil@bankje.*` `nabil@pakje.*` `baba@verf.*` `baba2.*` | iemand met iets in zijn armen, en wat Baba in verhaal 2 nog meer kan | `./bak.sh dier nabil@bankje` (een portret hebben ze niet: het is dezelfde figuur) |
+| `beeld/dieren/leeuw.*` `leeuw@deur.*` `leeuw@ogen.*`, en `leeuw.*` en `leeuw@ogen.*` in `beeld/portretten/` | voor verhaal 3: de leeuw achter zijn balie, in de deur, en alleen zijn ogen | `BAK_TIJD=900 ./bak.sh dier leeuw` (vijf minuten: hij is groot, en kan veel). Vlug naar een houding kijken: `./keur.sh dier leeuw sst` |
+| `beeld/dieren/haan.*` `rana@vol.*` `rana@zak.*` `nabil@kist.*` `nabil@kaartje.*`, en `haan.*` `rana@vol.*` `nabil@kaartje.*` in `beeld/portretten/` | voor verhaal 3: de haan, Rana tussen de dadels en met de zak in haar armen, en Nabil met zijn kist en met een kaartje op zijn pet | `./keur.sh dier haan` (een tot twee minuten) |
+| `beeld/figuren5.*` | losse platen van de haan: in acht standen op de wijzer, en alleen zijn kop om de deur | `./bak.sh figuren5` |
 | `beeld/figuren2.*` | losse platen voor verhaal 2: koppen in het bloembed en in een raam, Yasmin de eend van dichtbij, de tuinman in zijn kruiwagen ... | `./bak.sh figuren2` |
 | `beeld/dieren/olifant.*` | de olifant van Leesspel, waar Nabil op voortbouwt | `./bak.sh dier olifant` |
 | `beeld/dieren/stip.*`, `beeld/portretten/stip.*` | Stip, de springmuis, met een gouden stip aan haar staart | `./keur.sh dier stip` (`kern/dieren/stip.gd` en `stip_portret.gd`) |
@@ -40,7 +49,7 @@ bekijken. Nodig: Godot 4.7.2 en Node. Het gereedschap komt uit Leesspel; hier st
 - **Een vel heeft hoogstens 256 kleuren.** Komen er meer, dan voegt `Teken.bewaar` kleuren samen, en dan verschuift ook wat er al stond. `BAK_PRAAT=1 ./bak.sh <naam>` zegt hoeveel het er zijn.
   De bootjes hebben er 241; de nacht is daarom afgerond op weinig tinten (`_nachtkleur`).
 - **Een tweede vel.** Wat bij verhaal 2 hoort heeft een eigen vel, met een 2 erachter: `licht2 spul2 bootjes2 figuren2`. Het eerste vel zit in het eerste bezoek en blijft klein, en er verschuift geen
-  kleur in. Wie iets vraagt merkt er niets van: `Platen.plaat("licht", "huis")` kijkt vanzelf ook in `licht2`. Zo kan een dier ook een tweede vel hebben (`dieren/baba2`).
+  kleur in. Wie iets vraagt merkt er niets van: `Platen.plaat("licht", "huis")` kijkt vanzelf ook in `licht2`. Zo kan een dier ook een tweede vel hebben (`dieren/baba2`). En een oude plek waar in verhaal 3 iets bij kwam: zet in `bouw()` in `later` hoe die platen beginnen, dan bakt `bak.sh` ze in `dingen3.png`, en blijft het vel van eerder op de byte gelijk (werkplaats, dak). Geeft zo'n plaat zelf licht (een raam, een lamp), zet hem dan ook in `zelf_nacht`, met zijn voetpunt: dan komt er een `<naam>@avond` bij, en houdt hij in de nacht strakke randen.
 - **Op twee plekken hetzelfde ding** is een functie die allebei de plekken aanroepen: de toeter en het leitje in `plekken/dak/spullen.gd`, het karretje en het kleintje in `beeld1/tuinspul.gd`, Yasmin en haar plas in `beeld1/eend.gd`.
 - **Dana, de dolfijn,** tekent `beeld1/dolfijn.gd`, op elke plek met zee: groot langs de streek van Daal, en klein in een sprong, in elke maat. `@avond` achter de naam van een beeldje van een plek (`dana#2@avond`) is hoe het er
   in de nacht uitziet: dat neemt het spel vanzelf als het donker is.
@@ -68,7 +77,7 @@ loopt. Alles mag tegelijk met anderen draaien; `./keur.sh alles` doet alle plekk
 `huisje` komt nog uit die eerste tekening (`beeld1/modellen.gd`); de stenen van de muur en de pannen komen uit `plekken/kade/modellen.gd`. In een plek is een bord leeg hout, want het spel tekent er de letters op. Zorg dat er niemand voor staat, ook niet met zijn oren.
 
 **Een ding dat een letter is** (de sloep, de paal, het nest) teken je langs de lijn die het kind schrijft: neem de punten uit `spel/kern/letters.json`. Kijk hoe `plekken/plein/nest.gd` dat doet, of `plekken/heuvel/tak.gd`: de worm is net zo rond
-gemaakt als de letter in het spel. Het theeblad achter het raam van de kas is Taa (`ruit_theeblad` in `beeld1/tuinspul.gd`), en Yasmin, de eend, is van dichtbij Jaa: ze is gemaakt van dezelfde ronde vormen als een dier, veel groter (`kern/dieren/_yasmin.gd`). Het
+gemaakt als de letter in het spel. De kar bij de grote trap is Kaaf: zijn rug en zijn vloer zijn de ene streek, het staartje van Rana de andere (`plekken/grotetrap/kar.gd`). Het theeblad achter het raam van de kas is Taa (`ruit_theeblad` in `beeld1/tuinspul.gd`), en Yasmin, de eend, is van dichtbij Jaa: ze is gemaakt van dezelfde ronde vormen als een dier, veel groter (`kern/dieren/_yasmin.gd`). Het
 `vak` in `<plek>.json` meet je met de letter zoals hij in het spel verschijnt (`LetterFiguur`), en de proef `test_vorm_van_de_letter` zegt of hij past.
 
 ## Maten
@@ -243,7 +252,12 @@ twee, naar `spel/beeld/dieren/<id>.png + .json` en `spel/beeld/portretten/<id>.p
 - `baba.gd` heeft de kop, de oren en de staart van de poes, op een eigen lijf dat rechtop staat (`_stand()`, `_lijf()`, `_arm()`, `_been()`);
 - `stip.gd` gebruikt van `muis_rond.gd` alleen hoe een kop knikt en waar de ogen, de neus en de mond zitten; al het andere is van haarzelf. Moet een gezicht in elke houding even scherp blijven, kijk dan naar `_kopstand()`: de kop schuift alleen hele beeldpunten op;
 - `noera.gd` en `yara.gd` zijn Rana, nog kleiner, met een andere kleur strik (`strik`) en een eigen houding; Yara heeft vlekken in plaats van strepen (`_strepen()`, `_oren()`, `_staartkleur()`);
-- `tuinman.gd` heeft de kop van de das, en verder alles zelf: `_stand()` zegt waar alles is, `_vast()` wat hij in zijn poten heeft.
+- `tuinman.gd` heeft de kop van de das, en verder alles zelf: `_stand()` zegt waar alles is, `_vast()` wat hij in zijn poten heeft.;
+- `haan.gd` is een vogel die rechtop staat, en helemaal nieuw. Een houding is een regel in `DOE` (alleen wat anders is dan in `STIL`), zoals bij `gast/gans.gd`. `koers` draait het hele dier: zo zijn de acht standen op de wijzer gemaakt (`onderdelen/figuren5.gd`), en `zijde` zegt dan
+  welke kant je ziet. Drie dingen die je ook ergens anders nodig hebt: een snavel die groter wordt naarmate hij verder opengaat (anders zie je op telefoonmaat niet dat iemand roept), een kam die een beetje van je weg gedraaid staat (recht van voren is het een streepje), en een oog
+  dat je niet tekent als het aan de achterkant van zijn kop zit;
+- `leeuw.gd` is een rond dier dat je alleen recht van voren ziet (`RECHT`: een achtste slag naar je toe gedraaid). `plaat()` bouwt hem voor elke kant opnieuw, zodat alleen zijn kop en zijn arm omdraaien en het licht blijft kloppen, en `_snij()` haalt weg wat achter de balie zit. Een lok van zijn manen is een staafje
+  met een eigen groep: dan komt er een lijntje tussen. Een kleur door iets heen (het glas van zijn bril) teken je in `_gezicht()` met `lerp` over wat er al staat.
 
 **Iemand met iets in zijn armen** is een bestand `<wie>@<iets>.gd` dat van hem erft, met in `houdingen()` alleen wat hij er zo mee doet. Hij krijgt een eigen vel, en het oude blijft zoals het is. Kijk in `tuinman@thee.gd`, `rana@handdoeken.gd` en
 `nabil@bankje.gd`. **Een houding erbij voor iemand uit verhaal 1** komt in een tweede vel: `baba2.gd` bakt `baba/springt` in `dieren/baba2.png`, en het spel kijkt daar vanzelf (`Platen._vel`). Zo blijft het eerste bezoek klein.
@@ -258,7 +272,7 @@ twee, naar `spel/beeld/dieren/<id>.png + .json` en `spel/beeld/portretten/<id>.p
 - **Rond dier**: wordt je dier in voxels een doos met treden, laat het dan erven van `kern/dier_rond.gd` in plaats van `kern/dier.gd`. Je bouwt het lijf uit gladde
   vormen (`_bol _staf _blad _bus _doos`, kleurvlekken met `_kleur`) die per pixel getekend worden, met hetzelfde licht en dezelfde rand. Draai de kop een beetje naar de kijker
   (`_stelsel(..., draai)` rond 0,35), dan zie je beide ogen. Voorbeelden: `dieren/olifant.gd`, `dieren/beer.gd`, `dieren/wasbeer.gd`. `groot` zet de maat; ogen blijven even groot,
-  dus een klein dier heeft vanzelf grote ogen. Andere ogen: `oogkaart`.
+  dus een klein dier heeft vanzelf grote ogen. Zet `groot` nooit boven 1,08: `_kijk` geeft elke vorm een vast vak op het beeld, en daarbuiten valt er een stuk af. Een reus bouw je met grotere maten (`leeuw.gd`). Andere ogen: `oogkaart`.
 - **Een eigen grapje**: twee houdingen `<naam>A` en `<naam>B` in `"eigen"`. Het spel speelt ze met `doe("<naam>")`. Met een `<naam>M` erbij is het eerst A, dan M, en dan blijft het B
   (Baba strijkt een lucifer af).
 - **Iets vasthouden of ergens op zitten**, en intussen gewoon lopen, praten en knipperen: teken die houdingen in `"eigen"`, en geef ze in `"ook"` de naam `<id>@<iets>/<houding>`. Zo zijn

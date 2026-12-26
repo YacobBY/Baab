@@ -12,18 +12,24 @@ const Wand := preload("wand.gd")
 const Trap := preload("trap.gd")
 const Fornuis := preload("fornuis.gd")
 const Spullen := preload("spullen.gd")
+const Bed := preload("bed.gd")
+const MOENIER := Vector2i(66, 104)
+const VERF := {"verfpot_1": [Vector2i(66, 246), "rood"], "verfpot_2": [Vector2i(104, 250), "geel"], "verfpot_3": [Vector2i(142, 246), "blauw"]}      ## op het kleed: het kind kiest er een
 
 func gegevens() -> Dictionary:
 	return {
-		"naam": "De werkplaats", "gebied": "dorp", "binnen": true, "geluid": "binnen",
+		"naam": "De werkplaats", "gebied": "dorp", "binnen": true, "geluid": "binnen", "avond": true,
 		"vloer": [[236, 182], [252, 180], [262, 190], [250, 205], [226, 212], [222, 224], [224, 242], [212, 260], [46, 260], [26, 248], [28, 222], [54, 205], [132, 204], [150, 201], [226, 200]].map(func(q: Array) -> Array: return _op(q[0], q[1]).slice(0, 2)),
 		# Niemand staat lager dan rij 249: op een kleine tablet ligt daar de balk met Stip en de tas.
 		"staan": {"speler": _op(150, 244, 3), "maatje": _op(94, 248, 0), "baba": _op(70, 213, 0), "rana": _op(196, 214, 3),
 			"plein": _op(222, 207, 3), "dak": _op(206, 204, 1), "fornuis": _op(108, 228, 2), "baba_fornuis": _op(66, 208, 2), "leuning": _op(178, 240, 2), "ezel": _op(154, 222, 2),
 			"rana_kast": _op(120, 206, 0), "rana_trap": _op(207, 162, 3) + [21, 0],
+			# de nacht van verhaal 3: voor de bedstee, en Baba ernaast
+			"bed": _op(176, 216, 1), "bed_maatje": _op(136, 212, 2), "baba_bed": _op(214, 226, 3), "rana_mand": _op(246, 231, 3) + [9, 0],
+			"stip_verfkast": _op(130, 208, 2), "stip_bedbord": _op(130, 208, 2), "stip_verfpot_1": _op(38, 226, 2), "stip_verfpot_2": _op(38, 226, 2), "stip_verfpot_3": _op(164, 244, 0),
 			"stip_fornuis": _op(38, 238, 1), "stip_ketel": _op(38, 234, 1), "stip_leuning": _op(116, 213, 1), "stip_ezel": _op(116, 213, 2), "stip_plein": _op(224, 206, 1), "stip_dak": _op(224, 206, 1)},
 		# alleen Baba, Rana en de speler (elk op zijn eigen plek) en Stip staan hier, en nooit twee tegelijk bij elkaar
-		"eigen_zit": ["plein", "dak", "fornuis", "baba_fornuis", "leuning", "ezel", "rana_kast", "rana_trap", "stip_fornuis", "stip_ketel", "stip_leuning", "stip_ezel", "stip_plein", "stip_dak"],
+		"eigen_zit": ["plein", "dak", "fornuis", "baba_fornuis", "leuning", "ezel", "rana_kast", "rana_trap", "bed", "bed_maatje", "baba_bed", "rana_mand", "stip_verfkast", "stip_bedbord", "stip_verfpot_1", "stip_verfpot_2", "stip_verfpot_3", "stip_fornuis", "stip_ketel", "stip_leuning", "stip_ezel", "stip_plein", "stip_dak"],
 		"uitgangen": [
 			{"id": "plein", "naar": "plein", "vlak": [235, 100, 35, 78], "loop": _op(244, 188).slice(0, 2), "richting": "deur"},
 			{"id": "dak", "naar": "dak", "vlak": [196, 62, 33, 126], "loop": _op(206, 204).slice(0, 2), "richting": "achter"}],
@@ -34,6 +40,7 @@ func gegevens() -> Dictionary:
 			# hij is leeg, en wipt van zijn ene kant op zijn andere
 			{"id": "ketel", "ding": "ketel", "vlak": [8, 109, 40, 37], "geluid": "ketel_rammel",
 				"doet": [{"beeld": "ketel#rammel0", "ms": 90}, {"beeld": "ketel#rammel1", "ms": 90}, {"beeld": "ketel#rammel0", "ms": 90}, {"beeld": "ketel#rammel1", "ms": 110}, {"beeld": "ketel#0", "ms": 260}, {"beeld": "ketel#rammel1", "ms": 90}, {"beeld": "ketel#rammel0", "ms": 110}, {"beeld": "ketel#0", "ms": 100}]},
+			{"id": "moenier", "ding": "moenier", "vlak": [50, 86, 32, 22], "geluid": "muis_mmm", "doet": [{"schud": 1}]},
 			{"id": "raam", "ding": "raam", "vlak": [53, 46, 32, 56], "geluid": "vleugels",
 				"doet": [{"beeld": "raam#land0", "ms": 130}, {"beeld": "raam#land1", "ms": 130}, {"beeld": "raam#zit", "ms": 520}, {"beeld": "raam#kijkt", "ms": 620}, {"geluid": "meeuw"}, {"beeld": "raam#roept", "ms": 520}, {"beeld": "raam#zit", "ms": 420}, {"geluid": "vleugels"}, {"beeld": "raam#land1", "ms": 130}, {"beeld": "raam#land0", "ms": 130}, {"beeld": "raam#0", "ms": 100}]},
 			# een bel, en dan een vlek op de vloer die langzaam weer verdwijnt
@@ -68,6 +75,12 @@ static func _blub(kleur: String) -> Array:
 
 func bouw() -> void:
 	maat(270, 360, Kamer.O)
+	later = ["bed", "verfpot_", "niets", "raam#nacht", "fornuis#gloeit", "moenier"]
+	zelf_nacht = {"bedstee": Bed.KAST, "bedbord": null, "raam#nacht": Wand.RAAM, "fornuis#gloeit": Fornuis.VOET, "moenier": MOENIER}
+	Kamer.nacht = avond
+	tint = Vector3(0.40, 0.42, 0.62)                         # 's nachts (verhaal 3): stil en blauw, met een warme hoek bij het fornuis
+	lichtjes.append([Vector2i(24, 170), 74, Palet.VUUR])
+	lichtjes.append([Vector2i(159, 139), 44, Palet.LICHT_D])
 	na_grond(_schilder)
 	# --- aan de wanden
 	_los("trap", Trap.VOET, {"": {}, "open": {"open": true}}, {"ver": true})
@@ -77,6 +90,16 @@ func bouw() -> void:
 	_lus("raam", range(8), 900)
 	_los("fornuisbord", Fornuis.BORDVOET, {"": {}, "licht": {"licht": true}}, {"ver": true})
 	_los("verfkast", Spullen.KAST, {"dicht": {"stand": "dicht"}, "kier": {"stand": "kier"}, "open": {"stand": "open"}, "leeg": {"stand": "leeg"}}, {"ver": true})
+	# verhaal 3: Baba schuurde hem, en nu is het je bed. r.beeld("verfkast", "bedstee#dicht"); het bord en de potten zijn er pas als het verhaal ze neerzet
+	for s: String in ["dicht", "licht", "kier", "open"]: beeldje("bedstee#" + s, "bedstee", {"stand": s})
+	beeldje("raam#nacht", "raam", {"nacht": true})
+	for i in 2: beeldje("fornuis#gloeit%d" % i, "fornuis", {"na": true, "beeld": i})
+	beeldje("niets", "niets")
+	_straks("bedbord", Bed.BORDVOET, "bedbord", {"": {}, "licht": {"licht": true}}, {"ver": true, "d": 30})
+	_straks("moenier", MOENIER, "moenier", {"slaapt": {"stand": "slaapt"}}, {"ver": true, "d": 8})      # in de nacht van verhaal 3 slaapt hij op de vensterbank, vlak bij het warme fornuis
+	for n: String in VERF: _straks(n, VERF[n][0], "verfpot", {"": {"kleur": VERF[n][1]}})
+	for n: String in ["bed", "bedhout", "beddek", "bedlamp", "bedveer"]: beeldje(n, n)      # van dichtbij: spel/plekken/werkplaats/bed.gd zet het in elkaar
+	beeldje("bedlamp#1", "bedlamp", {"beeld": 1})
 	var potten := {"0": {}, "blub": {"doet": "blub1", "kleur": 1}}
 	for i in 3:
 		for doet: String in ["blub0", "blub1", "spat0", "spat1", "spat2", "spat3"]: potten["%s_%s" % [["rood", "geel", "blauw"][i], doet]] = {"doet": doet, "kleur": i}
@@ -103,8 +126,13 @@ const RUST := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]       ## tien beeldjes lang gebeurt
 ## De wand loopt door tot aan de zoldering.
 func bouw_boven() -> void:
 	maat(270, BOVEN)
+	Kamer.nacht = avond
+	tint = Vector3(0.40, 0.42, 0.62)
 	var img: Image = Kamer.teken_boven(BOVEN).klaar(func(x: int, y: int) -> float: return Kamer.licht(x, y - BOVEN))
-	for y in h: for x in b: _kl[y * b + x] = Art.rgb(img.get_pixel(x, y))
+	for y in h: for x in b:
+		_kl[y * b + x] = Art.rgb(img.get_pixel(x, y))
+		_laag[y * b + x] = MUUR                               # anders is het lucht, en wordt het hier 's nachts niet donker
+	if avond: _maak_avond()
 
 ## De hele kamer is een schilderij: het gaat over de vloer en de muren heen, met het licht erin.
 func _schilder() -> void:
@@ -127,6 +155,12 @@ func _los(id_: String, px: Vector2i, beelden: Dictionary, op := {}) -> void:
 	for i in namen.size(): beeldje(namen[i], op.get("model", id_), beelden.values()[i])
 	var w := voxel(px.x, px.y)
 	dingen.append({"id": id_, "plaat": namen[0], "x": w.x, "z": w.y, "y": 0, "d": op.get("d", 0), "ver": op.get("ver", false), "beeld": [namen[0]], "ms": 200, "lus": false})
+
+## Een ding dat er nog niet is: zijn plek staat klaar, en met r.beeld("<id>", "<id>") verschijnt het. 's Nachts is het zo licht als het getekend is.
+func _straks(id_: String, px: Vector2i, model: String, beelden: Dictionary, op := {}) -> void:
+	_los(id_, px, beelden, {"model": model}.merged(op))
+	dingen[-1].merge({"plaat": "niets", "beeld": ["niets"], "avond": "niets"}, true)
+	if model == "verfpot": dingen[-1]["vlak"] = [px.x - 17, px.y - 33, 34, 36]
 
 ## Laat een ding uit zichzelf bewegen: de beeldjes `rij` om de beurt.
 func _lus(id_: String, rij: Array, ms: int) -> void:

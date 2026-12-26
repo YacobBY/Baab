@@ -7,7 +7,7 @@
  "oorsprong":[136,112],
  "geluid":"binnen",
  "vloer":[[60.0,10.0],[63.0,5.0],[70.5,7.5],[75.0,18.0],[72.5,27.5],[77.5,34.5],[87.0,43.0],[93.0,55.0],[51.5,96.5],[40.5,95.5],[28.0,82.0],[26.0,67.0],[45.0,47.0],[48.0,41.0],[66.5,21.5]],
- "staan":{"speler":[69.5,62.5,3],"maatje":[57.5,78.5,0],"baba":[34.0,67.0,0],"rana":[66.0,36.0,3],"plein":[69.0,26.0,3],"dak":[63.5,28.5,1],"fornuis":[51.0,65.0,2],"baba_fornuis":[30.5,65.5,2],"leuning":[74.5,53.5,2],"ezel":[59.5,50.5,2],"rana_kast":[43.0,51.0,0],"rana_trap":[43.0,7.5,3,21,0],"stip_fornuis":[38.5,87.5,1],"stip_ketel":[36.5,85.5,1],"stip_leuning":[45.5,55.5,1],"stip_ezel":[45.5,55.5,2],"stip_plein":[69.0,25.0,1],"stip_dak":[69.0,25.0,1]},
+ "staan":{"speler":[69.5,62.5,3],"maatje":[57.5,78.5,0],"baba":[34.0,67.0,0],"rana":[66.0,36.0,3],"plein":[69.0,26.0,3],"dak":[63.5,28.5,1],"fornuis":[51.0,65.0,2],"baba_fornuis":[30.5,65.5,2],"leuning":[74.5,53.5,2],"ezel":[59.5,50.5,2],"rana_kast":[43.0,51.0,0],"rana_trap":[43.0,7.5,3,21,0],"bed":[62.0,42.0,1],"bed_maatje":[50.0,50.0,2],"baba_bed":[76.5,37.5,3],"rana_mand":[87.0,32.0,3,9,0],"stip_verfkast":[46.5,49.5,2],"stip_bedbord":[46.5,49.5,2],"stip_verfpot_1":[32.5,81.5,2],"stip_verfpot_2":[32.5,81.5,2],"stip_verfpot_3":[73.0,59.0,0],"stip_fornuis":[38.5,87.5,1],"stip_ketel":[36.5,85.5,1],"stip_leuning":[45.5,55.5,1],"stip_ezel":[45.5,55.5,2],"stip_plein":[69.0,25.0,1],"stip_dak":[69.0,25.0,1]},
  "uitgangen":[
   {"id":"plein","naar":"plein","vlak":[235,100,35,78],"loop":[65.0,11.0],"richting":"deur"},
   {"id":"dak","naar":"dak","vlak":[196,62,33,126],"loop":[63.5,28.5],"richting":"achter"}
@@ -27,6 +27,11 @@
   {"id":"raam","plaat":"raam#0","x":-19.5,"z":15.5,"y":0,"d":0,"ver":true,"beeld":["raam#0","raam#1","raam#2","raam#3","raam#4","raam#5","raam#6","raam#7"],"ms":900,"lus":true},
   {"id":"fornuisbord","plaat":"fornuisbord","x":-33.0,"z":19.0,"y":0,"d":0,"ver":true,"beeld":["fornuisbord"],"ms":200,"lus":false},
   {"id":"verfkast","plaat":"verfkast#dicht","x":37.5,"z":26.5,"y":0,"d":0,"ver":true,"beeld":["verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#kier","verfkast#kier","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht","verfkast#dicht"],"ms":460,"lus":true},
+  {"id":"bedbord","plaat":"niets","x":37.75,"z":26.25,"y":0,"d":30,"ver":true,"beeld":["niets"],"ms":200,"lus":false,"avond":"niets"},
+  {"id":"moenier","plaat":"niets","x":-21.5,"z":13.5,"y":0,"d":8,"ver":true,"beeld":["niets"],"ms":200,"lus":false,"avond":"niets"},
+  {"id":"verfpot_1","plaat":"niets","x":49.5,"z":84.5,"y":0,"d":0,"ver":false,"beeld":["niets"],"ms":200,"lus":false,"avond":"niets","vlak":[49,213,34,36]},
+  {"id":"verfpot_2","plaat":"niets","x":61.0,"z":77.0,"y":0,"d":0,"ver":false,"beeld":["niets"],"ms":200,"lus":false,"avond":"niets","vlak":[87,217,34,36]},
+  {"id":"verfpot_3","plaat":"niets","x":68.5,"z":65.5,"y":0,"d":0,"ver":false,"beeld":["niets"],"ms":200,"lus":false,"avond":"niets","vlak":[125,213,34,36]},
   {"id":"verfpotten","plaat":"verfpotten#0","x":10.75,"z":45.25,"y":0,"d":0,"ver":true,"beeld":["verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#geel_blub0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#rood_blub0","verfpotten#0","verfpotten#0","verfpotten#0","verfpotten#0"],"ms":460,"lus":true},
   {"id":"fornuis","plaat":"fornuis#uit","x":14.75,"z":69.25,"y":0,"d":0,"ver":false,"beeld":["fornuis#uit"],"ms":200,"lus":false},
   {"id":"ketel","plaat":"ketel#0","x":-10.0,"z":43.0,"y":0,"d":54,"ver":false,"beeld":["ketel#0"],"ms":200,"lus":false},
@@ -39,6 +44,7 @@
   {"id":"fornuis","ding":"fornuis","vlak":[0,150,47,48],"geluid":"klop","doet":[{"schud":1},{"geluid":"poef"},{"deeltjes":"stof"}]},
   {"id":"fornuisbord","ding":"fornuisbord","vlak":[13,60,35,44],"geluid":"klop","doet":[{"schud":1},{"deeltjes":"stof"}]},
   {"id":"ketel","ding":"ketel","vlak":[8,109,40,37],"geluid":"ketel_rammel","doet":[{"beeld":"ketel#rammel0","ms":90},{"beeld":"ketel#rammel1","ms":90},{"beeld":"ketel#rammel0","ms":90},{"beeld":"ketel#rammel1","ms":110},{"beeld":"ketel#0","ms":260},{"beeld":"ketel#rammel1","ms":90},{"beeld":"ketel#rammel0","ms":110},{"beeld":"ketel#0","ms":100}]},
+  {"id":"moenier","ding":"moenier","vlak":[50,86,32,22],"geluid":"muis_mmm","doet":[{"schud":1}]},
   {"id":"raam","ding":"raam","vlak":[53,46,32,56],"geluid":"vleugels","doet":[{"beeld":"raam#land0","ms":130},{"beeld":"raam#land1","ms":130},{"beeld":"raam#zit","ms":520},{"beeld":"raam#kijkt","ms":620},{"geluid":"meeuw"},{"beeld":"raam#roept","ms":520},{"beeld":"raam#zit","ms":420},{"geluid":"vleugels"},{"beeld":"raam#land1","ms":130},{"beeld":"raam#land0","ms":130},{"beeld":"raam#0","ms":100}]},
   {"id":"verfpotten","ding":"verfpotten","vlak":[53,108,32,60],"geluid":"blub","doet":[{"beeld":"verfpotten#geel_blub0","ms":200},{"beeld":"verfpotten#geel_blub1","ms":320},{"geluid":"plop"},{"beeld":"verfpotten#geel_spat0","ms":170},{"beeld":"verfpotten#geel_spat1","ms":900},{"beeld":"verfpotten#geel_spat2","ms":480},{"beeld":"verfpotten#geel_spat3","ms":480},{"beeld":"verfpotten#0","ms":100}],"derde":[{"beeld":"verfpotten#blauw_blub0","ms":200},{"beeld":"verfpotten#blauw_blub1","ms":320},{"geluid":"plop"},{"beeld":"verfpotten#blauw_spat0","ms":170},{"beeld":"verfpotten#blauw_spat1","ms":900},{"beeld":"verfpotten#blauw_spat2","ms":480},{"beeld":"verfpotten#blauw_spat3","ms":480},{"beeld":"verfpotten#0","ms":100},{"geluid":"blub"},{"beeld":"verfpotten#rood_blub0","ms":200},{"beeld":"verfpotten#rood_blub1","ms":320},{"geluid":"plop"},{"beeld":"verfpotten#rood_spat0","ms":170},{"beeld":"verfpotten#rood_spat1","ms":900},{"beeld":"verfpotten#rood_spat2","ms":480},{"beeld":"verfpotten#rood_spat3","ms":480},{"beeld":"verfpotten#0","ms":100}]},
   {"id":"wand","ding":"wand","vlak":[38,-92,192,200],"geluid":"klop","doet":[{"schud":1},{"deeltjes":"stof"}]},
@@ -54,5 +60,6 @@
   {"id":"op_de_tree","x":41.5,"z":36.5,"y":0,"achter":""},
   {"id":"op_het_kleed","x":83.5,"z":56.5,"y":0,"achter":""}
  ],
- "eigen_zit":["plein","dak","fornuis","baba_fornuis","leuning","ezel","rana_kast","rana_trap","stip_fornuis","stip_ketel","stip_leuning","stip_ezel","stip_plein","stip_dak"]
+ "eigen_zit":["plein","dak","fornuis","baba_fornuis","leuning","ezel","rana_kast","rana_trap","bed","bed_maatje","baba_bed","rana_mand","stip_verfkast","stip_bedbord","stip_verfpot_1","stip_verfpot_2","stip_verfpot_3","stip_fornuis","stip_ketel","stip_leuning","stip_ezel","stip_plein","stip_dak"],
+ "avond":{"tint":[0.4,0.42,0.62],"lichtjes":[[24,170,74,"#ffae54"],[159,139,44]]}
 }

@@ -8,6 +8,9 @@ const Stad := preload("res://plekken/dak/stad.gd")
 const Vloer := preload("res://plekken/dak/vloer.gd")
 const Toren := preload("res://plekken/dak/toren.gd")
 const Planten := preload("res://plekken/dak/planten.gd")
+const Dolfijn := preload("res://beeld1/dolfijn.gd")
+const Beestjes := preload("res://plekken/grotetrap/beestjes.gd")
+const Torenraam := preload("res://plekken/dak/torenraam.gd")
 
 const Art := preload("res://kern/art.gd")
 const Lucht := preload("res://plekken/dak/lucht.gd")
@@ -15,8 +18,12 @@ const Lucht := preload("res://plekken/dak/lucht.gd")
 ## Niets: voor wat er pas staat als het verhaal dat zegt.
 static func niets(_p := {}) -> Art.Plaat: return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
 
+## Dana in de nacht van verhaal 3: al nachtkleurig, maar lichter dan het water.
+static func dana_nacht(p := {}) -> Art.Plaat: return Beestjes._nacht(Dolfijn.springt(p), Color(0.74, 0.78, 0.98))
+
 static func tabel() -> Dictionary:
 	return {"roepbord": Spullen.roepbord, "hutbord": Spullen.hutbord, "toeter": Spullen.toeter, "leitje": Spullen.leitje,
 		"luik": Spullen.luik, "schoorsteen": Spullen.schoorsteen, "nest": Nest.nest, "theeblad": Spullen.theeblad, "verfpot": Spullen.verfpot, "kussens": Spullen.kussens, "gekko": Spullen.gekko,
-		"hut_binnen": Hut.binnen, "laken": Hut.laken, "stad": Stad.plaat, "muurtje": Vloer.muurtje, "toren": Toren.toren, "zwerm": Toren.zwerm, "pleintje": Stad.pleintje, "rook": Stad.rook, "letterlicht": Stad.letterlicht, "tuindeur": Stad.deurglimp,
+		"hut_binnen": Hut.binnen, "laken": Hut.laken, "stad": Stad.plaat, "muurtje": Vloer.muurtje, "toren": Toren.toren, "zwerm": Toren.zwerm, "pleintje": Stad.pleintje, "rook": Stad.rook, "letterlicht": Stad.letterlicht, "tuindeur": Stad.deurglimp, "stranddeur": Stad.stranddeur,
+		"dana": dana_nacht, "krab": Beestjes.krab, "torenwand": Torenraam.wand, "torenraam": Torenraam.raam, "torenraam#binnen": Torenraam.binnen, "torenraam#gloed": Torenraam.gloed, "torenraam#schim": Torenraam.schim,
 		"bloempol_dak": Planten.bloemen, "bloempol_citroen": Planten.citroen, "niets": niets, "ster": Lucht.ster, "glinster": Lucht.glinster}

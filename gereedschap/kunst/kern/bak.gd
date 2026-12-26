@@ -53,6 +53,15 @@ static func plek(id: String, uit: String) -> void:
 		q.bouw_boven()
 		Teken.bewaar(q._naar_image(), uit + ("/boven_avond.png" if nacht else "/boven.png"))
 	p.naar_voren(geg.get("vloer", []), av)
+	var bij := {}
+	for n: String in p.platen.keys(): if p.later.any(func(b: String) -> bool: return n.begins_with(b)):
+		bij[n] = p.platen[n]
+		p.platen.erase(n)
+		for z: String in p.zelf_nacht: if av != null and n.begins_with(z): bij[n + "@avond"] = av.nachtplaat(av.platen[n], p.zelf_nacht[z]) if p.zelf_nacht[z] != null else av.platen[n]
+	if not bij.is_empty():
+		var at := Teken.atlas(bij)
+		Teken.bewaar(at[0], uit + "/dingen3.png")
+		_schrijf(uit + "/dingen3.json", {"platen": at[1]})
 	if not p.platen.is_empty():
 		var at := Teken.atlas(p.platen)
 		Teken.bewaar(at[0], uit + "/dingen.png")
@@ -62,6 +71,7 @@ static func plek(id: String, uit: String) -> void:
 		"staan": geg.get("staan", {}), "uitgangen": geg.get("uitgangen", []), "blok": _blokken(p.blok, geg.get("vloer", [])),
 		"dingen": p.dingen, "grapjes": geg.get("grapjes", []), "verstop": geg.get("verstop", [])}
 	if geg.has("bij"): j["bij"] = geg.bij                               # {staplek: [x, z]}: waar het kind staat als het praat met wie daar staat (achter een tafel)
+	if geg.has("grond"): j["grond"] = geg.grond                        # waar je op loopt: "hout" klinkt anders dan steen (spel/kern/geluid.gd, stap)
 	if geg.has("eigen_zit"): j["eigen_zit"] = geg.eigen_zit             # staplekken die dicht bij een andere mogen liggen (kern/keur.mjs)
 	if av != null:
 		var li := []

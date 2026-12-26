@@ -37,6 +37,8 @@ var avond := false               ## true tijdens het bakken van avond.png; lucht
 var heeft_avond := false
 var dingen: Array = []           ## losse dingen voor plek.json
 var platen := {}                 ## naam -> Plaat voor dingen.png
+var later: Array = []            ## wat zo begint kwam er pas in verhaal 3 bij: dat komt in dingen3.png. Dan blijft het vel van eerder zoals het was, en zit het nieuwe in het pakket van verhaal 3
+var zelf_nacht := {}             ## waar zo'n naam mee begint -> het voetpunt, in pixels: van die platen komt er ook een in de nacht, <naam>@avond. Een lamp of een raam houdt dan strakke randen. null = hij is al nachtkleurig getekend
 var lichtjes: Array = []
 var blok: Array = []             ## [x0, z0, x1, z1] waar iets staat (vanzelf, uit de onderste voxels)
 var meldingen: Array = []
@@ -973,6 +975,12 @@ func uitsnede(pl: Art.Plaat, p: Vector2i) -> Art.Plaat:
 			var k := _avondkleur(Art.rgb(c), qx, qy)
 			img.set_pixel(x, y, Color8(k >> 16 & 255, k >> 8 & 255, k & 255))
 	return Art.Plaat.new(img, pl.dx, pl.dy)
+
+## Hetzelfde, maar een zachte gloed blijft zoals hij is.
+func nachtplaat(pl: Art.Plaat, p: Vector2i) -> Art.Plaat:
+	var uit := uitsnede(pl, p)
+	for y in uit.img.get_height(): for x in uit.img.get_width(): if pl.img.get_pixel(x, y).a < 1.0: uit.img.set_pixel(x, y, pl.img.get_pixel(x, y))
+	return uit
 
 func _wandschaduw(pl: Art.Plaat, p: Vector2i) -> void:
 	for y in pl.img.get_height():

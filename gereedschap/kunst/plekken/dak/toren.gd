@@ -19,7 +19,12 @@ const DONKER := Color("#4A4163")
 
 static func _rond(u: float) -> int: return 0 if u > 0.40 else 1 if u > -0.25 else 2 if u > -0.70 else 3
 
-## raam: "leeg", "schildpad" (hij kijkt), "knipper", of "duikt" (nog net te zien).
+## raam: "leeg", "schildpad" (hij kijkt), "knipper", of "duikt" (nog net te zien). De nacht van verhaal 3: "licht" (er brandt daar iets), "schim0" "schim1" "schim2" (er komt iemand voor het
+## licht langs, met een rond schild en een klein kopje, en hij blijft staan), en "lager" (dit raam is donker, en een raam lager brandt het).
+const SCHIM := {"licht": ["........", "........", "........", "........", "........", "........", "........"],
+	"schim0": ["........", "......##", "......##", ".......#", ".......#", "........", "........"],
+	"schim1": ["........", "...##...", "...##.##", "....#.##", "....####", ".....###", ".....###"],
+	"schim2": ["........", ".##.....", ".##..##.", "..#.####", "..######", "...#####", "...#####"]}
 static func toren(p := {}) -> Art.Plaat:
 	var img := Image.create_empty(B, H, false, Image.FORMAT_RGBA8)
 	var zet := func(x: int, y: int, k: Color) -> void: if x + B / 2 >= 0 and x + B / 2 < B and y >= 0 and y < H: img.set_pixel(x + B / 2, H - 1 - y, k)
@@ -30,10 +35,12 @@ static func toren(p := {}) -> Art.Plaat:
 			if absf(u) > 1.0: continue
 			var band := int((y + (1.0 - sqrt(1.0 - u * u)) * 2.0) / (LIJF / 5.0))
 			zet.call(x, y, (ROOD if clampi(band, 0, 4) in [1, 3] else WIT)[_rond(u)])
-	for y in range(23, 28): for x in range(0, 3): zet.call(x, y, WIT[2] if y == 23 else DONKER)
+	for y in range(23, 28): for x in range(0, 3): zet.call(x, y, WIT[2] if y == 23 else DONKER if p.get("raam", "") != "lager" else Palet.LICHT if x == 1 and y < 27 else Palet.LICHT_D)
 	# het raam: een witte lijst, en daarin het schildpadje
 	for y in range(RAAM.y - 5, RAAM.y + 5): for x in range(-5, 5): zet.call(x, y, WIT[0] if x > -4 else WIT[2])
 	for y in range(RAAM.y - 3, RAAM.y + 4): for x in range(-4, 4): zet.call(x, y, DONKER)
+	var schim: Array = SCHIM.get(p.get("raam", ""), [])
+	for j in schim.size(): for i in 8: if schim[j][i] == ".": zet.call(i - 4, RAAM.y + 3 - j, Palet.LICHT if Vector2(i - 3.5, j - 3.0).length() < 2.6 else Palet.LICHT_D)
 	var beest: Array = {"schildpad": ["..sss...", ".sSsSsg.", ".SsSsggg", "sssSsgog", ".SSSsggg"], "knipper": ["..sss...", ".sSsSsg.", ".SsSsggg", "sssSsggg", ".SSSsggg"], "duikt": ["..sss...", ".sSsSsg."]}.get(p.get("raam", "schildpad"), [])
 	for j in beest.size():
 		for i in 8:

@@ -1,0 +1,44 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_leeszaal.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt hier recht: helling 0. trommel is het bordje op het deksel, boek het etiket op het dichte boek. Is een bord wakker, zet er dan ook het beeld met licht bij: nachtbord#nachtlicht, nachtbord#daglicht, baliebord#licht, koektrommel#licht.",
+ "borden": {
+  "boek": {"midden": [164, 226], "breed": 56, "hoog": 26, "helling": 0},
+  "balie": {"midden": [53, 249], "breed": 72, "hoog": 34, "helling": 0},
+  "trommel": {"midden": [100, 193], "breed": 16, "hoog": 24, "helling": 0},
+  "gordijn": {"midden": [164, 118], "breed": 32, "hoog": 30, "helling": 0},
+  "leitje": {"midden": [208.5, 290.5], "breed": 20, "hoog": 18, "helling": 0}
+ },
+ "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over de laars. boeken = het voetpunt van de boeken die hij rechtop hield.",
+ "laars": {"hoog": 66, "letter": [105, 142], "vak": [90.9, 136, 14.4, 26], "boeken": [114, 162]},
+ "ladder_uitleg": "Stip: ze hupt er vanaf de vloer naast het boek op, dan staan haar voeten op de sporten; en zo glijdt ze er weer af.",
+ "ladder": {"klim": [[230, 240], [219, 220], [208, 202], [207, 189], [207, 176], [207, 163], [207, 150]], "glij": [[207, 150], [207, 172], [208, 196], [218, 220], [232, 246]]},
+ "deur_uitleg": "haan = het voetpunt van zijn kop om de rand van de deur (haan/deur_rechts in beeld/figuren). luikje = het midden van het luikje, van binnen.",
+ "deur": {"haan": [268, 214], "luikje": [248, 134]},
+ "meeuw_uitleg": "alif = de top van Alif in het tweede woord van man anta: daar gaat ze op zitten. heen = van de vensterbank daarheen, weg = en weer naar buiten.",
+ "meeuw": {"alif": [52, 243], "heen": [[154, 199], [146, 158], [104, 146], [66, 196], [52, 243]], "weg": [[52, 243], [92, 176], [168, 140], [254, 150]]},
+ "sok_uitleg": "gooi = van de poot van de leeuw naar de mond van de toeter. schiet = plop, en zo komt hij weer op de vloer terecht.",
+ "sok": {"gooi": [[70, 200], [120, 150], [176, 180], [214, 239]], "schiet": [[214, 239], [184, 196], [150, 214], [122, 262], [112, 300]]},
+ "mondje_uitleg": "Het ronde mondje van de leeuw (sst) zweeft als een belletje naar het leitje.",
+ "mondje": [44, 164],
+ "licht_uitleg": "Voor zaallicht.gd. lampen = het midden van elke bol, in de volgorde waarin ze aangaan. baan = het daglicht door de open deur, met de klok mee; opening = de deuropening zelf. sterren = de gaten in de luiken. glas = het raam, en zonvlek = waar de middagzon op de vloer valt: links boven, rechts boven, rechts onder, links onder.",
+ "licht": {
+  "lampen": [[44, 100], [86, 104], [128, 108], [245, 97]],
+  "baan": [[223, 108], [268, 108], [200, 330], [84, 330]],
+  "opening": [223, 108, 268, 214],
+  "sterren": [[153, 172], [175, 172]],
+  "glas": [142, 148, 186, 196],
+  "zonvlek": [[100, 288], [152, 288], [126, 330], [64, 330]]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden. De bovenste rij in beeld is de helft van wat de plek al omhoog staat, plus op: ongeveer 46 + op op een kleine tablet en 17 + op op een telefoon.",
+ "zoom": {
+  "boek": [165, 2.0, 124, 133],
+  "balie": [67.5, 2.0, 114, 123],
+  "trommel": [92, 2.0, 94, 93],
+  "gordijn": [164, 2.0, 44, 70],
+  "raam": [164, 2.0, 72, 83],
+  "laars": [100, 2.0, 46, 58],
+  "deur": [202.5, 2.0, 56, 67],
+  "toeter": [202.5, 2.0, 159, 163]
+ },
+ "zwaai": 20
+}

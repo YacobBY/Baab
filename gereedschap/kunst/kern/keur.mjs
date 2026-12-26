@@ -7,7 +7,8 @@ const [map, bron, plekken, zicht] = process.argv.slice(2);
 const fouten = [], letOp = [];
 const fout = (t) => fouten.push(t), let_ = (t) => letOp.push(t);
 const j = JSON.parse(readFileSync(`${map}/plek.json`, 'utf8'));
-const platen = existsSync(`${map}/dingen.json`) ? JSON.parse(readFileSync(`${map}/dingen.json`, 'utf8')).platen : {};
+const van = (f) => (existsSync(`${map}/${f}.json`) ? JSON.parse(readFileSync(`${map}/${f}.json`, 'utf8')).platen : {});
+const platen = { ...van('dingen3'), ...van('dingen') };      // dingen3 = wat er in verhaal 3 bij kwam op een oude plek
 const [B, H] = j.maat;
 const EIGEN = j.eigen_zit ?? [];      // staplekken waar een figuur IN iets zit (een hoed, een boot aan tafel): die mogen bedekt zijn en dicht bij elkaar (erbij/_bouw.gd)
 

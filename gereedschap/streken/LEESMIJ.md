@@ -4,7 +4,7 @@ De letters als pennenstreken, voor het schrijven met je vinger. `streken.py` haa
 
 ```
 python3 streken.py                    maakt letters.json
-python3 streken.py --vel vel.png      en tekent een vel om te bekijken: grijs = de letter, goud = de streek, groen = welke kant je op gaat; een minuut
+python3 streken.py --vel vel.png      en tekent een vel om te bekijken: grijs = de letter, goud = de streek, groen = welke kant je op gaat; een minuut, alle letters naast elkaar
 python3 streken.py --alleen-vel vel.png       alleen dat vel, van de streken die er al zijn
 ```
 Nodig: fontTools, numpy, scipy en Pillow. Het lettertype is `spel/letters/Bordletter-Bold.ttf`, dat van de borden (`LETTERTYPE` in `streken.py`): wat het kind schrijft is de letter die het leest. Een heel bord onder de hand (`spel/kern/streken.gd`) is ook van deze streken gemaakt. Waar de puntjes horen staat in `spel/letters/lichtjes.json`. Allebei komen ze uit `gereedschap/letters/letters.py`; maak je die opnieuw, draai dan ook `streken.py`.
@@ -24,9 +24,10 @@ Letterhonderdsten: Alif is 150 hoog. `x = 0` is het beginpunt van de letter in h
 In `letters.json` staat `x,y x,y | x,y / x,y`, met y omhoog: een spatie is een bocht, een `|` een hoek, een `/` een nieuwe streek. Een streek van een punt is een puntje.
 
 ## Een letter erbij
-Een regel in `ROMPEN` (een nieuwe romp) of in `PUNTJES` en `OP` (dezelfde romp, andere puntjes). Bekijk het vel: gaat de streek ergens niet goed langs, geef hem dan punten in `LANGS`, of bij een lus in `MET_DE_HAND`. Een letter met twee streken (ك) kan nog niet. Zit een romp zonder puntjes nog niet in het lettertype, zet hem dan eerst bij `TEKENS` in `gereedschap/letters/letters.py`.
+Een regel in `ROMPEN` (een nieuwe romp) of in `PUNTJES` en `OP` (dezelfde romp, andere puntjes). Bekijk het vel: gaat de streek ergens niet goed langs, geef hem dan punten in `LANGS`, of bij een lus in `MET_DE_HAND`. Een letter met twee streken (Kaaf met zijn krul of zijn arm, Laam met Alif samen) heeft de eerste in `ROMPEN` en de tweede in `TWEEDE`, met zijn punten in `LANGS_2`; het spel laat het kind ze na elkaar schrijven. Heeft een teken geen eigen letter in het lettertype, zet dan zijn naam daar in de tabel (`uni0654`, het vogeltje). Komt een lange streek er met elf punten niet (het vel wijkt dan ergens veel af), zet hem dan in `LANGE`. Zit een romp zonder puntjes nog niet in het lettertype, zet hem dan eerst bij `TEKENS` in `gereedschap/letters/letters.py`.
 
 ## Nagekeken
 - **Alif achteraan gaat van onder naar boven**, en Alif los van boven naar beneden. Dat klopt met twee bronnen; een ervan is het *Bite-Size Arabic Writing Workbook*, blz. 9 (https://bitesizearabic.com/downloads/BSA-writing-workbook.pdf).
 - **Waaw en Daal:** waar ze beginnen en welke kant ze op gaan staat met twee bronnen in `docs/VERHAAL-2.md` ("Waar elke streek begint"). Voor de oe-krul is er geen bron: die gaat als een kleine Waaw.
-- **Nog niet nagekeken door iemand die Arabisch schrijft:** waar elke streek begint, en vooral Waaw, Daal, Jaa en de oe-krul.
+- **Kaaf, Laam, Miem, Sien, en Alif in de armen van Laam:** waar ze beginnen en welke kant ze op gaan staat met een bron in `docs/VERHAAL-3.md` ("Waar elke streek begint"). Drie dingen kozen we zelf, omdat er geen bron voor is: de arm van Kaaf gaat van rechtsboven naar zijn rug toe, het rondje gaat zoals onze o, en het vogeltje is eerst een haakje en dan het streepje eronder. Alleen in de gleuf merkt een kind daar iets van: met de pijlen en uit het hoofd telt de richting niet.
+- **Nog niet nagekeken door iemand die Arabisch schrijft:** waar elke streek begint, en vooral Waaw, Daal, Jaa, de oe-krul, en alles van verhaal 3.

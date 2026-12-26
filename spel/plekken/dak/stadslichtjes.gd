@@ -7,6 +7,7 @@ extends Node2D
 ##   await s.gaat_aan("baa")                             uit de toren komt een sliert lichtjes, en bij elke Baa in de stad landt er een. Alif en Raa hebben geen lichtje:
 ##                                                       die worden een voor een goud, van rechts naar links
 ##   s.zijn_aan(["baa", "noen"])                         meteen, voor wie hier later terugkomt
+##   s.raampjes()                                        in verhaal 3: de letters van eerder branden als gewone raampjes (`raampjes` in dak.json)
 ##   s.punten("baa")                                     waar ze zitten, in kunstpixels van de plek
 
 const VLUCHT := 1.7                    ## s dat een lichtje onderweg is
@@ -35,6 +36,11 @@ func is_aan(letter: String) -> bool: return _aan.has(letter) and _aan[letter].al
 
 func zijn_aan(letters: Array) -> void:
 	for l: String in letters: _aan[l] = punten(l).map(func(_p: Vector2) -> float: return 1.0)
+	queue_redraw()
+
+var _ramen: Array = []
+func raampjes() -> void:
+	_ramen = dak.get("raampjes", [])
 	queue_redraw()
 
 func gaat_aan(letter: String) -> void:
@@ -70,6 +76,10 @@ func _process(delta: float) -> void:
 	if not _vlucht.is_empty() or not _aan.is_empty(): queue_redraw()
 
 func _draw() -> void:
+	for p: Array in _ramen:
+		for q: Array in [[-3, -1, 7, 3], [-2, -3, 5, 7], [-4, 0, 9, 1], [-1, -4, 3, 9]]: draw_rect(Rect2(p[0] + q[0], p[1] + q[1], q[2], q[3]), Color(1.0, 0.82, 0.48, 0.09))      # een zacht rondje licht
+		draw_rect(Rect2(p[0] - 1, p[1] - 1, 3, 4), Color(1.0, 0.82, 0.48))
+		draw_rect(Rect2(p[0] - 1, p[1] - 1, 2, 2), Color(1.0, 0.92, 0.67))
 	for l: String in _aan:
 		var waar := punten(l)
 		for i in waar.size():

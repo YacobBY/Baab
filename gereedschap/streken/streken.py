@@ -10,6 +10,7 @@ De romp van een letter is een vlek. Daar loopt een lijn midden doorheen (de midd
 de randen. Moet hij onderweg ergens langs (omhoog en terug, of rond een gat), dan staat dat erbij. Op die lijn komen een paar punten, net genoeg om met Schrijver.lees()
 weer dezelfde bocht te krijgen. Waar de puntjes horen staat in spel/letters/lichtjes.json."""
 import heapq, json, os, sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
 from fontTools.pens.basePen import BasePen
@@ -48,26 +49,70 @@ ROMPEN = {
     "daal_eind": ("د", ".fina", "rechts", (18, 38), 2.2),    # langs de regel, omhoog, en langs dezelfde weg terug
     "jaa_los": ("ى", "", "rechts", (30, 58), 2.2),           # een bocht, en door in de kom
     "jaa_eind": ("ى", ".fina", "rechts", "hoog links", 2.2),
-    "baa_eind": ("ٮ", ".fina", "rechts", "hoog links", 2.2),
-    "noen_eind": ("ں", ".fina", "rechts", "hoog links", 2.2),
     "krul_boven": ("\u064f", "", (46, 170), "links", 2.0),    # als een kleine Waaw
     "istreepje_onder": ("\u0650", "", "rechts", "links", 4.0),
+    # verhaal 3. Kaaf heeft twee streken, en Laam met Alif samen ook: hier staat de eerste, in TWEEDE de andere
+    "kaaf_los": ("ك", "", "hoog rechts", (22, 45), 2.2),     # recht omlaag, de hoek om, en langs de regel
+    "kaaf_begin": ("ك", ".init", (16, 95), "links", 2.2),    # begint waar zijn arm straks vastzit
+    "kaaf_eind": ("ك", ".fina", "rechts", (23, 59), 2.2),    # komt van zijn buur, omhoog, en langs dezelfde weg terug
+    "kaaf_midden": ("ك", ".medi", "rechts", "links", 2.5),    # langs de regel, schuin omhoog tot waar zijn arm vastzit, en terug naar beneden
+    "laam_los": ("ل", "", "hoog rechts", "hoog links", 1.8),
+    "laam_begin": ("ل", ".init", "hoog", "links", 1.8),
+    "laam_midden": ("ل", ".medi", "rechts", "links", 2.2),    # omhoog, en langs dezelfde weg terug
+    "laam_eind": ("ل", ".fina", "rechts", "hoog links", 2.2),
+    "laamalif_los": ("uni06440627", "", (117, 166), (46, 14), 2.2),      # Laam: van boven omlaag, en naar links weg
+    "miem_los": ("م", "", (21, 51), "laag", 1.5),            # een rondje, en dan recht omlaag
+    "miem_begin": ("م", ".init", (37, 31), "links", 1.5),    # begint op de regel: met de klok mee rond, en door naar zijn buur
+    "miem_midden": ("م", ".medi", "rechts", "links", 2.5),   # over de top, van boven naar beneden rond, en nog eens over de top
+    "miem_eind": ("م", ".fina", "rechts", "laag", 2.5),
+    "sien_los": ("س", "", "hoog", (27, 13), 2.2),            # drie hobbels, en dan een kom
+    "sien_begin": ("س", ".init", "hoog", "links", 2.2),
+    "sien_midden": ("س", ".medi", "rechts", "links", 2.2),
+    "sien_eind": ("س", ".fina", "rechts", (27, 13), 2.4),
+    "baa_eind": ("ٮ", ".fina", "rechts", "hoog links", 2.2),
+    "noen_eind": ("ں", ".fina", "rechts", "hoog links", 2.2),
+    "rondje_boven": ("\u0652", "", (17, 194), (8, 192), 0.5),         # rond, zoals een o, en net dicht: het mag ook de andere kant op
+    "vogeltje_boven": ("uni0654", "", (37, 191), "links", 1.2),        # een haakje, en dan een streepje eronder langs
+}
+# De tweede streek van een letter: na de eerste gaat de pen van het papier. Waar hij begint, waar hij ophoudt, en hoeveel hij van de middellijn af mag.
+TWEEDE = {
+    "kaaf_los": ((78, 107), (42, 57), 2.0),                  # zijn krul
+    "kaaf_eind": ((99, 114), (62, 65), 2.0),
+    "kaaf_begin": ((127, 151), (15, 93), 2.0),               # zijn arm: van boven, naar de romp toe
+    "kaaf_midden": ((131, 166), (18, 99), 2.0),
+    "laamalif_los": ((13, 160), (76, 14), 2.2),              # Alif: schuin omlaag, tot in de hoek van Laam
 }
 # Hier vindt de middellijn de weg niet zelf: hij gaat langs deze punten.
 LANGS = {
     "baa_midden": [(41, 42)],
     "daal_los": [(74, 30), (52, 14)],
     "daal_eind": [(100, 30), (83, 104), (86, 60), (70, 22)],
+    "kaaf_eind": [(176, 24), (166, 146), (168, 40), (140, 12)],
+    "kaaf_midden": [(125, 28), (75, 68), (22, 91), (52, 66), (67, 38), (40, 15)],
+    "laam_midden": [(41, 22), (31, 141), (25, 20)],
+    "laam_eind": [(108, 22), (96, 141), (102, 20)],
+    "laamalif_los": [(112, 120), (103, 60), (88, 38)],       # aan de kant van zijn voet langs het gaatje; Alif gaat er aan de andere kant omheen
     "baa_eind": [(186, 36)],
     "noen_eind": [(120, 36), (127, 0)],
 }
-LANGE = ("baa_eind",)      # een lange streek met een tand erin: met elf punten komt hij er niet
+# en dit zijn die van de tweede streek
+LANGS_2 = {"laamalif_los": [(60, 100), (101, 52), (109, 32), (98, 15)]}
 # Een lus zou hij onder het gat door afsnijden: die leggen we met de hand, van het begin af. Van het laatste punt af is het weer de middellijn.
 MET_DE_HAND = {
     "waaw_los": [(52, 20), (42, 30), (43, 48), (52, 63), (64, 64), (74, 52), (79, 32), (79, 8)],
     "waaw_eind": [(62, 14), (46, 17), (39, 29), (44, 46), (56, 60), (67, 52), (73, 32), (71, 6)],
     "krul_boven": [(29, 180), (15, 193), (18, 207), (32, 214), (40, 202), (36, 187), (24, 171)],
+    "miem_begin": [(39, 43), (48, 62), (60, 69), (70, 58), (73, 38), (64, 22), (46, 27)],
+    "miem_midden": [(100, 17), (82, 28), (70, 44), (60, 56), (49, 48), (41, 34), (50, 20), (66, 9), (77, 18), (72, 38), (60, 56), (46, 42)],
+    "miem_eind": [(100, 17), (76, 24), (56, 36), (46, 18), (50, -8), (63, -20), (74, -6), (72, 16), (57, 35), (38, 28)],
+    "sien_los": [(196, 60), (194, 38), (180, 25), (167, 33), (160, 51), (153, 34), (138, 18), (124, 23), (115, 37), (113, 12)],      # de tanden: omhoog en terug, zonder krulletje
+    "sien_begin": [(131, 60), (129, 38), (115, 25), (102, 33), (95, 52), (88, 34), (74, 17), (58, 14), (48, 22), (42, 38), (35, 25), (20, 16)],
+    "sien_midden": [(150, 16), (137, 26), (129, 45), (122, 29), (111, 20), (101, 29), (95, 45), (88, 28), (74, 17), (60, 14), (48, 22), (41, 42), (34, 25), (20, 16)],
+    "sien_eind": [(212, 16), (200, 26), (193, 45), (186, 28), (175, 19), (165, 28), (158, 45), (151, 28), (138, 17), (124, 22), (115, 36), (113, 12)],
+    "rondje_boven": [(4, 189), (-1, 177), (4, 164), (15, 160), (27, 167), (30, 179), (25, 190), (16, 194)],
+    "vogeltje_boven": [(31, 203), (18, 199), (7, 186), (12, 175), (28, 174), (45, 181), (28, 173)],
 }
+LANGE = ("kaaf_eind", "kaaf_midden", "sien_los", "sien_eind", "baa_eind")      # een lange streek met een tand of een stok erin: met elf punten komt hij er niet
 # wie op dezelfde romp staat: alleen de puntjes verschillen
 PUNTJES = {
     "baa_los": "ب", "taa_los": "ت", "thaa_los": "ث", "noen_los": "ن", "zaaj_los": "ز",
@@ -92,6 +137,11 @@ class Omtrek(BasePen):
     def _qCurveToOne(self, a, b):
         p = self.vlakken[-1][-1]
         for t in np.linspace(0, 1, 13)[1:]: self.vlakken[-1].append(tuple((1 - t) ** 2 * p[k] + 2 * t * (1 - t) * a[k] + t * t * b[k] for k in (0, 1)))
+
+
+def glyf(c, staart=""):
+    """De naam van een letter in het lettertype. Heeft een teken geen eigen letter (Laam met Alif samen, het vogeltje), dan staat de naam al in de tabel."""
+    return (teken_van[ord(c)] if len(c) == 1 else c) + staart
 
 
 def omtrek(naam):
@@ -249,27 +299,35 @@ def zet_puntjes(sleutel):
 def tekst(p): return " ".join("%g,%g" % tuple(q) for q in np.atleast_2d(p))
 
 
+def leg_streken(sleutel):
+    """De streken van een romp, als punten; en hoe goed ze op de letter liggen."""
+    c, staart, van, tot, mag = ROMPEN[sleutel]; vlek = Vlek(omtrek(glyf(c, staart))); uit, zegt = [], []
+    hoe = [(van, tot, mag, LANGS.get(sleutel, ()), MET_DE_HAND.get(sleutel, ()))]
+    if sleutel in TWEEDE: hoe.append(TWEEDE[sleutel] + (LANGS_2.get(sleutel, ()), ()))
+    for nr, (van, tot, mag, langs, met_de_hand) in enumerate(hoe):
+        lijn, rond = vlek.middellijn(van, tot, langs, met_de_hand); p = punten(rond, mag, 15 if sleutel in LANGE else 11); uit.append(p); f = fout(p, lijn)
+        zegt.append("%-15s %d punten, van de middellijn af: gemiddeld %.1f, hoogstens %.1f; halve dikte van de letter %.1f" % (sleutel + " (2)" * nr, len(p), f.mean(), f.max(), np.median([vlek.ver[tuple(((q - vlek.nul) * RASTER).astype(int))] for q in verdeel(lijn, 40)]) / RASTER))
+    return uit, "\n".join(zegt)
+
+
 def maak():
-    rompen = {}
-    for sleutel, (c, staart, van, tot, mag) in ROMPEN.items():
-        vlek = Vlek(omtrek(teken_van[ord(c)] + staart)); lijn, rond = vlek.middellijn(van, tot, LANGS.get(sleutel, ()), MET_DE_HAND.get(sleutel, ())); p = punten(rond, mag, 15 if sleutel in LANGE else 11)
-        rompen[sleutel] = p
-        f = fout(p, lijn); print("%-15s %d punten, van de middellijn af: gemiddeld %.1f, hoogstens %.1f; halve dikte van de letter %.1f" % (sleutel, len(p), f.mean(), f.max(), np.median([vlek.ver[tuple(((q - vlek.nul) * RASTER).astype(int))] for q in verdeel(lijn, 40)]) / RASTER))
+    with ProcessPoolExecutor() as hulp: gelegd = dict(zip(ROMPEN, hulp.map(leg_streken, ROMPEN)))
+    for _, zegt in gelegd.values(): print(zegt)
     uit = {}
     for sleutel in list(ROMPEN) + [s for s in PUNTJES if s not in ROMPEN]:
-        uit[sleutel] = " / ".join([tekst(rompen[OP.get(sleutel, sleutel)])] + [tekst(p) for p in (zet_puntjes(sleutel) if sleutel in PUNTJES else [])])
+        uit[sleutel] = " / ".join([tekst(p) for p in gelegd[OP.get(sleutel, sleutel)][0]] + [tekst(p) for p in (zet_puntjes(sleutel) if sleutel in PUNTJES else [])])
     return uit
 
 
 def vel(streken, pad):
     """Een vel om te bekijken: klopt elke streek met de letter eronder?"""
-    k, vak, per = 3.0, (720, 660), 4
+    k, vak, per = 3.0, (800, 900), 6
     beeld = Image.new("RGB", (vak[0] * per, vak[1] * -(-len(streken) // per)), "#fffaf0"); d = ImageDraw.Draw(beeld, "RGBA")
     for nr, (sleutel, tekst_) in enumerate(streken.items()):
-        o = np.array([nr % per * vak[0] + 90, nr // per * vak[1] + {"boven": 890, "onder": 60}.get(sleutel.split("_")[1], 480)])
+        o = np.array([nr % per * vak[0] + 90, nr // per * vak[1] + {"boven": 890, "onder": 60}.get(sleutel.rsplit("_", 1)[1], 560)])
         naar = lambda p: [tuple(q) for q in np.atleast_2d(p) * (k, -k) + o]
         letter, vorm = sleutel.rsplit("_", 1)
-        glyf_ = teken_van[ord(PUNTJES.get(sleutel) or ROMPEN[sleutel][0])] + STAART[vorm]
+        glyf_ = glyf(PUNTJES.get(sleutel) or ROMPEN[sleutel][0], STAART[vorm])
         d.line([(o[0] - 70, o[1]), (o[0] + 600, o[1])], fill="#c9b9e6", width=2)
         for v in omtrek(glyf_): d.polygon(naar(v), fill="#8a8490")
         for i, deel in enumerate(tekst_.split(" / ")):

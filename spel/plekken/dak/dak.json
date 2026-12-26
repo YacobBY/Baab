@@ -23,7 +23,8 @@
    [[124, 195], [127, 202], [131, 208], [132, 213]],
    [[90, 195], [84, 201], [79, 209], [78, 216]]
   ],
-  "ver": {"noen": [176, 193], "baa": [137, 191], "raa": [84, 192], "alif": [47, 194]}
+  "ver": {"noen": [176, 193], "baa": [137, 191], "raa": [84, 192], "alif": [47, 194], "miem": [176, 193], "laam": [137, 191], "sien": [84, 192], "kaaf": [47, 194]},
+  "thuis": [[192, 197], [184, 198], [169, 196], [148, 198], [143, 200], [68, 201], [62, 199], [40, 200]]
  },
  "punt_uitleg": "De punten voor een los stukje van iemand (Kijkgat): [x, y, laag, kant]. laag = de rij waarop hij meetelt voor wat er voor hem staat en wat erachter (anders is dat y); kant -1 = gespiegeld.",
  "rand_uitleg": "Het vrije stuk muurtje. hoofd = daar komt Nabil erbovenuit: het midden van zijn kop, op de bovenkant van het muurtje, voor de stad en achter het muurtje. slurf = daar komt zijn slurf eroverheen, en hij buigt naar het midden: aan de andere kant staat de toeter. vrij = [van x, tot x]: daar staat niets voor.",
@@ -40,8 +41,14 @@
   "baa": [[262, 184], [229, 196], [149, 208], [135, 216], [51, 210], [150, 222]],
   "alif": [[254, 194], [241, 195], [199, 205], [167, 206], [64, 212], [135, 206]],
   "noen": [[234, 186], [266, 194], [208, 195], [179, 206], [167, 216], [77, 208]],
-  "raa": [[219, 187], [247, 185], [190, 214], [150, 238], [38, 212], [4, 209]]
+  "raa": [[219, 187], [247, 185], [190, 214], [150, 238], [38, 212], [4, 209]],
+  "kaaf": [[208, 195], [179, 206], [167, 206], [4, 209]],
+  "laam": [[262, 184], [241, 195], [149, 208], [64, 212]],
+  "miem": [[266, 194], [229, 196], [199, 205], [51, 210]],
+  "sien": [[247, 185], [190, 214], [150, 222], [38, 212]]
  },
+ "raampjes_uitleg": "Verhaal 3: de letters van eerder branden dan als gewone raampjes, en kaaf laam miem sien staan er als letter, elk op vier van dezelfde huizen (Stadslichtjes.raampjes). Er staat dus nooit een oude letter naast een nieuwe.",
+ "raampjes": [[254, 194], [234, 186], [219, 187], [167, 216], [150, 238], [135, 216], [135, 206], [77, 208]],
  "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld. Hier staat alles laag, dus dat moet ook op een telefoon.",
- "zoom": {"hut": [43, 2.0, 168, 170], "roepbord": [203, 2.0, 160, 140], "toeter": [203, 2.0, 164, 146], "luik": [196, 2.0, 180, 146], "zee": [107, 2.0, 112, 100], "thee": [112, 2.0, 176, 176], "rand": [150, 2.0, 150, 128]}
+ "zoom": {"hut": [43, 2.0, 168, 170], "toren": [43, 2.0, 96, 96], "roepbord": [203, 2.0, 160, 140], "toeter": [203, 2.0, 164, 146], "luik": [196, 2.0, 180, 146], "zee": [107, 2.0, 112, 100], "thee": [112, 2.0, 176, 176], "rand": [150, 2.0, 150, 128]}
 }

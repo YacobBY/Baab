@@ -1,0 +1,30 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_grotetrap.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [135, 84], "raam": [135, 133]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt hier recht: helling 0. Is een bord wakker, zet er dan ook <bord>#licht bij. Het ronde bordje (rond) is er pas als het verhaal rondbord neerzet.",
+ "borden": {
+  "boekdeur": {"midden": [135, 166], "breed": 57, "hoog": 28, "helling": 0},
+  "wijzer": {"midden": [32, 240], "breed": 51, "hoog": 28, "helling": 0},
+  "rond": {"midden": [32, 281], "breed": 24, "hoog": 34, "helling": 0}
+ },
+ "luikje_uitleg": "Het gat in de deur: midden, breed en hoog. Daar komen twee ogen in. laag = zo ver naar voren hangen ze (Kijkgat): voor het luikje, achter iedereen.",
+ "luikje": {"midden": [129, 211], "breed": 30, "hoog": 14, "laag": 262},
+ "deur_uitleg": "gat = de opening [x, y, breed, hoog] als boekdeur#open er staat (zet dan het luikje op \"\"). ogen = hier gaan ze open in het donker, eerst laag en dan steeds hoger: [x, y, laag]. leeuw = het voetpunt van wie in de deur staat.",
+ "deur": {"gat": [101, 190, 59, 104], "ogen": [[130, 280, 262], [130, 250, 262], [130, 222, 262]], "leeuw": [130, 296, 262]},
+ "wijzer_uitleg": "haan = hier staat hij op de pijl, [x, y, laag]. pijl#0 wijst naar rechts (jamien, langs de bootjes), pijl#4 naar links (jasaar, langs de maan); daartussen draait hij in dezelfde acht standen als haan/draai.",
+ "wijzer": {"haan": [32, 204, 319]},
+ "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over het ding.",
+ "kar": {"hoog": 58, "letter": [196, 258], "vak": [213.5, 235.6, 54.4, 70.3]},
+ "leuning_uitleg": "Hier gaat een letter met ogen op de leuning zitten, onderaan, naast de deur: Miem rechts, langs de bootjes, en Sien links, langs de maan. letter = zijn midden, hoog = hoe groot (LetterFiguur.maak(\"miem\", 28.0, \"midden\")), vorm = zo smal maakt hij zich. boven = hierheen als het tekenvlak opengaat (zoom.kiezen): dan zie je boven het vlak nog links de maan met Sien, en rechts de bootjes met Miem.",
+ "leuning": {"rechts": {"letter": [189, 249], "boven": [221, 119], "hoog": 28, "vorm": "midden"}, "links": {"letter": [85, 249], "boven": [52, 121], "hoog": 28, "vorm": "midden"}},
+ "treden_uitleg": "Elke tree van onder naar boven: [x, y, hoog] van wie erop staat; hoog = zoveel kunstpixels boven de grond. De eerste drie en de twee haltes zijn ook staplekken. Trap.spring (trap.gd) zet iemand erop.",
+ "treden": {
+  "links": [[72.8, 288.2, 10], [77.9, 272.1, 20], [74.3, 256.4, 30], [68.9, 240.9, 40], [61.9, 225.9, 50], [53.3, 211.3, 60], [43.5, 197.3, 70], [32.5, 184.0, 80], [20.6, 171.4, 90], [8.0, 159.5, 100]],
+  "rechts": [[197.2, 288.2, 10], [192.1, 272.1, 20], [195.7, 256.4, 30], [201.1, 240.9, 40], [208.1, 225.9, 50], [216.7, 211.3, 60], [226.5, 197.3, 70], [237.5, 184.0, 80], [249.4, 171.4, 90], [262.0, 159.5, 100]]
+ },
+ "valt_uitleg": "De veer van de meeuw dwarrelt naar je toe: r.beeld(\"veer\", \"veer#0\") en dan await r.toon(\"veer\", r.kade[\"valt\"][\"veer\"]). Daarna is hij weg: hij ligt straks op het kleine kussen.",
+ "valt": {"veer": [{"beeld": "veer#0", "schuif": [6, 9], "ms": 260}, {"beeld": "veer#1", "schuif": [9, 5], "ms": 200}, {"beeld": "veer#2", "schuif": [4, 9], "ms": 220}, {"beeld": "veer#1", "schuif": [-7, 8], "ms": 220}, {"beeld": "veer#0", "schuif": [-9, 6], "ms": 240}, {"beeld": "veer#1", "schuif": [4, 10], "ms": 220}, {"beeld": "veer#2", "schuif": [9, 7], "ms": 220}, {"beeld": "veer#1", "schuif": [2, 9], "ms": 260}, {"beeld": "niets", "schuif": [-18, -63], "ms": 60}]},
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld. kiezen = terwijl het kind Miem of Sien schrijft: de maan en de bootjes blijven boven het tekenvlak te zien.",
+ "zoom": {"kiezen": [135, 1.25, 53, 366], "boekdeur": [135, 2.0, 120, 130], "luikje": [129, 2.0, 140, 140], "kar": [202, 2.0, 170, 170], "wijzer": [67.5, 2.0, 150, 160], "trap_links": [67.5, 2.0, 92, 100], "trap_rechts": [202, 2.0, 92, 100]},
+ "zwaai": 30
+}

@@ -21,6 +21,8 @@ const LUIK := Vector2i(236, 294)
 const KUSSENS := Vector2i(56, 293)
 const THEE := Vector2i(112, 312)
 const VERF := {"verfpot_1": [Vector2i(166, 313), "rood"], "verfpot_2": [Vector2i(204, 313), "geel"], "verfpot_3": [Vector2i(242, 313), "blauw"]}
+const KRAB := Vector2i(84, 304)                  ## naast Stip, voor de hut: daar staat niemand als Rana slaapt
+const DANA := Vector2i(181, 202)
 const LICHT := ["zwerm", "hutbord#licht", "roepbord#licht", "luik#open", "ster", "stad@avond", "verfpot", "letterlicht", "tuindeur"]      ## wat 's nachts zelf licht geeft, of al nachtkleurig is
 const VAL := Vector2(-0.62, 0.95)                ## zo ver valt een schaduw per pixel hoogte: naar links en naar je toe
 
@@ -79,6 +81,8 @@ func bouw_boven() -> void:
 
 func bouw() -> void:
 	maat(270, 360, NUL)
+	later = ["krab", "dana", "torenraam", "torenwand", "stranddeur", "toren#licht", "toren#schim", "toren#lager", "letterlicht/kaaf", "letterlicht/laam", "letterlicht/miem", "letterlicht/sien"]
+	zelf_nacht = {"toren#licht": TOREN, "toren#schim": TOREN, "toren#lager": TOREN, "stranddeur": null, "krab": null, "dana": null}
 	tint = Vector3(0.31, 0.37, 0.62)                          # 's nachts blauw en stil
 	for y in Vloer.VLOER: for x in b: punt(x, y, Lucht.kleur(x, y, avond))
 	if avond:
@@ -90,6 +94,7 @@ func bouw() -> void:
 	_los("glinster", Vector2i(0, Lucht.EINDER), _reeks(4), {"ver": true})
 	_lus("glinster", range(4), 540)
 	_los("toren", TOREN, {"schildpad": {}, "0": {"raam": "leeg"}, "duikt": {"raam": "duikt"}, "knipper": {"raam": "knipper"}}, {"ver": true})
+	for s: String in ["licht", "schim0", "schim1", "schim2", "lager"]: beeldje("toren#" + s, "toren", {"raam": s})      # de nacht van verhaal 3
 	_lus("toren", ["schildpad", "schildpad", "schildpad", "schildpad", "schildpad", "knipper"], 420)
 	_los("zwerm", TOREN - Vector2i(0, Toren.LAMP), _reeks(8), {"ver": true})
 	_lus("zwerm", range(8), 220)
@@ -105,6 +110,14 @@ func bouw() -> void:
 	_lus("pleintje", [0, 1, 2], 260)
 	_straks("tuindeur", Stad.TUINDEUR + Vector2i(0, Lucht.EINDER), "tuindeur", {}, {"diep": -27})      # ver weg, op de heuvel, glimt een tweede deur
 	for i in 6: beeldje("tuindeur#%d" % i, "tuindeur", {"beeld": i})
+	_straks("stranddeur", Stad.STRANDDEUR + Vector2i(0, Lucht.EINDER), "stranddeur", {}, {"ver": true})      # verhaal 3: en bij het strand een vierde
+	for i in 6: beeldje("stranddeur#%d" % i, "stranddeur", {"beeld": i})
+	_los("dana", DANA, {"0": {"beeld": 0, "maat": 0.67}, "1": {"beeld": 1, "maat": 0.67}, "2": {"beeld": 2, "maat": 0.67}, "3": {"beeld": 3, "maat": 0.67}, "4": {"beeld": 4, "maat": 0.67}, "5": {"beeld": 5, "maat": 0.67}}, {"ver": true})      # in het laatste beeld springt ze tussen de lantaarns
+	dingen[-1].merge({"plaat": "niets", "beeld": ["niets"], "avond": "niets"}, true)
+	_los("krab", KRAB, {"rust": {"doet": "rust"}, "loopA": {"doet": "loopA"}, "loopB": {"doet": "loopB"}, "knipA": {"doet": "knipA"}})      # die liep mee van de grote trap, met zijn lantaarntje
+	dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
+	for n: String in ["torenwand", "torenraam", "torenraam#binnen", "torenraam#gloed"]: beeldje(n, n)      # het raam van dichtbij: spel/plekken/dak/torenraam.gd
+	for i in 3: beeldje("torenraam#schim%d" % i, "torenraam#schim", {"beeld": i})
 	# --- het dak zelf
 	_los("rand", Vector2i(0, Vloer.MUUR), {"": {}}, {"model": "muurtje", "diep": 0})
 	_los("schoorsteen", SCHOORSTEEN, {"": {}})
@@ -132,7 +145,12 @@ func bouw() -> void:
 	for l: String in Stad.MINI: for i in 3: beeldje("letterlicht/%s#%d" % [l, i], "letterlicht", {"wie": l, "beeld": i})      # in de stad: het spel hangt ze op
 	_bezet_vloer()
 	na_grond(_vloer_erop)
-	if not avond: _minder_kleuren()
+	if not avond:
+		var bij := {}                                        # wat in dingen3 komt telt niet mee: die heeft zijn eigen kleuren
+		for n: String in platen.keys(): if later.any(func(q: String) -> bool: return n.begins_with(q)): bij[n] = platen[n]
+		for n: String in bij: platen.erase(n)
+		_minder_kleuren()
+		platen.merge(bij)
 	# --- 's nachts geven alleen de twee borden licht
 	lichtjes.append([Vector2i(24, 258), 46, Palet.LICHT_D])
 	lichtjes.append([Vector2i(236, 229), 62, Palet.LICHT_D])

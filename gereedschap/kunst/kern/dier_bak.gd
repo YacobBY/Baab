@@ -36,6 +36,7 @@ static func dier(id: String, map: String) -> void:
 	var ook: Dictionary = d.geg.get("ook", {})
 	for h: String in Dier.OOK.merged(ook):
 		for r in 4: at.ook("%s/%d" % [h if "/" in h else "%s/%s" % [id, h], r], "%s/%s/%d" % [id, ook.get(h, Dier.OOK.get(h)), r])
+	for h: String in d.geg.get("los_stuk", {}): at.ook("%s/%s" % [id, h], "%s/%s" % [id, d.geg["los_stuk"][h]])
 	_kijk_na(id, beeld)
 	at.bewaar(map, id, 768, {"rollen": {id: {"dier": id, "pak": "", "loop": Maat.loop(d.geg["loop"])}.merged(d.geg.get("rol", {}))}, "anker": anker})
 

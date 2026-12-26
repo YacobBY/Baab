@@ -23,14 +23,14 @@ const GEVOEL := ["neutraal", "blij", "sip", "schrik", "denkt", "boos", "lacht"]
 ## Wie met zijn ogen dicht praat heeft een achtste gevoel, `slaap`: de kop van `neutraal`, ogen dicht, een klein mondje. In Baab is dat Baba, als hij de trap naar het dak op
 ## komt; de rest is van Leesspel.
 const SLAAP := ["baba", "gans@dons", "kangoeroe@bakker", "konijn@knol", "hond@postbode", "vos@schipper", "poes@dommel", "beer", "beer@wiel", "wasbeer", "olifant", "leeuw",
-	"schaap", "schaap@dot", "konijn@schatzoeker", "poes@molenaar", "uil@sterrenkijker", "mol"]
-## En wat er verder nog per dier bij komt. Stip luistert: haar oren rechtop, en een poot achter haar oor.
-const ERBIJ := {"stip": ["luistert"]}
+	"schaap", "schaap@dot", "konijn@schatzoeker", "poes@molenaar", "uil@sterrenkijker", "mol", "haan"]
+## En wat er verder nog per dier bij komt. Stip luistert: haar oren rechtop, en een poot achter haar oor. De haan kraait (zijn snavel naar de lucht, en alles eruit), en wordt duizelig. De leeuw zegt sst: zijn mond klein en rond, en een poot voor zijn lippen.
+const ERBIJ := {"stip": ["luistert"], "haan": ["kraait", "duizelig"], "leeuw": ["sst"]}
 ## Per gevoel: hoeveel de kop zakt, wat de oren doen.
 const STAND := {
 	"neutraal": {"dy": 0, "oor": "rust"}, "blij": {"dy": -1, "oor": "perk"}, "sip": {"dy": 3, "oor": "hang"},
 	"schrik": {"dy": -2, "oor": "perk"}, "denkt": {"dy": 0, "oor": "scheef"}, "boos": {"dy": 2, "oor": "plat"}, "lacht": {"dy": -2, "oor": "perk"},
-	"luistert": {"dy": 0, "oor": "recht"},
+	"luistert": {"dy": 0, "oor": "recht"}, "kraait": {"dy": -3, "oor": "perk"}, "duizelig": {"dy": 1, "oor": "scheef"}, "sst": {"dy": 0, "oor": "rust"},
 }
 ## oog = [afstand tot het midden, rij, halve breedte, halve hoogte]; mond = [rij, halve breedte];
 ## hoed = [rij van de rand, halve breedte van de kop daar]; hals = [rij, halve breedte]; wang = [afstand, rij].

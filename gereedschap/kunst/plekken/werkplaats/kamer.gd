@@ -17,6 +17,7 @@ const DREMPEL := 122               ## tot deze rij is die opening open: daar beg
 const DEUR := Vector2(2, 18)       ## de deur in de rechterwand: van en tot, in voxels vanaf de hoek
 const DEURHOOG := 31.0             ## en zo hoog, in voxels, met een ronde bovenkant
 const KLEED := Rect2(64, 203, 156, 62)
+static var nacht := false          ## dan komt er geen zon door de deur, en is het buiten donker (verhaal 3)
 
 # ------------------------------------------------------------------ waar ben ik
 
@@ -45,6 +46,7 @@ static func _om(x: float, y: float, m: Vector2, r: Vector2) -> float: return _va
 
 ## Hoeveel trappen onder vol licht: het komt door de deur, van boven bij de trap, en een beetje door het raam. Links achterin is het schemerig.
 static func licht(x: int, y: int) -> float:
+	if nacht: return 1.4 + 1.1 * _val((x + y * 0.6) / 170.0) + 0.9 * clampf((y - 290.0) / 70.0, 0.0, 1.0)
 	var l := 2.3
 	l += 0.9 * _val((x + y * 0.6) / 170.0)                                    # de hoek linksboven
 	l += 0.7 * clampf((26.0 - y) / 26.0, 0.0, 1.0)                            # onder het plafond
@@ -57,6 +59,7 @@ static func licht(x: int, y: int) -> float:
 
 ## Hoe vol de zon door de open deur hier op de vloer schijnt, 0 tot 1.
 static func zonlicht(x: float, y: float) -> float:
+	if nacht: return 0.0
 	var s := y - O.y
 	var d := (x - O.x) * 0.5
 	var uit := (s - d) * 0.5                                                  # zo ver van de rechterwand
@@ -124,7 +127,7 @@ static func _deur(v: Vel) -> void:
 			var d := 0.0
 			while d < DIK and in_deur(x + 0.5 - d * 2.0, y + 0.5 + d) > 0.0 and y + 0.5 + d * 2.0 < voet(x + 0.5): d += 0.5
 			if d < DIK: v.zet(x, y, R.STEEN, -1 if y + 0.5 + d * 2.0 >= voet(x + 0.5) else 0)
-			else: v.kleur(x, y, _plein(x, y))
+			else: v.kleur(x, y, _plein(x, y) if not nacht else _plein_nacht(x, y))
 
 ## Wat je door de deur ziet: het plein in de zon, met de fontein.
 static func _plein(x: int, y: int) -> Color:
@@ -149,6 +152,11 @@ static func _plein(x: int, y: int) -> Color:
 	var dd := (x + 0.5 - 250.0) * 0.5
 	var naad := fposmod((s + dd) * 0.5, 7.0) < 0.6 or fposmod((s - dd) * 0.5, 7.0) < 0.6
 	return Color("#EBD9B8") if naad else Color("#FFF3D6")
+
+## Hetzelfde in de nacht: een donkere lucht met een ster, en het plein in het maanlicht.
+static func _plein_nacht(x: int, y: int) -> Color:
+	if y < 112.0 + (x - 250.0) * 0.5 - 3.0: return Color("#F4F1E2") if Vector2i(x, y) in [Vector2i(256, 104), Vector2i(262, 98), Vector2i(247, 101)] else Color("#3A4C96") if y > 104 else Color("#303F86")
+	return _plein(x, y).lerp(Color("#3C4C94"), 0.62)
 
 ## De wand boven het beeld, tot aan de zoldering, met de pijp van het fornuis: een doek van `hoog` rijen, waarvan de onderste tegen rij 0 ligt.
 const ZOLDER := -46                ## de rij waar de zoldering begint, boven de achterwand

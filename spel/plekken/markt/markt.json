@@ -1,0 +1,39 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_markt.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [27, 43], "raam": [27, 76]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt recht: helling 0. Is een bord wakker, zet er dan <naam>bord#licht bij. mand = het halve bordje aan de dichte mand: links is het afgescheurd.",
+ "borden": {
+  "viskraam": {"midden": [45, 118], "breed": 48, "hoog": 26, "helling": 0},
+  "dadelkraam": {"midden": [225, 118], "breed": 48, "hoog": 26, "helling": 0},
+  "haan": {"midden": [135, 211], "breed": 46, "hoog": 24, "helling": 0},
+  "mand": {"midden": [185.5, 296], "breed": 17, "hoog": 15, "helling": 0}
+ },
+ "boot_uitleg": "Zoals op de kade: een bootje staat met zijn voetpunt op de waterlijn. wacht = de twee plaatsen op het water, lig = aan de kade, naast elkaar tussen de twee kramen. vaart = de weg van wacht[i] naar lig[i]. Wat aan dek ligt gaat naar het ding mand (r.uitladen(b, \"mand\")); de kist tilt Nabil er zelf af.",
+ "boot": {
+  "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24,
+  "doek": [0, -16],
+  "deint": [0, -1, -1, 0], "ms": 500,
+  "wacht": [[102, 116], [170, 110]],
+  "lig": [[92, 160], [139, 158]],
+  "vaart": [
+   [[102, 116], [97, 128], [91, 146], [92, 160]],
+   [[170, 110], [166, 124], [148, 144], [139, 158]]
+  ]
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt de letter precies over het ding dat zijn vorm heeft: Sien over de steelpan (pan#0), Miem over Moenier, de muis op zijn plankje (moenier#0). letter = hier zweeft hij daarna (het midden). hoog = hoe groot hij is, in eenheden.",
+ "pan": {"hoog": 42, "letter": [46, 178], "vak": [9.1, 203.9, 64.3, 48.3]},
+ "moenier": {"hoog": 42, "letter": [208, 164], "vak": [160, 104, 30, 73]},
+ "haan_uitleg": "Hier staan zijn poten, boven op het bovenste krat; de staplek haan is dezelfde plaats. Er is een plat stuk van 60 breed. Zijn kop komt tot rij 136.",
+ "haan": {"poten": [126, 192]},
+ "valt_uitleg": "Stappen voor await r.toon(ding, r.kade[\"valt\"][naam]). masker_op en masker_weg: het masker komt boven het doek uit, en zakt weer (ding masker; een gekkere bek is daarna masker#bek1, bek2, bek3). pit: er rolt een pit onder het doek vandaan, tik tik tik, tot voor de kraam, en hij blijft liggen (ding pit; r.beeld(\"pit\", \"niets\") haalt hem weg). meeuw: ze duikt, pakt een vis uit de kist en is weer weg (ding meeuw).",
+ "valt": {
+  "masker_op": [{"beeld": "masker#op0", "ms": 70}, {"beeld": "masker#op1", "ms": 90}, {"beeld": "masker#0", "ms": 1}],
+  "masker_weg": [{"beeld": "masker#op1", "ms": 90}, {"beeld": "masker#op0", "ms": 70}, {"beeld": "niets", "ms": 1}],
+  "pit": [{"beeld": "pit#0", "ms": 1}, {"geluid": "pit_rolt"}, {"beeld": "pit#1", "schuif": [3, 11], "ms": 170}, {"beeld": "pit#2", "schuif": [4, 8], "ms": 150}, {"beeld": "pit#0", "schuif": [4, 7], "ms": 170}, {"beeld": "pit#1", "schuif": [3, 5], "ms": 170}, {"beeld": "pit#0", "schuif": [2, 2], "ms": 260}],
+  "meeuw": [{"beeld": "meeuw#duikt0", "schuif": [84, -212], "ms": 1}, {"geluid": "krijs"}, {"schuif": [-44, 112], "ms": 300}, {"beeld": "meeuw#duikt1", "schuif": [-40, 100], "ms": 240}, {"geluid": "plonsje"}, {"beeld": "meeuw#vis0", "ms": 140}, {"beeld": "meeuw#vis1", "schuif": [24, -60], "ms": 240}, {"beeld": "meeuw#vis0", "schuif": [30, -72], "ms": 240}, {"beeld": "meeuw#vis1", "schuif": [40, -90], "ms": 260}, {"beeld": "niets", "schuif": [-94, 222], "ms": 1}]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"zee": [137, 2.0, 0, 16], "haan": [135, 2.0, 90, 101], "viskraam": [67.5, 2.0, 54, 81], "dadelkraam": [202.5, 2.0, 54, 81], "moenier": [190, 2.0, 50, 70], "pan": [67.5, 2.0, 102, 129], "mand": [183, 2.0, 160, 149]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven de twee borden.",
+ "zwaai": 24
+}

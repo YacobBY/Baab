@@ -224,6 +224,10 @@ const MINI := {
 	"noen": ["...L...", ".......", ".g...g.", ".g...g.", ".gg.gg.", "..ggg.."],
 	"raa": ["....g", "....g", "....g", "...gg", "..gg.", "gg..."],
 	"alif": ["g", "g", "g", "g", "g", "g"],
+	"kaaf": ["....g", "....g", ".gg.g", ".g..g", ".gg.g", "g...g", ".ggg."],      # verhaal 3
+	"laam": ["...g", "...g", "...g", "...g", "g..g", "g..g", ".gg."],
+	"miem": [".gg", "g.g", "ggg", "g..", "g..", "g.."],
+	"sien": ["....g.g.g", "g...ggggg", "g...g....", "g...g....", ".ggg....."],
 }
 ## Een letter op een bordje in de verte die net wakker werd: klein en van goud, met licht eromheen. Baa en Noen hebben hun lichtje erbij. wie, en beeld 0 tot 2 (hij twinkelt).
 ## Voetpunt: zijn midden; het spel zet hem op een punt uit `stad` in dak.json, zonder nachtkleur eroverheen.
@@ -259,3 +263,19 @@ static func deurglimp(p := {}) -> Art.Plaat:
 				if a > 0.0: img.set_pixel(x, y, Color(Palet.LICHT_D, a))
 		for i in range(-ver_, ver_ + 1): for q: Vector2i in [Vector2i(6 + i, 6), Vector2i(6, 6 + i)]: img.set_pixelv(q, Palet.LICHT if absi(i) < 2 else Palet.LICHT_D)
 	return Art.Plaat.new(img, -6, -6)
+
+## Verhaal 3: op de landtong ver weg, tussen de zeilen door, ligt een strandje, en daar glimt een vierde deur. beeld 0 tot 5: op, en weer weg. Voetpunt: midden onder de deur, op de einder.
+const STRANDDEUR := Vector2i(65, 0)
+static func stranddeur(p := {}) -> Art.Plaat:
+	const M := Vector2i(9, 13)
+	var img := Image.create_empty(19, 17, false, Image.FORMAT_RGBA8)
+	var ver_: int = [1, 3, 4, 3, 1, 0][int(p.get("beeld", 2))]
+	for x in 19: for y in 3: if absi(x - M.x) < 9 - y * 2 - (1 if x > M.x else 0): img.set_pixel(x, M.y - y, Color("#B7A6A9") if y else Color("#948BA0"))      # zand in het maanlicht
+	for y in range(3, 9): for x in range(-3, 4): if y < 8 or absi(x) < 3: img.set_pixelv(M + Vector2i(x, -y + 1), Color("#A9B0D6") if x > -3 else Color("#8089B4"))
+	for y in range(3, 7): for x in range(-1, 2): img.set_pixelv(M + Vector2i(x, -y + 1), Palet.LICHT_D if x or y < 5 else Palet.LICHT)
+	var m := M + Vector2i(0, -4)
+	for y in 17: for x in 19:
+		var a := snappedf(0.5 * maxf(0.0, 1.0 - Vector2(x - m.x, y - m.y).length() / (ver_ + 3.0)), 0.1)
+		if a > 0.0 and img.get_pixel(x, y).a == 0.0: img.set_pixel(x, y, Color(Palet.LICHT_D, a))
+	for i in range(-ver_, ver_ + 1): for q: Vector2i in [m + Vector2i(i, 0), m + Vector2i(0, i)]: img.set_pixelv(q, Palet.LICHT if absi(i) < 2 else Palet.LICHT_D)
+	return Art.Plaat.new(img, -M.x, -M.y)

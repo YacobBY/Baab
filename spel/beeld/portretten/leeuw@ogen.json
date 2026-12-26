@@ -1,0 +1,32 @@
+{
+ "platen":{
+  "leeuw@ogen/blij/0":{"x":356,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/blij/1":{"x":445,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/blij/2":{"x":534,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/blij/dicht":{"x":0,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/boos/0":{"x":0,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/boos/1":{"x":89,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/boos/2":{"x":178,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/boos/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/denkt/0":{"x":534,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/denkt/1":{"x":0,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/denkt/2":{"x":89,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/denkt/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/lacht/0":{"x":0,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/lacht/1":{"x":89,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/lacht/2":{"x":178,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/lacht/dicht":{"x":0,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/neutraal/0":{"x":0,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/neutraal/1":{"x":89,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/neutraal/2":{"x":178,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/neutraal/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/schrik/0":{"x":356,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/schrik/1":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/schrik/2":{"x":356,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/schrik/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/sip/0":{"x":89,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/sip/1":{"x":178,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/sip/2":{"x":267,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "leeuw@ogen/sip/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96}
+ }
+}

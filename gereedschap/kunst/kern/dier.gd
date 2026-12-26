@@ -47,6 +47,7 @@ var _kas := ["", {}]              ## vier richtingen achter elkaar: een keer bou
 ## alleen_voor   houdingen die niemand van achteren ziet: [...]
 ## rol       wat er in de .json bij hem moet staan, behalve hoe hij loopt: {"uiterlijk": "A"}
 ## los       houdingen als bij `eigen` die niet in het vel van het dier komen: voor een losse plaat (onderdelen/figuren.gd)
+## los_stuk  andere namen voor een plaat, zoals Kijkgat.los ze graag heeft: {"recht#0": "rust/0", "recht_praat#0": "praatA/0"} (dieren/leeuw@ogen.gd)
 ## plek      de plek op het kijkvel (moet drie staplekken hebben)
 func gegevens() -> Dictionary: return {}
 

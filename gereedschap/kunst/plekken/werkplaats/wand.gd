@@ -120,7 +120,7 @@ static func raam(p := {}) -> Art.Plaat:
 	var r: int = GLAS[2]
 	var o: int = GLAS[3]
 	v.blok(l - 3, t - 3, r + 3, o + 2, R.DEUR, 3, {"rond": 1.0})
-	for y in range(t, o): for x in range(l, r): v.kleur(x, y, _uitzicht(x - l, y - t, k))
+	for y in range(t, o): for x in range(l, r): v.kleur(x, y, _uitzicht(x - l, y - t, k) if not p.get("nacht", false) else _uitzicht_nacht(x - l, y - t))
 	for q: Array in [[l - 1, t - 1, r + 1, t], [l - 1, t, l, o]]: v.blok(q[0], q[1], q[2], q[3], R.DEUR, 6, {"kant": false, "lijn": false})
 	v.blok(65, t, 67, o, R.DEUR, func(x: int, _y: int) -> int: return 1 if x == 66 else 3, {"kant": false, "lijn": false})
 	v.blok(l, t + 17, r, t + 19, R.DEUR, func(_x: int, y: int) -> int: return 1 if y == t + 17 else 3, {"kant": false, "lijn": false})
@@ -156,6 +156,16 @@ static func _uitzicht(x: int, y: int, k: int) -> Color:
 		if (x - h[0]) in [3, 4] and y in range(h[2] + 6, h[2] + 10): return Palet.BLAUW[4]
 		return [Palet.WITHOUT[0], Palet.ROZE[0], Palet.PLEISTER[1]][h[3]] if x < h[1] - 1 else Palet.WITHOUT[2]
 	return Palet.WITHOUT[1]
+
+## In de nacht (verhaal 3): een donkere zee, een paar sterren, de maan laag boven het water, en een huisje waar nog licht brandt.
+static func _uitzicht_nacht(x: int, y: int) -> Color:
+	var maan := Vector2(x + 0.5 - 18.0, y + 0.5 - 9.0).length()
+	if maan < 4.0: return Color("#FFF3CF") if Vector2(x + 0.5 - 16.6, y + 0.5 - 8.0).length() > 1.2 else Color("#EFE0C4")
+	if Vector2i(x, y) in [Vector2i(3, 4), Vector2i(8, 14), Vector2i(6, 21), Vector2i(23, 22), Vector2i(11, 3)]: return Color("#F4F1E2")
+	if y < 27: return Color("#5468B4") if maan < 6.6 else [Color("#26336F"), Color("#2C3B7C"), Color("#354689"), Color("#435596")][mini(3, y * 4 / 27)]
+	if y < 36 and absf(x - 17.5) < 2.0 + (y % 3) and y % 2: return Color("#C9C6DC")
+	if x in [21, 22] and y in range(46, 49): return Palet.LICHT_D
+	return _uitzicht(x, y, 7).lerp(Color("#2C3A7E"), 0.78)
 
 const VEREN := {"w": [R.STEEN, -2], "s": [R.STEEN, 2], "g": [R.IJZER, 0], "k": [R.IJZER, 6], "o": [R.LAK, 1], "O": [R.LAK, 2]}
 
