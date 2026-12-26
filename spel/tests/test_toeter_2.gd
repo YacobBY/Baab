@@ -82,7 +82,7 @@ func test_kort_en_lang_hebben_hun_eigen_opname() -> void:
 func test_alles_past_op_het_leitje() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640), Vector2i(540, 720)]:
 		var r := await _verhaal_2(["streepje"], maat)
-		for l: String in LETTERS: if l != "alif": for klinker: String in Schrijver.KLINKERS: for lang: bool in [false, true]: for keus: Array in [[], Schrijver.KLINKERS.keys()]:
+		for l: String in LETTERS: if l != "alif": for klinker: String in ["streepje", "krul", "istreepje"]: for lang: bool in [false, true]: for keus: Array in [[], ["streepje", "krul", "istreepje"]]:
 			r.toeter(l, lang, klinker)
 			var t := _t(r)
 			t.zet(l, lang, ["goud", "goud"], klinker, keus)
@@ -271,3 +271,28 @@ func test_wie_er_achter_kruipt_staat_klaar() -> void:
 		Hoofd.rust = true
 		gelijk(LetterFiguur._gemaakt.keys().filter(func(k: String) -> bool: return k.begins_with("waaw")), klaar, "en hij wordt niet nog eens gemaakt")
 		await _weg()
+
+## Kent het kind Kaaf, dan is een kom zonder lichtje nog altijd een Baa: hij blijft staan, en het lichtje mag erbij. Een kar zonder krul blijft een kar. Gemeten met honderd kinderhanden.
+func test_vrij_spelen_met_kaaf_erbij() -> void:
+	var baa := 0
+	var kar := 0
+	for i in 100:
+		baa += int(Schrijver.oordeel("baa_los", KinderHand.new(i * 7 + 3).teken("baa_los").slice(0, 1), Transform2D(), ["kaaf_los"])["romp"])
+		kar += int(Schrijver.oordeel("baa_los", KinderHand.new(i * 7 + 4).teken("kaaf_los").slice(0, 1), Transform2D(), ["kaaf_los"]).get("krul", false))
+	waar(baa >= 82, "een kom is een Baa: %d van de 100 (eerst 61)" % baa)
+	waar(kar >= 76, "een kar wacht op zijn krul: %d van de 100 (eerst 83)" % kar)
+	var r := await _verhaal_2(["streepje", "krul", "istreepje", "rondje"])
+	Staat.nu = 14
+	Staat.gegevens["thuis"] = LETTERS + ["kaaf", "laam", "miem", "sien"]
+	r._zet_wacht("tik", "paal")
+	r.toeter_vrij()
+	var v := _t(r).vlak
+	if await _wil(r, "baa_los"):
+		_teken(v, Schrijver.romp("baa_los"), v.size * 0.5, 1.3)
+		for i in 600:
+			await beelden()
+			if v._romp or v._lijnen.is_empty(): break
+		gelijk([v._romp, v._lijnen.size()], [true, 1], "de kom blijft staan, en wacht op zijn lichtje")
+	_t(r).klaar.emit()
+	await beelden(4)
+	await _weg()

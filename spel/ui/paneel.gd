@@ -12,6 +12,8 @@ extends Control
 ##   p.gloei(["briefje"])                           dit gloeit in de tas: het verhaal wacht tot het kind erop tikt (r.tik("tas:briefje"))
 ## Vanaf verhaal 2 staan de letters in twee rijen, ook als het in een zou passen: onderaan die van dit verhaal, erboven die van verhaal 1, en dan de spullen (hoogstens drie). Op een lange
 ## telefoon liggen die op een eigen rij daarboven. Zo is de balk een heel hoofdstukje lang even hoog.
+## Heeft het kind zijn boekje (verhaal 3), dan zitten de letters van eerdere verhalen daarin: onderaan liggen alleen die van nu, en erboven het boekje en de spullen.
+##   p.boekje_open("taa")      p.boekje_dicht()     het boekje gaat open over de onderste rij heen, bij de bladzijde van deze letter ("" = waar het was). hup("speld/taa") doet dat ook
 
 signal getikt(wat: String)             ## "ballon", "oor", "deur", "speldje:<letter>" of "tas:<ding>"
 signal andere_hoogte()                 ## er kwam een rij bij, of er ging er een weg
@@ -59,6 +61,9 @@ var _gezegd := []                      ## wie, gevoel, tekst: wat er het laatst 
 var _zin := ""                         ## en dit staat er nu in ...
 var _is_klank := false                 ## ... een Arabisch woord in gewone letters
 var _weg_s := 0.0                      ## s: zo lang nog wacht de weg terug op een tweede tik
+var _boekje: Control                   ## je boekje, open (ui/boekje.gd); null = dicht
+var _blz := 0                          ## daar was het de vorige keer
+var boekje_mist := Callable()          ## f() -> String: deze letter van het boekje staat nu groot in beeld: dan blijft het open
 var luistert := false:
 	set(w):
 		luistert = w
@@ -184,7 +189,7 @@ func _leg_lang(b: Rect2) -> void:
 ## Drie rijen naast het hoofd: de spullen, de letters van verhaal 1, en die van nu. Het oortje en het pijltje staan ernaast, boven en onder.
 func _leg_drie(b: Rect2) -> void:
 	var boven := _ballon.position.y + BALLON_LANG + 5.0
-	var rij := floorf((b.end.y - boven) / 3.0)
+	var rij := floorf((b.end.y - boven) / (3.0 if not heeft_boekje() else 2.0))
 	var x := hoofd.position.x + hoofd.size.x + 1.0
 	var over_ := b.end.x - x - 4.0 * (VAK + TUSSEN) + TUSSEN      # naast vier speldjes. Op de smalste telefoon past er nog net een knop van 48
 	var knop := Vector2(clampf(over_ - 10.0, 48.0, 54.0), 54.0)
@@ -343,27 +348,36 @@ func _ver(k: Control, p: Vector2) -> float: return (_rij.position + k.position +
 static func rijen() -> Array:
 	var alle: Array = Staat.gegevens["thuis"]
 	if Staat.verhaal(Staat.nu) < 2: return [alle]
-	var eerder: Array = Staat.BEGIN[(Staat.verhaal(Staat.nu) - 1) * Staat.PER_VERHAAL + 1]["thuis"]
+	var eerder: Array = Staat.BEGIN.get((Staat.verhaal(Staat.nu) - 1) * Staat.PER_VERHAAL + 1, Staat.BEGIN[Staat.BEGIN.size()])["thuis"]
+	if heeft_boekje(): return [[], alle.filter(func(l: String) -> bool: return not l in eerder)]
+	if Staat.verhaal(Staat.nu) > 2: return [alle.slice(0, 4), alle.slice(4)]      # tot het kind zijn boekje krijgt liggen ze zoals ze lagen
 	return [alle.filter(func(l: String) -> bool: return l in eerder), alle.filter(func(l: String) -> bool: return not l in eerder)]
 
-## Eerst de letters, van rechts naar links zoals overal; dan de spullen.
+static func heeft_boekje() -> bool: return BOEKJE in Staat.tas
+static func _op_de_tas() -> Array: return rijen().reduce(func(bij: Array, rij: Array) -> Array: return bij + rij, [])
+
+## Eerst de letters, van rechts naar links zoals overal; dan de spullen, met het boekje vooraan.
 func leg() -> void:
-	var letters: Array = rijen().reduce(func(bij: Array, rij: Array) -> Array: return bij + rij, []).map(func(l: String) -> String: return "speld/" + l)
+	var letters: Array = _op_de_tas().map(func(l: String) -> String: return "speld/" + l)
 	letters.reverse()
-	var wil: Array = letters + Staat.tas.map(func(d: String) -> String: return "tas/" + d)
+	var spullen: Array = Staat.tas.filter(func(d: String) -> bool: return d == BOEKJE) + Staat.tas.filter(func(d: String) -> bool: return d != BOEKJE)
+	var wil: Array = letters + spullen.map(func(d: String) -> String: return "tas/" + d)
 	var is_: Array = _rij.get_children().map(func(k: Node) -> String: return str(k.get_meta("wat")))
 	if wil != is_:
 		for k in _rij.get_children():
 			_rij.remove_child(k)
 			k.queue_free()
 		for w: String in wil: _rij.add_child(_vakje(w))
+	if boekje_is_open() and not heeft_boekje(): boekje_dicht()
+	if heeft_boekje(): vakje("tas/" + BOEKJE).queue_redraw()      # las het kind wat er op het etiket staat, dan is dat nu goud
 	_deel_in()
 
 ## Wie ligt waar. Vijf naast elkaar past altijd; daarna schuiven de spullen wat op elkaar, en past dat ook niet, dan krijgen ze een eigen rij. Op een lange telefoon hebben ze
 ## die altijd, en passen er vier speldjes naast elkaar: zijn het er meer, dan komen die ook dichter op elkaar.
 func _deel_in() -> void:
 	if size.x < 100.0: return
-	var letters: int = Staat.gegevens["thuis"].size()
+	_leg_boekje()
+	var letters: int = _op_de_tas().size()
 	var spullen: int = Staat.tas.size() + _onderweg
 	var naast := func(breed: float, hoeveel: int) -> float: return minf(VAK + TUSSEN, (breed - VAK) / (hoeveel - 1.0) if hoeveel > 1 else INF if breed >= VAK else 0.0)
 	_boven = -1
@@ -393,7 +407,7 @@ func _vakplek(i: int, letters: int, twee: bool) -> Vector2:
 	if _boven >= 0 and i >= letters - _boven:                # de letters van verhaal 1 liggen een rij hoger, en daarnaast of daarboven de spullen
 		var j := i - letters + _boven
 		if j < _boven: return Vector2(roundf(j * _stap), _rij_op)
-		return Vector2(roundf((0.0 if lang() else _boven * _stap) + (j - _boven) * _krap), _rij_op * (2.0 if lang() else 1.0))
+		return Vector2(roundf((0.0 if lang() else _boven * _stap) + (j - _boven) * _krap), _rij_op * (2.0 if lang() and not heeft_boekje() else 1.0))
 	if i < letters: return Vector2(roundf(i * _stap), 0.0)
 	var eigen := twee or lang()
 	return Vector2(roundf((0.0 if eigen else letters * _stap) + (i - letters) * _krap), _rij_op if eigen else 0.0)
@@ -419,6 +433,10 @@ class Vakje extends Control:
 	var groei := 1.0:
 		set(w):
 			groei = w
+			queue_redraw()
+	var klap := 0.0:                   ## zo ver staat de kaft van je boekje open, als het wappert
+		set(w):
+			klap = w
 			queue_redraw()
 	var arm := 0.0                         ## s: zo lang steekt dit speldje nog een armpje uit
 	func _ready() -> void: set_process(gloeit)
@@ -449,10 +467,14 @@ class Vakje extends Control:
 			var t := TekenVlak.plaat(l + "_los", 14.0 if l == "alif" else 17.0)
 			var b := t.get_size() * PixelVak.PX
 			draw_texture_rect(t, Rect2((m - b * 0.5).round(), b), false)
-		elif Platen.heeft("spul", wat):
-			var q := Platen.plaat("spul", wat)
+		elif wat == "tas/" + BOEKJE: load(BOEKJE_UI).teken_dicht(self, m, klap)
+		elif Platen.heeft("spul", Paneel.plaat_van(wat)):
+			var q := Platen.plaat("spul", Paneel.plaat_van(wat))
 			var b := q.maat() * PixelVak.PX
 			draw_texture_rect(q.tex, Rect2((m - b * 0.5).round(), b), false)
+
+## Welk plaatje bij een vakje hoort. Aan het eind van verhaal 2 werd op het briefje een letter wakker: daarna blijft Waaw er van goud op staan. Het heet nog gewoon briefje.
+static func plaat_van(wat: String) -> String: return "tas/briefje_waaw" if wat == "tas/briefje" and Staat.verhaal(Staat.nu) > 2 else wat
 
 ## Deze dingen in de tas gloeien, tot je iets anders zegt.
 func gloei(dingen: Array) -> void:
@@ -462,10 +484,56 @@ func gloei(dingen: Array) -> void:
 
 func vakje(wat: String) -> Control:
 	for k: Control in _rij.get_children(): if k.get_meta("wat") == wat: return k
-	return null
+	if not wat.begins_with("speld/") or not heeft_boekje(): return null
+	var cel: Control = _boekje.cel(wat.trim_prefix("speld/")) if boekje_is_open() else null
+	return cel if cel != null else vakje("tas/" + BOEKJE)    # hij zit in het boekje
+
+# ------------------------------------------------------------------ je boekje
+
+const BOEKJE := "boekje"               ## zo heet het in de tas
+const BOEKJE_UI := "res://ui/boekje.gd"      ## pas geladen als het kind er een heeft: het hoort bij verhaal 3
+
+func boekje_is_open() -> bool: return is_instance_valid(_boekje) and not _boekje.is_queued_for_deletion()
+
+func boekje_open(letter := "") -> void:
+	if not heeft_boekje(): return
+	if not boekje_is_open():
+		_boekje = load(BOEKJE_UI).new()
+		_boekje.blz = mini(_blz, load(BOEKJE_UI).hoeveel() - 1)
+		if letter in load(BOEKJE_UI).letters(): _boekje.blz = load(BOEKJE_UI).bladzijde(letter)
+		_boekje.wie_is_eruit = boekje_mist
+		_boekje.getikt.connect(func(l: String) -> void: getikt.emit("speldje:" + l))
+		add_child(_boekje)
+		_leg_boekje()
+		Geluid.speel("boekje_open")
+		hup("tas/" + BOEKJE)
+		if not Hoofd.rust: _boekje.create_tween().tween_property(_boekje, "position:y", _boekje.position.y, 0.2).from(_boekje.position.y + 40.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_boekje.naar(letter)
+
+func boekje_dicht() -> void:
+	if not boekje_is_open(): return
+	_blz = _boekje.blz
+	Geluid.speel("boekje_dicht", -4.0)
+	var b := _boekje
+	_boekje = null
+	if Hoofd.rust: return b.queue_free()
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := b.create_tween()
+	t.tween_property(b, "position:y", b.position.y + 56.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(b.queue_free)
+
+## Over de onderste rij, vier plekjes breed, met links ervan het hoekje. Naast Stip is daar geen plaats voor: dan houdt ze het vast.
+func _leg_boekje() -> void:
+	if not boekje_is_open(): return
+	var stap := minf(VAK + TUSSEN, (_rij.size.x + 4.0) / 4.0) if lang() else VAK + TUSSEN
+	var hoog := VAK + 4.0
+	var links := maxf(Hoofd.randen[0] + 2.0, _rij.position.x - 40.0)
+	var rechts := _rij.position.x + 4.0 * stap + 8.0
+	if rechts - links - 8.0 - 4.0 * stap < 40.0: rechts = links + 48.0 + 4.0 * stap
+	_boekje.leg(Rect2(links, _rij.position.y - 2.0, rechts - links, hoog), stap)
 
 ## Waar het ding komt dat nu onderweg is, op het scherm.
-func _volgend() -> Vector2: return _rij.global_position + _vakplek(Staat.gegevens["thuis"].size() + Staat.tas.size() + maxi(0, _onderweg - 1), Staat.gegevens["thuis"].size(), _twee) + Vector2(VAK, VAK) * 0.5
+func _volgend() -> Vector2: return _rij.global_position + _vakplek(_op_de_tas().size() + Staat.tas.size() + maxi(0, _onderweg - 1), _op_de_tas().size(), _twee) + Vector2(VAK, VAK) * 0.5
 
 ## Iets vliegt met een boog van `van` (op het scherm) naar de tas, en zit er dan in.
 func vang(plaat: Platen.Plaat, van: Vector2, id: String) -> void:
@@ -529,12 +597,25 @@ func armpje(wat: String, s: float) -> void:
 	k.move_to_front()
 
 func hup(wat: String) -> void:
+	if wat.begins_with("speld/") and heeft_boekje() and not wat.trim_prefix("speld/") in _op_de_tas():      # hij zit in je boekje: dat gaat open, en daar springt hij
+		boekje_open(wat.trim_prefix("speld/"))
+		return _boekje.hup(wat.trim_prefix("speld/"))
 	var k := vakje(wat)
 	if k == null or Hoofd.rust: return
 	var t := create_tween()
 	t.tween_property(k, "groei", 1.35, 0.09)
 	t.tween_property(k, "groei", 0.92, 0.1)
 	t.tween_property(k, "groei", 1.0, 0.1)
+
+## Je boekje wappert: aan het eind van een hoofdstukje, met de letters mee die zwaaien. De letters van eerder zitten erin. `keer` = zoveel klappen, elk zo lang als een letter zwaait.
+const WAPPER_S := 0.45
+func wapper(keer: int) -> void:
+	var k := vakje("tas/" + BOEKJE) if heeft_boekje() else null
+	if k == null or Hoofd.rust: return
+	var t := k.create_tween()
+	for i in keer * 2:
+		t.tween_property(k, "klap", 1.0 if i % 2 == 0 else 0.7, WAPPER_S * 0.26).set_trans(Tween.TRANS_SINE)
+		t.tween_property(k, "klap", 0.0, WAPPER_S * 0.24).set_trans(Tween.TRANS_SINE)
 
 func _vlieg(s: Node2D, van: Vector2, naar: Vector2, klein := 1.0) -> void:
 	var m := s.scale
@@ -552,6 +633,7 @@ func _zet_oor() -> void: _oor.zet("oor" if Oor.kan() else "oor_uit")
 func _process(delta: float) -> void:
 	var was := _luister
 	_weg_s = maxf(0.0, _weg_s - delta)
+	if boekje_is_open() and _boekje.klaar(): boekje_dicht()
 	_luister = move_toward(_luister, 1.0 if luistert else 0.0, delta * 6.0)
 	if _luister > 0.0 or was > 0.0: queue_redraw()
 

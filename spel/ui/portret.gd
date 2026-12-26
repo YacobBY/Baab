@@ -21,6 +21,11 @@ static var figuren := {
 	"noera": {"naam": "Noera", "portret": "noera", "plaat": "noera"},                     # met de gele strik
 	"yara": {"naam": "Yara", "portret": "yara", "plaat": "yara"},                         # met de blauwe
 	"tuinman": {"naam": "de tuinman", "portret": "tuinman", "plaat": "tuinman"},
+	"leeuw": {"naam": "de leeuw", "portret": "leeuw", "plaat": "leeuw"},                  # verhaal 3
+	"leeuw@ogen": {"naam": "het stemmetje", "portret": "leeuw@ogen", "plaat": "leeuw@ogen"},      # zolang je alleen zijn ogen ziet: dan staat het luikje naast de ballon
+	"haan": {"naam": "de haan", "portret": "haan", "plaat": "haan"},
+	"rana@vol": {"naam": "Rana", "portret": "rana@vol", "plaat": "rana@vol"},             # tussen de dadels: bolle wangen, en een masker op haar kop
+	"nabil@kaartje": {"naam": "Nabil", "portret": "nabil@kaartje", "plaat": "nabil@kaartje"},      # met zijn naam op zijn pet
 }
 const INVAL := "olifant"         ## wie nog geen eigen plaat heeft
 

@@ -14,7 +14,7 @@ const STER := [Color("ffffff"), Color("ffffff"), Color("fff0b8"), Color("ffdc7a"
 const GROEN := [Color("23482a"), Color("6cc05a"), Color("a9e88c")]
 
 ## Zo dik is dit teken, in letterhonderdsten: de oe-krul is dunner, anders loopt zijn lus dicht.
-static func dik(teken: String) -> float: return Streken.DIK_KRUL if teken == "krul_boven" else DIK
+static func dik(teken: String) -> float: return Streken.DIK_KRUL if Schrijver.letter(teken) in Streken.FIJN_TEKEN else DIK
 
 # ------------------------------------------------------------------ plaatjes, elk een keer gemaakt
 

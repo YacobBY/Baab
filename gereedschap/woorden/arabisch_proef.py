@@ -118,7 +118,7 @@ class ProefSpel(unittest.TestCase):
     def test_groeten(self):
         g, fout = spel.groeten(); self.assertEqual(fout, [])
         self.assertEqual(" ".join(g), "marhaban aasif sjoekran jaa_salaam anaa_hoenaa jaa_baabaa hajjaa laa anaa_ranaa ahlan_wasahlan anaa_noeraa anaa_jaaraa "
-            "man_hoewa hoewa_nabiel man_antoem nahnoe_hoenaa sabaahoe_l_chajr toesbihoena_alaa_chajr wa_antoem_bichajr")
+            "man_hoewa hoewa_nabiel man_antoem nahnoe_hoenaa sabaahoe_l_chajr toesbihoena_alaa_chajr wa_antoem_bichajr jaa_naas man_anta man_anti salaam anaa_asad anaa_diek anaa_nabiel tamr wasamak")
         self.assertEqual(g["man_hoewa"]["latijn"], "man hoewa?", "het vraagteken staat in de ballon, en niet in de naam van de opname")
         self.assertEqual(g["jaa_salaam"], {"ar": unicodedata.normalize("NFC", "يَا سَلَام"), "latijn": "jaa salaam", "nl": "tjonge!"})
         self.assertIn("groet_marhaban", spel.opnames(spel.maak()[0]))

@@ -287,6 +287,7 @@ func _teken_tand(i: int, vorm_: PackedVector2Array) -> void:
 ## Mag het nu? Alleen als het verhaal wacht tot het kind iets doet, en er niets anders in beeld is: roept, schrijft of leest het kind, dan is een tik op een speldje een hint.
 static func mag(r: Regie) -> bool:
 	if not r.op_plek() or not (r.nummer > 1 or 1 in Staat.gegevens["klaar"]): return false
+	if r._boek != null and r._boek.is_open(): return false   # het kind bladert in het grote boek (verhaal 3)
 	return _wacht(r) and not r.les() and not r.naambord.hangt() and (r._bordwerk == null or r._bordwerk.toeter_in_beeld() == null) and Hoofd.nu.blad() == null
 
 static func _wacht(r: Regie) -> bool: return r.wachten.wacht_nu and r.wachten._raak == null and r.wachten._door == "" and r.wachten._los == null and not r._wacht["soort"] in ["roep", "zelf", "schrijf", "hand"]

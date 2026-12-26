@@ -25,7 +25,7 @@ func test_wat_er_geteld_is() -> void:
 ## Zit het tweede verhaal erin, dan staat er ook wat dat leert, met de namen van de twee nieuwe klinkertekens. Zit het er niet in, dan noemt de bladzijde het niet.
 func test_het_tweede_verhaal() -> void:
 	for er: bool in [true, false]:
-		Hoofd.boek = {6: "res://tests/nep/hoofdstuk6.gd" if er else "res://tests/nep/nog_niet.gd"}
+		Hoofd.boek = {6: "res://tests/nep/hoofdstuk6.gd" if er else "res://tests/nep/nog_niet.gd", 11: "res://tests/nep/nog_niet.gd"}      # het derde is er nog niet
 		var h := await hoofd()
 		if er:
 			Staat.gegevens["geteld"] = {"keer_5": 1.0, "duur_5": 60.0, "keer_6": 2.0, "duur_6": 185.0}
@@ -38,6 +38,40 @@ func test_het_tweede_verhaal() -> void:
 		waar("fatha" in t and ("Baba, Rana en Nabil:" in t) != er, "en wat er over het eerste staat blijft")
 		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
 		ruim_op()
+	Hoofd.boek = {}
+
+## En zo ook het derde: vier letters, twee tekens die een naam krijgen, en twee stemmen erbij.
+func test_het_derde_verhaal() -> void:
+	for er: bool in [true, false]:
+		Hoofd.boek = {11: "res://tests/nep/hoofdstuk2.gd" if er else "res://tests/nep/nog_niet.gd"}
+		var h := await hoofd()
+		if er: Staat.gegevens["geteld"] = {"keer_11": 1.0, "duur_11": 60.0}
+		if er: Staat.gegevens["geschreven"] = {"kaaf": {"gleuf": 1.0}, "rondje": {"gleuf": 1.0}, "vogeltje": {"pijlen": 1.0}}
+		var s: Scherm = await h.ga("ouder")
+		await beelden(3)
+		var t := "\n".join(_teksten(s))
+		for q: String in ["Kaaf, Laam, Miem en Sien", "soekoen", "hamza", "anti", "de tuinman, de leeuw en de haan: VoxCPM2"] + (["Verhaal 3, hoofdstukje 1: 1 keer", "Kaaf: 1 keer", "Het rondje: 1 keer", "Het vogeltje: 1 keer"] if er else []):
+			gelijk(q in t, er, "derde verhaal %s: %s" % ["erin" if er else "nog niet", q])
+		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
+		ruim_op()
+	Hoofd.boek = {}
+
+## Wat het spel tegen het kind zegt, anta of anti: een ouder kan het veranderen, en verder staat het nergens. Zolang er niets gekozen is, is het anta.
+func test_anta_of_anti() -> void:
+	Hoofd.boek = {11: "res://tests/nep/hoofdstuk2.gd"}
+	var h := await hoofd()
+	Staat.gegevens["jij"] = ""
+	var s: Scherm = await h.ga("ouder")
+	await beelden(3)
+	var aan := func() -> Array: return ["anta", "anti"].filter(func(w: String) -> bool: return s._lijst.get_node("jij_" + w).theme_type_variation == "Gekozen")
+	gelijk(aan.call(), ["anta"], "zolang er niets gekozen is")
+	for w: String in ["anti", "anta"]:
+		s._lijst.get_node("jij_" + w).pressed.emit()
+		await beelden(2)
+		gelijk([Staat.jij(), aan.call()], [w, [w]], "een tik op %s" % w)
+	var t := "\n".join(_teksten(s))
+	waar(not "is een jongen" in t and not "is een meisje" in t, "nergens staat wat het kind is")
+	ruim_op()
 	Hoofd.boek = {}
 
 func _muis(p: Vector2, neer: bool) -> void:

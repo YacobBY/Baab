@@ -321,6 +321,7 @@ func _schilder() -> void:
 	_vellen.clear()
 	var later := range(3, mini(Dal.nummer(), 9) + 1).map(func(nr: int) -> String: return "dal%d" % nr)      # wat blijft heeft per aflevering een eigen vel
 	for v: String in Platen._vellen_erbij(plek["id"]) + ["dal", "afl%d" % Dal.nummer()] + later: if not "res://beeld/" + v in _vellen and not Platen._atlas("res://beeld/" + v).is_empty(): _vellen.append("res://beeld/" + v)
+	if not Platen._atlas(_eigen("dingen3")).is_empty(): _vellen.append(_eigen("dingen3"))      # wat er in verhaal 3 bij kwam op een oude plek
 	for id: String in _dingen: _dingen[id]["licht"] = _licht_van(_dingen[id]["g"])
 	_zet_licht()
 	for id: String in _dingen: _beeld_nu(_dingen[id], true)
@@ -461,8 +462,11 @@ func zet_vrij(y: float, ballon := INF) -> void:
 
 ## Kijk omhoog: op een tablet komt de bovenkant van de plek in beeld, en wat voorin staat zakt zolang achter de balk. Zo blijft het tot je `false` zegt, ook als je dier intussen loopt. Past de
 ## hele plek op het scherm (een telefoon), dan verandert er niets. Zelf kijkt het kind ook wel eens omhoog, met zijn vinger: daar blijft `false` van af.
+## Na elk stuk van het verhaal is het vanzelf weer gewoon (kern/regie/wachten.gd), behalve als het `blijft`.
 var _omhoog := false
-func kijk_omhoog(ja := true) -> void:
+var blijft_omhoog := false
+func kijk_omhoog(ja := true, blijft := false) -> void:
+	blijft_omhoog = ja and blijft
 	if not ja and not _omhoog: return
 	_omhoog = ja
 	_zak_hand = 0.0 if ja else -1.0
@@ -622,6 +626,17 @@ func haal_weg(id: String) -> void:
 		_dieren[id].halt()
 		_dieren[id].queue_free()
 		_dieren.erase(id)
+
+## Hij vliegt het beeld uit (de haan), `naar` = zo ver van zijn plek, in kunstpixels. Kan hij niet vliegen, dan is hij meteen weg.
+func vlieg_weg(id: String, naar: Vector2, s: float) -> void:
+	var n := dier(id)
+	if n == null: return
+	if Hoofd.rust or not n.heeft("vliegA"): return haal_weg(id)
+	n.halt()
+	_lampjes.erase(id)
+	_dieren.erase(id)
+	n.vlieg_weg(naar, s)
+	await n.tree_exited
 
 ## Een dier op id, of "speler" / "maatje"; null als het er niet is. Zie dier.gd voor houding, doe() en kijk_naar().
 func dier(id: String) -> Node2D:
@@ -988,6 +1003,11 @@ func _geraakt(id: String, p: Vector2, af: float) -> int:
 			return d["s"].z_index if _raakt_plaat(d["s"], px) else -1
 	return -1
 
+## Ligt de vinger echt op dit dier, en niet ernaast? Jij en Stip tellen niet: die staan vaak ergens voor.
+func _raakt_dier(id: String, p: Vector2) -> bool:
+	var n: Node2D = _dieren.get(id.trim_prefix("dier:")) if id.begins_with("dier:") and not id in ["dier:speler", "dier:maatje"] else null
+	return n != null and _raakt_plaat(n.lijf(), _naar_px(p) - n.voet())
+
 ## Is de plaat van `s` op deze kunstpixel niet doorzichtig?
 func _raakt_plaat(s: Sprite2D, px: Vector2) -> bool:
 	if s.texture == null: return false
@@ -1041,7 +1061,7 @@ func tik(p: Vector2) -> void:
 	if doel != "" and doel == _bezig and soort != "uitgang":
 		if _leider() != null: _leider().haast()
 		return
-	if eerst.is_valid() and eerst.call(_naar_px(p), doel != "" and _geraakt(doel, p, 1.0) >= 0): return
+	if eerst.is_valid() and eerst.call(_naar_px(p), doel != "" and (_geraakt(doel, p, 1.0) >= 0 or _raakt_dier(doel, p))): return
 	if _leven != null and _leven.tik(_naar_px(p), doel): return      # de vinger ligt echt op een beestje
 	match soort:
 		"ding": _tik_ding(id)
@@ -1134,7 +1154,8 @@ func _tik_ding(id: String) -> void:
 		var o := _nieuw("ding:" + id)
 		var l := _leider()
 		Geluid.speel("tik")
-		if l != null:
+		if l != null and _dingen.get(id, {}).get("g", {}).get("blijf", false): l.kijk_naar(r.get_center(), true)      # "blijf" in plek.json: je staat er al bij, op een tree van de trap
+		elif l != null:
 			var bij := Vector2(r.get_center().x, r.end.y)
 			var af := minf(r.size.x, 90.0) * 0.5 + 24.0
 			var doel := Vector2.INF

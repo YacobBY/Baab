@@ -9,15 +9,18 @@ extends Node
 ##   Staat.begin_van(3)                                     hoofdstukje 3 van voren af aan: de letters thuis en de tas zoals ze daar beginnen
 ##   Staat.leg_vast({...})   Staat.kies(3)                  waar het kind is midden in een hoofdstukje (kern/regie/reis.gd), en dat weer tevoorschijn halen
 ##   Staat.tekens()   Staat.verhaal(7)                      welke klinkertekens het kind nu kent: ["streepje", "krul"]; en in welk verhaal een hoofdstukje zit: 2
+##   Staat.jij()   Staat.kies_jij("anti")                  zegt het spel anta of anti tegen dit kind? Dat koos het zelf (kern/regie/jij.gd), of een ouder. Alleen het woord wordt onthouden
+##   Staat.las_woord("baab")   Staat.woorden()              elk woord dat het kind ooit las, in de volgorde waarin het dat deed: de bladzijden van het grote boek
 ##   Staat.hand_gegeven(3)   Staat.geef_hand(3)             gaven de letters elkaar in dit hoofdstukje al een hand (kern/regie/handen.gd)
 signal veranderd()
 signal instelling_veranderd(naam: String, waarde: Variant)
 
 const BESTAND := "user://baab.json"
 const VERSIE := 1
-const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis": [], "geschreven": {}, "gelezen": {}, "instellingen": {}, "geteld": {}, "vlaggen": {}, "gebleven": {}, "bewaard": {}, "laatst": 0}
+const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis": [], "geschreven": {}, "gelezen": {}, "woorden": [], "instellingen": {}, "geteld": {}, "vlaggen": {}, "gebleven": {}, "bewaard": {}, "jij": "", "laatst": 0}
 
-## Wat er aan het begin van elk hoofdstukje al is (docs/VERHAAL.md; 6 tot en met 10 zijn hoofdstukje 1 tot en met 5 van docs/VERHAAL-2.md). `over` = wat er nog in de tas mag
+## Wat er aan het begin van elk hoofdstukje al is (docs/VERHAAL.md; 6 tot en met 10 zijn hoofdstukje 1 tot en met 5 van docs/VERHAAL-2.md, en 11 tot en met 15 die van
+## docs/VERHAAL-3.md). `over` = wat er nog in de tas mag
 ## zitten van eerder: de pet als het kind hem vond, bananen die niemand opat. `tekens` = de klinkertekens die het kind dan al kent. `leeg` = wat het hier opnieuw maakt.
 const BEGIN := {
 	1: {"thuis": [], "tas": [], "over": [], "tekens": []},
@@ -30,9 +33,18 @@ const BEGIN := {
 	8: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw"], "tas": ["kwast", "briefje", "koffer"], "over": [], "tekens": ["streepje", "krul"]},
 	9: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal"], "tas": ["kwast", "briefje"], "over": [], "tekens": ["streepje", "krul"]},
 	10: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa"], "tas": ["kwast", "briefje"], "over": [], "tekens": ["streepje", "krul", "istreepje"]},
+	11: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa"], "tas": ["kwast", "briefje"], "over": [], "tekens": ["streepje", "krul", "istreepje"]},
+	12: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf"], "tas": ["boekje", "kwast", "briefje"], "over": [], "tekens": ["streepje", "krul", "istreepje"]},
+	13: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam"], "tas": ["boekje", "kwast", "briefje", "deksel"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje"]},
+	14: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam", "miem", "sien"], "tas": ["boekje", "kwast", "briefje"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje"]},
+	15: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam", "miem", "sien"], "tas": ["boekje", "kwast", "briefje", "leeuwenbord"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje"]},
 }
+## Welk woord het kind in welk hoofdstukje voor het eerst zelf leest (`r.lees`), in die volgorde. Zo staat ook in het grote boek wat het las toen het spel nog geen woorden onthield.
+const LEEST := {1: ["baab"], 3: ["naar"], 4: ["ranaa", "baabaa"], 5: ["naab"],
+	6: ["toet"], 7: ["banaat", "nabaat"], 8: ["daar", "noeraa"], 9: ["jad", "jaaraa", "baried", "wajaaraa"], 10: ["noer"],
+	11: ["kitaab"], 12: ["laa", "lajl"], 13: ["jawm", "tamr", "samak"], 14: ["ism", "man", "diek", "man_anta", "nabiel", "anaa_arnab", "asad"], 15: ["jamien", "arnab"]}
 const PER_VERHAAL := 5            ## zoveel hoofdstukjes heeft een verhaal
-const TEKENS: Array[String] = ["streepje", "krul", "istreepje"]      ## a, oe, i
+const TEKENS: Array[String] = ["streepje", "krul", "istreepje", "rondje", "vogeltje"]      ## a, oe, i; een letter die alleen zichzelf zegt; en wat er op Alif zit als hij vooraan staat
 
 var plek := ""                    ## waar je nu bent (de wereld zet dit)
 var nu := 0                       ## het hoofdstukje dat nu speelt, of het laatst speelde
@@ -65,6 +77,8 @@ func neem(al: Dictionary) -> void:
 	var klaar := {}                                      # uit een bestand komt 1 terug als 1.0, en dan is `1 in klaar` niet waar
 	for nr: Variant in gegevens["klaar"]: klaar[int(nr)] = true
 	gegevens["klaar"] = klaar.keys()
+	gegevens["woorden"] = gegevens["woorden"].filter(func(q: Array) -> bool: return q.size() > 1)
+	if not gegevens["jij"] in ["", "anta", "anti"]: gegevens["jij"] = ""
 	if gegevens.has("handen"): gegevens["handen"] = gegevens["handen"].map(func(nr: Variant) -> int: return int(nr))
 	var g: Dictionary = gegevens["gebleven"]             # de eerste uitgaven schreven bij hoofdstukje 1 niet op wat er in de tas zat en wie er thuis was: dat was toen wat er nu staat
 	if not g.is_empty(): for soort: String in ["tas", "thuis"]: if not g.has(soort): g[soort] = gegevens[soort].duplicate()
@@ -72,9 +86,9 @@ func neem(al: Dictionary) -> void:
 ## Zo hoort het bestand eruit te zien, als voorbeeld. Een half bestand, of een van een andere uitgave: wat niet past is er dan niet, en de rest blijft. Anders loopt het spel er
 ## straks op vast, midden in het verhaal.
 const MIDDENIN := {"hoofdstuk": 1.0, "tot": "", "s": 1.0, "af": [""], "plek": "", "tas": [""], "thuis": [""], "dieren": {"": {}}, "beelden": {"": ["", true]}, "dicht": {"": [""]}, "boten": {"": {"nr": 1.0, "lading": ""}}}
-const HOORT := {"versie": 1.0, "hoofdstuk": 1.0, "klaar": [1.0], "tas": [""], "thuis": [""], "geschreven": {"": {"": 1.0}}, "gelezen": {"": 1.0}, "instellingen": {"ondertitel": "", "achtergrond": true},
-	"geteld": {"": 1.0}, "vlaggen": {"": true}, "gebleven": MIDDENIN, "bewaard": {"": MIDDENIN}, "laatst": 1.0, "wakker": {"": {"": 1.0}}, "eigen_borden": {"": {}},
-	"planten": {"": {"wie": "", "lijnen": [""]}}, "handen": [1.0]}
+const HOORT := {"versie": 1.0, "hoofdstuk": 1.0, "klaar": [1.0], "tas": [""], "thuis": [""], "geschreven": {"": {"": 1.0}}, "gelezen": {"": 1.0}, "woorden": [["", 1.0]], "instellingen": {"ondertitel": "", "achtergrond": true},
+	"geteld": {"": 1.0}, "vlaggen": {"": true}, "gebleven": MIDDENIN, "bewaard": {"": MIDDENIN}, "jij": "", "laatst": 1.0, "wakker": {"": {"": 1.0}}, "eigen_borden": {"": {}},
+	"planten": {"": {"wie": "", "lijnen": [""]}}, "handschrift": {"": [""]}, "handen": [1.0]}
 
 ## Lijkt dit op het voorbeeld? In een rij zegt het laatste hoe de rest eruitziet, en in een doos zonder namen ("") het enige. In een doos met namen moet kloppen wat er is.
 static func _past(wat: Variant, voorbeeld: Variant) -> bool:
@@ -153,6 +167,15 @@ func stel_in(naam: String, waarde: Variant) -> void:
 	_merk()
 	instelling_veranderd.emit(naam, waarde)
 
+## Zo zeg je *jij* tegen dit kind: "anta" tegen een jongen, en ook als niemand het weet; "anti" tegen een meisje. In `gegevens` is het "" zolang het nog niet gevraagd is. Daarna wordt het
+## niet nog eens gevraagd, ook niet als het kind niets koos. Begint alles opnieuw, dan speelt er misschien een ander kind, en is het weer "".
+func jij() -> String: return "anti" if gegevens["jij"] == "anti" else "anta"
+
+func kies_jij(woord: String) -> void:
+	if not woord in ["anta", "anti"]: return
+	gegevens["jij"] = woord
+	_merk()
+
 func tel(naam: String, erbij := 1.0) -> void:
 	gegevens["geteld"][naam] = float(gegevens["geteld"].get(naam, 0.0)) + erbij
 	_merk()
@@ -167,6 +190,7 @@ func begin_van(nr: int) -> void:
 	gegevens["thuis"] = b["thuis"].duplicate()
 	gegevens["tas"] = b["tas"] + over
 	for wat: String in b.get("leeg", []): gegevens.erase(wat)
+	_al_gelezen(nr)
 	if hand_gegeven(nr):                                 # speelt het kind het nog eens, dan mag het de hand weer geven: misschien is het nu een ander kind
 		gegevens["handen"] = _handen()
 		gegevens["handen"].erase(nr)
@@ -222,6 +246,25 @@ func las(letter: String) -> void:
 	gegevens["gelezen"][letter] = int(gegevens["gelezen"].get(letter, 0)) + 1
 	_merk()
 
+## Het kind las dit woord. De eerste keer komt er een bladzijde bij in het grote boek (kern/regie/boek.gd).
+func las_woord(woord: String) -> void:
+	for q: Array in gegevens["woorden"]: if q[0] == woord:
+		q[1] = int(q[1]) + 1
+		return _merk()
+	gegevens["woorden"].append([woord, 1])
+	_merk()
+
+func woorden() -> Array: return gegevens["woorden"].map(func(q: Array) -> String: return q[0])
+func keer_gelezen(woord: String) -> int:
+	for q: Array in gegevens["woorden"]: if q[0] == woord: return int(q[1])
+	return 0
+
+## Wat het kind voor hoofdstukje `nr` las staat vooraan, ook als het spel dat toen nog niet onthield, of als het er een oversloeg: net als met de letters die dan thuis zijn.
+func _al_gelezen(nr: int) -> void:
+	var eerder: Array = []
+	for n in range(1, nr): eerder.append_array(LEEST.get(n, []))
+	gegevens["woorden"] = eerder.map(func(w: String) -> Array: return [w, maxi(1, keer_gelezen(w))]) + gegevens["woorden"].filter(func(q: Array) -> bool: return not q[0] in eerder)
+
 func keer_zonder_gleuf(wat: String) -> int:
 	var g: Dictionary = gegevens["geschreven"].get(wat, {})
 	return int(g.get("pijlen", 0)) + int(g.get("hoofd", 0))
@@ -238,5 +281,5 @@ func tekens() -> Array:
 	var straks: Array = BEGIN[mini(verhaal(maxi(nu, 1)) * PER_VERHAAL, BEGIN.size())]["tekens"]
 	return TEKENS.filter(func(t: String) -> bool: return t in hier or t in straks and gegevens["geschreven"].has(t))
 
-## In welk verhaal zit dit hoofdstukje? 1 tot en met 5 in het eerste, 6 tot en met 10 in het tweede.
+## In welk verhaal zit dit hoofdstukje? 1 tot en met 5 in het eerste, 6 tot en met 10 in het tweede, 11 tot en met 15 in het derde.
 func verhaal(nr: int) -> int: return 1 + (maxi(nr, 1) - 1) / PER_VERHAAL

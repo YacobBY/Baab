@@ -41,13 +41,13 @@ static func is_er(plek: String) -> bool: return FileAccess.file_exists("res://pl
 ## Een beeld, of een rij die met `lus` rondloopt: kring#vuur0, kring#vuur1 ...
 static func _heeft(plek: String, beeld: String) -> bool: return ["", "0", "#0"].any(func(q: String) -> bool: return Platen.heeft_ding(plek, beeld + q))
 
-static func mist(plek: String) -> Array:
+static func mist(plek: String, hoort: Dictionary = PLEKKEN.get(plek, {})) -> Array:
 	var uit: Array = []
-	var hoort: Dictionary = PLEKKEN[plek]
 	var p := Platen.plek(plek)
 	var dingen := {}
 	for d: Dictionary in p.get("dingen", []): dingen[d["id"]] = d
-	for u: String in hoort["uitgangen"]: if not p.get("uitgangen", []).any(func(q: Dictionary) -> bool: return q["id"] == u and q["naar"] == u): uit.append("uitgang " + u)
+	for u: String in hoort["uitgangen"]:                     # "trap_links:dak" heet anders dan waar hij heen gaat
+		if not p.get("uitgangen", []).any(func(q: Dictionary) -> bool: return q["id"] == u.get_slice(":", 0) and q["naar"] == u.get_slice(":", int(":" in u))): uit.append("uitgang " + u)
 	for naam: String in hoort["dingen"]:
 		var id := naam.trim_prefix("-")
 		if not dingen.has(id):

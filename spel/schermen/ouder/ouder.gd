@@ -45,8 +45,9 @@ func begin(_g: Dictionary) -> void:
 	Oor.toestand.connect(func(_n: String) -> void: if is_inside_tree() and Oor.kan() != _kon: _vul())
 	_vul()
 
-## Zit het tweede verhaal in deze uitgave? Anders gaat deze bladzijde alleen over het eerste.
+## Zit het tweede verhaal in deze uitgave? Anders gaat deze bladzijde alleen over het eerste. En zo ook het derde.
 static func _twee() -> bool: return Hoofd.is_er(Hoofd.eerste_van(2))
+static func _drie() -> bool: return Hoofd.is_er(Hoofd.eerste_van(3))
 
 func _vul() -> void:
 	for k in _lijst.get_children():
@@ -54,7 +55,7 @@ func _vul() -> void:
 		k.queue_free()
 	_kop("Voor grote mensen")
 	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. " + (
-		"In het eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. In het tweede komen Taa, Waaw, Daal en Jaa erbij. Elk verhaal heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen." if _twee() else
+		"In het eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. In het tweede komen Taa, Waaw, Daal en Jaa erbij%s. Elk verhaal heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen." % (", en in het derde Kaaf, Laam, Miem en Sien" if _drie() else "") if _twee() else
 		"In dit eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. Het heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen.") + " Speel de eerste keer even samen.")
 	_kopje("Onder het Arabisch")
 	_keus("ondertitel", "hokjes", [["hokjes", "Hokjes die meegroeien"], ["regel", "Gewone regel"]])
@@ -71,6 +72,13 @@ func _vul() -> void:
 			if is_inside_tree(): _vul())
 	_kopje("Geluid op de achtergrond")
 	_keus("achtergrond", true, [[true, "Aan"], [false, "Uit"]])
+	if _drie():
+		_kopje("Jij in het Arabisch")
+		_tekst("In het Arabisch is het woord 'jij' voor een jongen anders (anta) dan voor een meisje (anti). In het derde verhaal zet je kind zelf het streepje dat het verschil maakt, of niet. Hier kun je veranderen wat het spel zegt. Het blijft op dit toestel.")
+		for k: Array in [["anta", "Anta, tegen een jongen"], ["anti", "Anti, tegen een meisje"]]: _knop("jij_" + str(k[0]), str(k[1]), func() -> void:
+			Staat.kies_jij(k[0])
+			_vul(), Staat.jij() == k[0])
+		_tekst("Anta zeg je ook als je niet weet wie er staat. Dat zegt het spel dus zolang er niets gekozen is.")
 	_kopje("Bewaren")
 	_tekst("Het spel onthoudt op dit toestel waar je kind was. Zet het op het beginscherm van je telefoon of tablet, dan blijft dat ook zo als je een tijd niet speelt. Op een iPhone of iPad kan Safari het anders na een week wissen.")
 	_kopje("Opnieuw beginnen")
@@ -88,6 +96,8 @@ func _vul() -> void:
 	_tekst("Het streepje boven een letter heet fatha en is een korte a. Staat er een Alif achter, dan wordt hij lang: aa. Die aa klinkt in het Arabisch vaak lichter dan in het Nederlands, een beetje naar de è. Dat hoort zo.")
 	if _twee():
 		_tekst("Het krulletje boven een letter heet damma en is een korte oe. Staat er een Waaw achter, dan wordt hij lang. Een streepje onder een letter heet kasra en is een korte i; met Jaa erachter wordt dat een lange ie.")
+	if _drie():
+		_tekst("Een rondje boven een letter heet soekoen: daar hoor je alleen de letter zelf, zonder klinker erachter. Het vogeltje op Alif heet hamza: zo begint een woord met een a, een i of een oe.")
 	_tekst("Dit is een probeerversie. Alle stemmen komen uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd. Er kan dus een fout in zitten.")
 	var g: Dictionary = Staat.gegevens["geteld"]
 	if not g.is_empty():
@@ -106,11 +116,11 @@ func _vul() -> void:
 		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het rekent ook wel eens iets heel anders goed.")
 	_kopje("Wie er meedeed")
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New en Andika (SIL) en Nunito, alle drie OFL.")
-	_tekst("De stemmen van Stip, Baba, Rana%s: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0). Allemaal uit de computer. Wat ElevenLabs maakte is alleen voor niet-commercieel gebruik, en valt niet onder de GPL. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT)." % (", Nabil, Noera, Yara en de tuinman" if _twee() else " en Nabil"))
+	_tekst("De stemmen van Stip, Baba, Rana%s: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0)%s. Allemaal uit de computer. Wat ElevenLabs maakte is alleen voor niet-commercieel gebruik, en valt niet onder de GPL. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT)." % [", Nabil, Noera, Yara, de tuinman, de leeuw en de haan" if _drie() else ", Nabil, Noera, Yara en de tuinman" if _twee() else " en Nabil", "; de woorden, klanken en stukjes die in verhaal 3 nieuw zijn, en alle groeten behalve die van Baba, zijn van SILMA" if _drie() else ""])
 	_tekst("Luisterprogramma's hebben de uitspraak van het Arabisch nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
 
-const TEKEN := {"streepje": "Het streepje", "krul": "Het krulletje", "istreepje": "Het streepje eronder"}
+const TEKEN := {"streepje": "Het streepje", "krul": "Het krulletje", "istreepje": "Het streepje eronder", "rondje": "Het rondje", "vogeltje": "Het vogeltje"}
 static func _hoofdstukje(nr: int) -> String: return "Hoofdstukje %d" % nr if nr <= Staat.PER_VERHAAL else "Verhaal %d, hoofdstukje %d" % [Staat.verhaal(nr), (nr - 1) % Staat.PER_VERHAAL + 1]
 func _duur(s: int) -> String: return "%d %s en %d tellen" % [s / 60, "minuut" if s / 60 == 1 else "minuten", s % 60] if s > 0 else "nog geen keer helemaal"
 

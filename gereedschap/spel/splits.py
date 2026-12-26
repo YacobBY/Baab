@@ -1,26 +1,37 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Wat hoofdstukje 1 niet nodig heeft gaat uit index.pck, naar straks.pck en verhaal2.pck:   python3 splits.py <uitvoer van de export> [map van het spel]      (pagina.sh roept hem)
+"""Wat hoofdstukje 1 niet nodig heeft gaat uit index.pck, naar straks.pck, verhaal2.pck en verhaal3.pck:   python3 splits.py <uitvoer van de export> [map van het spel]      (pagina.sh roept hem)
 
 Zo blijft het eerste bezoek even kort, hoeveel hoofdstukjes er ook bij komen: een kind begint met index.pck. Staat het beginscherm er, dan komt straks.pck binnen (de rest van verhaal 1),
-en daarna verhaal2.pck (web/straks.js, kern/straks.gd). Wat er van straks is volgt vanzelf uit het spel, dus bij een nieuw hoofdstukje hoef je hier niets te doen:
+en daarna een pakket per verhaal (web/straks.js, kern/straks.gd). Wat er van straks is volgt vanzelf uit het spel, dus bij een nieuw hoofdstukje hoef je hier niets te doen:
   de scripts van hoofdstukje 2 en verder      in straks.json (in index.pck) staat welke in welk pakket zitten: het spel weet dan dat het erop moet wachten
   de zinnen met "vanaf" 2 of hoger            verhaal/zinnen.json
   het Arabisch dat hoofdstukje 1 niet zegt    alles wat niet bij de letters en het woord in EERST hoort. De namen van letters die een kind per ongeluk kan schrijven blijven
   de plekken, de dieren en de lagen geluid    van wat niet in EERST staat; scripts blijven, want die zijn klein en andere scripts noemen ze
   geluidjes                                   die geen enkel script of kaartje van het begin noemt
-In verhaal2.pck zit wat pas vanaf hoofdstukje 6 nodig is: wat hieronder in TWEEDE staat, de zinnen vanaf 6, de letters en woorden van verhaal 2 (TABEL in gereedschap/woorden/spel.py),
-en de geluidjes en vellen van dieren die niets van verhaal 1 noemt. Een script zit er alleen in als geen ander script zijn klasse bij naam noemt: anders laadt dat niet zonder.
+In verhaal2.pck zit wat pas vanaf hoofdstukje 6 nodig is, en in verhaal3.pck wat pas vanaf 11 nodig is: wat hieronder in VERHALEN staat, de zinnen vanaf dat hoofdstukje, de letters en
+woorden van dat verhaal (TABEL in gereedschap/woorden/spel.py), en de geluidjes en vellen van dieren die niets van eerder noemt. Een script zit er alleen in als geen script van eerder zijn
+klasse bij naam noemt: anders laadt dat niet zonder. Is er van een verhaal nog geen hoofdstukje, dan komt er geen pakket: wat van verhaal 3 is zit dan nergens in, en het spel is net zo
+groot als ervoor. Wat van verhaal 2 is blijft dan bij straks.
 Vergeet dit script iets, dan zit het in een eerder pakket: dat is alleen wat groter. Zet het iets in een later pakket dan het nodig is, dan merkt de proefspeler het:
-speel.mjs --adres "straks=nee" speelt hoofdstukje 1 zonder allebei, en "verhaal2=nee" verhaal 1 zonder het laatste. Is er niets voor straks, dan komt er geen straks.pck."""
+speel.mjs --adres "straks=nee" speelt hoofdstukje 1 zonder alle andere, "verhaal2=nee" verhaal 1 zonder de laatste twee, en "verhaal3=nee" verhaal 2 zonder het laatste. Is er niets voor
+straks, dan komt er geen straks.pck."""
 import hashlib, json, re, struct, sys
 from pathlib import Path
 
 EERST = {"plekken": {"kade"}, "dieren": {"konijn", "stip"}, "letters": {"baa", "alif"}, "woorden": {"baab"}}      # waar het beginscherm en hoofdstukje 1 het mee doen
-TWEEDE = {"plekken": {"heuvel", "tuin", "tuinhuis"}, "dieren": {"noera", "yara", "tuinman", "rana@handdoeken", "nabil@bankje", "nabil@pakje", "baba@verf"}, "vellen": ("bootjes2.", "figuren2.", "licht2.", "spul2."),
-          "scripts": ["kern/regie/tuin*.gd", "ui/tekenvlak_kind.gd", "ui/damp*", "ui/letterplant.gd", "ui/druppels.gd", "ui/kleintje.gd", "plekken/heuvel/*.gd", "plekken/tuin/*.gd", "plekken/tuinhuis/*.gd"]}      # alleen van verhaal 2
-TWEEDE_VANAF = 6
+VERHALEN = {      # wat alleen van een later verhaal is
+    2: {"plekken": {"heuvel", "tuin", "tuinhuis"}, "dieren": {"noera", "yara", "tuinman", "rana@handdoeken", "nabil@bankje", "nabil@pakje", "baba@verf"}, "vellen": ("bootjes2.", "figuren2.", "licht2.", "spul2."), "tweede": "2",
+        "stemmen": ("_zusjes", "_noera", "_yara", "_tuinman"), "geluid": ["tuin"], "namen": "",
+        "scripts": ["kern/regie/tuin*.gd", "ui/tekenvlak_kind.gd", "ui/damp*", "ui/letterplant.gd", "ui/druppels.gd", "ui/kleintje.gd", "plekken/heuvel/*.gd", "plekken/tuin/*.gd", "plekken/tuinhuis/*.gd"]},
+    3: {"plekken": {"grotetrap", "leeszaal", "markt"}, "dieren": {"leeuw", "haan", "nabil@kist", "nabil@kaartje", "rana@vol", "rana@zak", "baba@plank"}, "vellen": tuple(f"{v}{n}." for v in ("bootjes", "figuren", "licht", "spul") for n in "345"), "tweede": "3", "bestanden": ("plekken/werkplaats/avond.", "plekken/werkplaats/boven_avond.", "plekken/werkplaats/dingen3.", "plekken/dak/dingen3."),      # bestanden = wat er op een oude plek bij kwam; rana3 = houdingen die er in verhaal 3 bij kwamen
+        "stemmen": ("_leeuw", "_haan", "_vol_rana", "anaa_nabiel_nabil"), "geluid": ["trap", "leeszaal", "markt", "boek"], "namen": "ش",      # geluid = de bestanden in gereedschap/geluid; namen = letters die hier alleen langskomen
+        "scripts": ["kern/regie/boek.gd", "ui/boek*.gd", "ui/grootboek.gd", "kern/regie/tweewoorden.gd", "kern/regie/wijzerwerk.gd", "kern/regie/jij.gd", "kern/regie/uitdetas.gd", "plekken/werkplaats/bed.gd", "plekken/dak/daknacht.gd", "plekken/dak/torenraam.gd", "plekken/grotetrap/*.gd*", "plekken/leeszaal/*.gd*", "plekken/markt/*.gd*"]},
+}
+PER_VERHAAL = 5                                                   # zoveel hoofdstukjes heeft een verhaal (kern/staat.gd)
+PAKKETTEN = ["straks.pck"] + [f"verhaal{v}.pck" for v in VERHALEN]
 PAS_LATER = ["kern/regie/bordwerk.gd", "kern/regie/meekijkers.gd", "ui/toeter.gd", "ui/eigenbord.gd", "ui/tekenbord.gd", "plekken/dak/*.gd"]      # deze scripts zitten in index.pck, maar er loopt er geen in hoofdstukje 1
+GELUID_LATER = {"papier"}                                         # de balk noemt dit geluidje, maar pas als je je boekje hebt
 KOP, RIJ = 40 + 64, 32                                            # de kop van een pck (versie 3 en later) is 104 bytes; elk bestand begint op een veelvoud van 32
 
 def lees(pad):
@@ -50,62 +61,79 @@ def schrijf(pad, kop, bestanden):
 def hoofdstuk(naam):
     m = re.match(r"verhaal/hoofdstuk(\d+)[._]", naam)
     return int(m[1]) if m else 0
+def pakket_van(nr): return 0 if nr < 2 else 1 + (nr - 1) // PER_VERHAAL      # 2 tot en met 5 zitten in straks.pck (1), 6 tot en met 10 in verhaal2.pck (2), 11 en verder in verhaal3.pck (3)
 
 def wat_later_komt(spel):
-    """Een functie: in welk pakket hoort dit bestand (zoals het in spel/ heet)? 0 = index.pck, 1 = straks.pck, 2 = verhaal2.pck"""
+    """Een functie: in welk pakket hoort dit bestand (zoals het in spel/ heet)? 0 = index.pck, 1 = straks.pck, 2 = verhaal2.pck, 3 = verhaal3.pck"""
     kaart = lambda f: json.loads((spel / f).read_text())
     vanaf = {k: int(d.get("vanaf", 1)) for k, d in kaart("verhaal/zinnen.json")["zinnen"].items() if isinstance(d, dict)}
     klinkt = lambda p: kaart(f"plekken/{p}/plek.json").get("geluid", "")
     plekken = {p.name for p in (spel / "plekken").iterdir() if (p / "plek.json").exists()}
-    sfeer = {klinkt(p) for p in EERST["plekken"]}; sfeer_1 = {klinkt(p) for p in plekken - TWEEDE["plekken"]} | {"nacht"}
+    van_plek = {p: next((v for v, q in VERHALEN.items() if p in q["plekken"]), 0 if p in EERST["plekken"] else 1) for p in plekken}
+    sfeer = {}                                                   # een laag geluid hoort bij het eerste pakket met een plek waar hij klinkt
+    for p, nr in van_plek.items(): sfeer[klinkt(p)] = min(nr, sfeer.get(klinkt(p), 9))
+    sfeer["nacht"] = min(1, sfeer.get("nacht", 9))
+    van_sfeer = lambda n: sfeer.get(n, next((nr for p, nr in van_plek.items() if n.startswith(p + "_")), 2))      # markt_open: de markt, als hij open is
     # het Arabisch van het begin
     woorden = kaart("kern/woorden.json")["woorden"]
     van_woorden = lambda ws: {x for w in ws for x in {f"woord_{w}"} | {l["zegt"] for l in woorden[w]["letters"]} | {h["klank"] for h in woorden[w]["hokjes"]}}
     zegt = {f"klank_{l}" for l in EERST["letters"]} | {"naam_" + k.rsplit("_", 1)[0] for k in kaart("kern/letters.json")["letters"]} | van_woorden(EERST["woorden"])
-    # de scripts die alleen van verhaal 2 zijn. Noemt een ander script de klasse van een van hen, dan blijft die bij de rest
+    # de scripts die alleen van een later verhaal zijn. Noemt een script van eerder de klasse van een van hen, dan blijft die bij de rest
     kaal = lambda p: re.sub(r"#.*", "", p.read_text())
     gd = {p: p.relative_to(spel).as_posix() for p in spel.rglob("*.gd") if "tests" not in p.parts and ".godot" not in p.parts}
-    twee = {p for p, n in gd.items() if hoofdstuk(n) >= TWEEDE_VANAF or any(p in set(spel.glob(m)) for m in TWEEDE["scripts"])}
-    while True:
-        rest = "\n".join(kaal(p) for p in gd if p not in twee)
-        genoemd_ = {p for p in twee if (m := re.search(r"^class_name (\w+)", p.read_text(), re.M)) and re.search(rf"\b{m[1]}\b", rest)}
-        if not genoemd_: break
-        twee -= genoemd_
-    scripts_2 = {gd[p] for p in twee} | {p.relative_to(spel).as_posix() for m in TWEEDE["scripts"] for p in spel.glob(m) if p.suffix == ".gdshader"}
-    # de letters en woorden van verhaal 2, en wat die zeggen
+    van_script, laat = {}, set()                                 # {script: verhaal}; laat = alles van dit verhaal of van een later
+    for v in sorted(VERHALEN, reverse=True):
+        hier = {p for m in VERHALEN[v]["scripts"] for p in spel.glob(m)}
+        mijn = {p for p, n in gd.items() if p not in laat and (pakket_van(hoofdstuk(n)) == v or p in hier)}
+        while True:
+            rest = "\n".join(kaal(p) for p in gd if p not in mijn | laat)
+            genoemd_ = {p for p in mijn if (m := re.search(r"^class_name (\w+)", p.read_text(), re.M)) and re.search(rf"\b{m[1]}\b", rest)}
+            if not genoemd_: break
+            mijn -= genoemd_
+        van_script |= {gd[p]: v for p in mijn} | {p.relative_to(spel).as_posix(): v for p in hier if p.suffix == ".gdshader"}; laat |= mijn
+    # de letters en woorden van elk verhaal, en wat die zeggen
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "woorden")); import spel as tabel
-    ws = {n: {tabel.latijn(w) for r in tabel.TABEL if r[0][0] == n for w in r[3].split()} for n in "12"}
-    letters_2 = {tabel.wie(c) for r in tabel.TABEL if r[0][0] == "2" for c in r[1].split()}
-    een = van_woorden(ws["1"]) | {f"stuk_{l}{a}" for l in "bnr" for a in ("a", "aa")}      # de toeter van hoofdstukje 4
-    def arabisch_2(n): return n not in een and (n in van_woorden(ws["2"]) or n.startswith("stuk_") or n in {f"klank_{l}" for l in letters_2} or n.startswith("groet_") and n.endswith(("_zusjes", "_noera", "_yara", "_tuinman")))
-    tuin = Path(__file__).resolve().parents[1] / "geluid/tuin.py"      # daar staan de geluidjes van verhaal 2 in (een houding kan net zo heten: jojo)
-    geluid_2 = set(re.findall(r"^@\w+\(['\"](\w+)['\"]", tuin.read_text(), re.M)) if tuin.exists() else set()
-    # de geluidjes: wat het begin noemt, met zijn hele naam of met een stuk ervan ("letter_" + letter)
-    def wat_noemen(laat, ook):
-        t = "\n".join(p.read_text() for p in [*gd, *(q for e in ook for q in (spel / "plekken" / e).glob("*.json"))] if p not in laat)
+    ws = {v: {tabel.latijn(w) for r in tabel.TABEL if r[0][0] == str(v) for w in r[3].split()} | {tabel.id_van(tabel.latijn(r[1])) for r in tabel.SAMEN if r[0][0] == str(v)} for v in (1, *VERHALEN)}
+    letters = {v: {tabel.wie(c) for r in tabel.TABEL if r[0][0] == str(v) for c in r[1].split()} | {tabel.wie(c) for c in VERHALEN[v]["namen"]} for v in VERHALEN}
+    een = van_woorden(ws[1]) | {f"stuk_{l}{a}" for l in "bnr" for a in ("a", "aa")}      # de toeter van hoofdstukje 4
+    twee = "".join(woord["hokje"][0] for l, woord in kaart("kern/woorden.json")["letters"].items() if l in letters[2])      # en die van verhaal 2: elke letter die het kind dan kent, met alle drie de tekens
+    def arabisch(n):
+        if n in een: return 1
+        if n.startswith(("klank_", "naam_")): return next((v for v in VERHALEN if n.split("_", 1)[1] in letters[v]), 1)
+        for v in VERHALEN:
+            if n in van_woorden(ws[v]) or n.startswith("groet_") and n.endswith(VERHALEN[v]["stemmen"]): return v
+            if v == 2 and re.fullmatch(rf"stuk_(?:[bnr{twee}](?:aa?|ie?|(?:oe)+)|oeoe|ie)", n): return v
+        return max(VERHALEN) if n.startswith("stuk_") else 1
+    # de geluidjes van een verhaal staan in hun eigen bestand (een houding kan net zo heten: jojo)
+    geluid = {n: v for v in VERHALEN for f in VERHALEN[v]["geluid"] if (p := Path(__file__).resolve().parents[1] / f"geluid/{f}.py").exists() for n in re.findall(r"^@\w+\(['\"](\w+)['\"]", p.read_text(), re.M)}
+    # en de andere: wat het begin noemt, met zijn hele naam of met een stuk ervan ("letter_" + letter)
+    def wat_noemen(zonder, ook):
+        t = "\n".join(p.read_text() for p in [*gd, *(q for e in ook for q in (spel / "plekken" / e).glob("*.json"))] if p not in zonder)
         genoemd = set(re.findall(r'"([a-z_0-9@]+)"', t)); stukken = tuple(n for n in genoemd if n.endswith("_"))
         return lambda n: n in genoemd or re.sub(r"_\d+$", "", n) in genoemd or n.startswith(stukken)
-    laat = {p for m in PAS_LATER for p in spel.glob(m)} | {p for p, n in gd.items() if hoofdstuk(n) > 1} | twee
-    in_1, in_verhaal_1 = wat_noemen(laat, EERST["plekken"]), wat_noemen(twee, plekken - TWEEDE["plekken"])
+    scripts = lambda v: {p for p, n in gd.items() if van_script.get(n, 0) >= v}      # alles vanaf dit verhaal
+    noemt = [wat_noemen({p for m in PAS_LATER for p in spel.glob(m)} | {p for p, n in gd.items() if hoofdstuk(n) > 1} | scripts(2), EERST["plekken"])] + [
+        wat_noemen(scripts(v), {p for p, nr in van_plek.items() if nr < v}) for v in VERHALEN]
     def wanneer(n):
-        if hoofdstuk(n): return 0 if hoofdstuk(n) == 1 else 1 if hoofdstuk(n) < TWEEDE_VANAF else 2
-        if n.removesuffix("c").removesuffix(".remap").removesuffix("c") in scripts_2: return 2
-        if m := re.match(r"stem/nl/(.+?)(-\d+)?\.ogg", n): return sum(vanaf.get(m[1], 1) >= v for v in (2, TWEEDE_VANAF))
-        if m := re.match(r"stem/ar/(.+)\.ogg", n): return 0 if m[1] in zegt else 2 if arabisch_2(m[1]) else 1
-        if m := re.match(r"plekken/([^/]+)/(?!.*\.gd)", n): return 0 if m[1] in EERST["plekken"] or m[1] not in plekken else 2 if m[1] in TWEEDE["plekken"] else 1
-        if m := re.match(r"geluid/sfeer/(.+)\.ogg", n): return 0 if m[1] in sfeer else 1 if m[1] in sfeer_1 else 2
-        if m := re.match(r"geluid/letter_(.+)\.ogg", n): return 2 if m[1] in letters_2 else 0
-        if m := re.match(r"geluid/(.+?)(_\d+)?\.ogg", n): return 2 if m[1] in geluid_2 else 0 if in_1(m[1]) else 1 if in_verhaal_1(m[1]) else 2
+        if hoofdstuk(n): return pakket_van(hoofdstuk(n))
+        if v := van_script.get(n.removesuffix("c").removesuffix(".remap").removesuffix("c")): return v
+        if m := re.match(r"stem/nl/(.+?)(-\d+)?\.ogg", n): return pakket_van(vanaf.get(m[1], 1))
+        if m := re.match(r"stem/ar/(.+)\.ogg", n): return 0 if m[1] in zegt - {f"naam_{l}" for v in VERHALEN if v > 2 for l in letters[v]} else arabisch(m[1])
+        if v := next((v for v, q in VERHALEN.items() if n.startswith(q.get("bestanden", ()) or "/")), 0): return v
+        if m := re.match(r"plekken/([^/]+)/(?!.*\.gd)", n): return van_plek.get(m[1], 0)
+        if m := re.match(r"geluid/sfeer/(.+)\.ogg", n): return van_sfeer(m[1])
+        if m := re.match(r"geluid/letter_(.+)\.ogg", n): return next((v for v in VERHALEN if m[1] in letters[v]), 0)
+        if m := re.match(r"geluid/(.+?)(_\d+)?\.ogg", n): return geluid.get(m[1]) or int(m[1] in GELUID_LATER) or next((nr for nr, f in enumerate(noemt) if f(m[1])), 2)
         if m := re.match(r"beeld/(?:dieren|portretten)/([^/@.]+)(@\w+)?", n):
             if m[1] in EERST["dieren"]: return 0
-            return 2 if {m[1], m[1] + (m[2] or "")} & TWEEDE["dieren"] or m[1][-1] == "2" else 1      # rana2 = houdingen die er later bij kwamen
-        if n.startswith(tuple("beeld/" + v for v in TWEEDE["vellen"])): return 2
+            return next((v for v, q in VERHALEN.items() if {m[1], m[1] + (m[2] or "")} & q["dieren"] or m[1][-1] == q["tweede"]), 1)      # rana2 = houdingen die er later bij kwamen
+        if v := next((v for v, q in VERHALEN.items() if n.startswith(tuple("beeld/" + b for b in q["vellen"]))), 0): return v
         return int(n.startswith("beeld/figuren."))                 # losse stukjes van Baba, Rana en Nabil
     return wanneer
 
 def splits(uit, spel):
-    eerst, namen = uit / "index.pck", ["straks.pck", "verhaal2.pck"]
-    for n in namen: (uit / n).unlink(missing_ok=True)
+    eerst = uit / "index.pck"
+    for n in PAKKETTEN: (uit / n).unlink(missing_ok=True)
     kop, alles = lees(eerst)
     wanneer, van = wat_later_komt(spel), {}
     for naam, (inhoud, _) in alles.items():                      # wat Godot van een plaatje of een geluid maakte staat in .godot/imported; het .import-bestand zegt waar
@@ -113,17 +141,27 @@ def splits(uit, spel):
             for m in re.findall(rb'"res://(\.godot/imported/[^"]+)"', inhoud): van[m.decode()] = naam
     kaal = lambda n: van.get(n.removeprefix("res://"), n).removeprefix("res://")
     waar = {n: wanneer(kaal(n)) for n in alles}
-    nummers = [sorted({hoofdstuk(kaal(n)) for n, w in waar.items() if w == nr} - {0}) for nr in (1, 2)]
-    if not nummers[1]: waar = {n: min(w, 1) for n, w in waar.items()}; nummers.pop()      # van verhaal 2 is er nog geen hoofdstukje: dan geen pakket erbij
+    nummers = [sorted({hoofdstuk(kaal(n)) for n, w in waar.items() if w == nr} - {0}) for nr in range(1, len(PAKKETTEN) + 1)]
+    weg = {}                                                     # van een verhaal is er nog geen hoofdstukje: dan geen pakket erbij
+    while len(nummers) > 1 and not nummers[-1]:
+        nr = len(nummers); nummers.pop()
+        if nr > 2: weg |= {n: v for n, v in alles.items() if waar[n] == nr}
+        else: waar = {n: min(w, nr - 1) for n, w in waar.items()}
+    alles = {n: v for n, v in alles.items() if n not in weg}
+    if weg and (z := "verhaal/zinnen.json") in alles:            # de lijst met zinnen zit in het eerste pakket: zonder die van een verhaal dat er nog niet is
+        d = json.loads(alles[z][0]); d["zinnen"] = {k: q for k, q in d["zinnen"].items() if pakket_van(int(q.get("vanaf", 1))) <= len(nummers)}
+        alles[z] = (json.dumps(d, ensure_ascii=False, indent=0).encode(), alles[z][1])
     if not nummers[0]: return print("niets voor straks: alles zit in index.pck")
+    if not all(nummers): raise SystemExit(f"SPLITS FOUT: er is een verhaal overgeslagen: {nummers}")
     delen = [{n: v for n, v in alles.items() if waar[n] == nr} for nr in range(len(nummers) + 1)]
     delen[0]["straks.json"] = (json.dumps({"pakketten": nummers}).encode(), 0)
-    for pad, deel in zip([eerst, *(uit / n for n in namen)], delen): schrijf(pad, kop, deel)
+    for pad, deel in zip([eerst, *(uit / n for n in PAKKETTEN)], delen): schrijf(pad, kop, deel)
     samen = {}
-    for pad, _ in zip([eerst, *(uit / n for n in namen)], delen): samen |= lees(pad)[1]
+    for pad, _ in zip([eerst, *(uit / n for n in PAKKETTEN)], delen): samen |= lees(pad)[1]
     if samen != {**alles, "straks.json": delen[0]["straks.json"]}: raise SystemExit("SPLITS FOUT: er raakte iets kwijt")
     maat = lambda pad: f"{pad.stat().st_size / 1e6:.2f} MB"
-    print(f"index.pck {maat(eerst)} in {len(delen[0])} bestanden" + "".join(f", {n} {maat(uit / n)} in {len(d)} (hoofdstukje {', '.join(map(str, h))})" for n, d, h in zip(namen, delen[1:], nummers)))
+    print(f"index.pck {maat(eerst)} in {len(delen[0])} bestanden" + "".join(f", {n} {maat(uit / n)} in {len(d)} (hoofdstukje {', '.join(map(str, h))})" for n, d, h in zip(PAKKETTEN, delen[1:], nummers)))
+    if weg: print(f"  nog niet erin, want het verhaal is er nog niet: {len(weg)} bestanden, {sum(len(v[0]) for v in weg.values()) / 1e6:.2f} MB: " + ", ".join(sorted({"/".join(kaal(n).split("/")[:2 if not kaal(n).startswith("beeld") else 3]) for n in weg})))
 
 if __name__ == "__main__":
     splits(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parents[2] / "spel")

@@ -65,7 +65,7 @@ func test_staplekken() -> void:
 	var l: Node2D = w.dier("speler")
 	var m: Node2D = w.dier("maatje")
 	for naam: String in Platen.plek("werkplaats")["staan"]:
-		if naam == "rana_trap": continue                                        # boven aan de leuning: daar loopt ze niet vanzelf heen
+		if naam in ["rana_trap", "rana_mand"]: continue                         # boven aan de leuning, en in haar mand: daar loopt ze niet vanzelf heen
 		var hier: Vector2 = w.staplek(naam)
 		waar(w.vrij(hier), naam + " is vrij")
 		waar(await w.loop("speler", naam), naam + " is te belopen")
@@ -118,7 +118,7 @@ func test_borden() -> void:
 	var volgorde: Array = Platen.plek("werkplaats")["dingen"].map(func(d: Dictionary) -> String: return d["id"])
 	for sleutel: String in punten["borden"]:
 		var b: Dictionary = punten["borden"][sleutel]
-		var id := "fornuisbord" if sleutel == "fornuis" else sleutel.replace("wand_", "wandbord_")
+		var id: String = {"fornuis": "fornuisbord", "bed": "bedbord"}.get(sleutel, sleutel.replace("wand_", "wandbord_"))
 		var plaat := Platen.ding("werkplaats", id)
 		var hoek := _hoek(id, plaat)
 		var img := _beeld(plaat)
@@ -128,7 +128,7 @@ func test_borden() -> void:
 			for y in range(-int(b["hoog"] / 2), int(b["hoog"] / 2)):
 				var px := (_v(b["midden"]) + Vector2(x, y + x * b["helling"])).floor()
 				kleuren[img.get_pixelv(Vector2i(px - hoek))] = true
-				for ander: String in volgorde.slice(volgorde.find(id) + 1): if ander != "glans_stof" and _raakt(ander, px): ervoor[ander] = true
+				for ander: String in volgorde.slice(volgorde.find(id) + 1): if not ander in ["glans_stof", "bedbord"] and _ding(ander)["beeld"][0] != "niets" and (id != "bedbord" or not ander.begins_with("wandbord_")) and _raakt(ander, px): ervoor[ander] = true
 		gelijk(kleuren.size(), 1, "kleuren op het lege " + id)
 		waar(kleuren.keys()[0].get_luminance() < 0.4, id + " is donker")
 		gelijk(ervoor.keys(), [], "wat er voor %s hangt" % id)

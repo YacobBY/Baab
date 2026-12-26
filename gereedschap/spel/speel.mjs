@@ -108,7 +108,7 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
     async schrijf(s) {
       if (!s.knoppen.pen_van) { await wacht(100); return; }
       let van = midden(s.knoppen.pen_van), naar = midden(s.knoppen.pen_naar);
-      const stip = ver(van, naar) < 10, sleutel = `${s.v.stap} ${s.wat} ${stip ? 'stip' : 'romp'}`;
+      const stip = ver(van, naar) < 10 && !s.knoppen.pen_1, sleutel = `${s.v.stap} ${s.wat} ${stip ? 'stip' : 'romp'}`;
       if (mis && !eerst.has(sleutel)) {
         eerst.add(sleutel);
         const romp = halen.flat();

@@ -5,17 +5,20 @@ extends Proef
 
 const LETTERS := ["alif_los", "alif_eind", "baa_los", "baa_begin", "noen_los", "noen_begin", "raa_los", "streepje_boven", "taa_los", "thaa_los", "zaaj_los", "taa_begin", "thaa_begin", "jaa_begin",
 	"baa_midden", "noen_midden", "taa_midden", "thaa_midden", "jaa_midden", "raa_eind", "waaw_los", "waaw_eind", "daal_los", "daal_eind", "dhaal_los", "jaa_los", "jaa_eind", "krul_boven", "istreepje_onder"]
+## De letters van verhaal 3 kent het kind hier nog niet: die staan in test_schrijver_3.gd.
+const LATER := ["kaaf", "laam", "laamalif", "miem", "sien"]
 ## Vormen die in dit spel (nog) geen letter zijn, uit de hand getekend: ajn, sien, saad, miem, haa; een zeven, een kruis en een plus.
 const VREEMD := ["75,90 35,95 25,65 60,50 | 15,20 10,-30 50,-55 90,-45", "150,55 140,10 125,50 | 112,10 98,50 | 95,-10 50,-35 8,-10 8,30", "90,20 130,60 165,40 150,5 90,5 | 85,25 | 80,-30 45,-38 8,-10 8,30",
 	"60,40 40,62 18,42 40,22 60,40 | 40,22 18,15 12,-60", "50,80 90,40 50,5 12,35 50,80", "10,120 80,120 | 30,0", "0,100 | 100,0 / 0,0 | 100,100", "50,100 | 50,0 / 0,50 | 100,50"]
 
 func _deel(goed: int, van: int) -> float: return 100.0 * goed / maxi(van, 1)
+static func _oordeel(teken: String, lijnen: Array) -> Dictionary: return Schrijver.oordeel(teken, lijnen, Transform2D(), [], LATER)
 func _broer(a: String, b: String) -> bool: return Schrijver.familie(a) == Schrijver.familie(b) and a != b
 
 # ------------------------------------------------------------------ de streken
 
 func test_wat_verhaal_1_en_2_nodig_hebben() -> void:
-	gelijk(Schrijver.tekens().size(), LETTERS.size(), "aantal")
+	gelijk(Schrijver.tekens().filter(func(t: String) -> bool: return t in LETTERS).size(), LETTERS.size(), "aantal")
 	for t: String in LETTERS: waar(Schrijver.bron().has(t), "geen streken voor " + t)
 	for q: Array in [["alif_los", 0, ""], ["raa_los", 0, ""], ["baa_los", 1, "onder"], ["noen_los", 1, "boven"], ["taa_los", 2, "boven"], ["thaa_los", 3, "boven"], ["zaaj_los", 1, "boven"], ["baa_begin", 1, "onder"], ["noen_begin", 1, "boven"], ["jaa_begin", 2, "onder"],
 			["baa_midden", 1, "onder"], ["noen_midden", 1, "boven"], ["taa_midden", 2, "boven"], ["jaa_midden", 2, "onder"], ["raa_eind", 0, ""], ["waaw_los", 0, ""], ["waaw_eind", 0, ""], ["daal_los", 0, ""], ["daal_eind", 0, ""], ["dhaal_los", 1, "boven"], ["jaa_los", 2, "onder"], ["jaa_eind", 2, "onder"]]:
@@ -62,7 +65,7 @@ func test_een_kinderhand_wordt_goedgekeurd() -> void:
 	var mis := ""
 	for t: String in LETTERS: for soort: String in ["", ""] + KinderHand.SOORTEN: for i in 3:
 		van += 1
-		var u := Schrijver.oordeel(t, h.teken(t, soort))
+		var u := _oordeel(t, h.teken(t, soort))
 		if u["soort"] == "goed": goed += 1
 		else: mis += " %s(%s: %s %s)" % [t, soort, u["soort"], u["letter"]]
 	print("      een kinderhand: %.1f %% van %d goedgekeurd" % [_deel(goed, van), van])
@@ -73,7 +76,7 @@ func test_een_slordige_hand_ook() -> void:
 	var h := KinderHand.new(12)
 	h.slof = 1.5
 	var goed := 0
-	for t: String in LETTERS: for i in 12: goed += int(Schrijver.oordeel(t, h.teken(t))["soort"] == "goed")
+	for t: String in LETTERS: for i in 12: goed += int(_oordeel(t, h.teken(t))["soort"] == "goed")
 	waar(_deel(goed, LETTERS.size() * 12) >= 83.0, "slordige goedgekeurd: %.1f %%" % _deel(goed, LETTERS.size() * 12))
 
 ## Zelfde romp, andere puntjes: dat is een andere letter, en het oordeel weet welke. Gemeten, over drie lotingen van 392: 0 % goedgekeurd, 97 tot 99 % herkend.
@@ -83,7 +86,7 @@ func test_een_broertje_is_een_ander() -> void:
 	var herkend := 0
 	var van := 0
 	for t: String in LETTERS: for b: String in LETTERS: if _broer(t, b): for i in 9:
-		var u := Schrijver.oordeel(t, h.teken(b))
+		var u := _oordeel(t, h.teken(b))
 		van += 1
 		goed += int(u["soort"] == "goed")
 		herkend += int(u["soort"] == "ander" and u["letter"] == Schrijver.letter(b))
@@ -102,10 +105,10 @@ func test_een_heel_andere_letter_nooit() -> void:
 			if Schrijver.letter(t) == Schrijver.letter(b) or _broer(t, b) or Schrijver.vorm(t) != Schrijver.vorm(b): continue
 			for i in 6:
 				van += 1
-				if Schrijver.oordeel(t, h.teken(b))["soort"] == "goed": fout_ += " %s als %s" % [b, t]
+				if _oordeel(t, h.teken(b))["soort"] == "goed": fout_ += " %s als %s" % [b, t]
 		for v: String in VREEMD: for i in 2:
 			van += 1
-			if Schrijver.oordeel(t, h.hand(Schrijver.lees(v), Schrijver.puntjes(t)))["soort"] == "goed": fout_ += " %s als %s" % [v.left(12), t]
+			if _oordeel(t, h.hand(Schrijver.lees(v), Schrijver.puntjes(t)))["soort"] == "goed": fout_ += " %s als %s" % [v.left(12), t]
 	print("      een heel andere letter: %d van %d goedgekeurd:%s" % [fout_.count(" als "), van, fout_])
 	for teken_: String in ["baa_los", "alif_los"]: waar(not fout_.contains("als " + teken_), "een heel andere letter als %s goedgekeurd:%s" % [teken_, fout_])
 	waar(fout_.count(" als ") * 100 <= van, "een heel andere letter: hoogstens een op de honderd, het zijn er %d van %d:%s" % [fout_.count(" als "), van, fout_])
@@ -113,20 +116,20 @@ func test_een_heel_andere_letter_nooit() -> void:
 ## Gekrabbel en een halve letter. Gemeten: 0 van 882, en 4 van 252.
 func test_gekrabbel_en_een_halve_letter() -> void:
 	var h := KinderHand.new(15)
-	for i in 60: waar(Schrijver.oordeel(LETTERS[i % LETTERS.size()], h.krabbel())["soort"] != "goed", "gekrabbel %d" % i)
+	for i in 60: waar(_oordeel(LETTERS[i % LETTERS.size()], h.krabbel())["soort"] != "goed", "gekrabbel %d" % i)
 	var stuk := 0
 	var heel := 0
 	for t: String in ["baa_los", "noen_los", "taa_los"]: for i in 20:
-		var u := Schrijver.oordeel(t, h.half(t))
+		var u := _oordeel(t, h.half(t))
 		heel += int(u["soort"] == "goed")
 		stuk += int(u["soort"] == "stuk")
 	waar(heel <= 2 and stuk >= 45, "van 60 halve letters zijn er %d goedgekeurd, en van %d weet hij wat er mist" % [heel, stuk])
 	var l := Schrijver.romp("baa_los")[0]
-	var u := Schrijver.oordeel("baa_los", [l.slice(0, l.size() * 2 / 3)])
+	var u := _oordeel("baa_los", [l.slice(0, l.size() * 2 / 3)])
 	gelijk(u["soort"], "stuk", "twee derde van Baa")
 	if u["soort"] == "stuk": waar(Schrijver.kader(u["mist"]).get_center().distance_to(Schrijver.kader([l.slice(l.size() * 2 / 3)]).get_center()) < 15.0, "het goede stuk gloeit")
-	gelijk(Schrijver.oordeel("baa_los", [])["soort"], "leeg", "niets")
-	gelijk(Schrijver.oordeel("baa_los", [PackedVector2Array([Vector2(3, 3)])])["soort"], "leeg", "een tik")
+	gelijk(_oordeel("baa_los", [])["soort"], "leeg", "niets")
+	gelijk(_oordeel("baa_los", [PackedVector2Array([Vector2(3, 3)])])["soort"], "leeg", "een tik")
 
 # ------------------------------------------------------------------ de puntjes
 
@@ -138,7 +141,7 @@ func test_de_tabel() -> void:
 		for i in 6:
 			var y: float = k.end.y + 34.0 if i in [0, 3] else k.position.y - 24.0
 			var p: Array = [[Vector2(m, y)], [Vector2(m, y)], [Vector2(m + 14, y), Vector2(m - 14, y)], [Vector2(m + 14, y), Vector2(m - 14, y)], [Vector2(m + 14, y), Vector2(m - 14, y), Vector2(m, y - 24)], []][i]
-			var u := Schrijver.oordeel(rij[0], Schrijver.romp(rij[0]) + p.map(func(q: Vector2) -> PackedVector2Array: return PackedVector2Array([q])))
+			var u := _oordeel(rij[0], Schrijver.romp(rij[0]) + p.map(func(q: Vector2) -> PackedVector2Array: return PackedVector2Array([q])))
 			var kreeg: String = u["letter"] if u["soort"] in ["goed", "ander"] else u["soort"]
 			gelijk(kreeg, rij[i + 1], "%s met %s" % [rij[0], ["een onder", "een boven", "twee boven", "twee onder", "drie boven", "geen"][i]])
 			gelijk(u["soort"] == "goed", rij[i + 1] == Schrijver.letter(rij[0]), "alleen de gevraagde letter is goed")
@@ -151,7 +154,7 @@ func test_puntjes_tellen() -> void:
 		gelijk(Schrijver.splits("baa_los", Schrijver.romp("baa_los") + q[1])["puntjes"].size(), q[2], q[0])
 	var pijl := PackedVector2Array([Schrijver.romp("baa_los")[0][0] + Vector2(9, -14)])
 	gelijk(Schrijver.splits("baa_los", [pijl] + Schrijver.romp("baa_los"))["puntjes"].size(), 0, "eerst even op de pijl tikken is geen puntje")
-	for x: float in [30.0, 100.0, 170.0]: gelijk(Schrijver.oordeel("baa_los", Schrijver.romp("baa_los") + [PackedVector2Array([Vector2(x, 34)])])["soort"], "goed", "overal eronder is goed: %d" % x)
+	for x: float in [30.0, 100.0, 170.0]: gelijk(_oordeel("baa_los", Schrijver.romp("baa_los") + [PackedVector2Array([Vector2(x, 34)])])["soort"], "goed", "overal eronder is goed: %d" % x)
 
 # ------------------------------------------------------------------ het vlak
 

@@ -55,7 +55,7 @@ func test_leesbaar_op_een_klein_bord() -> void:
 		waar(not Opschrift._past(woord, 90, 60)["klein"], woord + " komt op een groot bord uit het lettertype")
 		o.free()
 	for woord: String in ["maa'", "kitaab", "naafidha", "qaarib", "doekkaan", "sarier", "bahr", "nahr", "choebz"]:
-		waar(Opschrift._past(woord, 44, 20)["maat"] >= 18, "%s is op een bord van 44 bij 20 groot genoeg: %s" % [woord, Opschrift._past(woord, 44, 20)])
+		waar(Opschrift._past(woord, 44, 20, true)["maat"] >= 18, "%s is op een bord van 44 bij 20 groot genoeg: %s" % [woord, Opschrift._past(woord, 44, 20, true)])
 
 ## Alle borden met een woord die in een plek hangen: [plek, bord, woord].
 func _alle_borden() -> Array:
@@ -80,7 +80,7 @@ func test_geen_letter_valt_uit_elkaar() -> void:
 func test_geen_letter_verliest_een_tand() -> void:
 	for q: Array in _alle_borden():
 		var bord: Dictionary = Platen.punten(q[0])["borden"][q[1]]
-		var h := Opschrift._past(q[2], int(bord["breed"]), int(bord["hoog"]))
+		var h := Opschrift._past(q[2], int(bord["breed"]), int(bord["hoog"]), bord.get("wek", false))
 		if h["klein"]: continue
 		var s := Schrift.woord(q[2])
 		var ls: Array = Woorden.woord(q[2])["letters"]
@@ -104,6 +104,25 @@ const BAAB_DOF := 284784794
 const BAAB_GOUD := 1460993575
 const STAD_DOF := 3996604335
 const STAD_GOUD := 3860003307
+
+## Het boek en het bed op de wand van Baba leest het kind pas in verhaal 3, en daar op een ander bord. De wand zelf blijft zoals hij was, ook nu die twee leeswoorden zijn.
+func test_de_wand_blijft_zoals_hij_was() -> void:
+	for wand: String in ["wand_1", "wand_6"]:
+		var bord: Dictionary = Platen.punten("werkplaats")["borden"][wand]
+		var w := Woorden.woord(bord["woord"])
+		waar(w["leesbaar"], "%s is een leeswoord geworden" % bord["woord"])
+		var hoe := []
+		for lees: bool in [true, false]:
+			w["leesbaar"] = lees
+			for stand: String in ["dof", "goud"]:
+				Opschrift._kas.clear()
+				var o := Opschrift.maak(bord["woord"], bord if lees else bord.merged({"wek": false}, true))
+				hoe.append(Opschrift._beeld(o.woord, bord["breed"], bord["hoog"], bord["helling"], o.letters.map(func(_l: String) -> String: return stand), lees).get_image().get_data())
+				hoe.append(o.lichtjes())
+				o.free()
+		w["leesbaar"] = true
+		Opschrift._kas.clear()
+		gelijk(hoe.slice(0, 4), hoe.slice(4), "%s ziet er precies zo uit als toen het nog geen leeswoord was" % wand)
 
 func test_een_losse_letter() -> void:
 	var o := _bord("raa", [24, 24])

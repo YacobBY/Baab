@@ -20,6 +20,7 @@ const TUSSEN_S := 0.4                  ## ... en tussen twee stukjes van een gef
 const EERST_S := 1.5                   ## s: zo lang wacht een ding dat fluistert hoogstens tot het klaar is met het grapje van de tik ...
 const UITPUF_S := 0.35                 ## ... en dan nog even: het laatste geluidje daarvan klinkt dan nog
 const PRAAT_ZO: Array[String] = ["", "achter_om", "leest"]      ## staat hij zo, dan gaat zijn mond als hij praat, en daarna staat hij weer zo
+const PRAAT_OOK := "_praat"             ## ... en heeft hij een houding `schrijft_praatA` en `B`, dan gaat zijn mond ook terwijl hij schrijft
 const DRIE: Array[String] = ["rana", "noera", "yara"]      ## wie er naar voren stapt als ze bij elkaar staan ...
 const NAAR_VOREN := Vector2(3.0, 3.0)  ## ... zo ver (voxels: zes kunstpixels naar je toe) ...
 const TERUG_S := 0.5                   ## ... en zoveel tellen nadat ze klaar is staat ze weer op haar plek
@@ -30,6 +31,8 @@ const GEBAAR := {
 	"ahlan_wasahlan": ["blij", "buig"], "anaa_noeraa": ["blij", "wuif"], "anaa_jaaraa": ["blij", "juich"],
 	"man_hoewa": ["denkt", "kijk"], "hoewa_nabiel": ["blij", "juich"], "man_antoem": ["schrik", "schrik"], "nahnoe_hoenaa": ["blij", "juich"],
 	"sabaahoe_l_chajr": ["blij", "wuif"], "toesbihoena_alaa_chajr": ["blij", "wuif"], "wa_antoem_bichajr": ["blij", "wuif"],
+	"man_anta": ["denkt", "kijk"], "man_anti": ["denkt", "kijk"], "salaam": ["blij", "wuif"], "anaa_asad": ["blij", "buig"], "anaa_nabiel": ["blij", "buig"],
+	"jaa_naas": ["blij", "kraai"], "anaa_diek": ["blij", "kraai"], "tamr": ["blij", "kraai"], "wasamak": ["blij", "kraai"],
 }
 
 var r: Regie
@@ -108,13 +111,16 @@ func mond(ja: bool) -> void:
 	if ja and d.houding in PRAAT_ZO:
 		_stond[_nu] = d.houding
 		d.houding = "praat"
-	elif not ja and d.houding == "praat":
+	elif ja and d.heeft(d.houding + PRAAT_OOK + "A"):    # wie dat kan praat ook terwijl hij wijst of schrijft (de leeuw)
+		_stond[_nu] = d.houding
+		d.houding += PRAAT_OOK
+	elif not ja and (d.houding == "praat" or d.houding.ends_with(PRAAT_OOK)):
 		d.houding = _stond.get(_nu, "")
 		_stond.erase(_nu)
 	if _wipt != null: _wipt.kill()
 	_wipt = null
 	d.offset_lucht = Vector2.ZERO
-	if not ja or d.houding == "praat" or d.loopt() or Hoofd.rust: return
+	if not ja or d.houding == "praat" or d.houding.ends_with(PRAAT_OOK) or not d.mag_wippen() or d.loopt() or Hoofd.rust: return
 	_wipt = d.create_tween().set_loops()
 	for y: float in [-1.0, 0.0]:
 		_wipt.tween_property(d, "offset_lucht", Vector2(0.0, y), 0.02)
@@ -170,10 +176,11 @@ func _groet(wie: String, welke: String, id: String, b: int) -> void:
 	if b == r._beurt: _gebaart = -1
 	if las and is_instance_valid(d) and d.houding == "achter_om": d.houding = "leest"
 
-## De opname van een groet; een eigen stem van dit dier gaat voor. "" = er is er nog geen: dan staat hij alleen in de ballon.
+## De opname van een groet; een eigen stem van dit dier gaat voor, en hoe hij er nu bij zit nog eerder: rana@vol zegt groet_anaa_hoenaa_vol_rana, met haar mond vol dadels.
+## "" = er is er nog geen: dan staat hij alleen in de ballon.
 func opname(welke: String, wie: String) -> String:
 	var zelf := wie.get_slice("@", 0)
-	for id: String in ["ar/groet_%s_%s" % [welke, zelf]] + (["ar/groet_%s_zusjes" % welke] if zelf in Reis.SAMEN["zusjes"] else []) + ["ar/groet_" + welke]: if is_er.call(id): return id
+	for id: String in (["ar/groet_%s_%s_%s" % [welke, wie.get_slice("@", 1), zelf]] if "@" in wie else []) + ["ar/groet_%s_%s" % [welke, zelf]] + (["ar/groet_%s_zusjes" % welke] if zelf in Reis.SAMEN["zusjes"] else []) + ["ar/groet_" + welke]: if is_er.call(id): return id
 	return ""
 
 func _gebaar(wie: String, wat: String) -> void:

@@ -154,7 +154,8 @@ static func vooruit(plekken_: Array, dieren_: Array = [], nacht := false) -> Arr
 		for soort: String in ["dieren", "portretten"]: uit.append(func(bij: Control) -> void: toon.call(bij, Platen._textuur("res://beeld/%s/%s.png" % [soort, d])))
 		uit.append(func(_bij: Control) -> void: if Platen._textuur("res://beeld/dieren/%s.png" % d) != null: tikbaar.call(Platen._textuur("res://beeld/dieren/%s.png" % d)))
 	var laatste: int = Staat.verhaal(Hoofd.klaar_voor) * Staat.PER_VERHAAL
-	for l: String in Staat.BEGIN[laatste]["thuis"]: uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak(l, Slot.hoog(bij.size.x, Staat.verhaal(Hoofd.klaar_voor)))))      # aan het eind zwaaien ze allemaal
+	var in_je_boekje: Array = Staat.BEGIN[laatste - Staat.PER_VERHAAL + 1]["thuis"] if Staat.verhaal(Hoofd.klaar_voor) > 2 else []
+	for l: String in Staat.BEGIN[laatste]["thuis"]: if not l in in_je_boekje: uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak(l, Slot.hoog(bij.size.x, Staat.verhaal(Hoofd.klaar_voor)))))      # aan het eind zwaaien ze allemaal; vanaf verhaal 3 alleen die van dit verhaal
 	uit.append(func(bij: Control) -> void:
 		if bij.has_meta("tijdens_het_verhaal"): return       # het kind loopt er al rond
 		var w := Hoofd._maak("wereld")
@@ -264,6 +265,12 @@ func weg(id: String) -> void:
 		return
 	dieren[id] = _kaal(id)
 	if r.op_plek(): r.wereld.haal_weg(id)
+
+## Vliegt in een sprong het beeld uit, en is weg tot r.zet() zegt waar hij is: r.vliegt("haan"). `naar` = zo ver van zijn plek, in kunstpixels.
+func vliegt(id: String, naar_ := Vector2(120, -330), s := 0.8) -> void:
+	if not dieren.has(id) or dieren[id].get("plek", "") != plek: return
+	dieren[id] = _kaal(id)
+	if r.op_plek(): await r.wereld.vlieg_weg(id, naar_, s)
 
 ## Loopt naar een staplek. Heet een uitgang zo, dan loopt hij daardoor het beeld uit, en is hij weg tot r.zet() zegt waar hij is.
 func loopt(id: String, waarheen: String) -> void:

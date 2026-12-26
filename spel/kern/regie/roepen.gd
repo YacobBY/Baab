@@ -43,6 +43,8 @@ var _groot := ""                       ## deze letter van de tas staat nu groot 
 var _hier := Vector2.INF               ## ... met zijn midden hier op het scherm, ook als het toneel onder hem schuift
 var _rijen := 0.0                      ## en zoveel kunstpixels schuift het toneel daarvoor omhoog, zolang dit rijtje duurt (een tablet)
 var _lok_nr := 0
+var waar_groot := Callable()           ## f(figuur) -> Vector2: een ander zegt waar de grote letter van je tas staat. Het grote boek: in zijn lege lijst (kern/regie/boek.gd)
+var ook_wakker := Callable()           ## f(letter): er ligt nog iets waar deze letter wakker wordt, dat geen bord van de plek is: de bladzijde van het boek
 
 func _init(regie: Regie) -> void: r = regie
 
@@ -73,8 +75,9 @@ func _schoon(boten := false) -> void:
 	_plek = _waar()
 
 ## Er begint een nieuw rijtje. Wat het verhaal net zei is de vraag: die staat er bij elke letter weer, ook als het kind intussen iets anders hoorde. Is de ballon leeg, dan vroeg niemand iets.
+## Een kind dat stil blijft schrijft per rijtje een letter. Vanaf verhaal 3 is alles wat het in een hoofdstukje wakker roept samen een rijtje.
 func _rijtje() -> void:
-	_schreef = false
+	if Staat.verhaal(r.nummer) < 3: _schreef = false
 	_vraag = r.gevraagd.duplicate() if not r.paneel._gezegd.is_empty() else []
 
 func _toon_vraag() -> void:
@@ -305,6 +308,7 @@ func _wek_een(l: String, net_geschreven: bool) -> void:
 func maak_wakker(letter: String) -> void:
 	if not r.op_plek(): return
 	onthoud(letter)
+	if ook_wakker.is_valid(): ook_wakker.call(letter)
 	var slaapt := []
 	for o: Opschrift in r.borden(): if not o.zelf:
 		for i: int in o.waar(letter):
@@ -445,6 +449,7 @@ func _boven_het_vlak(f: LetterFiguur) -> Vector2:
 ## Anders vlak boven je tas, waar hij de minste borden bedekt en niemand half verstopt. Staan jullie net te laag, dan schuift het toneel op een tablet zover omhoog dat hij onder jullie
 ## voeten past; van de borden en de dieren gaat er dan niets uit beeld. Is er boven hem weinig plaats, dan stuitert hij minder hoog.
 func _onderin(f: LetterFiguur) -> Vector2:
+	if waar_groot.is_valid(): return waar_groot.call(f)
 	var om := f.ruimte()
 	var v := r.wereld.veilig()
 	var w := r.wereld

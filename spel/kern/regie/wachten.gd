@@ -131,7 +131,7 @@ func doe(lijst: Array) -> void:
 		hervat = false                                       # wat er nu gebeurt zegt zelf wel waar het verhaal was
 		r.stap(t.naam)
 		await _speel(t)
-		if r.op_plek(): r.wereld.kijk_omhoog(false)          # schreef het kind in de lucht, dan zie je nu weer wie er staat
+		if r.op_plek() and not r.wereld.blijft_omhoog: r.wereld.kijk_omhoog(false)          # schreef het kind in de lucht, dan zie je nu weer wie er staat
 		if not r.gestopt: r.af(t.naam)
 
 func _speel(t: Taak) -> void:

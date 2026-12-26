@@ -39,7 +39,7 @@ async function laden() {
     for (let i = 0; i < 40 && !spel.regels.some((q) => q.startsWith('[proef] titel ms=')); i++) await wacht(50);
     r.rekent.push(rekent(processen(profiel, 'renderer')));
     r.titel.push(+/ms=(\d+)/.exec(spel.regels.find((q) => q.startsWith('[proef] titel ms=')))[1]);
-    r.mb.push(await spel.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => !/(straks|verhaal2)\.pck/.test(e.name)).reduce((n, e) => n + e.transferSize, 0) / 1e6));
+    r.mb.push(await spel.page.evaluate(() => performance.getEntriesByType('resource').filter((e) => !/(straks|verhaal\d)\.pck/.test(e.name)).reduce((n, e) => n + e.transferSize, 0) / 1e6));
     const van = await nu(spel);
     await spel.tik(op((await spel.stand()).knoppen.deur));
     await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt && s.verhaal?.stap, 60000, 'het kind is binnen');

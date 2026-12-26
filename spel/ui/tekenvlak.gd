@@ -23,7 +23,7 @@ extends Control
 
 signal klaar(uit: Dictionary)
 signal raak()                          ## hij is het: nu wordt hij goud, en straks komt `klaar`
-signal romp_af()                       ## de romp staat er, en er hoort nog een lichtje bij
+signal romp_af()                       ## de romp staat er, en er hoort nog een lichtje bij, of (bij Kaaf) zijn krul of zijn arm
 signal lichtje_geland(nr: int)         ## een lichtje kwam aanvliegen en landde; het eerste is 0
 signal niets()                         ## het kind tikte in de gleuf, of begon ergens anders dan bij de pijl: er liep geen licht mee
 signal andere(soort: String, letter: String)      ## het kind schreef iets anders: "bekend" (een letter uit `kent`), "later" (een letter van later), "zoekt" (zo'n letter bestaat niet)
@@ -62,6 +62,7 @@ const ZOEKT_NA := [0.75, 1.9]          ## s: zo lang vliegt een lichtje dat komt
 const MINDER := {"hoofd": "pijlen", "pijlen": "gleuf", "gleuf": "gleuf"}      ## een trede terug
 const TOON := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]      ## halve tonen: zo klimt het wijsje mee
 const TREE := 44.0                     ## eenheden lijn per toon
+const VOGEL_TIK := 5.0                 ## letterhonderdsten: korter dan dit is een streek van het vogeltje maar een tikje
 const HAAL := 110.0                    ## en met de kwast: zo vaak hoor je hem weer over het hout strijken
 const GLOED := 31                      ## kunstpixels: zo ver om de letter heen valt zijn licht nog
 
@@ -73,7 +74,8 @@ const BREED_OP_DE_LIJN := 174.0
 const LETTER := preload("res://ui/tekenvlak.gdshader")
 const VELD := preload("res://ui/tekenvlak_veld.gdshader")
 const VERF := preload("res://ui/tekenvlak_verf.gdshader")
-const KRUIST := ["waaw", "krul"]       ## hun streek kruist zichzelf: daar vult het licht de kruising al de eerste keer (tekenvlak_veld.gdshader)
+const KRUIST := ["waaw", "krul", "kaaf", "laam", "laamalif", "miem", "sien", "rondje", "vogeltje"]      ## hun streek kruist zichzelf, of gaat langs dezelfde weg terug: daar vult het licht de kruising al
+                                       ## de eerste keer (tekenvlak_veld.gdshader)
 const WARM := Color("ff9b3d")          ## telt op bij wat eronder ligt
 const LIJN := Color("ffe6a8")          ## de lijn in de lucht
 
@@ -140,6 +142,7 @@ var _mist: Array = []                  ## het stuk dat nog mist, en gloeit
 var _gloeide := 0                      ## zo vaak gloeide er bij deze poging al een stuk
 var _zoeker: TekenLicht.Lichtje        ## een lichtje dat komt kijken, maar halverwege niets ziet: wat er staat is te klein
 var _straks := {}                      ## het kan een halve letter zijn, of deze hele andere, die ook goed is
+var _zonder_krul := false              ## de kar van Kaaf staat er, en zijn krul nog niet: daar wacht het vlak op
 var _toon := 0                         ## hoe ver het wijsje al geklommen is
 var _lang := 0.0                       ## zoveel lijn staat er
 
@@ -225,6 +228,7 @@ func vraag(letter: String, vorm := "los", hulp_ := "gleuf") -> void:
 ##   ook         die mag het ook worden ("noen_begin"): dan is er ook plaats voor hun lichtjes
 ##   letters     andere letters dan die van het lettertype: de Streken van het kind zelf
 ##   heel        het hele woord past erop: dan schuift het bord nooit
+##   ook_woorden ["anta", "anti"]: er is plaats voor elk van deze: hetzelfde woord, met een ander klinkerteken
 ##   klinkers    ["streepje", "krul"]: er is plaats voor elk van deze klinkertekens (de toeter, als het kind zelf kiest)
 func leg_bord(woord: Variant, standen: Array, hoe := {}) -> void:
 	var w: Dictionary = woord if woord is Dictionary else Woorden.woord(woord)
@@ -236,6 +240,7 @@ func leg_bord(woord: Variant, standen: Array, hoe := {}) -> void:
 	bord.ook = hoe.get("ook", [])
 	bord.heel = hoe.get("heel", false)
 	bord.erbij = hoe.get("klinkers", [])
+	bord.ook_woorden = hoe.get("ook_woorden", [])
 	add_child(bord)
 	move_child(bord, 0)
 	_leg_bord()
@@ -270,7 +275,7 @@ func vraag_letter(i: int, hulp_ := "gleuf", romp := false) -> void:
 	_begin("%s_%s" % [bord.letter(i)["wie"], bord.letter(i)["vorm"]], hulp_)
 	var wie := Schrijver.letter(teken)
 	if Schrijver.vorm(teken) != "los": ook = [wie + "_los"]      # zoals het kind hem leerde is ook goed: hij wordt hier smal, of zijn buur steekt zijn arm uit
-	if Schrijver.vorm(teken) == "midden": ook.append(wie + "_begin")      # en zonder zijn rechterarm ook
+	if Schrijver.vorm(teken) == "midden" or teken == "laam_knuffel": ook.append(wie + "_begin")      # en zonder zijn rechterarm ook; en Laam recht, al buigt hij hier naar Alif toe
 	if romp: _romp_staat_er()
 
 ## En dan zijn klinkerteken, erboven of eronder: het a-streepje, de oe-krul of het i-streepje, wat er daar hoort. De krul is daar kleiner dan een vingertop: dan komt het bord dichterbij,
@@ -335,6 +340,7 @@ func _veeg() -> void:
 	_lijnen.clear()
 	_vanaf = 0
 	_gloeide = 0
+	_zonder_krul = false
 	_romp = false
 	_horen.clear()
 	_pen = false
@@ -370,8 +376,8 @@ func _leg_letter() -> void:
 		_dik = clampf(_schaal * TekenLicht.dik(teken), 15.0, 28.0)
 		var hand := bord.hand(_i) if not _streep else Vector2.INF
 		if hand != Vector2.INF:                                                # hij steekt zijn arm uit tot aan zijn buur
-			var arm := PackedVector2Array([romp[-1][-1], hand])
-			romp[-1].append_array(Schrijver.verdeel(arm, maxi(2, roundi(Schrijver.lengte(arm) / Schrijver.FIJN) + 1)).slice(1))
+			var arm := PackedVector2Array([romp[0][-1], hand])         # met zijn eerste streek: bij Kaaf is de tweede de arm waarmee hij zwaait
+			romp[0].append_array(Schrijver.verdeel(arm, maxi(2, roundi(Schrijver.lengte(arm) / Schrijver.FIJN) + 1)).slice(1))
 	else:
 		var k := Schrijver.kader(romp + ([_gaten] if not _gaten.is_empty() else []))
 		var hier := binnen if binnen.has_area() else Rect2(Vector2.ZERO, size)
@@ -521,6 +527,7 @@ func _op() -> void:
 	elif hulp == "gleuf" and beurt().x < 0:
 		if _geklad(): _mislukt()
 		else: _romp_klaar(_gaten)
+	elif hulp == "gleuf" and _liep and Schrijver.KRUL_VAN.has(teken) and _open(0).x < 0 and _raak[_streek.find(1)] == 0: _mist_zijn_krul()      # de kar is vol, en aan zijn krul is het nog niet begonnen
 	elif hulp == "gleuf" and not _liep:                                   # dan doet het vuurvliegje meteen voor waar je begint
 		_lijnen.pop_back()                                                  # en deze haal telt niet: wie eerst krabbelt mag hem daarna gewoon volmaken
 		if not kwast.is_empty(): _inkt.teken(_lijnen)
@@ -656,7 +663,7 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_zoeker):
 			if _stil > ZEG_NA + ZOEKT_NA[1]: _zoeker_ziet_niets()
 		elif not _straks.is_empty() and _stil > NEEM_NA: _neem(_straks)
-		elif _stil > WENK_NA: _mislukt()
+		elif _stil > WENK_NA and not _zonder_krul: _mislukt()      # op een krul wacht het zo lang als het duurt, net als op een lichtje
 	elif _stil > [KIJK_NA, ZEG_NA][_stap]:
 		_stap += 1
 		if _stap == 1: _kijk()
@@ -666,16 +673,16 @@ func _process(delta: float) -> void:
 func _oordeel(lijnen: Array, ook_goed := ook) -> Dictionary:
 	var negeer := Schrijver.EIGEN_ROMP.filter(func(l: String) -> bool: return not l in kent and l != Schrijver.letter(teken) and not ook_goed.any(func(t: String) -> bool: return Schrijver.letter(t) == l))
 	if not _streep: return Schrijver.oordeel(teken, lijnen, _op_vlak(), ook_goed, negeer)
-	var s := Schrijver.klinker(lijnen, _letter_onder(), _schaal)
-	if s == "krul" and "waaw_los" in ook and _is_een_hele_waaw(lijnen): s = "anders"
+	var s := Schrijver.klinker(lijnen, _letter_onder(), _schaal, Schrijver.letter(teken) if tekens.size() < 2 else "", Staat.tekens())
+	if s in ["krul", "rondje", "vogeltje"] and ("waaw_los" in ook or "miem_los" in ook) and _is_een_hele_letter(lijnen): s = "anders"
 	if s == "anders" and not ook_goed.is_empty():             # of begint het kind aan een nieuwe letter?
 		var u := Schrijver.oordeel(ook_goed[0], lijnen, Transform2D(), ook_goed.slice(1), negeer)
 		if u["romp"]: return u
 	var goed := s == Schrijver.letter(teken) or s in tekens
 	return {"soort": "goed" if goed else "leeg" if s == "leeg" else "anders", "teken": teken, "letter": "", "romp": goed, "horen": PackedVector2Array(), "mist": [], "klinker": s if s in Schrijver.KLINKERS else ""}
 
-## Een krul is een kleine Waaw. Op de toeter mag het kind ook een nieuwe letter schrijven: dan is het een Waaw als hij groot is, en over de letter heen staat die er al is.
-func _is_een_hele_waaw(lijnen: Array) -> bool:
+## Een krul is een kleine Waaw, of een kleine Miem. Op de toeter mag het kind ook een nieuwe letter schrijven: dan is het zo'n letter als hij groot is, en over de letter heen staat die er al is.
+func _is_een_hele_letter(lijnen: Array) -> bool:
 	var k := Schrijver.kader(lijnen)
 	return k.size.y > 85.0 * _schaal and k.end.y > _letter_onder().get_center().y
 
@@ -686,7 +693,7 @@ func _letter_onder() -> Rect2:
 
 ## Het kind houdt even op. Staat de romp er al?
 func _kijk() -> void:
-	var zelf := ook.filter(func(t: String) -> bool: return Schrijver.letter(t) == Schrijver.letter(teken))      # op een andere letter wachten we nog even: een halve Baa lijkt op Raa
+	var zelf := ook.filter(func(t: String) -> bool: return Schrijver.letter(t) == Schrijver.letter(teken) or Schrijver.KRUL_VAN.has(t))      # op een andere letter wachten we nog even: een halve Baa lijkt op Raa. Alleen Kaaf herkent iedereen
 	var u := _oordeel(_lijnen, zelf)
 	if not u["romp"] and _vanaf > 0:                                      # of begon het naast wat er gloeide opnieuw?
 		var v := _oordeel(_lijnen.slice(_vanaf), zelf)
@@ -694,9 +701,16 @@ func _kijk() -> void:
 			_laat_oud()
 			u = v
 	if u["teken"] != teken: _neem(u)
+	elif u.get("krul", false) and Schrijver.KRUL_VAN.has(teken): _mist_zijn_krul()
 	elif u["romp"]:
 		if _streep and u["klinker"] != Schrijver.letter(teken): _wissel_klinker(u["klinker"])
 		_romp_klaar(u["horen"])
+
+## De kar van Kaaf staat er. En zijn krul? Dat vraagt Stip een keer; daarna gloeit waar hij hoort.
+func _mist_zijn_krul() -> void:
+	if _zonder_krul: return
+	_zonder_krul = true
+	romp_af.emit()
 
 ## Het is nog niet af, en het kind is klaar: een stuk dat mist gaat gloeien, een andere letter komt dag zeggen, en al het andere waait weg.
 func _zeg() -> void:
@@ -714,6 +728,8 @@ func _zeg() -> void:
 		_mislukt()
 		doe_voor()
 		return
+	if u["teken"] == teken and u["romp"] and not _streep: return _romp_klaar(u["horen"])      # _kijk() twijfelde nog of het een kar zonder krul was; nu past niets anders beter
+	if u.has("straks"): _straks = u["straks"]                 # een kar zonder krul, of toch een Laam? Komt er geen krul, dan is het die
 	if u["soort"] == "ander": _andere_letter(u["letter"])
 	elif u.get("klinker", "") != "": _ander_teken(u["klinker"])
 	elif _gloeide < GLOEIT_KEER and (u["soort"] == "stuk" or not _straks.is_empty()) and Rect2(Vector2.ZERO, size).grow(_dik).encloses(Schrijver.kader(u["mist"])):      # past het stuk er niet meer bij, dan liever opnieuw
@@ -826,7 +842,11 @@ func _gat_van_een_ander(p: Vector2) -> Vector2:
 	return Vector2.INF
 
 ## De lijnen van de romp, zonder puntjes.
-func _romp_lijnen() -> Array: return _lijnen.slice(0, _romp_tot) if hulp == "gleuf" else Schrijver.splits(teken, _lijnen, _schaal)["romp"]
+## Het vogeltje heeft geen puntjes: zet het kind het haakje en het streepje los van elkaar neer, dan horen ze er allebei bij. Alleen een tikje telt niet mee.
+func _romp_lijnen() -> Array:
+	if hulp == "gleuf": return _lijnen.slice(0, _romp_tot)
+	if teken == Schrijver.KLINKERS["vogeltje"]: return _lijnen.filter(func(l: PackedVector2Array) -> bool: return Schrijver.lengte(l) > VOGEL_TIK * _schaal)
+	return Schrijver.splits(teken, _lijnen, _schaal)["romp"]
 
 ## Er kwam iets bij: is het een puntje? Dan komt er een lichtje. In de gleuf is de goede kant van de letter al goed genoeg. Een a-streepje heeft er nooit een: zette het kind er
 ## een stip bij, dan is het streepje gewoon goed.
@@ -915,8 +935,8 @@ func _alles_ligt() -> bool: return _lichtjes.all(func(l: TekenLicht.Lichtje) -> 
 ## De romp staat er. Zijn er lichtjes, dan wachten we even of er nog een bij komt, en dan tellen we.
 func _wacht_op_lichtjes() -> void:
 	if _lichtjes.is_empty() or not _alles_ligt() or _stil < (LIGT_NA if hulp == "gleuf" else TEL_NA) and not (Hoofd.rust and _tel()["soort"] == "goed"): return
-	if hulp == "gleuf" and _lichtjes.size() < _gaten.size() and _lichtjes.all(func(l: TekenLicht.Lichtje) -> bool: return l.naar in _gaten): return
-	if _lichtjes.size() < _horen.size() and _stil < TWEEDE_NA and klopt(): return      # Taa en Jaa hebben er twee: het eerste ligt goed, en het tweede komt nog
+	if hulp == "gleuf" and gaatje and _lichtjes.size() < _gaten.size() and _lichtjes.all(func(l: TekenLicht.Lichtje) -> bool: return l.naar in _gaten): return
+	if _lichtjes.size() < _horen.size() and _stil < TWEEDE_NA and klopt(): return      # Taa en Jaa hebben er twee: het eerste ligt goed, en het tweede komt nog. Kiest het kind zelf hoeveel (geen gaatje: de dadelkraam), dan telt een lichtje daarna ook
 	var u := _tel()
 	if u["soort"] == "goed":
 		if u["letter"] != Schrijver.letter(teken): _word(u["teken"])
@@ -1097,13 +1117,21 @@ func _schik(uit: Dictionary) -> bool:
 	var s: Streken = bord.schrift()
 	var naar_woord := s.van_letter(_i, _streep) * plek
 	romp = romp.map(func(l: PackedVector2Array) -> PackedVector2Array: return naar_woord * l)
-	if _streep: s.zet_streepje(_i, romp)
+	if _streep: s.zet_streepje(_i, _streepje_erop(s, romp) + romp)
 	else:
 		var stippen := PackedVector2Array()
 		for l in _lichtjes: stippen.append(s.van_letter(_i) * (naar_letter * l.naar))
 		s.zet(_i, romp, stippen)
 		s.geef_hand(_i)
 	return true
+
+## Boven het vogeltje springt vanzelf zijn streepje mee, net als op elk ander bord: in dezelfde verf, en net zo ver boven het vogeltje van het kind als het hoort.
+func _streepje_erop(s: Streken, vogel: Array) -> Array:
+	if bord.klinker(_i) != "vogeltje": return []
+	var hoort := Streken._teken_van(s, _i)                       # [zijn streepje, het vogeltje]
+	var a := Schrijver.kader(vogel)
+	var b := Schrijver.kader([hoort[1]])
+	return [Transform2D(0.0, Vector2(a.get_center().x - b.get_center().x, a.position.y - b.position.y)) * (hoort[0] as PackedVector2Array)]
 
 ## De eigen lijn valt uiteen in sterren, en die vliegen elk naar hun plek in de letter: zo wordt jouw letter de letter van het bord. Dan wordt hij goud, van
 ## de pijl af, en stuitert even.
@@ -1218,6 +1246,7 @@ func vlakken(van: Control = null) -> Dictionary:
 			tot += 1
 		while tot < o.y and range(o.x, tot + 1).all(func(i: int) -> bool: return Geometry2D.get_closest_point_to_segment(_punt[i], a, _punt[tot + 1]).distance_to(_punt[i]) < 6.0): tot += 1      # zo ver als een rechte haal nog langs de letter gaat
 		b = _punt[tot]
+		if a.distance_to(b) < 1.3 * SCHUIF: b = a + (b - a).normalized() * 1.7 * SCHUIF if a.distance_to(b) > 1.0 else a + _langs[o.x] * 1.7 * SCHUIF      # wat er nog mist zit opgevouwen boven op een tandje: korter dan dit telt niet als schrijven, en dan blijft een proefspeler daar voorgoed hangen
 		if _lijnen.is_empty() and _heeft_een_lus(o.x): return _in_een_keer(o.x, van)
 	elif _romp and _lichtjes.size() < _gaten.size():
 		a = _vrij_gat()
@@ -1311,7 +1340,7 @@ func _teken_wijzer() -> void:
 	if _fase != "schrijft" or _pen and (_liep or hulp != "gleuf") or _romp: return
 	if hulp != "hoofd": for nr in _streek[-1] + 1:
 		var o := _open(nr)
-		if o.x < 0 or hulp == "pijlen" and _lijnen.size() > nr: continue
+		if o.x < 0 or hulp == "pijlen" and _lijnen.size() > nr and not (nr == 1 and _zonder_krul): continue
 		var kant := (_punt[mini(o.x + ceili(26.0 / (Schrijver.FIJN * _schaal)), o.y)] - _punt[o.x]).normalized()
 		TekenLicht.plak(_wijzer, TekenLicht.pijl(kant.angle()), _punt[o.x] + kant * (8.0 + (0.0 if Hoofd.rust else 3.0 * sin(_t * 4.5))))
 		if hulp == "gleuf": break

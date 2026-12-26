@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name TekenGrond
 extends RefCounted
-## Waar het kind op schrijft: het hout van een bord, de nacht, het leitje van de toeter, een muur, een beslagen ruit of het bordje van een zaadje. Alles op hele kunstpixels.
+## Waar het kind op schrijft: het hout van een bord, de nacht, het leitje van de toeter, een muur, een beslagen ruit, het bordje van een zaadje of het papier van je boekje. Alles op hele kunstpixels.
 ##   TekenGrond.teken(vlak, "hout", size, y)      de hele ondergrond; y = de regel waar je op schrijft, INF = geen
 ##   TekenGrond.lijst(vlak, "ruit", size)         alleen de lijst eromheen
 ##   TekenGrond.KLEUR["lei"]["vlak"]              de kleuren. bodem, schaduw en lip zijn van de gleuf (tekenvlak.gdshader)
@@ -17,6 +17,7 @@ const KLEUR := {
 	"muur": {"vlak": Color("8f9cc0"), "rand": Color("e9e2d4"), "nerf": Color("9aa6c8"), "naad": Color("8390b5"), "steen": Color("8690b6"), "regel": Color("b7c1dc"), "bodem": Color("4d5a86"), "schaduw": Color("39446d"), "lip": Color("ccd4ea")},
 	"ruit": {"vlak": Color("dbe6ea"), "rand": Color("f1eadb"), "nerf": Color("dbe6ea"), "naad": Color("dbe6ea"), "regel": Color("dbe6ea"), "bodem": Color("b9cdd3"), "schaduw": Color("8a9a8c"), "lip": Color("f6fbfb")},
 	"bordje": {"vlak": Color("a98455"), "rand": Color("6f9c57"), "nerf": Color("9c784b"), "naad": Color("87653d"), "regel": Color("cdab76"), "bodem": Color("6c4f2e"), "schaduw": Color("523a21"), "lip": Color("ccaa74")},
+	"papier": {"vlak": Color("f4e8cc"), "rand": Color("d98f52"), "nerf": Color("e9d9b6"), "naad": Color("ecdcb9"), "regel": Color("a7b9cf"), "bodem": Color("dcc79c"), "schaduw": Color("b99d70"), "lip": Color("fffaf0")},
 	"kaal": {"vlak": Color("a8713f"), "rand": Color("8a5a35"), "nerf": Color("9b663a"), "naad": Color("83532e"), "regel": Color("c18c59"), "bodem": Color("8a5a33"), "schaduw": Color("744826"), "lip": Color("c4915c")},
 }
 

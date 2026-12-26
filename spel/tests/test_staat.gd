@@ -146,6 +146,20 @@ func test_het_tweede_verhaal() -> void:
 	waar(Staat.gegevens.has("planten"), "de planten blijven staan")
 	Staat.begin_van(7)
 	waar(not Staat.gegevens.has("planten"), "tot het kind ze opnieuw laat groeien")
+	Staat.begin_opnieuw()
+	_verhaal_3()
 	for q: Array in [[{"1": {"wie": "noen", "lijnen": ["1,2 3,4"]}, "los": {"wie": "taa", "lijnen": []}}, true], [{"1": 5}, false], [{"1": {"wie": 3}}, false], [{"1": {"wie": "noen", "lijnen": [[1]]}}, false]]:
 		gelijk(Staat._past(q[0], Staat.HOORT["planten"]), q[1], "planten uit een bestand: %s" % [q[0]])
 	Staat.begin_opnieuw()
+
+## Verhaal 3: hoofdstukje 11 tot en met 15 (docs/VERHAAL-3.md, "Wat er aan het begin al is"). Naast het boekje liggen er hoogstens drie dingen in de tas.
+func _verhaal_3() -> void:
+	gelijk(range(10, 17).map(func(nr: int) -> int: return Staat.verhaal(nr)), [2, 3, 3, 3, 3, 3, 4], "elk vijf hoofdstukjes")
+	var zo: Array = []
+	for nr in range(11, 16):
+		Staat.begin_van(nr)
+		zo.append([Staat.gegevens["thuis"].slice(8), Staat.tas.filter(func(d: String) -> bool: return not d in ["kwast", "briefje"]), Staat.tekens().slice(3)])
+		gelijk(Staat.gegevens["thuis"].slice(0, 8), Staat.BEGIN[10]["thuis"], "%d: de acht van ervoor zijn thuis" % nr)
+		waar(Staat.tas.filter(func(d: String) -> bool: return d != "boekje").size() <= 3 and (Staat.tas.find("boekje") == 0) == (nr > 11), "%d: het boekje ligt vooraan, en daarnaast hoogstens drie dingen: %s" % [nr, Staat.tas])
+	gelijk(zo, [[[], [], []], [["kaaf"], ["boekje"], []], [["kaaf", "laam"], ["boekje", "deksel"], ["rondje"]], [["kaaf", "laam", "miem", "sien"], ["boekje"], ["rondje"]],
+		[["kaaf", "laam", "miem", "sien"], ["boekje", "leeuwenbord"], ["rondje", "vogeltje"]]], "wat er in 11 tot en met 15 bij kwam")

@@ -6,11 +6,11 @@ Een avontuur om in rond te lopen, waarin kinderen van groep 3 de Arabische lette
 
 Het is het zusje van [Leesspel](https://github.com/YacobBY/Leesspel), en leent daar veel van.
 
-**[Speel Baab](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Er zijn twee verhalen, elk met vijf hoofdstukjes van naar schatting vier tot vijf minuten. In het eerste leer je vier letters (Baa, Alif, Noen en Raa) en vijf korte woorden (deur, slagtand, vuur, papa, en de naam Rana). In het tweede komen er vier letters bij (Taa, Waaw, Daal en Jaa) en negen woorden. Na elk hoofdstukje kun je stoppen, en onderweg ook: het spel weet nog waar je was.
+**[Speel Baab](https://yacobby.github.io/Baab/)** op een telefoon, tablet of computer. Er zijn drie verhalen, elk met vijf hoofdstukjes van naar schatting vier tot vijf minuten. In het eerste leer je vier letters (Baa, Alif, Noen en Raa) en vijf korte woorden (deur, slagtand, vuur, papa, en de naam Rana). In het tweede komen er vier letters bij (Taa, Waaw, Daal en Jaa) en negen woorden. In het derde nog vier (Kaaf, Laam, Miem en Sien) en twaalf woorden, en voor het eerst twee woorden op één bord. Na elk hoofdstukje kun je stoppen, en onderweg ook: het spel weet nog waar je was.
 
 De Arabische stem is gemaakt met [elevenlabs.io](https://elevenlabs.io).
 
-**Dit is een probeerversie (26 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). Het moeten zeven verhalen worden; de andere vijf staan in het kort op papier (`docs/SEIZOEN.md`).
+**Dit is een probeerversie (26 december 2026).** Er heeft nog geen kind mee gespeeld, en iemand die van huis uit Arabisch spreekt moet de letters, de woorden en de stemmen nog nalopen. Er kan dus een fout in zitten. Zie je er een, of spreek je Arabisch en wil je meekijken: [zeg het hier](https://github.com/YacobBY/Baab/issues). Het moeten zeven verhalen worden; de andere vier staan in het kort op papier (`docs/SEIZOEN.md`).
 
 ![de kade, het schrijven, het bord en wat er achter de poort staat](docs/beeld/hoofdstuk1.png)
 
@@ -28,7 +28,11 @@ Onderweg schrijf je op steeds meer manieren: een letter volgieten met licht, een
 
 Is het eerste verhaal uit, dan staat er een nieuw woord op de deur: *toet*, de moerbei. De twee zusjes van Rana komen terug van oma, en op de heuvel ligt een tuin waar de letters aan stokken groeien.
 
-![de tuinman, de tuin, de klimop, de post en schrijven in de nacht](docs/beeld/verhaal2.png)
+![de tuinman, de tuin, Dana de dolfijn, de post en schrijven in de nacht](docs/beeld/verhaal2.png)
+
+Is ook dat uit, dan staat er *kitaab* op de deur: het boek. Onder de grote trap past een leeuw op het boek waarin elk bord van de stad staat. Hij fluistert alleen, en hij slaapt al drie nachten niet. Op de markt roept een haan om wat er op de borden staat, ook als dat niet klopt.
+
+![de deur van de leeszaal, het bord kitaab, de markt met de haan, de leeuw met zijn boek, kiezen door te schrijven, en je eigen bed](docs/beeld/verhaal3.png)
 
 ## Zelf bouwen
 
@@ -52,7 +56,8 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 | `docs/ONTWERP.md` | wat een kind leert en hoe |
 | `docs/VERHAAL.md` | het eerste verhaal, zin voor zin |
 | `docs/VERHAAL-2.md` | het tweede verhaal, zin voor zin |
-| `docs/SEIZOEN.md` | alle zes de verhalen na het eerste, in het kort |
+| `docs/VERHAAL-3.md` | het derde verhaal, zin voor zin |
+| `docs/SEIZOEN.md` | alle zes de verhalen na het eerste, in het kort; de laatste vier zijn nog niet gebouwd |
 | `docs/TECHNIEK.md` | wat er in het spel zit, en wat er gemeten en uitgeprobeerd is |
 | `docs/LENEN.md` | wat er van Leesspel geleend is, en wat er nog te halen valt |
 | `gereedschap/woorden/` | daarin: de woordenbank (414 woorden, elk met bron), namen en groeten, en de scripts voor letters, ondertitels, puntjes en volgorde |
@@ -78,6 +83,7 @@ Met `--lan` achter de tweede regel kan ook een telefoon of tablet in hetzelfde h
 - **Een dier dat een letter is, en zo heet.** Daal was een schuin dakje, en zo stond de letter scheef. Nu is het Dana, een dolfijn die uit zee springt, en ligt de letter plat zoals hij hoort. Jaa is Yasmin, een gele eend met aan elke poot een jojo. De eigenaar wilde op 25 december 2026 dat ze meedoen in het verhaal, met een naam die met hun letter begint. De plaatjes vond hij een dag later goed.
 - **Geen verjaardagen.** Niemand is jarig. Een feest mag wel.
 - **Het Arabisch gaat voorop, en komt van ElevenLabs.** De Arabische stem vond de eigenaar op 25 december 2026 nog het zwakste deel van het spel. Van alles wat hij daarna hoorde vond hij ElevenLabs duidelijk het mooist, en hij koos er een stem voor Stip en een voor Baba. Sinds 26 december zegt die stem 73 van de 98 letters, klanken, stukjes en woorden, en de groeten van Baba. De rest zei ze niet goed genoeg: dat is nog de vorige stem, net als de groeten van de andere dieren. Hij hoorde het oud naast nieuw: los vond hij de nieuwe stem beter, en in een zin hoor je naast het Nederlands van Stip twee stemmen, maar dat mag. De alif zei ze eerst als *alf*; die is opnieuw gezegd. Het komt van het gratis abonnement. Daarom staat "elevenlabs.io" op het beginscherm, en mogen deze opnames alleen gebruikt worden zolang er niets mee verdiend wordt (`spel/stem/ar/HERKOMST.md`). Het Arabisch blijft in elke taal hetzelfde; het Nederlands, en later andere talen, passen zich aan.
+- **Verhaal 3, het boek.** De eigenaar zei op 26 december 2026 dat het online mag. Wat hij ervoor koos: het grote boek is een versleten plakboek, zodat niemand aan een heilig boek denkt. Het kind zegt zelf of het een jongen of een meisje is, met één streepje dat het schrijft: *anta* of *anti*. De leeuw mag *anaa asad* zeggen, ik ben een leeuw. Laam is een houten boekensteun (een laars paste niet op de boekenplank), en Miem is Moenier, een muis. De leeuw fluistert, met de zachte lage stem die hij uit drie koos.
 - **Een eigen project, met een eigen verhaal.** Er is veel geleend van Leesspel, maar het is geen vertaling.
 
 ## Licentie

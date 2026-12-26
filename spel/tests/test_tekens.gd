@@ -308,3 +308,33 @@ func test_de_lijn_in_de_lucht() -> void:
 		for l: String in ["waaw", "daal", "jaa"]: gelijk(gezien[[l, true]], gezien[["taa", true]], "%s staat op dezelfde lijn als Taa, en is even groot, op %s" % [l, maat])
 		waar(gezien[["daal", false]][1] > gezien[["daal", true]][1] * 1.2, "zonder lijn is Daal groter")
 		await _weg()
+
+## Is een rondje groot in beeld, dan steekt er aan de zijkant geen los randje van een letter uit: de kop van Laam werd naast zijn rondje een gouden blokje in de hoek.
+## Een flink stuk mag (dan zie je dat het een letter is), en wat er aan twee kanten uitsteekt ook: dan hangt het teken er midden tussen. (De oe-krul van verhaal 2 blijft zoals hij was. Op een heel breed vlak, 590 x 480, lukt het bij jawm en bij Baa niet.)
+func test_geen_randje_aan_de_zijkant() -> void:
+	await hoofd()
+	var klanken: Array = ["laam", "miem", "sien", "noen", "raa", "daal", "taa", "jaa", "baa"].map(func(l: String) -> Dictionary: return Schrift.klank(l, false, "rondje"))
+	for maat: Vector2 in [Vector2(344, 352), Vector2(344, 300), Vector2(429, 383), Vector2(460, 440)]: for w: Variant in ["lajl", "jawm", "tamr", "ism", "man"] + klanken:
+		var naam: String = w if w is String else w["latijn"]
+		var v := _bordvlak(w, maat, {} if w is String else {"heel": true})
+		for i in v.bord.aantal():
+			if v.bord.klinker(i) != "rondje": continue
+			v.vraag_letter(i, "gleuf")
+			v.vraag_streepje(i, "gleuf")
+			var bord := Rect2(v.bord.position, v.bord.size)
+			var teken := Schrijver.kader([v._punt]).grow(v._dik)
+			waar(bord.encloses(teken), "%s op %s: het teken staat er helemaal op: %s" % [naam, maat, teken])
+			var kanten := {}
+			for k in v.bord.aantal():
+				var van := INF
+				var tot := -INF
+				for l: PackedVector2Array in Schrijver.romp("%s_%s" % [v.bord.letter(k)["wie"], v.bord.letter(k)["vorm"]]): for p in v.bord.past(k) * l:
+					var stip := Rect2(p, Vector2.ZERO).grow(v.bord.schaal() * TekenLicht.DIK * 0.9)
+					if not stip.intersects(bord): continue
+					van = minf(van, stip.position.x)
+					tot = maxf(tot, stip.end.x)
+				if van > teken.get_center().x and van < bord.end.x: kanten["rechts"] = maxf(kanten.get("rechts", 0.0), bord.end.x - van)
+				if tot < teken.get_center().x and tot > bord.position.x: kanten["links"] = maxf(kanten.get("links", 0.0), tot - bord.position.x)
+			if kanten.size() == 1: waar(kanten.values()[0] >= 0.15 * bord.size.x or kanten.values()[0] < 2.0, "%s op %s: %s steekt er nog %.0f van een letter uit" % [naam, maat, kanten.keys()[0], kanten.values()[0]])
+		v.free()
+	ruim_op()

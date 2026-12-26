@@ -305,7 +305,7 @@ func test_echte_planten() -> void:
 	for nr: String in tuin["planten"]:
 		var vak := _plantvak(tuin["planten"][nr])
 		for k: String in letters:
-			if not k.ends_with("_los"): continue
+			if not k.ends_with("_los") or k == "laamalif_los": continue      # Laam en Alif samen zijn twee letters: die groeien niet uit een zaadje
 			var letter := k.trim_suffix("_los")
 			var p: Node2D = soort.call("van", letter, soort.call("gewoon", letter), tuin["planten"][nr])
 			var om := Rect2(p.position + Vector2(p.get("_hoek")), (p.get("_plaat") as Texture2D).get_size())

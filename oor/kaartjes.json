@@ -1,5 +1,5 @@
 {
- "uitleg": "Wat het oor kan verwachten (kaart.js). zo = zo schrijft de herkenner het zelf op, zonder klinkertekens. grens = hierboven lijkt het er genoeg op. naast = een paar andere woorden, en hoeveel beter het kaartje moet passen dan dat; onder nul mag het zoveel slechter. leeg = is de kans dat er niets gezegd werd kleiner dan dit, dan zijn het zeker woorden. Alles is de logaritme van een kans, en gemeten met opnames van kinderen, juffen en meesters (LEESMIJ.md).",
+ "uitleg": "Wat het oor kan verwachten (kaart.js). zo = zo schrijft de herkenner het zelf op, zonder klinkertekens; tussen twee woorden staat ▁, zijn eigen spatie. grens = hierboven lijkt het er genoeg op. naast = een paar andere woorden, en hoeveel beter het kaartje moet passen dan dat; onder nul mag het zoveel slechter. leeg = is de kans dat er niets gezegd werd kleiner dan dit, dan zijn het zeker woorden. Alles is de logaritme van een kans, en gemeten met opnames van kinderen, juffen en meesters (LEESMIJ.md).",
  "leeg": -1,
  "kaart": {
   "naam_alif": {"zo": ["ألف", "أليف", "آلاف"], "grens": -10, "naast": {"طا": 1.5, "كاف": -3, "دال": -1}},
@@ -45,6 +45,21 @@
   "woord_wajaaraa": {"zo": ["ويارا", "وايارا"], "grens": -13, "naast": {}},
   "woord_baried": {"begin": "naam_baa", "zo": ["بريد"], "grens": -13, "naast": {}},
   "woord_noer": {"zo": ["نور"], "grens": -13, "naast": {}},
+  "woord_kitaab": {"zo": ["كتاب"], "grens": -13, "naast": {}},
+  "woord_laa": {"zo": ["لا"], "grens": -8, "naast": {"نا": 0.5, "ما": 0.5, "نور": 2}},
+  "woord_lajl": {"zo": ["ليل"], "grens": -13, "naast": {}},
+  "woord_jawm": {"zo": ["يوم"], "grens": -13, "naast": {}},
+  "woord_tamr": {"zo": ["تمر"], "grens": -13, "naast": {}},
+  "woord_samak": {"zo": ["سمك"], "grens": -13, "naast": {}},
+  "woord_ism": {"zo": ["اسم", "إسم"], "grens": -13, "naast": {}},
+  "woord_man": {"zo": ["من"], "grens": -9, "naast": {"نا": 0, "شمس": 3}},
+  "woord_anta": {"zo": ["أنت", "انت"], "grens": -11, "naast": {"أنا": -1}},
+  "woord_anaa": {"zo": ["أنا", "انا"], "grens": -10, "naast": {"نا": -1, "واو": 2}},
+  "woord_arnab": {"zo": ["أرنب", "ارنب"], "grens": -13, "naast": {}},
+  "woord_jamien": {"begin": "naam_jaa", "zo": ["يمين"], "grens": -13, "naast": {}},
+  "woord_jasaar": {"begin": "naam_jaa", "zo": ["يسار"], "grens": -13, "naast": {}},
+  "woord_man_anta": {"zo": ["من▁أنت", "من▁انت"], "grens": -13, "naast": {}},
+  "woord_anaa_arnab": {"zo": ["أنا▁أرنب", "أنا▁ارنب", "انا▁ارنب"], "grens": -13, "naast": {}},
   "woord_sjams": {"zo": ["شمس"], "grens": -12, "naast": {"ج": 1, "يا": -1}},
   "woord_qamar": {"zo": ["قمر"], "grens": -12, "naast": {"حاء": 6.5, "ضاء": 9.5, "راء": 2}},
   "woord_fiel": {"zo": ["فيل"], "grens": -12, "naast": {}}

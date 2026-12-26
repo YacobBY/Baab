@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Komt het spel terug zonder internet, komt een nieuwe versie vanzelf, en gaat het goed als de andere pakketten (straks.pck: hoofdstukje 2 en verder, en verhaal2.pck) er nog niet zijn?
+// Komt het spel terug zonder internet, komt een nieuwe versie vanzelf, en gaat het goed als de andere pakketten (straks.pck: hoofdstukje 2 en verder, en dan verhaal2.pck en verhaal3.pck) er nog niet zijn?
 //   node gereedschap/spel/bezoek.mjs [map van een bouw] [map met een nieuwere bouw] [--foto <map>]
 // 1. het eerste bezoek; 2. nog eens, met de server uit; en met een tweede map: 3. de server is terug met de nieuwe versie; 4. die nog eens, met de server uit.
 // Daarna, met een debug-bouw (alleen die kan meteen naar hoofdstukje 2), in een verse browser: 5. de lijn valt weg voor het tweede pakket er is, en komt later terug;
 // 6. de lijn is traag, en het kind is er eerder: dan komt het vel met de lichtjes terug, en daarop is te spelen. Bij 1 tot en met 4 begint dan ook hoofdstukje 2 even,
-// en hoofdstukje 6 als er een derde pakket is.
+// en het eerste hoofdstukje van elk volgend verhaal dat er is (6, 11).
 // En 7. hoofdstukje 1 van begin tot eind, zonder dat het tweede pakket ooit komt: zo valt het op als het begin iets nodig heeft wat splits.py bij straks zette. Dat duurt drie minuten.
 // En 8. een browser die niets mag bewaren, omdat een groot mens alle cookies dichtzette: dan speelt het spel ook, alleen weet het de volgende keer niets meer.
 // Laatste regel: BEZOEK GOED, of BEZOEK FOUT: <waarom>.
@@ -17,7 +17,7 @@ import { serveer } from './serveer.js';
 import { speel } from './speel.mjs';
 
 const { _: [map, nieuw], foto } = opties(['foto']), profiel = fs.mkdtempSync(path.join(os.tmpdir(), 'baab-bezoek-'));
-const lijst = (m) => fs.readFileSync(path.join(m, 'bestanden.js'), 'utf8'), versie = (m) => /"index\.pck": "(\w+)"/.exec(lijst(m))[1], inTweeen = (m) => /STRAKS = \[?\{/.test(lijst(m)), metVerhaal2 = (m) => lijst(m).includes('"verhaal2.pck"');
+const lijst = (m) => fs.readFileSync(path.join(m, 'bestanden.js'), 'utf8'), versie = (m) => /"index\.pck": "(\w+)"/.exec(lijst(m))[1], inTweeen = (m) => /STRAKS = \[?\{/.test(lijst(m)), verhalen = (m) => [...lijst(m).matchAll(/"naam": "verhaal(\d)\.pck"/g)].map((r) => +r[1]);
 let spel, reden = '';
 const moet = (goed, wat) => { if (!goed) throw new Error(wat); };
 const uit = async (srv) => { srv.closeAllConnections(); await new Promise((ok) => { srv.close(ok); }); };
@@ -38,10 +38,10 @@ async function bekijk(naam, m) {
     await regel('[proef] straks open', 40000, `${naam}: het tweede pakket komt niet`);
     const kwam = (n) => `, ${n}.pck ` + spel.regels.find((r) => new RegExp(`\\[proef\\] ${n} (uit|van)`).test(r)).split(' ').slice(2, -1).join(' ');
     vandaan = kwam('straks');
-    if (metVerhaal2(m)) { await regel('[proef] verhaal2', 40000, `${naam}: het pakket van verhaal 2 komt niet`); vandaan += kwam('verhaal2'); }
+    for (const v of verhalen(m)) { await regel(`[proef] verhaal${v}`, 40000, `${naam}: het pakket van verhaal ${v} komt niet`); vandaan += kwam(`verhaal${v}`); }
   }
   vandaan = spel.regels.splice(0).filter((r) => r.includes('[proef] groot')).slice(-2).map((r) => r.split(' ').slice(2).join(' ')).join(', ') + vandaan;
-  if (inTweeen(m) && debug) for (const nr of metVerhaal2(m) ? [2, 6] : [2]) { await naar(nr); await is_in(nr, 20000, naam); vandaan += `; hoofdstukje ${nr} begint`; }
+  if (inTweeen(m) && debug) for (const nr of [2, ...verhalen(m).map((v) => 5 * v - 4)]) { await naar(nr); await is_in(nr, 20000, naam); vandaan += `; hoofdstukje ${nr} begint`; }
   console.log(`${naam}: de titel na ${titel} s; ${vandaan}`);
   moet(is === versie(m), `${naam}: er draait een andere versie`);
   return vandaan;

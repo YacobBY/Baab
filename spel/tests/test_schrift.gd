@@ -55,8 +55,10 @@ func test_elke_letter_heeft_zijn_romp_en_zijn_lichtjes() -> void:
 			var l: Dictionary = w["letters"][i]
 			var wat := "%s, letter %d (%s)" % [id, i, l["wie"]]
 			waar(not s.letters[i]["romp"].is_empty(), wat + " heeft een romp")
+			if i > 0 and is_same(s.letters[i], s.letters[i - 1]): continue      # de Alif van لا: samen een teken
 			var streepjes := str(w["teken"]).substr(int(l["van"]), int(l["tot"]) - int(l["van"]) + 1).length() - 1 - int("ـ" in str(w["teken"]).substr(int(l["van"]), int(l["tot"]) - int(l["van"]) + 1))
-			waar(s.letters[i]["tekens"].size() <= streepjes and (streepjes == 0 or not s.letters[i]["tekens"].is_empty()), wat + ": zijn klinkertekens")
+			var vogel := int("أ" in str(w["teken"]).substr(int(l["van"]), 1))      # het vogeltje op Alif hoort in de tekst bij de letter, en is hier een teken apart
+			waar(s.letters[i]["tekens"].size() <= streepjes + vogel and (streepjes == 0 or not s.letters[i]["tekens"].is_empty()), wat + ": zijn klinkertekens")
 			var letter := Woorden.letter(l["wie"])
 			if letter.is_empty(): continue
 			gelijk(s.letters[i]["lichtjes"].size(), int(letter["puntjes"]), wat + ": hoeveel lichtjes")
@@ -67,10 +69,11 @@ func test_van_rechts_naar_links_en_hand_in_hand() -> void:
 		var ls: Array = Woorden.woord(id)["letters"]
 		var s := Schrift.woord(id)
 		for i in range(1, ls.size()):
+			if is_same(s.letters[i], s.letters[i - 1]): continue
 			var kier := 99
 			for a in s.strepen(i - 1, 60): for b in s.strepen(i, 60): if a.position.y == b.position.y: kier = mini(kier, a.position.x - b.end.x)
 			waar(s.vlak(i).get_center().x < s.vlak(i - 1).get_center().x, "%s: letter %d staat links van zijn buur" % [id, i])
-			gelijk(kier <= 0, ls[i - 1]["vorm"] in ["begin", "midden"], "%s: letter %d houdt zijn buur vast (kier %d)" % [id, i, kier])
+			gelijk(kier <= 0, ls[i - 1]["vorm"] in ["begin", "midden", "knuffel"], "%s: letter %d houdt zijn buur vast (kier %d)" % [id, i, kier])
 
 func test_baa_en_noen_zijn_vooraan_dezelfde_romp() -> void:
 	gelijk(Schrift.woord("baab").strepen(0, 80), Schrift.woord("naab").strepen(0, 80), "het tandje")
@@ -96,7 +99,7 @@ func test_alles_past() -> void:
 		gelijk(_b._vakken.size(), 0 if hoe == "geen" or hok == 0 else 1 if hoe == "regel" else hok, wat + ": hokjes")
 		for k in _b._vakken.size():
 			waar(Rect2(Vector2.ZERO, maat / Bord.PX).grow(-Bord.LIJST).encloses(_b._vakken[k]), wat + ": hokje %d op het bord" % k)
-			if k > 0: waar(_b._vakken[k].end.x < _b._vakken[k - 1].position.x, wat + ": hokje %d naast het vorige" % k)
+			if k > 0 and (hoe != "hokjes" or _b._van_welk(_b._w["hokjes"][k]["letters"][0]) == _b._van_welk(_b._w["hokjes"][k - 1]["letters"][0])): waar(_b._vakken[k].end.x < _b._vakken[k - 1].position.x, wat + ": hokje %d naast het vorige" % k)
 		_bord_weg()
 
 func test_een_lange_klank_heeft_een_breed_hokje() -> void:

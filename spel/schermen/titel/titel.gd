@@ -4,11 +4,11 @@ extends Scherm
 ## daarvoor geen geluid. De eerste keer vraagt Stip om een groot mens en om de microfoon; het toestel stelt zijn vraag pas na een tik op het plaatje.
 ## Later staan er vijf raampjes boven de deur, een per hoofdstukje. De deur gaat naar waar het kind was; een raampje naar dat hoofdstukje, ook als het al uit is.
 ## Elk verhaal heeft zijn eigen woord op de deur, en zijn eigen vijf raampjes. Is het eerste verhaal uit, dan hangt onder de lamp een klein bordje met het woord van het andere:
-## een tik, en ze ruilen van plaats.
+## een tik, en ze ruilen van plaats. Zijn het er drie, dan staat op het bordje steeds het volgende: na drie tikken is het weer rond.
 
 const HOOG := 600.0                    ## kunstpixels
 const HOOFDSTUKKEN := Staat.PER_VERHAAL
-const WOORD := {1: "baab", 2: "toet"}  ## wat er op de deur staat, per verhaal
+const WOORD := {1: "baab", 2: "toet", 3: "kitaab"}      ## wat er op de deur staat, per verhaal
 const BORDJE := Rect2(5, 257, 56, 46)  ## hier hangt het kleine bordje, in kunstpixels: onder de lamp
 const ANTWOORD_S := 8.0
 const STEM_VAN := "Arabische stem: elevenlabs.io"
@@ -71,7 +71,7 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 	_ander.pressed.connect(_ruil)
 	_ander.hide()
 	for n: Node in [_bord, _jij, _stip, _muisdeur, _deur, _ander, _mic]: add_child(n)
-	if int(Staat.gegevens["hoofdstuk"]) > HOOFDSTUKKEN and Hoofd.is_er(HOOFDSTUKKEN + 1): _hang_bordje()
+	if _open_verhalen().size() > 1: _hang_bordje()
 	if not Staat.gegevens["klaar"].is_empty(): _zet_raampjes()
 	var groot := Paneel.Knopje.maak("groot", "groot")
 	groot.pressed.connect(func() -> void:
@@ -181,7 +181,12 @@ class Raam extends Button:
 
 # ------------------------------------------------------------------ het andere verhaal
 
-func _ander_verhaal() -> int: return 2 if _verhaal == 1 else 1
+## De verhalen waar het kind in mag: het eerste, en elk volgend als dat ervoor uit is, en het er in deze uitgave ook is.
+static func _open_verhalen() -> Array:
+	return WOORD.keys().filter(func(v: int) -> bool: return v == 1 or int(Staat.gegevens["hoofdstuk"]) >= Hoofd.eerste_van(v) and Hoofd.is_er(Hoofd.eerste_van(v)))
+func _ander_verhaal() -> int:
+	var l := _open_verhalen()
+	return l[(l.find(_verhaal) + 1) % l.size()]
 
 func _schrijf_op(b: Bord, v: int) -> void: b.zet(WOORD[v], Woorden.woord(WOORD[v])["letters"].map(func(_l: Dictionary) -> String: return "goud"))
 

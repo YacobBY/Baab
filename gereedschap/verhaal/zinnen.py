@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Toetst spel/verhaal/zinnen.json:  python3 zinnen.py
-Elke zin hoogstens negen woorden, en letterlijk zo in docs/VERHAAL.md of docs/VERHAAL-2.md (behalve wat hieronder bij ERBIJ staat). Zegt ook welke opname er nog mist.
+Elke zin hoogstens negen woorden, en letterlijk zo in docs/VERHAAL.md, VERHAAL-2.md of VERHAAL-3.md (behalve wat hieronder bij ERBIJ staat). Zegt ook welke opname er nog mist.
 Een zin met "vervalt" staat niet meer in het verhaal, maar een hoofdstukje dat nog niet verbouwd is noemt hem nog. Is dat klaar, dan klaagt namen.py dat niemand hem gebruikt: haal hem dan weg, met zijn opname.
 Tussen accolades staat wat de Arabische stem zegt: "Hij heet {Baa}." of "{Baab|woord_baab}. Dat is een deur." (spel/kern/zinnen.gd). Een letternaam of leeswoord die er zonder accolades in staat is een fout."""
 import json, re, sys
 from pathlib import Path
 W = Path(__file__).resolve().parents[2]
 z = json.loads((W / "spel/verhaal/zinnen.json").read_text())["zinnen"]
-verhaal = {t for d in ("VERHAAL.md", "VERHAAL-2.md") for t in re.findall(r"«([^»]*)»", (W / "docs" / d).read_text())}
-LETTERS = "Baa Alif Noen Raa Taa Waaw Daal Jaa".split(); ERBIJ = {f"Hoi {l}! Kom je kijken?" for l in LETTERS} | {f"Dit bord wacht nog op {l}." for l in LETTERS} | {"Zet hem maar ergens neer!"}      # de plekjes van een letter: ONTWERP.md, "Een hand geven"
+verhaal = {t for d in ("VERHAAL.md", "VERHAAL-2.md", "VERHAAL-3.md") for t in re.findall(r"«([^»]*)»", (W / "docs" / d).read_text())}
+LETTERS = "Baa Alif Noen Raa Taa Waaw Daal Jaa Kaaf Laam Miem Sien".split(); ERBIJ = {f"Hoi {l}! Kom je kijken?" for l in LETTERS} | {f"Dit bord wacht nog op {l}." for l in LETTERS} | {"Jasaar! Die kant op! Ik… slaap…", "Zet hem maar ergens neer!"}      # de plekjes van een letter (ONTWERP.md, "Een hand geven"), en de haan, als het kind bij de wijzer Sien koos
 PLEK = re.compile(r"\{([^{}|]*)(?:\|([^{}]*))?\}"); kaal = lambda t: PLEK.sub(r"\1", t)
-LOS = re.compile(r"\b(Baa|Alif|Noen|Raa|Taa|Waaw|Daal|Jaa|Thaa|Zaaj|Dhaal|Baab|Naab|Naa|Ra|Na|Ri|Rie|Boe|Toet|Banaat|Nabaat|Jad|Baried|Noer)\b"); KLANK = re.compile(r"(naam|klank)_[a-z]+|(stuk|woord)_[a-z']+")
+LOS = re.compile(r"\b(Baa|Alif|Noen|Raa|Taa|Waaw|Daal|Jaa|Kaaf|Laam|Miem|Sien|Thaa|Zaaj|Dhaal|Sjien|Baab|Naab|Naa|Ra|Na|Ri|Rie|Boe|Toet|Banaat|Nabaat|Jad|Baried|Noer|Kitaab|Laa|Lajl|Jawm|Tamr|Namir|Samak|Ism|Maa|Anta|Anti|Antoem|Anaa|Arnab|Jamien|Jasaar|Aw|Sarier)\b"); KLANK = re.compile(r"(naam|klank)_[a-z]+|(stuk|woord)_[a-z']+(_[a-z']+)?")
 fout = 0
 for i, r in z.items():
     if not re.fullmatch(r"[a-z0-9_]+", i): print("FOUT  id:", i); fout += 1

@@ -57,6 +57,7 @@ static func speel(r_: Regie, zin: String) -> void:       # static: gaat het kind
 	r_.zoom("")
 	r_.hoor("einde")
 	s._word_rustig()
+	r_.paneel.wapper(s.letters.size() + 1)                   # de letters van eerder zitten in je boekje: dat wappert mee
 	for i in s.letters.size():
 		s.letters[i].show()
 		s.letters[i].doe("zwaai")

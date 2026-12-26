@@ -18,12 +18,13 @@ func test_klanken_zijn_die_van_de_woorden() -> void:
 			var k := Schrift.klank(l["wie"], lang, Schrift.klinker(w, h["letters"][0]))
 			gezien[k["hokjes"][0]["klank"]] = true
 			gelijk([k["latijn"], k["hokjes"][0]["klank"], k["letters"][0]["zegt"], Schrift.zegt_hier(k, 0)], [h["tekst"], h["klank"], l["zegt"], Schrift.zegt_hier(w, h["letters"][0])], "%s in %s" % [h["tekst"], id])
-			waar(k["teken"] in w["teken"], "%s staat zo in %s" % [k["teken"], w["teken"]])
+			if id != "ism": waar(k["teken"] in w["teken"], "%s staat zo in %s" % [k["teken"], w["teken"]])      # op de toeter heeft Alif vooraan altijd een vogeltje, en in ism niet
 			if lang: gelijk([k["letters"][1]["zegt"], Schrift.zegt_hier(k, 1)], [w["letters"][h["letters"][1]]["zegt"], Schrift.zegt_hier(w, h["letters"][1])], "wat de letter zegt die hem lang maakt, in " + id)
-			if lang and l["vorm"] == k["letters"][0]["vorm"]: gelijk(k["letters"].map(func(q: Dictionary) -> String: return q["vorm"]), h["letters"].map(func(i: int) -> String: return w["letters"][i]["vorm"]), "dezelfde vormen als in " + id)
+			if lang and l["vorm"] == k["letters"][0]["vorm"] and w["letters"][h["letters"][1]]["vorm"] in ["los", "eind"]: gelijk(k["letters"].map(func(q: Dictionary) -> String: return q["vorm"]), h["letters"].map(func(i: int) -> String: return w["letters"][i]["vorm"]), "dezelfde vormen als in " + id)
 	var klanken := gezien.keys()
 	klanken.sort()
-	gelijk(klanken, ["stuk_ba", "stuk_baa", "stuk_daa", "stuk_ja", "stuk_jaa", "stuk_na", "stuk_naa", "stuk_noeoe", "stuk_ra", "stuk_raa", "stuk_rie", "stuk_toeoe", "stuk_wa"], "gezien")
+	gelijk(klanken, ["stuk_a", "stuk_ba", "stuk_baa", "stuk_bie", "stuk_daa", "stuk_die", "stuk_i", "stuk_ja", "stuk_jaa", "stuk_ki", "stuk_la", "stuk_laa", "stuk_ma", "stuk_maa", "stuk_mi", "stuk_mie", "stuk_moe", "stuk_na", "stuk_naa", "stuk_nie",
+		"stuk_noeoe", "stuk_ra", "stuk_raa", "stuk_rie", "stuk_sa", "stuk_saa", "stuk_ta", "stuk_taa", "stuk_ti", "stuk_toe", "stuk_toeoe", "stuk_wa"], "gezien: in verhaal 3 ook Alif vooraan (a en i)")
 	gelijk(["ba", "baa", "na", "naa", "ra", "raa"].filter(func(k: String) -> bool: return not ResourceLoader.exists("res://stem/ar/stuk_%s.ogg" % k)), [], "van elke klank van verhaal 1 is er een stem")
 
 func test_raa_houdt_alif_niet_vast() -> void:

@@ -2,7 +2,7 @@
 extends Echtproef
 ## De plekjes van een letter (ui/plekjes.gd): elke letter op elke plek, slepen en tikken, wanneer ze open mogen, en dat het verhaal er nooit op wacht.
 
-const ALLE := ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa"]
+const ALLE := ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam", "miem", "sien"]
 var r: Regie
 var _getikt := []
 
@@ -14,7 +14,7 @@ func _toneel(nr := 9, maat := Vector2i(360, 640)) -> void:
 	h.regie = r
 	h.add_child(r)
 	await r.begin("kade", {"staplek": "speler"})
-	Staat.gegevens["thuis"] = ALLE.duplicate()
+	Staat.gegevens["thuis"] = ALLE.slice(0, 8)              # die van verhaal 1 en 2: meer liggen er nooit op je tas
 	r.paneel.leg()
 	zinnen.clear()
 	_getikt = [""]
@@ -174,6 +174,22 @@ func test_wanneer_niet() -> void:
 	for _k in 2: r._op_paneel("speldje:baa")
 	await _s(0.5)
 	waar(Plekjes.in_beeld(r) != null, "en nu wel")
+	await _eind()
+
+## In verhaal 3 zitten de letters van eerder in je boekje: twee tikken daar, en zijn plekjes gaan ook open.
+func test_uit_je_boekje() -> void:
+	await _toneel(12)
+	Staat.gegevens["tas"] = ["boekje"]
+	r.paneel.leg()
+	r.paneel.boekje_open("daal")
+	await _s(0.5)
+	for _k in 2:
+		var cel: Control = r.paneel._boekje.cel("daal") if r.paneel.boekje_is_open() else null
+		waar(cel != null, "Daal staat in het boekje")
+		if cel != null: _tik_midden(cel)
+		await _s(0.4)
+	var p := Plekjes.in_beeld(r)
+	waar(p != null and p.letter == "daal", "de plekjes van Daal")
 	await _eind()
 
 func test_in_de_rust() -> void:

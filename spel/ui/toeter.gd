@@ -8,7 +8,8 @@ extends Control
 ##   t.zet("baa", false, ["kaal"], "krul")        hetzelfde met een ander klinkerteken: de oe-krul (met Waaw erachter) of het i-streepje (met Jaa)
 ##   t.zet("baa", false, ["kaal"], "streepje", ["streepje", "krul"])      het kind kiest zelf: er is plaats voor allebei
 ##   t.vlak.vraag_streepje(0, "gleuf")            het leitje is een tekenvlak (ui/tekenvlak.gd)
-##   t.pfff()      t.stoot("ra", false)           alleen het beeld en het geluid van de hoorn; de stem doet de regie
+##   t.zet("laam", false, ["kaal"], "rondje")     met een rondje zegt een letter alleen zichzelf. En t.zet("alif", ...) is Alif vooraan, met zijn vogeltje: "a!"
+##   t.pfff()      t.stoot("ra", false)      t.pufje("l")           alleen het beeld en het geluid van de hoorn; de stem doet de regie
 signal getikt()                        ## een tik op de hoorn of de bal
 signal klaar()                         ## een tik op het vinkje: het kind is uitgespeeld
 
@@ -31,6 +32,7 @@ var _hoorn := Node2D.new()
 var _stoot := 0.0                      ## s: zo lang toetert hij nog ...
 var _duur := KORT                      ## ... van zoveel
 var _lucht := 0.0                      ## s: pfff
+var _puft := false                     ## ... en er komt een letter mee
 var _zegt := ""                        ## wat er uit de beker komt
 var _straks := []                      ## [over zoveel s, geluid, hoe hard]
 var _t := 0.0
@@ -75,7 +77,14 @@ func zet_vinkje() -> void:
 ## Er zit geen klank in een letter zonder streepje.
 func pfff() -> void:
 	_lucht = 0.9
+	_puft = false
 	TekenVlak.klink("toeter_pfff", ZACHT if zacht else 0.0)
+
+## Een letter met een rondje: hij stoot niet, er komt een pufje, en daarin zweeft klein wat hij zegt ("l").
+func pufje(zegt: String) -> void:
+	pfff()
+	_zegt = zegt
+	_puft = zegt != ""
 
 ## `db`: klinkt er een stem overheen, dan zakt al het andere (ONDER_STEM in kern/geluid.gd). Met 6 erbij hoor je de hoorn er net onder. `na`: zoveel s later begint
 ## hij te klinken: met een stem erbij op de klinker (Geluid.KLINKER_S).
@@ -127,6 +136,7 @@ func _teken() -> void:
 	if _stoot > 0.0: _teken_golven(beker, x)
 	_hoorn.draw_set_transform(Vector2.ZERO)
 	if _stoot > 0.0 and _zegt != "": _teken_klank(beker * m, x)
+	elif _lucht > 0.0 and _puft: _teken_klank(beker * m + Vector2(-26.0, -10.0) * (1.0 - _lucht / 0.9) * m, 0.45 * sin(clampf(_lucht / 0.9, 0.0, 1.0) * PI))
 
 ## Een paar wolkjes die meteen weer zakken.
 func _teken_lucht(p: Vector2, x: float) -> void:

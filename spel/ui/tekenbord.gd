@@ -6,8 +6,10 @@ extends Bord
 ##   var b := TekenBord.new()     b.stijl = "hout"     b.size = ..     b.zet("naar", ["dof", "dof", "dof"])      stijl: ui/tekengrond.gd
 ##   b.schrijft = [0]             deze letters worden geschreven: die moeten passen. b.ook = ["noen_begin"]: en die letter ook, met zijn lichtje
 ##   b.kijk_naar(1)               schuift tot letter 1 goed ligt; kijk_naar(1, true) = tot je de plek van zijn klinkerteken ziet. `schuift` = het is nog bezig
-##                                De oe-krul is boven een letter kleiner dan een vingertop: daar komt het bord dichterbij, tot de krul zo groot is als een letter
-##                                Vallen bij een streepje de lichtjes van de letter er aan de andere kant af (Baa, Jaa), dan gaat het bord een stukje naar achteren, tot ze erop staan
+##                                De oe-krul is boven een letter kleiner dan een vingertop: daar komt het bord dichterbij, tot de krul zo groot is als een letter. Het rondje en
+##                                het vogeltje ook
+##                                Vallen bij een streepje de lichtjes van de letter er aan de andere kant af (Baa, Jaa), dan gaat het bord een stukje naar achteren, tot ze erop staan. Net
+##                                zo als er een vogeltje boven half af viel
 ##   b.past(1)                    van letterhonderdsten (kern/letters.json) naar eenheden op dit bord: zo ligt een streek precies over letter 1
 ##   b.past(1, true)              hetzelfde voor zijn klinkerteken
 ##   b.tussen(licht, true)        dit beeld komt tussen het hout en de letters te liggen; onwaar = erbovenop
@@ -22,8 +24,10 @@ const TEGEL := 420                     ## ... en zo breed is het hout voor het z
 const PLANK := 92                      ## zo hoog is een plank
 const KRUL_HOOG := 0.6                 ## zo'n deel van het bord wordt de oe-krul hoog als het kind hem schrijft ...
 const KRUL_GROOT := 4.0                ## ... maar nooit groter dan dit, in eenheden per letterhonderdste
+const KRUL_MINST := 0.46               ## het rondje zit soms ver boven een lage letter (Jaa in het midden): dan wordt het toch zo'n deel van het bord hoog, en valt de letter eronder buiten beeld
 const KRUL_KOP := 0.07                 ## en zoveel van de letter eronder blijft in beeld, in delen van de lettermaat: zo zie je waar hij hoort
 const VERDERAF := 0.7                  ## zoveel kleiner wordt een letter hoogstens als het bord naar achteren gaat om ook zijn lichtjes te laten zien ...
+const VERDERAF_VOGEL := 0.62           ## ... en om een vogeltje: dat zit hoger, en er hoeven geen lichtjes naast
 const BOVEN_HET_TEKEN := 12.0          ## ... en zoveel hout blijft er dan boven het streepje (en onder het i-streepje), in eenheden ...
 const NAAST_EEN_LICHTJE := 6.0         ## ... en naast zijn lichtjes
 const SNIPPER := 0.16                  ## steekt er onderin minder dan dit deel van het beeld van een letter uit, dan kijkt het bord zoveel hoger dat hij weg is: een snipper in de hoek zegt niets
@@ -36,6 +40,7 @@ var schrijft: Array = []
 var ook: Array = []
 var heel := false                      ## het hele woord moet erop passen
 var erbij: Array = []
+var ook_woorden: Array = []            ## en zoveel plaats is er ook voor deze woorden: hetzelfde, met een ander klinkerteken (kern/regie/jij.gd). Wisselen ze, dan verschuift er niets
 var _naar := 0                         ## bij deze letter kijken we ...
 var _erboven := false                  ## ... en bij zijn klinkerteken
 var _mag_dichterbij := true
@@ -64,11 +69,19 @@ func _deel(i: int, erboven := false) -> Rect2:
 		r = r.merge(Rect2(k.position / Schrift.HONDERD, k.size / Schrift.HONDERD))
 	if not erboven or _s.letters[i]["tekens"].is_empty(): return r
 	var stuk := minf(r.size.y, 0.36)
-	return _s.vlak_streepje(i).merge(Rect2(r.position + Vector2(0.0, r.size.y - stuk if klinker(i) == "istreepje" else 0.0), Vector2(r.size.x, stuk)))
+	return _vlak_teken(i).merge(Rect2(r.position + Vector2(0.0, r.size.y - stuk if klinker(i) == "istreepje" else 0.0), Vector2(r.size.x, stuk)))
+
+## Waar het klinkerteken staat dat het kind bij letter i schrijft. Bij het vogeltje telt het streepje erop niet mee: dat springt er straks vanzelf bij.
+func _vlak_teken(i: int) -> Rect2:
+	if klinker(i) != "vogeltje": return _s.vlak_streepje(i)
+	var k := Schrijver.kader(Schrijver.romp("vogeltje_boven")).grow(Streken.DIK_KRUL)
+	return Rect2(k.position / Schrift.HONDERD + _s.nul_vogel(i), k.size / Schrift.HONDERD)
+func _nul_teken(i: int) -> Vector2: return _s.nul_vogel(i) if klinker(i) == "vogeltje" else _s.nul_streepje(i)
 
 ## Alles wat er kan staan, in delen van de lettermaat.
 func _alles() -> Rect2:
 	var r := _s.kader()
+	for w: String in ook_woorden: r = r.merge(Schrift.woord(w).kader())
 	for t: String in erbij:
 		var w := Schrift.klank(str(letter(0)["wie"]), aantal() > 1, t)
 		var s := Streken.van_woord(w) if _s is Streken else null      # met dezelfde letters als die er staan: dan verspringt er niets als het teken wisselt
@@ -125,17 +138,24 @@ func _ligt() -> void:
 	_dichtbij = _dicht_doel
 	_klaar_om_te_tekenen()
 
-## Kijken we naar de plek van een oe-krul, dan komt het bord dichterbij: tot hij met een randje van zijn letter mooi in beeld is.
+## Kijken we naar de plek van een oe-krul, een rondje of een vogeltje, dan komt het bord dichterbij: tot hij met een randje van zijn letter mooi in beeld is.
 func _hoe_dichtbij() -> Vector3:
-	if not _erboven or not erbij.is_empty(): return Vector3(0.0, 0.0, 1.0)
-	if klinker(_naar) != "krul": return _met_zijn_lichtjes()
-	if not _mag_dichterbij: return Vector3(0.0, 0.0, 1.0)
-	var krul := _s.vlak_streepje(_naar)
+	if not erbij.is_empty(): return Vector3(0.0, 0.0, 1.0)
+	if not _erboven: return _met_het_vogeltje()
+	if not klinker(_naar) in Streken.FIJN_TEKEN: return _met_zijn_lichtjes()
+	if not _mag_dichterbij: return _met_het_vogeltje()
+	var krul := _vlak_teken(_naar)
 	var kop := _s.vlak(_naar).position.y
 	var samen := krul.merge(Rect2(krul.position.x, kop, krul.size.x, KRUL_KOP)) if kop > krul.position.y else krul
 	var px := _maat * PX                                     # zoveel eenheden is een hele lettermaat nu
 	var keer := maxf(1.0, minf(minf(KRUL_HOOG * size.y / (krul.size.y * px), KRUL_GROOT / (px / Schrift.HONDERD)), minf(0.9 * size.y / (samen.size.y * px), 0.8 * size.x / (samen.size.x * px))))
-	_midden = samen.get_center() - Vector2(0.0, _snipper(samen.get_center(), size / (px * keer)))
+	var minst := minf(KRUL_MINST * size.y / (krul.size.y * px), KRUL_GROOT / (px / Schrift.HONDERD)) if klinker(_naar) != "krul" else 0.0
+	if keer < minst:
+		keer = minst
+		samen = krul
+	var ziet := size / (px * keer)
+	_midden = samen.get_center() - Vector2(0.0, _snipper(samen.get_center(), ziet))
+	if klinker(_naar) == "rondje": _midden.x += _snipper_opzij(_midden, ziet, krul)
 	var hier := size * 0.5 - (_doel + _midden * _maat) * PX * keer
 	return Vector3(hier.x, hier.y, keer)
 
@@ -145,11 +165,29 @@ func _met_zijn_lichtjes() -> Vector3:
 	var straal: float = _s.straal_lichtje(_maat) * PX + NAAST_EEN_LICHTJE - 1.0
 	var erop := func(p: Vector2) -> bool: return absf((_doel.y + p.y * _maat) * PX - size.y * 0.5) < size.y * 0.5 - straal
 	if Array(_s.letters[_naar]["lichtjes"]).all(erop): return Vector3(0.0, 0.0, 1.0)
-	var samen := _s.vlak(_naar).merge(_s.vlak_streepje(_naar))
+	return _naar_achteren(_s.vlak(_naar).merge(_s.vlak_streepje(_naar)), BOVEN_HET_TEKEN if klinker(_naar) != "istreepje" else NAAST_EEN_LICHTJE)
+
+## Zit er al een vogeltje op Alif, dan komt dat hoger dan elk ander teken, met zijn streepje erop. Is de letter ernaast aan de beurt (Raa in arnab), of springt het er net op, dan viel het er
+## boven half af. Dan gaat het bord zoveel naar achteren dat het er helemaal op staat, samen met de letter waar het om gaat.
+func _met_het_vogeltje() -> Vector3:
+	var samen := _s.vlak(_naar)
+	var zit_er := false
+	for k in aantal():
+		if klinker(k) != "vogeltje" or _letters[k].stand != "goud" or k == _naar and not _erboven: continue
+		var hij := _s.vlak(k).merge(_s.vlak_streepje(k))
+		if absf((_doel.x + hij.get_center().x * _maat) * PX - size.x * 0.5) > size.x * 0.5: continue      # opzij uit beeld
+		samen = samen.merge(hij)
+		zit_er = true
+	var top := (_doel.y + samen.position.y * _maat) * PX
+	if not zit_er or top >= NAAST_EEN_LICHTJE and top + samen.size.y * _maat * PX <= size.y: return Vector3(0.0, 0.0, 1.0)
+	return _naar_achteren(samen, BOVEN_HET_TEKEN, VERDERAF_VOGEL)
+
+## Zoveel naar achteren dat dit erop past (in delen van de lettermaat), met zoveel hout erboven.
+func _naar_achteren(samen: Rect2, boven: float, hoogstens := VERDERAF) -> Vector3:
 	var px := _maat * PX
-	var keer := clampf((size.y - BOVEN_HET_TEKEN - NAAST_EEN_LICHTJE) / (samen.size.y * px), VERDERAF, 1.0)
+	var keer := clampf((size.y - BOVEN_HET_TEKEN - NAAST_EEN_LICHTJE) / (samen.size.y * px), hoogstens, 1.0)
 	var over := size.y - BOVEN_HET_TEKEN - NAAST_EEN_LICHTJE - samen.size.y * px * keer
-	var top := (BOVEN_HET_TEKEN if klinker(_naar) != "istreepje" else NAAST_EEN_LICHTJE) + over * 0.5
+	var top := boven + over * 0.5
 	var hier := Vector2(size.x * 0.5 * (1.0 - keer), top - (_doel.y * PX + samen.position.y * px) * keer)      # opzij blijft alles om het midden heen staan
 	_midden = ((size * 0.5 - hier) / (PX * keer) - _doel) / _maat
 	return Vector3(hier.x, hier.y, keer)
@@ -165,6 +203,33 @@ func _snipper(midden: Vector2, hoeveel: Vector2) -> float:
 			var q := _s.nul(i) + p / Schrift.HONDERD
 			if q.x > hier.position.x - dik and q.x < hier.end.x + dik: uit = maxf(uit, hier.end.y - q.y + dik)
 	return uit if uit < SNIPPER * hoeveel.y else 0.0
+
+## Hetzelfde aan de zijkant: komt daar nog net een randje van een letter of zijn teken in beeld (de kop van Laam naast zijn rondje), dan kijkt het bord zoveel opzij dat het weg is. Het teken
+## dat het kind schrijft blijft er helemaal op. Komt er dan aan de andere kant een randje bij, dan blijft het zoals het is.
+func _snipper_opzij(midden: Vector2, hoeveel: Vector2, teken: Rect2) -> float:
+	var hier := Rect2(midden - hoeveel * 0.5, hoeveel)
+	var er := _randjes(hier)
+	var uit := er.x - er.y
+	if uit == 0.0 or minf(er.x, er.y) > 0.0 or absf(uit) > SNIPPER * hoeveel.x: return 0.0
+	var daar := Rect2(hier.position + Vector2(uit, 0.0), hoeveel)
+	return uit if _randjes(daar) == Vector2.ZERO and daar.grow(-3.0 / _maat).encloses(teken) else 0.0
+
+## Hoe ver steekt er in dit stuk van het bord links (x) en rechts (y) iets uit dat niet tot het midden komt? Met de gloed eromheen.
+func _randjes(hier: Rect2) -> Vector2:
+	var uit := Vector2.ZERO
+	var maat := float(_maat)
+	for i in aantal(): for wat: String in ["romp", "tekens"]:
+		if wat == "tekens" and i == _naar: continue
+		var van := INF
+		var tot := -INF
+		for s in _s.strepen(i, _maat, wat):
+			if not hier.intersects(Rect2(Vector2(s.position) / maat, Vector2(s.size) / maat)): continue
+			van = minf(van, s.position.x / maat)
+			tot = maxf(tot, s.end.x / maat)
+		if van == INF: continue
+		if van > hier.get_center().x: uit.y = maxf(uit.y, hier.end.x - van + 1.5 / maat)
+		elif tot < hier.get_center().x: uit.x = maxf(uit.x, tot - hier.position.x + 1.5 / maat)
+	return uit
 
 ## De lagen gaan mee als het bord dichterbij komt.
 func _klaar_om_te_tekenen() -> void:
@@ -199,7 +264,7 @@ func schaal() -> float: return _maat * PX / Schrift.HONDERD * _dicht_doel.z
 func _op_het_bord(p: Vector2) -> Vector2: return (_doel + p) * PX * _dicht_doel.z + Vector2(_dicht_doel.x, _dicht_doel.y)
 
 func past(i: int, streepje := false) -> Transform2D:
-	var p := _s.nul_streepje(i) if streepje else _s.nul(i)
+	var p := _nul_teken(i) if streepje else _s.nul(i)
 	return Transform2D(0.0, Vector2.ONE * schaal(), 0.0, position + _op_het_bord(p * _maat))
 
 ## Waar de letter na deze begint: daar steekt hij zijn arm heen. Vector2.INF = hij houdt niemand vast. In letterhonderdsten vanaf letter i.
@@ -215,7 +280,7 @@ func samen_in_beeld(i: int) -> bool: return heeft_streepje(i) and _s.vlak(i).mer
 func letter(i: int) -> Dictionary: return _w["letters"][i]
 func aantal() -> int: return _letters.size()
 func heeft_streepje(i: int) -> bool: return _s.nul_streepje(i) != Vector2.INF
-## Welk klinkerteken hoort er bij letter i: "streepje", "krul", "istreepje" of "".
+## Welk teken schrijft het kind bij letter i: "streepje", "krul", "istreepje", "rondje", "vogeltje" of "".
 func klinker(i: int) -> String: return Schrift.klinker(_w, i)
 ## Waar letter i ligt als het bord stilligt, in eenheden op dit bord.
 func vlak_van(i: int) -> Rect2:
@@ -282,7 +347,7 @@ func _groei_teken() -> float: return 1.12                    # het is al groot, 
 
 ## Met een krul boven zijn kop zou een letter tegen de bovenrand springen: dan springt hij maar zo hoog als er plaats is.
 func _springt_zo_hoog(i: int) -> float:
-	if klinker(i) != "krul" or _letters[i].stand != "goud": return 1.0
+	if not klinker(i) in Streken.FIJN_TEKEN or _letters[i].stand != "goud": return 1.0
 	var kop := -minf(_s.vlak(i).position.y, _s.vlak_streepje(i).position.y) * _maat
 	return clampf((_nul.y - kop - 2.0) / (0.22 * kop + 9.0), 0.0, 1.0)
 

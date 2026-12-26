@@ -6,7 +6,7 @@ Om te laten **horen**, niet om te lezen: de meeste zijn te lang of hebben letter
 
 ## In het spel
 
-Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md` en `docs/VERHAAL-2.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt.
+Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md`, `docs/VERHAAL-2.md` en `docs/VERHAAL-3.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt. Staat er "in verhaal 3" bij, dan zegt nog niemand het: dat verhaal wordt nu gebouwd.
 
 | woord | zeg | betekenis | wie zegt het | bron |
 |---|---|---|---|---|
@@ -29,6 +29,15 @@ Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md` en `docs/VERHAAL-2.md`).
 | صَبَاحُ الْخَيْر | sabaahoe l-chajr | goedemorgen | Nabil | W: "good morning"; op de bladzijde van خَيْر staat hij met deze klinkers. De ح mag ook een a krijgen (صَبَاحَ الْخَيْر); de taalrubriek van Al Jazeera (learning.aljazeera.net, "vraag het de leraar") noemt de oe beter als je het zelf zegt. In het echt laten de meesten die klinker weg: sabaah el-cheer |
 | تُصْبِحُونَ عَلَى خَيْر | toesbihoena 'alaa chajr | welterusten, goedenacht | Baba | W: "good night", letterlijk "word wakker in het goede". Dit is de vorm voor een groep met een jongen of een man erbij, of als je dat niet weet: Baba zegt het tegen iedereen. Tegen een jongen تُصْبِحُ, tegen een meisje تُصْبِحِينَ, tegen alleen meisjes تُصْبِحْنَ, tegen twee تُصْبِحَانِ |
 | وَأَنْتُمْ بِخَيْر | wa'antoem bichajr | jullie ook | de zusjes | letterlijk "en jullie in het goede": een antwoord op تُصْبِحُونَ عَلَى خَيْر. Een lijstje met zinnen (almthali.com, 36991) geeft het precies zo, voor een groep; andere geven وَأَنْتَ بِخَيْر, voor een. Het gewoonste antwoord is وَأَنْتُمْ مِنْ أَهْلِهِ (wa'antoem min ahlihi; tahniia.com), met أَهْلِ الْخَيْر voluit: dat is lang, en het kind hoort er het woord niet zo goed in terug |
+| يَا نَاس | jaa naas | hee, mensen! | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`): يَا om te roepen, نَاس mensen. In het echt roept men het ook als je iets niet kunt geloven (E) |
+| مَنْ أَنْتَ؟ | man anta? | wie ben jij? | de leeuw, in verhaal 3 | W, de twee woorden (`woorden.tsv`). Zo vraag je het aan een jongen of een man, of als je niet weet wie er staat; tegen een meisje is het مَنْ أَنْتِ؟ (man anti?). Zacht en nieuwsgierig |
+| مَنْ أَنْتِ؟ | man anti? | wie ben jij? | de leeuw, in verhaal 3 | W, de twee woorden (`woorden.tsv`). Hij zegt het tegen een kind dat in hoofdstukje 14 het laatste streepje onder zette. Zo vraag je het aan een meisje of een vrouw: alleen het laatste streepje is anders. Net zo zacht en nieuwsgierig als مَنْ أَنْتَ؟ |
+| سَلَام | salaam | hallo, en ook: dag | de leeuw, in verhaal 3 | W (`woorden.tsv`); in Marokko gewoon "hoi" (P, zie hieronder bij السَّلَامُ عَلَيْكُمْ). Dat hij het ook zegt als je weggaat is E. **Laat dit nakijken** |
+| أَنَا أَسَد | anaa asad | ik ben een leeuw | de leeuw, in verhaal 3 | W, de twee woorden (`woorden.tsv`) |
+| أَنَا دِيك | anaa diek | ik ben een haan | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`) |
+| أَنَا نَبِيل | anaa nabiel | ik ben Nabil | Nabil, in verhaal 3 | W, het eerste woord (`woorden.tsv`), en zijn naam (`namen.tsv`) |
+| تَمْر | tamr | dadels! | de haan, in verhaal 3 | W (`woorden.tsv`) |
+| وَسَمَك | wasamak | en vis! | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`): وَ schrijf je vast aan het woord erna. Na تَمْر hoort er een adem tussen: aan elkaar zou het tamr*oen* wasamak zijn |
 
 ## Voor later
 
@@ -37,7 +46,6 @@ Nog niet in het spel; `spel.py` leest deze tabel niet.
 | woord | zeg | betekenis | wie zou het zeggen | bron |
 |---|---|---|---|---|
 | صَبَاحُ النُّور | sabaahoe n-noer | goedemorgen (als antwoord) | wie dan ook, als een ander صَبَاحُ الْخَيْر zegt | W: "the answer" bij صَبَاح الْخَيْر. Letterlijk "morgen van licht", en نُور leest het kind aan het eind van verhaal 2 zelf. Vanaf verhaal 3 dus mooi om te laten horen |
-| يَا نَاس | jaa naas | hee, mensen! | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`): يَا om te roepen, نَاس mensen. In het echt roept men het ook als je iets niet kunt geloven (E) |
 
 ## Twaalf om te gebruiken
 

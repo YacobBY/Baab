@@ -35,5 +35,7 @@ func test_van_begin_tot_eind() -> void:
 	if await _wacht(func() -> bool: return r._boven.get_node_or_null("slot/verder") != null, "de knoppen"):
 		waar(not "die_komt_later" in zinnen, "er wordt niets beloofd: het verhaal is uit")
 		_tik_midden(r._boven.get_node("slot/verder"))
-		await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "terug naar de deur")
+		if Hoofd.is_er(11):
+			if await _wacht(_ander_verhaal.bind(r.get_instance_id()), "het volgende verhaal"): gelijk(h.regie.nummer, 11, "verhaal 3 begint")
+		else: await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "terug naar de deur")      # in een uitgave zonder verhaal 3 staat het kind weer voor de deur
 	await _eind()

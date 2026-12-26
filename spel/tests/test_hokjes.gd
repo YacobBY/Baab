@@ -23,7 +23,7 @@ func test_ze_groeien_niet_aan_elkaar() -> void:
 			for k in b._vakken.size():
 				var hier := b.hokje_vlak(k, sterkte, aan)
 				waar(Rect2(Vector2.ZERO, b.size / PixelVak.PX).encloses(hier), "%s: hokje %d staat op het bord: %s" % [wat, k, hier])
-				if k == 0: continue
+				if k == 0 or b._van_welk(b._w["hokjes"][k]["letters"][0]) != b._van_welk(b._w["hokjes"][k - 1]["letters"][0]): continue      # van twee woorden hangen de hokjes er om de beurt
 				paren[0] += 1
 				var buur := b.hokje_vlak(k - 1, sterkte, aan)
 				waar(buur.position.x - hier.end.x >= LOS, "%s: tussen hokje %d en %d is hout te zien, ook als ze oplichten (%.1f, %.1f): %s, %s" % [wat, k - 1, k, sterkte, aan, hier, buur]))

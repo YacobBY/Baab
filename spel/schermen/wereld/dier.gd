@@ -25,7 +25,7 @@ const LOOP := {
 	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.25, 0.26, 5.0], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
 }
 const KLEIN: Array[String] = ["egel", "muis", "stip", "vogel", "uil", "rana"]
-const SCHADUW := {"nabil": Vector2i(60, 23), "nabil@kruk": Vector2i(36, 15)}      ## wie te groot is voor de gewone schaduw
+const SCHADUW := {"nabil": Vector2i(60, 23), "nabil@kruk": Vector2i(36, 15), "haan": Vector2i(30, 13), "leeuw": Vector2i(1, 1), "leeuw@ogen": Vector2i(1, 1), "leeuw@deur": Vector2i(52, 18)}      ## wie te groot of te smal is voor de gewone schaduw
 const TEMPO := 2.42               ## vlotter dan in het rekenspel: een hond haalt 41 voxels per seconde
 const HOOGSTENS := 1.9            ## s: een lange weg gaat in draf
 const HARDST := 2.0
@@ -35,12 +35,17 @@ const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 16
 
 const ZIT: Array[String] = ["zit", "lig", "slaapt", "slaaptA"]
 ## Midden tussen de ogen, in kunstpixels vanaf de voet, als het dier naar rechts kijkt.
-const OGEN := {"konijn": Vector2(14, -17), "stip": Vector2(2, -18), "baba": Vector2(3, -33), "rana": Vector2(13, -15), "nabil": Vector2(13, -21), "noera": Vector2(12, -13), "yara": Vector2(12, -13), "tuinman": Vector2(7, -26)}
+const OGEN := {"konijn": Vector2(14, -17), "stip": Vector2(2, -18), "baba": Vector2(3, -33), "rana": Vector2(13, -15), "nabil": Vector2(13, -21), "noera": Vector2(12, -13), "yara": Vector2(12, -13), "tuinman": Vector2(7, -26), "haan": Vector2(0, -34), "leeuw": Vector2(1, -64), "leeuw@deur": Vector2(1, -74)}
 
 ## Voor verhaal 2: ook de zusjes hebben een kleine schaduw (zoals KLEIN); nog een paar houdingen (zoals MS); en hoe lang het duurt voor een dier uit zichzelf iets doet. Yara staat nooit stil, Noera en de tuinman bijna altijd; de rest is 1.
 const KLEIN_2: Array[String] = ["noera", "yara"]
-const MS_2 := {"jojo": 340, "giet": 170, "wiebelt": 260, "schud": 110}
+const MS_2 := {"jojo": 340, "giet": 170, "wiebelt": 260, "schud": 110, "open": 1100, "kraait": 100, "schrijft": 300, "waait": 130, "gaapt": 1100, "wenk": 340, "gooit": 320}      # de haan: ademen met zijn snavel wijd open, en trillen als hij kraait; en dan de leeuw
 const RUSTIG := {"yara": 0.45, "noera": 1.7, "tuinman": 1.5}
+
+## Voor verhaal 3: wie ergens achter staat (de leeuw achter zijn balie, zijn ogen achter het luikje) wipt niet op. Hij is bij de rand afgesneden, en dan zou je eronderdoor kijken.
+const GEEN_WIP: Array[String] = ["leeuw", "leeuw@ogen"]
+const KNIPPERT_OOK := {"leeuw@ogen": ["laag", "hoog", "kijk"]}      ## zie je alleen zijn ogen, dan knippert hij ook als hij ergens naar kijkt
+const VAN_VOREN: Array[String] = ["leeuw"]      ## en hem zie je nooit van achteren: kijkt hij omhoog, dan blijft hij naar ons toe staan
 
 static var _schaduwen := {}
 
@@ -146,13 +151,17 @@ func vlak() -> Rect2:
 func loopt() -> bool:
 	return _loopt
 
+func mag_wippen() -> bool: return not plaat in GEEN_WIP
+
 ## De kant die je ziet: 0 en 3 van voren, 1 en 2 van achteren.
-func kant() -> int: return 3 - kijkt if om else kijkt
+func kant() -> int:
+	var k := 3 - kijkt if om else kijkt
+	return k if not soort in VAN_VOREN else 0 if k < 2 else 3
 
 ## Zijn ogen en wat eromheen zit, in kunstpixels. Leeg als je hem op zijn rug ziet.
 func gezicht() -> Rect2:
 	if not kant() in [0, 3]: return Rect2()
-	var o: Vector2 = OGEN.get(soort, vlak().size * Vector2(0.2, -0.35))
+	var o: Vector2 = OGEN.get(plaat, OGEN.get(soort, vlak().size * Vector2(0.2, -0.35)))
 	return Rect2(position + Vector2(o.x if kant() == 0 else -o.x, o.y) - Vector2(9, 5), Vector2(18, 10))
 
 func stip() -> Vector2: return position + _lijf.position + stip_af(_naam, kant()) if not staart_weg else Vector2.INF
@@ -291,6 +300,10 @@ func _leef(delta: float) -> void:
 		if houding == "" and _klok > _volgende:
 			_volgende = _klok + randf_range(1.6, 4.2) * float(RUSTIG.get(soort, 1.0))
 			_iets()
+		elif houding in KNIPPERT_OOK.get(plaat, []) and _klok > _volgende:
+			_volgende = _klok + randf_range(1.6, 4.2)
+			doe("knipper", 130)
+	if not mag_wippen(): wip = 0.0
 	if not _druk: _lijf.position = Vector2(0.0, -roundf(wip)) + offset_lucht.round()
 	if _wolk != null: _wolk.position.y = vlak().position.y - position.y - 5.0 + (1.0 if fmod(_klok, 1.2) < 0.6 else 0.0)
 
@@ -430,7 +443,8 @@ func _vlucht(van: Vector2, naar: Vector2, s: float, weg: bool) -> void:
 	if absf(d.x) > 1.0: draai(richting(Vector2(d.x, absf(d.y)), kijkt))
 	var vorm := func(deel: float) -> void:
 		offset_lucht = van.lerp(naar, deel)
-		modulate.a = 1.0 - deel if weg else minf(1.0, deel * 4.0)
+		modulate.a = minf(1.0, (1.0 - deel) * 5.0 if weg else deel * 4.0)
+		if weg: _schaduw.modulate.a = maxf(0.0, 1.0 - deel * 6.0)                       # stond hij ergens bovenop, dan hing zijn schaduw daar in de lucht
 	vorm.call(0.0)
 	var t := create_tween()
 	t.tween_method(vorm, 0.0, 1.0, s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN if weg else Tween.EASE_OUT)

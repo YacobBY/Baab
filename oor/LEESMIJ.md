@@ -54,7 +54,11 @@ Een hikje (hamza) aan het eind maakt niets uit: "baa'" met een hoorbaar hikje te
 
 Letters met een puntje of een dikke broer krijgen ook de Nederlandse klank erbij: een kind hoort het verschil tussen ح en ه nog niet.
 
+**Twee woorden** (*man anta*) schrijf je in `zo` met een ▁ ertussen (U+2581): dat is de spatie van het model. Met een gewone spatie past er nooit iets. Zegt een kind alleen het eerste, dan luistert het spel daarna naar het tweede: daarom hebben die borden geen `begin`.
+
 **`begin`** staat alleen bij een woord, en wijst naar het kaartje van zijn eerste stuk (*baab* begint als Baa). Klinkt alleen dat, dan krijgt het kind nog even om de rest te zeggen.
+
+**De vijftien kaartjes van verhaal 3** (25 december 2026) zijn alleen geprobeerd met de Arabische stem van het spel: van elk woord twee tot vier opnames, 57 samen, en elke keer goed. Een ander woord van dit verhaal telt in 0 tot 11 % van de keren ook als goed; bij *man anta* 15 en bij *anaa* 25 %. Met kinderen is het nog niet geprobeerd.
 
 **Een nieuw kaartje:** zet het erin met `"grens": -10` (een woord: `-13`) en `"naast": {}`, en laat `node oor/proef/meet.mjs lijst.tsv --kies <id>` op opnames zeggen wat ernaast moet. Neem de getallen dan ruim: heb je van een klank minder dan honderd opnames, zet ze dan 2 tot 3 lager dan het voorstel. Met krappe getallen gingen er op de keuring van andere letters toch goede roepen verloren.
 

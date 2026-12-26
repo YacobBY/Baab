@@ -12,9 +12,9 @@ const PX := PixelVak.PX
 const DIK := 10.5                      ## halve dikte van zijn lijn, in letterhonderdsten: net zo dik als in het tekenvlak
 const DUUR := {"stuiter": 1.0, "rek": 1.1, "wiebel": 0.9, "zwaai": 1.4}
 const EIGEN := {"alif": "rek"}         ## wat een letter uit zichzelf doet; de anderen stuiteren
-## Zijn ogen zitten waar je begint met schrijven, en zijn mond daaronder. Bij Waaw zitten ze boven op zijn dikke kop, en is zijn mond onder het gat erin; bij Daal en Jaa zou zijn mond achter een oog
+## Zijn ogen zitten waar je begint met schrijven, en zijn mond daaronder. Bij Waaw en Miem zitten ze boven op hun dikke kop, en is hun mond onder het gat erin; bij Daal en Jaa zou zijn mond achter een oog
 ## zitten. Zover langs zijn lijn: [ogen, mond].
-const KOP := {"waaw_los": [0.22, 0.05], "daal_los": [0.1, 0.36], "jaa_los": [0.045, 0.15]}
+const KOP := {"waaw_los": [0.22, 0.05], "daal_los": [0.1, 0.36], "jaa_los": [0.045, 0.15], "miem_los": [0.19, 0.45], "miem_begin": [0.25, 0.6]}
 const OOG := Color("fffdf6")
 const PUPIL := Color("3d2a38")
 

@@ -10,6 +10,10 @@ extends Control
 ##   b.open_gat(0)   b.pak_vast()               letter 0 en de letter erna staan even uit elkaar, en letter 0 steekt zijn arm uit; dan pakken ze elkaar vast (kern/regie/handen.gd)
 ##   await b.lees_voor()                        eerst de namen van de letters, dan de stukjes, dan het woord
 ## Een tik handelt het bord zelf af (ONTWERP.md, hoofdstuk 7). Alles ligt op kunstpixels; alleen de tekst in de hokjes niet.
+## Twee woorden op een bord (verhaal 3) is gewoon een bord: b.zet("man_anta", [...]). De hokjes hangen alleen onder het woord dat aan de beurt is, want onder allebei passen ze niet:
+##   b.zet_welk(1)                              het tweede is aan de beurt. Wie een letter of een hokje aanwijst doet dat vanzelf
+##   await b.lees_voor(["namen", "stukjes"], 1) alleen het tweede      await b.lees_voor(["woord"])   eerst het ene, dan het andere, en dan samen
+##   b.wijs_woord(0)                            dat hele woord licht op
 
 signal wijst(x: float)                 ## hier (op het scherm) hoort Stip nu onder te staan
 signal praat(ja: bool)                 ## het bord zegt iets: dan is het oor dicht
@@ -45,6 +49,7 @@ const ARM := 0.26                      ## zo ver reikt de arm in dat gat
 const SCHUD_S := 0.7                   ## s: zo lang schudt een letter zijn kop die links geen hand geeft
 const LOS := 5.0                       ## kunstpixels: zo ver blijven twee hokjes van elkaar, ook als ze allebei oplichten en groeien
 const BLIJFT := 1.6                    ## s: zo lang staat het plaatje er nog na het woord
+const KRAP := 9.0                      ## kunstpixels: zoveel ruimer dan zijn tekst is een hokje als er weinig plaats is
 
 ## Hoe een letter of een hokje er nu bij staat.
 class Stuk:
@@ -91,6 +96,7 @@ var _pijl := Rect2()
 var _pijl_stuk := Stuk.new()
 var _vakken: Array[Rect2] = []         ## van de hokjes; bij "regel" is het er een
 var _vak := -1                         ## dit vak is aan de beurt
+var _welk := 0                         ## en van twee woorden op een bord dit
 var _uit := -1                         ## deze letter blijft buiten het woord staan tot stap_in(): het kind schrijft hem zo na
 var _los := 0                          ## deze letter stapt even uit het woord ...
 var _stapt := false
@@ -145,12 +151,13 @@ func zet_los(w: Dictionary, s: Schrift, standen := []) -> void:
 	stop_voorlezen()
 	stap_in()
 	_vak = -1
+	_welk = 0
 	_open = -1
 	_gat = 0.0
 	_gat_doel = 0.0
 	_alleen = []
 	_kort.clear()
-	woord = w["latijn"]
+	woord = w.get("id", w["latijn"])
 	_w = w
 	_s = s
 	_letters.clear()
@@ -289,7 +296,21 @@ func zet_hokje(k: int, sterkte: float) -> void: _hokjes[k].sterkte = sterkte
 
 func _is_goud(ls: Array) -> bool: return ls.all(func(i: int) -> bool: return _letters[i].stand == "goud")
 
-func _hangt(k: int) -> bool: return _is_goud(_w["hokjes"][k]["letters"] if ondertitel == "hokjes" else range(_letters.size()))
+func _hangt(k: int) -> bool: return _is_goud(_w["hokjes"][k]["letters"] if ondertitel == "hokjes" else range(_letters.size())) and (ondertitel != "hokjes" or _van_welk(_w["hokjes"][k]["letters"][0]) == _welk)
+
+## De woorden die er staan: [{"woord", "letters", "hokjes"}, ...]. Bijna altijd is dat er een.
+func woorden() -> Array: return _w.get("woorden", [{"woord": woord, "letters": range(_letters.size()), "hokjes": range(_hokjes.size())}])
+
+## Bij het hoeveelste woord hoort letter i?
+func _van_welk(i: int) -> int:
+	if _w.has("woorden"): for n: int in _w["woorden"].size(): if i in _w["woorden"][n]["letters"]: return n
+	return 0
+
+func zet_welk(n: int) -> void:
+	if n == _welk: return
+	_welk = n
+	if ondertitel == "hokjes": for k: int in _w["woorden"][n]["hokjes"]: _hokjes[k].te_zien = 0.3      # ze groeien erbij
+	_lagen["hokjes"].queue_redraw()
 
 ## Van een lang stukje ("baa") staat de eerste letter er al, met zijn teken, en de letter die hem lang maakt nog niet. Dan is het zolang een kort stukje, met een klein hokje: "ba". Komt die
 ## letter erbij, dan rekt het hokje uit.
@@ -339,15 +360,52 @@ func _leg() -> void:
 	if ondertitel == "regel" and hoog > 0.0:
 		var b_ := ceilf(_breed(_w["latijn"], hoog, false) + hoog)
 		_vakken.append(Rect2(clampf(roundf(_nul.x + k.get_center().x * _maat - b_ * 0.5), binnen.position.x, grens - b_), y, b_, hoog))
-	elif ondertitel == "hokjes": for h: Dictionary in _w["hokjes"]:
-		var van: float = _nul.x + _s.letters[h["letters"][-1]]["links"] * _maat
-		var tot: float = _nul.x + _s.letters[h["letters"][0]]["rechts"] * _maat
-		var breed := ceilf(maxf(_breed(h["tekst"], hoog, h["dik"]) + 13.0, hoog + 5.0))
-		if h["letters"].size() > 1: breed = maxf(breed, roundf(tot - van - 6.0))          # een lange klank: een breed hokje
-		var x := minf(roundf((van + tot - breed) * 0.5), grens - breed)
-		_vakken.append(Rect2(x, y, breed, hoog))
-		grens = x - LOS
+	elif ondertitel == "hokjes": for q: Dictionary in woorden():
+		var rij: Array[Rect2] = []
+		var hokjes_: Array = q["hokjes"].map(func(k: int) -> Dictionary: return _w["hokjes"][k])
+		grens = binnen.end.x                                 # die van het andere woord hangen er dan niet
+		for h: Dictionary in hokjes_:
+			var van: float = _nul.x + _s.letters[h["letters"][-1]]["links"] * _maat
+			var tot: float = _nul.x + _s.letters[h["letters"][0]]["rechts"] * _maat
+			var breed := ceilf(maxf(_breed(h["tekst"], hoog, h["dik"]) + 13.0, hoog + 5.0))
+			if h["letters"].size() > 1: breed = maxf(breed, roundf(tot - van - 6.0))          # een lange klank: een breed hokje
+			var x := minf(roundf((van + tot - breed) * 0.5), grens - breed)
+			rij.append(Rect2(x, y, breed, hoog))
+			grens = x - LOS
+		if _w.has("woorden") or not rij.is_empty() and rij[-1].position.x < 0.0: rij = _krap(hokjes_, y, hoog, binnen)
+		_vakken.append_array(rij)
 	for n: Node2D in _lagen.values(): n.queue_redraw()
+
+## Hokjes onder smalle letters die dicht op elkaar staan (twee woorden op een bord): zo smal als hun tekst, en elk zo dicht mogelijk bij het midden van zijn letters. Zitten ze elkaar in de
+## weg, dan schuiven ze samen op, allemaal evenveel.
+func _krap(hokjes_: Array, y: float, hoog: float, binnen: Rect2) -> Array[Rect2]:
+	var groepen: Array = []                                  # van links naar rechts: [waar de eerste hoort te beginnen, hoeveel het er zijn, hoe breed ze samen zijn]
+	var maten: Array = hokjes_.map(func(h: Dictionary) -> float: return ceilf(maxf(_breed(h["tekst"], hoog, h["dik"]) + KRAP, _breed(h["tekst"], hoog, h["dik"]) * MATEN[-1] + 5.5)))      # ook als het oplicht past de tekst erin
+	for k in range(hokjes_.size() - 1, -1, -1):
+		var ls: Array = hokjes_[k]["letters"]
+		var midden_ := _nul.x + (float(_s.letters[ls[-1]]["links"]) + float(_s.letters[ls[0]]["rechts"])) * 0.5 * _maat
+		groepen.append([midden_ - maten[k] * 0.5, 1, maten[k] + LOS])
+		while groepen.size() > 1 and groepen[-2][0] + groepen[-2][2] > groepen[-1][0]:      # deze raakt de vorige: dan horen ze bij elkaar
+			var b: Array = groepen.pop_back()
+			var a: Array = groepen[-1]
+			a[0] = (a[0] * a[1] + (b[0] - a[2]) * b[1]) / (a[1] + b[1])
+			a[1] += b[1]
+			a[2] += b[2]
+	var uit: Array[Rect2] = []
+	var k := hokjes_.size() - 1
+	var tot := binnen.end.x + LOS
+	for g in range(groepen.size() - 1, -1, -1):              # en niemand hangt naast het bord
+		groepen[g][0] = minf(groepen[g][0], tot - groepen[g][2])
+		tot = groepen[g][0]
+	var van_ := binnen.position.x
+	for g: Array in groepen:
+		var x := roundf(maxf(g[0], van_))
+		van_ = x + g[2]
+		for n in int(g[1]):
+			uit.push_front(Rect2(x, y, maten[k], hoog))
+			x += maten[k] + LOS
+			k -= 1
+	return uit
 
 ## Waar hokje k nu hangt, als het stilhangt: onder al zijn letters, of zolang het kort is onder de eerste.
 func _vak_nu(k: int) -> Rect2:
@@ -409,6 +467,7 @@ func wijs_niets() -> void:
 func wijs_letter(i: int, met_hokje := true) -> void:
 	if i < 0: return wijs_pijl()
 	wijs_niets()
+	zet_welk(_van_welk(i))
 	_licht(i)
 	if met_hokje: for k in _hokjes.size(): if i in _w["hokjes"][k]["letters"]: _hokjes[k].doel = 1.0
 
@@ -417,6 +476,7 @@ func wijs_stuk(k: int) -> void:
 	wijs_niets()
 	_hokjes[k].doel = 1.0
 	var ls: Array = _w["hokjes"][k]["letters"]
+	zet_welk(_van_welk(ls[0]))
 	for n in ls.size():
 		if n == 0 or Hoofd.rust: _licht(ls[n])
 		else: _straks[ls[n]] = NA * n
@@ -443,8 +503,8 @@ func _licht(i: int) -> void:
 
 # ------------------------------------------------------------------ voorlezen
 
-## Leest voor, met geluid en licht. false = afgebroken.
-func lees_voor(rondes: PackedStringArray = ["namen", "stukjes", "woord"]) -> bool: return await _lees(rondes, true)
+## Leest voor, met geluid en licht. false = afgebroken. Staan er twee woorden: `welk` = alleen dat, en anders allebei.
+func lees_voor(rondes: PackedStringArray = ["namen", "stukjes", "woord"], welk := -1) -> bool: return await _lees(rondes, true, welk)
 
 func stop_voorlezen() -> void:
 	if not _bezig: return
@@ -478,6 +538,7 @@ func wijs_hokjes(s: float) -> void:
 	var nr := _nr
 	for k in _hokjes.size():
 		wijs_niets()
+		zet_welk(_van_welk(_w["hokjes"][k]["letters"][0]))
 		_hokjes[k].doel = 1.0
 		if not await _wacht(s, nr): return
 	wijs_niets()
@@ -500,23 +561,31 @@ func _af(nr: int) -> bool:
 	praat.emit(false)
 	return true
 
-func _lees(rondes: PackedStringArray, buiten: bool) -> bool:
+func _lees(rondes: PackedStringArray, buiten: bool, welk := -1) -> bool:
 	if rondes.is_empty() or not _w.get("leesbaar", false): return false
 	var nr := _begin(buiten)
+	var ls: Array = range(_letters.size()) if welk < 0 else woorden()[welk]["letters"]
+	var ks: Array = range(_hokjes.size()) if welk < 0 else woorden()[welk]["hokjes"]
 	if rondes[0] != "woord":                                 # Stip hupt eerst naar de pijl
 		wijs_pijl()
 		if not await _wacht(PAUZE, nr): return false
 	for ronde in rondes:
 		match ronde:
-			"namen": for i in _letters.size():               # zonder hokje: een naam is iets anders dan wat je daar zegt
+			"namen": for i: int in ls:                       # zonder hokje: een naam is iets anders dan wat je daar zegt
 				wijs_letter(i, false)
 				_zeg_erbij(str(Woorden.letter(_w["letters"][i]["wie"])["naam"]))
 				if not await _klink("naam_" + _w["letters"][i]["wie"], nr): return false
-			"stukjes": for k in _hokjes.size():
+			"stukjes": for k: int in ks:
 				wijs_stuk(k)
 				_zeg_erbij(str(_w["hokjes"][k]["tekst"]))
 				if not await _klink(_w["hokjes"][k]["klank"], nr): return false
 			"woord":
+				if _w.has("woorden"): for n in _w["woorden"].size():      # eerst los, en dan samen
+					if welk >= 0 and n != welk: continue
+					wijs_woord(n)
+					if not await _klink("woord_" + str(_w["woorden"][n]["woord"]), nr): return false
+					if welk < 0 and not await _wacht(PAUZE, nr): return false
+				if welk >= 0 and _w.has("woorden"): continue
 				_wijs_alles()
 				if _plaatje_over != INF: toon_plaatje(str(_w.get("plaatje", "")), 60.0)
 				if not await _klink("woord_" + woord, nr): return false
@@ -524,12 +593,38 @@ func _lees(rondes: PackedStringArray, buiten: bool) -> bool:
 		if ronde != rondes[-1] and not await _wacht(PAUZE, nr): return false
 	return _af(nr)
 
+## Een van de twee woorden licht op, met zijn hokjes; Stip staat eronder.
+func wijs_woord(n: int) -> void:
+	wijs_niets()
+	zet_welk(n)
+	var q: Dictionary = woorden()[n]
+	var om := _vlak(q["letters"][0])
+	for i: int in q["letters"]:
+		_letters[i].doel = 1.0
+		if not Hoofd.rust: _letters[i].over = HUP
+		om = om.merge(_vlak(i))
+	for k: int in q["hokjes"]: _hokjes[k].doel = 1.0
+	_wijs(om.get_center().x)
+	_zeg_erbij(_met_vraag(Woorden.woord(q["woord"])))
+
+## Dit woord las het kind al: het blijft aan. Nu is het volgende aan de beurt, en Stip hupt over het gat.
+func gelezen(n: int) -> void:
+	wijs_niets()
+	for i: int in woorden()[n]["letters"]:
+		_letters[i].doel = 1.0
+		if not Hoofd.rust: _letters[i].over = HUP
+	zet_welk(n + 1)
+	_wijs(_vlak(woorden()[n + 1]["letters"][0]).get_center().x)
+
+## Wat er in de ballon staat: bij een vraag met een vraagteken erachter.
+static func _met_vraag(w: Dictionary) -> String: return str(w["latijn"]) + ("?" if "?" in str(w["nl"]) else "")
+
 func _wijs_alles() -> void:
 	wijs_niets()
 	for q: Stuk in _letters + _hokjes: q.doel = 1.0
 	if not Hoofd.rust: for q in _letters: q.over = HUP       # het springt als een geheel: de letters laten elkaar niet los
 	_wijs(midden())
-	_zeg_erbij(str(_w["latijn"]))
+	_zeg_erbij(_met_vraag(_w))
 
 ## In de ballon staat wat er nu klinkt.
 func _zeg_erbij(latijn: String) -> void:
@@ -878,7 +973,7 @@ static func _hokje_maat(sterkte: float, aan: float) -> float: return lerpf(0.76,
 func hokje_vlak(k: int, sterkte: float, aan: float) -> Rect2:
 	var r := _vak_nu(k)
 	var ruim := INF
-	for buur: int in [k - 1, k + 1]: if buur >= 0 and buur < _vakken.size(): ruim = minf(ruim, _vakken[mini(k, buur)].position.x - _vakken[maxi(k, buur)].end.x - LOS)
+	for buur: int in [k - 1, k + 1]: if buur >= 0 and buur < _vakken.size() and (not _w.has("woorden") or _van_welk(_w["hokjes"][k]["letters"][0]) == _van_welk(_w["hokjes"][buur]["letters"][0])): ruim = minf(ruim, _vakken[mini(k, buur)].position.x - _vakken[maxi(k, buur)].end.x - LOS)
 	var b := r.size * _hokje_maat(sterkte, aan)
 	b.x = minf(b.x, r.size.x + maxf(0.0, ruim))
 	b = (b * 0.5).round() * 2.0

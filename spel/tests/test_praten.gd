@@ -214,6 +214,10 @@ func test_een_stem_zonder_gezicht() -> void:
 	gelijk([ballon[-1], r.paneel.hoofd._plaat.visible], ["anaa hoenaa", false], "alleen de ballon")
 	r.praten.is_er = func(id: String) -> bool: return id == "ar/groet_anaa_hoenaa_rana"
 	gelijk(r.praten.opname("anaa_hoenaa", "rana@weg"), "ar/groet_anaa_hoenaa_rana", "maar wel met haar eigen stem")
+	var echt: Callable = r.praten.is_er
+	r.praten.is_er = func(id: String) -> bool: return id in ["ar/groet_anaa_hoenaa_vol_rana", "ar/groet_anaa_hoenaa_rana"]
+	gelijk([r.praten.opname("anaa_hoenaa", "rana@vol"), r.praten.opname("anaa_hoenaa", "rana")], ["ar/groet_anaa_hoenaa_vol_rana", "ar/groet_anaa_hoenaa_rana"], "en met haar mond vol klinkt ze anders")
+	r.praten.is_er = echt
 	await _eind()
 
 # ------------------------------------------------------------------ fluisteren

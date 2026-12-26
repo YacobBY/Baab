@@ -25,8 +25,9 @@ func test_overal_heen_en_terug() -> void:
 				_ken(r, er, plek, u)
 				if er.has(u["id"]): gelijk(u.get("naar", ""), u["id"], "%s: de uitgang %s zegt waar hij heen gaat" % [plek, u["id"]])
 				if not er.has(u.get("naar", "")): continue
-				waar(u["id"] in er[plek]["uitgangen"], "%s: de uitgang %s staat ook in plekken/index.json" % [plek, u["id"]])
-				waar(not r.reis._uitgang(u["naar"], plek).is_empty(), "van %s kun je terug naar %s" % [u["naar"], plek])
+				waar(u["naar"] in er[plek]["uitgangen"], "%s: de uitgang %s staat ook in plekken/index.json" % [plek, u["id"]])
+				# de twee trappen van de grote trap heten anders dan waar ze heen gaan: die doet alleen het verhaal open, en je komt er niet langs terug
+				if u["id"] == u["naar"]: waar(not r.reis._uitgang(u["naar"], plek).is_empty(), "van %s kun je terug naar %s" % [u["naar"], plek])
 				for s: String in Platen.plek(plek)["staan"]:
 					if Platen.plek(plek)["staan"][s].size() > 3: continue      # daar zit of klimt iemand
 					await r.reis.ga(plek)

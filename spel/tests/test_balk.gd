@@ -38,7 +38,7 @@ func test_elke_zin_past_in_de_ballon() -> void:
 			await beelden()
 			waar(p._tekst.get_line_count() == 1 and p._ballon.size == p._ballon.custom_minimum_size, "%s: '%s' op een regel" % [maat, klank])
 		await _einde()
-	waar(drie.size() < 8, "drie regels blijft een uitzondering: %s" % [drie.keys()])
+	waar(drie.size() < zinnen.size() / 50, "drie regels blijft een uitzondering, hoogstens een op de vijftig: %s" % [drie.keys()])
 
 func test_een_nieuwe_regel_begint_na_een_punt() -> void:
 	gelijk(Paneel.breek("Zie je die lange paal? Tik erop!", 320.0, 30), "Zie je die lange paal?\nTik erop!", "na een vraag begint de volgende zin op een nieuwe regel")

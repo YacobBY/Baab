@@ -3,6 +3,7 @@ extends Speelproef
 ## Het slot vanaf verhaal 2: acht letters in twee rijen, op elke plek die er is en op elke maat. Van rechts naar links zoals op de tas, en voor niemand. Op een tablet passen ze naast
 ## elkaar: daar is het een rij, en hangt er geen letter over de zeilen of de borden.
 
+const Boekplekken := preload("res://tests/nep/boekplekken.gd")
 const Nep := preload("res://tests/nep/nepplekken.gd")
 const HIER_EINDIGT_HET := ["heuvel", "tuin", "tuinhuis"]      ## op deze plekken mag er nooit iemand achter een letter staan; ergens anders alleen als er boven zijn kop geen plaats is
 const MATEN: Array[Vector2i] = [Vector2i(360, 640), Vector2i(360, 780), Vector2i(390, 844), Vector2i(480, 640), Vector2i(768, 1024)]
@@ -36,13 +37,17 @@ func test_twee_rijen_voor_niemand() -> void:
 	for maat in MATEN:
 		var r := await _begin(maat)
 		for plek: String in Platen.plekken():
+			if Boekplekken.PLEKKEN.has(plek): continue               # daar speelt verhaal 3, met een boekje: zie hieronder
 			var staan: Array = Platen.plek(plek)["staan"].keys().filter(func(s: String) -> bool: return not s.begins_with("stip_") and not s.begins_with("yara_") and not s in ["speler", "maatje"])
 			for n in staan.size():
-				var nr := 6 + n % 5
+				var nr := (11 if plek in ["grotetrap", "leeszaal", "markt"] else 6) + n % 5      # op de plekken van verhaal 3 zwaaien alleen de letters van dat verhaal
 				r.nummer = nr
 				Staat.begin_van(nr)
 				if nr == 6: Staat.gegevens["thuis"] += ["waaw", "taa"]      # wie Waaw eerst schreef
 				if nr == 9: Staat.gegevens["thuis"] += ["jaa"]
+				if nr == 11:                                             # aan het eind van 11 is Kaaf thuis, en zit het boekje in de tas
+					Staat.gegevens["thuis"] += ["kaaf"]
+					Staat.gegevens["tas"] += ["boekje"]
 				if nr in [8, 10]:                                            # ... en dan staat hij de rest van het verhaal voor Taa
 					var thuis: Array = Staat.gegevens["thuis"]
 					var bij := thuis.find("taa")
@@ -61,12 +66,38 @@ func test_twee_rijen_voor_niemand() -> void:
 		ruim_op()
 	Hoofd.boek = {}
 
+## In verhaal 3 zitten de letters van eerder in je boekje. Aan het eind zwaaien alleen die van nu, op een rij van rechts naar links, en niet over elkaar.
+func test_in_verhaal_3_zwaaien_alleen_de_letters_van_nu() -> void:
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk3.gd"}
+	for maat in MATEN:
+		var r := await _begin(maat)
+		for plek: String in Boekplekken.PLEKKEN: if Boekplekken.is_er(plek): for nr: int in [12, 15]:
+			r.nummer = nr
+			Staat.begin_van(nr)
+			r._stap = ""
+			await r.reis.ga(plek)
+			r.slot()
+			await _tot(Hoofd.nu, func() -> bool: return r._boven.get_node_or_null("slot/verder") != null)
+			await beelden(3)
+			var wat := "%s, hoofdstukje %d, op %s" % [plek, nr, maat]
+			var slot: Slot = r._boven.get_node("slot")
+			gelijk(slot.letters.map(func(f: LetterFiguur) -> String: return f.letter), Staat.BEGIN[nr]["thuis"].slice(8), wat + ": de letters van dit verhaal")
+			var vakken: Array = slot.letters.map(func(f: LetterFiguur) -> Rect2: return Rect2(f.position + f.vlak().position, f.vlak().size))
+			for i in vakken.size():
+				waar(Rect2(0, 0, slot.size.x, r.paneel.position.y).encloses(vakken[i]), "%s: letter %d is in beeld: %s" % [wat, i, vakken[i]])
+				if i > 0: waar(vakken[i].end.x < vakken[i - 1].position.x + 1.0, "%s: letter %d staat links van de vorige" % [wat, i])
+			slot.free()
+		Hoofd.nu.stop_verhaal()
+		await beelden(2)
+		ruim_op()
+	Hoofd.boek = {}
+
 func _kijk(r: Regie, streng: bool, wat: String) -> void:
 	var slot: Slot = r._boven.get_node("slot")
 	var onder := r.paneel.position.y
 	var knoppen: Array = ["nogeens", "verder"].map(func(k: String) -> Rect2: return (slot.get_node(k) as Control).get_rect())
 	var wie: Array = slot.letters.map(func(f: LetterFiguur) -> String: return f.letter)
-	gelijk(wie, Staat.gegevens["thuis"], wat + ": elke letter die thuis is")
+	gelijk(wie, Staat.gegevens["thuis"].filter(func(l: String) -> bool: return r.nummer < 11 or l in ["kaaf", "laam", "miem", "sien"]), wat + ": elke letter die thuis is")
 	var vakken: Array = slot.letters.map(func(f: LetterFiguur) -> Rect2: return Rect2(f.position + f.vlak().position, f.vlak().size))
 	var hoog: float = vakken.reduce(func(laag: float, v: Rect2) -> float: return maxf(laag, v.end.y), 0.0) - vakken.reduce(func(top: float, v: Rect2) -> float: return minf(top, v.position.y), INF)
 	for i in vakken.size():

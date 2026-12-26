@@ -27,6 +27,13 @@ const VERHAAL_2 := {
 	"res://ui/druppels.gd": [7, 8, 9], "res://kern/regie/tuin_groeien.gd": [7, 8, 9], "res://kern/regie/tuin_ruilen.gd": [7], "res://plekken/tuinhuis/avondzon.gd": [9],
 	"res://kern/regie/tuin_instap.gd": [9], "res://plekken/dak/stadslichtjes.gd": [10], "res://plekken/tuinhuis/verre_lantaarn.gd": [10], "res://kern/regie/tuin_rand.gd": [10],
 	"res://kern/regie/tuin_gat.gd": [10], "res://kern/regie/tuinwerk.gd": [6, 7, 8, 9, 10]}
+## En in het derde: pad -> hoofdstukjes, net zo. Wat een ander nodig heeft staat ervoor (de wijzer is een gat met meer erin, en dat zit in tuin_gat.gd): dan komt er steeds maar een mee.
+const VERHAAL_3 := {
+	"res://plekken/leeszaal/zaallicht.gd": [12, 14], "res://plekken/leeszaal/zaaldingen.gd": [12, 14], "res://plekken/markt/marktdag.gd": [13], "res://plekken/grotetrap/trap.gd": [11, 15],
+	"res://plekken/grotetrap/leeuwkomt.gd": [11], "res://plekken/grotetrap/wijzer.gd": [15], "res://plekken/dak/stadslichtjes.gd": [15], "res://plekken/dak/lantaarn.gd": [15], "res://plekken/dak/daknacht.gd": [15], "res://plekken/dak/torenraam.gd": [15], "res://plekken/werkplaats/bed.gd": [15],
+	"res://kern/regie/tuin_basis.gd": [11, 15], "res://kern/regie/tuin_instap.gd": [11], "res://kern/regie/tuinwerk.gd": [11], "res://kern/regie/tuin_rand.gd": [15], "res://kern/regie/tuin_gat.gd": [15],
+	"res://kern/regie/wijzerwerk.gd": [15], "res://kern/regie/tweewoorden.gd": [14, 15], "res://kern/regie/jij.gd": [14], "res://kern/regie/uitdetas.gd": [12, 13, 14, 15],
+	"res://ui/boekblad.gd": [11, 12, 13, 14, 15], "res://ui/boekje.gd": [11, 12, 13, 14, 15], "res://ui/grootboek.gd": [11, 12, 13, 14], "res://kern/regie/boek.gd": [11, 12, 13, 14]}
 
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.
@@ -196,6 +203,7 @@ func _zet_de_rest_klaar(nr: int) -> void:
 		await _adem(TUSSENDOOR_S)
 		while is_instance_valid(hier) and hier == regie and not _even_niets(): await _beeld
 		if not is_instance_valid(hier) or hier != regie or hier.gestopt or hier._stap == "klaar": break      # is het hoofdstukje uit, dan is het volgende aan de beurt (slot.gd)
+		if int(_zover.get(nr, 0)) >= stukken.size(): break     # terwijl dit wachtte zette laad_vooruit() de laatste al klaar
 		var t := Time.get_ticks_usec()
 		stukken[int(_zover.get(nr, 0))].call(onder)
 		_zover[nr] = int(_zover.get(nr, 0)) + 1
@@ -212,7 +220,7 @@ func _even_niets() -> bool:
 
 ## De scripts die dit hoofdstukje straks nodig heeft, en die er nog niet zijn.
 func _nog_te_lezen(nr: int) -> Array:
-	return ((DAARNA if nr > 1 else []) + VERHAAL_2.keys().filter(func(pad: String) -> bool: return nr in VERHAAL_2[pad])).filter(func(pad: String) -> bool: return not _vast.has(pad) and ResourceLoader.exists(pad))
+	return ((DAARNA if nr > 1 else []) + VERHAAL_2.keys().filter(func(pad: String) -> bool: return nr in VERHAAL_2[pad]) + VERHAAL_3.keys().filter(func(pad: String) -> bool: return nr in VERHAAL_3[pad])).filter(func(pad: String) -> bool: return not _vast.has(pad) and ResourceLoader.exists(pad))
 
 ## Zoveel tellen, beeld voor beeld. Niet met een timer van de boom: is het hoofd er intussen niet meer, dan geeft die een fout.
 func _adem(s: float) -> void:

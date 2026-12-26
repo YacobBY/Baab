@@ -10,7 +10,8 @@ extends RefCounted
 ##       wacht   de romp staat er, er is nog geen lichtje
 ##       ander   het is een andere letter: `letter` ("noen", "taa")
 ##       zoekt   de romp staat er, maar met zulke puntjes bestaat er geen letter
-##       stuk    er mist een stuk van de romp: `mist`, als lijnen op de plek waar ze in deze tekening horen
+##       stuk    er mist een stuk van de romp: `mist`, als lijnen op de plek waar ze in deze tekening horen. Staat er bij Kaaf alles behalve zijn krul (of zijn arm), dan is `krul` waar.
+##               En kon het ook een letter zijn die wel klaar is (een Laam), dan zit die in `straks`: komt er geen krul, dan is het die
 ##       anders  dit is geen letter      leeg   er staat nog (bijna) niets
 ##   Schrijver.streepje(lijnen, vak, 1.0)  staat er een a-streepje boven de letter in `vak`? "goed" "onder" "anders" "leeg"
 ##   Schrijver.klinker(lijnen, vak, 1.0)   welk klinkerteken staat er bij die letter? "streepje" "krul" "istreepje" "anders" "leeg"
@@ -62,6 +63,20 @@ const TWEE_ARMEN := 1.15               ## in het midden steekt er aan allebei de
 const TAND_GOED := 0.22                ## een net tandje op een lijn past zo goed; elke afwijking komt erbij
 const TAND_LAAG := 0.15                ## lager dan dit deel van de breedte wordt het een lijn ...
 const TAND_HOOG := 0.65                ## ... en hoger een punt
+## Een brede letter is zelf al breder dan hoog: hier begint zijn arm pas daarna.
+const BREDE_ARM := {"miem_begin": 1.6, "sien_begin": 2.4, "baa_eind": 2.75, "taa_eind": 2.75, "kaaf_eind": 1.35}
+
+## Kaaf is de enige letter met een losse tweede streek die geen lichtje is: een krul in zijn buik, en vooraan een arm boven zijn rug. In dit deel van de hele letter ligt het midden daarvan (van links
+## naar rechts, en van boven naar beneden, 0 tot 1). Wat daar staat is zijn krul, ook als het een c, een z of een klein golfje werd: niemand anders heeft er een.
+const KRUL_VAN := {"kaaf_los": Rect2(0.06, 0.1, 0.72, 0.68), "kaaf_eind": Rect2(0.08, 0.08, 0.62, 0.7), "kaaf_begin": Rect2(0.15, -0.1, 1.0, 0.54)}
+const KRUL_IS := 16.0                  ## letterhonderdsten: kleiner is het een puntje ...
+const KRUL_HOOGST := 0.66              ## ... en groter dan zo'n deel van de hele letter is het een stuk van zijn romp
+const KRUL_KROM := 1.12                ## een krul is langer dan een rechte streep van hoek tot hoek. Een arm hoeft niet krom te zijn ...
+const ARM_IS := 0.45                   ## ... maar wel zo lang, naast de kar: anders is het een stukje van zijn rug ...
+const ARM_ZEKER := 0.7                 ## ... en zo lang als er iets anders gevraagd was: twee lichtjes in een veeg boven een tandje zijn ook een streep
+
+const SCHUIN_RECHT := 0.8              ## zo recht is Alif in de armen van Laam, van boven tot onder, naast hoe lang de lijn is ...
+const SCHUIN_GOED := 0.15              ## ... en zo goed past hij dan
 
 ## Raa en Daal zijn met de hand bijna hetzelfde: allebei een bocht naar links. Waar begin, midden en eind liggen (vanaf het midden van de tekening, 1 = haar spreiding) zegt het meest: bij
 ## Daal steekt de bocht ver naar rechts, en ligt het eind bijna onder het begin; Raa is een ruime boog die ver naar links weggaat. Zo zwaar telt dat:
@@ -70,9 +85,15 @@ const HOEK_BEGIN := Vector2(-0.1, 0.25) ## zijn begin ...
 const HOEK_MIDDEN := Vector2(0.47, 0.43) ## ... halverwege de streek ...
 const HOEK_EIND := Vector2(0.06, 0.16) ## ... en zijn eind ...
 const HOEK_NUL := 0.013                ## ... en dit komt erbij: op nul is het precies tussen de twee in
+const HOEK_RUIM := 0.35                ## meer dan dit kan de hoek er nooit af halen
 
 ## Letters met een romp die verder niemand heeft. Kent het kind zo'n letter nog niet, dan ziet het oordeel hem ook niet (`negeer`): een Raa met een hoekje is dan gewoon een Raa.
-const EIGEN_ROMP := ["waaw", "daal", "jaa"]
+const EIGEN_ROMP := ["waaw", "daal", "jaa", "kaaf", "laam", "laamalif", "miem", "sien"]
+## De letters van verhaal 3 hebben nooit een lichtje. Zette het kind er een, dan is het dus geen van die vier. En hoort er bij wat gevraagd is een lichtje dat er nog niet staat (een Noen lijkt op een
+## korte Laam, het tandje van Baa ook), dan moet zo'n kale letter zoveel beter passen: dat lichtje komt nog.
+const KAAL := ["kaaf", "laam", "laamalif", "miem", "sien"]
+const KAAL_RUIM := 0.12
+const MET_KAAF := ["baa_eind", "taa_eind", "noen_eind"]      ## deze vormen kwamen er met Kaaf bij (verhaal 3). Kent het kind die nog niet, dan tellen ze ook niet mee: zo blijft voor verhaal 1 en 2 alles gelijk
 
 ## Knoppen van het a-streepje, in letterhonderdsten.
 const STREEP_KORT := 13.0              ## korter is het een tikje
@@ -88,6 +109,15 @@ const KRUL_ROND := 3.7                 ## (een halve slag is 3,14)
 const KRUL_LANG := 4.2
 const KRUL_DICHT := 0.2                ## zo dicht komt de lijn weer bij zichzelf, naast zijn diagonaal: daar gaat de lus dicht
 
+## Het rondje: elke lus is er een als er een rondje gevraagd is, ook klein, met een staartje, een paar keer rond, of nog een stukje open.
+const ROND_KLEIN := 10.0
+const ROND_LANG := 9.0
+const ROND_OPEN := 0.55                ## zo'n gat mag erin zitten, naast zijn diagonaal ...
+const ROND_ROND := 3.7                 ## ... als hij ver genoeg rondgaat
+## Het vogeltje: een haakje, en dan een streepje eronder. Een kind maakt er een 2, een z of een s van, of zet het haakje en het streepje los neer: als het maar meer is dan een streep, en geen rondje.
+const VOGEL_KROM := 1.45               ## zoveel keer zo lang als van hoek tot hoek
+const VOGEL_LANG := 4.5
+
 ## Een romp of een tekening, klaar om te vergelijken: midden op 0, spreiding 1.
 class Vorm:
 	var lijnen := []
@@ -99,22 +129,21 @@ class Vorm:
 	var lang := 0.0                        ## alle lijn bij elkaar
 	var breed := 0.0                       ## hoe breed tegen hoe hoog, als macht van e
 
-## De drie klinkertekens: zo heten ze overal in het spel, en zo in letters.json. (Met opzet geen _ in hun naam: letter() knipt daarop.)
-const KLINKERS := {"streepje": "streepje_boven", "krul": "krul_boven", "istreepje": "istreepje_onder"}
+## De klinkertekens, en het rondje en het vogeltje: zo heten ze overal in het spel, en zo in letters.json. (Met opzet geen _ in hun naam: letter() knipt daarop.)
+const KLINKERS := {"streepje": "streepje_boven", "krul": "krul_boven", "istreepje": "istreepje_onder", "rondje": "rondje_boven", "vogeltje": "vogeltje_boven"}
 
 static var _bron := {}
 static var _boek := {}                     ## sleutel -> wat we van deze letter weten
 
 static func bron() -> Dictionary:
-	if _bron.is_empty(): _bron = JSON.parse_string(FileAccess.get_file_as_string(BESTAND))["letters"]
+	if _bron.is_empty():
+		_bron = JSON.parse_string(FileAccess.get_file_as_string(BESTAND))["letters"]
+		var samen := str(_bron["laamalif_los"]).split(" / ")      # op een bord schrijft het kind ze na elkaar: eerst Laam, en dan Alif, schuin in zijn armen
+		_bron["laam_knuffel"] = samen[0]
+		_bron["alif_knuffel"] = samen[1]
 	return _bron
 
-## Alle vormen die een kind hier kan schrijven. Op zijn plekjes (ui/plekjes.gd) zijn er nog drie te zien; die vraagt verhaal 1 en 2 nergens, en dan tellen ze bij het herkennen ook niet mee.
-const ALLEEN_TE_ZIEN := ["baa_eind", "taa_eind", "noen_eind"]
-static var _tekens: Array = []
-static func tekens() -> Array:
-	if _tekens.is_empty(): _tekens = bron().keys().filter(func(t: String) -> bool: return not t in ALLEEN_TE_ZIEN)
-	return _tekens
+static func tekens() -> Array: return bron().keys()
 ## "baa" en "los" uit "baa_los", en "taa_dik" en "los" uit "taa_dik_los": de vorm staat achter het laatste streepje.
 static func letter(teken: String) -> String: return teken.left(teken.rfind("_")) if "_" in teken else teken
 static func vorm(teken: String) -> String: return teken.get_slice("_", teken.get_slice_count("_") - 1) if "_" in teken else ""
@@ -132,7 +161,8 @@ static func _van(teken: String) -> Dictionary:
 			else: punt.append(l[0])
 		var boven := punt.size() > 0 and is_boven(punt[0], romp_)
 		var kaal: Array = zonder_arm(teken, romp_) if vorm(teken) == "midden" else romp_
-		_boek[teken] = {"romp": romp_, "puntjes": punt, "boven": punt.size() if boven else 0, "onder": 0 if boven else punt.size(), "familie": (bron()[teken] as String).get_slice(" / ", 0) + vorm(teken), "vorm": maak(kaal), "groot": kader(kaal).size.length()}
+		_boek[teken] = {"romp": romp_, "puntjes": punt, "boven": punt.size() if boven else 0, "onder": 0 if boven else punt.size(), "familie": " / ".join((bron()[teken] as String).split(" / ").slice(0, romp_.size())) + vorm(teken), "vorm": maak(kaal), "groot": kader(kaal).size.length()}
+		if KRUL_VAN.has(teken): _boek[teken]["zonder_krul"] = maak([romp_[0]])
 	return _boek[teken]
 
 ## Van tekst naar punten: "x,y x,y | x,y / x,y". Een / begint een nieuwe streek, een | maakt een hoek.
@@ -171,6 +201,24 @@ static func oordeel(teken: String, lijnen: Array, plek := Transform2D(), ook: Ar
 	var romp_ := zonder_arm(teken, s["romp"])
 	var d := maak(romp_)
 	var wie := _welke(teken, d, boven, onder, negeer)
+	var goed_zo := wie != "" and familie(wie) == familie(teken)
+	var kaaf := {} if goed_zo and KRUL_VAN.has(teken) else _is_een_kaaf(teken, lijnen, plek.get_scale().x, ook, negeer)
+	if not kaaf.is_empty() and kaaf["mist"].is_empty():
+		if familie(kaaf["teken"]) == familie(teken): wie = teken
+		else:
+			var mag: bool = kaaf["teken"] in ook
+			uit.merge({"soort": "goed" if mag else "ander", "letter": "kaaf", "romp": mag, "puntjes": PackedVector2Array()}, true)
+			if mag: uit["teken"] = kaaf["teken"]
+			return uit
+	elif not kaaf.is_empty():                                # de kar staat er, zonder krul. Is het toch iets anders dat ook goed is (Laam, of een kom waar het lichtje nog bij komt)? Alleen als dat duidelijk beter past is het dat meteen
+		var heel := maak(s["romp"])
+		var een_ := teken if goed_zo and (letter_van(teken, boven, onder) == letter(teken) or boven + onder == 0) else _een_van(ook.filter(func(t: String) -> bool: return letter(t) != "kaaf"), heel, boven, onder)
+		var x := INF if een_ == "" else _past(een_, d if een_ == teken else heel)
+		var gevraagd := letter(teken) == "kaaf"
+		if x > float(kaaf["past"]) + (-MARGE if gevraagd else MARGE):
+			uit.merge({"soort": "stuk", "mist": kaaf["mist"], "krul": true}, true)
+			if x < (float(kaaf["past"]) if gevraagd else INF): uit["straks"] = {"soort": "goed", "teken": een_, "letter": letter(een_), "romp": true, "horen": horen(een_, romp_ if een_ == teken else s["romp"]), "puntjes": s["puntjes"], "mist": []}
+			return uit
 	uit["letter"] = letter_van(wie, boven, onder)
 	if wie != "" and familie(wie) == familie(teken):
 		uit["romp"] = true
@@ -184,6 +232,7 @@ static func oordeel(teken: String, lijnen: Array, plek := Transform2D(), ook: Ar
 			uit["letter"] = letter(t)
 			een = ""
 			break
+	if een != "" and letter(een) in KAAL and not uit["letter"] in ["", letter(teken), letter(een)] and _past(wie, d) + MARGE < _past(een, d): een = ""      # een mooie Waaw is geen Laam zoals hij vooraan staat, ook al mag die hier: dan is het gewoon Waaw
 	if een != "":
 		uit.merge({"teken": een, "letter": letter(een), "romp": true, "horen": horen(een, s["romp"]), "soort": "goed" if letter_van(een, boven, onder) == letter(een) else "wacht"}, true)
 		if boven + onder == 0: uit["mist"] = _mist(_van(teken)["vorm"], d, plek, PRECIES)      # of is het toch een begin van wat er gevraagd was?
@@ -193,6 +242,44 @@ static func oordeel(teken: String, lijnen: Array, plek := Transform2D(), ook: Ar
 		uit["mist"] = _mist(_van(teken)["vorm"], d, plek, BIJNA if uit["letter"] == "" else PRECIES)
 	uit["soort"] = "stuk" if not uit["mist"].is_empty() else "anders" if uit["letter"] in ["", letter(teken)] else "ander"      # dezelfde letter in een andere vorm is het ook niet
 	return uit
+
+## Staat hier de kar van Kaaf? {} = nee. Anders: hoe slecht die past (`past`), en wat er nog mist: zijn krul (of zijn arm), op de plek waar die in deze tekening hoort; [] = die is er al.
+## Welke streek van wie is zie je aan waar hij ligt (KRUL_VAN). Aan de krul zelf zijn we niet streng: een c of een z is ook een krul, een rechte streep of een stip niet.
+static func _met_krul(teken: String, lijnen: Array, arm := ARM_IS) -> Dictionary:
+	var k := kader(lijnen)
+	if k.size.x <= 0.0 or k.size.y <= 0.0: return {}
+	var hier: Rect2 = KRUL_VAN[teken]
+	var kar := []
+	var krul := []
+	for l: PackedVector2Array in lijnen:
+		var q := kader([l])
+		(krul if hier.has_point((q.get_center() - k.position) / k.size) and q.size.length() < KRUL_HOOGST * k.size.length() else kar).append(l)
+	if kar.is_empty(): return {}
+	var kaal := zonder_arm(teken, kar)
+	var past := _past_op(_van(teken)["zonder_krul"], maak(kaal))
+	if past >= ZEKER: return {}
+	var van := kader(zonder_arm(teken, [_van(teken)["romp"][0]]))
+	var naar := kader(kaal)
+	var maat := naar.size.length() / van.size.length()
+	var lang := 0.0
+	for l: PackedVector2Array in krul: lang += lengte(l)
+	var groot := kader(krul).size.length()
+	if groot > (KRUL_IS * maat if vorm(teken) != "begin" else arm * naar.size.length()) and (vorm(teken) == "begin" or lang > KRUL_KROM * groot): return {"past": past, "mist": [], "teken": teken}
+	var rek := naar.size / van.size
+	return {"past": past, "mist": [Transform2D(0.0, rek, 0.0, naar.position - van.position * rek) * (_van(teken)["romp"][1] as PackedVector2Array)], "teken": teken}
+
+## Schreef het kind een Kaaf? Als _met_krul(). Was er iets anders gevraagd, dan kijken we naar de losse Kaaf, en naar die van deze plek. {} = nee, of het kent Kaaf nog niet.
+static func _is_een_kaaf(teken: String, lijnen: Array, schaal: float, ook: Array, negeer: Array) -> Dictionary:
+	if "kaaf" in negeer or vorm(teken) in ["boven", "onder"]: return {}
+	var best := {}
+	for t: String in [teken] if KRUL_VAN.has(teken) else ["kaaf_los"] if vorm(teken) == "los" else ["kaaf_los", "kaaf_" + vorm(teken)]:
+		if not KRUL_VAN.has(t): continue
+		var l: Array = splits(t, lijnen, schaal)["romp"]
+		if l.size() < 2 and t != teken and not t in ook: continue          # zonder losse streek heeft hij geen krul
+		var k := _met_krul(t, l, ARM_IS if t == teken else ARM_ZEKER)
+		if not k.is_empty() and not k["mist"].is_empty() and t != teken and not t in ook: continue      # een kar zonder krul is alleen iets als er een Kaaf mag komen
+		if not k.is_empty() and (best.is_empty() or k["mist"].is_empty() and not best["mist"].is_empty() or float(k["past"]) < float(best["past"])): best = k
+	return best
 
 ## Welke van deze sleutels past het best? "" = geen.
 static func _een_van(ook: Array, d: Vorm, boven: int, onder: int) -> String:
@@ -231,9 +318,9 @@ static func zonder_arm(teken: String, romp_: Array) -> Array:
 		links = waar - arm
 		rechts = waar + arm
 		for l: PackedVector2Array in romp_: for p in l: if (p.x < links or p.x > rechts) and hoog.call(p) > 0.75 * top: return romp_      # daar steekt nog een tandje uit: dat is geen arm
-	elif not ARM.has(v) or k.size.x <= ARM[v] * k.size.y: return romp_
-	elif v == "eind": rechts = k.position.x + ARM[v] * k.size.y
-	else: links = k.end.x - ARM[v] * k.size.y
+	elif not ARM.has(v) or k.size.x <= BREDE_ARM.get(teken, ARM[v]) * k.size.y: return romp_
+	elif v == "eind": rechts = k.position.x + BREDE_ARM.get(teken, ARM[v]) * k.size.y
+	else: links = k.end.x - BREDE_ARM.get(teken, ARM[v]) * k.size.y
 	var uit := []
 	for l: PackedVector2Array in romp_:
 		var deel := PackedVector2Array()
@@ -261,11 +348,44 @@ static func streepje(lijnen: Array, vak: Rect2, schaal := 1.0) -> String:
 
 ## Welk klinkerteken staat er bij de letter in `vak`? Net zo ruim als het a-streepje. Een streepje erboven is de a, eronder de i, en alles met een lus is de oe-krul: ook een negen, een
 ## rondje met een staart, of een kleine Waaw. Waar die staat maakt niet uit; is hij zo groot als een letter, dan is het er een.
-static func klinker(lijnen: Array, vak: Rect2, schaal := 1.0) -> String:
+## `gevraagd`: dit teken hoort er ("" = het kind kiest zelf). Is dat het rondje, dan is elke lus er een; is het het vogeltje, dan elk haakje. `ken` = de tekens die het kind al kent. Kent het
+## het rondje, en is er niet om een krul of een rondje gevraagd, dan is het pas een krul als zijn staart langer is dan de lus breed is.
+static func klinker(lijnen: Array, vak: Rect2, schaal := 1.0, gevraagd := "", ken: Array = []) -> String:
 	var groot := kader(lijnen).size.length() / schaal
-	if groot > KRUL_KLEIN and groot < KRUL_GROOT and _is_een_lus(lijnen): return "krul"
+	if groot > KRUL_KLEIN and groot < KRUL_GROOT and _is_een_lus(lijnen):
+		if gevraagd == "vogeltje" and _staart(lijnen) > 1.0: return "vogeltje"      # zijn haakje ging dicht
+		return gevraagd if gevraagd in ["krul", "rondje"] else "krul" if not "rondje" in ken or _staart(lijnen) > 1.0 else "rondje"
+	if gevraagd == "rondje" and groot > ROND_KLEIN and groot < KRUL_GROOT and _is_een_rondje(lijnen): return "rondje"
+	if gevraagd == "vogeltje" or "vogeltje" in ken:
+		var lang := 0.0
+		for l: PackedVector2Array in lijnen: lang += lengte(l) / schaal
+		if groot > KRUL_KLEIN and groot < KRUL_GROOT and lang > VOGEL_KROM * groot and lang < VOGEL_LANG * groot and (gevraagd == "vogeltje" or _past_op(_van("vogeltje_boven")["vorm"], maak(lijnen)) < ZEKER): return "vogeltje"
 	var s := streepje(lijnen, vak, schaal)
 	return {"goed": "streepje", "onder": "istreepje"}.get(s, s)
+
+## Alle lijnen achter elkaar, als een.
+static func _aan_elkaar(lijnen: Array) -> PackedVector2Array:
+	var l := PackedVector2Array()
+	for x: PackedVector2Array in lijnen: if x.size() > 1: l.append_array(x)
+	return l
+
+## Een rondje mag klein zijn, nog een stukje open, en een paar keer rond.
+static func _is_een_rondje(lijnen: Array) -> bool:
+	var l := _aan_elkaar(lijnen)
+	var groot := kader([l]).size.length()
+	if l.size() < 3 or lengte(l) > ROND_LANG * groot: return false
+	l = glad(verdeel(l, 40))
+	return _draait(l) > ROND_ROND and l[0].distance_to(l[-1]) < ROND_OPEN * groot
+
+## Hoe lang is de staart van deze lus, naast hoe breed de lus zelf is? 0 = een rondje.
+static func _staart(lijnen: Array) -> float:
+	var l := verdeel(_aan_elkaar(lijnen), 40)
+	var best := [INF, 0, 39]
+	for i in 30: for j in range(i + 9, 40):              # hier komt de lijn weer bij zichzelf
+		var ver := l[i].distance_to(l[j]) + 0.02 * lengte(l) * float(i + 39 - j) / 39.0
+		if ver < best[0]: best = [ver, i, j]
+	var lus := kader([l.slice(best[1], best[2] + 1)])
+	return maxf(lengte(l.slice(0, best[1] + 1)), lengte(l.slice(best[2]))) / maxf(maxf(lus.size.x, lus.size.y), 0.001)
 
 ## Draait deze lijn helemaal rond, zonder dat het gekras is? Een lus komt weer bij zichzelf uit. En we volgen welke kant hij op gaat: een rechte streep blijft die kant op, een boog draait
 ## een halve slag, en een lus een hele.
@@ -277,6 +397,10 @@ static func _is_een_lus(lijnen: Array) -> bool:
 	var dicht := INF
 	for i in 20: for j in range(i + 10, 30): dicht = minf(dicht, l[i].distance_to(l[j]))
 	if dicht > KRUL_DICHT * kader([l]).size.length(): return false
+	return _draait(l) > KRUL_ROND
+
+## Hoe ver draait deze lijn, van de ene kant naar de andere? Een halve slag is 3,14.
+static func _draait(l: PackedVector2Array) -> float:
 	var was := (l[1] - l[0]).angle()
 	var nu := 0.0
 	var laagst := 0.0
@@ -288,10 +412,10 @@ static func _is_een_lus(lijnen: Array) -> bool:
 		was = kant
 		laagst = minf(laagst, nu)
 		hoogst = maxf(hoogst, nu)
-	return hoogst - laagst > KRUL_ROND
+	return hoogst - laagst
 
-## Wat Stip vraagt als de romp er staat.
-static func vraag_om_lichtjes(teken: String) -> Array: return ["en_zijn_lichtjes" if puntjes(teken).size() == 2 else "en_zijn_lichtje"]
+## Wat Stip vraagt als de romp er staat, en er nog een lichtje bij hoort, of een krul. Vooraan in een woord laat Kaaf zijn krul thuis, en hoort er een arm bij: dan vraagt ze niets.
+static func vraag_om_lichtjes(teken: String) -> Array: return [] if KRUL_VAN.has(teken) and vorm(teken) in ["begin", "midden"] else ["en_zijn_krul" if KRUL_VAN.has(teken) else "en_zijn_lichtjes" if puntjes(teken).size() == 2 else "en_zijn_lichtje"]
 
 ## Welke romp staat er? Goed is goed, tenzij een andere duidelijk beter past. "" = geen.
 static func _welke(teken: String, d: Vorm, boven: int, onder: int, negeer: Array = []) -> String:
@@ -304,8 +428,11 @@ static func _welke(teken: String, d: Vorm, boven: int, onder: int, negeer: Array
 	var beste := INF
 	var wie := ""
 	for t: String in TWEESTRIJD if zeker else _anderen(teken):
-		if letter(t) in negeer or familie(t) == familie(teken): continue
+		if letter(t) in negeer or familie(t) == familie(teken) or t in MET_KAAF and "kaaf" in negeer: continue
+		if letter(t) in KAAL and boven + onder > 0: continue
+		if _minstens(t, d) >= minf(beste, eigen - MARGE if eigen < ZEKER else ZEKER * 0.7) + (HOEK_RUIM if familie(t) in TWEESTRIJD.map(familie) else 0.0): continue      # veel te smal, te breed of te kort: dat kan hem niet zijn
 		var x := _past(t, d) + (MARGE if klopt and letter_van(t, boven, onder) == "" else 0.0)      # de puntjes kloppen, en met die andere romp zijn ze geen letter: dan is er meer voor nodig
+		if letter(t) in KAAL and not _van(teken)["puntjes"].is_empty(): x += KAAL_RUIM
 		if strijd and x < INF: x += _strijd(teken, t, d)
 		if x < beste:
 			beste = x
@@ -343,12 +470,33 @@ static func _hoekig(d: Vorm) -> float:
 
 ## Hoe slecht past deze tekening op die romp? 0 = precies; INF = er mist een stuk, of het is gekras.
 static func _past(teken: String, d: Vorm) -> float:
+	var past := _past_op(_van(teken)["vorm"], d)
+	if teken == "alif_knuffel": return minf(past, _schuin(d))
+	return past if familie(teken) != familie("baa_midden") else minf(past, _tandje(d))
+
+## Zo slecht past hij op zijn minst: dat zie je al aan hoe breed en hoe lang hij is. Past een ander dan al beter, dan hoeft hij er niet precies op gelegd te worden; aan de uitkomst verandert dat niets.
+static func _minstens(teken: String, d: Vorm) -> float:
 	var t: Vorm = _van(teken)["vorm"]
-	var past := INF
-	if d.lang < t.lang * VEEL:
-		var u := leg_op(t, d)
-		if u["gat"] < GAT: past = float(u["score"])
-	return past if vorm(teken) != "midden" else minf(past, _tandje(d))
+	return 0.0 if familie(teken) == familie("baa_midden") or teken == "alif_knuffel" else pow(t.breed - d.breed, 2) * SCHEEL * KROM + EXTRA * maxf(0.0, log(d.lang / t.lang) - 0.22)
+
+static func _past_op(t: Vorm, d: Vorm) -> float:
+	if d == null or d.lang >= t.lang * VEEL: return INF
+	var u := leg_op(t, d)
+	return float(u["score"]) if u["gat"] < GAT else INF
+
+## Alif in de armen van Laam: in het lettertype loopt hij onderaan nog een stukje de hoek om, maar van boven schuin omlaag is genoeg. Geeft hoe slecht dat klopt, net als _past().
+static func _schuin(d: Vorm) -> float:
+	var van := Vector2(0.0, INF)
+	var tot := Vector2(0.0, -INF)
+	var lang := 0.0
+	for l: PackedVector2Array in d.lijnen:
+		lang += lengte(l)
+		for p in l:
+			if p.y < van.y: van = p
+			if p.y > tot.y: tot = p
+	var ver := tot - van
+	if ver.length() < SCHUIN_RECHT * lang or ver.x < 0.12 * ver.length() or ver.x > 2.0 * ver.y: return INF
+	return SCHUIN_GOED + 1.0 - ver.length() / lang
 
 ## Het tandje in het midden van een woord is maar een bobbel op een lijn, en een kind maakt hem hoog, laag, breed of scheef: over elkaar leggen zegt daar weinig. Daarom kijken we ook zo:
 ## een lijn met aan allebei de kanten een arm, een top ertussen, en verder niets. Geeft hoe slecht dat klopt, net als _past().
@@ -433,13 +581,13 @@ static func splits(teken: String, lijnen: Array, schaal := 1.0) -> Dictionary:
 	while k < rij.size():
 		var l: PackedVector2Array = lijnen[rij[k]]
 		var g: float = groot[rij[k]]
-		if g > LANG * maat or _ver(l, romp_) < VRIJ * maat or g > 1.5 * DIK * maat and _bij_eind(l, romp_, EIND * minf(maat, _maat(teken, romp_))):
+		if g > (LANG if not KRUL_VAN.has(teken) else KRUL_IS) * maat or _ver(l, romp_) < VRIJ * maat or g > 1.5 * DIK * maat and _bij_eind(l, romp_, EIND * minf(maat, _maat(teken, romp_))):
 			if g > 4.0 * maat: romp_.append(l)                       # een tik op de lijn zelf zie je niet
 			rij.remove_at(k)
 			k = 1
 		else: k += 1
 	maat = _maat(teken, romp_)
-	var los := rij.slice(1).filter(func(i: int) -> bool: return i > begin or groot[i] > 4.0 * maat or not _bij_eind(lijnen[i], romp_, EIND * maat)).map(func(i: int) -> PackedVector2Array: return lijnen[i])      # eerst even op de pijl tikken is geen puntje
+	var los := rij.slice(1).filter(func(i: int) -> bool: return i > begin and not KRUL_VAN.has(teken) or groot[i] > 4.0 * maat or not _bij_eind(lijnen[i], romp_, EIND * maat)).map(func(i: int) -> PackedVector2Array: return lijnen[i])      # eerst even op de pijl tikken is geen puntje
 	var vak := kader(romp_)
 	los.sort_custom(func(a: PackedVector2Array, b: PackedVector2Array) -> bool: return _naast(vak, a[0]) < _naast(vak, b[0]))
 	var uit := PackedVector2Array()
