@@ -25,12 +25,12 @@ class Zin:
         for i, d in enumerate(z.delen):
             if d[0] == "nl": z.rust.append((BEGIN if i == 0 else round(max(.03, RUST[soort(d[2])] - .02), 2), EIND if i == len(z.delen) - 1 else round(RUST[soort(d[1][-1])] + (.0 if d[1][-1] in ".!?…" else 0), 2)))
     def woorden(z, vorm=0):
-        """De zin zoals de stem hem zegt: [(woord, nummer van het Nederlandse stukje, of None voor de naam), ...]"""
+        """De zin zoals de stem hem zegt: [(woord, nummer van het Nederlandse stukje, of -1, -2 ... voor de eerste, tweede naam), ...]. Een naam mag twee woorden zijn ("Man anta")."""
         r, W, nr = VORMEN[vorm], [], -1
         for i, d in enumerate(z.delen):
             volgt = z.delen[i + 1] if i + 1 < len(z.delen) else None
             if d[0] == "nl": nr += 1; w = d[1].split(); w[-1] += r if volgt and w[-1][-1].isalpha() else ""; W += [(x, nr) for x in w]
-            else: na = d[3] if len(d) > 3 else volgt[2] if volgt and volgt[0] == "nl" else ""; W.append((d[1] + (na or (r if volgt else ".")), None))
+            else: na = d[3] if len(d) > 3 else volgt[2] if volgt and volgt[0] == "nl" else ""; W += [(x, -1 - i) for x in (d[1] + (na or (r if volgt else "."))).split()]
         return W
     def draag(z, vorm=0): return re.sub(r"\.\.\.\.", "...", " ".join(w for w, _ in z.woorden(vorm)).replace("…", "..."))
     def knip(z, w, sr, lijn, vorm=0):
@@ -39,7 +39,7 @@ class Zin:
         W = z.woorden(vorm); tijd, _ = lijn(naar16(w, sr), " ".join(x for x, _ in W)); d = peil(w, sr); knipt = {}
         if any(t is None for t in tijd): return None
         for i in range(1, len(W)):
-            if W[i][1] == W[i - 1][1] and W[i][1] is not None: continue
+            if W[i][1] == W[i - 1][1]: continue
             k = kloof(d, tijd[i - 1], tijd[i])                                                             # ook tussen twee namen: dan weten we meteen dat er geen stukje naam blijft staan
             if k is None: return None
             knipt[i] = k

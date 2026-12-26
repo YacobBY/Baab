@@ -26,7 +26,7 @@ class Lijn:
     def __call__(s, a16, tekst):
         x = np.asarray(a16, np.float32); x = (x - x.mean()) / (x.std() + 1e-7); echt = len(x); x = np.pad(x, (0, -echt % 32000))
         with s.torch.no_grad(): e = s.m(s.torch.tensor(x)[None].to(s.ap)).logits[0].float().log_softmax(-1).cpu().numpy()[:max(1, echt // 320)]
-        W = [re.sub(r"[^a-zéëïóöü]", "", w.lower().replace("è", "e")) for w in tekst.split()]; doel, van = [], []
+        W = [re.sub(r"[^a-zéëïóöü]", "", w.lower().replace("è", "e").replace("í", "i")) for w in tekst.split()]; doel, van = [], []
         for i, w in enumerate(W):
             if w and doel: doel.append(s.v["|"]); van.append(-1)
             for c in w: doel.append(s.v[c]); van.append(i)

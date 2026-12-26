@@ -103,3 +103,26 @@ def _(r, D):
         for _ in range(int(r.integers(3, 9))): leg(uit, ruis(0.004, r, 700, 6800) * omhul(0.004, 0.0003), t + r.exponential(0.04), r.uniform(0.2, 0.9))
         t += r.exponential(1 / 1.3)
     return uit
+
+# ------------------------------------------------------------------ verhaal 3
+def zeilen(r, D, per_s):
+    """Een opgerold zeil dat in de wind tegen zijn paal tikt en even bolt."""
+    uit = np.zeros(n_(D))
+    for t in r.uniform(0, D - 0.5, int(per_s * D)):
+        l = r.uniform(0.18, 0.42); leg(uit, ruis(l, r, 140, 900, -4) * bol(l, 0.35, 0.5) * (0.6 + 0.4 * np.sin(2 * np.pi * r.uniform(9, 15) * np.arange(n_(l)) / HZ)), t, r.uniform(0.2, 1))
+    return uit
+def geroezemoes(r, D, hoeveel):
+    """Veel stemmen door elkaar, een eind weg. Elke stem is alleen een rij klinkers in het rond: er zit geen woord in."""
+    uit = np.zeros(n_(D)); mond = ((330, 900, 2400), (520, 1050, 2400), (640, 1250, 2500), (420, 1700, 2500), (360, 1950, 2700), (480, 1500, 2450))
+    for k in range(hoeveel):
+        h = r.uniform(125, 285); t = -r.uniform(0, 1.0)
+        while t < D:
+            for _ in range(int(r.integers(4, 11))):         # een zinnetje: lettergrepen van ongelijke lengte, en de toon zakt
+                l = r.uniform(0.09, 0.2); a, b = (mond[i] for i in r.integers(0, len(mond), 2)); f = h * r.uniform(0.88, 1.16)
+                leg(uit, stem(glij(l, f, f * r.uniform(0.9, 1.05)), [(0, a), (1, b)], val=-11) * bol(l, 0.3, 0.45), t, r.uniform(0.3, 1)); t += l * r.uniform(0.85, 1.25)
+            t += r.uniform(0.5, 2.6)
+    return galm(filter_(filter_(uit, 'low', 1300, 1), 'low', 1900, 1), 0.7, 0.8, 1600, 0)
+@laag("markt", "de markt als alles dicht is: water tegen de kade, en zeilen die in de wind tikken", 16.0, 1.5)
+def _(r, D): return 0.6 * filter_(golven(r, D), 'low', 800, 1) + 0.5 * zeilen(r, D, 1.1) + strooi(np.zeros(n_(D)), r, 1.6, lambda: F.druppel_(r.uniform(300, 620), r.uniform(0.05, 0.09), 1.2), 0.02, 0.09)
+@laag("markt_open", "de markt op een drukke dag: geroezemoes zonder woorden, en het water", 16.0, 0.5)
+def _(r, D): return 0.5 * geroezemoes(r, D, 9) + 0.32 * filter_(golven(r, D), 'low', 800, 1) + 0.18 * zeilen(r, D, 0.7) + strooi(np.zeros(n_(D)), r, 0.5, lambda: filter_(F.LIJST["klik"][3](r), 'low', 1800, 1), 0.02, 0.08)

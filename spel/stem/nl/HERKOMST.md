@@ -10,10 +10,12 @@
 | Nabil, de havenmeester | een grote man die zacht praat: laag, rond, beleefd |
 | Noera en Yara, de zusjes van Rana | samen een stem: een meisje, hoog, helder en rustig |
 | de tuinman | een man van over de zestig: laag, een beetje schor, rustig en vriendelijk |
+| de leeuw | een grote man die heel zacht praat: laag, ademend en traag, bijna een fluister |
+| de haan | een kleine, trotse omroeper: hoog, schor en levendig |
 
 Van welke omschrijving elke stem komt staat in `gereedschap/stem/stemmen.json`.
 
-In de aftiteling hoort: "De stemmen van Stip, Baba, Rana, Nabil, Noera, Yara en de tuinman: VoxCPM2 (OpenBMB, Apache-2.0), door een computer."
+In de aftiteling hoort: "De stemmen van Stip, Baba, Rana, Nabil, Noera, Yara, de tuinman, de leeuw en de haan: VoxCPM2 (OpenBMB, Apache-2.0), door een computer."
 
 Deze stemmen zeggen de Nederlandse woorden. Een letter of een Arabisch woord midden in een zin ("Hij heet Baa.") zegt de Arabische stem: `../ar/HERKOMST.md`. Zo'n zin zit hier in stukjes: `hij_heet_baa-1.ogg` is "Hij heet". Alleen de namen Baba, Nabil, Rana, Noera en Yara zeggen ze zelf, op zijn Arabisch, in het Arabisch van school.
 

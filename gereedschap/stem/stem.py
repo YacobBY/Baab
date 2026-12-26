@@ -78,6 +78,13 @@ def toonhoogte(a16, hz=286):
     """(midden in Hz, spreiding in halve tonen). hz = rond welke toon deze stem praat"""
     f = loop(a16, **bereik(hz)); f = f[np.isfinite(f)]; return (float(np.median(f)), float(np.std(12 * np.log2(f / np.median(f))))) if len(f) > 5 else (0.0, 0.0)
 
+def sis(w, sr=SR):
+    """Welk deel van het begin (tot de eerste stilte) klinkt als een klinker, en niet als een sis? Een echte "sst": 0. Zegt het programma de letters, es-es-tee: rond 0,35. De luisteraars schrijven allebei "sst" op."""
+    from scipy.signal import butter, sosfiltfilt
+    w = np.asarray(w, np.float64); aan = np.flatnonzero(sterkte(w, sr) > -38); g = [a for a, b in zip(aan[:-1], aan[1:]) if b - a > 12 and a > aan[0] + 15]; w = w[:int((g[0] + 2) * .01 * sr)] if g else w; n = int(.01 * sr); k = len(w) // n
+    laag, hoog = [10 * np.log10(np.mean(sosfiltfilt(butter(4, b, "bp", fs=sr, output="sos"), w)[:k * n].reshape(k, n) ** 2, 1) + 1e-12) for b in ((250, 2500), (3500, 10000))]; m = np.maximum(laag, hoog); aan = m > m.max() - 22
+    return float(((laag > hoog - 3) & aan).sum() / max(1, aan.sum()))
+
 # ------------------------------------------------------------------ afwerken
 def knip(w, sr=SR, voor=.02, na=.07, drempel=-42, stilte=.42):
     """Haalt stilte aan het begin en eind weg en maakt een lange stilte in het midden `stilte` s. -> (geluid, functie die een tijd omrekent, afgekapt)"""

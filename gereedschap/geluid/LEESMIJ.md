@@ -16,6 +16,9 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 | `stad.py` | wat Baab zelf heeft: de tonen van de letters, het brommen, de meeuw, de lichtjes, de poort, de bootjes, de film, het slot |
 | `huis.py` | wat er klinkt op het plein, in de werkplaats en op het dak: de toeter, de ketel, vuur en thee, de fontein, deuren en luiken, de slurf, lichtjes boven de daken |
 | `tuin.py` | verhaal 2, op de heuvel, in de tuin en bij het tuinhuis: de tonen van de vier nieuwe letters, vegen over nat glas, groeien en gieten, de klimop, de jojo, de brievenbus, de glazen, een kikker, een koe en een eend, Dana de dolfijn (`dolfijn_kek`, `plons_groot`), het kleintje dat naar beneden glijdt en verder kruipt, en Stip die niest |
+| `boek.py` | verhaal 3, het grote boek en je boekje: een bladzijde die omslaat, en een schrift dat open en dicht klapt |
+| `trap.py` | verhaal 3, bij de grote trap: het luikje, boeken die achter de deur omvallen, de wijzer die piept, een lantaarn per tree, de deur, en de leeuw die snurkt (van dichtbij en van ver). Met zijn eigen laag: `trap`, de stad ver weg |
+| `leeszaal.py` | verhaal 3, in de leeszaal: het elastiek en het dikke boek, boeken die omvallen, vier lampen, het gordijn, het bord dat draait, de koektrommel, de pen, de sok; en de laag `leeszaal` |
 | `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, `nacht` (als het donker is), `heuvel` (ook bij het tuinhuis) en `tuin`. En `vuurtje`: dat is geen plek, maar klinkt over een laag heen (`Geluid.lus`) |
 
 **Een geluid erbij:** een recept in `stad.py`, `huis.py` of `tuin.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
@@ -59,7 +62,7 @@ Slaat een kind de film over: `Geluid.demp(true)`, een kwart tel wachten, `Geluid
 - **Geen klik** aan het begin of het eind, en elke noot klopt op een paar honderdste na.
 - **Niemand schrikt.** Niets springt in een vijftigste tel meer dan 24 dB omhoog. Zo hoog kwam alleen `klik` uit hoofdstukje 1; wat er daarna bij kwam blijft onder de 15. Wat met een bons eindigt (een luik, de kast, de poort) hoor je
   aankomen: eerst het scharnier of de zwiep, dan pas de bons.
-- **Een grens per verhaal,** want elk verhaal is een eigen pakket. Verhaal 1 blijft zonder de lagen onder 650 kB: hoofdstukje 1 had 390, alle vijf samen 614. Verhaal 2 blijft mét zijn lagen onder 400: het is er ruim 300. Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner. Een laag is 55 tot 60 kB.
+- **Een grens per verhaal,** want elk verhaal is een eigen pakket. Verhaal 1 blijft zonder de lagen onder 650 kB: hoofdstukje 1 had 390, alle vijf samen 614. Verhaal 2 blijft mét zijn lagen onder 400: het is er ruim 300. Verhaal 3 mag er 650 hebben: het heeft vier lagen in plaats van drie, en drie plekken waar bijna alles een eigen geluid heeft. Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner. Een laag is 55 tot 60 kB.
 - **Een ander aantal puntjes klinkt nooit als iets dat mis is:** `lichtje_op` gaat omhoog en blijft hangen, als een vraag.
 
 ## Waarom het zo gemaakt is

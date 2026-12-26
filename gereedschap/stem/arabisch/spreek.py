@@ -26,6 +26,7 @@ def schrijf(ar, r, los=False):
     twee, n = r % 2 and ar.endswith("اءْ"), r // 2 % 4; ar = re.sub("ءْ$", " أَنْ" if twee else "ءَنْ", re.sub("([لبدجطق])ْ$", r"\1ُنْ", ar)); ar = re.sub("\u064c$", "ُنْ", ar) + ("ا" * n if ar.endswith("آ") else "")
     return re.sub("َا(?![\u064b-\u0652])", "َا" + "ا" * n, ar)
 ZIN = ["{}، {}، {}. نَعَمْ!", "{}، {}!", "{}؟ نَعَمْ!", "نَعَمْ! {}!", "{}!", "مَرْحَبًا! {}! أَحْسَنْتَ!", "هَذَا {}."]
+KORTE = "\u064e\u064f\u0650"                                        # eindigt een woord hierop (anta), dan mag het niet het laatste zijn: het programma maakt er zelf een soekoen van, en zegt "ant"
 WOORD = {"p": "{}! ... نَعَمْ!", "q": "{}. ... ... نَعَمْ.", "r": "{}! ... ... {}!", "c": "مَرْحَبًا! {}!", "g": "{}، {}!", "b": "نَعَمْ! {}!"}      # bij p, q en r telt het eerste, bij de andere het laatste
 # Rustig: ze doet het tempo na van haar voorbeeld. Langzamer vragen helpt niet: dan worden alleen de pauzes langer. `rustig` en `rustig-2` zijn haar eigen langste woorden achter elkaar; daarmee duurt een lange aa vanzelf 0,3 tot 0,5 s. In `rustig-3` zit een t aan het eind en een oe: zonder dat voorbeeld wordt *toet* een *toed*
 def rustig(ar):
@@ -33,16 +34,17 @@ def rustig(ar):
     kort = not re.search("َا|آ|ُو|ِي", ar); aa = [m.end() for m in re.finditer("(َا|آ)(?![ً-ْ])", ar)]; d = 1. if kort else 1.6 + .12 * max(0, len(re.findall("[ء-ي]", ar)) - 3)
     return [(z.replace("{}", w), round((d + e) * keer, 2)) for w in [ar] + ([ar[:aa[-1]] + "ا" + ar[aa[-1]:]] if aa else []) for z, keer in (("{}.", 1), ("{}. {}.", 1.87)) for e in (0, .2 if kort else .3)]
 def tellen(t, vlot): return max(1.3, .062 * len(t) / vlot) + .45  # zo lang mag ze over een zinnetje met een woord doen: zo lang als ze nodig heeft, en een halve tel om uit te sterven
-GROET = {"nabil": {"marhaban": "مَرْحَبَنْ", "aasif": "آسِفْ", "sjoekran": "شُكْرَنْ", "sabaahoe_l_chajr": "صَبَاحُ الْخَيْرْ"},
+GROET = {"nabil": {"marhaban": "مَرْحَبَنْ", "aasif": "آسِفْ", "sjoekran": "شُكْرَنْ", "sabaahoe_l_chajr": "صَبَاحُ الْخَيْرْ", "anaa_nabiel": "أَنَا نَبِيلْ"},
     "baba": {"marhaban": "مَرْحَبَنْ", "jaa_salaam": "يَا سَلَامْ", "man_hoewa": "مَنْ هُوَ", "toesbihoena_alaa_chajr": "تُصْبِحُونَ عَلَى خَيْرْ"},
     "rana": {"anaa_hoenaa": "أَنَا هُنَا", "hajjaa": "هَيَّا", "jaa_baabaa": "يَا بَابَا", "laa": "لَا", "anaa_ranaa": "أَنَا رَنَا", "nahnoe_hoenaa": "نَحْنُ هُنَا"},      # met een n geschreven waar de ballon een n heeft: anders zegt het "marhabaa"
     "zusjes": {"marhaban": "مَرْحَبَنْ", "hajjaa": "هَيَّا", "laa": "لَا", "sjoekran": "شُكْرَنْ", "jaa_baabaa": "يَا بَابَا", "anaa_noeraa": "أَنَا نُورَا", "anaa_jaaraa": "أَنَا يَارَا",
         "nahnoe_hoenaa": "نَحْنُ هُنَا", "man_hoewa": "مَنْ هُوَ", "hoewa_nabiel": "هُوَ نَبِيلْ", "wa_antoem_bichajr": "وَأَنْتُمْ بِخَيْرْ"},
-    "tuinman": {"man_antoem": "مَنْ أَنْتُمْ", "ahlan_wasahlan": "أَهْلَنْ وَسَهْلَنْ"}}
+    "tuinman": {"man_antoem": "مَنْ أَنْتُمْ", "ahlan_wasahlan": "أَهْلَنْ وَسَهْلَنْ"},
+    "leeuw": {"salaam": "سَلَامْ", "man_anta": "مَنْ أَنْتَ", "man_anti": "مَنْ أَنْتِ", "sabaahoe_l_chajr": "صَبَاحُ الْخَيْرْ", "anaa_asad": "أَنَا أَسَدْ"}, "haan": {"jaa_naas": "يَا نَاسْ", "tamr": "تَمْرْ", "wasamak": "وَسَمَكْ", "anaa_diek": "أَنَا دِيكْ"}}
 # De zinnetjes voor een groet, en voor een vraag. Is de groet het laatste woord en eindigt hij op een korte klinker (man hoewa), dan maakt het programma daar een soekoen van ("man hoew"): daarom staat er vaak nog iets achter
-OM_GROET = ("{}!", "نَعَمْ. {}!", "{}.", "{}؟ نَعَمْ!", "{}، {}!"); OM_VRAAG = ("{}؟", "{}؟ {}؟", "نَعَمْ! {}!", "{}؟ نَعَمْ!"); VRAAG = {"man_hoewa", "man_antoem"}
+OM_GROET = ("{}!", "نَعَمْ. {}!", "{}.", "{}؟ نَعَمْ!", "{}، {}!"); OM_VRAAG = ("{}؟", "{}؟ {}؟", "نَعَمْ! {}!", "{}؟ نَعَمْ!"); VRAAG = {"man_hoewa", "man_antoem", "man_anta", "man_anti"}
 # Een voorbeeld van hoogstens acht tellen: langer knipt het programma zelf af, en dan klopt de tekst niet meer. Met -8 en -11 enzovoort: het zaad waarmee het voorbeeld gemaakt is. Zonder ahsanta, het laatste woord: dat zeggen de lage stemmen als achsanta
-VOORBEELD = {"zusjes": ("zusjes-8", "zusjes-13"), "tuinman": ("tuinman-18", "tuinman-11")}; HEEL = {"zusjes-8"}
+VOORBEELD = {"zusjes": ("zusjes-8", "zusjes-13"), "tuinman": ("tuinman-18", "tuinman-11"), "leeuw": ("leeuw-22", "leeuw-29"), "haan": ("haan-8", "haan-9")}; HEEL = {"zusjes-8"}
 
 def main():
     A = sys.argv[1:]; uit, rondes = A[0], int(A[1]); groet, traag = "--groet" in A, "--rustig" in A; alleen = [a for a in A[2:] if not a.startswith("--")]
@@ -63,7 +65,7 @@ def main():
             if alleen and k not in alleen: continue
             if groet: V = VOORBEELD.get(wie, (wie,)); [zeg(V[r % len(V)], z.replace("{}", ar), 300 + r * 5 + j, (.85, .95, .75)[r % 3], f"{uit}/{k}/{j}-{r}.wav") for j, z in enumerate(OM_VRAAG if k.split("-", 1)[1] in VRAAG else OM_GROET)]
             elif traag: [zeg("rustig-3" if ar.endswith("تْ") else ("rustig", "rustig-2")[r % 2], z, 40000 + r, 1., f"{uit}/{k}/e{i}-{r}.wav", d) for i, (z, d) in enumerate(rustig(ar))]
-            elif heel(k): [zeg(wie, q, 9000 + r + 100 * j, 1., f"{uit}/{k}/{f}-{r}.wav", tellen(q, (.7, .75, .65, .8)[r % 4])) for j, (f, z) in enumerate(WOORD.items()) for q in [z.replace("{}", schrijf(ar, r, True))]]
+            elif heel(k): [zeg(wie, q, 9000 + r + 100 * j, 1., f"{uit}/{k}/{f}-{r}.wav", tellen(q, (.7, .75, .65, .8)[r % 4])) for j, (f, z) in enumerate(WOORD.items()) if f in "pqr" or ar[-1] not in KORTE for q in [z.replace("{}", schrijf(ar, r, True))]]
             else: [zeg((wie, wie, "stip-9", "stip-10")[r % 4], z.replace("{}", schrijf(ar, r)), 4000 + r + 100 * j, .7, f"{uit}/{k}/{j}-{r}.wav") for j, z in enumerate(ZIN)]
         print("ronde", r + 1, "van", rondes, flush=True)
 if __name__ == "__main__": main()

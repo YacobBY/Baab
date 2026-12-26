@@ -2,14 +2,15 @@
 
 > **De opnames in de eerste tabel hieronder zijn gemaakt met ElevenLabs (elevenlabs.io), met een gratis abonnement. Ze mogen alleen niet-commercieel gebruikt worden, met die naam erbij. Ze vallen NIET onder de GPL van de rest van het spel, en er mag geen AI mee getraind worden.**
 > Dat geldt ook voor hun bron in `gereedschap/stem/arabisch/bron/` (in `keus.json` staat er `"maker": "elevenlabs"` bij), en voor `spel/web/wachtnamen.js`: daar zitten zes letternamen nog eens in.
+> In verhaal 3 hoor je twee Arabische stemmen: de naam van een letter zegt ElevenLabs, zijn klank, zijn stukjes en de woorden zegt SILMA. In welke tabel een geluid staat, zegt van wie het is.
 > Wil je het spel verkopen of onder de GPL doorgeven, haal deze opnames er dan uit. De vorige staan in git (tak `v2`, c0f6d1b2).
 
 **Dit is geen mens.** Een computer zegt het. Sinds 26 december 2026 zijn er twee makers:
 
 | | wat | licentie |
 |---|---|---|
-| **ElevenLabs**, model `eleven_v4` | 73 van de 98 letters, klanken, stukjes en woorden: de ontworpen stem "Proef muis". En de vier groeten van Baba: "Proef schilder" | alleen niet-commercieel, met "elevenlabs.io" in de titel |
-| **SILMA TTS** | de andere 25, en de groeten van Nabil, Rana, de zusjes en de tuinman | het programma is Apache-2.0, de geluiden vallen onder de GPL van het spel |
+| **ElevenLabs**, model `eleven_v4` | 73 van de 98 letters, klanken, stukjes en woorden van verhaal 1 en 2: de ontworpen stem "Proef muis". Daar zitten 26 van de 28 letternamen bij, dus ook die van verhaal 3 (kaaf, laam, miem en sien). En de vier groeten van Baba: "Proef schilder" | alleen niet-commercieel, met "elevenlabs.io" in de titel |
+| **SILMA TTS** | de andere 25; alles wat er voor verhaal 3 bij kwam (26 woorden en borden, vier losse klanken, 24 stukjes); en de groeten van Nabil, Rana, de zusjes, de tuinman, de leeuw en de haan | het programma is Apache-2.0, de geluiden vallen onder de GPL van het spel |
 
 In de aftiteling hoort: "De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0). Allemaal uit de computer."
 
@@ -146,10 +147,10 @@ Wat hielp: in dezelfde reeks eerst rijtjes letters laten zeggen (*taa', baa', al
 
 ## SILMA TTS: de andere geluiden
 
-Wat hieronder staat gaat over de vorige stem, en over alle 121 geluiden van toen. In de tabellen staan alleen nog de geluiden die er nu in zitten. De meeste cijfers zijn van voor 26 december.
+Wat hieronder staat gaat over de vorige stem, en over alle geluiden van toen; die van verhaal 3 zijn nog allemaal zo. In de tabellen staan alleen nog de geluiden die er nu in zitten. De meeste cijfers zijn van voor 26 december.
 
 - **Het programma** is **SILMA TTS** (code en model Apache-2.0), dat alleen Arabisch en Engels kent. Het draait op een eigen computer: er gaat niets naar buiten.
-- **De stem** doet het na van een voorbeeld van zeven tot negen tellen: Stip (of Nabil, Baba, Rana, een zusje, de tuinman) die Arabisch praat, ook uit de computer (`gereedschap/stem/arabisch/voorbeeld/`). Het lijkt goed, maar het is niet dezelfde: leg je rijtjes van zes letters naast Stip, dan haalt deze stem 0,67 op een maat waar opnames van andere mensen 0,50 halen. De eerste versie haalde daar ook 0,67.
+- **De stem** doet het na van een voorbeeld van zeven tot negen tellen: Stip (of Nabil, Baba, Rana, een zusje, de tuinman, de leeuw, de haan) die Arabisch praat, ook uit de computer (`gereedschap/stem/arabisch/voorbeeld/`). Het lijkt goed, maar het is niet dezelfde: leg je rijtjes van zes letters naast Stip, dan haalt deze stem 0,67 op een maat waar opnames van andere mensen 0,50 halen. De eerste versie haalde daar ook 0,67.
 - **De eigenaar koos deze stem op 25 december 2026.** Hij hoorde er drie: de versie van toen, dezelfde stem opnieuw gezegd en gekozen, en een die half Stip en half een echte voorlezeres nadeed. Het werd de tweede. Eerder veranderde er op zijn gehoor al drie dingen: "daal" zakte te diep, een letter hield te plotseling op, en ze klonk nog "een klein beetje robotisch". Over deze versie zei hij dat de losse letters goed klinken, en dat de woorden op het einde nog een beetje afgekapt zijn. Een versie die langer uitklonk vond hij nog niet goed. **Daarna koos hij uit vier: rustig, met een zacht einde.** Zo klinken nu alle vijftien woorden van verhaal 1 en 2, en elf van de 24 lange stukjes (zoals *baa* en *raa*). De vijf woorden van verhaal 1 zijn precies de opnames die hij hoorde. De tien van verhaal 2 zijn daarna op dezelfde manier gemaakt, en die heeft hij nog niet gehoord.
 - **Gekeurd** is elke klank eerst door de drie strenge luisterprogramma's van het gereedschap (`gereedschap/stem/oren.py`) en door drie andere, die elk zes keer luisteren, op haar eigen toon en lager. Die drie horen gemiddeld 14,7 van de 18 keer precies de goede medeklinkers (de eerste versie 13,8); bij opnames van mensen met een nette uitspraak was dat 9,1. Zij kozen ook mee uit de pogingen, dus dat cijfer is geflatteerd.
 - **Daarna is het blind nagekeken**, met vier versies door elkaar en in omstandigheden die bij het kiezen niet voorkwamen (hoger, lager, met ruis, in een kamer, uit een klein luidsprekertje). Drie programma's schreven op wat ze hoorden. Precies goed was:
@@ -248,6 +249,106 @@ De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook 
 - **hajjaa** van de zusjes: een van de drie strenge luisteraars hoort er een dikke h in. De andere twee horen een gewone, en Cohere, NVIDIA en Whisper schrijven het altijd goed op.
 - **Met zijn drieën**: *nahnoe hoenaa* en *wa'antoem bichajr* zijn echt drie stemmen tegelijk.
 - **Het oor van het spel** verstaat ze: het nagemaakte kind speelde hoofdstukje 6 tot en met 10 twee keer uit en riep daarbij 37 en 38 keer met deze opnames (alle vier de letters en alle negen woorden); het was elke keer meteen goed. Dat was met de eerste opnames. Met de rustige van nu is elk woord vijf keer geprobeerd, hoger en lager: 75 van de 75 goed (`oor/proef/meet.mjs`), dus aan `kaartjes.json` hoefde niets. Iets anders telt in 0 tot 17 % van de keren ook als goed, net als bij verhaal 1 (0 tot 19 %). Met kinderen is het niet geprobeerd.
+
+### Verhaal 3
+
+Zesentwintig woorden en borden, vier losse klanken, 26 stukjes en elf groeten, gemaakt in de nacht van 25 december 2026, met hetzelfde programma en hetzelfde voorbeeld als hierboven. **Nog door geen mens gehoord**, ook niet door de eigenaar.
+Gekozen uit 33 tot 128 pogingen per woord, op toon, op hoe levend het klinkt en hoe het wegsterft, en op wat luisterprogramma's opschreven. Dat is minder keus dan bij verhaal 1 en 2 (daar een paar honderd): er was een uur. De drie strenge luisteraars van het gereedschap (`gereedschap/stem/oren.py`) keken hier niet mee.
+
+"Opgeschreven": hoe vaak Cohere Transcribe 2.0, NVIDIA FastConformer en jonatasgrosman/wav2vec2 precies dit opschreven, elk twaalf keer, in omstandigheden die bij het kiezen niet voorkwamen (hoger, lager, ruis, een kamer, een klein luidsprekertje). Alle drie luisterden ze hier ook mee bij het kiezen, dus het cijfer is geflatteerd. Bij verhaal 2 deden twee van de drie dat niet.
+
+| precies goed | Cohere | NVIDIA | jonatasgrosman |
+|---|---|---|---|
+| de 26 woorden | 99 % | 89 % | 95 % |
+| lange stukjes (12) | 88 % | 81 % | 92 % |
+| korte stukjes (15) | 83 % | 84 % | 88 % |
+
+| bestand | zegt | hoe gemaakt | opgeschreven |
+|---|---|---|---|
+| `woord_kitaab.ogg` | كِتَابْ | als uitroep gezegd; de b laat harder los | 36 van 36 |
+| `woord_laa.ogg` | لَا | rustig gezegd | 36 van 36 |
+| `woord_lajl.ogg` | لَيْلْ | uit een rijtje | 33 van 36 |
+| `woord_jawm.ogg` | يَوْمْ | als uitroep gezegd | 36 van 36 |
+| `woord_tamr.ogg` | تَمْرْ | uit een rijtje | 34 van 36 |
+| `woord_samak.ogg` | سَمَكْ | als uitroep gezegd | 35 van 36 |
+| `woord_ism.ogg` | اِسْمْ | als uitroep gezegd | 32 van 36 |
+| `woord_man.ogg` | مَنْ | als uitroep gezegd | 35 van 36 |
+| `woord_anta.ogg` | أَنْتَ | als uitroep gezegd | 36 van 36 |
+| `woord_anaa.ogg` | أَنَا | als uitroep gezegd | 36 van 36 |
+| `woord_arnab.ogg` | أَرْنَبْ | als uitroep gezegd | 35 van 36 |
+| `woord_jamien.ogg` | يَمِينْ | als uitroep gezegd | 26 van 36 |
+| `woord_jasaar.ogg` | يَسَارْ | uit een rijtje | 33 van 36 |
+| `woord_namir.ogg` | نَمِرْ | rustig gezegd | 36 van 36 |
+| `woord_maa.ogg` | مَا | als vraag gezegd | 27 van 36 |
+| `woord_anti.ogg` | أَنْتِ | als uitroep gezegd | 36 van 36 |
+| `woord_antoem.ogg` | أَنْتُمْ | uit een rijtje | 36 van 36 |
+| `woord_diek.ogg` | دِيكْ | als uitroep gezegd | 33 van 36 |
+| `woord_nabiel.ogg` | نَبِيلْ | als uitroep gezegd | 33 van 36 |
+| `woord_asad.ogg` | أَسَدْ | als uitroep gezegd | 33 van 36 |
+| `woord_aw.ogg` | أَوْ | als uitroep gezegd | 27 van 36 |
+| `woord_sarier.ogg` | سَرِيرْ | als uitroep gezegd | 34 van 36 |
+| `woord_man_anta.ogg` | مَنْ أَنْتَ | als vraag gezegd | 36 van 36 |
+| `woord_man_anti.ogg` | مَنْ أَنْتِ | als vraag gezegd | 36 van 36 |
+| `woord_man_antoem.ogg` | مَنْ أَنْتُمْ | uit een rijtje | 36 van 36 |
+| `woord_anaa_arnab.ogg` | أَنَا أَرْنَبْ | als uitroep gezegd | 35 van 36 |
+| `klank_kaaf.ogg` | كْ, alleen het plofje | de k aan het eind van سَمَكْ |  |
+| `klank_laam.ogg` | لْ, aangehouden | de l aan het eind van لَيْلْ, een halve toon hoger |  |
+| `klank_miem.ogg` | مْ, aangehouden | de m aan het eind van مِيمْ, drie halve tonen hoger |  |
+| `klank_sien.ogg` | سْ, aangehouden | de s aan het eind van نَاسْ |  |
+| `stuk_ki.ogg` | كِ | het begin van كِي, als uitroep gezegd | 32 van 36 |
+| `stuk_la.ogg` | لَ | het begin van لَا, rustig gezegd | 36 van 36 |
+| `stuk_mi.ogg` | مِ | het begin van مِي, als uitroep gezegd | 32 van 36 |
+| `stuk_ma.ogg` | مَ | het begin van مَا, als vraag gezegd | 36 van 36 |
+| `stuk_sa.ogg` | سَ | het begin van سَا, uit een rijtje | 25 van 36 |
+| `stuk_ka.ogg` | كَ | het begin van كَا, als uitroep gezegd | 36 van 36 |
+| `stuk_koe.ogg` | كُ | het begin van كُو, als uitroep gezegd | 34 van 36 |
+| `stuk_li.ogg` | لِ | het begin van لِي, als uitroep gezegd | 34 van 36 |
+| `stuk_loe.ogg` | لُ | het begin van لُو, als uitroep gezegd | 31 van 36 |
+| `stuk_moe.ogg` | مُ | het begin van مُو, rustig gezegd | 24 van 36 |
+| `stuk_si.ogg` | سِ | het begin van سِي, uit een rijtje | 24 van 36 |
+| `stuk_soe.ogg` | سُ | het begin van سُو, als uitroep gezegd | 34 van 36 |
+| `stuk_i.ogg` | إِ | het begin van إِي, uit een rijtje | 27 van 36 |
+| `stuk_oe.ogg` | أُ | het begin van أُو, rustig gezegd | 21 van 36 |
+| `stuk_laa.ogg` | لَا | rustig gezegd | 36 van 36 |
+| `stuk_mie.ogg` | مِي | als uitroep gezegd | 33 van 36 |
+| `stuk_maa.ogg` | مَا | als uitroep gezegd | 36 van 36 |
+| `stuk_saa.ogg` | سَا | als uitroep gezegd | 29 van 36 |
+| `stuk_kie.ogg` | كِي | rustig gezegd | 26 van 36 |
+| `stuk_kaa.ogg` | كَا | als uitroep gezegd | 35 van 36 |
+| `stuk_koeoe.ogg` | كُو | rustig gezegd | 32 van 36 |
+| `stuk_lie.ogg` | لِي | als uitroep gezegd | 28 van 36 |
+| `stuk_loeoe.ogg` | لُو | als uitroep gezegd | 32 van 36 |
+| `stuk_moeoe.ogg` | مُو | als uitroep gezegd | 27 van 36 |
+| `stuk_sie.ogg` | سِي | uit een rijtje | 32 van 36 |
+| `stuk_soeoe.ogg` | سُو | als uitroep gezegd | 30 van 36 |
+
+- **Twee medeklinkers aan het eind.** Bij *tamr* hoor je tussen de m en de r een heel kort klinkertje, bij elke poging; luisteraars schrijven soms *tamar*. Bij *ism* zit het er bijna niet. Bij *lajl* en *jawm* is het schoon. Laat dit nakijken.
+- **Anta en anti** eindigen op een echte korte a en i: een luisteraar die in klanken schrijft hoorde het verschil elke keer. In een zin van klassiek Arabisch hoor je die klinker; wie los praat laat hem vaak weg, en zegt dan *ant*.
+- **Man** heeft een lichte a, net als *anta*. Een van de luisteraars schrijft dat op als *min* (van); aan de klank zelf (F1 rond de 800 Hz) is het een a.
+- **De losse m** klinkt van zichzelf laag, en is drie halve tonen hoger gezet. **De losse l, m en s** zijn aangehouden; **de k** is alleen het plofje, zonder klinker. Zo klinkt een letter met een rondje. Geen luisterprogramma kan zo'n losse letter keuren.
+- **Maa? en man?** gaan aan het eind omhoog, en *man anta?* en *man antoem?* blijven hoog, als een vraag. Bij *man anti?* zakt de toon aan het eind nog wat: een poging die omhoog gaat zat er niet bij. NVIDIA schrijft *maa* vaak op als alleen een m.
+- **Jamien**: NVIDIA schrijft bijna altijd *jam*, bij elke poging; de andere drie altijd *jamien*. *Kie* is voor NVIDIA vaak *tie*.
+
+- **Het oor van het spel** verstaat ze: alle dertien leeswoorden en de twee borden met twee woorden, 57 opnames, elke keer goed. Zie `oor/LEESMIJ.md`.
+
+De groeten. De leeuw en de haan kregen eerst een voorbeeld in het Arabisch, gemaakt vanaf hun Nederlandse stem (leeuw-2 en haan-1). De leeuw is op 25 december overgedaan, toen de eigenaar zijn stem 2 koos, met *man anti?* erbij: 606 zinnetjes voor vijf groeten.
+
+| bestand | zegt | wie, en hoe gemaakt | letters goed |
+|---|---|---|---|
+| `groet_anaa_nabiel_nabil.ogg` | أَنَا نَبِيل | Nabil, als vraag gezegd | 98 % |
+| `groet_salaam_leeuw.ogg` | سَلَام | de leeuw, uit een rijtje | 94 % |
+| `groet_man_anta_leeuw.ogg` | مَنْ أَنْتَ | de leeuw, als uitroep gezegd | 96 % |
+| `groet_man_anti_leeuw.ogg` | مَنْ أَنْتِ | de leeuw, als uitroep gezegd | 99 % |
+| `groet_sabaahoe_l_chajr_leeuw.ogg` | صَبَاحُ الْخَيْر | de leeuw, uit een rijtje | 100 % |
+| `groet_anaa_asad_leeuw.ogg` | أَنَا أَسَد | de leeuw, uit een rijtje | 95 % |
+| `groet_jaa_naas_haan.ogg` | يَا نَاس | de haan, uit een rijtje | 99 % |
+| `groet_tamr_haan.ogg` | تَمْر | de haan, als uitroep gezegd | 85 % |
+| `groet_wasamak_haan.ogg` | وَسَمَك | de haan, als vraag gezegd | 99 % |
+| `groet_anaa_diek_haan.ogg` | أَنَا دِيك | de haan, als uitroep gezegd | 98 % |
+| `groet_anaa_hoenaa_vol_rana.ogg` | أَنَا هُنَا | Rana, met haar mond vol dadels: dezelfde opname als haar gewone, met weinig boven de 900 Hz | 96 % |
+
+- **De leeuw praat heel zacht**, ook in het Arabisch: laag (90 Hz) en met veel lucht. Zijn groeten lijken voor 0,57 tot 0,71 op zijn Nederlands. Het programma zegt soms iets uit zijn voorbeeld erbij ("min haadhaa kitaab"); die pogingen zijn weggelegd.
+- ***Man anta?* of *man anti?*** Alleen de laatste klinker verschilt, en luisteraars die gewone letters schrijven horen dat niet: de poging die zij de beste *anti* vonden zei *anta*. Daarom is naar die klinker zelf gekeken, en telde een luisteraar mee die klinkertekens schrijft. Twee die niet meekozen (een Koranluisteraar en Whisper) schrijven bij de ene steeds de jongensvorm en bij de andere steeds de meisjesvorm, twaalf keer van de twaalf. De twee zijn even hoog en even lang. Van *anti* is de poging genomen met de kortste laatste i: een lange ie zou een ander teken zijn. De Koranluisteraar hoort in *man anti* vijf van de twaalf keer een l in plaats van de n ("mal anti"); de andere vijf luisteraars horen elke keer een n.
 
 ### Wat je moet weten
 

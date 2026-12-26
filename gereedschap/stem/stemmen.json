@@ -130,11 +130,56 @@
     "A sleepy old man with a low dry rumbling voice in a children's audiobook, slow, friendly, understated, natural, clear recording",
     "An old storyteller with a low rough dry voice narrating a children's audiobook, calm, modest, very slow, natural, clear recording",
     "A frail old gentleman with a low dry voice narrating a children's audiobook, wry, polite, unhurried, natural, clear recording"]
+  },
+  "leeuw": {
+   "gekozen": "leeuw-2", "snel": [2.5, 4.0], "top": 210, "helder": 3, "harder": 1,
+   "anker": "Kom maar binnen, heel zachtjes. Hier slapen alle boeken. Ik schrijf de hele dag, met mijn kleine pen. Dat is fijn werk. Luister eens. Hoor je dat? Nee, ik ook niet. Dat is mooi.",
+   "stemmen": {
+    "leeuw-2": {"wat": "de laagste, met de meeste stem: zacht en ademend, bijna zonder melodie", "hz": 90, "mos": 3.1, "toonhoogte": [80, 105], "omschrijving": "A big man speaking very softly in a low airy breathy voice, almost a whisper, narrating a children's audiobook, gentle, slow and clear, natural, clear recording", "zaad": 1002, "tempo": 0.8},
+    "leeuw-1": {"wat": "half een fluister: laag, zacht en traag, met veel lucht, en er zit nog een beetje stem onder", "hz": 103, "mos": 2.4, "toonhoogte": [85, 118], "omschrijving": "A man whispering a bedtime story in a children's audiobook, very low breathy whispered voice, tender, slow, every word clear, natural, clear recording", "zaad": 1004, "tempo": 0.8},
+    "leeuw-3": {"wat": "helemaal gefluisterd: alleen lucht, geen stem", "hz": 101, "mos": 1.3, "toonhoogte": [85, 118], "omschrijving": "A very gentle old lion who always whispers, in a children's audiobook, man with a deep soft breathy voice, whispering, slow and clear, natural, clear recording", "zaad": 1000, "tempo": 0.92}
+   },
+   "proef": ["leeuw_eerst_lezen", "leeuw_dat_wil_ik_opschrijven", "leeuw_elk_bord_van_de_stad", "leeuw_zonder_steun", "leeuw_drie_nachten", "leeuw_van_wie", "leeuw_dat_vroeg_nog_niemand", "leeuw_bord_hangt_hoog", "leeuw_vraag_het_hem"],
+   "luister": ["leeuw_elk_bord_van_de_stad", "leeuw_drie_nachten", "leeuw_nu_sta_jij_erin"],
+   "zoek": [
+    "A very gentle old lion who always whispers, in a children's audiobook, man with a deep soft breathy voice, whispering, slow and clear, natural, clear recording",
+    "A man whispering a bedtime story in a children's audiobook, very low breathy whispered voice, tender, slow, every word clear, natural, clear recording",
+    "A huge shy librarian in a children's audiobook, man with a deep hushed whispery voice, full of breath, kind, slow and clear, natural, clear recording",
+    "A big man speaking very softly in a low airy breathy voice, almost a whisper, narrating a children's audiobook, gentle, slow and clear, natural, clear recording",
+    "A sleepy old lion in a children's audiobook, male, low husky whisper, soft, breathy, kind, unhurried, natural, clear recording",
+    "A gentle giant whispering so nobody wakes up, man with a low breathy voice, children's audiobook, tender, slow and clear, clear recording",
+    "An old librarian whispering, man in his sixties with a low airy voice, polite, careful, slow and clear, narrating a children's audiobook, natural, clear recording",
+    "A grandfather whispering a secret to a small child, man, low soft breathy whisper, warm, slow, natural, children's audiobook, clear recording",
+    "A tired kind man with a very soft low voice full of air narrating a children's audiobook, whispery, slow, natural, clear recording",
+    "A deep soft whisper close to the microphone, man, warm and airy, slow and clear, narrating a children's audiobook, natural, clear recording"]
+  },
+  "haan": {
+   "gekozen": "haan-1", "snel": [3.0, 4.6], "top": 385,
+   "anker": "Goedemorgen, allemaal! Ik ben de haan. Ik lees alles wat er staat, en ik roep het om. Hard, want dat hoort zo! Zonder mij weet niemand hoe laat het is. Nou? Staat iedereen recht? Dan begin ik!",
+   "stemmen": {
+    "haan-1": {"wat": "een kleine, trotse omroeper: hoog, schor en levendig", "hz": 241, "mos": 2.9, "toonhoogte": [225, 265], "omschrijving": "A small proud man with a high raspy tenor voice narrating a children's audiobook, announcing, important, natural, clear recording", "zaad": 1004, "tempo": 0.8},
+    "haan-2": {"wat": "de schorste: een krakende heraut die zichzelf heel belangrijk vindt", "hz": 270, "mos": 2.2, "toonhoogte": [235, 300], "omschrijving": "A high-voiced herald in a children's audiobook, man, raspy strained high voice, solemn, self-important, slow and clear, natural, clear recording", "zaad": 1000, "tempo": 0.91},
+    "haan-3": {"wat": "de hoogste, met de meeste melodie: een ijdele oude haan", "hz": 289, "mos": 2.4, "toonhoogte": [270, 305], "omschrijving": "A vain old rooster in a children's audiobook, male, high-pitched husky voice, pompous, funny, slow and clear, natural, clear recording", "zaad": 1004, "tempo": 0.8}
+   },
+   "proef": ["haan_is_het_al_dag", "haan_ik_lees", "haan_maak_het_af", "haan_kukelekuuu", "haan_wat_verkopen_we", "haan_verse_dadels", "haan_een_man", "haan_ik_sta_erin", "haan_dus_ik_draai"],
+   "luister": ["haan_ik_lees", "haan_kukelekuuu", "haan_verse_dadels"],
+   "zoek": [
+    "A proud rooster who announces everything, in a children's audiobook, man with a high raspy voice, loud, crisp, slow and clear, natural, clear recording",
+    "A town crier in a children's audiobook, man with a high hoarse voice, proud, loud, precise, natural, clear recording",
+    "A vain old rooster in a children's audiobook, male, high-pitched husky voice, pompous, funny, slow and clear, natural, clear recording",
+    "A market crier in a children's audiobook, man with a high rough scratchy voice, proud, energetic, every word clear, natural, clear recording",
+    "A small proud man with a high raspy tenor voice narrating a children's audiobook, announcing, important, natural, clear recording",
+    "An excited ringmaster in a children's audiobook, man with a high hoarse voice, proud, theatrical, natural, clear recording",
+    "A radio announcer with a high scratchy worn-out voice, man, proud and precise, narrating a children's audiobook, natural, clear recording",
+    "A cocky little rooster in a children's audiobook, male, high gravelly voice, boastful, cheerful, crisp, natural, clear recording",
+    "An older man with a thin high hoarse voice narrating a children's audiobook, proud, loud, deadpan, natural, clear recording",
+    "A high-voiced herald in a children's audiobook, man, raspy strained high voice, solemn, self-important, slow and clear, natural, clear recording"]
   }
  },
  "klank": ["Bij, huis, deur, weg, meel.", "Mij, kuiken, neus, goed, schip.", "Tijd, uil, vuur, dag, boot.", "Klein, muis, sleutel, gieter, zee."],
- "zin": {"Stip!": "Stip.", "Tik op Rana.": "Tik op, Rana.", "Bij Baba.": "Bij, Baba.", "Knijpers. Voor Rana.": "Knijpers. Voor, Rana.", "Bij Yara's hand.": "Bij, Yara's hand.", "Die zoeken we nog. Rana heeft er al een.": "Die zoeken we nog. Rana heeft er al één.", "Het werkt! Nog een.": "Het werkt! Nog één.", "Wa. Dat is: en.": "Wa. Dat is: 'En'."},
+ "zin": {"Stip!": "Stip.", "Tik op Rana.": "Tik op, Rana.", "Bij Baba.": "Bij, Baba.", "Ik ben Baba. Van de borden.": "Ik ben, Baba. Van de borden.", "Knijpers. Voor Rana.": "Knijpers. Voor, Rana.", "Bij Yara's hand.": "Bij, Yara's hand.", "Die zoeken we nog. Rana heeft er al een.": "Die zoeken we nog. Rana heeft er al één.", "Het werkt! Nog een.": "Het werkt! Nog één.", "Wa. Dat is: en.": "Wa. Dat is: 'En'.", "Sst…": "Sssssst…"},
  "spreek": {"meeuw": "mee-uw", "roetsj": "roetch", "Roetsj": "Roetch", "Moerbeien": "Moerbijen"},
  "gelijk": [["hoi", "hoy", "hoei"], ["yasmin", "jasmin", "jasmien", "yasmien"], ["moenier", "mounir", "munir", "munier", "monier", "moeniër", "moniër"], ["mmm", "mm", "hm", "hmm"], ["hij", "hi"], ["he", "hé", "hè", "heh", "hee", "hey"], ["baa", "ba", "bah"], ["alif", "allif", "alief", "aliff", "allief", "aliv"], ["baba", "baaba", "baabaa", "babá"], ["nabil", "nabiel", "nabiël"], ["thee", "tee", "t"], ["je", "ye", "juh"], ["zeilbootje", "zijlbootje"], ["o", "oh", "ooh"], ["slagtand", "slachtand", "slag tand", "slacht tand", "slachttand", "slachthand"], ["roetsj", "roetch", "roetje", "roets", "roetsch", "roetsh", "rutsch", "rutsj", "rooch"], ["tjonge", "chonge", "djonge"], ["landde", "landen", "lande", "land de"], ["ei", "ij"], ["en", "n", "end"], ["sjouw", "sjou"], ["voor", "for"], ["rana", "ranna", "raana"], ["noera", "noura", "nura", "nuura", "noora", "noerra", "noeraa"], ["yara", "jara", "iara", "yarra", "jarra", "yaara", "jaara", "yaraa"], ["yara s", "yaras", "jaras"],
-  ["jojo", "yoyo", "joyo", "joio", "jo jo", "yo yo", "jo yo", "jojoo"], ["jojo s", "jojos", "yoyos", "joyos", "joios", "jo jos", "yo yos", "jo yos", "jojoos", "yoyoos", "joyoos", "jo joos", "yo yoos"]]
+  ["jojo", "yoyo", "joyo", "joio", "jo jo", "yo yo", "jo yo", "jojoo"], ["jojo s", "jojos", "yoyos", "joyos", "joios", "jo jos", "yo yos", "jo yos", "jojoos", "yoyoos", "joyoos", "jo joos", "yo yoos"],
+  ["kukelekuuu", "kukeleku", "kukelekuu", "kukelekuuuu", "kukelekuuuuu", "kukelekoe", "kukeluku", "kukuleku", "kuku leku", "kukele ku", "koekelekoe", "kukelekuh", "kukelekoo"], ["welteru", "welteruh", "welterue", "wel te ru", "welterug", "welteruu"], ["aw", "au", "auw", "ouw"], ["arnab", "arnap", "arnaab"], ["maak het", "maakt het"], ["pan die sist", "pandicist", "pandisist", "pandiesist"]]
 }

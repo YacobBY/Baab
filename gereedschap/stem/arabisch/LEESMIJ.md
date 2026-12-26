@@ -1,10 +1,10 @@
 # De Arabische stem
 
-Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. **Sinds 26 december 2026 zegt ElevenLabs de meeste** (zie hieronder); de rest is van SILMA TTS. Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
+Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. **Sinds 26 december 2026 zegt ElevenLabs de meeste van verhaal 1 en 2** (zie hieronder); de rest, en alles wat er voor verhaal 3 bij kwam, is van SILMA TTS. Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
 
 | | |
 |---|---|
-| `voorbeeld/` | zeven tot negen tellen Arabisch van Stip (drie keer, en `rustig`, `rustig-2` en `rustig-3` van vijf tot zes tellen), Baba, Nabil, Rana, de zusjes (twee keer) en de tuinman (twee keer), uit de computer. Daar doet de stem het van na. `tekst.txt` = wat ze zeggen, `tekst-korter.txt` = hetzelfde zonder het laatste woord |
+| `voorbeeld/` | zes tot negen tellen Arabisch van Stip (drie keer, en `rustig`, `rustig-2` en `rustig-3` van vijf tot zes tellen), Baba, Nabil, Rana, de zusjes, de tuinman, de leeuw en de haan (die vier twee keer), uit de computer. Daar doet de stem het van na. `tekst.txt` = wat ze zeggen, `tekst-korter.txt` = hetzelfde zonder het laatste woord |
 | `spreek.py` | (niet voor ElevenLabs) laat SILMA TTS een klank of een groet een aantal keer zeggen: ruwe pogingen |
 | `bron/` | per geluid de gekozen poging, uit zijn zinnetje geknipt. Verder is er niets aan gedaan |
 | `keus.json` | per geluid hoe het einde gemaakt wordt, wat er verder nodig was, en wat ze zei |
@@ -70,6 +70,13 @@ Zo maak je een woord, een lang stukje (*baa*) en de losse *aa*:
 
 Er is niets gerekt en niets rechtgetrokken. Wat het kost: ze lijkt iets minder op Stip (0,60 tegen 0,65), en van de vier meters voor "hoe natuurlijk" vinden er drie de nieuwe duidelijk beter en een (UTMOS) de oude.
 
+## Een woord met een rondje, en een losse letter
+Zo ging het bij verhaal 3, op 25 december.
+- **Twee medeklinkers aan het eind** (*tamr*, *ism*): daar sluipt vlug een klinkertje tussen, en dan is het *tamar* of *isem*. De r of de m twee keer schrijven maakt het erger (*tamrir*). Het hielp om het vaak te laten zeggen, wat vlugger (tempo 0,65 tot 0,9), en *ism* ook met een vogeltje onder de Alif te schrijven (إِسْمْ): dan hoor je de i. Kijk naar het plaatje: na de s of de m mag er geen streep van een klinker staan.
+- **Een korte klinker aan het eind** (*anta*, *anti*): het programma haalt het laatste teken er zelf af, en zegt dan *ant*. Zet het woord dus vooraan, met een stilte erachter (`spreek.py` doet dat dan vanzelf), of geef de tekst door zonder die stap (`normalize_last_word` in het programma). Of het *anta* of *anti* is hoort een luisteraar die gewone letters schrijft niet: kijk naar de klank van die laatste klinker (F1 boven de 800 Hz is een a, onder de 450 een i), of laat het opschrijven in klanken.
+- **De losse m, l en s** houd je aan, net als de n: laat haar *miemm*, *daall* en *naass* zeggen, met de laatste letter twee of drie keer geschreven, en knip het stuk na de klinker eruit. Zeg het ook als vraag: dan blijft hij hoger. Zit er halverwege een lichtere streep, dan liet ze even los en hoor je *mem*. **De losse k** is alleen het plofje aan het eind van *samak*, zonder klinker.
+- Geen luisterprogramma kan zo'n losse letter keuren, ook niet van een mens. Kijk naar het plaatje.
+
 ## Rustig, met een zacht einde: zo koos de eigenaar de woorden
 "Het laat zichzelf uitklinken" (hierboven) vond de eigenaar op 25 december 2026 "nog niet goed". Daarna hoorde hij er vier die echt anders klonken: even vlug met een hard nastootje (A), rustig met een hard nastootje (B), **rustig met een zacht einde (C)**, en rustig in een grotere kamer (D). **Hij koos C.** Alle woorden van verhaal 1 en 2 klinken nu zo, en elf van de 24 lange stukjes. A, B en D staan nog in git (commit a5e4499a, `voorstel/`), met wat erover gemeten is.
 
@@ -100,6 +107,8 @@ Een groet zegt een dier met zijn eigen stem, en daar is een voorbeeld in het Ara
 3. **Laat opschrijven wat er gezegd wordt.** Zeven van de twaalf keer zei de tuinman *achsanta* voor *ahsanta*. Dat laatste woord is er daarom af: `tekst-korter.txt`.
 4. Knip op een stilte tot hoogstens acht tellen. Van een langer voorbeeld knipt het programma zelf iets af, en dan klopt de tekst niet meer.
 5. Neem twee voorbeelden: dan verschillen de pogingen meer. Bij de tuinman lijkt een groet voor 0,64 tot 0,73 op zijn Nederlands, bij Baba en Nabil 0,51 tot 0,63, bij de zusjes 0,43 tot 0,57 (kort en hoog: daar zegt die maat minder).
+
+**Een andere stem voor een dier dat er al is** gaat net zo (zo kreeg de leeuw op 25 december zijn stem 2). Neem andere zaden voor de voorbeelden, dan verwar je ze niet met de oude, en gooi een voorbeeld weg dat *marchabaa* zegt in plaats van *marhabaa*. **Kijk bij *anta* en *anti* naar de laatste klinker:** bij een a ligt F2 rond de 1650 Hz, bij een i boven de 2300. De luisteraars die gewone letters schrijven horen het verschil niet, en zetten zomaar een *anta* bovenaan bij *anti*.
 
 **Met zijn drieën.** *Nahnoe hoenaa!* en *wa'antoem bichajr* zeggen de twee zusjes en Rana tegelijk. Dat zijn echt drie stemmen: drie pogingen die uit zichzelf bijna even lang duren en gelijk lopen (hoogstens 10 ms verschoven, niets gerekt), het ene zusje voorop, het andere en Rana 4,5 en 5 dB zachter. In `bron/` staan ze al door elkaar, in `keus.json` staat bij `koor` wie wat zei. Kies de drietallen op hoe goed de sterkte gelijk op en neer gaat, en laat opschrijven of het nog te verstaan is. Bij *jaa baabaa* lukte het niet: daar verstonden de luisteraars alle acht koortjes slechter dan een stem alleen.
 

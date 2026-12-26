@@ -61,7 +61,7 @@ def beluister(M, r, D, E):
     return a, wd, dict(gehoord=h, fout=mond.nl_fouten(T, h), duur=round(duur, 2), mos=round(M.natuurlijk(a), 2), eigen=round(float(M.afdruk(a) @ E), 2), vlot=round(float(np.average([q["vlot"] for q in Q], weights=L)), 2), ritme=round(sum(o[0] for o in O), 2), ritmemis=[m for o in O for m in o[1]], letters=round(float(np.average([q["zeker"] for q in Q], weights=L)), 2), plof=min((p for p, _ in P), default=None), dichte_mond=any(p < -46 for p, voor_naam in P if voor_naam))      # dichte_mond: de t van "Hij heet" of de p van "op" is niet te horen, omdat de mond al naar de naam ging
 def poging(S, M, O, r, p, wav, E):
     """Een keer inspreken, afwerken, en laten terugverstaan door Whisper. Staat er een Arabische naam in, dan keuren de Arabische oren dat stukje. Met een plek voor de Arabische stem: knippen, en elk stukje apart afwerken."""
-    from stem import SR, knip, volume, helderder, naar16, luidheid, LUFS; from ritme import meet, oordeel, strak
+    from stem import SR, knip, volume, helderder, naar16, luidheid, sis, LUFS; from ritme import meet, oordeel, strak
     s, Z = STEM[r["stem"]], Zin(r["zeg"]); vorm = p % len(VORMEN); ruw = S.zeg(model(r["zeg"] if Z.heel else Z.draag(vorm)), wav, s["anker"], 7 + p + 100 * r.get("ronde", 0)); D = [ruw] if Z.heel else Z.knip(ruw, SR, M.lijn, vorm); leeg = dict(p=p, vorm=vorm, fout=9, tiny=9, ritmemis=[], tiny_gehoord="", gehoord="", mos=0, vlot=0)
     if D is None: return leeg | dict(mis=["de naam zit eraan vast"])
     try:
@@ -78,7 +78,7 @@ def poging(S, M, O, r, p, wav, E):
         if VOL in str(e).lower(): raise
         return leeg | dict(mis=["te rommelig om te meten"])                        # een woord dat er niet is, of een stukje van niets
     q |= dict(p=p, vorm=vorm, w=uit, a=a, ruw=round(straf, 2), tiny=9, tiny_gehoord="", **({"ar": ar} if ar else {}))
-    q["mis"] = [n for n, k in (("afgekapt", kapot), ("los geluid na", wd and q["duur"] - wd[-1][2] > (1.1 if mond.namen(Z.nl[-1].split()[-1]) else .6) and not re.search(GELUIDJE + r"\W*$", Z.nl[-1].lower())), ("los geluid voor", wd and wd[0][1] > .5 and not re.match(GELUIDJE, Z.nl[0].lower())), ("aanloop", any(rand(x)[0] > BEGIN + .05 or rand(x)[1] > EIND + .06 for x in uit)), ("andere stem", andere_stem(r["zeg"], q)), ("te lang", q["duur"] > 1.2 + .45 * lettergrepen(" ".join(Z.nl))), ("geen plofje voor de naam", q["dichte_mond"])) if k] + [f"Arabisch: {x['naam']}" for x in ar if not mond.goed_gezegd(x) and not s.get("kind")]; return q
+    q["mis"] = [n for n, k in (("afgekapt", kapot), ("los geluid na", wd and q["duur"] - wd[-1][2] > (1.1 if mond.namen(Z.nl[-1].split()[-1]) else .6) and not re.search(GELUIDJE + r"\W*$", Z.nl[-1].lower())), ("los geluid voor", wd and wd[0][1] > .5 and not re.match(GELUIDJE, Z.nl[0].lower())), ("aanloop", any(rand(x)[0] > BEGIN + .05 or rand(x)[1] > EIND + .06 for x in uit)), ("andere stem", andere_stem(r["zeg"], q)), ("te lang", q["duur"] > 1.2 + .45 * lettergrepen(" ".join(Z.nl))), ("geen plofje voor de naam", q["dichte_mond"]), ("sst als drie letters", re.match(r"\W*p?s+t\b", Z.nl[0].lower()) and sis(uit[0]) > .15)) if k] + [f"Arabisch: {x['naam']}" for x in ar if not mond.goed_gezegd(x) and not s.get("kind")]; return q
 def geduld(f, *a):
     """Zit de kaart vol, omdat een ander hem ook gebruikt, wacht dan en doe dezelfde poging nog eens. Anders lijkt het of de stem rommelig praat."""
     import time
@@ -107,22 +107,31 @@ def gevoel(r, q):
 def maak(deel):
     """Maakt WERK/te_doen.json: per zin het geluid en een json in WERK/uit/, en de vier beste pogingen in WERK/uit/keus/."""
     from stem import Meter, Spreker, TinyAsr, SR; import soundfile as sf, queue, concurrent.futures as cf
-    i, n = map(int, deel.split("/")); T = [r for r in json.load(open(WERK + "/te_doen.json")) if (u := lees_json(f"{UIT}/{r['id']}.json", {})).get("k") != r["k"] or u.get("ronde", 0) != r.get("ronde", 0)][i::n]; [os.makedirs(os.path.dirname(p), exist_ok=True) for r in T for p in (f"{UIT}/{r['id']}", f"{UIT}/keus/{r['id']}")]
+    i, n = map(int, deel.split("/")); moet = lambda r: (u := lees_json(f"{UIT}/{r['id']}.json", {})).get("k") != r["k"] or u.get("ronde", 0) != r.get("ronde", 0); T = [r for r in json.load(open(WERK + "/te_doen.json")) if moet(r)][i::n]; [os.makedirs(os.path.dirname(p), exist_ok=True) for r in T for p in (f"{UIT}/{r['id']}", f"{UIT}/keus/{r['id']}")]
     if not T: print("DEEL KLAAR", flush=True); return
     M = Meter(); S = Spreker(); O = mond.Oren() if any(mond.namen(PLEK.sub("", r["zeg"])) for r in T) else None; ank = {s: anker(M, s) for s in {r["stem"] for r in T}}; OREN = queue.Queue(); [OREN.put(x) for x in [M.tiny] + [TinyAsr() for _ in range(5)]]; pool = cf.ThreadPoolExecutor(6)
     schoon = lambda q: not q["fout"] and not q["mis"] and not q["ritmemis"] and not q["tiny"]; mooi = lambda q: schoon(q) and all(map(mond.mooi_gezegd, q.get("ar", [])))
     def leg_neer(r, D, u, naar): [sf.write(f"{UIT}/{naar}{f'-{j + 1}' if len(D) > 1 or '{' in r['zeg'] else ''}.flac", w, SR, subtype="PCM_16") for j, w in enumerate(D)]; json.dump(u, open(f"{UIT}/{naar}.half", "w"), ensure_ascii=False, default=float); os.replace(f"{UIT}/{naar}.half", f"{UIT}/{naar}.json")
-    for r in T:
-        P = []; naam = mond.namen(PLEK.sub("", r["zeg"]))
-        while len(P) < MAX + 12 * bool(naam) + 4 * ("{" in r["zeg"]) and (sum(map(schoon, P)) < MIN or sum(map(mooi, P)) < 2):
-            N = [geduld(poging, S, M, O, r, p, *ank[r["stem"]]) for p in range(len(P), len(P) + (STAP if P else MIN + 2))]; list(pool.map(lambda q: natrekken(r, q, OREN), [q for q in N if q["fout"] <= 1 and not q["mis"]])); P += N
+    def genoeg(r, P): naam = mond.namen(PLEK.sub("", r["zeg"])); return len(P) >= MAX + 12 * bool(naam) + 4 * ("{" in r["zeg"]) or (sum(map(schoon, P)) >= MIN and sum(map(mooi, P)) >= 2)
+    def af(r, P):
+        naam = mond.namen(PLEK.sub("", r["zeg"]))
         orde = lambda q: (2 * q["fout"] + q["tiny"] + 2 * len(q["mis"]) + len(q["ritmemis"]), -q.get("punt", -9)); P = sorted(P, key=orde); K = [q for q in P if "w" in q][:4]
         if naam:                                                                                             # de beste vier nog eens zoals ze in het spel komen: horen de Arabische oren de namen dan nog?
             for q in K: q["na"] = [x for w, t in zip(q["w"], Zin(r["zeg"]).nl) for x in mond.na_zin(w, SR, t, M, O, STEM[r["stem"]]["hz"])]; q["mis"] += [f"Arabisch, nog eens: {x['naam']}" for x in q["na"] if x["goed"] < 2 and not STEM[r["stem"]].get("kind")]; q["punt"] = q.get("punt", -9) + sum(x["goed"] + .2 * x["marge"] for x in q["na"]) + sum(map(mond.erbij, q["ar"]))
         waarom = Counter(re.sub(r"[\d.]+", "", x) for q in P for x in q["mis"] + q["ritmemis"] + ["Whisper hoort iets anders"] * (0 < q["fout"] < 9) + ["tinyasr hoort iets anders"] * (0 < q["tiny"] < 9)); K.sort(key=orde)
-        if not K: print("KIJK  " + r["id"], "geen enkele poging te gebruiken", dict(waarom), "|", r["zeg"], flush=True); continue
+        if not K: print("KIJK  " + r["id"], "geen enkele poging te gebruiken", dict(waarom), "|", r["zeg"], flush=True); return
         for j, q in enumerate(K): D = q.pop("w"); q.pop("a"); u = r | q | dict(pogingen=len(P), schoon=sum(map(schoon, P))); leg_neer(r, D, u, f"keus/{r['id']}.{j + 1}"); leg_neer(r, D, u, r["id"]) if j == 0 else None
         b = K[0]; print(f"{'      ' if schoon(b) else 'KIJK  '}{r['id']:26} {sum(map(schoon, P)):2} van {len(P):2} schoon {b['mis'] + b['ritmemis'] or ''}{dict(waarom.most_common(4)) if sum(map(schoon, P)) < MIN else ''} mos {b['mos']} eigen {b['eigen']} vlot {b['vlot']} toon {b.get('toon')} {b.get('hangt', '')} | {r['zeg']} | W: {b['gehoord']} | T: {b['tiny_gehoord']}" + "".join(f" | {x['naam']}: {x['goed']} van 3 {' '.join(x['hoort'].values())}" for x in b.get("ar", [])), flush=True)
+    rij, bezig = T[:], []                                                                                    # tinyasr doet over een poging langer dan de kaart: terwijl het naar de ene zin luistert, spreekt de kaart de volgende al in
+    while rij or bezig:
+        b = next((b for b in bezig if all(f.done() for f in b["luistert"])), None)
+        if not b and rij and len(bezig) < 3:
+            if not moet(r := rij.pop(0)): continue                                                           # een andere machine deed hem intussen, en iemand zette hem hier in uit/
+            bezig.append(b := dict(r=r, P=[], luistert=[]))
+        if not b: cf.wait([f for x in bezig for f in x["luistert"] if not f.done()], return_when=cf.FIRST_COMPLETED); continue
+        r, P = b["r"], b["P"]; [f.result() for f in b["luistert"]]
+        if genoeg(r, P): bezig.remove(b); af(r, P); continue
+        N = [geduld(poging, S, M, O, r, p, *ank[r["stem"]]) for p in range(len(P), len(P) + (STAP if P else MIN + 2))]; P += N; b["luistert"] = [pool.submit(natrekken, r, q, OREN) for q in N if q["fout"] <= 1 and not q["mis"]]
     print("DEEL KLAAR", flush=True)
 
 # ------------------------------------------------------------------ op deze computer
@@ -132,13 +141,19 @@ def herzien(r, u):
     """Telt de woorden opnieuw: komt er een schrijfwijze bij `gelijk` in stemmen.json bij, dan hoeft een goede opname niet over."""
     T = " ".join(Zin(r["zeg"]).nl); return u if not u.get("tiny_gehoord") else u | dict(fout=mond.nl_fouten(T, u["gehoord"]), tiny=mond.nl_fouten(T, u["tiny_gehoord"]))
 def schrijf_gemaakt(G): R = [r["id"] for r in regels()]; open(GEMAAKT, "w").write("{\n" + ",\n".join(f"{json.dumps(i)}: {json.dumps(G[i], ensure_ascii=False)}" for i in R if i in G) + "\n}\n")
+PIEK = .92                                                                                                   # hoger mag een opname in het spel niet komen: met de laag van een plek erbij vervormt hij dan
+def piek(pad): import array; a = array.array("f", subprocess.run(["ffmpeg", "-v", "error", "-i", pad, "-f", "f32le", "-ac", "1", "-ar", "48000", "-"], capture_output=True, check=True).stdout); return max(max(a), -min(a)) if a else 0
 def zet(r, van):
     """Zet een opname in het spel: Ogg Vorbis, 24 kHz, met de stilte die erbij hoort. Een zin in stukjes vervangt de hele zin die er nog was, en andersom."""
     B = bestanden(r); Z = Zin(r["zeg"])
     for j, p in enumerate(B):
         voor, na = (0, 0) if Z.heel else (max(0, Z.rust[j][0] - BEGIN), max(0, Z.rust[j][1] - EIND))
         rand = ["-af", f"adelay={round(voor * 1000)}:all=1,apad=pad_dur={na:.3f}"] if voor or na else []; os.makedirs(os.path.dirname(p), exist_ok=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", van + (f"-{j + 1}" if not Z.heel else "") + ".flac", *rand, "-ar", "24000", "-ac", "1", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(KWALITEIT), "-f", "ogg", p + ".half"], check=True); os.replace(p + ".half", p)
+        for grens in (0, .8, .74, .68):                                                                      # bij het omzetten wordt een hoge piek nog hoger (de leeuw fluistert met veel lucht): dan zakt alleen die piek
+            af = [rand[1]] if rand else []; af += [f"alimiter=limit={grens}:attack=4:release=20:level=false"] if grens else []
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", van + (f"-{j + 1}" if not Z.heel else "") + ".flac", *(["-af", ",".join(af)] if af else []), "-ar", "24000", "-ac", "1", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(KWALITEIT), "-f", "ogg", p + ".half"], check=True)
+            if piek(p + ".half") <= PIEK: break
+        os.replace(p + ".half", p)
     [os.remove(p) for p in glob.glob(f"{NL}/{r['id']}.ogg") + glob.glob(f"{NL}/{r['id']}-*.ogg") if p not in B]
 def pak():
     """Zet in het spel wat net gemaakt is (WERK/te_doen.json), en verder niets. Een zin die niet goed genoeg is krijgt geen bestand: liever geen stem dan een verkeerd woord. Wat met de hand gekozen is blijft staan."""

@@ -7,10 +7,12 @@ blijft zoveel mogelijk zoals ze hem zei: wie hem rekt of rechttrekt haalt het le
          hamza      alleen het wegzakken, de laatste 35 ms, duurt `trager` keer zo lang; de keel is `stil` s dicht, en laat dan heel zacht los (`tik` dB). Daarvoor klinkt het geluid zelf
          nastoot    na een d of b gaat de mond open; dat nastootje sterft uit (`tau` s)
          kort       ba, na, ra en de losse b en r: het begin van een lange lettergreep. Na `lang` s loopt de klinker weg, eerst langzaam en dan sneller: na nog eens `weg` s is hij 20 dB zachter.
+                    `klinker`: welke klinker, geteld vanaf 0; -1 is de laatste, voor een woord dat op een korte klinker eindigt (anta).
                     Staat er `tau` in plaats van `weg`, dan sterft hij meteen uit (`tau` s): voor een bron waar de keel al vlug dichtgaat, want een open einde dat daar tegenaan loopt klinkt als "raq"
   van               zoveel s later beginnen: ze houdt een j vooraan soms zo lang aan dat je er een ie voor hoort ("ieja"). De andere tijden tellen vanaf dat nieuwe begin
   los               de b aan het eind laat zo hard los (dB onder de klinker, boven de 1500 Hz). Uit zichzelf doet ze dat zo zacht dat je hem uit een klein speakertje niet hoort, en dan klinkt "naab" als "naa"
   afloop            de laatste zoveel s lopen net zo weg als bij `kort`: voor de losse n, die anders te plotseling ophoudt
+  volmond           alleen voor Rana met haar mond vol dadels: boven zoveel Hz blijft er weinig over
   leef              staat er alleen waar het moest. Leeg: wat te diep zakt wordt begrensd. `toon`: zoveel halve tonen hoger. `rek`: van, tot, en hoeveel keer zo lang. Haar eigen toonbeweging blijft; zie leef.py
   kamer, galm       zoveel dB onder de stem klinkt de kamer na, en zo lang (s). Achter een woord iets meer dan achter een letter: een letter eindigt met een dichte keel, een woord loopt open weg
 De rest vertelt waar het vandaan komt: `zin` is wat ze zei, `keer` de hoeveelste keer daarin, `zaad` welke beurt, `voorbeeld` welke Stip ze nadeed, `uit` van welke klank dit een stukje is."""
@@ -34,7 +36,7 @@ def einde(x, sr, r, tijd=lambda t: t):
         d = niveau(x, sr, .012, 300); i = min(int(max(0, a) / STAP), len(d) - 12); q = d[i:max(i + 12, int((b + .05) / STAP) + 4)]; t = (i + int(np.argmax(q[4:] - q[:-4]))) * STAP
         return randen(sterf(x, sr, t + .014, r["tau"], t + .16), sr, .004, .03)
     if e == "kort":
-        S = klinkers(x, sr)[0]; v = max(S[0], min(tijd(r["na"]), S[1] - .03) - .04) + r["lang"]
+        S = klinkers(x, sr)[r.get("klinker", 0)]; v = max(S[0], min(tijd(r["na"]), S[1] - .03) - .04) + r["lang"]
         if "weg" in r: return randen(weg(x, sr, v, r["weg"])[:int(min(S[1] + .012, v + 2.2 * r["weg"]) * sr)], sr, .003, .02)
         return randen(sterf(x, sr, v, r["tau"], v + (.13 if r["lang"] > .1 else .12)), sr, .003, .03)
     if "afloop" in r: x = weg(x, sr, len(x) / sr - r["afloop"], r["afloop"])
@@ -57,6 +59,11 @@ def loslaten(x, sr, doel):
     if not p: raise SystemExit("er is geen plofje te vinden: deze b laat niet los")
     return x * 10 ** (np.interp(np.arange(len(x)) / sr, [p[0] - .010, p[0] - .002], [0, doel - p[1]]) / 20)
 
+def volmond(x, sr, hz):
+    """Met een mond vol dadels: de wangen bol en de lippen bijna dicht. Boven `hz` blijft er weinig over, en rond de 300 Hz komt er wat bij. Je verstaat het nog."""
+    from scipy.signal import butter, sosfiltfilt
+    f = lambda soort, g: sosfiltfilt(butter(3, g, soort, fs=sr, output="sos"), x); laag = f("low", hz); return laag + (x - laag) * 10 ** (-17 / 20) + .7 * f("band", [180, 480])
+
 def kamer(w, sr, onder, galm=.34):
     """De klank zelf blijft; erachteraan klinkt heel zacht een gewone kamer na, en dan gaat het rustig naar stil."""
     from scipy.signal import butter, sosfiltfilt, fftconvolve
@@ -69,6 +76,7 @@ def maak(k, r, bron=HIER + "/bron"):
     if "van" in r: x = randen(x[int(r["van"] * sr):], sr, .02, .001)
     if "leef" in r: x, tijd = leef(x, sr, eind=r["sluit"][1] if "sluit" in r else r.get("na", 99) + .1, **r["leef"])
     y = einde(x, sr, r, tijd)
+    if "volmond" in r: y = volmond(np.asarray(y, "f8"), sr, r["volmond"])
     y = kamer(np.asarray(y, "f8"), sr, r["kamer"], r.get("galm", .34)) if "kamer" in r else np.asarray(y, "f8")      # ElevenLabs klinkt zelf uit: daar hoeft geen kamer bij
     return np.clip(volume(y), -.98, .98), sr
 

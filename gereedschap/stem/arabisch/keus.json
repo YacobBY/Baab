@@ -102,6 +102,45 @@
   "poging": "00",
   "uit": "stuk_jaa"
  },
+ "klank_miem": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "afloop": 0.13,
+  "leef": {
+   "toon": 3.0,
+   "leven": 0.3
+  },
+  "zin": "مِيمْمْ، مِيمْمْ!",
+  "zaad": 22001
+ },
+ "klank_laam": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "afloop": 0.11,
+  "leef": {
+   "toon": 1.0,
+   "leven": 0.3
+  },
+  "zin": "لَيْلْلْ، لَيْلْلْ!",
+  "zaad": 22000
+ },
+ "klank_sien": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "afloop": 0.13,
+  "zin": "نَاسْسْ.",
+  "zaad": 22002
+ },
+ "klank_kaaf": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَعَمْ! سَمَكْكْ!",
+  "zaad": 22000
+ },
  "naam_ajn": {
   "einde": "eigen",
   "maker": "elevenlabs",
@@ -764,6 +803,262 @@
   "zin": "نَعَمْ! رُوو!",
   "zaad": 6200
  },
+ "stuk_i": {
+  "einde": "kort",
+  "na": 0.095,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "إِي، إِي!",
+  "keer": 2,
+  "zaad": 6101,
+  "uit": "stuk_ie"
+ },
+ "stuk_a": {
+  "einde": "kort",
+  "na": 0.095,
+  "lang": 0.08,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَ.",
+  "reeks": "kort3",
+  "poging": "00"
+ },
+ "stuk_oe": {
+  "einde": "kort",
+  "na": 0.1,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "أُووو. ... ... نَعَمْ.",
+  "zaad": 15002,
+  "uit": "stuk_oeoe"
+ },
+ "stuk_mie": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مِي! ... نَعَمْ!",
+  "zaad": 24100
+ },
+ "stuk_saa": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "سَا! ... ... سَا!",
+  "zaad": 24100
+ },
+ "stuk_kie": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "كِيي. ... ... نَعَمْ.",
+  "zaad": 21001
+ },
+ "stuk_laa": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "لَاا. ... ... نَعَمْ.",
+  "zaad": 21001,
+  "uit": "woord_laa"
+ },
+ "stuk_maa": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَا! ... نَعَمْ!",
+  "zaad": 24100
+ },
+ "stuk_ki": {
+  "einde": "kort",
+  "na": 0.1525,
+  "lang": 0.075,
+  "weg": 0.08,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "كِييي! ... ... كِييي!",
+  "zaad": 21002,
+  "uit": "stuk_kie"
+ },
+ "stuk_la": {
+  "einde": "kort",
+  "na": 0.18,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "لَاا. ... ... نَعَمْ.",
+  "zaad": 21001,
+  "uit": "stuk_laa"
+ },
+ "stuk_mi": {
+  "einde": "kort",
+  "na": 0.1725,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مِيي! ... نَعَمْ!",
+  "zaad": 24104,
+  "uit": "stuk_mie"
+ },
+ "stuk_ma": {
+  "einde": "kort",
+  "na": 0.1825,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَاا؟",
+  "zaad": 21001,
+  "uit": "stuk_maa"
+ },
+ "stuk_sa": {
+  "einde": "kort",
+  "na": 0.23,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "سَاا، سَاا!",
+  "zaad": 24101,
+  "uit": "stuk_saa"
+ },
+ "stuk_kaa": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "كَاا! ... نَعَمْ!",
+  "zaad": 24101
+ },
+ "stuk_ka": {
+  "einde": "kort",
+  "na": 0.15,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "كَاا! ... نَعَمْ!",
+  "zaad": 24101,
+  "uit": "stuk_kaa"
+ },
+ "stuk_koe": {
+  "einde": "kort",
+  "na": 0.1425,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "كُوو! ... نَعَمْ!",
+  "zaad": 23004,
+  "uit": "stuk_koeoe"
+ },
+ "stuk_li": {
+  "einde": "kort",
+  "na": 0.1975,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! لِي!",
+  "zaad": 23000,
+  "uit": "stuk_lie"
+ },
+ "stuk_loe": {
+  "einde": "kort",
+  "na": 0.175,
+  "lang": 0.075,
+  "weg": 0.08,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَعَمْ! لُوو!",
+  "zaad": 23001,
+  "uit": "stuk_loeoe"
+ },
+ "stuk_moe": {
+  "einde": "kort",
+  "na": 0.1975,
+  "lang": 0.075,
+  "weg": 0.08,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مُووو. ... ... نَعَمْ.",
+  "zaad": 23005,
+  "uit": "stuk_moeoe"
+ },
+ "stuk_koeoe": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "كُو. ... ... نَعَمْ.",
+  "zaad": 23003
+ },
+ "stuk_lie": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَعَمْ! لِيي!",
+  "zaad": 23001
+ },
+ "stuk_loeoe": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "لُوو! ... ... لُوو!",
+  "keer": 2,
+  "zaad": 23004
+ },
+ "stuk_moeoe": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مُوو! ... نَعَمْ!",
+  "zaad": 23004
+ },
+ "stuk_sie": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "سِيي، سِيي!",
+  "zaad": 23001
+ },
+ "stuk_soeoe": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَعَمْ! سُوو!",
+  "zaad": 23001
+ },
+ "stuk_soe": {
+  "einde": "kort",
+  "na": 0.265,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "klinker": 1,
+  "zin": "نَعَمْ! سُوو!",
+  "zaad": 23001,
+  "uit": "stuk_soeoe"
+ },
+ "stuk_si": {
+  "einde": "kort",
+  "na": 0.235,
+  "lang": 0.075,
+  "weg": 0.08,
+  "kamer": 21,
+  "galm": 0.5,
+  "klinker": 1,
+  "zin": "سِييي، سِييي!",
+  "zaad": 23005,
+  "uit": "stuk_sie"
+ },
  "woord_baab": {
   "einde": "eigen",
   "maker": "elevenlabs",
@@ -885,6 +1180,193 @@
   "zin": "وَيَارَا. وَيَارَا.",
   "zaad": 50005,
   "voorbeeld": "rustig"
+ },
+ "woord_kitaab": {
+  "einde": "eigen",
+  "los": -18,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! كِتَابْ!",
+  "zaad": 24106
+ },
+ "woord_laa": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "لَاا. ... ... نَعَمْ.",
+  "zaad": 21001
+ },
+ "woord_lajl": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "لَيْلْ، لَيْلْ!",
+  "zaad": 21003
+ },
+ "woord_jawm": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! يَوْمْ!",
+  "zaad": 21000
+ },
+ "woord_tamr": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "تَمْرْ، تَمْرْ!",
+  "zaad": 24004
+ },
+ "woord_samak": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "سَمَكْ! ... نَعَمْ!",
+  "zaad": 21000
+ },
+ "woord_ism": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! اِسْمْ!",
+  "zaad": 24006
+ },
+ "woord_man": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَنْ! ... ... مَنْ!",
+  "zaad": 24202
+ },
+ "woord_anta": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَعَمْ! أَنْتَ!",
+  "zaad": 21001
+ },
+ "woord_anaa": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! أَنَا!",
+  "zaad": 21000
+ },
+ "woord_arnab": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! أَرْنَبْ!",
+  "zaad": 24104
+ },
+ "woord_jamien": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "يَمِينْ! ... ... يَمِينْ!",
+  "keer": 2,
+  "zaad": 24204
+ },
+ "woord_jasaar": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "يَسَارْ، يَسَارْ!",
+  "keer": 2,
+  "zaad": 21004
+ },
+ "woord_namir": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَمِرْ. ... ... نَعَمْ.",
+  "zaad": 21004
+ },
+ "woord_maa": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَا؟ ... ... مَا؟",
+  "keer": 2,
+  "zaad": 21004
+ },
+ "woord_anti": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! أَنْتِ!",
+  "zaad": 24101
+ },
+ "woord_antoem": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "أَنْتُمْ، أَنْتُمْ!",
+  "zaad": 21000
+ },
+ "woord_diek": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "دِيكْ! ... ... دِيكْ!",
+  "zaad": 24200
+ },
+ "woord_nabiel": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَبِيلْ! ... ... نَبِيلْ!",
+  "keer": 2,
+  "zaad": 21004
+ },
+ "woord_asad": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "أَسَدْ! ... ... أَسَدْ!",
+  "zaad": 24202
+ },
+ "woord_aw": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "نَعَمْ! أَوْ!",
+  "zaad": 24203
+ },
+ "woord_sarier": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَرْحَبًا! سَرِيرْ!",
+  "zaad": 21000
+ },
+ "woord_man_anta": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَنْ أَنْتَ؟ مَنْ أَنْتَ؟",
+  "zaad": 21002
+ },
+ "woord_man_anti": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَنْ أَنْتِ؟ مَنْ أَنْتِ؟",
+  "zaad": 21003
+ },
+ "woord_man_antoem": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "مَنْ أَنْتُمْ، مَنْ أَنْتُمْ!",
+  "zaad": 27008
+ },
+ "woord_anaa_arnab": {
+  "einde": "eigen",
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "أَنَا أَرْنَبْ! ... نَعَمْ!",
+  "zaad": 21000
  },
  "groet_marhaban_nabil": {
   "einde": "eigen",
@@ -1093,17 +1575,81 @@
    }
   ]
  },
- "stuk_a": {
-  "einde": "kort",
-  "na": 0.095,
-  "lang": 0.08,
-  "weg": 0.09,
-  "kamer": 21,
-  "galm": 0.5,
-  "maker": "elevenlabs",
-  "stem": "Proef muis",
-  "zin": "أَ.",
-  "reeks": "kort3",
-  "poging": "00"
+ "groet_anaa_hoenaa_vol_rana": {
+  "einde": "eigen",
+  "kamer": 24,
+  "poging": "2-0",
+  "volmond": 900,
+  "uit": "groet_anaa_hoenaa_rana"
+ },
+ "groet_salaam_leeuw": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "سَلَامْ، سَلَامْ!",
+  "zaad": 703,
+  "voorbeeld": "leeuw-22"
+ },
+ "groet_man_anta_leeuw": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "نَعَمْ! مَنْ أَنْتَ!",
+  "zaad": 708,
+  "voorbeeld": "leeuw-29"
+ },
+ "groet_sabaahoe_l_chajr_leeuw": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "صَبَاحُ الْخَيْرْ، صَبَاحُ الْخَيْرْ!",
+  "zaad": 704,
+  "voorbeeld": "leeuw-22"
+ },
+ "groet_anaa_asad_leeuw": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "أَنَا أَسَدْ، أَنَا أَسَدْ!",
+  "zaad": 704,
+  "voorbeeld": "leeuw-29"
+ },
+ "groet_anaa_nabiel_nabil": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "أَنَا نَبِيلْ؟ نَعَمْ!",
+  "zaad": 707,
+  "voorbeeld": "nabil-8"
+ },
+ "groet_jaa_naas_haan": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "يَااا نَاااسْ، يَااا نَاااسْ!",
+  "zaad": 902,
+  "voorbeeld": "haan-8"
+ },
+ "groet_tamr_haan": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "تَمْرْ!",
+  "zaad": 705,
+  "voorbeeld": "haan-8"
+ },
+ "groet_wasamak_haan": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "وَسَمَكْ؟ نَعَمْ!",
+  "zaad": 703,
+  "voorbeeld": "haan-9"
+ },
+ "groet_anaa_diek_haan": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "نَعَمْ! أَنَا دِيكْ!",
+  "zaad": 705,
+  "voorbeeld": "haan-8"
+ },
+ "groet_man_anti_leeuw": {
+  "einde": "eigen",
+  "kamer": 24,
+  "zin": "نَعَمْ! مَنْ أَنْتِ!",
+  "zaad": 714,
+  "voorbeeld": "leeuw-22"
  }
 }
