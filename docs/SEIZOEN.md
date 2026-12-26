@@ -1,6 +1,6 @@
 # Het seizoen: verhaal 2 tot en met 7
 
-Verhaal 1 staat helemaal uitgeschreven in `VERHAAL.md`, en verhaal 2 in `VERHAAL-2.md`. Hier staan de zes die op het eerste volgen, elk in het kort, en het grote raadsel dat ze samen oplossen. Welke letters en woorden bij welk verhaal horen staat in `ONTWERP.md`, hoofdstuk 3. Elk Arabisch woord hieronder staat in de woordenbank, de namen in de namenlijst (`gereedschap/woorden/namen.tsv`), en wat een dier alleen zegt in `GROETEN.md` ernaast.
+Verhaal 1 staat helemaal uitgeschreven in `VERHAAL.md`, verhaal 2 in `VERHAAL-2.md` en verhaal 3 in `VERHAAL-3.md`. Hier staan de zes die op het eerste volgen, elk in het kort, en het grote raadsel dat ze samen oplossen. Welke letters en woorden bij welk verhaal horen staat in `ONTWERP.md`, hoofdstuk 3. Elk Arabisch woord hieronder staat in de woordenbank, de namen in de namenlijst (`gereedschap/woorden/namen.tsv`), en wat een dier alleen zegt in `GROETEN.md` ernaast.
 
 **Elk verhaal gaat zo:**
 - Het draait om één **deur** met één woord erop. Dat woord is de naam van het verhaal. Het kind leest het aan het eind van het eerste hoofdstukje, met de eerste nieuwe letters, en dan gaat de deur open. Alleen in verhaal 7 is het de laatste deur.
@@ -8,7 +8,7 @@ Verhaal 1 staat helemaal uitgeschreven in `VERHAAL.md`, en verhaal 2 in `VERHAAL
 - Elk hoofdstukje begint met **wat er al is**: de bootjes van de letters tot dan toe wachten op zee, en het kind roept er een paar binnen. Ze brengen mee wat het hoofdstukje nodig heeft, of iets geks. Voor de afwisseling wekt of schrijft het kind ze ook weleens ergens anders.
 - Het heeft **een of twee borden waar de puntjes verkeerd zitten**, en de stad doet wat er staat.
 - Het eindigt **'s nachts**: het kind schrijft de vier nieuwe letters groot in de lucht, uit het hoofd. Vier bootjes vinden de haven. Het kind schildert **één eigen bord**, dat blijft hangen. En Baba zegt welterusten, elke nacht met dezelfde woorden: تُصْبِحُونَ عَلَى خَيْر (toesbihoena 'alaa chajr).
-- Er komen **vier tot zes kleine woorden** in terug die je overal tegenkomt: *wie, hij, wij, goed* (`ONTWERP.md`, hoofdstuk 3, "Kleine woorden die je overal tegenkomt"). Een dier zegt ze eerst; een verhaal of wat later leest het kind ze zelf. Vanaf verhaal 3 staan er soms twee kleine woorden naast elkaar op een bord. Per verhaal staan ze onderaan, met de plek waar ze komen.
+- Er komen **vier tot zes kleine woorden** in terug die je overal tegenkomt: *wie, hij, wij, goed* (`ONTWERP.md`, hoofdstuk 3, "Kleine woorden die je overal tegenkomt"). Alleen in verhaal 3 zijn het er meer: daar draait het hele verhaal erom. Een dier zegt ze eerst; een verhaal of wat later leest het kind ze zelf. Vanaf verhaal 3 staan er soms twee kleine woorden naast elkaar op een bord. Per verhaal staan ze onderaan, met de plek waar ze komen.
 - In de toren zit **de schildpad** een raam lager.
 - In elk verhaal zijn er hoogstens twee nieuwe stemmen, en in beeld nooit meer dan twee dieren naast Stip en jou. Klein leven zonder stem telt niet mee. Stip is er altijd; Baba, Rana en Nabil komen langs.
 
@@ -40,23 +40,25 @@ Eigen bord: بَنَات, voor het bankje dat de zusjes zelf meebrachten.
 | Tekens | het rondje (stil); Laam en Alif samen: لا; Alif met het vogeltje: أ |
 | Begint | voor de deur van de leeszaal, onder de grote trap |
 | Nieuw | de leeuw die de leeszaal bewaart en alleen fluistert; de haan die op de markt alles omroept |
-| Nieuw schrijven | kiezen door te schrijven |
+| Nieuw schrijven | kiezen door te schrijven; in je eigen boekje |
 
-1. **De leeszaal.** Kaaf, en de deur: كِتَاب. Binnen ligt het grote boek waarin elk bord van de stad staat opgeschreven. Ook daar zijn de lichtjes weg. De leeuw kan niet meer nakijken welk bord klopt, en op de markt klopt niets.
-2. **Sst.** Laam. Het rondje is de vinger van de leeuw op zijn lippen: een letter met een rondje zegt alleen zichzelf, er komt geen klank achter. De toeter zwijgt erbij. Laam en Alif omhelzen elkaar tot لَا, en dat betekent *nee*. Het staat op de koektrommel van de leeuw.
-3. **De markt.** Miem en Sien. Op de dadelkraam staat نَمِر (luipaard), en niemand durft iets te kopen. De haan roept het ook nog om. Het kind kiest de lichtjes: تَمْر, dadels. Op de viskraam schrijft het het hele bord: سَمَك.
-4. **Wie ben jij?** De meeuw die in verhaal 1 van Alif af gleed blijft nu zitten: Alif met het vogeltje. De leeuw krijgt zijn bord: أَسَد. Nabil krijgt eindelijk een bord met zijn naam: نَبِيل. En het kind leest wat het zelf is: أَرْنَب, konijn. Op het huis van Baba zit een lichtje verkeerd: بِنْت (meisje) of بَيْت (huis)? De eerste Baa staat vast; het kind kiest alleen het tweede tandje.
-5. **De nacht.** Op de kruising staat een wijzer met een gat erin. De Jaa staat er al. Schrijf je Miem, dan wordt het يَمِين (rechts). Schrijf je Sien, dan wordt het يَسَار (links). Zo kiest het kind door te schrijven; beide wegen komen bij het dak uit. Vier letters, vier bootjes.
+1. **De leeszaal.** Achter het luikje in de deur fluistert een klein stemmetje مَنْ أَنْتَ؟, wie ben jij? Je mag het zeggen, en het stemmetje wil het graag opschrijven. Maar zijn boek slaapt. "Vast een muis", zegt Stip. Baba geeft je een boekje waar al je letters in passen, en moet nog iets timmeren. Kaaf is de kar met de krul, en met hem lees je de deur: كِتَاب. Het stemmetje is van een leeuw.
+2. **Sst.** Het grote boek, een plakboek waarin elk bord van de stad staat, slaapt. De leeuw zelf al drie nachten niet. Laam is een van de houten boekensteunen waar hij zijn boeken mee rechtop houdt. Het rondje is zijn mond als hij *sst* zegt: een letter met een rondje zegt alleen zichzelf, en de toeter zwijgt erbij. Laam en Alif omhelzen elkaar tot لَا, *nee*, op de koektrommel. Dan maakt het kind لَيْل af, *nacht*, boven het gordijn, en de leeuw slaapt. En hij snurkt zo hard als tien toeters.
+3. **De markt.** Alleen de haan kan er weer dag van maken: Miem, de muis Moenier met zijn staart omlaag, en zijn bord يَوْم. Dan roept hij om wat er staat. Op de dadelkraam is dat نَمِر (luipaard), en alles gaat weer dicht. *Nee*, leest het kind hem voor. Het kiest de lichtjes: تَمْر, dadels. Sien is de pan die sist, op de viskraam: سَمَك. En in de mand waar *wat?* op staat (مَا) zit een krab.
+4. **Wie ben jij?** Iedereen mag in het boek van de leeuw. De meeuw die in verhaal 1 van Alif af gleed blijft nu zitten: Alif met het vogeltje. Nu kan het kind lezen wat de leeuw steeds vraagt, en zet het zelf het streepje dat zegt of hij het aan een jongen vraagt of aan een meisje. Nabil krijgt eindelijk zijn naam op een kaartje: نَبِيل. Het kind leest wat het zelf is, أَنَا أَرْنَب, en zegt *anaa* ook met zijn eigen naam. De leeuw was alleen zichzelf vergeten: أَسَد. En er mist er nog één. Het briefje hoort bij een bord dat boven in de toren hangt, en daar brandt een lichtje.
+5. **De nacht.** Voor de grote trap staat een wijzer met een gat erin, en de haan draait mee. De Jaa staat er al. Schrijf je Miem, dan wordt het يَمِين (rechts). Schrijf je Sien, dan wordt het يَسَار (links). Zo kiest het kind door te schrijven; beide trappen komen bij het dak uit. Vier letters, vier bootjes. Dan leest het kind de vraag van de leeuw nog eens, hard, naar de toren. Achter een raam beweegt een schaduw, en die duikt deze keer niet weg. Beneden heeft Baba van de oude verfkast een bed gemaakt, voor jou en Stip.
 
 Eigen bord: أَرْنَب, voor je eigen deur in het huis van Baba.
 
 **Kleine woorden:**
-- يَوْم (jawm, dag), hoofdstukje 3: het bord van de haan. Staat dat er, dan begint de dag, en dan pas mag hij roepen: يَا نَاس, hee, mensen! Dat hoort het kind.
-- مَا (maa, wat?), hoofdstukje 3: op een mand met een deksel. Niemand op de markt weet wat erin zit. Het is een half bord: in goed Arabisch hoort er nog iets achter. In verhaal 5 komt het erbij: مَاذَا.
-- اِسْم (ism, naam), hoofdstukje 4: boven elke bladzijde van het grote boek. Daar gaat het hele spel over.
-- مَنْ أَنْتَ (man anta, wie ben jij?), hoofdstukje 4: de vraag van de leeuw, en het eerste bord met twee woorden. Het antwoord leest het kind ook zelf: أَنَا أَرْنَب, ik ben een konijn.
-- أَنْتُمْ (antoem, jullie), hoofdstukje 4: zet het kind Miem achter *jij*, dan wordt het *jullie*. De tuinman vroeg het al.
-- أَوْ (aw, of), hoofdstukje 5: op de paal van de kruising, tussen rechts en links.
+- يَوْم (jawm, dag), hoofdstukje 3: het bord van de haan. Staat dat er, dan begint de dag, en dan pas mag hij roepen: يَا نَاس, hee, mensen! Dat hoort het kind. In hoofdstukje 4 staat *dag* ook achter op het bord van het gordijn.
+- مَا (maa, wat?), hoofdstukje 3: op een mand met een deksel. Het is een half bord, met een gescheurde rand: in goed Arabisch hoort er nog iets achter. In verhaal 5 komt het erbij: مَاذَا.
+- اِسْم (ism, naam), hoofdstukje 4: boven elke bladzijde van het grote boek.
+- مَنْ أَنْتَ (man anta, wie ben jij?): eerst gehoord, door het luikje van de deur; in hoofdstukje 4 gelezen, op het eerste bord met twee woorden; en in de nacht gevraagd aan de toren. Het kind zet het laatste streepje zelf: boven voor een jongen, onder voor een meisje (أَنْتِ, anti). Vanaf dan zegt iedereen het zo tegen dit kind, ook in de verhalen hierna.
+- أَنَا (anaa, ik), hoofdstukje 4: wat Rana al twee verhalen lang roept. Nu schrijft en leest het kind het zelf.
+- أَنْتُمْ (antoem, jullie), hoofdstukje 4: zet het kind Miem achter *jij*, dan wordt het *jullie*, en komen er drie kleintjes tegelijk door het luikje. De tuinman vroeg het al.
+- أَوْ (aw, of), hoofdstukje 5: op de paal van de wijzer, tussen de ene en de andere trap.
+- En لَا (laa, nee) en كِتَاب (kitaab, boek), van het begin tot het eind.
 
 ## Verhaal 4: شَمْس (sjams), de zon
 
@@ -164,8 +166,8 @@ Eigen bord: je eigen naam.
 Vanaf de eerste nacht zijn er drie vragen. **Waarom ging de lamp uit? Wie woont er in de toren? En wat staat er op het briefje?**
 
 **Wat het kind onderweg ziet.**
-- In elk verhaal zit er een schildpadje in een raam van de toren, elke keer één raam lager. In verhaal 4 zwaait hij. In verhaal 7 zit hij beneden.
-- Het briefje uit verhaal 1 heeft drie doffe vormen. In verhaal 2 licht de middelste op (و), in verhaal 6 de laatste (ء). De eerste blijft dof.
+- In elk verhaal zit er een schildpadje in een raam van de toren, elke keer één raam lager. In verhaal 3 duikt hij voor het eerst niet weg, in verhaal 4 zwaait hij, en in verhaal 7 zit hij beneden.
+- Het briefje uit verhaal 1 heeft drie doffe vormen. In verhaal 2 licht de middelste op (و), in verhaal 3 weet de leeuw waar dat bord hangt (boven in de toren), in verhaal 6 licht de laatste op (ء). De eerste blijft dof.
 - Elke deur in de stad gaat open voor wie leest wat erop staat.
 - Stip heeft een gouden stip aan haar staart. In de eerste nacht vlogen alle lichtjes weg, en dat van haar bleef: daarom weet zij nog hoe de letters heten. Aan het eind schrijft het kind haar naam: نُقْطَة (noeqta), puntje.
 
@@ -192,6 +194,7 @@ Dan krijgt het kind van Baba een leeg bord, voor zijn eigen deur. Daar schrijft 
 | de borden van Baba | verhaal 1: بَابَا | verhaal 4: هِرّ; verhaal 7: قِطّ |
 | thee | verhaal 1: het blad met twee glazen, en een letter die wegduikt | verhaal 2: Taa; verhaal 4: شَاي |
 | de meeuw op de paal | verhaal 1: ze glijdt van Alif af | verhaal 3: ze blijft zitten (أ); verhaal 6: ze vliegt alleen (ء) |
+| laarzen, allemaal voor dezelfde voet | verhaal 1: Nabil haalt ze van een bootje. "Wie bestelt dat nou?" | nergens meer: in verhaal 3 zijn het boekensteunen geworden (de eigenaar, 25 december 2026) |
 | het bord van de bakker | verhaal 1: dof, met gesnurk erachter | verhaal 5: het lag al die tijd binnen. Inkt, en dan brood |
 | "hallo" en "dank je" | verhaal 1: Baba en Nabil zeggen het | verhaal 6: het kind leest en schrijft het |
 | "welterusten" van Baba | verhaal 1, en daarna elke nacht: تُصْبِحُونَ عَلَى خَيْر | verhaal 5: het kind leest er خَيْر uit, goed; verhaal 7: het leest de hele zin voor |
@@ -201,4 +204,5 @@ Dan krijgt het kind van Baba een leeg bord, voor zijn eigen deur. Daar schrijft 
 | de naam van de stad | verhaal 1: "Dat lees jij later voor." | verhaal 5 |
 | de fontein | verhaal 1: een dof bord om letters op te wekken | verhaal 6: het kind leest het, مَاء |
 | "Die komt later." | verhaal 1 | verhaal 7: de laatste keer |
+| "Je eigen naam schrijf jij er later bij." | verhaal 3: de leeuw, als jij in zijn boek komt | verhaal 7: je schrijft je eigen naam, en dan staat hij ook in het boek |
 | wat Stip is | verhaal 1: "Klein is niet niks.", en een gouden stip aan haar staart die oplicht als ze "Stip!" zegt | verhaal 7: نُقْطَة, en het laatste lichtje |
