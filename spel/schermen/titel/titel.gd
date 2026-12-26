@@ -11,6 +11,7 @@ const HOOFDSTUKKEN := Staat.PER_VERHAAL
 const WOORD := {1: "baab", 2: "toet"}  ## wat er op de deur staat, per verhaal
 const BORDJE := Rect2(5, 257, 56, 46)  ## hier hangt het kleine bordje, in kunstpixels: onder de lamp
 const ANTWOORD_S := 8.0
+const STEM_VAN := "Arabische stem: elevenlabs.io"
 
 var _f := 1.0                          ## eenheden per kunstpixel
 var _x := 0.0                          ## waar het plaatje begint
@@ -29,6 +30,7 @@ var _mic := TextureButton.new()
 var _mic_vak := Panel.new()
 var _muisdeur := Button.new()          ## een grapje: wie er klopt
 var _ballon := Ballon.maak("", 0.75, false)
+var _stem := Label.new()               ## wie de Arabische stem maakte. Dat moet in de titel staan zolang er geluid van het gratis abonnement in het spel zit (stem/ar/HERKOMST.md)
 var _beurt := 0
 var _t := 0.0
 
@@ -77,6 +79,15 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 		Geluid.speel("tik")
 		Hoofd.nu.leg_op("ouder"))
 	add_child(groot)
+	_stem.name = "stem_van"
+	_stem.text = STEM_VAN
+	_stem.add_theme_font_override("font", Stijl.LEES)
+	_stem.add_theme_font_size_override("font_size", 13)
+	_stem.add_theme_color_override("font_color", Stijl.INKT)
+	_stem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stem.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_stem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stem)
 	add_child(_ballon)                                      # boven alles
 	resized.connect(_leg)
 	_leg()
@@ -126,6 +137,8 @@ func _leg() -> void:
 	_muisdeur.position = muis.get_center() - Vector2(26, 28)
 	var h: Control = get_node_or_null("groot")
 	if h != null: h.position = Vector2(veilig().position.x + 10.0, veilig().end.y - 58.0)
+	_stem.size = Vector2(190.0, 22.0)                                        # onderaan in het midden: tussen jou en Stip door, en naast het knopje voor grote mensen
+	_stem.position = Vector2(veilig().get_center().x - _stem.size.x * 0.5, veilig().end.y - 28.0).round()
 	queue_redraw()
 
 func _process(delta: float) -> void:

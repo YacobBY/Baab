@@ -20,6 +20,15 @@ func _klaar() -> void:
 func _speelt(nr: int, wat: String) -> void:
 	if await _wacht(func() -> bool: return h.regie != null and h.regie.paneel != null and not h._wisselt, wat): gelijk(h.regie.nummer, nr, wat)
 
+## Zolang er geluid van het gratis abonnement van ElevenLabs in het spel zit, moet hun naam in de titel staan (stem/ar/HERKOMST.md): op het beginscherm, leesbaar en binnen beeld.
+func test_wie_de_arabische_stem_maakte() -> void:
+	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640), Vector2i(360, 780)]:
+		await _deur({}, maat)
+		var l := h.scherm.get_node_or_null("stem_van") as Label
+		waar(l != null and l.visible and "elevenlabs.io" in l.text, "elevenlabs.io staat op het beginscherm (%s)" % [maat])
+		if l != null: waar(Rect2(Vector2.ZERO, h.scherm.size).encloses(l.get_rect()), "en binnen beeld (%s): %s" % [maat, l.get_rect()])
+		await _klaar()
+
 ## Waar de deur heen gaat.
 func test_de_deur() -> void:
 	for q: Array in [
