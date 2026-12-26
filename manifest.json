@@ -1,0 +1,5 @@
+{"name": "Baab", "short_name": "Baab", "description": "Een avontuur om de Arabische letters te leren.", "lang": "nl",
+ "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+ "background_color": "#232a52", "theme_color": "#232a52", "categories": ["education", "games", "kids"],
+ "icons": [{"src": "icoon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icoon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
