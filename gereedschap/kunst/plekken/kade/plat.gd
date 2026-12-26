@@ -12,7 +12,7 @@ const BINNEN := [[5.0, 6.0], [5.6, 6.6], [3.9, 9.9], [3.4, 12.6], [3.6, 14.8], [
 	[27.8, 21.9], [38.7, 20.4], [48.4, 17.9], [52.8, 16.4], [55.3, 15.1], [57.0, 13.8], [57.5, 12.6], [57.1, 11.3], [55.0, 7.7], [54.6, 6.4], [54.9, 4.5], [56.6, 0.0]]
 const BUITEN := [[57.8, 1.7], [59.0, 4.3], [59.7, 7.0], [60.0, 9.7], [59.6, 13.6], [58.7, 16.2], [57.0, 18.8], [54.4, 21.0], [49.5, 23.5], [44.5, 25.4], [37.5, 27.2],
 	[31.5, 28.2], [25.6, 28.8], [18.8, 28.9], [14.2, 28.5], [8.6, 27.3], [4.2, 25.2], [2.2, 23.3], [0.8, 21.1], [0.1, 18.5], [0.1, 15.9], [1.0, 12.7], [3.1, 8.4]]
-const PUNTJE := Vector2(29.1, 38.7)       ## het midden van het puntje, in dezelfde maat
+const PUNTJE := Vector2(31.1, 41.7)       ## het midden van het puntje, in dezelfde maat, waar de geschreven letter het heeft (letters.json)
 const DIEP := 29                          ## zo hoog is de romp van de letter
 
 const VERF := [Color("#7FB0EA"), Color("#4F86CF"), Color("#3A6BB4"), Color("#2C528F")]      ## het blauw van de sloep

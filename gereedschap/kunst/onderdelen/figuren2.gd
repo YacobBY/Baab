@@ -5,8 +5,8 @@ extends RefCounted
 ##   rana/bed  noera/bed  yara/bed     (0, 0) = midden onder haar kin, tussen de blaadjes. #0 #knipper #praat #nat, en _praat#0 en #1 om en om
 ##   noera/raam  yara/raam             (0, 0) = midden op de vensterbank: haar kop erboven, haar poten hangen er 3 overheen. #0 #knipper #praat, en _praat#0 en #1
 ##   zusjes/raam                       drie koppen in een raam, hetzelfde punt. #0 #praat #slaap (slaperig), en _praat#0 en #1, _slaap_praat#0 en #1
-##   yara/hand                         haar hand van dichtbij, met de twee jojo's eronder: de letter Jaa past eroverheen (kern/dieren/_hand.gd). #0 #gloeit. (0, 0) = midden
-##                                     onder de jojo's; haar arm loopt naar rechts het beeld uit. In de json staat bij "hand" waar de letter ligt (`vak`), en waar de jojo's hangen
+##   yasmin/groot                      Yasmin, de eend, van dichtbij in haar plas, met een jojo aan elke poot: de letter Jaa past eroverheen (kern/dieren/_yasmin.gd). #0 #gloeit. (0, 0) =
+##                                     midden onder de jojo's. In de json staat bij "eend" waar de letter ligt (`vak`), en waar de jojo's zijn
 ##   tuinman/kruiwagen                 op zijn rug, wat er boven de rand uitsteekt: (0, 0) = midden op die rand. #0 #1 (zijn buik gaat op en neer) #schrik
 ##   tuinman/billen                    hij zit vast in het deurtje: (0, 0) = de vloer, midden in de opening. #0 #wiebel
 ##   nabil/pet                         alleen zijn pet, boven een muur: (0, 0) = midden op de rand
@@ -14,7 +14,7 @@ const Art := preload("res://kern/art.gd")
 const Atlas := preload("res://kern/gasten_atlas.gd")
 const Dier := preload("res://kern/dier.gd")
 const Fig := preload("res://onderdelen/figuren.gd")
-const Hand := preload("res://kern/dieren/_hand.gd")
+const Yasmin := preload("res://kern/dieren/_yasmin.gd")
 
 const KOP := ["kop", "oor-1", "oor1", "strik", "knoop"]
 const NIETS := Rect2i()
@@ -27,9 +27,9 @@ static func bak(uit: String) -> void:
 	_tuinman(at)
 	_pet(at)
 	for q: String in ["0", "gloeit"]:
-		var h: Array = Hand.maak(q == "gloeit")
-		_zet(at, "yara/hand#" + q, h[0], h[1], h[2])
-	at.bewaar(uit, "figuren2", 384, {"hand": {"yara/hand": Hand.punten()}})
+		var h: Array = Yasmin.maak(q == "gloeit")
+		_zet(at, "yasmin/groot#" + q, h[0], h[1], h[2])
+	at.bewaar(uit, "figuren2", 384, {"eend": {"yasmin/groot": Yasmin.punten()}})
 
 # ------------------------------------------------------------------ gereedschap
 

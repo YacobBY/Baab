@@ -29,12 +29,26 @@ func kop(m: Dictionary) -> void:
 	d.bol(44, 49.5, 22, 20.5, C["b"], {"e": 2.3, "val": 3})
 	d.bol(44, 64, 20.5, 12.5, C["b"], {"e": 2.3, "plat": 0.4, "val": 2})
 	_ogen(m)
-	# onderkaak en slagtandjes
-	d.bol(44, 76.5 + open_ * 0.45, 13, 6.8 + open_ * 0.35, C["l"], {"e": 2.4, "plat": 0.15, "val": 1})
-	_mond(m)
+	_bek(m)                                              # de slurf valt er straks overheen: zo zit zijn mond eronder, en niet op zijn hals
 	for s: float in [-1.0, 1.0]: d.hoeken([[44 + s * 9.5, 68], [44 + s * 16, 68], [44 + s * 15.5, 77], [44 + s * 12, 80]], C["t"], {"glad": 1, "rond": 2.0, "rand": 0.4, "val": 1})
 	_slurf(SLURF[gevoel])
 	_hoed()
+
+## Zijn onderkaak hangt onder de slurf, in de kleur van zijn kop. Praat hij, dan zakt de kaak, en zie je zijn mond tussen de slurf en zijn onderlip; de tong ligt erin.
+const BEK_BREED := {"blij": 9.0, "lacht": 10.0, "boos": 7.5, "denkt": 5.5, "schrik": 5.6, "sip": 6.5}
+func _bek(m: Dictionary) -> void:
+	var x := 47.0 if gevoel == "sip" else 42.5             # naast de kant waar de slurf heen gaat
+	var huid: Color = C["b"].lerp(C["l"], 0.35)
+	if open_ <= 0.0:
+		d.bol(x + 0.5, 74.5, 12.0, 7.4, huid, {"e": 2.4, "plat": 0.1, "rand": 0.35, "val": 1})
+		_mond(m.merged({"mond": [m["mond"][0] - 2.0, m["mond"][1]]}, true))
+		return
+	var b: float = BEK_BREED.get(gevoel, 8.0)
+	var hoog := 3.6 + open_ * (0.62 if gevoel != "schrik" else 0.78)      # half zo hoog als zijn mond
+	var y := 71.6 + hoog * 0.62
+	d.bol(x, y - 0.6, maxf(b + 3.4, 11.8), hoog + 3.8, huid, {"e": 2.3, "plat": 0.1, "rand": 0.35, "val": 1})
+	d.bol(x, y, b, hoog, MOND_D, {"e": 2.3, "toon": Doek.VLAK, "op": true})
+	d.bol(x, y + hoog * 0.62, b * 0.6, hoog * 0.34, TONG, {"toon": Doek.VLAK, "op": true, "ytot": y + hoog * 0.86})
 
 ## Sip: de slurf gaat links achter zijn oor langs, om zijn hals, en de punt komt rechts weer tevoorschijn. De oren hangen eroverheen.
 func voor(_m: Dictionary) -> void:

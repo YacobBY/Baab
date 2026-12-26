@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/plekbouw.gd"
 ## Het tuinhuis op de heuvel, recht van voren gezien, in twee lichten: overdag (hoofdstukje 8 en 9) en 's nachts (hoofdstukje 10). Van achter naar voren: de lucht, de zee met de haven,
-## de vuurtoren, de stad, het huis met zijn borden aan de dakrand, en de grond ervoor. Eerst hangt er klimop over alles heen, en steekt alleen de rand van het puntdak eruit: de letter Daal.
+## de vuurtoren, de stad, het huis met zijn borden aan de dakrand, en de grond ervoor. Eerst hangt er klimop over alles heen, en steekt alleen de nok van het puntdak eruit.
 ## De punten die het verhaal nodig heeft staan in spel/plekken/tuinhuis/tuinhuis.json: verschuif je hier iets, kijk die dan ook na (test_tuinhuis.gd).
 const Lucht := preload("lucht.gd")
 const Stad := preload("stad.gd")
@@ -27,12 +27,16 @@ const KOFFER := Vector2i(103, 300)
 const CADEAU := Vector2i(160, 322)
 const KRING := Vector2i(108, 325)
 const VERF := {"verfpot_1": [Vector2i(127, 326), "rood"], "verfpot_2": [Vector2i(164, 326), "geel"], "verfpot_3": [Vector2i(201, 326), "blauw"]}
+const PLAS := Vector2i(178, 315)         ## een plas voor het bankje: daar gooide de tuinman zijn gieter leeg. Rij 308 tot 322
+const YASMIN := Vector2i(166, 314)       ## en daarin zwemt Yasmin, links: zo zit er rechts van haar plaats voor het pakje
 const KLEINTJE := Vector2i(38, Klimop.MUUR)
 const ROOK := Vector2i(233, 177)
 const TRAPDEUR := Vector2i(216, 196)
+const DANA := Vector2i(111, 163)       ## midden onder haar boog, op de waterlijn
+const ZEEVLAK := [46, 126, 110, 46]    ## een tik op de zee is voor haar
 const LETTERS := ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa"]
 ## Wat 's nachts zelf licht geeft, of al nachtkleurig is: hierop, of met #licht erachter
-const LICHT := ["zwerm", "letterlicht", "trapdeur", "verfpot", "ster", "stad@avond", "lantaarn#aan", "kring#vuur", "punt#gloeit"]
+const LICHT := ["zwerm", "letterlicht", "trapdeur", "verfpot", "ster", "stad@avond", "lantaarn#aan", "kring#vuur"]
 
 ## Een plek op de vloer in voxels, van een pixel. Alles hieronder is in pixels opgeschreven: dat leest makkelijker, want de plek is recht van voren.
 static func _v(px: float, py: float) -> Array:
@@ -61,7 +65,7 @@ func gegevens() -> Dictionary:
 		# en als Nabil bij de brievenbus staat (nabil_huis)
 		"speler_brievenbus": _sta(142, 316, 2), "maatje_brievenbus": _sta(36, 316, 0),
 		# waar Stip gaat staan om iets aan te wijzen
-		"stip_punt": _sta(150, 306, 1), "stip_huis": _sta(100, 304, 2), "stip_paal": _sta(64, 306, 2), "stip_lantaarn": _sta(126, 304, 2), "stip_bankje": _sta(120, 310, 1), "stip_verfpotten": _sta(108, 312, 0),
+		"stip_punt": _sta(150, 306, 1), "stip_dana": _sta(150, 306, 1), "stip_huis": _sta(100, 304, 2), "stip_paal": _sta(64, 306, 2), "stip_lantaarn": _sta(126, 304, 2), "stip_bankje": _sta(120, 310, 1), "stip_verfpotten": _sta(108, 312, 0),
 		"stip_tuin": _sta(204, 306, 0)}
 	# wijst Stip een ding aan dat bij een ander hoort, dan staat ze daar
 	for q: Array in [["huis", ["huisbord", "deurtje"]], ["paal", ["wegwijzer", "wegwijzerbord", "brievenbus", "brievenbusbord"]], ["bankje", ["noerabord", "yarabord", "bankjebord"]], ["lantaarn", ["lantaarnbord"]],
@@ -76,6 +80,8 @@ func gegevens() -> Dictionary:
 		"uitgangen": [{"id": "tuin", "naar": "tuin", "vlak": [235, 214, 35, 44], "loop": _v(250, 299), "richting": "rechts", "binnen": _v(74, 314)}],      # wie binnenkomt loopt door tot voor het huis, en blijft niet halverwege voor de tuinman staan
 		"grapjes": [
 			{"id": "klimop", "ding": "klimop", "vlak": [0, 182, 231, 108], "geluid": "blaadjes", "doet": [{"beeld": "klimop#ritselt", "ms": 110}, {"beeld": "klimop#dicht", "ms": 90}, {"beeld": "klimop#ritselt", "ms": 110}, {"deeltjes": "blad"}, {"beeld": "klimop#dicht", "ms": 100}]},
+			# Dana springt als je op de zee tikt. Het vlak is van de hele zee, en is er pas als zij er is
+			{"id": "dana", "ding": "dana", "vlak": ZEEVLAK, "geluid": "dolfijn_kek", "doet": range(6).map(func(i: int) -> Dictionary: return {"beeld": "dana#%d" % i, "ms": 130}) + [{"beeld": "dana#weg", "ms": 60}]},
 			# het hele huis: uit de schoorsteen komt een wolkje. Wat erop zit (een bord, het deurtje) wint, want dat zie je onder je vinger
 			{"id": "huis", "ding": "wolkje", "vlak": [48, 158, 184, 132], "geluid": "plop", "doet": range(4).map(func(i: int) -> Dictionary: return {"beeld": "rook#%d" % i, "ms": 240}) + [{"beeld": "rook#weg", "ms": 60}]},
 			{"id": "deurtje", "ding": "deurtje", "vlak": [48, 252, 34, 40], "geluid": "klop", "doet": [{"schud": 1}, {"wacht": 160}, {"geluid": "klop"}, {"schud": 1}]},
@@ -86,7 +92,10 @@ func gegevens() -> Dictionary:
 			{"id": "toren", "ding": "toren", "vlak": [0, -170, 40, 348], "geluid": "plop",
 				"doet": [{"beeld": "toren#knipper", "ms": 200}, {"beeld": "toren#duikt", "ms": 130}, {"beeld": "toren#0", "ms": 1300}, {"beeld": "toren#duikt", "ms": 260}, {"beeld": "toren#schildpad", "ms": 100}]},
 			# wat er pas later staat
-			{"id": "bankje", "ding": "bankje", "vlak": [122, 288, 86, 33], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "bankje", "ding": "bankje", "vlak": [170, 287, 32, 32], "geluid": "klop", "doet": [{"schud": 1}]},
+			# de plas ligt half onder het bankje, en Yasmin zwemt erin: wat je onder je vinger ziet wint. Van het bankje zelf telt daarom alleen het stuk tussen de twee zusjes
+			{"id": "plas", "ding": "plas", "vlak": [152, 288, 52, 36], "geluid": "druppel", "doet": [{"beeld": "plas#1", "ms": 160}, {"beeld": "plas#2", "ms": 200}, {"beeld": "plas#0", "ms": 60}]},
+			{"id": "yasmin", "ding": "yasmin", "geluid": "eend_kwak", "doet": [{"beeld": "yasmin#trappelt0", "ms": 110}, {"deeltjes": "druppel", "aantal": 4}, {"beeld": "yasmin#trappelt1", "ms": 110}, {"beeld": "yasmin#trappelt0", "ms": 110}, {"beeld": "yasmin#trappelt1", "ms": 110}, {"beeld": "yasmin#trappelt0", "ms": 110}, {"beeld": "yasmin#trappelt1", "ms": 110}]},
 			{"id": "toeter", "ding": "toeter", "vlak": [226, 262, 44, 42], "geluid": "toeter_pfff", "doet": [{"beeld": "toeter#stoot0", "ms": 240}, {"deeltjes": "stof", "aantal": 3}, {"beeld": "toeter#0", "ms": 160}, {"schud": 1}]},
 			{"id": "lantaarn", "ding": "lantaarn", "vlak": [86, 176, 33, 70], "geluid": "tinkel", "doet": [{"schud": 1}]},
 			{"id": "kleintje", "ding": "kleintje", "vlak": [6, 270, 38, 34], "geluid": "plop", "doet": [{"beeld": "kleintje#1", "ms": 140}, {"beeld": "kleintje#krul0", "ms": 160}, {"beeld": "kleintje#krul1", "ms": 900}, {"beeld": "kleintje#krul0", "ms": 160}, {"beeld": "kleintje#0", "ms": 100}]},
@@ -120,6 +129,14 @@ func bouw() -> void:
 	_lus("toren", ["schildpad", "schildpad", "schildpad", "schildpad", "schildpad", "knipper"], 420)
 	_los("zwerm", TOREN - Vector2i(0, 58), _reeks(8), {"ver": true})
 	_lus("zwerm", range(8), 220)
+	# --- Dana, de dolfijn: klein, ver weg op zee, en een keer groot. Zolang het kind haar niet kent is er niets te zien
+	_straks("dana", DANA, "niets", {}, {"diep": 166 - VLOER})      # voor een bootje dat nog vaart, en achter wie er al ligt
+	dingen[-1]["vlak"] = ZEEVLAK
+	beeldje("dana#weg", "niets")
+	for i in 6:
+		beeldje("dana#%d" % i, "dana_springt", {"beeld": i})
+		beeldje("dana#%d@avond" % i, "dana_springt", {"beeld": i, "nacht": true})
+	for q: Array in [["hangt", 0], ["half", 16], ["kop", 34], ["plons", 80]]: beeldje("dana#" + q[0], "dana_hangt", {"zakt": q[1]})      # zo komt ze uit het water, en zo valt ze terug
 	# --- de stad: los, want een bootje vaart erachter langs
 	_los("stad", HOEK, {"": {}}, {"diep": -60})
 	platen["stad@avond"] = _plaat("stad", {"nacht": true})
@@ -149,13 +166,20 @@ func bouw() -> void:
 	_los("wegwijzer", WEGWIJZER, {"0": {}, "wiebel0": {"wiebel": -1.0}, "wiebel1": {"wiebel": 1.0}}, {"diep": -20})
 	_los("brievenbus", BRIEVENBUS, {"dicht": {}, "klap": {"stand": "klap"}, "open": {"stand": "open"}}, {"diep": -20})
 	for q: Array in [["wegwijzerbord", "wegwijzer"], ["brievenbusbord", "brievenbus"]]: _bord(q[0], q[1], false, -19)
-	# --- de klimop, over alles heen, met de rand van het puntdak eruit
+	# --- de klimop, over alles heen, met de nok van het puntdak eruit
 	_los("klimop", HOEK, {"dicht": {}, "valt0": {"stand": "valt0"}, "valt1": {"stand": "valt1"}, "valt2": {"stand": "valt2"}}, {"diep": -10})
 	verschoven("klimop#ritselt", "klimop#dicht", Vector2i(1, 0))
-	_los("punt", HOEK, {"0": {}, "gloeit": {"gloeit": true}}, {"diep": -9})
+	_los("punt", HOEK, {"0": {}}, {"diep": -9})
 	dingen[-1]["vlak"] = [Huis.VAK.position.x, Huis.VAK.position.y, Huis.VAK.size.x, Huis.VAK.size.y]
 	# --- wat er pas staat als het verhaal het neerzet: tot dan is er niets te zien
 	_straks("bankje", BANKJE, "bankje", {}, {"diep": BANKJE.y - VLOER - 2})
+	_straks("plas", PLAS, "plas", {}, {"diep": BANKJE.y - VLOER - 1})      # op de grond: achter ieders voeten die ervoor staan
+	for i in 3: beeldje("plas#%d" % i, "plas", {"beeld": i})
+	_straks("yasmin", YASMIN, "yasmin", {}, {"diep": YASMIN.y - VLOER + 2})
+	platen["yasmin#slaapt@avond"] = _plaat("yasmin", {"stand": "slaapt", "nacht": true})
+	dingen[-1]["vlak"] = [YASMIN.x - 18, YASMIN.y - 27, 36, 34]
+	dingen[-1]["ms"] = 700                                   # zo langzaam deint ze
+	for k: String in ["zwemt0", "zwemt1", "trappelt0", "trappelt1", "slaapt", "duikt", "jojos", "jojo"]: beeldje("yasmin#" + k, "yasmin", {"stand": k})
 	_straks("koffer", KOFFER, "koffer", {})
 	_straks("cadeau", CADEAU, "cadeau", {})
 	beeldje("cadeau#pakje", "cadeau")
@@ -229,7 +253,7 @@ func _twinkel() -> void:
 ## de kleur van een lamp heeft (avond.gdshader, GLOEI), en een gele plank mag niet toevallig licht geven. Zo gaat het ook op het dak.
 const LAMPEN: Array = [[255, 237, 179], [247, 228, 165], [209, 188, 150], [255, 235, 170], [255, 215, 135], [247, 204, 118], [209, 168, 107], [255, 210, 122], [255, 182, 101], [247, 169, 81],
 	[209, 139, 74], [255, 174, 84], [255, 243, 207], [239, 224, 196]]
-const HOOGSTENS := 226                 ## zoveel dekkende kleuren; de rest is voor gloed, rook en druppels
+const HOOGSTENS := 224                 ## zoveel dekkende kleuren; de rest is voor gloed, rook en druppels
 
 static func _is_lamp(k: Color, ruim := 6) -> bool:
 	return LAMPEN.any(func(l: Array) -> bool: return maxi(absi(k.r8 - l[0]), maxi(absi(k.g8 - l[1]), absi(k.b8 - l[2]))) < ruim)

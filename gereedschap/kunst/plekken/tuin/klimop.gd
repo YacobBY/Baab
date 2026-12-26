@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De muur van klimop naast de boom. Er zit iets achter: aan het eind van hoofdstukje 7 tilt een tak hem op, en dan loopt daar een paadje, met aan het eind een schuine punt.
+## De muur van klimop naast de boom. Er zit iets achter: aan het eind van hoofdstukje 7 tilt een tak hem op, en dan loopt daar een paadje, met aan het eind de nok van een dak.
 ##   Klimop.klimop({"stand": "dicht"})      dicht, ritselt, tilt (hij gaat omhoog) of paadje (open)
 const Art := preload("res://kern/art.gd")
 const Doek := preload("res://beeld1/doek.gd")
@@ -90,7 +90,7 @@ static func _tak(v: Vel, op: float) -> void:
 		var x := 40.0 + k * 5.0
 		_blad(v, Vector2(x, top + 5.0 - 4.0 * sin((x - 36.0) / 14.0) + (k % 3) * 2.0), 60 + k, 1 + k % 2)
 
-## Wat je dan ziet: een zonnig paadje, met aan het eind iets groots onder de klimop, en daarachter de zee. Alleen een schuine punt steekt eruit.
+## Wat je dan ziet: een zonnig paadje, met aan het eind iets groots onder de klimop, en daarachter de zee. Alleen de nok van een dak steekt eruit.
 static func _erachter(v: Vel, op: float) -> void:
 	for y in range(188, Maat.KLIMOP.y + 2):
 		for x in range(44, 84):
@@ -110,21 +110,21 @@ static func _erachter(v: Vel, op: float) -> void:
 	if op >= 1.0: _punt(v)
 
 const EINDER := 209                    ## de rij waar de zee begint
-const DAAL := [[44, 88], [58, 69], [80, 43], [67, 19], [33, 14], [12, 3]]      ## de streek van Daal (spel/kern/letters.json, daal_los), in letterhonderdsten, y omhoog
 
-## De bovenkant van de bult, met een piek onder de balk.
+## De bovenkant van de bult, met een piek onder de nok.
 static func _bult(x: float) -> float:
 	var rond := 229.0 - 11.5 * sqrt(maxf(0.0, 1.0 - pow((x - 65.0) / 14.5, 2.0)))
-	var piek := lerpf(206.0, 221.0, (64.0 - x) / 7.0) if x < 64.0 else lerpf(206.0, 214.0, (x - 64.0) / 7.0) if x < 71.0 else 999.0
+	var piek := 206.0 + absf(x - TOP.x) * 1.5
 	return minf(rond, piek)
 
-## Wat eruit steekt is een kromme balk van licht hout: de letter Daal, in het klein. In hoofdstukje 8 staat diezelfde balk groot voor je (plekken/tuinhuis/huis.gd).
+const TOP := Vector2(64.5, 204.0)      ## de nok van het dak dat straks het tuinhuis is, heel klein
+
+## Wat eruit steekt is de nok van een gewoon dak: twee rechte planken van licht hout. In hoofdstukje 8 staat diezelfde nok groot voor je (plekken/tuinhuis/huis.gd).
 static func _punt(v: Vel) -> void:
-	var lijn := Vel.vloeiend(DAAL.map(func(q: Array) -> Array: return [65.0 + (q[0] - 46) * 0.19, 221.0 - (q[1] - 4) * 0.19]))
-	for y in range(200, 227):
-		for x in range(54, 78):
+	for y in range(200, 216):
+		for x in range(54, 76):
 			var q := Vector2(x + 0.5, y + 0.5)
-			var af := Vel.tot_lijn(q, lijn)
-			if af > 2.7: continue
-			var zon := Vel.tot_lijn(q + Vector2(0.9, -1.1), lijn) - af            # hij is rond, en de zon komt van rechtsboven
-			v.kleur(x, y, R.HOUT[5] if af > 1.8 else R.HOUT[1] if zon > 0.3 else R.HOUT[2] if zon > -0.7 else R.HOUT[3])
+			var kant := 1.0 if q.x > TOP.x else -1.0
+			var af := q.distance_to(Geometry2D.get_closest_point_to_segment(q, TOP, TOP + Vector2(6.0 * kant, 9.5)))
+			if af > 2.2: continue
+			v.kleur(x, y, R.HOUT[5] if af > 1.4 else R.HOUT[1] if kant > 0.0 else R.HOUT[3])

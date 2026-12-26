@@ -28,7 +28,7 @@ bekijken. Nodig: Godot 4.7.2 en Node. Het gereedschap komt uit Leesspel; hier st
 | `beeld/figuren.*` | losse platen van die drie: Nabils hoofd boven een rand, zijn slurf eroverheen, Baba in zijn raam, Rana's oren en staart ... | `./bak.sh figuren` |
 | `beeld/dieren/noera.*` `yara.*` `tuinman.*`, en dezelfde namen in `beeld/portretten/` | voor verhaal 2: de zusjes van Rana, en de tuinman | `./keur.sh dier noera` |
 | `beeld/dieren/tuinman@thee.*` `tuinman@gieter.*` `rana@handdoeken.*` `nabil@bankje.*` `nabil@pakje.*` `baba@verf.*` `baba2.*` | iemand met iets in zijn armen, en wat Baba in verhaal 2 nog meer kan | `./bak.sh dier nabil@bankje` (een portret hebben ze niet: het is dezelfde figuur) |
-| `beeld/figuren2.*` | losse platen voor verhaal 2: koppen in het bloembed en in een raam, de hand van Yara, de tuinman in zijn kruiwagen ... | `./bak.sh figuren2` |
+| `beeld/figuren2.*` | losse platen voor verhaal 2: koppen in het bloembed en in een raam, Yasmin de eend van dichtbij, de tuinman in zijn kruiwagen ... | `./bak.sh figuren2` |
 | `beeld/dieren/olifant.*` | de olifant van Leesspel, waar Nabil op voortbouwt | `./bak.sh dier olifant` |
 | `beeld/dieren/stip.*`, `beeld/portretten/stip.*` | Stip, de springmuis, met een gouden stip aan haar staart | `./keur.sh dier stip` (`kern/dieren/stip.gd` en `stip_portret.gd`) |
 | `beeld/dieren/konijn.*` | jij | komt uit Leesspel: zie "Een van de zes in het spel" |
@@ -41,7 +41,9 @@ bekijken. Nodig: Godot 4.7.2 en Node. Het gereedschap komt uit Leesspel; hier st
   De bootjes hebben er 241; de nacht is daarom afgerond op weinig tinten (`_nachtkleur`).
 - **Een tweede vel.** Wat bij verhaal 2 hoort heeft een eigen vel, met een 2 erachter: `licht2 spul2 bootjes2 figuren2`. Het eerste vel zit in het eerste bezoek en blijft klein, en er verschuift geen
   kleur in. Wie iets vraagt merkt er niets van: `Platen.plaat("licht", "huis")` kijkt vanzelf ook in `licht2`. Zo kan een dier ook een tweede vel hebben (`dieren/baba2`).
-- **Op twee plekken hetzelfde ding** is een functie die allebei de plekken aanroepen: de toeter en het leitje in `plekken/dak/spullen.gd`, het karretje en het kleintje in `beeld1/tuinspul.gd`.
+- **Op twee plekken hetzelfde ding** is een functie die allebei de plekken aanroepen: de toeter en het leitje in `plekken/dak/spullen.gd`, het karretje en het kleintje in `beeld1/tuinspul.gd`, Yasmin en haar plas in `beeld1/eend.gd`.
+- **Dana, de dolfijn,** tekent `beeld1/dolfijn.gd`, op elke plek met zee: groot langs de streek van Daal, en klein in een sprong, in elke maat. `@avond` achter de naam van een beeldje van een plek (`dana#2@avond`) is hoe het er
+  in de nacht uitziet: dat neemt het spel vanzelf als het donker is.
 - **`tas/penseel.gd`** is het penseel voor alles wat plat is: wat er in de tas zit, knopjes, bootjes, een pet. Uit `tas/knoppen.gd` komen een paar knopjes. De rest van `tas/`
   hoort bij `gemeen` en bij de voorwerpen van Leesspel (`voorwerpen/vondst.gd`).
 - **Draai hier geen `bak.sh alles`:** dat zet ook alle dieren van Leesspel in het spel. De jaargetijden (`jaar`) in `bak.sh` en `keur.sh` zijn ook van Leesspel; Baab gebruikt ze niet.
@@ -66,7 +68,7 @@ loopt. Alles mag tegelijk met anderen draaien; `./keur.sh alles` doet alle plekk
 `huisje` komt nog uit die eerste tekening (`beeld1/modellen.gd`); de stenen van de muur en de pannen komen uit `plekken/kade/modellen.gd`. In een plek is een bord leeg hout, want het spel tekent er de letters op. Zorg dat er niemand voor staat, ook niet met zijn oren.
 
 **Een ding dat een letter is** (de sloep, de paal, het nest) teken je langs de lijn die het kind schrijft: neem de punten uit `spel/kern/letters.json`. Kijk hoe `plekken/plein/nest.gd` dat doet, of `plekken/heuvel/tak.gd`: de worm is net zo rond
-gemaakt als de letter in het spel. Het theeblad achter het raam van de kas is Taa (`ruit_theeblad` in `beeld1/tuinspul.gd`), en de hand van Yara is Jaa: die is gemaakt van dezelfde ronde vormen als een dier, veel groter (`kern/dieren/_hand.gd`). Het
+gemaakt als de letter in het spel. Het theeblad achter het raam van de kas is Taa (`ruit_theeblad` in `beeld1/tuinspul.gd`), en Yasmin, de eend, is van dichtbij Jaa: ze is gemaakt van dezelfde ronde vormen als een dier, veel groter (`kern/dieren/_yasmin.gd`). Het
 `vak` in `<plek>.json` meet je met de letter zoals hij in het spel verschijnt (`LetterFiguur`), en de proef `test_vorm_van_de_letter` zegt of hij past.
 
 ## Maten

@@ -13,9 +13,10 @@
   "leitje": {"midden": [226.5, 306.5], "breed": 20, "hoog": 18, "helling": 0}
  },
  "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over het ding.",
- "punt": {"hoog": 66, "letter": [126, 126], "vak": [163, 153, 44, 52]},
- "hand_uitleg": "wie = het voetpunt van yara/hand (beeld/figuren2), die van dichtbij over alles heen komt. vak = daar ligt de letter Jaa precies over haar hand, met zijn lichtjes op de jojo's.",
- "hand": {"hoog": 110, "letter": [135, 176], "vak": [74, 150, 122, 135], "wie": [120, 286]},
+ "dana_uitleg": "de letter ligt precies op de rug van dana#hangt (gereedschap/kunst/beeld1/dolfijn.gd). nok = daar landt hij straks met zijn voet: op het puntdak dat uit de klimop steekt.",
+ "dana": {"hoog": 66, "letter": [112, 100], "vak": [92, 112, 36, 46], "nok": [185, 152]},
+ "eend_uitleg": "wie = het voetpunt van yasmin/groot (beeld/figuren2), die van dichtbij over alles heen komt. vak = daar ligt de letter Jaa precies over haar heen, met zijn lichtjes op de jojo's.",
+ "eend": {"hoog": 110, "letter": [135, 176], "vak": [74, 150, 122, 135], "wie": [120, 286]},
  "ramen_uitleg": "het voetpunt van een kop in dat raam (Kijkgat.los): [x, y, laag]. laag = zo ver naar voren hangt hij: over de rug van het bankje, en achter wie erop zit.",
  "ramen": {"noera": [139, 283, 312], "yara": [222, 283, 312], "zusjes": [139, 283, 312]},
  "deurtje": {"wie": [64, 293]},
@@ -33,7 +34,7 @@
   "ms": 500,
   "wacht": [[148, 152], [123, 150], [98, 152], [73, 150]],
   "lig": [[135, 174], [111, 174], [87, 174], [63, 174], [257, 174], [234, 174], [211, 174], [159, 174]],
-  "vaart_uitleg": "Elk bootje komt anders binnen: Jaa wipt als een jojo, Taa komt met een bocht, Daal vaart recht op de kade af en gaat dan scherp de hoek om, en Waaw draait eerst een rondje.",
+  "vaart_uitleg": "Elk bootje komt anders binnen: Jaa wipt als een jojo, Taa komt met een bocht, Daal vaart recht op de kade af, tot Dana ervoor langs springt, en gaat dan scherp de hoek om, en Waaw draait eerst een rondje.",
   "vaart": [[[148, 152], [146, 162], [143, 154], [140, 168], [137, 160], [135, 174]], [[123, 150], [127, 157], [122, 167], [111, 174]], [[98, 152], [99, 173], [87, 174]], [[73, 150], [66, 154], [68, 162], [76, 161], [77, 154], [74, 167], [63, 174]]],
   "ver_uitleg": "Hier dobberen eerst hun lantaarns, elk boven zijn eigen plaats in de haven: daar komt nooit een zeil voor, wie er ook al binnen is.",
   "ver": [[135, 151], [111, 146], [87, 150], [63, 147]]

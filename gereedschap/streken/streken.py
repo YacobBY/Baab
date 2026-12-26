@@ -44,19 +44,24 @@ ROMPEN = {
     "raa_eind": ("ر", ".fina", "rechts", "links", 2.2),
     "waaw_los": ("و", "", (64, 24), "links", 2.5),           # begint op de regel, onder aan zijn kop: met de klok mee rond, en door in de staart
     "waaw_eind": ("و", ".fina", "rechts", "links", 2.5),     # zijn arm komt op datzelfde punt binnen
-    "daal_los": ("د", "", "hoog", "links", 2.2),             # schuin omlaag, en scherp de hoek om
+    "daal_los": ("د", "", "hoog", (18, 15), 2.2),          # schuin omlaag, de hoek om, en plat langs de regel
     "daal_eind": ("د", ".fina", "rechts", (18, 38), 2.2),    # langs de regel, omhoog, en langs dezelfde weg terug
     "jaa_los": ("ى", "", "rechts", (30, 58), 2.2),           # een bocht, en door in de kom
     "jaa_eind": ("ى", ".fina", "rechts", "hoog links", 2.2),
+    "baa_eind": ("ٮ", ".fina", "rechts", "hoog links", 2.2),
+    "noen_eind": ("ں", ".fina", "rechts", "hoog links", 2.2),
     "krul_boven": ("\u064f", "", (46, 170), "links", 2.0),    # als een kleine Waaw
     "istreepje_onder": ("\u0650", "", "rechts", "links", 4.0),
 }
 # Hier vindt de middellijn de weg niet zelf: hij gaat langs deze punten.
 LANGS = {
     "baa_midden": [(41, 42)],
-    "daal_los": [(79, 28)],
+    "daal_los": [(74, 30), (52, 14)],
     "daal_eind": [(100, 30), (83, 104), (86, 60), (70, 22)],
+    "baa_eind": [(186, 36)],
+    "noen_eind": [(120, 36), (127, 0)],
 }
+LANGE = ("baa_eind",)      # een lange streek met een tand erin: met elf punten komt hij er niet
 # Een lus zou hij onder het gat door afsnijden: die leggen we met de hand, van het begin af. Van het laatste punt af is het weer de middellijn.
 MET_DE_HAND = {
     "waaw_los": [(52, 20), (42, 30), (43, 48), (52, 63), (64, 64), (74, 52), (79, 32), (79, 8)],
@@ -69,9 +74,10 @@ PUNTJES = {
     "baa_begin": "ب", "taa_begin": "ت", "thaa_begin": "ث", "noen_begin": "ن", "jaa_begin": "ي",
     "baa_midden": "ب", "noen_midden": "ن", "taa_midden": "ت", "jaa_midden": "ي", "thaa_midden": "ث",
     "jaa_los": "ي", "jaa_eind": "ي", "dhaal_los": "ذ",
+    "baa_eind": "ب", "taa_eind": "ت", "noen_eind": "ن",
 }
 OP = {"taa_los": "baa_los", "thaa_los": "baa_los", "zaaj_los": "raa_los", "taa_begin": "baa_begin", "thaa_begin": "baa_begin", "noen_begin": "baa_begin", "jaa_begin": "baa_begin",
-    "noen_midden": "baa_midden", "taa_midden": "baa_midden", "jaa_midden": "baa_midden", "thaa_midden": "baa_midden", "dhaal_los": "daal_los"}
+    "noen_midden": "baa_midden", "taa_midden": "baa_midden", "jaa_midden": "baa_midden", "thaa_midden": "baa_midden", "dhaal_los": "daal_los", "taa_eind": "baa_eind"}
 STAART = {"los": "", "begin": ".init", "midden": ".medi", "eind": ".fina", "boven": "", "onder": ""}
 
 font = TTFont(LETTERTYPE)
@@ -215,10 +221,10 @@ def ernaast(a, b):
 def fout(p, lijn): q = verdeel(bocht(p), 160); return np.concatenate([ernaast(q, lijn), ernaast(lijn, q)])
 
 
-def punten(lijn, mag):
+def punten(lijn, mag, hoogstens=11):
     """Zo weinig mogelijk punten waarmee de bocht nergens verder dan `mag` van de middellijn komt, in hele letterhonderdsten."""
     lijn = verdeel(lijn, 160)
-    for n in range(2, 12):
+    for n in range(2, hoogstens + 1):
         p = np.round(verdeel(lijn, n))
         best = (fout(p, lijn) ** 2).mean()
         beter = True
@@ -246,7 +252,7 @@ def tekst(p): return " ".join("%g,%g" % tuple(q) for q in np.atleast_2d(p))
 def maak():
     rompen = {}
     for sleutel, (c, staart, van, tot, mag) in ROMPEN.items():
-        vlek = Vlek(omtrek(teken_van[ord(c)] + staart)); lijn, rond = vlek.middellijn(van, tot, LANGS.get(sleutel, ()), MET_DE_HAND.get(sleutel, ())); p = punten(rond, mag)
+        vlek = Vlek(omtrek(teken_van[ord(c)] + staart)); lijn, rond = vlek.middellijn(van, tot, LANGS.get(sleutel, ()), MET_DE_HAND.get(sleutel, ())); p = punten(rond, mag, 15 if sleutel in LANGE else 11)
         rompen[sleutel] = p
         f = fout(p, lijn); print("%-15s %d punten, van de middellijn af: gemiddeld %.1f, hoogstens %.1f; halve dikte van de letter %.1f" % (sleutel, len(p), f.mean(), f.max(), np.median([vlek.ver[tuple(((q - vlek.nul) * RASTER).astype(int))] for q in verdeel(lijn, 40)]) / RASTER))
     uit = {}

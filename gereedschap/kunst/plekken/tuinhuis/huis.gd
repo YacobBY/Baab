@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## Het tuinhuis, recht van voren, met de zon van rechts: een lage gevel van pleister met een deurtje en twee ramen, een rij pannen, een schoorsteen, en in het midden een scheve topgevel.
-## Om die topgevel loopt een kromme balk: het dak af, en dan de hoek om. Dat is de letter Daal, en die balk steekt eerst als enige uit de klimop.
+## Het tuinhuis, recht van voren, met de zon van rechts: een lage gevel van pleister met een deurtje en twee ramen, een rij pannen, een schoorsteen, en in het midden een topgevel
+## met een gewoon puntdak: twee rechte planken en een nok. (Het is geen letter: Daal is Dana, in beeld1/dolfijn.gd.) Eerst steekt alleen die nok uit de klimop.
 ##   Huis.huis({"nat": true})                  het huis zelf, met donkere ramen en een donkere deuropening; nat = het kreeg water, en het druipt nog
-##   Huis.punt({"gloeit": true})               alleen die balk, zoals hij uit de klimop steekt
+##   Huis.punt()                               alleen de nok met een stuk van de planken, zoals hij uit de klimop steekt
 ##   Huis.deurtje({"open": true})              de deur; open staat ze tegen de muur
 ##   Huis.luiken({"open": true})               de luiken van allebei de ramen
 ##   Huis.bord({"wie": "noera", "licht": true})      een leeg bord aan de dakrand. wie = een sleutel uit BORDEN
@@ -28,28 +28,17 @@ const GROND := 292
 const DEUR := Rect2i(50, 248, 28, 44)  ## het gat, met een ronde bovenkant
 const RAMEN: Array = [Rect2i(120, 251, 38, 32), Rect2i(207, 251, 30, 32)]      ## dat van Noera, en dat van Yara
 const PIJP := Rect2i(227, 184, 12, 20)
-const VAK := Rect2(163, 153, 44, 52)   ## hier past de letter Daal over de balk om de topgevel
+const VAK := Rect2(163, 153, 44, 52)   ## hier past het puntdak in; ook het tikvlak van `punt`
+const TOP := Vector2(185, 157)         ## de nok ...
+const VOET := [Vector2(163.5, 204), Vector2(206.5, 204)]      ## ... en de voet van de planken
 ## Van binnen zo groot, en hier is het midden (pixels van de plek): op een telefoon zijn er dan nog letters met een krul op te lezen.
 const BORDEN := {"huis": [64, 226, 24, 19], "lantaarn": [100, 230, 30, 32], "noera": [139, 230, 34, 32], "bankje": [185, 226, 37, 22], "yara": [222, 225, 24, 19],
 	"wegwijzer": [15, 203, 18, 19], "brievenbus": [22, 238, 34, 24]}
-## De streek van Daal (spel/kern/letters.json, daal_los), in letterhonderdsten, y omhoog.
-const DAAL := [[44, 88], [58, 69], [80, 43], [67, 19], [34, 14], [12, 4]]
 
 const X0 := 40                         ## de hoek van de tekening
 const Y0 := 148
 const B := 214
 const H := 146
-
-static func _punt(q: Array) -> Vector2: return VAK.position + Vector2((q[0] - 1.5) * VAK.size.x / 89.0, (98.5 - q[1]) * VAK.size.y / 106.0)
-
-## De balk als een vloeiende lijn, in pixels van de plek.
-static func _balk() -> PackedVector2Array:
-	var c := Curve2D.new()
-	for i in DAAL.size():
-		var voor := _punt(DAAL[maxi(0, i - 1)])
-		var na := _punt(DAAL[mini(DAAL.size() - 1, i + 1)])
-		c.add_point(_punt(DAAL[i]), (voor - na) / 6.0, (na - voor) / 6.0)
-	return c.tessellate(5, 3.0)
 
 # ------------------------------------------------------------------ het doek: alles in pixels van de plek
 
@@ -85,7 +74,7 @@ static func huis(p := {}) -> Art.Plaat:
 	_dak(v)
 	for q: Rect2i in RAMEN: _raam(v, q)
 	_deurgat(v)
-	_teken_balk(v)
+	_planken(v)
 	var pl := v.klaar()
 	if p.get("nat", false): _nat(pl)
 	return pl
@@ -138,68 +127,38 @@ static func _schoorsteen(v: Vel) -> void:
 	v.vul(Rect2i(p.position.x + 3, p.position.y - 8, 6, 5), T.POT, func(x: int, y: int) -> float: return 3.0 - (x - p.position.x - 3) * 0.5 + (0.0 if y > p.position.y - 8 else -1.0))
 	for k in 4: v.zet(p.position.x + 4 + k, p.position.y - 8, T.POT, 7.0)
 
-## De driehoek boven het dak: blauwgroene planken, dan zie je de lichte balk eromheen goed, met een rond raampje. Links loopt een dunnere lat naar beneden.
+## De driehoek boven het dak: blauwgroene planken, met een rond raampje.
 static func _topgevel(v: Vel) -> void:
-	var top := _punt([44, 90])
-	var rechts := _punt([76, 34])
-	var links := _punt([5, 4])
-	var vorm := PackedVector2Array([top, _punt([70, 56]), rechts, Vector2(rechts.x - 1.0, NOK + 1.0), Vector2(links.x + 1.0, NOK + 1.0), links])
-	v.vul(Rect2i(int(links.x) - 2, int(top.y), 48, NOK + 2 - int(top.y)), T.DEUR, func(x: int, y: int) -> Variant:
-		if not Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), vorm): return null
-		var plank := posmod(x + 2, 6)
-		return 3.3 + (rechts.x - x) * 0.02 + (2.2 if plank == 0 else -0.7 if plank == 5 else 0.0) + (Ruis.punt(x, y / 6, 3) - 0.5) * 0.7)
-	var af := 0.0
-	for y in range(int(top.y), NOK + 1):                         # de schaduw onder de balk, en van de rand rechts
-		for x in range(int(links.x) - 1, int(rechts.x) + 3):
-			if v.leeg(x, y): continue
-			af = _tot_balk(Vector2(x + 0.5, y + 0.5) + Vector2(0.6, -2.2))
-			if af < 4.6: v.zet(x, y, T.DEUR, 6.2)
-	var m := Vector2(181.5, 180.5)                               # het raampje
+	var vorm := PackedVector2Array([TOP, VOET[1], VOET[0]])
+	v.vul(Rect2i(int(VOET[0].x), int(TOP.y), 44, NOK + 2 - int(TOP.y)), T.DEUR, func(x: int, y: int) -> Variant:
+		var q := Vector2(x + 0.5, y + 0.5)
+		if not Geometry2D.is_point_in_polygon(q, vorm): return null
+		if _tot_plank(q) < 5.6: return 6.2                       # de schaduw onder de dakplanken
+		var plank := posmod(x + 1, 6)
+		return 3.3 + (VOET[1].x - x) * 0.02 + (2.2 if plank == 0 else -0.7 if plank == 5 else 0.0) + (Ruis.punt(x, y / 6, 3) - 0.5) * 0.7)
+	var m := Vector2(185.0, 184.0)                               # het raampje
 	for y in range(int(m.y) - 8, int(m.y) + 9): for x in range(int(m.x) - 8, int(m.x) + 9):
 		var q := Vector2(x + 0.5, y + 0.5) - m
 		if q.length() < 6.4: v.zet(x, y, R.HOUT, 2.4 - q.x * 0.12 + q.y * 0.10)
 		if q.length() < 4.6: v.zet(x, y, R.STREEP, 5.4 - q.x * 0.35 + q.y * 0.25 if absf(q.x) > 0.6 and absf(q.y) > 0.6 else 0.0)
 		if q.length() < 4.6 and (absf(q.x) < 0.6 or absf(q.y) < 0.6): v.zet(x, y, R.HOUT, 2.0)
-	var weg := [top + Vector2(-1.0, 1.0), links + Vector2(1.0, -1.0)]
-	for y in range(int(top.y) - 3, NOK + 1): for x in range(int(links.x) - 5, int(top.x) + 4):
-		var c := Geometry2D.get_closest_point_to_segment(Vector2(x + 0.5, y + 0.5), weg[0], weg[1])
-		var q := Vector2(x + 0.5, y + 0.5) - c
-		if q.length() < 2.7: v.zet(x, y, R.HOUT, 4.0 - q.y * 0.5 - q.x * 0.4 + (Ruis.punt(int(y / 4.0), 3, 6) - 0.5))
 
-static var _lijn := PackedVector2Array()
-static func _tot_balk(p: Vector2) -> float:
-	if _lijn.is_empty(): _lijn = _balk()
-	var af := 1e9
-	for i in _lijn.size() - 1: af = minf(af, p.distance_to(Geometry2D.get_closest_point_to_segment(p, _lijn[i], _lijn[i + 1])))
-	return af
+static func _tot_plank(p: Vector2) -> float: return minf(p.distance_to(Geometry2D.get_closest_point_to_segment(p, TOP, VOET[0])), p.distance_to(Geometry2D.get_closest_point_to_segment(p, TOP, VOET[1])))
 
-## De kromme balk: dik, van licht hout, met nerf die meeloopt en een zaagvlak aan het eind.
-static func _teken_balk(v: Vel) -> void:
-	if _lijn.is_empty(): _lijn = _balk()
-	var lang := PackedFloat32Array([0.0])
-	for i in range(1, _lijn.size()): lang.append(lang[-1] + _lijn[i].distance_to(_lijn[i - 1]))
-	for y in range(int(VAK.position.y) - 2, int(VAK.end.y) + 3):
-		for x in range(int(VAK.position.x) - 3, int(VAK.end.x) + 4):
-			var q := Vector2(x + 0.5, y + 0.5)
-			var af := 1e9
-			var langs := 0.0
-			var kant := 0.0
-			var n := Vector2.ZERO
-			for i in _lijn.size() - 1:
-				var c := Geometry2D.get_closest_point_to_segment(q, _lijn[i], _lijn[i + 1])
-				var a := q.distance_to(c)
-				if a < af:
-					af = a
-					langs = lang[i] + c.distance_to(_lijn[i])
-					kant = signf((_lijn[i + 1] - _lijn[i]).cross(q - _lijn[i])) * a
-					n = (q - c) / maxf(a, 0.001)
-			if af > 4.3: continue
-			var t := 2.2 - n.dot(Vector2(0.55, -0.84)) * af * 0.42                      # rond, met de zon van rechtsboven
-			var nerf := Ruis.punt(floori(langs / 7.0 + kant * 0.7), floori((kant + 6.0) / 1.7), 12)
-			t += 0.9 if nerf < 0.20 else -0.4 if nerf > 0.88 else 0.0
-			if af > 3.6: t += 1.2 if n.dot(Vector2(0.55, -0.84)) < 0.2 else -0.3
-			if langs < 1.0 or langs > lang[-1] - 0.6: t = 1.0
-			v.zet(x, y, R.HOUT, t)
+## De twee dakplanken, recht en van licht hout, en waar ze elkaar raken een nokje. De zon komt van rechts: de linker plank ligt meer in de schaduw. `tot`: op deze rij houdt x op.
+static func _planken(v: Vel, tot := Callable()) -> void:
+	for kant: int in [0, 1]:
+		var lat: Vector2 = VOET[kant] - TOP
+		var opzij := Vector2(lat.y, -lat.x).normalized() * (-1.0 if kant == 0 else 1.0)      # naar buiten: daar is de bovenkant van de plank
+		for y in range(int(VAK.position.y) - 2, int(VAK.end.y) + 3): for x in range(int(VAK.position.x) - 4, int(VAK.end.x) + 5):
+			var q := Vector2(x + 0.5, y + 0.5) - TOP
+			var af := q.dot(opzij)
+			var langs := q.dot(lat.normalized())
+			if absf(af) > 3.1 or langs < -1.8 or langs > lat.length() + 1.0 or (q.x > 0.0) != (kant == 1) or tot.is_valid() and y > tot.call(x): continue
+			var nerf := Ruis.punt(floori(langs / 8.0), floori(af + 8.0), 12 + kant)
+			v.zet(x, y, R.HOUT, (3.0 if kant == 0 else 1.7) - af * 0.35 + (0.9 if nerf < 0.2 else -0.4 if nerf > 0.88 else 0.0) + (1.0 if langs > lat.length() - 0.4 else 0.0))
+	if tot.is_valid() and tot.call(TOP.x) < TOP.y: return
+	for y in 6: for x in 8: if not (y in [0, 5] and x in [0, 7]): v.zet(int(TOP.x) - 4 + x, int(TOP.y) - 6 + y, R.HOUT, 1.2 + y * 0.45 + (0.8 if x < 2 else 0.0))
 
 ## Een raam: een kozijn van licht hout, het donker van de kamer met twee gordijntjes, en een vensterbank. De kop van wie eruit kijkt hangt het spel erin.
 static func _raam(v: Vel, q: Rect2i) -> void:
@@ -251,18 +210,11 @@ static func _nat(pl: Art.Plaat) -> void:
 
 # ------------------------------------------------------------------ wat eraan beweegt
 
-static func punt(p := {}) -> Art.Plaat:
+## De planken verdwijnen tussen het blad: een rafelrand, geen zaagsnee.
+static func punt(_p := {}) -> Art.Plaat:
 	var v := Vel.new(X0 + 118, Y0, 56, 64)
-	_teken_balk(v)
-	var pl := v.klaar()
-	if not p.get("gloeit", false): return pl
-	for y in pl.img.get_height(): for x in pl.img.get_width():      # hij gloeit: warm van binnenuit, met een zachte rand licht
-		var c := pl.img.get_pixel(x, y)
-		if c.a == 1.0: pl.img.set_pixel(x, y, c.lerp(Palet.LICHT if c.get_luminance() > 0.55 else Palet.VUUR, 0.62))
-		else:
-			var a := snappedf(0.72 * (1.0 - (_tot_balk(Vector2(x + pl.dx + 0.5, y + pl.dy + 0.5)) - 4.0) / 6.5) + (0.04 if (x + y) & 1 else -0.04), 0.12)
-			if a > 0.0: pl.img.set_pixel(x, y, Color(Palet.LICHT, minf(a, 0.72)))
-	return pl
+	_planken(v, func(x: int) -> float: return 172.0 + 5.0 * Ruis.vlek(x, 0.0, 3.0, 9))
+	return v.klaar()
 
 ## De deur: groenblauwe planken met een ronde bovenkant, twee hengsels en een koperen knop. Open is ze naar buiten gedraaid, en zie je haar bijna van opzij.
 static func deurtje(p := {}) -> Art.Plaat:

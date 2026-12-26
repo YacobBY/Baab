@@ -590,13 +590,13 @@ func _mond_zelf(m: Dictionary, laag: float) -> void:
 
 func _lach(x: float, y: float, half_: float, hoog: float) -> void:
 	d.stip(x, y, half_, hoog, MOND_D, 0.0)
-	for iy in range(int(y + hoog * 0.55), int(y + hoog)):
+	var cy := y + d.dy
+	for iy in range(floori(cy + hoog * 0.5), ceili(cy + hoog)):      # de tong ligt in de mond: eronder blijft een randje donker
 		for ix in range(floori(x - half_ * 0.62), ceili(x + half_ * 0.62)):
 			var t := (ix + 0.5 - x) / (half_ * 0.62)
-			var ry := y + hoog * 0.55 + (t * t) * hoog * 0.25
 			var u := (ix + 0.5 - x) / half_
-			var v := (iy + 0.5 - y) / hoog
-			if iy + 0.5 > ry and u * u + v * v <= 0.92: d.px(ix, iy + int(d.dy), TONG)
+			var v := (iy + 1.5 - cy) / hoog
+			if iy + 0.5 > cy + hoog * (0.5 + t * t * 0.25) and u * u + v * v <= 1.02: d.px(ix, iy, TONG)
 
 ## De snavel van de gans: boven en onder, met een duidelijke mond ertussen.
 func _snavel(y: float, half_: float) -> void:
