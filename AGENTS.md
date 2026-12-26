@@ -20,6 +20,7 @@ Spreken twee documenten elkaar tegen, dan gaat het verhaal voor waar het om zinn
 - Nooit straffen, nooit een kruis, nooit zeggen of tonen dat iets fout was. Geen klok, levens of punten. Vergevend, en nooit vastzitten.
 - Mist er iets in een verhaal, dan is het in dat verhaal te vinden. Een hint zegt waar, of bij wie. Niet wat.
 - Staande telefoon en tablet eerst. Rustige beelden: hoogstens twee dieren naast jou en Stip, slank en niet te groot. Klein leven zonder stem (meeuw, krab, schildpad) telt niet mee. Geen varkens.
+- **Geen verjaardagen** (de eigenaar, 25 december 2026): niemand is jarig, niemand zegt gefeliciteerd, en er is geen taart met kaarsjes. Een feest mag wel, met slingers, vlaggetjes of een pakje met een strik.
 - Werkt zonder internet, zonder account, en geen opname van een kind verlaat het toestel.
 - Warm en van nu, voor elk kind dat Arabisch wil leren. Geen clichés, geen heilige teksten in een spelletje, letters liggen niet op de grond om op te trappen, en niets heet toveren of een spreuk.
 

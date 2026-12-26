@@ -10,7 +10,7 @@ from types import SimpleNamespace
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 LETTERS = "Baa Alif Noen Raa Taa Waaw Daal Jaa".split(); TEKENS = ["a-streepje", "oe-krul", "i-streepje"]
 SOORT = ["nazeggen", "roepen na schrijven", "roepen", "lezen"]; VORMEN = "los vooraan midden achteraan boven onder samen gleuf pijlen hoofd".split()
-DUURT = {"zin": 2.1, "letter": 14, "teken": 7, "puntjes": 15, "nazeggen": 5, "roepen na schrijven": 3, "roepen": 7, "lezen": 14, "tik": 4, "verder": 25}      # tellen: een zin is gemiddeld 1,6 s stem en even stil; de rest is geschat voor een kind dat rustig aan doet
+DUURT = {"zin": 2.1, "letter": 14, "teken": 7, "puntjes": 15, "nazeggen": 5, "roepen na schrijven": 3, "roepen": 7, "lezen": 14, "tik": 4, "hand": 4, "verder": 25}      # tellen: een zin is gemiddeld 1,6 s stem en even stil; de rest is geschat voor een kind dat rustig aan doet
 
 def tel(naam):
     """alles wat er in docs/<naam> te tellen is"""
@@ -33,7 +33,7 @@ def tel(naam):
                 assert l in LETTERS + TEKENS and {v, h} <= set(VORMEN), f"dit ken ik niet, in hoofdstukje {nr}: {l}, {v}, {h}"
                 t.doet[nr]["teken" if l in TEKENS else "letter"] += 1
                 for wat in (v, h, "samen"): t.geschreven[(l, wat)] += 1
-            for w in ("tik", "puntjes"): t.doet[nr][w] = len(re.findall(rf"\*\*\[{w}\]\*\*", d))
+            for w in ("tik", "puntjes", "hand"): t.doet[nr][w] = len(re.findall(rf"\*\*\[{w}\]\*\*", d))
             verhaal = re.split(r"^### (?:Waar alles is|Als het anders loopt|Hints)", d, flags=re.M)[0]
             tik = re.search(r"^### Waar je op kunt tikken.*?(?=^### )", verhaal, flags=re.M | re.S)
             tel_zinnen(verhaal.replace(tik.group(0), "") if tik else verhaal, "verhaal " + nr); tel_zinnen(d.replace(verhaal, "") + (tik.group(0) if tik else ""), "tikken, hints en anders " + nr)

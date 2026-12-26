@@ -24,6 +24,8 @@ TABEL = [
     ("2.4", "ي", ["i", "ie"], "يَد يَارَا بَرِيد وَيَارَا", ""),                                                   # de wegwijzer, het bordje van Yara, de brievenbus, het kaartje aan het pakje (en Yara)
     ("2.5", "", [], "نُور", ""),                                                                                # de lantaarn
 ]
+# De naam van een dier dat een letter is, op een bordje van licht naast dat dier (r.naambordje): vanaf welk hoofdstukje, en hoe hij heet. Het verhaal wacht er nooit op.
+NAMEN = [("2.3", "دَانَا")]                                 # Dana, de dolfijn van Daal
 LATER = "ث ز ذ"                                             # letters die nu alleen even om de hoek kijken
 # het plaatje van licht (beeld/licht en licht2) bij een woord, als dat anders heet dan wat het betekent
 PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba", "تُوت": "moerbeien", "نُورَا": "noera", "يَارَا": "yara", "وَيَارَا": "yara", "نُور": "lantaarn"}
@@ -84,12 +86,13 @@ def groeten(tekst=None):
         fout += [f"groet {w} ({l}): letter {n} ({c}): {x}" for n, c, x in mist(w)] + [f"groet {w}: zo zeg je hem niet: {zeg}, maar {l}"] * (zeg != l) + [f"groet {w} ({l}): hier staat geen bron bij"] * (not bron)
         uit[re.sub("[^a-z]+", "_", l).strip("_")] = {"ar": w, "latijn": l, "nl": nl}      # "man hoewa?" heet man_hoewa
     return uit, fout
-def maak(tabel=TABEL, later=LATER):
+def maak(tabel=TABEL, later=LATER, namen=NAMEN):
     """(wat er in het json-bestand komt, wat er niet klopt)"""
     b = bank(); ken = set(); kent = set(); fout = []; opname = {}; uit = {"letters": {}, "woorden": {}, "groeten": {}}; uit["groeten"], mis = groeten(); fout += mis
     for waar, nieuw, teken, lees, dof in tabel:
         ken |= set(nieuw.split()); kent |= set(teken)
-        for w, leesbaar in [(x, True) for x in lees.split()] + [(x, False) for x in dof.split()]:
+        naam = [w for v, w in namen if v == waar]
+        for w, leesbaar in [(x, True) for x in lees.split() + naam] + [(x, False) for x in dof.split()]:
             w = unicodedata.normalize("NFC", w); mis = [f"letter {n} ({c}): {r}" for n, c, r in mist(w)]
             if not betekent(w, b): mis.append("staat niet in woorden.tsv of namen.tsv; zoek het eerst op en zet het erbij, met bron")
             mis += [f"{c} heeft nog geen naam; zet hem in ANDERS" for c in letters(w) if c not in NAAM and c not in ANDERS]
@@ -98,6 +101,7 @@ def maak(tabel=TABEL, later=LATER):
                 mis += [f"het klinkerteken '{t}' is dan nog niet aan de beurt geweest" for t in sorted(tekens(w) - kent)]
             if mis: fout += [f"{waar} {w} ({latijn(w)}): {m}" for m in mis]; continue
             uit["woorden"][latijn(w)] = x = bord(w, betekent(w, b), leesbaar)
+            if w in naam: del x["plaatje"]; x["naam"] = True      # het dier staat er zelf naast
             for h in x["hokjes"]:                            # haa met een ه en haa met een ح zijn twee opnames
                 van = x["letters"][h["letters"][0]]["wie"]
                 if opname.setdefault(h["klank"], van) != van: fout.append(f"{waar} {w} ({latijn(w)}): de opname {h['klank']} is al van {opname[h['klank']]}, en dit is {van}")
