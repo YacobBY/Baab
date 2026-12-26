@@ -9,6 +9,7 @@ extends Node
 ##   Staat.begin_van(3)                                     hoofdstukje 3 van voren af aan: de letters thuis en de tas zoals ze daar beginnen
 ##   Staat.leg_vast({...})   Staat.kies(3)                  waar het kind is midden in een hoofdstukje (kern/regie/reis.gd), en dat weer tevoorschijn halen
 ##   Staat.tekens()   Staat.verhaal(7)                      welke klinkertekens het kind nu kent: ["streepje", "krul"]; en in welk verhaal een hoofdstukje zit: 2
+##   Staat.hand_gegeven(3)   Staat.geef_hand(3)             gaven de letters elkaar in dit hoofdstukje al een hand (kern/regie/handen.gd)
 signal veranderd()
 signal instelling_veranderd(naam: String, waarde: Variant)
 
@@ -64,6 +65,7 @@ func neem(al: Dictionary) -> void:
 	var klaar := {}                                      # uit een bestand komt 1 terug als 1.0, en dan is `1 in klaar` niet waar
 	for nr: Variant in gegevens["klaar"]: klaar[int(nr)] = true
 	gegevens["klaar"] = klaar.keys()
+	if gegevens.has("handen"): gegevens["handen"] = gegevens["handen"].map(func(nr: Variant) -> int: return int(nr))
 	var g: Dictionary = gegevens["gebleven"]             # de eerste uitgaven schreven bij hoofdstukje 1 niet op wat er in de tas zat en wie er thuis was: dat was toen wat er nu staat
 	if not g.is_empty(): for soort: String in ["tas", "thuis"]: if not g.has(soort): g[soort] = gegevens[soort].duplicate()
 
@@ -72,7 +74,7 @@ func neem(al: Dictionary) -> void:
 const MIDDENIN := {"hoofdstuk": 1.0, "tot": "", "s": 1.0, "af": [""], "plek": "", "tas": [""], "thuis": [""], "dieren": {"": {}}, "beelden": {"": ["", true]}, "dicht": {"": [""]}, "boten": {"": {"nr": 1.0, "lading": ""}}}
 const HOORT := {"versie": 1.0, "hoofdstuk": 1.0, "klaar": [1.0], "tas": [""], "thuis": [""], "geschreven": {"": {"": 1.0}}, "gelezen": {"": 1.0}, "instellingen": {"ondertitel": "", "achtergrond": true},
 	"geteld": {"": 1.0}, "vlaggen": {"": true}, "gebleven": MIDDENIN, "bewaard": {"": MIDDENIN}, "laatst": 1.0, "wakker": {"": {"": 1.0}}, "eigen_borden": {"": {}},
-	"planten": {"": {"wie": "", "lijnen": [""]}}}
+	"planten": {"": {"wie": "", "lijnen": [""]}}, "handen": [1.0]}
 
 ## Lijkt dit op het voorbeeld? In een rij zegt het laatste hoe de rest eruitziet, en in een doos zonder namen ("") het enige. In een doos met namen moet kloppen wat er is.
 static func _past(wat: Variant, voorbeeld: Variant) -> bool:
@@ -101,6 +103,16 @@ func bewaar() -> void:
 		return
 	f.store_string(JSON.stringify(gegevens))
 	f.close()
+
+## In welke hoofdstukjes het kind de letters al een hand liet geven. Een spel van voor die er waren weet dat niet: dan telt alles wat uit is.
+func _handen() -> Array: return gegevens["handen"] if gegevens.has("handen") else gegevens["klaar"].duplicate()
+func hand_gegeven(nr: int) -> bool: return nr in _handen()
+func geef_hand(nr: int) -> void:
+	if gegevens.has("handen") and nr in gegevens["handen"]: return
+	var al := _handen()
+	if not nr in al: al.append(nr)
+	gegevens["handen"] = al
+	_merk()
 
 ## Het verhaal begint opnieuw; de instellingen blijven.
 func begin_opnieuw() -> void:
@@ -155,6 +167,9 @@ func begin_van(nr: int) -> void:
 	gegevens["thuis"] = b["thuis"].duplicate()
 	gegevens["tas"] = b["tas"] + over
 	for wat: String in b.get("leeg", []): gegevens.erase(wat)
+	if hand_gegeven(nr):                                 # speelt het kind het nog eens, dan mag het de hand weer geven: misschien is het nu een ander kind
+		gegevens["handen"] = _handen()
+		gegevens["handen"].erase(nr)
 	if int(gegevens["gebleven"].get("hoofdstuk", 0)) == nr: gegevens["gebleven"] = {}
 	_merk()
 

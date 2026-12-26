@@ -70,7 +70,7 @@ func test_weg_uit_het_verhaal() -> void:
 	await _vanaf("alif")
 	if await _tot("bord"):
 		var r: Regie = h.regie
-		await _wacht(func() -> bool: return r._boven.get_children().any(func(n: Node) -> bool: return n is Sprite2D), "Baa springt uit de tas")
+		await _wacht(func() -> bool: return r._boven.get_children().any(func(n: Node) -> bool: return n is Sprite2D or n is LetterWissel), "Baa springt uit de tas")
 		await _stil_bij_de_deur("weg terwijl Baa uit de tas springt", _weg)
 	await _eind()
 

@@ -446,14 +446,17 @@ func _toeter() -> void:
 	await r.zeg("wie_staat_erop")
 	if r.gestopt: return
 	await r.roepen("raa", r.toeter_in_beeld().vlak)
-	await r.toeter_pfff()
+	await r.toeter_doet_voor()                           # "r" ... "a" ... "ra!" ... pfff: zijn streepje waait eraf
 	if not await r.toeter_streepje("gleuf", ["hij_mist_zijn_streepje"]): return
-	await r.zeg("ra_kort")
+	await _op_het_leitje("r_en_a_ra")
+
+## Stip zegt wat er op het leitje staat, en wat klinkt licht daar op.
+func _op_het_leitje(zin: String) -> void: if r.toeter_in_beeld() != null: await r.zeg_met_licht(zin, r.toeter_in_beeld().vlak.bord, 0)
 
 func _toeter_lang() -> void:
 	r.toeter("noen", true)
 	if not await r.toeter_streepje("pijlen", ["hij_mist_zijn_streepje"]): return
-	await r.zeg("naa_alif_maakt_lang")
+	await _op_het_leitje("naa_alif_maakt_lang")
 	r.toeter_weg()
 	r.loop("maatje", "maatje")
 	_kijk("rana", ["speler"])

@@ -420,8 +420,8 @@ func _leuning() -> void:
 	await r.schrijf(RAA, "los", "gleuf", ["begin_boven", "en_roetsj"])
 	r.eigen_geluid(RAA)
 	await r.zeg("raa_geen_lichtje")
-	_glas_thee()
-	await r.zeg("glas_thee_als_alif")
+	_hup("speld/alif")
+	await r.zeg("net_als_alif")
 	await r.thuis(RAA)
 
 ## Rana gaat nog eens, en Raa glijdt achter haar aan.
@@ -450,25 +450,6 @@ func _raa_ook() -> void:
 	await f.vlieg(thuis, 0.35)
 	if is_instance_valid(f): f.doe("stuiter")
 	_raa_rijdt = false
-
-## Raa houdt de volgende niet vast: in die hand heeft hij een glas thee. Het staat naast de gouden letter op het tekenvlak, en gaat ermee weg.
-func _glas_thee() -> void:
-	if r.gestopt or r.vlak == null or not is_instance_valid(r.vlak): return
-	var g: Array = Bord.GLAS
-	var beeld := Image.create_empty(str(g[0]).length(), g.size(), false, Image.FORMAT_RGBA8)
-	for y in g.size(): for x in str(g[y]).length(): if g[y][x] != ".": beeld.set_pixel(x, y, Bord.THEE[g[y][x]])
-	var s := Sprite2D.new()
-	s.texture = ImageTexture.create_from_image(beeld)
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	s.scale = Vector2.ONE * PixelVak.PX * 2.0
-	var vak := r.vlak.letter_vak()
-	s.position = r.vlak.get_global_transform().affine_inverse() * Vector2(vak.position.x + vak.size.x * 0.58, vak.position.y + vak.size.y * 0.2)
-	r.vlak.add_child(s)
-	r.hoor("plop")
-	_hup("speld/alif")
-	if Hoofd.rust: return
-	var t := s.create_tween()
-	t.tween_property(s, "scale", s.scale, 0.25).from(s.scale * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _raa_op_de_wand() -> void:
 	_kijk_naar("maatje")
@@ -503,9 +484,8 @@ func _bord() -> void:
 	while r.is_af("letter_%d" % al): al += 1
 	if al > 0 and not r.gestopt:
 		r.toon_bord("naar", range(3).map(func(i: int) -> String: return "goud" if i < al else "dof"))
-		for i in range(1, al): r.bord.geef_thee(i)           # Alif en Raa drinken thee
-	if al < 3 and not await r.schrijf_bord("naar", {"hulp": ["gleuf", "gleuf", "pijlen"], "zinnen": [["noen_smal"], ["noen_geeft_een_hand"], ["alif_geen_hand", "hij_morst_niet_graag"]],
-		"al": al, "na": func(i: int) -> void: r.af("letter_%d" % i)}): return
+	if al < 3 and not await r.schrijf_bord("naar", {"hulp": ["gleuf", "gleuf", "pijlen"], "zinnen": [["noen_smal"], ["noen_geeft_een_hand"], ["alif_geen_hand"]],
+		"hand": [0], "al": al, "na": func(i: int) -> void: r.af("letter_%d" % i)}): return
 	r.stap("fornuis_lezen")
 	await r.lees("naar", true)
 	if r.bord != null and is_instance_valid(r.bord): r.bord.toon_plaatje("vlam")      # die blijft hangen tot Stip zegt wat het is

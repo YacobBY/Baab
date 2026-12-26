@@ -769,7 +769,7 @@ func _beeld(d: Dictionary, naam: String, altijd := false) -> void:
 	var toon := naam
 	var eigen: bool = avond and g.has("avond") and naam == g["beeld"][0]      # deze plaat is al avondkleurig
 	if eigen: toon = g["avond"]
-	elif avond and vel in _vellen and Platen._atlas(vel).has(naam + "@avond"):
+	elif avond and (vel in _vellen or vel == _eigen("dingen")) and Platen._atlas(vel).has(naam + "@avond"):      # ook een later beeldje van de plek zelf: de sprong van Dana
 		eigen = true
 		toon = naam + "@avond"
 	if vel == "" or not Platen._atlas(vel).has(toon): return

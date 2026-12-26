@@ -95,6 +95,9 @@ func vlakken() -> Dictionary:
 	var uit := roep.vlakken()
 	if op_plek() and _wacht["soort"] == "tik": for b in bootjes: if is_instance_valid(b) and "bootje:" + b.letter in wachten.mogelijk(): uit["bootje:" + b.letter] = Rect2(wereld.op_scherm(b.vlak().position), b.vlak().size * wereld.maat())
 	if op_plek() and _wacht["soort"] == "tik": for w: String in wachten.mogelijk(): if w.begins_with("tas:") and paneel.vakje(w.replace(":", "/")) != null: uit[w] = paneel.vakje(w.replace(":", "/")).get_global_rect()
+	var pl := Plekjes.in_beeld(self) if op_plek() else null
+	if pl != null: for p: String in Plekjes.PLEKKEN: uit["plekjes:" + p] = pl.vak(p)
+	if _wacht["soort"] == "hand": uit.merge(Handen.vlakken(self))
 	if vlak == null or not is_instance_valid(vlak) or _wacht["soort"] != "schrijf": return uit
 	var pen: Dictionary = vlak.vlakken()
 	for k: String in pen: uit[k] = Rect2(pen[k].position + vlak.global_position, pen[k].size)
@@ -234,6 +237,9 @@ func tussendoor(ids: Array) -> void:
 ## Er staat een letter, een tekenvlak of een bord in beeld: dat is de les. Een tik ergens anders speelt dan alleen zijn grapje, en Stip zegt er niets bij.
 func les() -> bool: return figuur != null and is_instance_valid(figuur) or vlak != null and is_instance_valid(vlak) or bord != null and is_instance_valid(bord)
 
+## s rust na elke letter of klank midden in een zin: als iets voor het eerst uitgelegd wordt mag je die op je gemak horen ("B ... en a ... Samen: ba!").
+var adem_in_de_zin := 0.0
+
 func _zeg_een(id: String, verhaal := false) -> void:
 	if ":" in id:                                            # een groet, of iets dat fluistert
 		await praten.spreek(id)
@@ -248,7 +254,8 @@ func _zeg_een(id: String, verhaal := false) -> void:
 	if z["wie"] == "stip" and STIP in str(z["tekst"]): _glinster_mee(str(z["tekst"]), b)
 	var vorige := ""
 	for deel: String in Zinnen.delen(id):                    # de Nederlandse woorden, en waar een letter of een leeswoord staat de Arabische stem
-		if vorige.begins_with("ar/") and deel.begins_with("ar/"): await pauze(0.25)      # "Ra! Naa!": in een Nederlandse opname zit de rust er al in, tussen twee Arabische niet
+		if vorige.begins_with("ar/") and adem_in_de_zin > 0.0: await pauze(adem_in_de_zin)
+		elif vorige.begins_with("ar/") and deel.begins_with("ar/"): await pauze(0.25)      # "Ra! Naa!": in een Nederlandse opname zit de rust er al in, tussen twee Arabische niet
 		if gestopt or b != _beurt: return
 		await _klink(deel, b)
 		if gestopt or b != _beurt: return
@@ -415,8 +422,27 @@ func _op_paneel(wat: String) -> void:
 		"deur": paneel.vraag_weg(naar_de_deur)
 		"oor": _vraag_oor()
 		"speldje":
+			if _plekjes_bij(wat.get_slice(":", 1)): return
 			roep.speldje_getikt(wat.get_slice(":", 1))
 			_zeg_wie(wat.get_slice(":", 1), func() -> void: paneel.hup("speld/" + wat.get_slice(":", 1)))
+
+## De eerste tik op een speldje blijft wat hij is, en dan steekt het even een armpje uit. Nog een tik op hetzelfde, en zijn plekjes gaan open (ui/plekjes.gd). true = het is afgehandeld.
+var _tikte_speldje := ["", -INF]
+func _plekjes_bij(letter: String) -> bool:
+	var open := Plekjes.in_beeld(self)
+	if open != null: open.sluit()
+	var nu := Time.get_ticks_msec() / 1000.0
+	var weer: bool = _tikte_speldje[0] == letter and nu - float(_tikte_speldje[1]) < Plekjes.TWEEDE_S
+	_tikte_speldje = ["", -INF]
+	if open != null and open.letter == letter: return true   # nog een tik doet hem weer dicht
+	if not Plekjes.mag(self) or not Plekjes.kan(letter): return false
+	if weer:
+		plekjes(letter)
+		return true
+	_tikte_speldje = [letter, nu]
+	paneel.armpje("speld/" + letter, Plekjes.TWEEDE_S)
+	return false
+func plekjes(letter: String) -> void: await Plekjes.speel(self, letter)
 
 ## Een tik op het oortje vraagt opnieuw om de microfoon, zodra Stip is uitgepraat.
 var _vraagt := false
@@ -447,6 +473,7 @@ func _op_tik(id: String) -> void:
 	if wachten.getikt("tik", id) or reis.bij_dichte_deur(id): return
 	_tussendoor.clear()                                      # het kind kijkt nu hiernaar; wat er nog over iets anders wachtte komt te laat
 	if praten.fluister_weer(id): return
+	if naambord.getikt(id): return
 	if not grapjes.has(id): return
 	if les() or Time.get_ticks_msec() / 1000.0 - float(_zei_bij.get(id, -INF)) < ZEI_NET: return
 	_zei_bij[id] = Time.get_ticks_msec() / 1000.0
@@ -1131,22 +1158,28 @@ func spring_uit_de_tas(letter: String, i: int) -> void:
 		await tot(func() -> bool: return not t.is_running(), 1.2)
 		s.queue_free()
 		if not op_plek() or bord == null: return
-	bord.zet_letter(i, "goud")
+	var kaal := Schrift.klinker(bord._w, i) != ""            # zijn klinkerteken komt zo pas: teken_stelt_zich_voor()
+	bord.zet_letter(i, "kaal" if kaal else "goud")
 	Geluid.speel("letter_" + letter)
 	await pauze(0.3)
-	await klank("klank_" + letter)
+	if not kaal: await klank("klank_" + letter)
 
-## De letter die net geschreven is springt van het tekenvlak in het bord. Het bord komt weer naar je toe, en de letter zegt zijn klank.
-func spring_in_het_bord(i: int) -> void:
+## De letter die net geschreven is springt van het tekenvlak in het bord. Het bord komt weer naar je toe, en de letter zegt zijn klank. `zegt` onwaar: het hoofdstukje vertelt zelf wat er nu staat.
+func spring_in_het_bord(i: int, zegt := true) -> void:
 	if not op_plek() or vlak == null or bord == null: return
 	var l := Schrijver.letter(vlak.teken)
 	await vlak.spring(bord.vak(i))
 	if not op_plek(): return
+	for k: int in bord._w["hokjes"].size(): if i in bord._w["hokjes"][k]["letters"]: bord.houd_kort(k)      # maakt hij de letter ervoor lang, dan rekt het hokje pas uit als je dat hoort
 	bord.zet_letter(i, "goud")
 	Geluid.speel("letter_" + l)
 	sluit_vlak()
 	await bord_klein(false)                                  # eerst weer groot: dan zie je wie er iets zegt
-	await klank("klank_" + l)
+	if not op_plek() or bord == null or not zegt: return
+	if i > 0 and bord._w["letters"][i - 1]["vorm"] in ["begin", "midden"]:      # wie ervoor staat pakt zijn hand
+		bord.hup(i - 1)
+		Geluid.speel("hand_klik", -8.0)
+	await bordwerk().tekens().zegt_nu(i)
 
 # --- A3: rondlopen en bewaren (kern/regie/reis.gd, wachten.gd, haven.gd, slot.gd) ---
 
@@ -1268,7 +1301,7 @@ func schrijf_een_van(letters: Array, hulp := "hoofd", waar := "lucht", erbij: Ar
 func strooi(punten: Array, toren := false, landt := Callable()) -> void: await bordwerk().strooi(punten, toren, landt)
 func toon_eigen_bord(naam: String) -> void: bordwerk().toon_eigen(naam)
 func eigen_bord(naam: String, waar: String) -> void: bordwerk().hang_eigen_op(naam, waar)
-func toeter(letter: String, lang := false, klinker := "streepje") -> void: bordwerk().toeter(letter, lang, klinker)
+func toeter(letter: String, lang := false, klinker := "streepje", plaats: Array = []) -> void: bordwerk().toeter(letter, lang, klinker, plaats)
 func toeter_pfff() -> void: await bordwerk().toeter_pfff()
 func toeter_streepje(hulp: String, erbij: Array = []) -> bool: return await bordwerk().toeter_streepje(hulp, erbij)
 func toeter_vrij() -> void: await bordwerk().toeter_vrij()
@@ -1277,5 +1310,19 @@ func toeter_in_beeld() -> Control: return bordwerk().toeter_in_beeld()
 
 # --- v2: schrijven en borden (kern/regie/bordwerk.gd) ---
 func toeter_lang(hulp := "", erbij: Array = []) -> bool: return await bordwerk().toeter_lang(hulp, erbij)
-func glas_thee() -> void: bordwerk().glas_thee()
+var naambord := Naambord.new(self)      ## een dier dat een letter is, en het bordje met zijn naam
+func naamdier(ding: String, woord: String, zin: String) -> void: naambord.dier(ding, woord, zin)
+func naambordje(woord: String, ding: String) -> void: await naambord.toon(woord, ding)
+func teken_landt(i: int, v: TekenVlak = null) -> void: await bordwerk().tekens().landt(i, v)
+func teken_stelt_zich_voor(i: int) -> void: await bordwerk().tekens().teken_stelt_zich_voor(i)
+## Een letter op het bord pakt de letter erna; het kind veegt van de een naar de ander (kern/regie/handen.gd).
+var _handen: Handen
+func handen() -> Handen:
+	if _handen == null: _handen = Handen.new(self)
+	return _handen
+func geeft_hand(i: int, v: TekenVlak = null) -> void: await handen().geeft(i, v)
+func zakt_in_het_woord(letter: String, i: int, zin: String) -> void: await handen().zakt_erin(letter, i, zin)
+func alif_maakt_lang(i: int) -> void: await bordwerk().tekens().alif_maakt_lang(i)
+func zeg_met_licht(zin: String, op: Variant, i: int) -> void: await bordwerk().tekens().zeg_met_licht(zin, op, i)
+func toeter_doet_voor(zakt := false) -> void: await bordwerk().tekens().toeter_doet_voor(zakt)
 func wek_op(waar: String, nummers: Array) -> void: await bordwerk().wek_op(waar, nummers)

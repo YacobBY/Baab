@@ -113,7 +113,7 @@ func test_hints() -> void:
 	oor = "goed"
 	var h := await _begin(0)
 	await _met_de_bewaarde(h)
-	for q: Array in [["roepen", "uitgang:tuinhuis", ["hint_groene_muur", "groet:zusjes:hajjaa", "hint_loop_het_paadje_in"], "hint_groene_muur"], ["ding", "punt", ["hint_omhoog", "hint_schuine_punt"], "er_steekt_iets_uit"],
+	for q: Array in [["roepen", "uitgang:tuinhuis", ["hint_groene_muur", "groet:zusjes:hajjaa", "hint_loop_het_paadje_in"], "hint_groene_muur"], ["ding", "dana", ["hint_naar_de_zee", "hint_bij_de_dolfijn"], "er_springt_iets_uit_zee"],
 			["klimop", "huisbord", ["hint_het_ding_weet_het", "hint_tik_op_het_ding"], "het_ding_weet_het"], ["billen", "deurtje", ["hint_bij_het_deurtje"], "trek_hem_los"],
 			["plop", "dier:noera", ["hint_bij_het_deurtje", "hint_gele_strik"], "noera_waar_is_onze_koffer"], ["ramen", "dier:noera", ["hint_noera_weet_het", "hint_tik_op_de_gele_strik"], "noera_mag_mijn_naam"],
 			["noeraa", "yarabord", ["hint_omhoog", "hint_tik_op_de_blauwe_strik"], "yara_en_mijn_naam"]]:

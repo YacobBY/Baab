@@ -20,7 +20,6 @@ const SCHUIF_S := 0.45                 ## s: zo lang duurt het schuiven
 const RIJ := 7                         ## kunstpixels van nerf tot nerf ...
 const TEGEL := 420                     ## ... en zo breed is het hout voor het zich herhaalt
 const PLANK := 92                      ## zo hoog is een plank
-const RAND_THEE := 3.0                 ## kunstpixels: zo ver blijft een glas thee van de bovenrand
 const KRUL_HOOG := 0.6                 ## zo'n deel van het bord wordt de oe-krul hoog als het kind hem schrijft ...
 const KRUL_GROOT := 4.0                ## ... maar nooit groter dan dit, in eenheden per letterhonderdste
 const KRUL_KOP := 0.07                 ## en zoveel van de letter eronder blijft in beeld, in delen van de lettermaat: zo zie je waar hij hoort
@@ -71,7 +70,9 @@ func _deel(i: int, erboven := false) -> Rect2:
 func _alles() -> Rect2:
 	var r := _s.kader()
 	for t: String in erbij:
-		var s := Schrift.van(Schrift.klank(str(letter(0)["wie"]), aantal() > 1, t))
+		var w := Schrift.klank(str(letter(0)["wie"]), aantal() > 1, t)
+		var s := Streken.van_woord(w) if _s is Streken else null      # met dezelfde letters als die er staan: dan verspringt er niets als het teken wisselt
+		if s == null: s = Schrift.van(w)
 		r = r.merge(Rect2(s.vlak_streepje(0).position + _s.nul(0) - s.nul(0), s.vlak_streepje(0).size))
 	return r
 
@@ -94,8 +95,7 @@ func _kijkplek(nu: Vector2) -> Vector2:
 	var b := (size / PX).floor()
 	var r := _deel(_naar, _erboven)
 	var alles := _alles()
-	if toon_pijl and _naar == 0: alles.size.x += 52.0 / _maat      # rechts van het woord moet ook de groene pijl nog passen ...
-	if drinkt_thee(_letters.size() - 1): alles = alles.grow_individual(26.0 / _maat, 0.0, 0.0, 0.0)      # ... en links een glas thee
+	if toon_pijl and _naar == 0: alles.size.x += 52.0 / _maat      # rechts van het woord moet ook de groene pijl nog passen
 	var uit := Vector2.ZERO
 	for as_: int in [0, 1]:
 		if alles.size[as_] * _maat <= b[as_] - 2.0 * RUIM: uit[as_] = b[as_] * 0.5 - alles.get_center()[as_] * _maat      # alles past: dan ligt het in het midden
@@ -179,6 +179,20 @@ func lig_stil() -> void: if schuift: kijk_naar(_naar, _erboven, true, _mag_dicht
 ## De krul staat er: het bord gaat weer terug, en dan ligt hij op zijn plek boven de letter.
 func ga_terug() -> void: if _dicht_doel.z > 1.0: kijk_naar(_naar, true, false, false)
 
+func _px() -> float: return PX * _dicht_doel.z * 0.8           # hier zijn de letters dikker, met een rond eind: het gat is wat breder
+func _naar_rechts() -> float: return 0.3
+
+## Hier zijn de letters streken met ronde einden, en zijn arm dus ook: hij groeit uit de letter, met dezelfde glans.
+func _teken_arm(n: Node2D, i: int, deel: String) -> void: if not _s is Streken: super(n, i, deel)
+func _teken_ronde_arm(n: Node2D) -> void:
+	if not _s is Streken: return
+	var voet := _zet_neer(n, _open)
+	var a := _arm(_open)
+	var dik := Streken.straal(_maat)
+	var van := Vector2(a.position.x - _schuif(_open) + dik * 1.6, a.get_center().y) - voet
+	var lijn_ := PackedVector2Array()
+	for k in 9: lijn_.append(van + Vector2(-(_reikt() + dik * 0.6) * k / 8.0, sin(_t * 8.0) * _zwaai(dik * 1.4) * (k / 8.0) ** 2))
+	LetterWissel.streep(n, [lijn_], dik, TekenLicht.GOUD)
 func schaal() -> float: return _maat * PX / Schrift.HONDERD * _dicht_doel.z
 
 ## Van kunstpixels vanaf het begin van het woord naar eenheden op dit bord, als het stilligt.
@@ -203,8 +217,6 @@ func aantal() -> int: return _letters.size()
 func heeft_streepje(i: int) -> bool: return _s.nul_streepje(i) != Vector2.INF
 ## Welk klinkerteken hoort er bij letter i: "streepje", "krul", "istreepje" of "".
 func klinker(i: int) -> String: return Schrift.klinker(_w, i)
-## Houdt deze letter nooit iemand links vast? Dan heeft hij daar een glas thee.
-func drinkt_thee(i: int) -> bool: return not Schrijver.bron().has(str(_w["letters"][i]["wie"]) + "_begin")
 ## Waar letter i ligt als het bord stilligt, in eenheden op dit bord.
 func vlak_van(i: int) -> Rect2:
 	var r := _s.vlak(i)
@@ -264,6 +276,10 @@ func _stijl(i: int) -> String:
 ## Zijn alle letters goud, dan geeft het gewone bord licht. Hier niet: dat kost van zo dichtbij veel, en het gewone bord hangt erboven.
 func _is_goud(_ls: Array) -> bool: return false
 
+## En om dezelfde reden gloeit er geen letter: hij wordt groter, en wat er niet klinkt wordt stiller.
+func _mag_gloeien() -> bool: return false
+func _groei_teken() -> float: return 1.12                    # het is al groot, en er is boven niet veel plaats
+
 ## Met een krul boven zijn kop zou een letter tegen de bovenrand springen: dan springt hij maar zo hoog als er plaats is.
 func _springt_zo_hoog(i: int) -> float:
 	if klinker(i) != "krul" or _letters[i].stand != "goud": return 1.0
@@ -277,27 +293,3 @@ func _teken_pijl(n: Node2D) -> void:
 	if not toon_pijl: return
 	_pijl.position = Vector2(_nul.x + 12.0, _nul.y - 46.0)
 	super(n)
-
-## Schuift het bord op naar de volgende letter, dan valt de kop van Alif er boven uit. Zijn glas houdt hij dan wat lager: zo blijft dat heel in beeld.
-func _glas_plek(i: int) -> Vector2:
-	var k := ["groot", i, _maat, woord]
-	if not _thee_waar.has(k): _thee_waar[k] = _hoger_als_het_moet(i, _naast_de_kop(i) - _nul + Vector2(-15.0, 2.0), Vector2(GLAS[0].length(), GLAS.size()) * 2.0)
-	return (_nul + _thee_waar[k]).max(Vector2(-INF, RAND_THEE))
-
-## Van zo dichtbij is een glas thee twee keer zo groot. Tussen de dubbele stippen worden de schuine kanten weer glad gemaakt.
-static var _groot_glas: Array = []
-func _teken_thee(n: Node2D, i: int) -> void:
-	if _groot_glas.is_empty():
-		var k := func(y: int, x: int) -> String: return GLAS[clampi(y, 0, GLAS.size() - 1)][clampi(x, 0, GLAS[0].length() - 1)]
-		for y in GLAS.size():
-			var rij := ["", ""]
-			for x in GLAS[y].length():
-				var p: String = k.call(y, x)
-				var a: String = k.call(y - 1, x)
-				var b: String = k.call(y, x + 1)
-				var c: String = k.call(y, x - 1)
-				var d: String = k.call(y + 1, x)
-				rij[0] += (a if c == a and c != d and a != b else p) + (b if a == b and a != c and b != d else p)
-				rij[1] += (c if d == c and d != b and c != a else p) + (d if b == d and b != a and d != c else p)
-			_groot_glas.append_array(rij)
-	_teken_glas(n, _groot_glas, _glas_plek(i), _thee[i])

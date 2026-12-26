@@ -31,7 +31,7 @@ func _speel_af(f: Callable, elke := Callable(), schrijft := true) -> Variant:
 	if not uit[1]: _komt_niet("het eind")
 	return uit[0]
 
-const FORNUIS := {"hulp": ["gleuf", "gleuf", "pijlen"], "zinnen": [["noen_smal"], ["noen_geeft_een_hand"], ["alif_geen_hand", "hij_morst_niet_graag"]]}
+const FORNUIS := {"hulp": ["gleuf", "gleuf", "pijlen"], "zinnen": [["noen_smal"], ["noen_geeft_een_hand"], ["alif_geen_hand"]]}
 
 func test_een_heel_bord() -> void:
 	await _toneel()
@@ -46,21 +46,24 @@ func test_een_heel_bord() -> void:
 	gelijk([r.bord.scale, r.bord.stand()["standen"], r.vlak], [Vector2.ONE, ["goud", "goud", "goud"], null], "en dan staat er een heel woord")
 	print("      een heel bord: %.1f tellen" % (tijd - begon))
 	waar(tijd - begon < 40.0, "een kind dat vlot schrijft is zo klaar: %.1f tellen" % (tijd - begon))      # het zijn er rond de 21, en op een heel drukke computer een paar meer
-	for z: String in ["noen_smal", "klank_noen", "noen_geeft_een_hand", "klank_alif", "alif_geen_hand", "klank_raa"]: waar(z in zinnen, z + " klinkt: %s" % [zinnen])
-	waar(zinnen.find("klank_noen") < zinnen.find("noen_geeft_een_hand") and zinnen.find("klank_alif") < zinnen.find("alif_geen_hand"), "eerst zegt de letter wie hij is, dan komt de volgende")
+	for z: String in ["noen_smal", "klank_noen", "stuk_na", "noen_geeft_een_hand", "stuk_naa", "alif_geen_hand", "klank_raa"]: waar(z in zinnen, z + " klinkt: %s" % [zinnen])
+	waar(zinnen.find("klank_noen") < zinnen.find("stuk_na") and zinnen.find("stuk_na") < zinnen.find("noen_geeft_een_hand") and zinnen.find("stuk_naa") < zinnen.find("alif_geen_hand"), "eerst n, met zijn streepje na, en dan komt de volgende")
 	await _eind()
 
 ## Schreef het kind een letter, dan zegt het bord wat er staat, en klinkt het wijsje van die letter. Dat begint een tiende tel later: de eerste klank is zacht, en was er anders niet te horen.
 func test_de_eerste_klank_is_te_horen() -> void:
 	await _toneel()
 	var toen := {}
-	var hoor := func(naam: String, _db: float) -> void: if not toen.has(naam): toen[naam] = tijd
+	var stem := [0.0]
+	var hoor := func(naam: String, _db: float) -> void:
+		if naam.begins_with("stem/"): stem[0] = tijd
+		elif not toen.has(naam): toen[naam] = tijd - stem[0]
 	Geluid.begint.connect(hoor)
 	await _speel_af(r.schrijf_bord.bind("naar", {"hulp": FORNUIS["hulp"]}))      # zonder zinnen: anders wacht de klank tot Stip is uitgepraat
 	Geluid.begint.disconnect(hoor)
 	for wie: String in ["alif", "raa"]:
-		var na: float = toen.get("letter_" + wie, INF) - toen.get("stem/ar/klank_" + wie, 0.0)
-		waar(na > 0.05 and na < 0.45, "%s: zijn wijsje begint %.2f s na zijn klank" % [wie, na])
+		var na: float = toen.get("letter_" + wie, INF)
+		waar(na > 0.05 and na < 0.45, "%s: zijn wijsje begint %.2f s na wat het bord dan zegt" % [wie, na])
 	await _eind()
 
 ## Doet het kind niets, dan zegt het vak na zes tellen zijn letter, en later zegt Stip haar zin nog eens. De regie zelf bemoeit zich er niet mee.

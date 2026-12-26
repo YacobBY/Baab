@@ -52,14 +52,14 @@ func _weg_en_terug() -> Regie:
 
 ## Het verhaal wacht op een tik, en het kind gaat weg. Terug zegt Stip waar het verhaal was, en een tik is weer genoeg.
 func test_weg_bij_een_tik() -> void:
-	for q: Array in [["ding", "punt", "er_steekt_iets_uit"], ["klimop", "huisbord", "het_ding_weet_het"], ["billen", "deurtje", "trek_hem_los"], ["plop", "dier:noera", "noera_waar_is_onze_koffer"], ["ramen", "dier:noera", "noera_mag_mijn_naam"],
+	for q: Array in [["ding", "dana", "er_springt_iets_uit_zee"], ["klimop", "huisbord", "het_ding_weet_het"], ["billen", "deurtje", "trek_hem_los"], ["plop", "dier:noera", "noera_waar_is_onze_koffer"], ["ramen", "dier:noera", "noera_mag_mijn_naam"],
 			["noeraa", "yarabord", "yara_en_mijn_naam"]]:
 		var r := await _na(q[0])
 		if await _wacht_op(q[1]) and await _uitgepraat():
 			r = await _weg_en_terug()
 			await _wacht(func() -> bool: return q[2] in zinnen, "%s: Stip zegt waar het verhaal was" % q[1])
 			await _tikt(q[1])
-			await _wacht(func() -> bool: return r.is_af({"punt": "punt", "huisbord": "fluistert", "deurtje": "plop"}.get(q[1], "koffer" if q[0] == "plop" else "naam")) or r._wacht["soort"] != "", "en het verhaal gaat verder")
+			await _wacht(func() -> bool: return r.is_af({"dana": "punt", "huisbord": "fluistert", "deurtje": "plop"}.get(q[1], "koffer" if q[0] == "plop" else "naam")) or r._wacht["soort"] != "", "en het verhaal gaat verder")
 		await _eind()
 
 ## Twee planten zijn wakker, en het kind gaat weg. Terug roept het alleen de andere twee nog.

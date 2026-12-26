@@ -46,10 +46,10 @@ func test_bij_de_pet() -> void:
 func test_bij_het_bankje_en_in_het_vlak() -> void:
 	_met_microfoon("goed")
 	var r := await _na("wekken", RECHTOP)
-	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "Yara jojoot")
-	await _draai("Yara jojoot")
-	_te_tikken("dier:yara", "gedraaid")
-	await _tikt("dier:yara")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "yasmin", "Yasmin zwemt")
+	await _draai("Yasmin zwemt")
+	_te_tikken("ding:yasmin", "gedraaid")
+	await _tikt("yasmin")
 	if await _wacht(func() -> bool: return r._wacht == {"soort": "schrijf", "wat": "jaa"} and r.vlak != null, "het tekenvlak"):
 		var v := r.vlak
 		await _draai("het kind Jaa schrijft")
@@ -61,7 +61,7 @@ func test_bij_het_bankje_en_in_het_vlak() -> void:
 func test_terwijl_jaa_in_de_lucht_hangt() -> void:
 	_met_microfoon("goed")
 	var r := await _na("wekken", HOGER)
-	if await _tikt("dier:yara") and await _wacht(func() -> bool: return r._spreekt == "yara_maar_hoe_heet_je", "Ja, maar hoe heet je?"):
+	if await _tikt("yasmin") and await _wacht(func() -> bool: return r._spreekt == "yara_maar_hoe_heet_je", "Ja, maar hoe heet je?"):
 		await _draai("Jaa in de lucht hangt", TELEFOON)
 		if is_instance_valid(r.figuur) and r.vlak == null:
 			var top: float = r.wereld.op_scherm(r.figuur.position).y + r.figuur.ruimte().position.y

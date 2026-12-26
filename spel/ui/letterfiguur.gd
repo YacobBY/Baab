@@ -126,11 +126,7 @@ func _reken_uit() -> void:
 			var p := Schrijver.verdeel(l, maxi(2, ceili(Schrijver.lengte(l))))
 			for q in p: _stip(stukjes, q)
 			if lijn.is_empty(): lijn = p
-		var kop := roundi(_dik * 1.4)
-		while kop < mini(_dik * 3, lijn.size() - 1) and _raakt(lijn[kop]): kop += 1      # zijn ogen zitten niet voor een lichtje
-		var plek: Array = [kop, kop + roundi(_dik * 2.3)] if not KOP.has(teken) else KOP[teken].map(func(d: float) -> int: return roundi(lijn.size() * d))
-		_kop = lijn[mini(plek[0], lijn.size() - 1)]
-		_mond = lijn[mini(plek[1], lijn.size() - 1)]
+		_zet_gezicht(teken, lijn)
 	else:
 		var s := Schrift.letter(letter)
 		var maat := roundi(hoog * 1.7 / PX)
@@ -154,6 +150,14 @@ func _reken_uit() -> void:
 			_dicht = BitMap.new()
 			_dicht.create_from_image_alpha(b[0], 0.5)
 	_platen["gloed"] = ImageTexture.create_from_image(Schrift.gloed(stukjes, ruim))
+
+## Waar zijn ogen en zijn mond komen, langs deze lijn met op elke kunstpixel een punt.
+func _zet_gezicht(teken: String, lijn: PackedVector2Array) -> void:
+	var kop := roundi(_dik * 1.4)
+	while kop < mini(_dik * 3, lijn.size() - 1) and _raakt(lijn[kop]): kop += 1      # zijn ogen zitten niet voor een lichtje
+	var plek: Array = [kop, kop + roundi(_dik * 2.3)] if not KOP.has(teken) else KOP[teken].map(func(d: float) -> int: return roundi(lijn.size() * d))
+	_kop = lijn[mini(plek[0], lijn.size() - 1)]
+	_mond = lijn[mini(plek[1], lijn.size() - 1)]
 
 func _raakt(kop: Vector2) -> bool:
 	for p in _punten: if absf(p.x - kop.x) < _dik * 3 + 5 and absf(p.y - kop.y) < _dik * 2 + 5: return true

@@ -84,6 +84,7 @@ func test_lam_alif() -> void:
 
 func test_alles_past() -> void:
 	for id: String in Woorden.bron()["woorden"]: for maat: Vector2 in MATEN: for hoe: String in ["hokjes", "regel", "geen"]:
+		if Woorden.woord(id).has("naam"): continue              # die hangt nooit op een houten bord, alleen op zijn eigen bordje: test_naambordje.gd
 		_bord(id, [], maat)
 		_b.ondertitel = hoe
 		var wat := "%s op %s, %s" % [id, maat, hoe]

@@ -28,7 +28,7 @@ func test_van_begin_tot_eind() -> void:
 		k.van(r_, tijd)
 		if r_._spreekt == "yara_onze_koffer" and r_.wereld._zoom.z > 1.6: naar_zee[0] = true
 		if r_._stap == "deur" and r_._wacht["soort"] == "tik": bij_de_deur.assign(["speler", "maatje"].map(func(id: String) -> Vector2: return r_.wereld.dier(id).voet()))
-		sprong[1] = r_._stap == "toeter" and r_._spreekt != "boe_kort" and (sprong[1] or r_._wacht["soort"] == "schrijf")
+		sprong[1] = r_._stap == "toeter" and r_._spreekt != "krul_is_de_oe" and (sprong[1] or r_._wacht["soort"] == "schrijf")
 		_vaart(1.0 if sprong[1] else SNEL)
 		if r_._spreekt == "stuk_boe": sprong[0] = maxf(sprong[0], r_.paneel.hoofd._op)
 		if Zwerfproef.te_veel_dieren(_dieren(r_)): samen[str(_dieren(r_))] = true

@@ -67,7 +67,7 @@ func test_elke_letter_ligt_op_zijn_plek() -> void:
 		v.free()
 	ruim_op()
 
-## Wie zijn buur vasthoudt heeft een gleuf die daar tegenaan loopt; een theedrinker niet.
+## Wie zijn buur vasthoudt heeft een gleuf die daar tegenaan loopt; wie geen hand geeft niet.
 func test_een_hand_naar_de_buur() -> void:
 	await hoofd()
 	for q: Array in [["naar", 0, true], ["naar", 1, false], ["ranaa", 0, false], ["ranaa", 1, true], ["baab", 0, true]]:
@@ -213,21 +213,6 @@ func test_het_bord_schuift() -> void:
 	v._op()
 	gelijk(_zei, ["romp"], "en die streek telt gewoon")
 	v.free()
-	ruim_op()
-
-## Alif houdt zijn glas thee naast zijn kop. Schuift het bord op naar de volgende letter, dan is dat glas nog helemaal te zien: Stip zegt juist dan dat hij niet graag morst.
-func test_het_glas_thee_blijft_heel() -> void:
-	await hoofd()
-	for maat: Vector2 in MATEN:
-		var v := _vlak("naar", ["goud", "goud", "dof"], {}, maat)
-		v.bord.geef_thee(1)
-		v.vraag_letter(2, "pijlen")
-		var b: Vector2 = (v.bord.size / PixelVak.PX).floor()
-		var glas := Rect2(v.bord._glas_plek(1), Vector2(Bord.GLAS[0].length(), Bord.GLAS.size()) * 2.0)
-		var raa: Rect2 = v.bord.vlak_van(2)
-		waar(Rect2(Vector2.ZERO, b).encloses(glas), "%s: het glas van Alif staat op het bord: %s op %s" % [maat, glas, b])
-		waar(not glas.intersects(Rect2(raa.position / PixelVak.PX, raa.size / PixelVak.PX)), "%s: en niet voor Raa: %s, %s" % [maat, glas, raa])
-		v.free()
 	ruim_op()
 
 ## De tablet draait midden in een letter: het bord ligt opnieuw, en wat het kind al schreef staat nog op zijn plek.

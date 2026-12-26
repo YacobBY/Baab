@@ -38,7 +38,7 @@ func test_alles_is_er() -> void:
 	for naam: String in Geluid.OOK: waar(Geluid.bestaat(naam), "andere naam " + naam)
 	var gevraagd := "tik tinkel plop zwiep glinster ster blaadjes hint vondst tas_in plons plonsje meeuw klop krak deur trippel hoeven stap_steen stap_hout touw blad glans stof poef giechel brom letter_alif letter_baa letter_noen letter_raa lichtje_vlieg lichtje_land lichtje_op poort_open poort_dicht bootje_vaart bootje_aan doek deur_titel film_nacht film_uit film_vlucht film_ochtend einde"
 	gevraagd += " toeter_pfff toeter_kort toeter_lang ketel_rammel ketel_fluit ketel_vol fontein_spuit lucifer vuur_aan roets luik_open luik_dicht kast_open wapper snurk blub slurf kwast_streek papier thee_schenk roepbord_dreun lantaarn lichtjes_sliert deur_schuur poort_toe hap gaap"
-	gevraagd += " letter_taa letter_waaw letter_daal letter_jaa veeg druppel groeit gieten splasj klimop_valt plop_los jojo klep vuur_uit glazen koe kikker"
+	gevraagd += " letter_taa letter_waaw letter_daal letter_jaa veeg druppel groeit gieten splasj klimop_valt plop_los jojo klep vuur_uit glazen koe kikker eend_kwak"
 	for naam in gevraagd.split(" "): waar(Geluid.bestaat(naam), naam)
 	for naam in "zee plein binnen dak nacht heuvel tuin vuurtje".split(" "): waar(Geluid._laag.ronden.has(naam), "de laag " + naam)
 	for naam: String in Geluid._laag.ronden: waar(ResourceLoader.exists("res://geluid/sfeer/%s.ogg" % naam), "het bestand van de laag " + naam)

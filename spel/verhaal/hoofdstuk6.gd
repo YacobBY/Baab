@@ -490,7 +490,6 @@ func _tak() -> void:
 	r.zoom("")
 	if (await r.schrijf(WAAW, "los", "gleuf", ["eerst_zijn_dikke_kop"])).is_empty(): return
 	r.hoor("letter_waaw")
-	r.glas_thee()
 	await r.zeg(["waaw_is_thuis", "roep_zijn_naam"])
 	await r.meeroepen(WAAW)
 	await r.thuis(WAAW)
@@ -517,17 +516,18 @@ func _toeter() -> void:
 	await _zeg("rana_alleen_maar_pfff")
 	if r.gestopt: return
 	var van: Vector2 = r.wereld.ding_px("kleintje")
+	await r.klank("klank_baa")                               # zonder teken zegt hij alleen "b". Dan komt het teken
+	if r.gestopt: return
 	r.toon_ding("kleintje", false)
 	await r.kleintje(van, r.toeter_in_beeld(), true)
 	_schrikt_van_boe()
 	if not await r.toeter_streepje("gleuf", ["kleintje_krult_zich_op"]): return
-	await r.zeg("boe_kort")
+	if r.toeter_in_beeld() != null: await r.zeg_met_licht("krul_is_de_oe", r.toeter_in_beeld().vlak.bord, 0)
 	if not await r.toeter_lang(): return
 	await _zeg("rana_net_een_koe")
 	r.hoor("koe")                                            # ver weg zegt er een iets terug
-	await r.pauze(1.2)
-	await r.klank("stuk_oeoe")
-	await r.zeg("waaw_maakt_lang")
+	await r.pauze(1.0)
+	if r.toeter_in_beeld() != null: await r.zeg_met_licht("waaw_maakt_lang", r.toeter_in_beeld().vlak.bord, 0)
 	r.toeter_weg()
 	if r.gestopt: return
 	r.beeld("kleintje", "kleintje#0")

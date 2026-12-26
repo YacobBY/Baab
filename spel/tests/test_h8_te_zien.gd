@@ -41,15 +41,15 @@ func _gezichten(r: Regie, waar_: String, erbij: Array) -> void:
 
 func _rustig(r: Regie) -> bool: return r._spreekt == "" and _staat_stil(r) and absf(r.wereld._zoom.x - r.wereld._zoom.z) < 0.01
 
-## De punt steekt uit de klimop, ook op een tablet: daar moet het kind op tikken. En de letter die eruit komt is helemaal te zien.
-func test_de_punt_en_daal() -> void:
+## Dana springt uit zee, ook op een tablet: daar moet het kind op tikken. En de letter die van haar rug komt is helemaal te zien.
+func test_dana_en_daal() -> void:
 	for maat in MATEN:
 		var r := await _na("ding", maat)
-		if await _wacht_op("punt") and await _wacht(_rustig.bind(r), "iedereen staat stil"):
-			_in_beeld(r, Rect2(163, 153, 44, 52), "%s: de punt" % maat)
+		if await _wacht_op("dana") and await _wacht(_rustig.bind(r), "iedereen staat stil"):
+			_in_beeld(r, Rect2(92, 134, 38, 32), "%s: de zee waar ze springt" % maat)
 			await _wacht(func() -> bool: return r.wereld._zoom.x == 1.0, "en het beeld is weer gewoon")
 			_gezichten(r, "%s, voor het ding" % maat, r.wereld.dieren().keys())
-			await _tikt("punt")
+			await _tikt("dana")
 			await _wacht(func() -> bool: return r._spreekt == "hij_heet_daal", "hij heet Daal")
 			await _s(0.6)
 			var f := r.figuur

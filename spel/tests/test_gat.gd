@@ -57,21 +57,6 @@ func test_je_ziet_waar_het_gat_tussen_zit() -> void:
 			waar(r.vlak.bord.schaal() * 100.0 > 100.0, "%s: Alif is groot genoeg: %.0f" % [maat, r.vlak.bord.schaal() * 100.0])
 		await _weg()
 
-## Wie de volgende geen hand geeft krijgt een glas thee. Dat staat naast zijn eigen kop, en niet links van de plaats die het gat had.
-func test_het_glas_staat_naast_zijn_kop() -> void:
-	for teken: String in ["alif_eind", "waaw_eind"]:
-		var r := await _nacht()
-		var uit := _start(r.vul_het_gat.bind("noer", 1, HOE))
-		if await _tot(func() -> bool: return _mag(r.vlak), "het vlak"):
-			var b: Array = [r.vlak.bord]
-			var waar_ := [INF]
-			_streek(r.vlak, teken)
-			await _tot(func() -> bool:
-				if is_instance_valid(b[0]) and b[0]._thee.has(1): waar_[0] = b[0]._glas_plek(1).x - b[0]._nul.x - Streken.van_woord(Woorden.woord(b[0].woord)).letters[1]["vlak"].position.x * b[0]._maat
-				return uit[1], "het glas")
-			waar(absf(waar_[0]) < 45.0, "%s: zo ver van zijn letter staat het: %.0f kunstpixels" % [teken, waar_[0]])
-		await _weg()
-
 ## De twee plaatjes hangen boven het tekenvlak, groot genoeg om op te tikken, en nergens overheen. Een tik, en het fluistert zijn woord.
 func test_de_plaatjes_fluisteren() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(390, 844), Vector2i(480, 640), Vector2i(768, 1024)]:

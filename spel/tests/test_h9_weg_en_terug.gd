@@ -31,11 +31,11 @@ func test_terwijl_het_bankje_glijdt() -> void:
 		gelijk(_ding(r, "bankje"), "bankje", "nu staat het er")
 	await _eind()
 
-func test_met_de_grote_hand() -> void:
+func test_met_de_grote_eend() -> void:
 	_met_microfoon("goed")
-	var r := await _weg_en_terug("wekken", func(r_: Regie) -> bool: return not _losse(r_, "yara/hand").is_empty(), "haar hand vult het beeld")
+	var r := await _weg_en_terug("wekken", func(r_: Regie) -> bool: return not _losse(r_, "yasmin/groot").is_empty(), "Yasmin vult het beeld")
 	if r != null:
-		gelijk([r._stap, _losse(r, "yara/hand").size(), r.wereld.dier("yara").houding, r.wereld.dier("nabil").plaat, _ding(r, "bankje")], ["hand", 0, "jojo", "nabil@pakje", "bankje"], "Yara jojoot op het bankje, en Nabil heeft zijn pakje nog")
+		gelijk([r._stap, _losse(r, "yasmin/groot").size(), _ding(r, "yasmin"), r.wereld.dier("nabil").plaat, _ding(r, "bankje")], ["hand", 0, "yasmin#jojos", "nabil@pakje", "bankje"], "Yasmin zwemt weer klein rond met de jojo's, en Nabil heeft zijn pakje nog")
 		waar(await _tot("wijzer"), "en het gaat verder")
 	await _eind()
 

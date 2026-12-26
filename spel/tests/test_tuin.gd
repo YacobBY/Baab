@@ -363,7 +363,7 @@ func test_dorst_en_water() -> void:
 	var bessen := _pixels("moerbeiboom", "moerbeiboom#vol").values().filter(func(k: Color) -> bool: return k.b > k.g * 1.4 and k.get_luminance() < 0.35).size()
 	waar(bessen > 150, "en hij hangt vol donkere bessen (%d)" % bessen)
 
-## Het paadje in de klimop: naast de boom en zijn bord te zien, met de schuine punt erachter.
+## Het paadje in de klimop: naast de boom en zijn bord te zien, met de nok van het tuinhuis erachter.
 func test_paadje() -> void:
 	var dicht := _pixels("klimop", "klimop#dicht")
 	var open := _pixels("klimop", "klimop#paadje")
@@ -377,18 +377,11 @@ func test_paadje() -> void:
 	waar(gat > 900 and vrij > gat * 0.8, "je ziet het paadje: %d van de %d pixels staat er niets voor" % [vrij, gat])
 	var u: Array = Platen.plek("tuin")["uitgangen"][1]["vlak"]
 	waar(Rect2(u[0], u[1], u[2], u[3]).grow(3.0).encloses(Rect2(50, 206, 28, 46)), "en daar tik je om erin te lopen: %s" % [u])
-	# wat er omhoog steekt is een balk van licht hout met de vorm van Daal: in hoofdstukje 8 staat diezelfde balk groot voor je
-	var hout: Array = open.keys().filter(func(p: Vector2i) -> bool: return Rect2i(54, 200, 24, 26).has_point(p) and open[p].r > 0.9 and open[p].b < 0.72)
-	waar(hout.size() > 40 and not hout.any(func(p: Vector2i) -> bool: return ervoor.has(p)), "de schuine punt is te zien (%d pixels licht hout)" % hout.size())
-	if hout.is_empty(): return
-	var om := Rect2(Vector2(hout[0]), Vector2.ONE)
-	for p: Vector2i in hout: om = om.merge(Rect2(Vector2(p), Vector2.ONE))
-	om = om.grow(-1.6)
-	var daal: PackedVector2Array = Schrijver.romp("daal_los")[0]
-	var kader := Schrijver.kader([daal])
-	for q in daal:
-		var plek := om.position + (q - kader.position) / kader.size * om.size
-		waar(hout.any(func(p: Vector2i) -> bool: return (Vector2(p) + Vector2(0.5, 0.5)).distance_to(plek) < 1.7), "en heeft de vorm van Daal: bij %s ligt hout" % plek)
+	# wat er omhoog steekt is de nok van een gewoon dak: links en rechts evenveel hout. In hoofdstukje 8 staat diezelfde nok groot voor je
+	var hout: Array = open.keys().filter(func(p: Vector2i) -> bool: return Rect2i(54, 200, 24, 26).has_point(p) and open[p].r > 0.8 and open[p].b < 0.72 and open[p].r > open[p].g + 0.1)
+	waar(hout.size() > 30 and not hout.any(func(p: Vector2i) -> bool: return ervoor.has(p)), "de nok is te zien (%d pixels hout)" % hout.size())
+	var links := hout.filter(func(p: Vector2i) -> bool: return p.x < 64).size()
+	waar(absi(hout.size() - 2 * links) <= hout.size() * 0.3, "en hij is recht: %d van de %d pixels links" % [links, hout.size()])
 
 ## De lucht boven het beeld sluit aan op rij 0, en daar houdt niets op: geen wolk, geen tak.
 func test_lucht_erboven() -> void:

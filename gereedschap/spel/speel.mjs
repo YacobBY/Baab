@@ -93,6 +93,7 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
         const rond = Object.entries(s.knoppen).filter(([n]) => n.includes(':') && n !== vind(s.knoppen, s.wat)).slice(0, 2).map(([n]) => raakpunt(s.knoppen, n));
         for (const p of [...rond, [breed * 0.5, breed * 1.1]]) { await spel.tik(p); if (await anders(1500)) return; }
       }
+      if (Object.keys(s.knoppen).some((n) => n.startsWith('plekjes:'))) { await wacht(500); return; }      // het kind speelt met de plekjes van een letter; die gaan na acht tellen vanzelf dicht
       const [knoppen, naam] = await ligtStil(s.wat);
       if (!naam) { await wacht(200); return; }                       // nog niet in beeld
       const [, , b, h] = knoppen[naam];
@@ -137,6 +138,17 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
       await spel.op();
       await wacht(150);
       if (!(await kijk()).knoppen.pen_van) await plaatje(`${s.v.stap} geschreven`);
+    },
+    /** Twee letters geven elkaar een hand: een veeg over de puntjes. Een kind dat zwijgt doet hier ook niets; dan gaat het na vier tellen vanzelf. */
+    async hand(s) {
+      if (zwijg || !s.knoppen.pen_van) { await wacht(100); return; }
+      const van = midden(s.knoppen.pen_van), naar = midden(s.knoppen.pen_naar);
+      if (mis && !eerst.has('hand')) { eerst.add('hand'); await spel.tik(van); await wacht(700); return; }      // een tik is geen veeg: zijn arm zwaait nog eens
+      await spel.neer(van);
+      for (const d of [0.3, 0.6, 1]) await spel.naar([van[0] + (naar[0] - van[0]) * d, van[1] + (naar[1] - van[1]) * d]);
+      await spel.op();
+      await plaatje(`${s.v.stap} hand`);
+      await anders(1000);
     },
     async roep(s) {
       const hoe = zwijg ? 'stil' : mis && !eerst.has(s.v.stap) ? 'stem' : 'goed';

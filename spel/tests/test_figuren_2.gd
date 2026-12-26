@@ -208,10 +208,10 @@ const LOS := ["rana/bed", "noera/bed", "yara/bed", "noera/raam", "yara/raam"]
 
 func test_losse_platen() -> void:
 	for n: String in LOS: for wat: String in ["#0", "#knipper", "#praat", "_praat#0", "_praat#1"]: waar(Platen.heeft("figuren", n + wat), n + wat)
-	for n: String in ["rana/bed#nat", "noera/bed#nat", "yara/bed#nat", "zusjes/raam#0", "zusjes/raam#knipper", "zusjes/raam#praat", "zusjes/raam#slaap", "zusjes/raam_praat#0", "zusjes/raam_praat#1", "zusjes/raam_slaap_praat#0", "zusjes/raam_slaap_praat#1", "yara/hand#0", "yara/hand#gloeit",
+	for n: String in ["rana/bed#nat", "noera/bed#nat", "yara/bed#nat", "zusjes/raam#0", "zusjes/raam#knipper", "zusjes/raam#praat", "zusjes/raam#slaap", "zusjes/raam_praat#0", "zusjes/raam_praat#1", "zusjes/raam_slaap_praat#0", "zusjes/raam_slaap_praat#1", "yasmin/groot#0", "yasmin/groot#gloeit",
 			"tuinman/kruiwagen#0", "tuinman/kruiwagen#1", "tuinman/kruiwagen#schrik", "tuinman/billen#0", "tuinman/billen#wiebel", "nabil/pet"]: waar(Platen.heeft("figuren", n), n)
 	for p: Array in [["noera/bed#0", "noera/bed#praat"], ["noera/bed#0", "noera/bed#nat"], ["yara/raam#0", "yara/raam#praat"], ["zusjes/raam#0", "zusjes/raam#praat"], ["zusjes/raam#slaap", "zusjes/raam_slaap_praat#0"], ["zusjes/raam#0", "zusjes/raam#slaap"],
-			["tuinman/kruiwagen#0", "tuinman/kruiwagen#1"], ["tuinman/billen#0", "tuinman/billen#wiebel"], ["yara/hand#0", "yara/hand#gloeit"]]:
+			["tuinman/kruiwagen#0", "tuinman/kruiwagen#1"], ["tuinman/billen#0", "tuinman/billen#wiebel"], ["yasmin/groot#0", "yasmin/groot#gloeit"]]:
 		waar(_plaat("figuren2", p[0]).get_data() != _plaat("figuren2", p[1]).get_data(), "%s en %s verschillen" % p)
 
 ## Hoe groot ze zijn, vanaf het punt waar ze hangen: [links, boven, rechts, onder].
@@ -232,23 +232,23 @@ func test_drie_koppen() -> void:
 		var img := _plaat("figuren2", n)
 		for q: Array in [["rood", _rood], ["geel", _geel], ["blauw", _blauw]]: waar(_tel(img, q[1]) >= 22, "%s: de strik is er in het %s: %d" % [n, q[0], _tel(img, q[1])])
 
-## Jaa past over de hand van Yara: overal waar het kind schrijft is haar hand of haar arm, en zijn twee lichtjes liggen op de jojo's.
-func test_jaa_past_over_de_hand() -> void:
-	var bij: Dictionary = _lees("figuren2")[1]["hand"]["yara/hand"]
+## Jaa past over Yasmin: overal waar het kind schrijft is haar snavel, haar kop, haar hals of haar buik (en geen water), en zijn twee lichtjes liggen op de jojo's.
+func test_jaa_past_over_yasmin() -> void:
+	var bij: Dictionary = _lees("figuren2")[1]["eend"]["yasmin/groot"]
 	var vak := Rect2(bij["vak"][0], bij["vak"][1], bij["vak"][2], bij["vak"][3])
 	var f := LetterFiguur.maak("jaa", 110.0)
 	waar(absf(f.vlak().size.x / f.vlak().size.y - vak.size.x / vak.size.y) < 0.03, "het vak heeft de vorm van de letter: %s en %s" % [f.vlak().size, vak.size])
 	var om := Rect2(f._om)
 	var s: float = 110.0 / 102.0 / PixelVak.PX
-	for n: String in ["yara/hand#0", "yara/hand#gloeit"]:
+	for n: String in ["yasmin/groot#0", "yasmin/groot#gloeit"]:
 		var img := _plaat("figuren2", n)
 		var hoek := Vector2(_vak("figuren2", n).position)
 		var kleur := func(p: Vector2) -> Color:                    # p in kunstpixels van de letter
 			var z := Vector2i((vak.position + (p - om.position) / om.size * vak.size - hoek).floor())
 			return img.get_pixelv(z) if Rect2i(Vector2i.ZERO, img.get_size()).has_point(z) else Color(0, 0, 0, 0)
 		var lijn := Schrijver.romp("jaa_los")[0]
-		var raak := Array(lijn).filter(func(u: Vector2) -> bool: return kleur.call(u * s).a > 0.95).size()
-		waar(float(raak) / lijn.size() > 0.98, "%s: de letter ligt op haar hand (%d van %d punten)" % [n, raak, lijn.size()])
+		var raak := Array(lijn).filter(func(u: Vector2) -> bool: return kleur.call(u * s).a > 0.95 and (kleur.call(u * s).h < 0.2 or kleur.call(u * s).v < 0.4 or kleur.call(u * s).s < 0.15)).size()
+		waar(float(raak) / lijn.size() > 0.98, "%s: de letter ligt op haar (%d van %d punten)" % [n, raak, lijn.size()])
 		gelijk(f._punten.size(), 2, "twee lichtjes")
 		for p: Vector2 in f._punten:
 			for d: Vector2 in [Vector2.ZERO, Vector2(4, 0), Vector2(-4, 0), Vector2(0, 4), Vector2(0, -4)]:

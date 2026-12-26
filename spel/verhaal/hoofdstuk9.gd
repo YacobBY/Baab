@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## Hoofdstukje 9: De naam van Yara (docs/VERHAAL-2.md, hoofdstukje 4). Jaa, het i-streepje, en drie borden. Elke taak hieronder is een stap daaruit, en na elke taak kan een kind stoppen.
-## Het speelt bij het tuinhuis, laat in de middag. Zeven keer wacht het verhaal op een tik (de pet, drie keer Yara, de slurf van Nabil, de brievenbus, het pakje): dan mag het kind ook
+## Het speelt bij het tuinhuis, laat in de middag. Zeven keer wacht het verhaal op een tik (de pet, twee keer Yara, Yasmin de eend, de slurf van Nabil, de brievenbus, het pakje): dan mag het kind ook
 ## rondkijken, op de toeter spelen, of de tuin in.
 
+const Dana := preload("res://verhaal/dana.gd")
 const Avondzon := preload("res://plekken/tuinhuis/avondzon.gd")
 const LAAT := 0.4                      ## zo laat is het: 0 = dag, 1 = de zon raakt de zee
 const BOTEN := {"noen": 4, "raa": 5, "alif": 6, "baa": 7}      ## de bootjes van verhaal 1, en waar ze in de haven liggen
@@ -13,7 +14,7 @@ const NABIL := "nabil_naast"
 ## Staplekken die er bij het tuinhuis alleen in dit hoofdstukje bij komen (zoals in plek.json: [x, z, kijkt, hoogte, diep]). Nabil naast jullie; de zusjes op het bankje, met ruimte voor Yara's jojo's
 ## ertussen; Stip op de leuning daarvan; en waar ze staat als ze Yara aanwijst.
 const STAAN := {"nabil_naast": [6.0, 16.5, 0], "noera_zit": [16.0, 2.0, 0, 6.0, 4], "yara_zit": [27.25, -9.25, 3, 6.0, 4], "leuning": [19.75, -5.75, 0, 15.0, 4],
-	"stip_yara": [21.75, 13.25, 0], "stip_yara_gras": [6.25, 27.75, 0], "stip_cadeau": [21.75, 13.25, 0]}
+	"stip_yara": [21.75, 13.25, 0], "stip_yara_gras": [6.25, 27.75, 0], "stip_cadeau": [21.75, 13.25, 0], "stip_yasmin": [33.75, 2.25, 0], "stip_plas": [33.75, 2.25, 0]}
 const EERST := {"speler": Vector2(181, 315), "maatje": Vector2(105, 312)}      ## maar eerst staan jullie midden voor het huis (kunstpixels): dan is het muurtje vrij, en zie je de pet
 const BIJ_DE_PAAL := {"speler": Vector2(62, 300), "maatje": Vector2(28, 302)}      ## en bij het roepen vlak bij de paal: dan past de grote letter van je tas onder jullie voeten
 ## Van dichtbij: [keer, x in het midden, de onderste rij die je ziet]. Eerst op een telefoon, dan op een tablet: daar passen er minder rijen op.
@@ -34,8 +35,8 @@ const PET := [-18.0, 66.0]             ## kunstpixels: van buiten beeld loopt hi
 const PET_KIJKT := 21.0                ## ... en hier blijft hij staan. Hij denkt dat niemand hem ziet, achter die dunne paal
 const PET_LAAG := 250.0                ## voor de haag, en achter het huis en het muurtje
 const PET_VLUG := 36.0                 ## kunstpixels per s
-const SCHOOT := Vector2(185, 308)      ## bij de zusjes op schoot: daar landt het pakje ...
-const CADEAU := Vector2(185, 322)      ## ... en daar staat het dan, en straks de lantaarn: tussen hen in, zodat er geen kop achter zit
+const SCHOOT := Vector2(185, 311)      ## bij de zusjes op schoot: daar landt het pakje ...
+const CADEAU := Vector2(185, 325)      ## ... en daar staat het dan, voor de plas, en straks de lantaarn: tussen hen in, zodat er geen kop achter zit
 const SCHOORSTEEN := Vector2(233, 172)
 const NEUS := Vector2(6, -15)          ## daar zit de neus van Stip, vanaf haar voet, als ze naar rechts omhoogkijkt
 
@@ -55,6 +56,9 @@ func speel(regie: Regie) -> void:
 	for d: Dictionary in Platen.plek("tuinhuis")["dingen"]: if d["id"] == "cadeau":
 		var hier := Platen.van_plek(Platen.plek("tuinhuis"), CADEAU)
 		d.merge({"x": hier.x, "z": hier.y}, true)
+	for d: Dictionary in Platen.plek("tuinhuis")["dingen"]: if d["id"] == "yasmin":
+		var plas := Platen.van_plek(Platen.plek("tuinhuis"), YASMIN)      # in hoofdstukje 10 slaapt ze ergens anders
+		d.merge({"x": plas.x, "z": plas.y, "vlak": [YASMIN.x - 18.0, YASMIN.y - 27.0, 36, 34], "plaat": "niets", "beeld": ["niets"], "avond": "niets"}, true)
 	r.sluit("heuvel", "nog_niet_klaar")
 	if r.van_voren():
 		for q: Array in [["klimop", ""], ["punt", ""], ["huis", "huis#nat"], ["huisbord", "huisbord#licht"], ["noerabord", "noerabord#licht"], ["deurtje", "deurtje#dicht"], ["luiken", "luiken#open"],
@@ -66,7 +70,7 @@ func speel(regie: Regie) -> void:
 		r.taak("post", "tuinhuis", "tik:muurtje", _post).na("nat").zegt("wie_staat_daar").anders_vanzelf(),
 		r.taak("nabil", "tuinhuis", ["dier:yara", "tik:yarabord"], _nabil).na("post").zegt("nabil_waar_woont_yara").anders_vanzelf(),
 		r.taak("wekken", "tuinhuis", "vanzelf", _wekken).na("nabil"),
-		r.taak("hand", "tuinhuis", "dier:yara", _hand, ["hint_bij_de_zusjes", "hint_bij_yaras_hand"]).na("wekken").zegt("wie_heeft_twee_onder"),
+		r.taak("hand", "tuinhuis", ["tik:yasmin", "tik:plas", "dier:yara"], _hand, ["hint_bij_de_zusjes", "hint_bij_de_eend"]).na("wekken").zegt("wie_heeft_twee_onder"),
 		r.taak("jaa", "tuinhuis", "vanzelf", _jaa).na("hand"),
 		r.taak("wijzer", "tuinhuis", "vanzelf", _wijzer).na("jaa"),
 		r.taak("yara", "tuinhuis", ["dier:yara", "tik:yarabord"], _yara, ["hint_yara_weet_het", "hint_tik_op_de_blauwe_strik"]).na("wijzer").zegt("nu_yaras_naam").gloeit(),
@@ -98,6 +102,7 @@ func _tuinhuis() -> void:
 		r.reis.haven.binnen["tuinhuis/" + l] = {"nr": BOTEN[l], "lading": "leeg"}
 		r.zet_bootje(l, "leeg", BOTEN[l], false)
 	r.grapjes = {"huis": _druppel, "huisbord": _leest_voor.bind("huisbord", "daar"), "noerabord": _leest_voor.bind("noerabord", "noeraa")}
+	Dana.is_er(r, Dana.HAVEN)                                # een tik op de zee
 	if r.is_af("yara"): r.grapjes["yarabord"] = _leest_voor.bind("yarabord", "jaaraa")
 	else: r.grapjes["yarabord"] = _bromt.bind("yarabord")
 	if r.is_af("wijzer"): r.grapjes["wegwijzer"] = _wiebelt_en_leest
@@ -107,6 +112,7 @@ func _tuinhuis() -> void:
 	if r.is_af("baried"): r.geen_grapje("brievenbus")
 	if r.is_af("nabil"): r.grapjes["bankje"] = _stip_op_het_bankje
 	if r.is_af("toeter"): r.grapjes["toeter"] = _op_de_toeter
+	_zet_yasmin()
 	var water := Dakwater.new()
 	water.z_index = r.wereld.laag(Vector2(135, 253))         # voor het huis, en achter wat eraan hangt
 	r.wereld.toneel().add_child(water)
@@ -124,8 +130,7 @@ func _tuinhuis() -> void:
 	elif r.is_af("wijzer") and not r.is_af("yara"): waar = BIJ_YARA
 	elif r.is_af("wekken") and not r.is_af("hand"):
 		waar = BANKJE
-		r.houding("yara", "jojo")
-		_jojo_gloeit()
+		_jojos_gloeien()
 	elif r.is_af("post") and not r.is_af("nabil"): waar = BEZOEK
 	if waar.is_empty() or str(r.wereld.gegevens.get("van", "")) != "": return      # wie uit de tuin komt ziet het hele huis
 	_even_dichtbij(waar)
@@ -138,7 +143,7 @@ func _zet_ze_neer() -> void:
 	if str(w.gegevens.get("van", "")) != "": _op_je_plek.call_deferred()      # uit de tuin: dan lopen jullie erheen
 	else: for wie: String in HIER: w.dier(wie).zet_neer(_plek_van(wie))
 	w.sta_bij("muurtje", Platen.van_plek(w.plek, EERST["speler"]))
-	for ding: String in ["wegwijzer", "brievenbus", "yarabord", "bankje", "cadeau"]: w.sta_bij(ding, w.staplek(HIER["speler"]))
+	for ding: String in ["wegwijzer", "brievenbus", "yarabord", "bankje", "cadeau", "yasmin", "plas"]: w.sta_bij(ding, w.staplek(HIER["speler"]))
 	var bij := {}
 	for waar: String in ["noera_huis", "yara_huis", "nabil", "nabil_naast", "noera_zit", "yara_zit"]: bij[waar] = [w.staplek(HIER["speler"]).x, w.staplek(HIER["speler"]).y]
 	w.plek["bij"] = w.plek.get("bij", {}).merged(bij, true)
@@ -247,9 +252,9 @@ func _leg_beeld() -> void:
 	if not r.op_plek(): return
 	if not _dicht_op.is_empty() and r.wereld._zoom.z > 1.0: _dichtbij(_dicht_op)
 	if not r._stap in ["hand", "jaa"]: return
-	_hang_hoger()                                            # Jaa, of haar hand, hangt zo hoog als er plaats is: ook dat is nu anders
-	for hand: Node2D in r.wereld.toneel().find_children("*", "Sprite2D", true, false).filter(func(n: Node) -> bool: return n is Kijkgat.Stuk and str(n.naam).begins_with("yara/hand")): hand.position = _punt(r.kade["hand"]["wie"])
-	if is_instance_valid(r.figuur) and r.figuur.letter == "jaa": r.figuur.position = _punt(r.kade["hand"]["letter"])
+	_hang_hoger()                                            # Jaa, of Yasmin, hangt zo hoog als er plaats is: ook dat is nu anders
+	for eend: Node2D in r.wereld.toneel().find_children("*", "Sprite2D", true, false).filter(func(n: Node) -> bool: return n is Kijkgat.Stuk and str(n.naam).begins_with("yasmin/groot")): eend.position = _punt(r.kade["eend"]["wie"])
+	if is_instance_valid(r.figuur) and r.figuur.letter == "jaa": r.figuur.position = _punt(r.kade["eend"]["letter"])
 
 ## Het doek is nog dicht: dan hoeft het beeld er niet naartoe te gaan.
 func _meteen_dichtbij() -> void:
@@ -508,69 +513,163 @@ func _blijf_bij_de_paal() -> void:
 ## Waar letter i van een bord in de plek staat, in kunstpixels.
 func _op_het_bord(waar: String, i: int) -> Vector2: return r._opschriften[waar].midden(i) if is_instance_valid(r._opschriften.get(waar)) else Vector2.ZERO
 
-## Ze zucht, en jojoot, met twee jojo's onder haar hand. Ze gloeien: tik maar.
+## Yara zucht, en jojoot, boven de plas. Plop, plop: weg zijn haar jojo's. En dan komt daar Yasmin boven, met aan elke poot een jojo. Ze gloeien onder water: tik maar.
 func _yara_zucht() -> void:
 	if r.gestopt: return
 	_kijk_naar("yara")
 	_wie("yara").draai(3)
 	r.houding("yara", "jojo")
 	_even_dichtbij(BANKJE)
-	_jojo_gloeit()
-	await r.pauze(0.6)                                       # eerst hoor je ze, dan pas vraagt Stip iets
+	r.hoor("jojo", -8.0)
+	await r.pauze(1.0)
+	if r.gestopt or _wie("yara") == null: return
+	r.houding("yara", "zit")
+	_wie("yara").doe("schrik", 700)
+	await r.samen([_jojo_valt.bind(-3.0, 0.0), _jojo_valt.bind(4.0, 0.22)])
+	if r.gestopt: return
+	_kijk(YASMIN)
+	await r.pauze(0.45)
+	await _yasmin_vist_ze_op()
+	if r.gestopt: return
+	_jojos_gloeien()
 	await r.zeg("wie_heeft_twee_onder")
 
-const JOJO := Vector2(-22, -8)         ## zo ver van haar voeten hangen ze
-func _jojo_gloeit() -> void:
+# ------------------------------------------------------------------ Yasmin, de eend, in haar plas
+
+const YASMIN := Vector2(166, 314)      ## hier zwemt ze, op de waterlijn (plek.gd). Rechts van haar komt straks het pakje
+const PLONS := 22.0                    ## zoveel verder naar rechts vallen de jojo's in het water: daar duikt ze
+const JOJO := Vector2(-22, -8)         ## zo ver van Yara's voeten hangen ze
+
+## De plas is er het hele hoofdstukje. Yasmin komt pas als de jojo's erin vallen, en daarna woont ze er. Ook bij een kind dat hier al eerder was, toen er nog geen eend was.
+func _zet_yasmin() -> void:
+	r.beeld("plas", "plas#0")
+	if r.is_af("jaa"): _yasmin_zwemt()
+	else:
+		r.geen_grapje("yasmin")
+		r.beeld("yasmin", "yasmin#jojos" if r.is_af("wekken") and not r.is_af("hand") else "")
+
+## Zo zwemt ze rond: klein, en het kind mag op haar tikken. Dan trappelt ze (dat doet de plek), en Stip zegt haar naam. Nog een tik, en haar naam hangt naast haar, als het kind al die letters kent.
+func _yasmin_zwemt() -> void:
+	r.wereld.gegevens.get("zinnen", {}).erase("yasmin")
+	r.beeld("yasmin", "yasmin#zwemt", true)
+	r.naamdier("tuinhuis/yasmin", "jaasamien", "yasmin_naam")
+	_zwemt_rond()
+
+## Af en toe een baantje: naar de andere kant van de plas, en weer terug. Staat het pakje ervoor, dan blijft ze waar ze is.
+func _zwemt_rond() -> void:
+	var w := r.wereld
+	while r.op_plek() and w == r.wereld:
+		await r.pauze(5.0)
+		if not r.op_plek() or w != r.wereld or Hoofd.rust or not r.wachten.wacht_nu or r.is_af("bus"): continue
+		for q: Array in [[0.0, PLONS], [PLONS, 0.0]]: if not await _zwemt_naar(q[0], q[1], 1.6): break
+
+## Ze zwemt van hier naar daar, zoveel kunstpixels vanaf haar plaats, en kijkt waar ze heen gaat. false = er kwam iets tussen: dan is ze weer op haar plaats.
+func _zwemt_naar(van: float, naar: float, s: float) -> bool:
+	var w := r.wereld
+	var d: Dictionary = w.ding("yasmin")
+	var t := 0.0
+	while t < s:
+		if not r.op_plek() or w != r.wereld: return false
+		if d["bezig"] or d.get("weg", false): break
+		d["s"].scale.x = -1.0 if naar < van else 1.0
+		w.schuif_op(d, Vector2(lerpf(van, naar, smoothstep(0.0, s, t)), 0.0))
+		t += r.get_process_delta_time()
+		await r.get_tree().process_frame
+	if not r.op_plek() or w != r.wereld: return false
+	if t >= s and naar != 0.0: return true
+	d["s"].scale.x = 1.0
+	if not d["bezig"]: w.schuif_op(d)
+	return t >= s
+
+## Een jojo valt in de plas: plop, en er loopt een kring over het water.
+func _jojo_valt(opzij: float, na: float) -> void:
+	await r.pauze(na)
+	if r.gestopt or _wie("yara") == null: return
+	var van: Vector2 = _wie("yara").voet() + JOJO + Vector2(opzij, 0)
+	var tot := YASMIN + Vector2(PLONS + opzij, 0)
+	await _vliegt(Platen.ding("tuinhuis", "yasmin#jojo"), 0.3, func(los: Sprite2D, d: float) -> void: los.position = van.lerp(tot, d * d).round())
+	if r.gestopt: return
+	r.hoor("plop", -3.0)
+	r.wereld.deeltjes().strooi("druppel", tot, 5, 6.0)
+	r.toon("plas", [{"beeld": "plas#1", "ms": 160}, {"beeld": "plas#2", "ms": 200}])
+
+## Eerst steekt alleen haar staartje boven water. Dan is ze er, met de jojo's, en ze zwemt ermee naar haar plaats.
+func _yasmin_vist_ze_op() -> void:
+	if r.gestopt: return
+	var w := r.wereld
+	var d: Dictionary = w.ding("yasmin")
+	if not Hoofd.rust:
+		r.beeld("yasmin", "yasmin#duikt")
+		w.schuif_op(d, Vector2(PLONS, 0))
+		r.hoor("druppel")
+		r.toon("plas", [{"beeld": "plas#1", "ms": 160}, {"beeld": "plas#2", "ms": 200}])
+		await r.pauze(0.8)
+		if r.gestopt or w != r.wereld: return
+	r.beeld("yasmin", "yasmin#jojos")
+	r.hoor("eend_kwak")
+	if Hoofd.rust: return
+	w.schuif_op(d, Vector2(PLONS, 0))
+	w.deeltjes().strooi("druppel", YASMIN + Vector2(PLONS, -8), 8, 9.0)
+	await r.pauze(0.35)
+	await _zwemt_naar(PLONS, 0.0, 1.2)
+
+## Haar jojo's gloeien onder water, en af en toe zegt ze "kwak": tik maar.
+func _jojos_gloeien() -> void:
 	var i := 0
-	while r.op_plek() and _wie("yara") != null and _wie("yara").houding == "jojo":
-		_glans(_wie("yara").voet() + JOJO, 5.0, 1)
-		if i % 3 == 0 and i < 12: r.hoor("jojo", -8.0)
+	var w := r.wereld
+	while r.op_plek() and w == r.wereld and w.ding("yasmin").get("naam", "") == "yasmin#jojos" and not w.ding("yasmin").get("weg", false):
+		_glans(w.ding("yasmin")["s"].position + Vector2(-3 if i % 2 == 0 else 4, 4), 2.0, 1)
+		if i in [6, 16, 30] and r._spreekt == "": r.hoor("eend_kwak", -8.0)
 		i += 1
 		await r.pauze(0.5)
 
 # ------------------------------------------------------------------ 3 en 4: Jaa
 
-const KLEIN := 0.2                     ## zo groot is haar hand echt: de jojo's van de grote plaat vallen dan op die van haarzelf
-const HAND_OP := 84.0                  ## kunstpixels: zoveel hoger hangt hij hoogstens dan in tuinhuis.json. Dan zijn de lichtjes van Jaa vrij van de borden ...
-const HAND_RUIM := 8.0                 ## ... als er boven hem nog zoveel over is; op een tablet is dat minder
-const WAAS := Color(0.20, 0.15, 0.33)  ## zo wordt de rest van het beeld achter haar hand (0.5), en nog een beetje achter Jaa (0.16): dan zie je waar het om gaat
-static var _hand_was := {}             ## zoals het in tuinhuis.json staat
+const KLEIN := 0.17                    ## zo groot is Yasmin echt: dan valt de grote plaat precies op de kleine
+const EEND_OP := 84.0                  ## kunstpixels: zoveel hoger hangt ze hoogstens dan in tuinhuis.json. Dan zijn de lichtjes van Jaa vrij van de borden ...
+const EEND_RUIM := 8.0                 ## ... als er boven hem nog zoveel over is; op een tablet is dat minder
+const WAAS := Color(0.20, 0.15, 0.33)  ## zo wordt de rest van het beeld achter haar (0.5), en nog een beetje achter Jaa (0.16): dan zie je waar het om gaat
+static var _eend_was := {}             ## zoals het in tuinhuis.json staat
 var _waas: ColorRect
 
-## Haar hand komt dichtbij, met de twee jojo's eronder, en wordt de letter. Hij begint bij haar, zo klein als hij is, en groeit tot hij het beeld vult: zo zie je van wie hij is.
+## Yasmin komt dichtbij, en wordt de letter. Ze groeit waar ze zwemt, tot ze het beeld vult: zo zie je wie het is. En je ziet ook wat er onder water zit: twee poten, en de twee jojo's.
 func _hand() -> void:
 	r.toeter_weg()
 	if r.gestopt: return
 	_op_je_plek()
 	_gewoon()
-	await _beeld_ligt()                                       # eerst het beeld, dan de hand: anders krimpt ze terwijl ze binnenkomt
+	await _beeld_ligt()                                       # eerst het beeld, dan zij: anders krimpt ze terwijl ze binnenkomt
 	if r.gestopt or _wie("yara") == null: return
 	_hang_hoger()
-	var p := _punt(r.kade["hand"]["wie"])
-	var van: Vector2 = _wie("yara").voet() + JOJO + Vector2(0, 3)
-	var hand := Kijkgat.los(r.wereld, "yara/hand#0", [p.x, p.y])
-	hand.z_index = 4040
+	var p := _punt(r.kade["eend"]["wie"])
+	var van := YASMIN + Vector2(0, 9)                        # de waterlijn van de grote plaat op die van de kleine
+	var eend := Kijkgat.los(r.wereld, "yasmin/groot#0", [p.x, p.y])
+	eend.z_index = 4040
+	r.beeld("yasmin", "")
 	r.houding("yara", "zit")
 	_kijk(p - Vector2(0, 70))
 	_zet_waas(0.5)
 	r.hoor("zwiep")
 	if not Hoofd.rust:
+		r.wereld.deeltjes().strooi("druppel", YASMIN, 10, 14.0)
 		var groei := func(d: float) -> void:
-			hand.scale = Vector2.ONE * lerpf(KLEIN, 1.0, d)
-			hand.position = Vector2(lerpf(van.x, p.x, d * d), lerpf(van.y, p.y, d)).round()      # eerst vooral groter: zo zie je nooit waar haar arm ophoudt
+			eend.scale = Vector2.ONE * lerpf(KLEIN, 1.0, d)
+			eend.position = Vector2(lerpf(van.x, p.x, d * d), lerpf(van.y, p.y, d)).round()      # eerst vooral groter
 		groei.call(0.0)
-		var t := hand.create_tween()
+		var t := eend.create_tween()
 		t.tween_method(groei, 0.0, 1.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		for y: float in [-9.0, 0.0, -6.0, 0.0]: t.tween_property(hand, "position:y", p.y + y, 0.15).set_trans(Tween.TRANS_SINE)      # hup, hup: zo jojoot ze
+		for y: float in [-9.0, 0.0, -6.0, 0.0]: t.tween_property(eend, "position:y", p.y + y, 0.15).set_trans(Tween.TRANS_SINE)      # hup, hup: zo dobbert ze
 		await r.pauze(0.8)
-		r.hoor("jojo")
-		await r.pauze(0.7)
-	if r.gestopt or not is_instance_valid(hand): return
+	if r.gestopt: return
+	r.hoor("eend_kwak")
+	await r.pauze(0.7)
+	await r.zeg("dat_is_yasmin")
+	if r.gestopt or not is_instance_valid(eend): return
 	r.hoor("lichtje_op")
-	hand.wissel("yara/hand#gloeit")
+	eend.wissel("yasmin/groot#gloeit")
 	await r.pauze(0.6)
 	if r.gestopt: return
-	_hand_gaat(hand)
+	_eend_gaat(eend)
 	await _jaa_verschijnt()
 	await r.zeg("yara_hoe_heet_jij")
 	await _zegt_zijn_naam()
@@ -588,14 +687,14 @@ func _hand() -> void:
 
 ## Zo hoog als er plaats is, met de letter en zijn lichtjes erbij.
 func _hang_hoger() -> void:
-	if _hand_was.is_empty(): _hand_was = r.kade["hand"].duplicate(true)
-	var q: Dictionary = _hand_was.duplicate(true)
+	if _eend_was.is_empty(): _eend_was = r.kade["eend"].duplicate(true)
+	var q: Dictionary = _eend_was.duplicate(true)
 	var jaa := LetterFiguur.maak("jaa", float(q["hoog"]))
-	var top := minf(q["wie"][1] + Platen.plaat("figuren", "yara/hand#0").schuif.y, q["letter"][1] + jaa.ruimte().position.y / r.wereld.maat())      # de bovenkant van haar hand, of de ogen van Jaa
+	var top := minf(q["wie"][1] + Platen.plaat("figuren", "yasmin/groot#0").schuif.y, q["letter"][1] + jaa.ruimte().position.y / r.wereld.maat())      # haar kuifje, of de ogen van Jaa
 	jaa.free()
-	var op := roundf(clampf(top - r.wereld.van_scherm(r.wereld.veilig().position).y - HAND_RUIM, 0.0, HAND_OP))
+	var op := roundf(clampf(top - r.wereld.van_scherm(r.wereld.veilig().position).y - EEND_RUIM, 0.0, EEND_OP))
 	for k: String in ["wie", "letter", "vak"]: q[k][1] -= op
-	r.kade["hand"] = q
+	r.kade["eend"] = q
 
 ## Achter iets groots wordt de rest van het beeld donkerder; 0 = weer gewoon.
 func _zet_waas(sterk: float) -> void:
@@ -617,34 +716,42 @@ func _zet_waas(sterk: float) -> void:
 	await r.pauze(0.45)
 	if is_instance_valid(hij): hij.queue_free()
 
-## Precies over haar hand, en dan komt hij los. Op een kleine tablet is er weinig plaats boven hem: daar stuitert hij minder hoog, anders springen zijn ogen uit beeld.
+## Precies over haar heen, en dan komt hij los. Op een kleine tablet is er weinig plaats boven hem: daar stuitert hij minder hoog, anders springen zijn ogen uit beeld.
 func _jaa_verschijnt() -> void:
 	_hang_hoger()
 	_zet_waas(0.16)
-	var hij := await r.verschijn("jaa", "hand", true)
+	var hij := await r.verschijn("jaa", "eend", true)
 	if hij != null and r.op_plek(): hij.vrij_boven = maxf(0.0, r.wereld.op_scherm(hij.position).y + hij.ruimte().position.y - r.wereld.veilig().position.y - 2.0)
 
 func _zegt_zijn_naam() -> void:
 	if r.figuur != null and is_instance_valid(r.figuur): r.figuur.doe("stuiter")
 	await r.klank("naam_jaa")
 
-## Hij komt los van de hand: dan is zij weg. Haar jojo's zijn nu zijn lichtjes.
-func _hand_gaat(hand: Kijkgat.Stuk) -> void:
+## Hij komt los van Yasmin: dan is zij weg. Haar jojo's zijn nu zijn lichtjes.
+func _eend_gaat(eend: Kijkgat.Stuk) -> void:
 	await r.pauze(0.8)
-	if not is_instance_valid(hand): return
-	if Hoofd.rust: return hand.queue_free()
-	var t := hand.create_tween()
-	t.tween_property(hand, "modulate:a", 0.0, 0.25)
-	t.tween_callback(hand.queue_free)
+	if not is_instance_valid(eend): return
+	if Hoofd.rust: return eend.queue_free()
+	var t := eend.create_tween()
+	t.tween_property(eend, "modulate:a", 0.0, 0.25)
+	t.tween_callback(eend.queue_free)
 
 func _jaa() -> void:
 	if r.figuur == null or not is_instance_valid(r.figuur): await _jaa_verschijnt()      # het kind ging weg, en komt hier terug
 	_zet_waas(0.0)
 	await r.naar_het_vlak()
-	if (await r.schrijf("jaa", "los", "gleuf", ["een_bocht_en_een_kom"], ["en_zijn_jojos"])).is_empty(): return
+	if (await r.schrijf("jaa", "los", "gleuf", ["kop_hals_buik"], ["en_zijn_jojos"])).is_empty(): return
 	await r.zeg("jaa_is_thuis")
 	await r.meeroepen("jaa")
 	await r.thuis("jaa")
+	if r.gestopt: return
+	_yasmin_zwemt()                                          # ze is er weer, zo klein als eerst, en Yara heeft haar jojo's terug
+	_kijk(YASMIN, "yara")
+	r.hoor("eend_kwak", -6.0)
+	r.houding("yara", "jojo")
+	r.hoor("jojo", -8.0)
+	await r.pauze(1.0)
+	r.houding("yara", "zit")
 	if r.gestopt: return
 	_dichtbij(PAAL)
 	_kijk(_bord("brievenbus"))
@@ -657,7 +764,7 @@ func _jaa() -> void:
 func _wijzer() -> void:
 	_gewoon()
 	await _beeld_ligt()                                       # eerst het beeld, dan het bord: haar plank kijkt waar iedereen staat
-	if not await r.stap_in_het_woord("jad", {"wie": ["tas", "er"], "zinnen": [["jaa_maakt_zich_smal"], ["jaa_geeft_daal_een_hand"]]}): return
+	if not await r.stap_in_het_woord("jad", {"wie": ["tas", "er"], "zinnen": [["jaa_maakt_zich_smal"], ["jaa_geeft_daal_een_hand"]], "hand": 0}): return
 	if await r.lees("jad", false) == "": return
 	await r.zeg("jad_een_hand")
 	if r.gestopt: return
@@ -710,7 +817,10 @@ func _yara() -> void:
 	_kijk_naar("yara")
 	await _beeld_ligt()                                       # eerst zie je haar, met haar naam erboven, en dan zegt ze het
 	await r.groet("yara", "anaa_jaaraa")
-	await _yara_is_blij()
+	await r.samen([_yara_is_blij, func() -> void:             # en in de plas springt er nog iemand op: "kwak!"
+		r.grapje("yasmin")
+		await r.pauze(0.15)
+		await r.zeg("yara_van_yara_en_yasmin")])
 	if r.gestopt: return
 	_dichtbij(NAAST_ELKAAR)
 	_kijk_naar("nabil")
@@ -734,24 +844,27 @@ func _toeter() -> void:
 	_op_je_plek()
 	_dichtbij(NAAST_ELKAAR)
 	_kijk_naar("nabil")
-	await r.zeg("nabil_waar_moet_het_in")
+	await r.samen([r.zeg.bind("nabil_waar_moet_het_in"), func() -> void:      # hij vraagt het nog, en het beeld gaat er al heen
+		await r.pauze(1.0)
+		if r.gestopt: return
+		_dichtbij(PAAL)
+		_kijk(_bord("brievenbus"))])
 	if r.gestopt: return
-	_dichtbij(PAAL)
-	_kijk(_bord("brievenbus"))
-	await r.pauze(0.5)
 	_glans(_op_het_bord("brievenbus", 1) + Vector2(0, 9), 4.0, 8)      # onder Raa is het nog leeg
-	await r.zeg("er_mist_nog_een_streepje")
+	await r.samen([r.zeg.bind("er_mist_nog_een_streepje"), func() -> void:      # de toeter komt al terwijl Stip het zegt: het kind keek net lang genoeg toe
+		await r.pauze(0.6)
+		if r.gestopt: return
+		_gewoon()
+		r.toeter("raa", false, "istreepje", ["streepje", "istreepje"])
+		await r.toeter_pfff()])
 	if r.gestopt: return
-	_gewoon()
-	r.toeter("raa", false, "istreepje")
-	await r.toeter_pfff()
+	await r.toeter_doet_voor(true)                           # "r" ... "a" ... "ra!" ... en het streepje zakt naar onder de letter
 	if not await r.toeter_streepje("gleuf", []): return
 	Geluid.toon("slurf", 7, -7.0)                            # en ergens achter de toeter antwoordt iemand, ook kort. Straks zie je wie
 	await r.pauze(0.45)
-	await r.zeg("boven_ra_onder_ri")
+	if r.toeter_in_beeld() != null: await r.zeg_met_licht("onder_is_het_de_i", r.toeter_in_beeld().vlak.bord, 0)
 	if not await r.toeter_lang("pijlen", ["nu_lang_jaa_erachter"]): return
-	await r.klank("stuk_ie")
-	await r.zeg("jaa_maakt_lang")
+	if r.toeter_in_beeld() != null: await r.zeg_met_licht("jaa_maakt_lang", r.toeter_in_beeld().vlak.bord, 0)
 	if r.gestopt: return
 	r.toeter_weg()
 	r.grapjes["toeter"] = _op_de_toeter
@@ -1193,7 +1306,7 @@ static func vooruit() -> Array[Callable]:
 		var b := Bootje.maak(l, huis["boot"])
 		b.wakker = true
 		bij.add_child(b))
-	uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak("jaa", float(huis["hand"]["hoog"]))))
+	uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak("jaa", float(huis["eend"]["hoog"]))))
 	uit.append(func(bij: Control) -> void:                   # Jaa in de gleuf
 		var v := TekenVlak.new()
 		v.size = Regie.maten(bij.size)["vlak"].size.round()
@@ -1201,17 +1314,17 @@ static func vooruit() -> Array[Callable]:
 		v.vraag("jaa", "los", "gleuf"))
 	uit.append(func(_bij: Control) -> void: for hoog: float in [110.0, 34.0, 17.0]: TekenVlak.plaat("jaa_los", hoog))
 	uit.append_array(load("res://kern/regie/tuinwerk.gd").vooruit(["stap:jad", "planten:noen,baa,taa,waaw"]))
-	uit.append_array(load("res://kern/regie/bordwerk.gd").vooruit(["jaaraa", "baried", "toeter:raa:istreepje"]))
+	uit.append_array(load("res://kern/regie/bordwerk.gd").vooruit(["jaaraa", "baried", "toeter:raa:istreepje:streepje"]))
 	uit.append(func(bij: Control) -> void: bij.add_child(LetterFiguur.maak("taa", 44.0, "begin")))
 	for w: String in ["jaaraa", "baried", "wajaaraa", "noer"]: uit.append(func(bij: Control) -> void:
 		var b := Bord.new()
 		b.size = Regie.maten(bij.size)["bord"]
 		bij.add_child(b)
 		b.zet(w, Woorden.woord(w)["letters"].map(func(_l: Dictionary) -> String: return "goud")))
-	for q: Array in [["figuren", "yara/hand#0"], ["figuren", "nabil/pet"], ["figuren", "noera/raam#0"], ["spul", "tas/pakje"], ["licht", "hand"], ["licht", "yara"], ["licht", "post"]]: uit.append(func(bij: Control) -> void:
+	for q: Array in [["figuren", "yasmin/groot#0"], ["figuren", "nabil/pet"], ["figuren", "noera/raam#0"], ["spul", "tas/pakje"], ["licht", "hand"], ["licht", "yara"], ["licht", "post"]]: uit.append(func(bij: Control) -> void:
 		var t := TextureRect.new()
 		t.texture = Platen.plaat(q[0], q[1]).tex
 		bij.add_child(t))
-	uit.append(func(_bij: Control) -> void: Geluid.haal_vast(["jojo", "klep", "druppel", "plof", "roets", "papier", "giechel"]))
+	uit.append(func(_bij: Control) -> void: Geluid.haal_vast(["jojo", "eend_kwak", "plop", "klep", "druppel", "plof", "roets", "papier", "giechel"]))
 	uit.append(func(_bij: Control) -> void: Geluid.haal_vast(["toeter_pfff", "toeter_kort", "toeter_lang", "slurf", "klop", "poef", "lichtje_op"]))
 	return uit

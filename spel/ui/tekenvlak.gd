@@ -1035,14 +1035,16 @@ func _gelukt() -> void:
 
 ## Nu ligt hij in het bord, en heeft hij de vorm van de letters daar. Hangt er een buur aan zijn hand, dan hupt die mee.
 func _in_het_bord() -> void:
-	bord.zet_letter(_i, "goud" if _streep or not bord.heeft_streepje(_i) else "kaal")
-	if _streep:
-		bord.hup(_i)
-		bord.ga_terug()                                      # kwam het dichterbij voor de krul: nu springt die op zijn plek
+	if not _streep: bord.zet_letter(_i, "goud" if not bord.heeft_streepje(_i) else "kaal")
+	else:
+		bord.zet_teken(_i)                                   # het ligt al waar het kind het schreef: het valt er niet nog eens op
+		bord.ga_terug()                                      # kwam het dichterbij voor de krul: nu gaat het met zijn letter mee naar achteren
 	_licht.hide()
 	for l in _lichtjes: l.queue_free()
 	_lichtjes.clear()
-	if not _streep and kwast.is_empty(): pakt_een_hand(_i)
+	if not _streep and kwast.is_empty() and not hand_straks: pakt_een_hand(_i)
+
+var hand_straks := false               ## het kind laat ze elkaar zo zelf een hand geven (kern/regie/handen.gd)
 
 ## Letter i ligt er net, en hij en zijn buren pakken elkaar vast.
 func pakt_een_hand(i: int) -> void:
@@ -1052,14 +1054,7 @@ func pakt_een_hand(i: int) -> void:
 		var p := bord.past(maxi(i, buur)) * Schrijver.romp("%s_%s" % [bord.letter(maxi(i, buur))["wie"], bord.letter(maxi(i, buur))["vorm"]])[0][0]
 		for k in 12: _sterren.spat(p + Vector2.from_angle(k / 12.0 * TAU) * 5.0, p)
 		bord.hup(buur)
-		Geluid.speel("klik", -6.0)
-
-## Waar iets van deze grootte links naast de kop van de letter staat, op het vlak: daar heeft een theedrinker zijn glas.
-func naast_de_letter(maat: Vector2) -> Vector2:
-	var top := Vector2(INF, INF)
-	for p in _punt: top.y = minf(top.y, p.y)
-	for p in _punt: if p.y < top.y + 26.0 * _schaal: top.x = minf(top.x, p.x)
-	return Vector2(maxf(top.x - _dik - 6.0 - maat.x * 0.5, maat.x * 0.5 + TekenGrond.DIK * PX + 4.0), top.y - _dik + maat.y * 0.5)
+		Geluid.speel("hand_klik", -8.0)
 
 ## Er vliegen sterren van de letter die er net staat naar een punt op het scherm.
 func stuur_sterren(naar: Vector2, s: float) -> void:

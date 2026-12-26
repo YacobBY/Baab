@@ -26,7 +26,7 @@ func test_klanken_zijn_die_van_de_woorden() -> void:
 	gelijk(klanken, ["stuk_ba", "stuk_baa", "stuk_daa", "stuk_ja", "stuk_jaa", "stuk_na", "stuk_naa", "stuk_noeoe", "stuk_ra", "stuk_raa", "stuk_rie", "stuk_toeoe", "stuk_wa"], "gezien")
 	gelijk(["ba", "baa", "na", "naa", "ra", "raa"].filter(func(k: String) -> bool: return not ResourceLoader.exists("res://stem/ar/stuk_%s.ogg" % k)), [], "van elke klank van verhaal 1 is er een stem")
 
-func test_een_theedrinker_houdt_alif_niet_vast() -> void:
+func test_raa_houdt_alif_niet_vast() -> void:
 	gelijk(Schrift.klank("raa", true)["letters"].map(func(l: Dictionary) -> String: return l["vorm"]), ["los", "los"], "Raa niet")
 	gelijk(Schrift.klank("noen", true)["letters"].map(func(l: Dictionary) -> String: return l["vorm"]), ["begin", "eind"], "Noen wel")
 

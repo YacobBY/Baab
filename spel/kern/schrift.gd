@@ -52,7 +52,7 @@ const LANG := {"streepje": ["alif", "aa", "aa", "klank_alif"], "krul": ["waaw", 
 
 ## Een letter met zijn klinkerteken, en met `lang` de letter erachter die daarbij hoort: wat de toeter zegt. Hetzelfde formaat als een woord uit kern/woorden.json.
 static func klank(letter_: String, lang := false, teken_ := "streepje") -> Dictionary:
-	var hand := lang and Schrijver.bron().has(letter_ + "_begin")      # een theedrinker houdt de volgende niet vast
+	var hand := lang and Schrijver.bron().has(letter_ + "_begin")      # Raa of Daal geeft de volgende geen hand
 	var l := Woorden.letter(letter_)
 	var kort := str(l["hokje"]) + str(KORT[teken_])
 	var teken := str(l["ar"]) + str(KLINKER[teken_]) + ("ـ" if hand else "")

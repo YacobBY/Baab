@@ -62,8 +62,6 @@ func vul_het_gat(woord: String, i: int, hoe := {}) -> String:
 	r.bord.zet_letter(i, "weg", true)
 	await b._landt(v, i, "goud")
 	r.hoor("letter_" + wie)
-	if is_instance_valid(v): v.glas_naast_zijn_kop(i)
-	b._geef_thee(i)
 	for k in kaal.size(): if kaal[k] == "kaal" and not r.gestopt and is_instance_valid(v):
 		r.bord.zet_letter(k, "goud")
 		await v.streepje_erbij(k)
@@ -81,15 +79,6 @@ class Gatvlak extends TekenVlak:
 	func _init() -> void:
 		super()
 		rustig = true
-
-	## In het gat heeft een letter meer plaats dan hij zelf groot is, en het bord hangt een glas thee links van die plaats. Hier rekent het uit waar dat is met de letter zelf, en onthoudt het.
-	func glas_naast_zijn_kop(i: int) -> void:
-		if bord == null: return
-		var hier: Dictionary = bord._s.letters[i]
-		var ruim: Rect2 = hier["vlak"]
-		hier["vlak"] = Streken.van_woord(Woorden.woord(bord.woord)).letters[i]["vlak"]
-		bord._glas_plek(i)
-		hier["vlak"] = ruim
 
 	func leg_gat(w: Dictionary, i: int) -> void: leg_bord(w, _open_gat(w, i), {"schrijft": [i], "letters": _ruim_genoeg(w, i, woorden)})
 
@@ -190,7 +179,6 @@ func _springt_erop(l: String, i: int) -> void:
 	if r.gestopt or r.bord == null or not is_instance_valid(r.bord): return
 	r.bord.zet_letter(i, "goud")
 	r.hoor("letter_" + l)
-	r.bordwerk()._geef_thee(i)
 
 # ------------------------------------------------------------------ vast klaarzetten
 

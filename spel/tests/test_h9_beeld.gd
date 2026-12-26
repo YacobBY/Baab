@@ -51,15 +51,15 @@ func test_de_letters_om_te_roepen() -> void:
 				return r.roep._groot != l, "hij wordt geroepen")
 		await _eind()
 
-## Yara zit op het bankje, en haar jojo's hangen vrij tussen haar en Noera in.
+## De jojo's vielen in de plas. Yasmin zwemt ermee rond: ze is helemaal te zien, met de jojo's, en er staat niemand voor.
 func test_de_jojos_zijn_te_zien() -> void:
 	for maat in MATEN:
 		var r := await _na("wekken", maat)
-		await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+		await _wacht(func() -> bool: return r._wacht["wat"] == "yasmin", "het verhaal wacht op Yasmin")
 		await _s(1.0)
-		var jojos := Rect2(r.wereld.dier("yara").voet() + Vector2(-28, -14), Vector2(12, 12))
+		var jojos: Rect2 = r.wereld.vlak_van("yasmin")
 		waar(_beeld_van(r).encloses(_op_scherm(r, jojos)), "%s: ze zijn in beeld" % maat)
-		for id: String in ["noera", "nabil", "speler", "maatje"]: waar(not r.wereld.dier(id).vlak().grow(-3.0).intersects(jojos), "%s: %s zit er niet voor" % [maat, id])
+		for id: String in ["noera", "nabil", "speler", "maatje"]: waar(r.wereld.dier(id).z_index < r.wereld.ding("yasmin")["s"].z_index or _erop(r, id, jojos) == 0, "%s: %s zit er niet voor" % [maat, id])
 		waar(_beeld_van(r).encloses(_op_scherm(r, r.wereld.dier("yara").vlak())), "%s: en Yara zelf ook, helemaal" % maat)
 		await _eind()
 
@@ -77,13 +77,13 @@ func test_nabil_loopt_voor_het_bankje_langs() -> void:
 		waar(hoogst[0] > r.wereld.ding_px("bankje").y, "zijn voeten bleven voor het bankje: hoogstens op rij %.0f, en het bankje staat op %.0f" % [hoogst[0], r.wereld.ding_px("bankje").y])
 	await _eind()
 
-## De hand is weg zodra Jaa loskomt: haar jojo's zijn dan zijn lichtjes.
-func test_de_hand_gaat_weg() -> void:
+## De grote eend is weg zodra Jaa loskomt: haar jojo's zijn dan zijn lichtjes.
+func test_de_grote_eend_gaat_weg() -> void:
 	_met_microfoon("goed")
 	var r := await _na("wekken")
-	if await _tikt("dier:yara") and await _wacht(func() -> bool: return not _losse(r, "yara/hand").is_empty(), "haar hand"):
+	if await _tikt("yasmin") and await _wacht(func() -> bool: return not _losse(r, "yasmin/groot").is_empty(), "Yasmin van dichtbij"):
 		await _wacht(func() -> bool: return r._spreekt == "yara_hoe_heet_jij", "Hoe heet jij?")
-		gelijk(_losse(r, "yara/hand").size(), 0, "de hand is weg")
+		gelijk(_losse(r, "yasmin/groot").size(), 0, "de grote eend is weg")
 		waar(r.figuur != null and r.figuur.letter == "jaa" and r.figuur.lichtjes, "en Jaa is er, met zijn lichtjes")
 	await _eind()
 
@@ -121,15 +121,15 @@ func test_de_druppel_valt_op_haar_neus() -> void:
 
 const SCRIPT := preload("res://verhaal/hoofdstuk9.gd")
 
-## Haar hand begint klein, bij Yara zelf, en vult dan het beeld. Daarna hangt Jaa in de lucht, helemaal in beeld, en op een telefoon liggen zijn lichtjes voor geen bord.
-func test_de_hand_komt_van_yara() -> void:
+## Yasmin begint klein, waar ze zwemt, en vult dan het beeld. Daarna hangt Jaa in de lucht, helemaal in beeld, en op een telefoon liggen zijn lichtjes voor geen bord.
+func test_ze_groeit_uit_de_plas() -> void:
 	for maat in MATEN:
 		_met_microfoon("goed")
 		var r := await _na("wekken", maat)
-		if await _tikt("dier:yara") and await _wacht(func() -> bool: return not _losse(r, "yara/hand").is_empty(), "%s: haar hand" % maat):
-			var hand: Kijkgat.Stuk = _losse(r, "yara/hand")[0]
-			waar(hand.scale.x < 0.6 and hand.position.distance_to(r.wereld.dier("yara").voet()) < 60.0, "%s: hij begint klein, bij Yara: %.2f keer, %.0f ver" % [maat, hand.scale.x, hand.position.distance_to(r.wereld.dier("yara").voet())])
-			await _wacht(func() -> bool: return is_instance_valid(hand) and hand.scale.x == 1.0, "%s: en wordt groot" % maat)
+		if await _tikt("yasmin") and await _wacht(func() -> bool: return not _losse(r, "yasmin/groot").is_empty(), "%s: Yasmin van dichtbij" % maat):
+			var eend: Kijkgat.Stuk = _losse(r, "yasmin/groot")[0]
+			waar(eend.scale.x < 0.6 and eend.position.distance_to(SCRIPT.YASMIN) < 60.0, "%s: ze begint klein, in de plas: %.2f keer, %.0f ver" % [maat, eend.scale.x, eend.position.distance_to(SCRIPT.YASMIN)])
+			await _wacht(func() -> bool: return is_instance_valid(eend) and eend.scale.x == 1.0, "%s: en wordt groot" % maat)
 			await _wacht(func() -> bool: return r._spreekt == "yara_hoe_heet_jij", "%s: Hoe heet jij?" % maat)
 			await _s(0.8)
 			var om := Rect2(r.wereld.op_scherm(r.figuur.position) + r.figuur.ruimte().position, r.figuur.ruimte().size)
@@ -213,7 +213,7 @@ func test_het_beeld_schiet_niet_door() -> void:
 
 ## Wijst Stip aan waar het kind op mag tikken, dan staat ze er niet voor, en voor niemands ogen. En zelf is ze ook te zien, niet achter het karretje.
 func test_stip_wijst_en_staat_er_niet_voor() -> void:
-	for q: Array in [["post", "dier:yara"], ["wekken", "dier:yara"], ["wijzer", "dier:yara"], ["kaartje", "cadeau"]]:
+	for q: Array in [["post", "dier:yara"], ["wekken", "yasmin"], ["wijzer", "dier:yara"], ["kaartje", "cadeau"]]:
 		var r := await _na(q[0])
 		await _wacht(func() -> bool: return r._wacht["wat"] == q[1], "na %s wacht het verhaal op %s" % q)
 		await _s(1.0)
@@ -227,7 +227,7 @@ func test_stip_wijst_en_staat_er_niet_voor() -> void:
 			var ogen := Stipproef._ogen(d)
 			var weg := ogen.filter(func(o: Vector2) -> bool: return Stipproef._dicht(m.lijf(), d.lijf().get_global_transform() * (d.lijf().offset + o + Vector2(0.5, 0.5)))).size()
 			waar(weg <= ogen.size() * 0.1, "na %s: Stip staat voor de ogen van %s (%d van %d)" % [q[0], id, weg, ogen.size()])
-		var doel: Rect2 = r.wereld.dier("yara").vlak() if q[1] == "dier:yara" else r.wereld.vlak_van("cadeau")
+		var doel: Rect2 = r.wereld.dier("yara").vlak() if q[1] == "dier:yara" else r.wereld.vlak_van(q[1])
 		waar(m.vlak().intersection(doel).get_area() < doel.get_area() * 0.35, "na %s: ze staat niet voor %s" % q)
 		waar(m.voet().x < 200.0, "na %s: ze staat vrij, op %s" % [q[0], m.voet()])
 		await _eind()

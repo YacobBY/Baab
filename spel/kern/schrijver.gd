@@ -63,12 +63,13 @@ const TAND_GOED := 0.22                ## een net tandje op een lijn past zo goe
 const TAND_LAAG := 0.15                ## lager dan dit deel van de breedte wordt het een lijn ...
 const TAND_HOOG := 0.65                ## ... en hoger een punt
 
-## Raa en Daal zijn met de hand bijna hetzelfde: allebei een bocht naar links. Daal heeft een hoek, met twee rechte benen; Raa is een boog.
+## Raa en Daal zijn met de hand bijna hetzelfde: allebei een bocht naar links. Waar begin, midden en eind liggen (vanaf het midden van de tekening, 1 = haar spreiding) zegt het meest: bij
+## Daal steekt de bocht ver naar rechts, en ligt het eind bijna onder het begin; Raa is een ruime boog die ver naar links weggaat. Zo zwaar telt dat:
 const TWEESTRIJD := ["raa_los", "daal_los"]
-const HOEK_BOL := 0.5                  ## zo zwaar telt hoe bol hij is (1 = twee rechte benen, 1,33 = een boog) ...
-const HOEK_WAAR := 0.63                ## ... en waar de hoek zit (0 = vooraan, 1 = achteraan) ...
-const HOEK_NUL := 0.93                 ## ... en hierop is het precies tussen de twee in
-const HOEK_MARGE := 0.03               ## zoveel minder voordeel heeft hier de letter die gevraagd werd
+const HOEK_BEGIN := Vector2(-0.1, 0.25) ## zijn begin ...
+const HOEK_MIDDEN := Vector2(0.47, 0.43) ## ... halverwege de streek ...
+const HOEK_EIND := Vector2(0.06, 0.16) ## ... en zijn eind ...
+const HOEK_NUL := 0.013                ## ... en dit komt erbij: op nul is het precies tussen de twee in
 
 ## Letters met een romp die verder niemand heeft. Kent het kind zo'n letter nog niet, dan ziet het oordeel hem ook niet (`negeer`): een Raa met een hoekje is dan gewoon een Raa.
 const EIGEN_ROMP := ["waaw", "daal", "jaa"]
@@ -108,7 +109,12 @@ static func bron() -> Dictionary:
 	if _bron.is_empty(): _bron = JSON.parse_string(FileAccess.get_file_as_string(BESTAND))["letters"]
 	return _bron
 
-static func tekens() -> Array: return bron().keys()
+## Alle vormen die een kind hier kan schrijven. Op zijn plekjes (ui/plekjes.gd) zijn er nog drie te zien; die vraagt verhaal 1 en 2 nergens, en dan tellen ze bij het herkennen ook niet mee.
+const ALLEEN_TE_ZIEN := ["baa_eind", "taa_eind", "noen_eind"]
+static var _tekens: Array = []
+static func tekens() -> Array:
+	if _tekens.is_empty(): _tekens = bron().keys().filter(func(t: String) -> bool: return not t in ALLEEN_TE_ZIEN)
+	return _tekens
 ## "baa" en "los" uit "baa_los", en "taa_dik" en "los" uit "taa_dik_los": de vorm staat achter het laatste streepje.
 static func letter(teken: String) -> String: return teken.left(teken.rfind("_")) if "_" in teken else teken
 static func vorm(teken: String) -> String: return teken.get_slice("_", teken.get_slice_count("_") - 1) if "_" in teken else ""
@@ -312,10 +318,11 @@ static func _strijd(teken: String, t: String, d: Vorm) -> float:
 	var fs := TWEESTRIJD.map(familie)
 	var wie := fs.find(familie(t))
 	if wie < 0: return 0.0
-	var h := _hoekig(d) * (1.0 if wie == 0 else -1.0)      # hoe hoekiger, hoe minder het een Raa is
-	return h - HOEK_MARGE if familie(teken) in fs else maxf(0.0, h)
+	var h := _hoekig(d) * (1.0 if wie == 0 else -1.0)      # hoe meer Daal, hoe minder het een Raa is
+	return h if familie(teken) in fs else maxf(0.0, h)
 
-## Hoe hoekig is deze bocht? Boven nul lijkt hij op Daal, eronder op Raa. (Gewogen met 2000 letters van tests/kinderhand.gd.)
+## Is deze bocht meer Daal of meer Raa? Boven nul lijkt hij op Daal, eronder op Raa. (Gewogen met 7500 letters van tests/kinderhand.gd: Raa, Daal,
+## en Daal zoals hij tot 25 december 2026 in het spel stond, met een schuine voet. Wie hem zo leerde schrijft hem nog steeds goed.)
 static func _hoekig(d: Vorm) -> float:
 	var rij := d.lijnen.map(func(l: PackedVector2Array) -> PackedVector2Array:      # van boven naar beneden, ook als het kind onderaan begon of losliet
 		if l[0].y <= l[-1].y: return l
@@ -326,21 +333,13 @@ static func _hoekig(d: Vorm) -> float:
 	var l := PackedVector2Array()
 	for x: PackedVector2Array in rij: l.append_array(x)
 	l = glad(glad(verdeel(l, 48)))
-	var koorde := l[-1] - l[0]
-	var lang := maxf(koorde.length(), 0.001)
-	var top := 0.0                                       # het punt dat het verst van de rechte lijn tussen begin en eind ligt: daar zit de hoek
-	var waar := 0.0
-	var vlak := 0.0
-	var vorig := Vector2.ZERO
-	for p in l:
-		var q := Vector2(koorde.dot(p - l[0]), koorde.cross(p - l[0])) / lang
-		vlak += (q.y + vorig.y) * 0.5 * (q.x - vorig.x)
-		if absf(q.y) > absf(top):
-			top = q.y
-			waar = q.x / lang
-		vorig = q
-	if absf(top) < 0.05 * lang: return 0.0
-	return clampf(HOEK_NUL - HOEK_BOL * absf(vlak) / (0.5 * absf(top) * lang) - HOEK_WAAR * waar, -0.3, 0.3)
+	var midden := Vector2.ZERO
+	for p in l: midden += p / l.size()
+	var spreiding := 0.0
+	for p in l: spreiding += p.distance_squared_to(midden) / l.size()
+	if spreiding <= 0.0: return 0.0
+	var plek := Transform2D(0.0, Vector2.ONE / sqrt(spreiding), 0.0, Vector2.ZERO) * Transform2D(0.0, -midden)
+	return clampf(HOEK_NUL + HOEK_BEGIN.dot(plek * l[0]) + HOEK_MIDDEN.dot(plek * l[l.size() / 2]) + HOEK_EIND.dot(plek * l[-1]), -0.3, 0.3)
 
 ## Hoe slecht past deze tekening op die romp? 0 = precies; INF = er mist een stuk, of het is gekras.
 static func _past(teken: String, d: Vorm) -> float:

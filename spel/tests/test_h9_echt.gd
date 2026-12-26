@@ -2,7 +2,7 @@
 extends H9proef
 ## Het hele hoofdstukje in echte tijd, met een vinger op het glas. Alles wat er in docs/VERHAAL-2.md gezegd wordt klinkt, en in die volgorde.
 
-const KIJKT := 18.0                    ## s: langer kijkt het kind nooit alleen maar. Daarom mag het op de pet tikken, Yara aanwijzen, en het pakje zelf openmaken
+const KIJKT := 19.5                    ## s: langer kijkt het kind nooit alleen maar. Daarom mag het op de pet tikken, Yara aanwijzen, en het pakje zelf openmaken. Het was 18: de rustige "a" op de toeter en de zin over Yasmin kwamen er samen bij, en nu is het 18,8
 const STIL := 8.0                      ## s: langer zegt er nooit niemand iets
 
 func test_van_begin_tot_eind() -> void:
@@ -25,7 +25,7 @@ func test_van_begin_tot_eind() -> void:
 		waar(stil[1] < STIL, "er is altijd gauw weer iemand aan het woord: %.1f tellen niemand bij %s" % [stil[1], stil[3]])
 		waar(r._gespeeld > 90.0 and r._gespeeld < 360.0, "hoogstens zes minuten: %.0f tellen" % r._gespeeld)
 		var hoort := _uit_het_verhaal()
-		gelijk(hoort.size(), 42, "zoveel zinnen staan er in VERHAAL-2.md")
+		gelijk(hoort.size(), 44, "zoveel zinnen staan er in VERHAAL-2.md")
 		hoort.erase("kijk_naar_hun_lichtjes")              # dat zegt Stip terwijl het kind al mag schrijven: wie meteen begint hoort het niet
 		var i := 0
 		for z in zinnen: if i < hoort.size() and z == hoort[i]: i += 1

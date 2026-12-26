@@ -6,20 +6,19 @@ func _klank(uit: Array) -> Array: return uit.filter(func(z: String) -> bool: ret
 
 # ------------------------------------------------------------------ een heel bord
 
-## Het bord van het fornuis: het streepje springt vanzelf mee, elke letter zegt zijn klank, en Alif en Raa krijgen een glas thee.
+## Het bord van het fornuis: het streepje springt vanzelf mee, en na elke letter zegt het bord wat er nu staat.
 func test_het_bord_van_het_fornuis() -> void:
 	var r := await _toneel()
 	var na: Array[int] = []
 	var hulpen: Array[String] = []
-	var af: Variant = await _kind(r, r.schrijf_bord.bind("naar", {"hulp": ["gleuf", "gleuf", "pijlen"], "zinnen": [["noen_smal"], ["noen_geeft_een_hand"], ["alif_geen_hand", "hij_morst_niet_graag"]],
+	var af: Variant = await _kind(r, r.schrijf_bord.bind("naar", {"hulp": ["gleuf", "gleuf", "pijlen"], "zinnen": [["noen_smal"], ["noen_geeft_een_hand"], ["alif_geen_hand"]],
 		"na": func(i: int) -> void:
 			na.append(i)
 			hulpen.append(r.vlak.hulp)}))
 	gelijk([af, na, hulpen], [true, [0, 1, 2], ["gleuf", "gleuf", "pijlen"]], "drie letters, met hun eigen hulp")
 	gelijk(r.bord.stand(), {"woord": "naar", "standen": ["goud", "goud", "goud"], "praat": false}, "het bord is af")
 	gelijk([r.vlak, r.bord.scale, r.stip.visible], [null, Vector2.ONE, true], "en hangt er weer groot, met Stip eronder")
-	gelijk(r.bord._thee.keys(), [1, 2], "twee theedrinkers")
-	gelijk(_klank(_gezegd), ["klank_noen", "klank_alif", "klank_raa"], "elke letter zegt zijn klank")
+	gelijk(_klank(_gezegd), ["klank_noen", "stuk_a", "stuk_na", "stuk_na", "stuk_naa", "klank_raa"], "n, a, en samen na; met Alif erbij na en dan naa; en r")
 	for z: String in ["noen_smal", "en_zijn_lichtje", "stip", "noen_geeft_een_hand", "alif_geen_hand"]: waar(z in _gezegd, z + " klinkt: %s" % [_gezegd])
 	gelijk([Staat.gegevens["geschreven"]["noen"]["gleuf"], Staat.gegevens["geschreven"]["raa"]["pijlen"], Staat.gegevens["geschreven"].has("streepje")], [1, 1, false], "wat het kind schreef is onthouden")
 	await _weg()
@@ -27,6 +26,7 @@ func test_het_bord_van_het_fornuis() -> void:
 ## De hut: nu schrijft het kind het a-streepje zelf, na de letter. Dan zegt het bord wat er staat: ra, na, en met Alif erbij naa.
 func test_het_bord_van_de_hut() -> void:
 	var r := await _toneel()
+	Staat.nu = 4                                             # hier kent het kind het streepje al
 	var tekens: Array[String] = []
 	var kijk := func(_r: Regie, v: TekenVlak) -> bool:
 		if tekens.is_empty() or tekens[-1] != v.teken: tekens.append(v.teken)
@@ -35,7 +35,6 @@ func test_het_bord_van_de_hut() -> void:
 	gelijk(tekens, ["raa_los", "streepje_boven", "noen_begin", "streepje_boven", "alif_eind"], "na elke letter zijn streepje")
 	gelijk(_klank(_gezegd), ["stuk_ra", "stuk_na", "stuk_naa"], "ra, na, naa")
 	gelijk([r.bord.stand()["standen"], Staat.gegevens["geschreven"]["streepje"]["pijlen"]], [["goud", "goud", "goud"], 2], "af, en het streepje telt ook")
-	gelijk(r.bord._thee.keys(), [0, 2], "Raa vooraan drinkt ook thee")
 	await _weg()
 
 ## Een kind zet bij het a-streepje ook een stip: ervoor, erna, of twee tegelijk. Er hoort daar geen lichtje, dus dan is het streepje gewoon goed.
@@ -66,18 +65,15 @@ func test_een_stip_bij_het_streepje() -> void:
 			gelijk(keer[0], 2, "%s %s: en het streepje hoeft maar een keer" % [wat, verf])
 			await _weg()
 
-## Wie halverwege wegging gaat verder bij de letter die nog moet. Wie er al stond heeft zijn glas thee nog, op het kleine bord en onder de hand.
+## Wie halverwege wegging gaat verder bij de letter die nog moet. 
 func test_verder_waar_het_kind_was() -> void:
-	for q: Array in [["naar", 2, "raa_los", ["goud", "goud", "weg"], [1]], ["ranaa", 1, "noen_begin", ["goud", "weg", "dof"], [0]]]:
+	for q: Array in [["naar", 2, "raa_los", ["goud", "goud", "weg"]], ["ranaa", 1, "noen_begin", ["goud", "weg", "dof"]]]:
 		var r := await _toneel()
 		var gevraagd := {}
-		var thee := {}
-		await _kind(r, r.schrijf_bord.bind(q[0], {"al": q[1]}), func(r_: Regie, v: TekenVlak) -> bool:
-			if gevraagd.is_empty(): thee.merge({"klein": r_.bord._thee.keys(), "onder de hand": v.bord._thee.keys()})
+		await _kind(r, r.schrijf_bord.bind(q[0], {"al": q[1]}), func(_r: Regie, v: TekenVlak) -> bool:
 			if not gevraagd.has(v.teken): gevraagd[v.teken] = v.bord.stand()["standen"]
 			return false)
 		gelijk([gevraagd.keys()[0], gevraagd.values()[0]], [q[2], q[3]], "%s: hier gaat het verder" % q[0])
-		gelijk(thee, {"klein": q[4], "onder de hand": q[4]}, "%s: met het glas thee van wie er al stond" % q[0])
 		await _weg()
 
 ## Schreef het kind alles al, dan hangt het bord er meteen, klaar om te lezen: er komt geen tekenvlak meer.
@@ -88,7 +84,7 @@ func test_alles_stond_er_al() -> void:
 		schreef[0] += 1
 		return false)
 	gelijk([af, schreef[0], r.vlak], [true, 0, null], "er is niets meer te schrijven")
-	gelijk([r.bord.stand(), r.bord._thee.keys(), r.stip.visible], [{"woord": "ranaa", "standen": ["goud", "goud", "goud"], "praat": false}, [0, 2], true], "het hele woord, met de thee van Raa en Alif, en Stip eronder")
+	gelijk([r.bord.stand(), r.stip.visible], [{"woord": "ranaa", "standen": ["goud", "goud", "goud"], "praat": false}, true], "het hele woord, en Stip eronder")
 	await _weg()
 
 ## Stopt het verhaal midden in een letter, dan houdt alles op, en blijft er niets hangen dat nog iets wil.
@@ -279,7 +275,6 @@ func test_je_eigen_bord() -> void:
 	await _kind(r, r.schrijf_bord.bind("naab", {"hulp": "hoofd", "streepje": "hoofd", "kwast": "rood", "eigen": "nabil", "plaatje": "slagtand"}))
 	gelijk([EigenBord.is_er("nabil"), EigenBord.woord("nabil"), Staat.gegevens["eigen_borden"]["nabil"]["kleur"]], [true, "naab", "rood"], "bewaard")
 	waar(r.bord.schrift() is Streken and r.bord.stand()["standen"] == ["goud", "goud", "goud"], "het bord dat er hangt is dat van het kind")
-	gelijk(r.bord._thee, {}, "zonder thee: hier staat alleen wat het kind schreef")
 	gelijk(Staat.trede("streepje"), 2, "ook het streepje uit het hoofd")
 	var hoe: Variant = await _kind(r, r.lees.bind("naab", false))
 	gelijk([hoe, r.bord.schrift() is Streken], ["hand", true], "en het is te lezen als elk ander bord")
@@ -396,7 +391,7 @@ func test_vooruit() -> void:
 	for stuk: Callable in Bordwerk.vooruit(["naar", "kwast", "toeter"]):
 		stuk.call(onder)
 		await beelden(2)
-	gelijk([onder.get_child_count(), JSON.stringify(Staat.gegevens) == voor], [3, true], "drie stukken")
+	gelijk([onder.get_child_count(), JSON.stringify(Staat.gegevens) == voor], [4, true], "het bord, de kwast, en de toeter met en zonder streepje")
 	onder.free()
 	ruim_op()
 

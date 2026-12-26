@@ -12,11 +12,10 @@ func _in_beeld(r: Regie, vak: Rect2) -> bool:
 
 ## Vraagt iemand iets, dan staat het groot in beeld. Tikt het kind niet, dan is het beeld even later weer gewoon, nog voor Stip iets aanwijst: dan mag het ook rondkijken.
 func test_van_dichtbij() -> void:
-	for q: Array in [["roepen", "punt", "ding", Rect2(163, 153, 44, 52), [LANG]], ["punt", "huisbord", "klimop", Rect2(48, 212, 33, 29), [TELEFOON, TABLET]], ["daar", "deurtje", "billen", Rect2(48, 252, 33, 41), [LANG, TABLET]],
+	for q: Array in [["punt", "huisbord", "klimop", Rect2(48, 212, 33, 29), [TELEFOON, TABLET]], ["daar", "deurtje", "billen", Rect2(48, 252, 33, 41), [LANG, TABLET]],
 			["koffer", "dier:noera", "ramen", Rect2(204, 211, 34, 72), [LANG, TABLET]]]:
 		for maat: Vector2i in q[4]:
 			var r := await _na(q[0], maat)
-			if q[1] == "punt": await _tikt("uitgang:tuinhuis")
 			if await _wacht(func() -> bool: return r._wacht == {"soort": "tik", "wat": q[1]} and r.is_af(q[2]) and r._spreekt == "", "het verhaal vraagt iets, na %s" % q[2]):
 				await _s(0.9)
 				waar(r.wereld._zoom.z > 1.2, "%s, na %s: het beeld is dichtbij: %.2f" % [maat, q[2], r.wereld._zoom.z])
@@ -73,7 +72,7 @@ func test_de_klimop_valt_zoals_je_het_hoort() -> void:
 	var toen := {}
 	var hoor := func(naam: String, _db: float) -> void:
 		if not toen.has(naam): toen[naam] = tijd
-		if naam == "roets": _vaart(1.0)                      # nu komt het erop aan
+		if naam == "zwiep": _vaart(1.0)                      # nu komt het erop aan
 		elif naam == "plof": _vaart(SNEL)
 	Geluid.begint.connect(hoor)
 	var standen: Array[String] = []

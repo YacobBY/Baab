@@ -7,7 +7,7 @@ const VERHAAL := ["poort_is_open", "roep_eerst_de_bootjes", "ar/naam_baa", "bana
 	"zie_je_dat_raam", "baba_mijn_deur", "baba_kan_er_niet_uit", "groet:nabil:aasif", "sorry_zegt_hij", "nabil_maar_het_staat_er",
 	"hij_heet_noen", "hij_zegt_n", "ar/klank_noen", "roep_zijn_naam", "ar/naam_noen", "giet_hem_vol_nest", "en_zijn_ei", "stip", "noen_is_thuis",
 	"overal_slapen_letters", "roep_ze_wakker", "ar/naam_baa", "ar/naam_alif", "noen_schrijf_je_groot", "en_zijn_lichtje", "stip", "roep_zijn_naam", "ar/naam_noen", "ar/klank_noen",
-	"hier_hoort_baa", "en_zijn_lichtje", "stip", "ar/klank_baa", "nu_jij", "nabil_baab_een_deur", "nabil_niet_mij", "groet:nabil:aasif", "nabil_waar_is_mijn_pet",
+	"hier_hoort_baa", "en_zijn_lichtje", "stip", "ar/klank_baa", "ar/stuk_baa", "nu_jij", "nabil_baab_een_deur", "nabil_niet_mij", "groet:nabil:aasif", "nabil_waar_is_mijn_pet",
 	"he_zijn_pet", "groet:nabil:sjoekran", "dank_je_zegt_hij",
 	"wie_staat_daar", "groet:baba:marhaban", "hallo_baba", "baba_wie_schreef_die_baa", "die_daar_is_nieuw", "baba_nieuw", "baba_mij_kennen_ze", "baba_mijn_leerling", "baba_jouw_kwast", "baba_en_verf", "groet:rana@weg:anaa_hoenaa", "baba_rana_waar"]
 

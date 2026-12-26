@@ -235,7 +235,7 @@ func _lucht() -> void:
 		_kijk(LUCHT)
 		var wie: Variant = await _met_hints(["hint_op_je_tas", "hint_tik_op_de_letter"], VRAAG[over[0]], func() -> void: r.paneel.hup("speld/" + str(r._wacht["wat"])),
 			func() -> String: return await r.schrijf_een_van(over, "hoofd", "lucht", [VRAAG[over[0]]], ["en_zijn_lichtje"], ["baba_schrijf_groot"]))
-		if not wie in over: continue                         # gestopt; of iets haalde de lucht weg, en dan vraagt Stip het gewoon nog eens
+		if wie == null or not wie in over: continue                         # gestopt; of iets haalde de lucht weg, en dan vraagt Stip het gewoon nog eens
 		r.af("lucht_" + str(wie))
 		await _komt_thuis(str(wie))
 

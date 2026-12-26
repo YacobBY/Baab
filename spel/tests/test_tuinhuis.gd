@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Proef
 ## Het tuinhuis, overdag en 's nachts: kloppen de punten in tuinhuis.json met het beeld, past iedereen erop, is elk bord te lezen, en staat er nergens een woord dat we niet bedoelen?
-const DINGEN := ["klimop", "punt", "huis", "rook", "deurtje", "luiken", "huisbord", "noerabord", "yarabord", "bankje", "bankjebord", "lantaarn", "lantaarnbord", "muurtje", "kleintje", "wegwijzer", "wegwijzerbord",
-	"brievenbus", "brievenbusbord", "karretje", "toeter", "leitje", "koffer", "cadeau", "kring", "verfpot_1", "verfpot_2", "verfpot_3", "toren", "zwerm", "trapdeur", "stad"]
-const BEELDJES := ["klimop#dicht", "klimop#ritselt", "klimop#valt0", "klimop#valt1", "klimop#valt2", "punt#0", "punt#gloeit", "huis#0", "huis#nat", "rook", "rook#0", "rook#3", "deurtje#dicht", "deurtje#open", "luiken#dicht",
+const DINGEN := ["klimop", "punt", "dana", "huis", "rook", "deurtje", "luiken", "huisbord", "noerabord", "yarabord", "bankje", "bankjebord", "lantaarn", "lantaarnbord", "muurtje", "kleintje", "wegwijzer", "wegwijzerbord",
+	"brievenbus", "brievenbusbord", "karretje", "toeter", "leitje", "koffer", "cadeau", "kring", "verfpot_1", "verfpot_2", "verfpot_3", "toren", "zwerm", "trapdeur", "stad", "plas", "yasmin"]
+const BEELDJES := ["plas#0", "plas#1", "plas#2", "yasmin#zwemt0", "yasmin#zwemt1", "yasmin#trappelt0", "yasmin#trappelt1", "yasmin#slaapt", "yasmin#duikt", "yasmin#jojos", "yasmin#jojo", "klimop#dicht", "klimop#ritselt", "klimop#valt0", "klimop#valt1", "klimop#valt2", "punt#0", "dana#0", "dana#5", "dana#weg", "dana#kop", "dana#half", "dana#hangt", "dana#plons", "huis#0", "huis#nat", "rook", "rook#0", "rook#3", "deurtje#dicht", "deurtje#open", "luiken#dicht",
 	"luiken#open", "huisbord", "huisbord#licht", "noerabord", "noerabord#licht", "yarabord", "yarabord#licht", "bankje", "bankjebord", "bankjebord#licht", "lantaarn#uit", "lantaarn#aan", "lantaarn#aan0", "lantaarn#aan3",
 	"lantaarnbord", "lantaarnbord#licht", "kleintje#0", "kleintje#1", "kleintje#krul0", "kleintje#krul1", "wegwijzer#0", "wegwijzer#wiebel0", "wegwijzer#wiebel1", "wegwijzerbord", "wegwijzerbord#licht", "brievenbus#dicht",
 	"brievenbus#klap", "brievenbus#open", "brievenbusbord", "brievenbusbord#licht", "karretje", "toeter#0", "toeter#stoot0", "toeter#stoot1", "leitje", "koffer", "cadeau#pakje", "cadeau#open", "kring#leeg", "kring#vuur0",
 	"kring#vuur3", "kring#as", "verfpot_1", "verfpot_2", "verfpot_3", "toren#schildpad", "toren#duikt", "toren#0", "toren#luikje", "trapdeur", "trapdeur#0"]
-const STRAKS := ["rook", "bankje", "bankjebord", "lantaarn", "lantaarnbord", "kleintje", "karretje", "toeter", "leitje", "koffer", "cadeau", "kring", "verfpot_1", "verfpot_2", "verfpot_3", "trapdeur"]      ## die zijn er pas als het verhaal ze neerzet
+const STRAKS := ["dana", "plas", "yasmin", "rook", "bankje", "bankjebord", "lantaarn", "lantaarnbord", "kleintje", "karretje", "toeter", "leitje", "koffer", "cadeau", "kring", "verfpot_1", "verfpot_2", "verfpot_3", "trapdeur"]      ## die zijn er pas als het verhaal ze neerzet
 const STAAN := ["speler", "maatje", "tuin", "noera_huis", "yara_huis", "noera_bankje", "yara_bankje", "rana_bankje", "noera_deur", "yara_deur", "rana_deur", "rana_tuin", "tuinman_huis", "tuinman_deur", "nabil",
-	"nabil_huis", "baba", "baba_bankje", "speler_bankje", "maatje_bankje", "speler_kring", "maatje_kring", "speler_brievenbus", "maatje_brievenbus", "stip_punt", "stip_huis", "stip_paal", "stip_lantaarn", "stip_bankje",
+	"nabil_huis", "baba", "baba_bankje", "speler_bankje", "maatje_bankje", "speler_kring", "maatje_kring", "speler_brievenbus", "maatje_brievenbus", "stip_punt", "stip_dana", "stip_huis", "stip_paal", "stip_lantaarn", "stip_bankje",
 	"stip_verfpotten", "stip_tuin"]
 const OP_HET_BANKJE := ["noera_bankje", "yara_bankje", "rana_bankje", "baba_bankje", "speler_bankje", "maatje_bankje"]
 const LETTERS := ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa"]
@@ -73,7 +73,7 @@ func _wereld(maat := MATEN[0], gegevens := {}) -> Scherm:
 ## Zoals het erbij staat vanaf hoofdstukje 9: geen klimop meer, en alles wat er later bij kwam. `nacht`: ook wat er in de laatste nacht hangt.
 func _open(w: Scherm, nacht := false) -> void:
 	for id: String in ["klimop", "punt"]: w.zet_beeld(id, "")
-	for q: Array in [["bankje", "bankje"], ["karretje", "karretje"], ["toeter", "toeter#0"], ["leitje", "leitje"], ["kleintje", "kleintje#0"], ["koffer", "koffer"]]: w.zet_beeld(q[0], q[1])
+	for q: Array in [["bankje", "bankje"], ["karretje", "karretje"], ["toeter", "toeter#0"], ["leitje", "leitje"], ["kleintje", "kleintje#0"], ["koffer", "koffer"], ["plas", "plas#0"], ["yasmin", "yasmin#zwemt0"]]: w.zet_beeld(q[0], q[1])
 	if nacht: for q: Array in [["lantaarn", "lantaarn#uit"], ["lantaarnbord", "lantaarnbord"], ["bankjebord", "bankjebord"], ["kring", "kring#leeg"]]: w.zet_beeld(q[0], q[1])
 
 func test_alles_is_er() -> void:
@@ -86,7 +86,7 @@ func test_alles_is_er() -> void:
 	gelijk(p["uitgangen"].map(func(u: Dictionary) -> String: return u["naar"]), ["tuin"], "uitgangen")
 	waar(_beeld("huis#nat").get_size() == _beeld("huis#0").get_size() and _beeld("huis#nat").get_data() != _beeld("huis#0").get_data(), "het natte huis is hetzelfde huis")
 	for id: String in STRAKS: gelijk(_ding(id)["plaat"], "niets", id + " is er nog niet")
-	for k: String in ["toren", "borden", "punt", "hand", "ramen", "deurtje", "muurtje", "lucht", "lucht_lijn", "boot", "stad", "zon", "zoom", "zwaai"]: waar(huis.has(k), "tuinhuis.json: " + k)
+	for k: String in ["toren", "borden", "dana", "eend", "ramen", "deurtje", "muurtje", "lucht", "lucht_lijn", "boot", "stad", "zon", "zoom", "zwaai"]: waar(huis.has(k), "tuinhuis.json: " + k)
 	for k: String in ["huis", "deurtje", "ramen", "paal", "lantaarn", "bankje", "zee"]: waar(huis["zoom"].has(k), "zoom." + k)
 
 ## De hele plek, dag en nacht samen: hoogstens 150 kB.
@@ -105,11 +105,12 @@ func test_tikvlakken() -> void:
 				for id: String in ["wegwijzer", "wegwijzerbord", "brievenbus", "brievenbusbord"]: w.zet_beeld(id, "")
 				w.gegevens["tikbaar"] = ["punt"]
 			else: _open(w, stand == "nacht")
+			w.zet_beeld("dana", "dana#weg")
 			w._zak_rand.z = -INF
 			await beelden(3)
 			var v: Dictionary = w.vlakken()
-			var moet: Array = {"klimop": ["klimop", "punt", "toren"], "dag": ["huis", "deurtje", "luiken", "huisbord", "noerabord", "yarabord", "wegwijzer", "brievenbus", "bankje", "toeter", "toren", "kleintje"],
-				"nacht": ["huis", "deurtje", "luiken", "huisbord", "noerabord", "yarabord", "bankjebord", "lantaarn", "wegwijzer", "brievenbus", "bankje", "toeter", "toren", "kleintje"]}[stand]
+			var moet: Array = {"klimop": ["klimop", "punt", "toren", "dana"], "dag": ["dana", "huis", "deurtje", "luiken", "huisbord", "noerabord", "yarabord", "wegwijzer", "brievenbus", "bankje", "toeter", "toren", "kleintje", "plas", "yasmin"],
+				"nacht": ["dana", "huis", "deurtje", "luiken", "huisbord", "noerabord", "yarabord", "bankjebord", "lantaarn", "wegwijzer", "brievenbus", "bankje", "toeter", "toren", "kleintje"]}[stand]
 			for id: String in moet: waar(v.has("ding:" + id), "%s is aan te tikken (%s, %s)" % [id, stand, maat])
 			for a: String in v:
 				if stand == "klimop" and not a.trim_prefix("ding:") in moet and a != "uitgang:tuin": continue      # wat eronder zit vangt geen tik: de klimop ligt erover
@@ -117,6 +118,7 @@ func test_tikvlakken() -> void:
 				for b: String in v:
 					if a >= b or stand == "klimop" and not b.trim_prefix("ding:") in moet and b != "uitgang:tuin": continue
 					if "ding:punt" in [a, b] or "ding:huis" in [a, b]: continue      # de punt steekt boven de klimop uit, en wint; en op het huis zit van alles
+					if [a, b].all(func(q: String) -> bool: return q in ["ding:yasmin", "ding:plas", "ding:bankje"]): continue      # Yasmin zwemt in de plas, voor het bankje: wat je onder je vinger ziet wint
 					waar(not v[a].grow(-0.5).intersects(v[b]), "%s en %s liggen niet over elkaar (%s, %s): %s en %s" % [a, b, stand, maat, v[a], v[b]])
 			ruim_op()
 
@@ -127,7 +129,7 @@ func test_op_het_huis_tikken() -> void:
 		_open(w, true)
 		await beelden(2)
 		for id: String in ["huis", "noera", "yara", "bankje"]: gelijk(w._wat(w.op_scherm(_v(huis["borden"][id]["midden"]))), "ding:%sbord" % id, "een tik op het bord %s" % id)
-		for q: Array in [[Vector2(64, 270), "deurtje"], [Vector2(139, 268), "luiken"], [Vector2(222, 268), "luiken"], [Vector2(102, 200), "lantaarn"], [Vector2(184, 190), "huis"], [Vector2(100, 262), "huis"], [Vector2(170, 206), "huis"], [Vector2(182, 300), "bankje"]]:
+		for q: Array in [[Vector2(64, 270), "deurtje"], [Vector2(139, 268), "luiken"], [Vector2(222, 268), "luiken"], [Vector2(102, 200), "lantaarn"], [Vector2(184, 190), "huis"], [Vector2(100, 262), "huis"], [Vector2(170, 206), "huis"], [Vector2(182, 298), "bankje"], [Vector2(166, 307), "yasmin"], [Vector2(196, 317), "plas"]]:
 			gelijk(w._wat(w.op_scherm(q[0])), "ding:" + q[1], "een tik op %s" % [q[0]])
 		w.gegevens["tikbaar"] = ["huis"]
 		w.gloei(["huis"])
@@ -142,8 +144,8 @@ func test_de_klimop_ligt_overal_overheen() -> void:
 	await beelden(2)
 	var v: Dictionary = w.vlakken()
 	for id: String in ["huis", "huisbord", "noerabord", "yarabord", "deurtje", "luiken", "wegwijzer", "brievenbus"]: gelijk(w._wat(v["ding:" + id].get_center()), "ding:klimop", "een tik op %s" % id)
-	for q: Vector2 in [_punt_van_daal(0.3), _punt_van_daal(0.6), _punt_van_daal(0.9)]: gelijk(w._wat(w.op_scherm(q)), "ding:punt", "een tik op de punt")
-	# en je ziet er niets van wat eronder zit: geen bord, geen raam, geen schoorsteen; alleen de balk
+	for q: Vector2 in [Vector2(185, 154), Vector2(182, 162), Vector2(189, 166)]: gelijk(w._wat(w.op_scherm(q)), "ding:punt", "een tik op de punt")
+	# en je ziet er niets van wat eronder zit: geen bord, geen raam, geen schoorsteen; alleen de nok
 	for q: Array in [["huis", "huis#0"], ["huisbord", "huisbord"], ["noerabord", "noerabord"], ["yarabord", "yarabord"], ["deurtje", "deurtje#dicht"], ["luiken", "luiken#dicht"], ["muurtje", "muurtje"], ["paal", "paal"],
 			["wegwijzer", "wegwijzer#0"], ["wegwijzerbord", "wegwijzerbord"], ["brievenbus", "brievenbus#dicht"], ["brievenbusbord", "brievenbusbord"]]:
 		var img := _beeld(q[1])
@@ -157,29 +159,54 @@ func test_de_klimop_ligt_overal_overheen() -> void:
 	for n: String in ["klimop#valt1", "klimop#valt2"]: waar(not _dekt("klimop", n, _v(huis["borden"]["huis"]["midden"])), "%s hangt niet meer voor het bord" % n)
 	ruim_op()
 
-## Een plaats op de streek van Daal, van zijn begin (0) tot zijn eind (1), in kunstpixels van de plek.
-func _punt_van_daal(deel: float) -> Vector2:
+## Een plaats op de streek van Daal, van zijn begin (0) tot zijn eind (1), als hij in dit vak ligt. In kunstpixels van de plek.
+func _daal_in(vak: Rect2, deel: float) -> Vector2:
 	var lijn := Schrijver.romp("daal_los")[0]
 	var doos := Schrijver.kader(Schrijver.romp("daal_los")).grow(LetterFiguur.DIK)
-	var vak := _vak(huis["punt"]["vak"])
 	return vak.position + (lijn[int(deel * (lijn.size() - 1))] - doos.position) / doos.size * vak.size
 
-## De balk om de topgevel is de letter Daal: elk punt midden op zijn lijn ligt op licht hout, en hij steekt uit de klimop. In het huis zit hij op precies dezelfde plek.
-func test_de_punt_is_daal() -> void:
-	var raak := [0, 0, 0]
+## Hoeveel van de hele letter, zo dik als hij in het spel is, ligt er in dit vak op iets dekkends? `los`: beeldpunten die ervan los hangen (druppels) tellen niet.
+func _dekt_daal(id: String, naam: String, vak: Rect2) -> float:
+	var lijn: Array = range(61).map(func(i: int) -> Vector2: return _daal_in(vak, i / 60.0))
+	var dik := LetterFiguur.DIK * vak.size.y / Schrijver.kader(Schrijver.romp("daal_los")).grow(LetterFiguur.DIK).size.y
 	var n := 0
-	for i in 41:
-		var p := _punt_van_daal(i / 40.0)
+	var raak := 0
+	for y in range(int(vak.position.y), int(vak.end.y) + 1): for x in range(int(vak.position.x), int(vak.end.x) + 1):
+		var p := Vector2(x + 0.5, y + 0.5)
+		if not lijn.any(func(q: Vector2) -> bool: return q.distance_to(p) < dik): continue
 		n += 1
-		for k in 3:
-			var c := _pixel(["punt", "huis", "punt"][k], ["punt#0", "huis#0", "punt#gloeit"][k], p)
-			if c.a > 0.95 and c.get_luminance() > 0.45: raak[k] += 1
-	for k in 3: waar(raak[k] >= n - 1, "%s heeft de vorm van Daal (%d van %d punten)" % [["punt#0", "huis#0", "punt#gloeit"][k], raak[k], n])
-	waar(_ding("punt")["d"] + _diep("punt") > _ding("klimop")["d"] + _diep("klimop"), "de punt steekt uit de klimop")
-	var vak := _vak(huis["punt"]["vak"])
+		if _dekt(id, naam, p): raak += 1
+	return float(raak) / n
+
+## Dana is de letter Daal: hij ligt voor minstens 90 procent op haar, en steekt er zelf aan alle kanten uit: haar snuit, haar vinnen en haar staart. Anders is ze een balk met een oog.
+func test_dana_is_daal() -> void:
+	var vak := _vak(huis["dana"]["vak"])
+	var deel := _dekt_daal("dana", "dana#hangt", vak)
+	waar(deel >= 0.9, "de letter ligt op Dana: %.0f procent" % (deel * 100.0))
 	var f := LetterFiguur.maak("daal", 66.0)
 	waar(absf(vak.size.aspect() - f.vlak().size.aspect()) < 0.04, "het vak heeft de vorm van de letter: %.2f en %.2f" % [vak.size.aspect(), f.vlak().size.aspect()])
 	f.free()
+	for q: Array in [[Vector2(97, 111), "haar snuit"], [Vector2(134, 131), "haar rugvin"], [Vector2(109, 140), "haar zijvin"], [Vector2(88, 142), "haar staart, boven"], [Vector2(89, 158), "haar staart, onder"]]:
+		waar(_dekt("dana", "dana#hangt", q[0]), q[1])
+	# ze springt achter de stad, en hangt in de lucht
+	waar(_ding("dana")["d"] + _diep("dana") < _ding("stad")["d"] + _diep("stad"), "ze is ver weg op zee")
+	for i in 6:
+		var om := Rect2(_beeld("dana#%d" % i).get_used_rect())
+		om.position += _hoek("dana", "dana#%d" % i)
+		waar(Rect2(84, 142, 54, 24).encloses(om), "haar sprong blijft boven zee: %s" % om)
+
+## Het puntdak is een gewoon dak, en geen letter: Daal past er niet meer op. De nok steekt uit de klimop, en zit in het huis op precies dezelfde plek.
+func test_de_punt_is_geen_daal() -> void:
+	var vak := Rect2(163, 153, 44, 52)
+	for q: Array in [["punt", "punt#0"], ["huis", "huis#0"]]:
+		var raak := 0
+		for i in 41:
+			var c := _pixel(q[0], q[1], _daal_in(vak, i / 40.0))
+			if c.a > 0.95 and c.r > c.b + 0.15 and c.get_luminance() > 0.45: raak += 1
+		waar(raak < 27, "%s heeft niet meer de vorm van Daal (%d van 41 punten)" % [q[1], raak])
+	waar(_ding("punt")["d"] + _diep("punt") > _ding("klimop")["d"] + _diep("klimop"), "de nok steekt uit de klimop")
+	var nok := _v(huis["dana"]["nok"])
+	for q: Array in [["punt", "punt#0"], ["huis", "huis#0"]]: waar(_dekt(q[0], q[1], nok + Vector2(0, 2)) and not _dekt(q[0], q[1], nok - Vector2(0, 4)), "%s: hier landt Daal, op de nok" % q[1])
 
 func _diep(id: String) -> float: return _ding(id)["x"] + _ding(id)["z"]
 
@@ -412,22 +439,37 @@ func test_de_stad_zegt_niets_naars() -> void:
 
 # ------------------------------------------------------------------ losse stukjes van iemand
 
-## Yara's hand van dichtbij: de letter Jaa past eroverheen, met zijn twee lichtjes op de jojo's.
-func test_de_hand_is_jaa() -> void:
-	if not Platen.heeft("figuren2", "yara/hand#0"): return
-	var q := Platen.plaat("figuren2", "yara/hand#0")
-	var img := q.tex.atlas.get_image().get_region(Rect2i(q.tex.region))
-	var hoek := _v(huis["hand"]["wie"]) + q.schuif
+## Yasmin van dichtbij, in haar plas: de letter Jaa ligt over haar heen, op het hele dikke spoor voor minstens negentig procent (en niet op het water), en zijn twee lichtjes liggen op de jojo's.
+func test_yasmin_is_jaa() -> void:
 	var doos := Schrijver.kader(Schrijver.romp("jaa_los") + [Schrijver.puntjes("jaa_los")]).grow(LetterFiguur.DIK)
-	var vak := _vak(huis["hand"]["vak"])
-	var raak := func(u: Vector2) -> bool:
-		var p := Vector2i((vak.position + (u - doos.position) / doos.size * vak.size - hoek).floor())
-		return Rect2i(Vector2i.ZERO, img.get_size()).has_point(p) and img.get_pixelv(p).a > 0.9
-	var lijn := Schrijver.romp("jaa_los")[0]
-	var n := Array(lijn).filter(raak).size()
-	waar(float(n) / lijn.size() > 0.95, "de hand heeft de vorm van Jaa (%d van %d punten)" % [n, lijn.size()])
-	for p in Schrijver.puntjes("jaa_los"): waar(raak.call(p), "zijn lichtje ligt op een jojo")
-	waar(Rect2(4, 96, 262, 228).encloses(vak), "de hand past ook op een tablet in beeld: %s" % vak)      # zijn arm loopt rechts het beeld uit
+	var vak := _vak(huis["eend"]["vak"])
+	for naam: String in ["yasmin/groot#0", "yasmin/groot#gloeit"]:
+		var q := Platen.plaat("figuren2", naam)
+		var img := q.tex.atlas.get_image().get_region(Rect2i(q.tex.region))
+		var hoek := _v(huis["eend"]["wie"]) + q.schuif
+		var kleur := func(u: Vector2) -> Color:
+			var p := Vector2i((vak.position + (u - doos.position) / doos.size * vak.size - hoek).floor())
+			return img.get_pixelv(p) if Rect2i(Vector2i.ZERO, img.get_size()).has_point(p) else Color(0, 0, 0, 0)
+		var eend := func(u: Vector2) -> bool:
+			var k: Color = kleur.call(u)
+			return k.a > 0.95 and (k.h < 0.2 or k.v < 0.4 or k.s < 0.12)      # geel, oranje, haar oog, en het randje licht waar het water begint
+		var lijn := Schrijver.romp("jaa_los")[0]
+		var op := 0
+		var alles := 0
+		for i in range(0, lijn.size(), 2): for x in range(-10, 11, 2): for y in range(-10, 11, 2): if Vector2(x, y).length() <= LetterFiguur.DIK:
+			alles += 1
+			op += int(eend.call(lijn[i] + Vector2(x, y)))
+		waar(float(op) / alles >= 0.9, "%s: Jaa ligt voor %d%% op Yasmin" % [naam, op * 100 / alles])
+		for p in Schrijver.puntjes("jaa_los"): waar(kleur.call(p).a > 0.95 and kleur.call(p).v > 0.95, "%s: zijn lichtje ligt op een jojo" % naam)
+	waar(Rect2(4, 96, 262, 228).encloses(vak), "ze past ook op een tablet in beeld: %s" % vak)
+
+## De plas ligt vrij van waar jij, Stip en Nabil staan, en Yasmin en haar jojo's passen erin.
+func test_de_plas() -> void:
+	var plas := Rect2(_hoek("plas", "plas#0"), _beeld("plas#0").get_size())
+	for n: String in ["yasmin#zwemt0", "yasmin#jojos"]: for x: float in [0.0, 22.0]:
+		var v := Rect2(_hoek("yasmin", n) + Vector2(x, 0), _beeld(n).get_size())
+		waar(v.position.x > plas.position.x and v.end.x < plas.end.x and v.end.y <= plas.end.y, "%s zwemt in de plas: %s in %s" % [n, v, plas])
+	for s: Vector2 in [Vector2(62, 315), Vector2(26, 316), Vector2(114, 314)]: waar(not plas.has_point(s) and plas.position.x > s.x + 20.0, "de plas ligt niet onder wie op %s staat: %s" % [s, plas])
 
 ## Een kop in een raam: op de vensterbank, in het gat, en hij bedekt het bord erboven niet.
 func test_koppen_in_de_ramen() -> void:
@@ -503,7 +545,7 @@ func test_de_lucht_is_leeg() -> void:
 
 ## In de nacht brandt alleen wat licht geeft. avond.gdshader herkent een lamp aan zijn kleur: een gele plank met toevallig dat geel zou ook branden.
 func test_nacht() -> void:
-	const LICHT := ["zwerm", "letterlicht", "trapdeur", "verfpot", "ster", "stad@avond", "lantaarn#aan", "kring#vuur", "punt#gloeit"]
+	const LICHT := ["zwerm", "letterlicht", "trapdeur", "verfpot", "ster", "stad@avond", "lantaarn#aan", "kring#vuur"]
 	var lampen: Array[Vector3] = []
 	for q: String in (load("res://schermen/wereld/avond.gdshader") as Shader).code.get_slice("GLOEI[14]", 1).get_slice("};", 0).split("vec3(", false).slice(1):
 		var d := q.get_slice(")", 0).split_floats(",")
@@ -538,6 +580,7 @@ func test_dag_en_nacht() -> void:
 func test_grapjes() -> void:
 	var w := await _wereld()
 	_open(w, true)
+	w.zet_beeld("dana", "dana#weg")
 	for g: Dictionary in Platen.plek("tuinhuis")["grapjes"]:
 		if g["id"] == "klimop": w.zet_beeld("klimop", "klimop#dicht")
 		var was: String = w.ding(g["ding"])["naam"]

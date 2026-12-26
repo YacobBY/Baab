@@ -86,11 +86,14 @@ func test_alles_zit_aan_elkaar() -> void:
 
 # ------------------------------------------------------------------ Raa en Daal
 
-## Gemeten, over 300: een Daal bij Daal 97 %, een Raa bij Raa 97 %, een Raa bij Daal 3 % en een Daal bij Raa 5 %. Voor er op de hoek gelet werd was dat 11 en 8 %.
+## Gemeten, over 300: een Daal bij Daal 97 %, een Raa bij Raa 95 %, een Raa bij Daal 11 % en een Daal bij Raa 10 %. Sinds Daal plat op zijn voet ligt (25 december 2026) lijkt hij meer op Raa:
+## ook met alle punten van de streek erbij gaat het in 6 van de 100 mis. Dan gaat voor wat er gevraagd werd: een kind dat het goed doet krijgt geen andere letter terug.
+## Met de voet die eerst schuin wegzakte (`OUD`): wie Daal zo leerde schrijft hem nog goed.
+const OUD := "44,88 58,69 80,43 67,19 34,14 12,4"
 func test_raa_naast_daal() -> void:
-	for q: Array in [["daal_los", "daal_los", 95, 100], ["raa_los", "raa_los", 95, 100], ["daal_los", "raa_los", 0, 6], ["raa_los", "daal_los", 0, 7]]:
+	for q: Array in [["daal_los", "daal_los", 95, 100], ["raa_los", "raa_los", 94, 100], ["daal_los", "raa_los", 0, 13], ["raa_los", "daal_los", 0, 12], ["daal_los", "oud", 94, 100]]:
 		var goed := 0
-		for i in 300: goed += int(Schrijver.oordeel(q[0], KinderHand.new(i * 11 + 3).teken(q[1]))["soort"] == "goed")
+		for i in 300: goed += int(Schrijver.oordeel(q[0], KinderHand.new(i * 11 + 3).hand(Schrijver.lees(OUD)) if q[1] == "oud" else KinderHand.new(i * 11 + 3).teken(q[1]))["soort"] == "goed")
 		print("      gevraagd %s, geschreven %s: %.1f %% goed" % [q[0], q[1], _deel(goed, 300)])
 		waar(_deel(goed, 300) >= q[2] and _deel(goed, 300) <= q[3], "gevraagd %s, geschreven %s: %.1f %%" % [q[0], q[1], _deel(goed, 300)])
 
@@ -125,5 +128,5 @@ func test_een_raa_in_de_lucht_is_geen_daal() -> void:
 		toch += int(u["soort"] == "goed")
 		u = Schrijver.oordeel("taa_los", KinderHand.new(i * 11 + 3).teken("daal_los"), Transform2D(), ook)
 		daal += int(u["soort"] == "goed" and u["letter"] == "daal")
-	waar(raa >= 65 and toch <= 8, "Raa herkend: %d van 100, en %d keer toch goedgekeurd" % [raa, toch])
+	waar(raa >= 60 and toch <= 14, "Raa herkend: %d van 100, en %d keer toch goedgekeurd" % [raa, toch])
 	waar(daal >= 90, "Daal goedgekeurd: %d van 100" % daal)

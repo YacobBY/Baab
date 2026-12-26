@@ -15,5 +15,5 @@ func _eind(h: Hoofd) -> void:
 	weg += weg_geweest
 	await super(h)
 
-## Hier praten ze langer dan in het nagemaakte hoofdstukje: wie om de haverklap weggaat hoort nooit een gesprek uit. Een keer op de vijf dus.
-func _loop_weg(h: Hoofd, r: Regie) -> void: if lot.randf() < 0.2: super(h, r)
+## Hier praten ze langer dan in het nagemaakte hoofdstukje: wie om de haverklap weggaat hoort nooit een gesprek uit. Een keer op de twee dus.
+func _loop_weg(h: Hoofd, r: Regie) -> void: if lot.randf() < 0.5: super(h, r)

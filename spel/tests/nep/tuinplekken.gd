@@ -26,13 +26,13 @@ const PLEKKEN := {
 			"bed.noera", "bed.yara", "kruiwagen.wie", "zoom.strook", "zoom.bed", "zoom.boom", "zoom.klimop", "zwaai"]},
 	"tuinhuis": {
 		"uitgangen": ["tuin"],
-		"dingen": {"klimop": "dicht ritselt valt0 valt1 valt2", "punt": "0 gloeit", "huis": "0 nat", "-rook": "", "deurtje": "dicht open", "luiken": "dicht open", "huisbord": "licht", "noerabord": "licht",
+		"dingen": {"klimop": "dicht ritselt valt0 valt1 valt2", "punt": "0", "-dana": "0 1 2 3 4 5 weg kop half hangt plons", "huis": "0 nat", "-rook": "", "deurtje": "dicht open", "luiken": "dicht open", "huisbord": "licht", "noerabord": "licht",
 			"yarabord": "licht", "-bankje": "", "-bankjebord": "licht", "-lantaarn": "uit aan", "-lantaarnbord": "licht", "muurtje": "", "-kleintje": "0 krul0 krul1", "wegwijzer": "0 wiebel0 wiebel1",
 			"wegwijzerbord": "licht", "brievenbus": "dicht klap open", "brievenbusbord": "licht", "-karretje": "", "-toeter": "", "-leitje": "", "-koffer": "", "-cadeau": "pakje open", "-kring": "leeg vuur as",
 			"-verfpot_1": "", "-verfpot_2": "", "-verfpot_3": "", "toren": "schildpad duikt 0 luikje", "zwerm": "", "-trapdeur": ""},
-		"staan": "speler maatje tuin noera_huis yara_huis noera_bankje yara_bankje rana_bankje noera_deur yara_deur rana_deur rana_tuin tuinman_huis tuinman_deur nabil nabil_huis baba baba_bankje speler_bankje maatje_bankje stip_punt stip_huis stip_paal stip_lantaarn stip_bankje stip_verfpotten stip_tuin",
-		"punten": ["toren.top", "toren.raam", "borden.huis", "borden.noera", "borden.yara", "borden.bankje", "borden.lantaarn", "borden.wegwijzer", "borden.brievenbus", "borden.leitje", "punt.vak", "punt.letter", "punt.hoog",
-			"hand.wie", "hand.vak", "hand.letter", "hand.hoog", "ramen.noera", "ramen.yara", "ramen.zusjes", "deurtje.wie", "muurtje.pet", "lucht", "lucht_lijn", "boot.maat", "boot.wacht", "boot.vaart", "boot.lig",
+		"staan": "speler maatje tuin noera_huis yara_huis noera_bankje yara_bankje rana_bankje noera_deur yara_deur rana_deur rana_tuin tuinman_huis tuinman_deur nabil nabil_huis baba baba_bankje speler_bankje maatje_bankje stip_punt stip_dana stip_huis stip_paal stip_lantaarn stip_bankje stip_verfpotten stip_tuin",
+		"punten": ["toren.top", "toren.raam", "borden.huis", "borden.noera", "borden.yara", "borden.bankje", "borden.lantaarn", "borden.wegwijzer", "borden.brievenbus", "borden.leitje", "dana.vak", "dana.letter", "dana.hoog", "dana.nok",
+			"eend.wie", "eend.vak", "eend.letter", "eend.hoog", "ramen.noera", "ramen.yara", "ramen.zusjes", "deurtje.wie", "muurtje.pet", "lucht", "lucht_lijn", "boot.maat", "boot.wacht", "boot.vaart", "boot.lig",
 			"stad.baa", "stad.alif", "stad.noen", "stad.raa", "stad.taa", "stad.waaw", "stad.daal", "stad.jaa", "zon", "zoom.huis", "zoom.deurtje", "zoom.ramen", "zoom.paal", "zoom.lantaarn", "zoom.bankje", "zoom.zee", "zwaai"]},
 }
 

@@ -14,10 +14,10 @@ var stad: Stadslichtjes
 var lantaarns := {}
 
 func taken() -> Array: return [
-	r.taak("punt", "tuinhuis", "tik:punt", _punt, ["hint_groene_muur", "hint_schuine_punt"]).na("boom"),
+	r.taak("punt", "tuinhuis", "tik:punt", _punt, ["hint_groene_muur", "hint_bij_de_dolfijn"]).na("boom"),
 	r.taak("huis", "tuinhuis", "tik:huisbord", _huis, ["hint_tik_op_het_ding"]).na("punt"),
 	r.taak("noera", "tuinhuis", ["dier:noera", "tik:noerabord"], _noera, ["hint_noera_weet_het", "hint_tik_op_de_gele_strik"]).na("huis"),
-	r.taak("hand", "tuinhuis", "dier:yara", _hand, ["hint_bij_de_zusjes", "hint_bij_yaras_hand"]).na("noera"),
+	r.taak("hand", "tuinhuis", "dier:yara", _hand, ["hint_bij_de_zusjes", "hint_bij_de_eend"]).na("noera"),
 	r.taak("wijzer", "tuinhuis", "tik:wegwijzer", _wijzer, ["hint_tik_op_het_ding"]).na("hand"),
 	r.taak("yara", "tuinhuis", "dier:yara", _yara, ["hint_yara_weet_het", "hint_tik_op_de_blauwe_strik"]).na("wijzer"),
 	r.taak("post", "tuinhuis", "tik:brievenbus", _post, ["hint_brievenbus"]).na("yara"),
@@ -69,12 +69,11 @@ func _in_het_donker() -> void:
 # ------------------------------------------------------------------ overdag
 
 func _punt() -> void:
-	await r.verschijn("daal", "punt")
+	await r.verschijn("daal", "dana")
 	await r.zeg("hij_heet_daal")
 	await r.nazeggen("daal")
 	await r.naar_het_vlak()
-	if (await r.schrijf("daal", "los", "gleuf", ["daal_daalt"])).is_empty(): return
-	r.glas_thee()
+	if (await r.schrijf("daal", "los", "gleuf", ["van_neus_over_rug"])).is_empty(): return
 	await r.meeroepen("daal")
 	await r.thuis("daal")
 	r.toon_ding("punt", false)
@@ -120,14 +119,14 @@ func _hand() -> void:
 	r.houding("zusjes", "")
 	await r.groet("yara", "anaa_jaaraa")
 	if r.gestopt: return
-	var hand := Kijkgat.los(r.wereld, "yara/hand#0", r.kade["hand"]["wie"])
+	var hand := Kijkgat.los(r.wereld, "yasmin/groot#0", r.kade["eend"]["wie"])
 	hand.z_index = 4040
-	await r.verschijn("jaa", "hand", true)
+	await r.verschijn("jaa", "eend", true)
 	await r.zeg("hij_heet_jaa")
 	await r.nazeggen("jaa")
 	await r.naar_het_vlak()
 	if is_instance_valid(hand): hand.queue_free()
-	if (await r.schrijf("jaa", "los", "gleuf", ["een_bocht_en_een_kom"], ["en_zijn_jojos"])).is_empty(): return
+	if (await r.schrijf("jaa", "los", "gleuf", ["kop_hals_buik"], ["en_zijn_jojos"])).is_empty(): return
 	await r.thuis("jaa")
 	_zet_paal()
 
@@ -150,7 +149,7 @@ func _post() -> void:
 	await r.wek_op("brievenbus", [2])
 	r.toeter("raa", false, "istreepje")
 	if not await r.toeter_streepje("pijlen", ["er_mist_nog_een_streepje"]): return
-	await r.zeg("boven_ra_onder_ri")
+	await r.zeg("onder_is_het_de_i")
 	if not await r.toeter_lang("pijlen", ["nu_lang_jaa_erachter"]): return
 	r.toeter_weg()
 	if not await r.schrijf_bord("baried", {"wie": ["er", "teken", "er", "er"], "streepje": "pijlen"}): return

@@ -59,7 +59,6 @@ func test_midden_in_het_bord() -> void:
 			r = h.regie
 			if await _wacht(func() -> bool: return r._stap == "fornuis_lezen", "lezen"):
 				gelijk(r.bord.stand()["standen"], ["goud", "goud", "goud"], "alle drie de letters staan er nog, en het kind mag meteen lezen")
-				gelijk(r.bord._thee.keys(), [1, 2], "met een glas thee voor Alif en Raa")
 				waar(r.vlak == null, "en zonder tekenvlak")
 	await _eind()
 

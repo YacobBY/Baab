@@ -3,9 +3,9 @@ extends Zwerfproef
 ## Mag het kind roepen of lezen, dan staat in de ballon wat er van hem gevraagd wordt: in elk hoofdstukje, met en zonder microfoon. Niet niets, niet "Stip!", en ook niet de klank die een letter
 ## net zei. Is het oor open, dan staat de kop van Stip ernaast, ook als een ander het vroeg.
 
-const VRAGEN := ["roep_zijn_naam", "het_wacht_tot", "daar_wacht_er_nog_een", "nu_jij", "roep_eerst_de_bootjes", "roep_ze_wakker", "roep_je_letters_wakker", "nabil_roep_jij_ze", "wie_staat_erop",
+const VRAGEN := ["zeg_het_maar_ba", "roep_zijn_naam", "het_wacht_tot", "daar_wacht_er_nog_een", "nu_jij", "roep_eerst_de_bootjes", "roep_ze_wakker", "roep_je_letters_wakker", "nabil_roep_jij_ze", "wie_staat_erop",
 	"die_ken_je_allemaal", "daar_komen_ze", "lees_jij_hem_nog"]
-const KEREN := [5, 7, 8, 7, 6]         ## zo vaak roept of leest een kind met een microfoon, per hoofdstukje
+const KEREN := [6, 7, 8, 7, 6]         ## zo vaak roept of leest een kind met een microfoon, per hoofdstukje
 var stond: Array = []                  ## [stap, waar het verhaal op wacht, wiens kop, wat er staat]
 var _h: Hoofd
 

@@ -6,6 +6,7 @@ extends TuinBasis
 ## De letters staan eerst los op het bord, zoals het kind ze leerde. Dan stappen ze een voor een in het woord: hun vorm verandert, en hun lichtjes blijven. `hoe`:
 ##   wie      per letter: "tas" = hij springt van de tas, "er" = hij staat er al
 ##   zinnen   een rij bij elke letter die instapt
+##   hand     0: deze letter staat er dan nog los naast de volgende, en het kind laat ze elkaar een hand geven (kern/regie/handen.gd). Dan pas komen de klinkertekens
 ## Daarna staat het bord klaar voor r.lees(). false = gestopt.
 func stap_in_het_woord(woord: String, hoe := {}) -> bool:
 	if r.gestopt: return false
@@ -15,6 +16,7 @@ func stap_in_het_woord(woord: String, hoe := {}) -> bool:
 	r.sluit_bord()
 	var stap := Instap.new()
 	r.toon_bord(woord, _allemaal("weg", w), func() -> Array:      # bij elke losse letter komt Stip even staan
+		if hoe.has("hand"): r.bord.open_gat(int(hoe["hand"]), true)
 		stap.zet(r.bord, w)
 		r.bord.add_child(stap)
 		return range(n).map(func(i: int) -> float: return stap.plek(i).x))
@@ -48,7 +50,11 @@ func stap_in_het_woord(woord: String, hoe := {}) -> bool:
 	r.bord._leg()
 	for i in n: r.bord.zet_letter(i, "kaal" if Schrift.klinker(w, i) != "" else "goud", true)
 	stap.queue_free()
-	for i in n: r.bordwerk()._geef_thee(i)
+	if hoe.has("hand"):
+		r.bord.toon_hokjes = false
+		await r.geeft_hand(int(hoe["hand"]))
+		if r.gestopt or r.bord == null or not is_instance_valid(r.bord): return false
+	r.bord.toon_hokjes = true
 	for i in n: if Schrift.klinker(w, i) != "": r.bord.zet_letter(i, "goud")
 	r.hoor("tik")
 	await r.pauze(0.7)
@@ -84,9 +90,9 @@ class Instap extends Node2D:
 			var t := "%s_%s" % [ls[i]["wie"], ls[i]["vorm"]]
 			var hier := Transform2D(0.0, Vector2(maat, maat), 0.0, Vector2(x - om[i].end.x * maat, y))
 			x -= (om[i].size.x + 26.0) * maat
-			var daar := Transform2D(0.0, Vector2.ONE * b._maat / Schrift.HONDERD, 0.0, b._nul + s.nul(i) * b._maat)
+			var daar := Transform2D(0.0, Vector2.ONE * b._maat / Schrift.HONDERD, 0.0, b._nul + s.nul(i) * b._maat + Vector2(b._schuif(i), 0.0))
 			var naar: PackedVector2Array = Schrijver.romp(t)[0]
-			if i + 1 < ls.size() and ls[i]["vorm"] in ["begin", "midden"]:      # zijn arm reikt tot zijn buur
+			if i + 1 < ls.size() and ls[i]["vorm"] in ["begin", "midden"] and b.open() != i:      # zijn arm reikt tot zijn buur
 				var buur: Vector2 = Schrijver.romp("%s_%s" % [ls[i + 1]["wie"], ls[i + 1]["vorm"]])[0][0] + (s.nul(i + 1) - s.nul(i)) * Schrift.HONDERD
 				naar.append(buur)
 			_l.append({"van": hier * Schrijver.verdeel(los[i]["romp"], N), "naar": daar * Schrijver.verdeel(naar, N), "lvan": hier * (los[i]["licht"] as PackedVector2Array), "lnaar": daar * Schrijver.puntjes(t), "er": false, "gaat": false, "d": 0.0,

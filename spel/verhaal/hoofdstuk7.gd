@@ -398,13 +398,21 @@ func _bloemen() -> void:
 
 func _banaat() -> void:
 	r.grapjes.erase("bloembedbord")
-	r.toon_bord("banaat", GOUD)
+	r.toon_bord("banaat", ["kaal", "kaal", "goud", "goud"])   # hun klinkertekens komen als ze elkaar vasthouden
 	await r.pauze(0.5)
 	if r.gestopt: return
-	r.bord.wijs_letter(1)
-	await r.zeg("die_geeft_twee_handen")
+	r.bord.toon_hokjes = false
+	r.bord.wijs_letter(1, false)
+	r.zeg("die_geeft_twee_handen")
+	await r.geeft_hand(0)                                     # Baa pakt Noen, en Noen pakt Alif: aan elke kant een
+	await r.geeft_hand(1)
+	await r.tot(r._vrij)
 	if r.gestopt: return
 	r.bord.wijs_niets()
+	for i in 2: r.bord.zet_letter(i, "goud")
+	r.bord.toon_hokjes = true
+	r.hoor("tik")
+	await r.pauze(Bord.STREEP + 0.1)
 	if await r.lees("banaat", true) == "": return
 	await r.zeg("banaat_dat_zijn_meisjes")
 	r.sluit_bord()

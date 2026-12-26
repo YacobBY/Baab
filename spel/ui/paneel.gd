@@ -420,8 +420,12 @@ class Vakje extends Control:
 		set(w):
 			groei = w
 			queue_redraw()
+	var arm := 0.0                         ## s: zo lang steekt dit speldje nog een armpje uit
 	func _ready() -> void: set_process(gloeit)
-	func _process(_d: float) -> void: queue_redraw()
+	func _process(d: float) -> void:
+		arm = maxf(0.0, arm - d)
+		if arm <= 0.0 and not gloeit: set_process(false)
+		queue_redraw()
 	func _draw() -> void:
 		var m := size * 0.5
 		var g := groei
@@ -432,6 +436,14 @@ class Vakje extends Control:
 		draw_set_transform(m - m * g, 0.0, Vector2(g, g))
 		if wat.begins_with("speld/"):
 			var l := wat.get_slice("/", 1)
+			if arm > 0.0:                                    # links, van achter het speldje: het zwaait, en is daar weer weg
+				var ver := minf(1.0, arm * 4.0)
+				for k in 3:
+					var p := Vector2(m.x - 20.0 - 2.4 * k * ver, m.y + 8.0 + sin(arm * 9.0) * 1.6 * k * (0.0 if Hoofd.rust else 1.0))
+					draw_rect(Rect2((p / PixelVak.PX).round() * PixelVak.PX - Vector2(3, 3) * PixelVak.PX, Vector2(6, 6) * PixelVak.PX), Schrift.STIJL["goud"]["rand"])
+				for k in 3:
+					var p := Vector2(m.x - 20.0 - 2.4 * k * ver, m.y + 8.0 + sin(arm * 9.0) * 1.6 * k * (0.0 if Hoofd.rust else 1.0))
+					draw_rect(Rect2((p / PixelVak.PX).round() * PixelVak.PX - Vector2(2, 2) * PixelVak.PX, Vector2(4, 4) * PixelVak.PX), Schrift.STIJL["goud"]["vol"])
 			PixelVak._vorm(get_canvas_item(), Rect2(m - Vector2(21, 21), Vector2(42, 42)), Stijl.RAND, 5)
 			PixelVak._vorm(get_canvas_item(), Rect2(m - Vector2(21, 21), Vector2(42, 42)).grow(-2.0 * PixelVak.PX), Color("3a4377"), 4)
 			var t := TekenVlak.plaat(l + "_los", 14.0 if l == "alif" else 17.0)
@@ -506,6 +518,15 @@ func speld(letter: String, van: Rect2) -> void:
 		leg()
 	hup("speld/" + letter)
 	Geluid.speel("ster")
+
+## Dit speldje steekt even een armpje uit: tik nog eens.
+func armpje(wat: String, s: float) -> void:
+	for q: Vakje in _rij.get_children(): q.arm = 0.0
+	var k := vakje(wat) as Vakje
+	if k == null: return
+	k.arm = s
+	k.set_process(true)
+	k.move_to_front()
 
 func hup(wat: String) -> void:
 	var k := vakje(wat)

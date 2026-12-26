@@ -22,7 +22,7 @@ func test_voor_de_borden_wakker_zijn() -> void:
 	var gehoord: Array[String] = []
 	var hoor := func(naam: String, _db: float) -> void: gehoord.append(naam)
 	Geluid.begint.connect(hoor)
-	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "yasmin", "het verhaal wacht op Yasmin")
 	await _weer_gewoon(r)
 	for q: Array in [["huis", "druppel"], ["wegwijzer", "brom"], ["brievenbus", "klep"], ["toeter", "toeter_pfff"], ["yarabord", "brom"]]:
 		await _uitgepraat()
@@ -32,7 +32,7 @@ func test_voor_de_borden_wakker_zijn() -> void:
 		await _wacht(func() -> bool: return gehoord.any(func(g: String) -> bool: return g.begins_with(q[1])), "%s: %s" % q)
 		await _s(1.5)
 	Geluid.begint.disconnect(hoor)
-	waar(r._wacht["wat"] == "dier:yara" and r.wachten.wacht_nu, "en het verhaal wacht nog gewoon op Yara")
+	waar(r._wacht["wat"] == "yasmin" and r.wachten.wacht_nu, "en het verhaal wacht nog gewoon op Yasmin")
 	await _eind()
 
 ## De zusjes zijn nog binnen. Klop, klop: "Wie is daar?" En een tik op de luiken: ze duiken weg, en daar zijn ze weer.
@@ -54,7 +54,7 @@ func test_de_zusjes_zijn_binnen() -> void:
 ## Het bankje: Stip gaat erop zitten, veert weer op, en loopt terug naar haar plek.
 func test_stip_op_het_bankje() -> void:
 	var r := await _na("wekken")
-	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "yasmin", "het verhaal wacht op Yasmin")
 	await _weer_gewoon(r)
 	await _tikt_zomaar("bankje")
 	await _wacht(func() -> bool: return r.wereld.dier("maatje").houding == "zit" and r.wereld.dier("maatje").hoogte > 0.0, "ze zit op de leuning")
@@ -124,7 +124,7 @@ func test_het_pakje_in_de_tas() -> void:
 ## In de tuin is het ook laat. De planten zijn wakker, de tuinman slaapt weer, en bij een tik schiet hij even overeind.
 func test_in_de_tuin() -> void:
 	var r := await _na("wekken")
-	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "yasmin", "het verhaal wacht op Yasmin")
 	await _weer_gewoon(r)
 	_tik_op("uitgang:tuin")
 	if await _wacht(func() -> bool: return r.reis.plek == "tuin" and not h._wisselt, "naar de tuin"):
@@ -150,7 +150,7 @@ func test_in_de_tuin() -> void:
 		await _wacht(func() -> bool: return r.reis.plek == "tuinhuis" and not h._wisselt, "en weer terug")
 		gelijk(r.wereld._zoom.z, 1.0, "wie uit de tuin komt ziet het hele huis")
 		await _wacht(func() -> bool: return r.wereld.dier("speler").voxel.distance_to(r.wereld.staplek("speler_kring")) < 1.5, "jij staat weer op je plek")
-		gelijk([r.wereld.dier("nabil") != null, r.wereld.dier("yara").houding], [true, "jojo"], "Nabil bleef bij het huis, en Yara jojoot nog")
+		gelijk([r.wereld.dier("nabil") != null, r.wereld.ding("yasmin")["naam"]], [true, "yasmin#jojos"], "Nabil bleef bij het huis, en Yasmin heeft de jojo's nog")
 	await _eind()
 
 ## Na de lange toeter wipt de slurf van Nabil: een tik, en hij toetert terug. Doet het kind niets, dan toetert hij na een paar tellen vanzelf.

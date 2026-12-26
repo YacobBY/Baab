@@ -32,18 +32,16 @@ func test_de_tuindeur() -> void:
 	gelijk([r.bord.stand()["standen"], r.vlak, r.bord.scale], [["goud", "goud", "goud"], null, Vector2.ONE], "het bord is af, en hangt er weer groot")
 	waar("stip_stip" in _gezegd and not "stip" in _gezegd, "twee lichtjes: %s" % [_gezegd])
 	waar("waaw_geen_hand" in _gezegd, "en de zin van de tweede letter klinkt")
-	gelijk(r.bord._thee.keys(), [1], "Waaw drinkt thee")
 	gelijk([Staat.trede("waaw"), Staat.trede("krul")], [1, 0], "wat het kind schreef telt, en wat van de tas kwam niet")
 	await _weg()
 
 ## Bij Noera springen Raa en Alif samen, en dan klinkt het hele stukje. Bij de boom komen er twee stukjes bij, en die klinken na elkaar.
 func test_er_springen_er_twee_samen() -> void:
-	for q: Array in [["noeraa", ["kind", "kind", "tas", "tas"], ["noen_begin", "krul_boven", "waaw_eind"], ["stuk_noe", "stuk_noeoe", "stuk_raa"], [1, 2, 3]], ["toet", ["kind", "tas", "tas"], ["taa_begin", "krul_boven"], ["stuk_toe", "stuk_toeoe", "klank_taa"], [1]]]:
+	for q: Array in [["noeraa", ["kind", "kind", "tas", "tas"], ["noen_begin", "krul_boven", "waaw_eind"], ["stuk_noe", "stuk_noeoe", "stuk_raa"]], ["toet", ["kind", "tas", "tas"], ["taa_begin", "krul_boven"], ["stuk_toe", "stuk_toeoe", "klank_taa"]]]:
 		var r := await _verhaal_2()
 		var vragen := []
 		var af: Variant = await _kind(r, r.schrijf_bord.bind(q[0], {"wie": q[1], "hulp": "hoofd", "streepje": "hoofd"}), _vragen(vragen))
 		gelijk([af, vragen, _klank()], [true, q[2], q[3]], str(q[0]))
-		gelijk(r.bord._thee.keys(), q[4], "wie er thee drinkt in " + str(q[0]))
 		waar(r.bord.stand()["standen"].all(func(s: String) -> bool: return s == "goud"), "en het bord is af")
 		await _weg()
 
@@ -172,28 +170,6 @@ func test_de_hokjes_kijken_naar_hun_eigen_teken() -> void:
 	for i in 2: Staat.schreef("istreepje", "pijlen")
 	gelijk(sterkte.call("baried"), [0.5, 0.5, 0.5], "en het i-streepje")
 	await _weg()
-
-## Een glas thee staat nooit voor een letter, een klinkerteken of een lichtje: niet op het bord dat er hangt, en niet op dat onder de hand.
-func test_geen_glas_voor_een_letter() -> void:
-	await hoofd()
-	for w: String in ["toet", "banaat", "nabaat", "daar", "noeraa", "jad", "jaaraa", "baried", "noer"]: for maat: Vector2 in [Vector2(344, 216), Vector2(344, 190), Vector2(460, 280)]: for groot: bool in [false, true]:
-		var b: Bord = TekenBord.new() if groot else Bord.new()
-		_vp.add_child(b)
-		b.size = Vector2(maat.x - 24.0, 330.0) if groot else maat
-		b.zet(w, ["goud", "goud", "goud", "goud"])
-		var ls: Array = Woorden.woord(w)["letters"]
-		for i in ls.size():
-			if Schrijver.bron().has(str(ls[i]["wie"]) + "_begin"): continue
-			var glas := Rect2((b as TekenBord)._glas_plek(i) if groot else b._thee_plek(i), Vector2(13, 16) * (2.0 if groot else 1.0))
-			if groot and glas.position.y <= TekenBord.RAND_THEE: continue      # daar valt de letter zelf ook buiten beeld
-			for k in ls.size():
-				if k == i: continue
-				for s in b.schrift().strepen(k, b._maat) + b.schrift().strepen(k, b._maat, "tekens"):
-					if glas.intersects(Rect2(Vector2(s.position) + b._nul, s.size)):
-						fout("%s op %s, groot %s: het glas van letter %d staat voor letter %d" % [w, maat, groot, i, k])
-						break
-		b.free()
-	ruim_op()
 
 # ------------------------------------------------------------------ op een bord in de plek
 

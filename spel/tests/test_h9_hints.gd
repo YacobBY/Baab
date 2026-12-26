@@ -12,8 +12,8 @@ func _stil(r: Regie, hints: Array, vraag: String, waar_: String) -> void:
 
 func test_de_jojos() -> void:
 	var r := await _na("wekken")
-	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
-	await _stil(r, ["hint_bij_de_zusjes", "hint_bij_yaras_hand"], "wie_heeft_twee_onder", "de jojo's")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "yasmin", "het verhaal wacht op Yasmin")
+	await _stil(r, ["hint_bij_de_zusjes", "hint_bij_de_eend"], "wie_heeft_twee_onder", "de jojo's")
 	await _eind()
 
 func test_het_bordje_van_yara() -> void:
@@ -31,7 +31,7 @@ func test_het_pakje() -> void:
 ## In de tuin zegt ze eerst waar je moet zijn, en dan hoe je er komt.
 func test_in_de_tuin() -> void:
 	var r := await _na("wekken")
-	await _wacht(func() -> bool: return r._wacht["wat"] == "dier:yara", "het verhaal wacht op Yara")
+	await _wacht(func() -> bool: return r._wacht["wat"] == "yasmin", "het verhaal wacht op Yasmin")
 	r.zoom("")
 	await _s(0.8)
 	_tik_op("uitgang:tuin")

@@ -4,7 +4,7 @@ extends Echtproef
 ## Voor de proeven van hoofdstukje 9 in echte tijd: begin na elk stuk dat je wilt, met alles precies zoals het dan bewaard is.
 ##   var r := await _na("jaa")           alles tot en met Jaa is af: nu komt de wegwijzer
 ##   var r := await _na("")              vooraan
-##   await _tikt("brievenbus")           het verhaal wacht hierop, iedereen is uitgepraat, en het kind tikt erop. Ook "dier:yara"
+##   await _tikt("brievenbus")           het verhaal wacht hierop, iedereen is uitgepraat, en het kind tikt erop. Ook "dier:yara" en "yasmin"
 ## Wat er na elk stuk bewaard is komt niet uit de proef: een kind zonder geduld speelt het hoofdstukje daarvoor eerst een keer door.
 
 const STUKKEN: Array[String] = ["nat", "post", "nabil", "wekken", "hand", "jaa", "wijzer", "yara", "toeter", "baried", "pakje", "bus", "kaartje", "cadeau"]

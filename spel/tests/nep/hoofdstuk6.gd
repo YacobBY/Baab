@@ -108,7 +108,6 @@ func _tak() -> void:
 	await r.nazeggen("waaw")
 	await r.naar_het_vlak()
 	if (await r.schrijf("waaw", "los", "gleuf", ["eerst_zijn_dikke_kop"])).is_empty(): return
-	r.glas_thee()
 	await r.meeroepen("waaw")
 	await r.thuis("waaw")
 
@@ -117,7 +116,7 @@ func _toeter() -> void:
 	await r.toeter_pfff()
 	await r.kleintje("tak", r.toeter_in_beeld(), true)
 	if not await r.toeter_streepje("gleuf", ["kleintje_krult_zich_op"]): return
-	await r.zeg("boe_kort")
+	await r.zeg("krul_is_de_oe")
 	if not await r.toeter_lang(): return
 	await r.zeg("waaw_maakt_lang")
 	r.toeter_weg()

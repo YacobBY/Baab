@@ -184,6 +184,24 @@ func test_het_bootje_van_waaw() -> void:
 		await _eind()
 	Geluid.begint.disconnect(hoor)
 
+## Net op tijd springt Dana voor het bootje van Daal langs: in het licht van de maan, van dichtbij, en voor de zeilen, want erachter zie je haar niet. Dan pas gaat het de hoek om.
+func test_dana_springt_ervoor_langs() -> void:
+	var r := await _na("lucht_waaw")
+	if await _tot("lucht_daal", "schrijf"):
+		_schrijf(r.vlak)
+		var d: Dictionary = r.wereld.ding("dana")
+		if await _wacht(func() -> bool: return d["bezig"], "ze springt"):
+			_vaart(1.0)
+			await _wacht(func() -> bool: return d["naam"] in ["dana#2", "dana#3"], "ze is uit het water")
+			var plaat := Platen.ding("tuinhuis", str(d["naam"]) + "@avond")
+			waar((d["s"].texture as AtlasTexture).region == plaat.tex.region, "in het licht van de maan")
+			waar(r.wereld._zoom.z > 1.5, "van dichtbij")
+			waar(r.bootjes.all(func(b: Variant) -> bool: return not is_instance_valid(b) or b.z_index < d["s"].z_index), "en voor alle zeilen")
+			var lig: Array = r.punten["boot"]["lig"][2]
+			waar(r.bootjes.any(func(b: Variant) -> bool: return is_instance_valid(b) and b.letter == "daal" and b.position.distance_to(Vector2(lig[0], lig[1])) > 4.0), "zijn bootje ligt nog niet op zijn plek")
+			_vaart(SNEL)
+	await _eind()
+
 ## Daal wacht niet tot hij geroepen is: hij ligt al voor de kade als het kind hem mag roepen. Bij Jaa jojoot Yara mee, en daarna zit ze weer gewoon.
 func test_daal_en_jaa_komen_binnen() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640)]:

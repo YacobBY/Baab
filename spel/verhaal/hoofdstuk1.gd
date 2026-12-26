@@ -220,12 +220,12 @@ func _bord() -> void:
 	if r.gestopt: return
 	r.stip.doe("wijs", 1.8)
 	await r.zeg("begin_hier")
-	await r.spring_uit_de_tas(BAA, 0)
-	await r.zeg("eerste_maakt_zich_smal")
+	await r.zakt_in_het_woord(BAA, 0, "eerste_maakt_zich_smal")      # eerst los, zoals het kind hem kent; dan gaat zijn staart in, en komt er een arm uit
+	await r.teken_stelt_zich_voor(0)                     # "b" ... "a" ... "ba!" Dit is het hart van het lezen: het mag tijd kosten
 	r.stap("bord_alif")
-	await _schrijf_in_het_bord(ALIF, 1, "dan_komt_alif")
+	await _schrijf_in_het_bord(ALIF, 1, "dan_komt_alif", false)
+	await r.alif_maakt_lang(1)                           # "ba" ... dan geeft Baa hem een hand ... "baa!"
 	if r.gestopt: return
-	r.bord.geef_thee(1)                                  # Alif houdt niemand vast: in die hand heeft hij een glas thee
 	r.stap("bord_schrijven")
 	await _schrijf_in_het_bord(BAA, 2, "bord_wil_nog_een_baa")
 	r.stap("bord_lezen")
@@ -247,14 +247,15 @@ func _bord() -> void:
 	await r.pauze(1.2)
 
 ## Er gaat een gat open, Stip zegt wie er komt, en het kind schrijft hem met alleen de pijl. Het bord staat er zolang klein boven.
-func _schrijf_in_het_bord(letter: String, i: int, zin: String) -> void:
+func _schrijf_in_het_bord(letter: String, i: int, zin: String, zegt := true) -> void:
 	if r.gestopt: return
 	r.bord.zet_letter(i, "gat")
 	r.stip.hup_naar(r.bord.vak(i).get_center().x)
 	await r.zeg(zin)
 	await r.bord_klein(true)
 	await r.schrijf(letter, "los", "pijlen")
-	await r.spring_in_het_bord(i)
+	if not zegt and r.bord != null: r.bord.open_gat(i - 1, true)      # ze staan nog los van elkaar: de hand komt zo
+	await r.spring_in_het_bord(i, zegt)
 
 # ------------------------------------------------------------------ 5:00
 
@@ -296,7 +297,7 @@ static func vooruit() -> Array[Callable]:
 	for l: String in [BAA, ALIF]:
 		uit.append(func(bij: Control) -> void: (_erbij(bij, TekenVlak.new(), Regie.maten(bij.size)["vlak"].size.round()) as TekenVlak).vraag(l, "los", "gleuf"))
 		uit.append(func(_bij: Control) -> void: for hoog: float in [110.0, 34.0, 17.0, 14.0]: TekenVlak.plaat(l + "_los", hoog))
-	for stand: String in ["dof", "gat", "goud"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), Regie.maten(bij.size)["bord"]) as Bord).zet("baab", [stand, stand, stand]))
+	for stand: String in ["dof", "gat", "kaal", "goud"]: uit.append(func(bij: Control) -> void: (_erbij(bij, Bord.new(), Regie.maten(bij.size)["bord"]) as Bord).zet("baab", [stand, stand, stand]))
 	return uit
 
 static func _erbij(bij: Control, c: Control, maat := bij.size) -> Control:

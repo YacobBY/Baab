@@ -271,18 +271,3 @@ func test_wie_er_achter_kruipt_staat_klaar() -> void:
 		Hoofd.rust = true
 		gelijk(LetterFiguur._gemaakt.keys().filter(func(k: String) -> bool: return k.begins_with("waaw")), klaar, "en hij wordt niet nog eens gemaakt")
 		await _weg()
-
-## Een glas thee staat naast de kop van de letter die net goud werd, binnen de lijst en niet voor de letter; en het gaat met het vlak mee weg.
-func test_een_glas_thee() -> void:
-	for maat: Vector2i in [Vector2i(360, 640), Vector2i(540, 720)]: for l: String in ["waaw", "daal", "raa", "alif"]:
-		var r := await _verhaal_2([], maat)
-		await _kind(r, r.schrijf.bind(l, "los", "gleuf"))
-		r.glas_thee()
-		var glas: Sprite2D = r.vlak.get_children().filter(func(n: Node) -> bool: return n is Sprite2D)[0]
-		var om := Rect2(glas.position - glas.texture.get_size() * glas.scale * 0.5, glas.texture.get_size() * glas.scale)
-		waar(Rect2(Vector2.ZERO, r.vlak.size).grow(-8.0).encloses(om), "%s op %s: het glas staat op het hout: %s" % [l, maat, om])
-		waar(not Array(r.vlak._punt).any(func(p: Vector2) -> bool: return om.grow(r.vlak._dik * 0.6).has_point(p)), "%s: en niet voor de letter" % l)
-		await r.thuis(l)
-		await beelden(2)
-		waar(not is_instance_valid(glas), "en weg")
-		await _weg()

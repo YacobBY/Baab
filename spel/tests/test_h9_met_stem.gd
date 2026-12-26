@@ -3,9 +3,9 @@ extends Zwerfproef
 ## Hoofdstukje 9 met een kind dat alles meteen goed roept: elke zin uit VERHAAL-2.md, in die volgorde, en niets dubbel. En wat de dieren in het Arabisch zeggen.
 
 const ZINNEN := ["het_huis_is_nat", "wie_staat_daar", "nabil_post", "nabil_noera_woont_hier", "nabil_waar_woont_yara", "yara_je_kent_me_toch", "nabil_waar_staat_het", "borden_slapen_nog", "een_slaapt_er_nog",
-	"wie_heeft_twee_onder", "yara_hoe_heet_jij", "yara_maar_hoe_heet_je", "hij_heet_jaa", "hij_zegt_j", "roep_zijn_naam", "een_bocht_en_een_kom", "en_zijn_jojos", "stip_stip", "jaa_is_thuis",
-	"jaa_maakt_zich_smal", "jaa_geeft_daal_een_hand", "jad_een_hand", "nabil_dag_hand", "nu_yaras_naam", "taa_en_jaa_even_smal", "nabil_nu_staat_het_er",
-	"nabil_waar_moet_het_in", "er_mist_nog_een_streepje", "boven_ra_onder_ri", "nu_lang_jaa_erachter", "jaa_maakt_lang", "nabil_rie_niet_op_het_pakje", "baried_dat_is_post",
+	"wie_heeft_twee_onder", "dat_is_yasmin", "yara_hoe_heet_jij", "yara_maar_hoe_heet_je", "hij_heet_jaa", "hij_zegt_j", "roep_zijn_naam", "kop_hals_buik", "en_zijn_jojos", "stip_stip", "jaa_is_thuis",
+	"jaa_maakt_zich_smal", "jaa_geeft_daal_een_hand", "jad_een_hand", "nabil_dag_hand", "nu_yaras_naam", "taa_en_jaa_even_smal", "yara_van_yara_en_yasmin", "nabil_nu_staat_het_er",
+	"nabil_waar_moet_het_in", "er_mist_nog_een_streepje", "onder_is_het_de_i", "nu_lang_jaa_erachter", "jaa_maakt_lang", "nabil_rie_niet_op_het_pakje", "baried_dat_is_post",
 	"nabil_stop_jij_het_erin", "nabil_wajaaraa", "wa_dat_is_en", "nabil_klopt_precies", "noera_maak_jij_het_open", "noera_een_lantaarn", "yara_er_mist_een_letter", "nabil_zelf_kiezen"]
 ## De vraag klinkt als de pet voorbij is, en het antwoord als Nabil er staat, vlak voor zijn groet.
 const GROETEN := ["groet:zusjes:man_hoewa", "groet:zusjes:hoewa_nabiel", "groet:nabil:marhaban", "groet:yara:anaa_jaaraa", "groet:zusjes:sjoekran"]

@@ -5,6 +5,7 @@ extends RefCounted
 ## De taken gaan vanzelf, behalve zeven: het kind tikt op de kring als Yara om haar vuurtje vraagt, laat het weer doven, doet de luiken dicht, tikt op de toeter waar iemand tegenaan liep,
 ## doet voor Baba de luiken weer open, kiest een pot verf, en pakt het briefje. Dan kan het ook rondkijken, de borden laten voorlezen en zacht toeteren. En in de haven laat het een bootje toeteren.
 
+const Dana := preload("res://verhaal/dana.gd")
 const LETTERS: Array[String] = ["taa", "waaw", "daal", "jaa"]      ## zo vraagt Stip ze; het kind mag ze ook anders om schrijven
 const VRAAG := {"taa": "eerst_taa", "waaw": "nu_waaw", "daal": "nu_daal", "jaa": "en_yaras_letter"}
 ## Welk bootje waar wacht en ligt (`boot` in tuinhuis.json). Van rechts naar links staat er op zee Jaa, Taa, Daal, Waaw, en in de haven Noen, Raa, Alif, Baa, Jaa, Taa, Daal, Waaw. Nooit
@@ -22,10 +23,11 @@ const LUCHT := Vector2(135, 70)        ## ... en hier schrijft het kind
 const STAAN := {"tuinman_vuur": [-5.5, 13.5, 0], "speler_vuur": [-2.0, 34.0, 0], "maatje_vuur": [-8.5, 42.5, 0]}
 const VOOR_HET_RAAM := Vector2(96, 309)      ## hier staat Baba met zijn neus tegen die van de zusjes, en voor geen bord
 const BIJ_HET_RAAM := [[1.6, 85.0, 335.0], [1.6, 85.0, 336.0]]      ## van dichtbij, op een telefoon en een tablet: [keer, x in het midden, de onderste rij]. Baba, drie koppen, en jullie, met de hele staart van Stip: anders zoekt ze een andere plek
-const OM_HET_BANKJE: Array[Vector2] = [Vector2(108, 311), Vector2(176, 319)]      ## zo sjokt de tuinman weg: achter de kring om, en voor het bankje langs
+const OM_HET_BANKJE: Array[Vector2] = [Vector2(108, 311), Vector2(176, 324)]      ## zo sjokt de tuinman weg: achter de kring om, en voor het bankje en de plas langs
 const BOVEN_DE_LEUNING := 308.5        ## op deze rij hangen de koppen in het raam: net voor de leuning van het bankje, en achter iedereen die ervoor langs loopt
+const YASMIN := Vector2(252, 326)      ## hier slaapt Yasmin, op het gras naast het bankje: kunstpixels
 const VOOR_HET_BANKJE := Vector2(146, 318)   ## van hier klimmen ze op het bankje
-const ERAF := Vector2(192, 319)        ## en hier landt Baba als hij opspringt: niet voor het raam met de zusjes
+const ERAF := Vector2(192, 324)        ## en hier landt Baba als hij opspringt: niet voor het raam met de zusjes
 
 var r: Regie
 var stad: Stadslichtjes
@@ -40,6 +42,9 @@ func speel(regie: Regie) -> void:
 	r.reis.waar_zin["tuinhuis"] = ""                         # ergens anders kan het kind niet zijn
 	r.plekken = {"tuinhuis": _tuinhuis}
 	Platen.plek("tuinhuis")["staan"].merge(STAAN, true)
+	for d: Dictionary in Platen.plek("tuinhuis")["dingen"]: if d["id"] == "yasmin":
+		var slaapt := Platen.van_plek(Platen.plek("tuinhuis"), YASMIN)
+		d.merge({"x": slaapt.x, "z": slaapt.y, "vlak": [YASMIN.x - 18.0, YASMIN.y - 20.0, 35, 34], "plaat": "yasmin#slaapt", "beeld": ["yasmin#slaapt"], "avond": "yasmin#slaapt@avond"}, true)
 	r.sluit("tuin", "nog_niet_klaar")
 	if r.van_voren(): _hoe_het_begint()
 	await r.begin("tuinhuis")
@@ -81,6 +86,9 @@ func _tuinhuis() -> void:
 	_zet_lantaarnbord()
 	if r.is_af("bord"): r.eigen_bord("bankje", "bankje")
 	if r.is_af("vuur") and not r.is_af("vuur_uit"): Geluid.lus("vuurtje")
+	r.beeld("plas", "plas#0")                                # die was er gisteren ook al; Yasmin slaapt ernaast, met haar kop op haar rug
+	r.beeld("yasmin", "yasmin#slaapt")
+	r.geen_grapje("yasmin")                                  # niet trappelen: ze slaapt
 	stad = Stadslichtjes.maak(w, r.kade)
 	stad.zijn_aan(ER_AL.keys() + LETTERS.filter(_is_thuis))
 	VerreLantaarn.andere(w)                                  # "nog twintig in het donker": die zie je de hele nacht
@@ -89,6 +97,7 @@ func _tuinhuis() -> void:
 	for l in LETTERS:
 		if _is_thuis(l): _ligt_binnen(l, PLAATS[l])
 		else: lantaarns[l] = VerreLantaarn.maak(w, r.kade["boot"]["ver"][PLAATS[l]])
+	Dana.is_er(r, Dana.HAVEN)                                # een tik op de zee
 	koppen = null
 	if r.is_af("gapen") and not r.is_af("luiken"): _hang_koppen("zusjes/raam")
 	r.geen_grapje("deurtje")                                 # het staat open
@@ -110,6 +119,15 @@ func _grapjes() -> void:
 	if r.is_af("bord"): r.grapjes["bankjebord"] = _leest_jouw_bord
 	if r.is_af("luiken"): r.grapjes["toeter"] = _op_de_toeter
 	r.grapjes["luiken"] = _op_het_luik
+	r.grapjes["yasmin"] = _yasmin_slaapt
+
+## Een tik op Yasmin: "kwak", heel zacht. Ze gaat even verliggen, en slaapt door.
+func _yasmin_slaapt() -> void:
+	r._zei_bij.erase("yasmin")
+	if not r.wachten.wacht_nu: return
+	r.hoor("eend_kwak", -10.0)
+	r.toon("yasmin", [{"schud": 1, "ms": 240}])
+	r.tussendoor(["yasmin_naam"])
 
 func _is_thuis(l: String) -> bool: return r.is_af("lucht_" + l)
 func _punt(p: Array) -> Vector2: return Vector2(p[0], p[1])
@@ -411,7 +429,7 @@ func _lucht() -> void:
 		var zinnen: Array = (["op_zee_nog_donker"] if over.size() == LETTERS.size() else []) + [VRAAG[over[0]]]      # het kind mag al beginnen terwijl Stip het vertelt
 		var wie: Variant = await _met_hints(["hint_op_je_tas", "hint_tik_op_de_letter"], VRAAG[over[0]], func() -> void: r.paneel.hup("speld/" + str(r._wacht["wat"])),
 			func() -> String: return await r.schrijf_een_van(over, "hoofd", "lucht", zinnen, [], ["op_zee_nog_donker"]))
-		if not wie in over: continue                         # gestopt; of iets haalde de lucht weg, en dan vraagt Stip het gewoon nog eens
+		if wie == null or not wie in over: continue                         # gestopt; of iets haalde de lucht weg, en dan vraagt Stip het gewoon nog eens
 		r.af("lucht_" + str(wie))
 		await _komt_thuis(str(wie))
 	if r.gestopt: return
@@ -423,7 +441,7 @@ func _lucht() -> void:
 ## De letter is goud: in de stad gaat hij overal aan, het kind roept hem, en zijn bootje vaart de haven in. Elke keer gaat dat anders:
 ##   taa    iedereen kijkt, en hij komt met een bocht: ting, ting
 ##   waaw   het beeld gaat naar de haven. Daar ligt hij te wippen: een tik, en hij toetert. Er antwoordt een koe
-##   daal   hij wacht niet tot hij geroepen is, en vaart recht op de kade af. Bij zijn naam gaat hij de hoek om, net op tijd
+##   daal   hij wacht niet tot hij geroepen is, en vaart recht op de kade af. Bij zijn naam springt Dana er net op tijd voor langs, en gaat hij de hoek om
 ##   jaa    van dichtbij zie je Yara met hem mee jojoen, en alles wat in de haven ligt wipt ook
 func _komt_thuis(l: String) -> void:
 	_juich()
@@ -498,12 +516,20 @@ func _recht_op_de_kade_af() -> void:
 	await r.meeroepen("daal")
 	await r.tot(func() -> bool: return not vaart[0], 2.0)
 	if r.gestopt or not is_instance_valid(b): return
-	r.hoor("splasj", -8.0)                                   # daar gaat hij de hoek om
+	_dichtbij(BIJ_DAAL)
+	await r.pauze(0.45)
+	if r.gestopt or not is_instance_valid(b): return
+	Dana.springt(r, 7.0, "dolfijn_kek", -14.0)               # net op tijd, voor het bootje langs
+	await r.pauze(Dana.BEELD_S * 3.0)
+	if r.gestopt or not is_instance_valid(b): return
+	r.hoor("splasj", -8.0)                                   # en daar gaat het de hoek om
 	r.wereld.deeltjes().strooi("druppel", b.position, 8, 8.0)
 	await r.vaart_binnen("daal", nr, 0.9, [[hier[0], weg[1][1]], weg[2]])
+	r.zoom("")
 
 ## Van dichtbij, op een telefoon en een tablet: [keer, x in het midden, de onderste rij]. Het bootje van Waaw, zo groot dat je erop kunt tikken, en de daken met hun letters. En Yara met haar
 ## jojo's, met de haven er nog boven.
+const BIJ_DAAL := [[2.0, 100.0, 206.0], [2.0, 100.0, 206.0]]      ## Dana en het bootje dat recht op de kade af kwam
 const IN_DE_HAVEN := [[2.0, 84.0, 252.0], [2.0, 84.0, 232.0]]
 const BIJ_YARA := [[1.4, 165.0, 338.0], [1.1, 158.0, 338.0]]
 ## Zijn bootje ligt er, en wipt: tik maar. Dan toetert het, en ver weg in het donker antwoordt er een.
