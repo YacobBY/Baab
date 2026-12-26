@@ -1,11 +1,11 @@
 # De Arabische stem
 
-Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
+Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. **Sinds 26 december 2026 zegt ElevenLabs de meeste** (zie hieronder); de rest is van SILMA TTS. Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
 
 | | |
 |---|---|
 | `voorbeeld/` | zeven tot negen tellen Arabisch van Stip (drie keer, en `rustig`, `rustig-2` en `rustig-3` van vijf tot zes tellen), Baba, Nabil, Rana, de zusjes (twee keer) en de tuinman (twee keer), uit de computer. Daar doet de stem het van na. `tekst.txt` = wat ze zeggen, `tekst-korter.txt` = hetzelfde zonder het laatste woord |
-| `spreek.py` | laat SILMA TTS een klank of een groet een aantal keer zeggen: ruwe pogingen |
+| `spreek.py` | (niet voor ElevenLabs) laat SILMA TTS een klank of een groet een aantal keer zeggen: ruwe pogingen |
 | `bron/` | per geluid de gekozen poging, uit zijn zinnetje geknipt. Verder is er niets aan gedaan |
 | `keus.json` | per geluid hoe het einde gemaakt wordt, wat er verder nodig was, en wat ze zei |
 | `vorm.py` | maakt van `bron/` en `keus.json` de geluiden van het spel. Zonder modellen, in een paar tellen, en steeds dezelfde bytes |
@@ -19,7 +19,24 @@ python gereedschap/stem/arabisch/vorm.py --spel naam_baa   # dit ene geluid opni
 ```
 Nodig: numpy, scipy, soundfile, praat-parselmouth, pyloudnorm en ffmpeg. Zegt een letter op het wachtvel zijn naam, draai dan daarna `gereedschap/kunst/beeld1/wachtletters.sh`.
 
-## Een nieuw woord of een nieuwe letter
+## ElevenLabs: zo gaat het nu
+**Let op de licentie:** gratis abonnement, dus alleen niet-commercieel, met "elevenlabs.io" in de titel, niet onder de GPL, en geen AI mee trainen. In `keus.json` staat bij zo'n geluid `"maker": "elevenlabs"`, met de stem, wat ze zei (`zin`), de reeks en de poging. Het tegoed is van de eigenaar: maak niets zonder dat hij ja zei.
+
+1. **Stem en model:** `eleven_v4`, met "Proef muis" (Stip) of "Proef schilder" (Baba). Kijk de voice_id na in de lijst van het account.
+2. **Zeg er tien tot twintig in een aanroep:** `بَابْ. [pause] نَارْ. [pause] ...`, altijd in Arabisch schrift met alle klinkertekens, uit `../arabisch.json`. Een teken is een tegoed; `[pause]` kost er negen, met de spaties. Knip op de stilte: dat ging in alle 21 reeksen goed (0,18 s stil, 40 dB onder de top).
+3. **Een aanroep tegelijk, een poging per aanroep,** en twintig tellen ertussen. "Free generations are busy" kost niets: wacht dan tien minuten.
+4. **Een punt of een uitroepteken.** Met een punt is het rustig. Blijft de laatste aa van een woord te kort (*baabaa*, *noeraa*), dan helpt soms een uitroepteken. `[slowly]` doet weinig.
+5. **Keur** zoals bij stap 3 en 4 hieronder, en let op zes dingen die de luisteraars niet, of niet allemaal, opschrijven:
+   - **is het korte stukje kort?** Zelf gezegd is *wi* bijna even lang als *wie*. Eis 1,6 keer, gemeten zolang het harder is dan 10 dB onder de top;
+   - **loopt de toon omhoog?** Haar toon klimt in het eerste stuk van elke lettergreep. Wie daar knipt krijgt een vraag;
+   - **een ie voor de j:** "ieja". Begin dan een tiende tel later (`van` in `keus.json`);
+   - **een oe die naar oo gaat, of een ie die naar ee gaat.** Meet F1, en kijk hoe hoog haar toon daar is: F1 kan niet lager liggen dan de toon, en die gaat bij haar tot boven de 400 Hz;
+   - **valt er een korte klinker weg?** Los gezegd werd *alif* "alf", en dat is het woord voor duizend. De eigenaar hoorde het; Cohere en jonatasgrosman niet, want in Arabisch schrift staat er hetzelfde (ألف). `oren.keur` telt het nu als fout ("geen i"). Kijk ook in het geluid zelf: na de l moet het weer harder worden, met een tweede klanktoon (F2) boven de 2400 Hz;
+   - **ranaa of raanaa:** laat altijd een luisteraar meedoen die gewone letters schrijft (jonatasgrosman). De andere zeven vonden *raanaa* goed.
+6. **`bron/` en `keus.json`.** Klinkt het vanzelf uit, dan is `"einde": "eigen"` genoeg, zonder `kamer`. Een geknipt stukje gaat met `kort`, `weg` en wel een kamer.
+7. Het ruwe geluid blijft buiten git.
+
+## Een nieuw woord of een nieuwe letter, met SILMA TTS
 1. Zet het in `../arabisch.json` bij `los`, met alle klinkertekens. Het staat al in de woordenbank (`gereedschap/woorden/`).
 2. Laat het vaak zeggen: een letter met `spreek.py tmp/nieuw 8 naam_daal` (56 zinnetjes met ruim 80 pogingen erin), een woord met `spreek.py tmp/nieuw 40 woord_dar` (240). Voor de letters van verhaal 1 waren het er bijna tachtig per klank, voor de woorden een paar honderd. Hoe meer keus, hoe minder je er daarna aan hoeft te doen.
 3. Een woord knip je met `uitklink.py` (hieronder). Zegt een zinnetje een letter twee of drie keer, knip het dan eerst op de stiltes. Knip en keur elke poging met `mond.knip_los` en `mond.na_los` (`../mond.py`): minstens twee van de drie luisteraars horen de goede klanken, liever dan een bekende fout.

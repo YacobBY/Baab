@@ -35,7 +35,9 @@ def fout_kan(K, tot=None):
     for i, k in enumerate(K[:tot]):
         if k in ("a", "aa") and K[i + 1:i + 2] != ["3"]: F[f"te open {k} ({i + 1}e klank)"] = K[:i] + ["a", "3"] + K[i + 1:]                     # een Nederlandse aa ("aalif") klinkt voor hen alsof er een ajn achter zit
         ruil = lambda *x: K[:i] + list(x) + K[i + 1:]; zet = lambda naam, f: F.update({f"{naam} ({i + 1}e klank)": f}) if f and f != K else None
-        if k in LANG: zet(f"lange {k}", ruil(LANG[k])); [zet(f"{k} wordt {x}", ruil(x)) for x in LANG if x != k]
+        if k in LANG:
+            zet(f"lange {k}", ruil(LANG[k])); [zet(f"{k} wordt {x}", ruil(x)) for x in LANG if x != k]
+            if i and i + 1 < len(K) and not {K[i - 1], K[i + 1]} & (KLINKER | {"Q"}): zet(f"geen {k}", ruil())      # "alf" voor alif: in Arabisch schrift staat er hetzelfde, dus wie letters opschrijft merkt het niet
         elif k in TERUG:
             zet(f"korte {TERUG[k]}", ruil(TERUG[k])); [zet(f"{k} wordt {x}", ruil(x)) for x in TERUG if x != k]
             if k == "aa": zet("naar è", ruil("ee")); donker = i and K[i - 1] in DONKER or i + 1 < len(K) and K[i + 1] in DONKER; None if donker else zet("donkere aa", ruil("AA"))

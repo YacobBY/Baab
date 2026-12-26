@@ -1,6 +1,152 @@
 # Het Arabisch: wie zegt het, en hoe is het gemaakt
 
-**Dit is geen mens.** Een computer zegt het, met een Arabische stem die op die van Stip lijkt. De groeten zeggen Nabil, Baba, Rana, de zusjes en de tuinman elk met hun eigen stem. Er zit geen geluid van een mens in.
+> **De opnames in de eerste tabel hieronder zijn gemaakt met ElevenLabs (elevenlabs.io), met een gratis abonnement. Ze mogen alleen niet-commercieel gebruikt worden, met die naam erbij. Ze vallen NIET onder de GPL van de rest van het spel, en er mag geen AI mee getraind worden.**
+> Dat geldt ook voor hun bron in `gereedschap/stem/arabisch/bron/` (in `keus.json` staat er `"maker": "elevenlabs"` bij), en voor `spel/web/wachtnamen.js`: daar zitten zes letternamen nog eens in.
+> Wil je het spel verkopen of onder de GPL doorgeven, haal deze opnames er dan uit. De vorige staan in git (tak `v2`, c0f6d1b2).
+
+**Dit is geen mens.** Een computer zegt het. Sinds 26 december 2026 zijn er twee makers:
+
+| | wat | licentie |
+|---|---|---|
+| **ElevenLabs**, model `eleven_v4` | 73 van de 98 letters, klanken, stukjes en woorden: de ontworpen stem "Proef muis". En de vier groeten van Baba: "Proef schilder" | alleen niet-commercieel, met "elevenlabs.io" in de titel |
+| **SILMA TTS** | de andere 25, en de groeten van Nabil, Rana, de zusjes en de tuinman | het programma is Apache-2.0, de geluiden vallen onder de GPL van het spel |
+
+In de aftiteling hoort: "De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0). Allemaal uit de computer."
+
+## ElevenLabs, 26 december 2026
+
+De eigenaar vond ElevenLabs "duidelijk veel beter" en koos deze twee stemmen op 25 december. **Hij luisterde op 26 december naar een deel van deze opnames, oud naast nieuw, en had alleen iets op de alif aan te merken; die is daarna opnieuw gemaakt. Niemand die van huis uit Arabisch spreekt heeft ze gehoord.** Alles hieronder komt van luisterprogramma's en metingen.
+
+- **Er is bijna niets aan gedaan.** Ze zei een rij dingen achter elkaar, met een pauze ertussen. Die rij is op de stilte geknipt en even hard gezet. Er is niets gerekt, niets hoger of lager gemaakt, en achter een letter of woord klinkt geen kamer: het klinkt vanzelf uit. Alleen de losse klanken en een deel van de korte stukjes zijn korter gemaakt: het begin van een lettergreep, met een zacht einde en een beetje kamer. Hoort er een ie voor een j ("ieja"), dan begint het geluid een tiende tel later.
+- **Pogingen:** twee tot zes per ding, meestal twee. Het kostte 3196 tekens van het tegoed.
+- **Oud naast nieuw, deze 77 geluiden, op dezelfde meetlat:**
+
+| | oud | nieuw |
+|---|---|---|
+| op alle punten tegelijk juist | 46 van 77 | **58 van 77** |
+| de drie strenge luisteraars | 73 % | **83 %** |
+| Cohere schrijft precies dit op | 86 % | **94 %** |
+| de drie naluisteraars, alleen de medeklinkers | **89 %** | 86 % |
+| jonatasgrosman, hoger, lager, met ruis en uit een klein speakertje | 86 % | **91 %** |
+| "mens of computer" (AASIST, hoger is meer mens) | -1,3 | **7,9** |
+| lijkt op Stip in het Nederlands (Stip met zichzelf: 0,95) | **0,53** | 0,40 |
+
+  De eerste vier kozen mee, dus die cijfers zijn te mooi. jonatasgrosman koos eerst niet mee, maar wel bij de korte stukjes, *ranaa*, *baabaa* en de j: daar vond hij fouten die de anderen misten.
+- **Het is niet dezelfde stem als Stip in het Nederlands.** Je hoort in een zin dat een ander het Arabische woord zegt, iets meer dan eerst.
+- **De toon** gaat met een boog omhoog en zakt dan ver: ongeveer 16 halve tonen van hoog naar laag, waar dat bij SILMA 6 was. Zo praat deze stem altijd, ook in de proeven die de eigenaar hoorde. Er is niets aan veranderd.
+- **De woorden** duren gemiddeld 0,77 s; dat was 0,94 s. "Rustig, met een zacht einde" koos de eigenaar bij de vorige stem. Het einde is zacht (na 0,27 s is het 40 dB stiller), maar ze zegt het iets vlugger. `[slowly]` maakte weinig verschil.
+- **Lang en kort:** een lang stukje klinkt 1,6 tot 2,5 keer zo lang als het korte.
+- **Het zwakst zijn** *ri* en de losse *t* (jonatasgrosman verstaat ze bijna nooit), de dikke *zaa* (idem; Cohere en de strenge drie horen hem wel goed, en dat was eerst nul), *qaaf* en *daad*. *Marhaban* van Baba: een deel van de luisteraars hoort de laatste n niet.
+- **Het oor van het spel** verstaat ze: alle acht letters en alle vijftien woorden, en de dikke taa, een keer gevraagd en meteen goed (`oor/proef/meet.mjs`).
+
+**De alif is opnieuw gemaakt (26 december, 's middags).** De eigenaar hoorde "alf" in plaats van "alif", en hij had gelijk: de korte i viel weg. Programma's die gewone Arabische letters opschrijven merken dat niet, want het woord voor duizend (أَلْف) schrijf je hetzelfde. Hij is nu gekozen op het geluid zelf. Na de l moet het weer harder worden, en dan hoort er een i te klinken (F1 laag, F2 rond de 2500 Hz), tot de f begint:
+
+| | terug na de l | de i duurt | lettergrepen |
+|---|---|---|---|
+| de opname van SILMA, die hij goed vond | 5,5 dB | 84 ms | 2 |
+| de foute | 1,4 dB | 0 ms | 1 |
+| **deze** | 8,1 dB | 100 ms | 2 |
+
+Wat hielp: in dezelfde reeks eerst rijtjes letters laten zeggen (*taa', baa', alif*) en de rest van de reeks alleen alif. Dan zegt ze een letternaam: in alle twaalf nieuwe pogingen hoorden minstens twee van de drie strenge luisteraars een i. Deze zei ze daarna los. Twee van de drie strenge luisteraars horen de i duidelijk, de derde hoort nog "alf" (hij twijfelt bij alle nieuwe pogingen). Bij de andere vervangen woorden, namen en groeten viel geen korte klinker weg: op dezelfde maat zitten ze er even stevig in als in de oude opnames. **De eigenaar koos deze op zijn gehoor, uit drie** (26 december: "2 is goed").
+
+**Wat van SILMA bleef, en waarom.** Een geluid is alleen vervangen als er een juiste poging was. En een kort en een lang stukje komen altijd van dezelfde stem, zodat een kind het verschil hoort en niet een andere stem.
+
+| bleef oud | waarom |
+|---|---|
+| `naam_thaa` | zegt geen enkele stem goed |
+| `naam_haa` | in zes pogingen klonk de h steeds als de zware h (ح) |
+| `woord_wajaaraa` | in acht pogingen werd het "wijaaraa" of "woejaaraa" |
+| `klank_noen` | een losse, aangehouden n is niet geprobeerd |
+| `klank_raa` | geen poging werd zo goed verstaan als de oude |
+| `stuk_na`, `stuk_joe`, `stuk_ji`, en hun lange `naa`, `joeoe`, `jie` | het korte stukje werd duidelijk minder goed verstaan, of was bijna zo lang als het lange |
+| `stuk_nie`, `stuk_tie`, `stuk_boeoe`, `stuk_woeoe`, en hun korte `ni`, `ti`, `boe`, `woe` | geen juiste poging: *nie* werd "mie", *tie* werd "sie" |
+| `stuk_oeoe`, `stuk_roeoe`, `stuk_i`, en `oe`, `roe`, `ie` | de klinker was niet zuiver: een oe die naar oo gaat, een i die naar e gaat |
+
+"Hoe gemaakt": *zo gezegd* = alleen geknipt. "Pogingen": hoe vaak ze het zei (bij een kort stukje samen met het lange, want daar kan het uit komen). "Naluisteraars": het beste van haar eigen toon en lager afgespeeld.
+
+| bestand | zegt | hoe gemaakt | pogingen | drie strenge | naluisteraars | Cohere | jonatasgrosman |
+|---|---|---|---|---|---|---|---|
+| `klank_alif.ogg` | آ | zo gezegd | 2 | 2 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `klank_baa.ogg` | بْ, heel kort | het begin van بَا | 2 | 2 van 3 | 9 van 9 | 3 van 3 | 8 van 12 |
+| `klank_taa.ogg` | تْ, heel kort | het begin van تَ | 2 | 1 van 3 | 5 van 9 | 1 van 3 | 3 van 12 |
+| `klank_waaw.ogg` | وْ, heel kort | het begin van وَ | 2 | 2 van 3 | 4 van 9 | 3 van 3 | 12 van 12 |
+| `klank_daal.ogg` | دْ, heel kort | het begin van دَا | 2 | 3 van 3 | 8 van 9 | 3 van 3 | 6 van 12 |
+| `klank_jaa.ogg` | يْ, heel kort | het begin van يَا, 110 ms later begonnen | 2 | 2 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_ajn.ogg` | عَيْنْ | zo gezegd | 2 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_alif.ogg` | أَلِفْ | zo gezegd, in een reeks met rijtjes letters | 14 | 2 van 3 | (zie hieronder) | (zie hieronder) | (zie hieronder) |
+| `naam_baa.ogg` | بَاءْ | zo gezegd | 2 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_chaa.ogg` | خَاءْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_daad.ogg` | ضَادْ | zo gezegd | 5 | 2 van 3 | 4 van 9 | 2 van 3 | 8 van 12 |
+| `naam_daal.ogg` | دَالْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_dhaal.ogg` | ذَالْ | zo gezegd | 2 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_djiem.ogg` | جِيمْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_faa.ogg` | فَاءْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_ghajn.ogg` | غَيْنْ | zo gezegd | 2 | 2 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_haa_dik.ogg` | حَاءْ | zo gezegd | 2 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_jaa.ogg` | يَاءْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_kaaf.ogg` | كَافْ | zo gezegd | 2 | 3 van 3 | 7 van 9 | 3 van 3 | 12 van 12 |
+| `naam_laam.ogg` | لَامْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_miem.ogg` | مِيمْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 11 van 12 |
+| `naam_noen.ogg` | نُونْ | zo gezegd | 2 | 3 van 3 | 7 van 9 | 3 van 3 | 12 van 12 |
+| `naam_qaaf.ogg` | قَافْ | zo gezegd | 2 | 3 van 3 | 7 van 9 | 3 van 3 | 4 van 12 |
+| `naam_raa.ogg` | رَاءْ | zo gezegd | 2 | 3 van 3 | 8 van 9 | 3 van 3 | 12 van 12 |
+| `naam_saad.ogg` | صَادْ | zo gezegd | 3 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_sien.ogg` | سِينْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `naam_sjien.ogg` | شِينْ | zo gezegd | 2 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_taa.ogg` | تَاءْ | zo gezegd | 2 | 3 van 3 | 8 van 9 | 3 van 3 | 12 van 12 |
+| `naam_taa_dik.ogg` | طَاءْ | zo gezegd | 3 | 2 van 3 | 3 van 9 | 3 van 3 | 10 van 12 |
+| `naam_waaw.ogg` | وَاوْ | zo gezegd | 2 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `naam_zaa_dik.ogg` | ظَاءْ | zo gezegd | 2 | 3 van 3 | 3 van 9 | 3 van 3 | 0 van 12 |
+| `naam_zaaj.ogg` | زَايْ | zo gezegd | 2 | 2 van 3 | 5 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_ba.ogg` | بَ | zo gezegd | 4 | 2 van 3 | 9 van 9 | 2 van 3 | 12 van 12 |
+| `stuk_baa.ogg` | بَا | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 10 van 12 |
+| `stuk_ra.ogg` | رَ | het begin van رَا, 60 ms later begonnen | 4 | 0 van 3 | 9 van 9 | 3 van 3 | 9 van 12 |
+| `stuk_raa.ogg` | رَا | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_toe.ogg` | تُ | het begin van تُو | 6 | 1 van 3 | 9 van 9 | 2 van 3 | 10 van 12 |
+| `stuk_noe.ogg` | نُ | zelf kort gezegd, korter gemaakt, 100 ms later begonnen | 4 | 1 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_da.ogg` | دَ | zo gezegd | 4 | 2 van 3 | 7 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_ja.ogg` | يَ | zelf kort gezegd, 110 ms later begonnen | 4 | 2 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_ri.ogg` | رِ | zelf kort gezegd, korter gemaakt, 100 ms later begonnen | 4 | 1 van 3 | 9 van 9 | 3 van 3 | 0 van 12 |
+| `stuk_wa.ogg` | وَ | het begin van وَا | 4 | 2 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_toeoe.ogg` | تُو | zo gezegd | 4 | 3 van 3 | 4 van 9 | 2 van 3 | 12 van 12 |
+| `stuk_noeoe.ogg` | نُو | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_daa.ogg` | دَا | zo gezegd | 2 | 3 van 3 | 8 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_jaa.ogg` | يَا | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_rie.ogg` | رِي | zo gezegd | 2 | 3 van 3 | 9 van 9 | 1 van 3 | 9 van 12 |
+| `stuk_ta.ogg` | تَ | het begin van تَا | 5 | 1 van 3 | 9 van 9 | 3 van 3 | 8 van 12 |
+| `stuk_bi.ogg` | بِ | zelf kort gezegd, korter gemaakt | 4 | 2 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_wi.ogg` | وِ | het begin van وِي, 100 ms later begonnen | 4 | 0 van 3 | 7 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_di.ogg` | دِ | zelf kort gezegd, korter gemaakt | 4 | 2 van 3 | 9 van 9 | 3 van 3 | 11 van 12 |
+| `stuk_doe.ogg` | دُ | zelf kort gezegd, korter gemaakt | 4 | 2 van 3 | 9 van 9 | 2 van 3 | 12 van 12 |
+| `stuk_taa.ogg` | تَا | zo gezegd | 3 | 3 van 3 | 8 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_waa.ogg` | وَا | zo gezegd | 2 | 3 van 3 | 9 van 9 | 2 van 3 | 12 van 12 |
+| `stuk_bie.ogg` | بِي | zo gezegd | 2 | 3 van 3 | 9 van 9 | 0 van 3 | 12 van 12 |
+| `stuk_wie.ogg` | وِي | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `stuk_die.ogg` | دِي | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 10 van 12 |
+| `stuk_doeoe.ogg` | دُو | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_baab.ogg` | بَابْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_baabaa.ogg` | بَابَا | zo gezegd | 5 | 2 van 3 | 8 van 9 | 3 van 3 | 11 van 12 |
+| `woord_naab.ogg` | نَابْ | zo gezegd | 2 | 2 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_naar.ogg` | نَارْ | zo gezegd | 2 | 2 van 3 | 7 van 9 | 3 van 3 | 12 van 12 |
+| `woord_ranaa.ogg` | رَنَا | zo gezegd | 3 | 2 van 3 | 9 van 9 | 3 van 3 | 10 van 12 |
+| `woord_toet.ogg` | تُوتْ | zo gezegd | 3 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_banaat.ogg` | بَنَاتْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_nabaat.ogg` | نَبَاتْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_daar.ogg` | دَارْ | zo gezegd | 2 | 3 van 3 | 8 van 9 | 3 van 3 | 12 van 12 |
+| `woord_noeraa.ogg` | نُورَا | zo gezegd | 5 | 3 van 3 | 6 van 9 | 3 van 3 | 12 van 12 |
+| `woord_jad.ogg` | يَدْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_jaaraa.ogg` | يَارَا | zo gezegd | 3 | 2 van 3 | 8 van 9 | 3 van 3 | 12 van 12 |
+| `woord_baried.ogg` | بَرِيدْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 12 van 12 |
+| `woord_noer.ogg` | نُورْ | zo gezegd | 2 | 3 van 3 | 9 van 9 | 3 van 3 | 11 van 12 |
+| `groet_marhaban_baba.ogg` | مَرْحَبًا | zo gezegd (Baba) | 2 | 2 van 3 | 3 van 9 | 3 van 3 | 10 van 12 |
+| `groet_jaa_salaam_baba.ogg` | يَا سَلَام | zo gezegd (Baba) | 2 | 3 van 3 | 7 van 9 | 3 van 3 | 12 van 12 |
+| `groet_man_hoewa_baba.ogg` | مَنْ هُوَ | zo gezegd (Baba) | 2 | 2 van 3 | 8 van 9 | 3 van 3 | 12 van 12 |
+| `groet_toesbihoena_alaa_chajr_baba.ogg` | تُصْبِحُونَ عَلَى خَيْر | zo gezegd (Baba) | 2 | 3 van 3 | 6 van 9 | 3 van 3 | 10 van 12 |
+| `stuk_a.ogg` | أَ | zelf kort gezegd, korter gemaakt | 4 | 2 van 3 | 9 van 9 | 2 van 3 | 12 van 12 |
+
+## SILMA TTS: de andere geluiden
+
+Wat hieronder staat gaat over de vorige stem, en over alle 121 geluiden van toen. In de tabellen staan alleen nog de geluiden die er nu in zitten. De meeste cijfers zijn van voor 26 december.
 
 - **Het programma** is **SILMA TTS** (code en model Apache-2.0), dat alleen Arabisch en Engels kent. Het draait op een eigen computer: er gaat niets naar buiten.
 - **De stem** doet het na van een voorbeeld van zeven tot negen tellen: Stip (of Nabil, Baba, Rana, een zusje, de tuinman) die Arabisch praat, ook uit de computer (`gereedschap/stem/arabisch/voorbeeld/`). Het lijkt goed, maar het is niet dezelfde: leg je rijtjes van zes letters naast Stip, dan haalt deze stem 0,67 op een maat waar opnames van andere mensen 0,50 halen. De eerste versie haalde daar ook 0,67.
@@ -17,9 +163,9 @@
   Ook dit is een beetje te mooi: na elke blinde meting zijn de zwakste klanken vervangen, en daarbij telden deze drie mee. Lees het zo: **ze wordt minstens zo goed verstaan als de eerste versie.** Dat mensen lager uitkomen komt door hun opnames, en doordat zulke programma's van duidelijk houden.
 - **Nog door geen moedertaalspreker nageluisterd.** Luisterprogramma's en metingen zijn niet hetzelfde als een mens. Daarom blijft er overal bij staan dat het een probeerversie is.
 
-In de aftiteling hoort: "De Arabische stem: SILMA TTS (Apache-2.0), door een computer." De geluiden zelf vallen onder de licentie van het spel (GPL-3.0-or-later).
+Deze geluiden vallen onder de licentie van het spel (GPL-3.0-or-later).
 
-## Per klank
+### Per klank
 
 Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Hoe gemaakt": in wat voor zinnetje ze het zei, en wat er daarna nog aan gedaan is. Staat er niets achter, dan klinkt de klank precies zoals ze hem zei; alleen de kamer is erbij.
 *Met -an* en *met -oen*: ze zei "baa'an" of "saadoen". Dat staartje is er weer af; wat blijft is hoe de keel dichtgaat en loslaat, of het nastootje van de d of b. *Het begin*: van een lange lettergreep, die zacht uitsterft. Een sterretje: deze poging is van een ronde eerder.
@@ -27,61 +173,22 @@ Ogg Vorbis, 24 kHz, mono, -20 LUFS. "Hoe gemaakt": in wat voor zinnetje ze het z
 
 | bestand | zegt | hoe gemaakt | oren | opgeschreven |
 |---|---|---|---|---|
-| `klank_alif.ogg` | آ | als uitroep gezegd | 18 van 18 | 36 van 36 |
-| `klank_baa.ogg` | بْ, heel kort | als uitroep gezegd, het begin * | 16 van 18 | 31 van 36 |
 | `klank_noen.ogg` | نْ, aangehouden | de laatste n van نُونْ, 1,6 keer zo lang aangehouden | 6 van 18 | 0 van 36 |
 | `klank_raa.ogg` | رْ, heel kort | uit een rijtje, het begin * | 17 van 18 | 24 van 36 |
-| `naam_ajn.ogg` | عَيْنْ | uit een rijtje | 9 van 18 | 36 van 36 |
-| `naam_alif.ogg` | أَلِفْ | als uitroep gezegd | 18 van 18 | 27 van 36 |
-| `naam_baa.ogg` | بَاءْ | als uitroep gezegd, met -an | 18 van 18, hamza 11 | 35 van 36 |
-| `naam_chaa.ogg` | خَاءْ | uit een rijtje, met -an | 18 van 18, hamza 11 | 36 van 36 |
-| `naam_daad.ogg` | ضَادْ | uit een rijtje, met -oen | 7 van 18 | 15 van 36 |
-| `naam_daal.ogg` | دَالْ | als vraag gezegd, met -oen * | 15 van 18 | 35 van 36 |
-| `naam_dhaal.ogg` | ذَالْ | na "dit is", met -oen; de klinker 1,75 keer zo lang * | 15 van 18 | 18 van 36 |
-| `naam_djiem.ogg` | جِيمْ | uit een rijtje | 12 van 18 | 36 van 36 |
-| `naam_faa.ogg` | فَاءْ | als uitroep gezegd, met -an | 18 van 18, hamza 4 | 22 van 36 |
-| `naam_ghajn.ogg` | غَيْنْ | als vraag gezegd; het zakken begrensd * | 10 van 18 | 36 van 36 |
 | `naam_haa.ogg` | هَاءْ | uit een rijtje, met -an | 17 van 18, hamza 6 | 32 van 36 |
-| `naam_haa_dik.ogg` | حَاءْ | als uitroep gezegd, met -an | 18 van 18, hamza 11 | 36 van 36 |
-| `naam_jaa.ogg` | يَاءْ | uit een rijtje, met -an | 14 van 18, hamza 8 | 36 van 36 |
-| `naam_kaaf.ogg` | كَافْ | als uitroep gezegd | 17 van 18 | 36 van 36 |
-| `naam_laam.ogg` | لَامْ | uit een rijtje | 17 van 18 | 20 van 36 |
-| `naam_miem.ogg` | مِيمْ | als laatste woord van een zinnetje * | 17 van 18 | 35 van 36 |
-| `naam_noen.ogg` | نُونْ | als vraag gezegd | 18 van 18 | 36 van 36 |
-| `naam_qaaf.ogg` | قَافْ | uit een rijtje; het zakken begrensd * | 13 van 18 | 32 van 36 |
-| `naam_raa.ogg` | رَاءْ | als uitroep gezegd, met -an | 18 van 18, hamza 10 | 36 van 36 |
-| `naam_saad.ogg` | صَادْ | uit een rijtje, met -oen | 12 van 18 | 32 van 36 |
-| `naam_sien.ogg` | سِينْ | uit een rijtje | 15 van 18 | 35 van 36 |
-| `naam_sjien.ogg` | شِينْ | als vraag gezegd | 15 van 18 | 35 van 36 |
-| `naam_taa.ogg` | تَاءْ | uit een rijtje, met -an | 18 van 18, hamza 9 | 32 van 36 |
-| `naam_taa_dik.ogg` | طَاءْ | als uitroep gezegd, met -an | 6 van 18, hamza 8 | 25 van 36 |
 | `naam_thaa.ogg` | ثَاءْ | na "dit is", met -an; het zakken begrensd | 1 van 18, hamza 2 | 2 van 36 |
-| `naam_waaw.ogg` | وَاوْ | uit een rijtje | 14 van 18 | 34 van 36 |
-| `naam_zaa_dik.ogg` | ظَاءْ | uit een rijtje, met -an; het zakken begrensd | 8 van 18, hamza 6 | 0 van 36 |
-| `naam_zaaj.ogg` | زَايْ | als vraag gezegd | 17 van 18 | 32 van 36 |
-| `stuk_ba.ogg` | بَ | als uitroep gezegd, het begin | 18 van 18 | 35 van 36 |
-| `stuk_baa.ogg` | بَا | rustig gezegd, twee keer achter elkaar | 13 van 18 | 36 van 36 |
 | `stuk_na.ogg` | نَ | uit een rijtje, het begin | 12 van 18 | 26 van 36 |
 | `stuk_naa.ogg` | نَا | uit een rijtje | 15 van 18 | 19 van 36 |
-| `stuk_ra.ogg` | رَ | uit een rijtje, het begin | 17 van 18 | 27 van 36 |
-| `stuk_raa.ogg` | رَا | rustig gezegd, twee keer achter elkaar | 14 van 18 | 35 van 36 |
-| `woord_baab.ogg` | بَابْ | rustig gezegd, twee keer achter elkaar | 17 van 18 | 34 van 36 |
-| `woord_baabaa.ogg` | بَابَا | rustig gezegd, twee keer achter elkaar | 10 van 18 | 34 van 36 |
-| `woord_naab.ogg` | نَابْ | rustig gezegd, twee keer achter elkaar | 15 van 18 | 27 van 36 |
-| `woord_naar.ogg` | نَارْ | rustig gezegd, twee keer achter elkaar | 17 van 18 | 36 van 36 |
-| `woord_ranaa.ogg` | رَنَا | rustig gezegd | 17 van 18 | 35 van 36 |
 | `groet_marhaban_nabil.ogg` | مَرْحَبًا | Nabil, met zijn eigen stem | 2 van 3 | |
 | `groet_aasif_nabil.ogg` | آسِف | Nabil, met zijn eigen stem | 3 van 3 | |
 | `groet_sjoekran_nabil.ogg` | شُكْرًا | Nabil, met zijn eigen stem | 2 van 3 | |
-| `groet_marhaban_baba.ogg` | مَرْحَبًا | Baba, met zijn eigen stem | 2 van 3 | |
-| `groet_jaa_salaam_baba.ogg` | يَا سَلَام | Baba, met zijn eigen stem | 3 van 3 | |
 | `groet_anaa_hoenaa_rana.ogg` | أَنَا هُنَا | Rana, met haar eigen stem | 3 van 3 | |
 | `groet_hajjaa_rana.ogg` | هَيَّا | Rana, met haar eigen stem | 1 van 3 | |
 | `groet_jaa_baabaa_rana.ogg` | يَا بَابَا | Rana, met haar eigen stem | 3 van 3 | |
 | `groet_laa_rana.ogg` | لَا | Rana, met haar eigen stem | 3 van 3 | |
 | `groet_anaa_ranaa_rana.ogg` | أَنَا رَنَا | Rana, met haar eigen stem | 3 van 3 | |
 
-## Verhaal 2
+### Verhaal 2
 
 Tien woorden, vier klanken, 38 stukjes en 16 groeten, gemaakt in de nacht van 25 december 2026: hetzelfde programma, hetzelfde voorbeeld en dezelfde manier van kiezen als hierboven, uit ruim zesduizend geknipte pogingen (de groeten uit dertienhonderd). **Nog door geen mens gehoord**, ook niet door de eigenaar. De tien woorden en elf van de lange stukjes zijn die avond opnieuw gemaakt, rustiger, nadat hij voor verhaal 1 zo gekozen had.
 Er is niets gerekt en niets verschoven. Elke klank is geknipt, klinkt vanzelf uit, en er klinkt heel zacht een kamer na. De korte stukjes en de losse klanken zijn, net als *ba*, *na* en *ra* hierboven, het begin van een lange lettergreep; ook die lopen open weg.
@@ -97,56 +204,21 @@ Er is niets gerekt en niets verschoven. Elke klank is geknipt, klinkt vanzelf ui
 
 | bestand | zegt | hoe gemaakt | opgeschreven |
 |---|---|---|---|
-| `woord_toet.ogg` | تُوتْ | rustig gezegd, twee keer achter elkaar | 30 van 36 |
-| `woord_banaat.ogg` | بَنَاتْ | rustig gezegd | 35 van 36 |
-| `woord_nabaat.ogg` | نَبَاتْ | rustig gezegd, twee keer achter elkaar | 36 van 36 |
-| `woord_daar.ogg` | دَارْ | rustig gezegd, twee keer achter elkaar | 36 van 36 |
-| `woord_noeraa.ogg` | نُورَا | rustig gezegd, twee keer achter elkaar | 34 van 36 |
-| `woord_jad.ogg` | يَدْ | rustig gezegd | 35 van 36 |
-| `woord_jaaraa.ogg` | يَارَا | rustig gezegd, twee keer achter elkaar | 35 van 36 |
-| `woord_baried.ogg` | بَرِيدْ | rustig gezegd, twee keer achter elkaar | 33 van 36 |
-| `woord_noer.ogg` | نُورْ | rustig gezegd, twee keer achter elkaar | 36 van 36 |
 | `woord_wajaaraa.ogg` | وَيَارَا | rustig gezegd, twee keer achter elkaar | 26 van 36 |
-| `klank_taa.ogg` | تْ, heel kort | het begin van تَا, uit een rijtje | 24 van 36 |
-| `klank_waaw.ogg` | وْ, heel kort | het begin van وَاءُنْ, uit een rijtje | 26 van 36 |
-| `klank_daal.ogg` | دْ, heel kort | het begin van دَا, als uitroep gezegd | 25 van 36 |
-| `klank_jaa.ogg` | يْ, heel kort | het begin van يَاءُنْ, uit een rijtje | 31 van 36 |
-| `stuk_toe.ogg` | تُ | het begin van تُو, als uitroep gezegd | 34 van 36 |
 | `stuk_boe.ogg` | بُ | het begin van بُو, uit een rijtje | 27 van 36 |
-| `stuk_noe.ogg` | نُ | het begin van نُو, als uitroep gezegd | 27 van 36 |
-| `stuk_da.ogg` | دَ | het begin van دَا, als uitroep gezegd | 30 van 36 |
-| `stuk_ja.ogg` | يَ | het begin van يَا, als uitroep gezegd | 34 van 36 |
-| `stuk_ri.ogg` | رِ | het begin van رِي, als uitroep gezegd | 27 van 36 |
 | `stuk_roe.ogg` | رُ | het begin van رُوءُنْ, uit een rijtje | 33 van 36 |
-| `stuk_wa.ogg` | وَ | het begin van وَا, uit een rijtje | 30 van 36 |
-| `stuk_toeoe.ogg` | تُو | rustig gezegd, twee keer achter elkaar | 33 van 36 |
 | `stuk_boeoe.ogg` | بُو | uit een rijtje | 28 van 36 |
-| `stuk_noeoe.ogg` | نُو | als uitroep gezegd | 32 van 36 |
-| `stuk_daa.ogg` | دَا | rustig gezegd, twee keer achter elkaar | 33 van 36 |
-| `stuk_jaa.ogg` | يَا | rustig gezegd, twee keer achter elkaar | 36 van 36 |
-| `stuk_rie.ogg` | رِي | rustig gezegd, twee keer achter elkaar | 35 van 36 |
 | `stuk_ie.ogg` | إِي | uit een rijtje | 30 van 36 |
 | `stuk_oeoe.ogg` | أُو | rustig gezegd | 29 van 36 |
-| `stuk_ta.ogg` | تَ | het begin van تَا, als uitroep gezegd | 24 van 36 |
-| `stuk_bi.ogg` | بِ | het begin van بِي, als uitroep gezegd | 31 van 36 |
 | `stuk_ni.ogg` | نِ | het begin van نِي, als vraag gezegd | 17 van 36 |
 | `stuk_ti.ogg` | تِ | het begin van تِي, als uitroep gezegd | 25 van 36 |
-| `stuk_wi.ogg` | وِ | het begin van وِي, als uitroep gezegd | 29 van 36 |
-| `stuk_di.ogg` | دِ | het begin van دِي, als vraag gezegd | 33 van 36 |
 | `stuk_ji.ogg` | يِ | het begin van يِي, als uitroep gezegd | 25 van 36 |
 | `stuk_woe.ogg` | وُ | het begin van وُو, als uitroep gezegd | 14 van 36 |
-| `stuk_doe.ogg` | دُ | het begin van دُو, als uitroep gezegd | 25 van 36 |
 | `stuk_joe.ogg` | يُ | het begin van يُو, uit een rijtje | 29 van 36 |
-| `stuk_taa.ogg` | تَا | uit een rijtje | 35 van 36 |
-| `stuk_waa.ogg` | وَا | als uitroep gezegd | 31 van 36 |
-| `stuk_bie.ogg` | بِي | rustig gezegd, twee keer achter elkaar | 36 van 36 |
 | `stuk_nie.ogg` | نِي | rustig gezegd, twee keer achter elkaar | 30 van 36 |
 | `stuk_tie.ogg` | تِي | als vraag gezegd | 30 van 36 |
-| `stuk_wie.ogg` | وِي | uit een rijtje | 34 van 36 |
-| `stuk_die.ogg` | دِي | rustig gezegd, twee keer achter elkaar | 33 van 36 |
 | `stuk_jie.ogg` | يِي | rustig gezegd, twee keer achter elkaar | 24 van 36 |
 | `stuk_woeoe.ogg` | وُو | uit een rijtje | 19 van 36 |
-| `stuk_doeoe.ogg` | دُو | uit een rijtje | 30 van 36 |
 | `stuk_joeoe.ogg` | يُو | rustig gezegd, twee keer achter elkaar | 36 van 36 |
 | `stuk_roeoe.ogg` | رُو | als uitroep gezegd | 30 van 36 |
 
@@ -154,8 +226,6 @@ De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook 
 
 | bestand | zegt | wie, en hoe gemaakt | letters goed |
 |---|---|---|---|
-| `groet_man_hoewa_baba.ogg` | مَنْ هُوَ | Baba, als vraag gezegd | 99 % |
-| `groet_toesbihoena_alaa_chajr_baba.ogg` | تُصْبِحُونَ عَلَى خَيْر | Baba, uit een rijtje | 100 % |
 | `groet_sabaahoe_l_chajr_nabil.ogg` | صَبَاحُ الْخَيْر | Nabil, als vraag gezegd | 100 % |
 | `groet_man_antoem_tuinman.ogg` | مَنْ أَنْتُمْ | de tuinman, als vraag gezegd | 96 % |
 | `groet_ahlan_wasahlan_tuinman.ogg` | أَهْلًا وَسَهْلًا | de tuinman, uit een rijtje | 94 % |
@@ -179,7 +249,7 @@ De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook 
 - **Met zijn drieën**: *nahnoe hoenaa* en *wa'antoem bichajr* zijn echt drie stemmen tegelijk.
 - **Het oor van het spel** verstaat ze: het nagemaakte kind speelde hoofdstukje 6 tot en met 10 twee keer uit en riep daarbij 37 en 38 keer met deze opnames (alle vier de letters en alle negen woorden); het was elke keer meteen goed. Dat was met de eerste opnames. Met de rustige van nu is elk woord vijf keer geprobeerd, hoger en lager: 75 van de 75 goed (`oor/proef/meet.mjs`), dus aan `kaartjes.json` hoefde niets. Iets anders telt in 0 tot 17 % van de keren ook als goed, net als bij verhaal 1 (0 tot 19 %). Met kinderen is het niet geprobeerd.
 
-## Wat je moet weten
+### Wat je moet weten
 
 - **Rustig, met een zacht einde.** De eigenaar vond de woorden eerst afgekapt op het einde. Ze waren ook te vlug: 0,44 tot 0,74 s, waar mensen die ze voorzeggen er 0,63 tot 1,06 s over doen. Ze doet het tempo na van haar voorbeeld, dus nu is dat voorbeeld een rijtje van haar eigen langste woorden. Dan zegt ze een woord zoals iemand het een kind voorzegt, en laat ze het vanzelf wegsterven. Er is niets gerekt of rechtgetrokken. Achter een woord klinkt de kamer iets langer na dan achter een letter. Hoe lang een woord duurt, tot het 40 dB zachter is:
 
@@ -222,13 +292,12 @@ De groeten. "Letters goed": hoeveel van de letters die drie opschreven, elk ook 
 - **Heel korte stukjes** (`klank_baa`, `klank_raa`, `stuk_ba`, `stuk_na`, `stuk_ra`) komen uit een lange lettergreep (baa, naa, raa), en niet uit een woord waar meteen een andere letter op volgt: anders klinkt "ba" als "bat".
 - **marhaban en sjoekran** klinken met de n, zoals ze in de ballon staan. Wie heel netjes voorleest zegt aan het eind van een zin "marhabaa".
 
-## De a, de i en de oe in hun eentje
+### De a, de i en de oe in hun eentje
 
 Wat een klinkerteken zegt, los van zijn letter. Met dezelfde stem gemaakt als de rest, op 25 december; "opgeschreven" = zoveel van de luisteraars die niet meekozen schreven het goed op.
 
 | bestand | zegt | hoe gemaakt | opgeschreven |
 |---|---|---|---|
-| `stuk_a.ogg` | أَ | het begin van آ, uit een rijtje | 33 van 36 |
 | `stuk_i.ogg` | إِ | het begin van إِي, uit een rijtje | 27 van 36 |
 | `stuk_oe.ogg` | أُ | het begin van أُو, rustig gezegd | 21 van 36 |
 

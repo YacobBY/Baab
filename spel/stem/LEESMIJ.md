@@ -4,17 +4,17 @@
 |---|---|---|
 | `nl/<zin-id>.ogg` | alles wat er in het Nederlands gezegd wordt: `spel/verhaal/zinnen.json` | **een computer**, met zes stemmen: Stip, Baba, Rana, Nabil, de zusjes (Noera en Yara samen) en de tuinman |
 | `nl/<zin-id>-1.ogg`, `-2.ogg` | het Nederlands van een zin met een plek voor de Arabische stem, in stukjes: "Dan komt", "Schrijf jij hem?" | dezelfde stemmen |
-| `ar/<klank>.ogg` | letters, klanken, stukjes, woorden en groeten in het Arabisch: `gereedschap/stem/arabisch.json` | **een Arabische computerstem** die op die van Stip lijkt. De groeten zegt een dier met zijn eigen stem. Hoe zeker het is staat in `ar/HERKOMST.md`, hoe je ze maakt in `gereedschap/stem/arabisch/LEESMIJ.md` |
+| `ar/<klank>.ogg` | letters, klanken, stukjes, woorden en groeten in het Arabisch: `gereedschap/stem/arabisch.json` | **een Arabische computerstem**: sinds 26 december 2026 grotendeels van ElevenLabs (alleen voor niet-commercieel gebruik, en niet onder de GPL: lees `ar/HERKOMST.md`). De groeten zegt een dier met zijn eigen stem. Hoe zeker het is staat in `ar/HERKOMST.md`, hoe je ze maakt in `gereedschap/stem/arabisch/LEESMIJ.md` |
 
 Allemaal Ogg Vorbis, 24 kHz, mono, even hard (-20 LUFS; Nabil 1 dB harder, want een lage stem valt weg uit een klein speakertje), zonder aanloop. Zo speelt het spel ze: `Geluid.stem("nl/hij_heet_baa-1")`, en dan `Geluid.stem("ar/naam_baa")`.
 
 **Twee stemmen in een zin.** De Nederlandse stemmen zeggen de Nederlandse woorden, de Arabische stem de letters en de Arabische woorden (zo wil de eigenaar het, 24 december 2026). In `zinnen.json` staat die plek tussen accolades: "Hij heet {Baa}." `Zinnen.delen` zegt wat er na elkaar klinkt.
 De rust die erbij hoort zit in de Nederlandse opname: 0,34 s voor een stukje na een punt ("{Baab}. Dat is een deur."), 0,2 s na een dubbele punt ("Hij zegt:"), en anders net genoeg om te horen dat er een ander begint. Zet er in de code dus geen pauze bij. Alleen tussen twee Arabische opnames ("{Ra}! {Naa}!") zit er geen: daar wacht de regie een kwart tel.
-Komt er een andere Arabische stem, dan verandert alleen `ar/`. De Nederlandse stukjes blijven. Dat is op 24 december ook zo gegaan: de 51 zinnen met een plek erin zijn toen nageluisterd met de nieuwe stem ertussen. Voor een naam is het 0,1 tot 0,2 s stil, na een punt 0,4 tot 0,5 s, en de twee stemmen zijn even hard. Van 48 zinnen verstonden twee luisteraars die niet meekozen allebei elk Nederlands woord, van de andere drie een van de twee.
+Komt er een andere Arabische stem, dan verandert alleen `ar/`. De Nederlandse stukjes blijven. Dat is op 24 december ook zo gegaan: de 51 zinnen met een plek erin zijn toen nageluisterd met de nieuwe stem ertussen. Voor een naam is het 0,1 tot 0,2 s stil, na een punt 0,4 tot 0,5 s, en de twee stemmen zijn even hard. Op 26 december, bij de stem van ElevenLabs, is dat niet opnieuw gedaan. Van 48 zinnen verstonden twee luisteraars die niet meekozen allebei elk Nederlands woord, van de andere drie een van de twee.
 
 ## De zes stemmen
 Het stemprogramma is **VoxCPM2** van OpenBMB (code en gewichten Apache-2.0). Het draait op een eigen computer: er gaat geen tekst en geen geluid naar buiten. Er is niemand opgenomen en geen bestaande stem nagedaan: elke stem is ontworpen uit een omschrijving.
-In de aftiteling hoort: **"De stemmen van Stip, Baba, Rana, Nabil, Noera, Yara en de tuinman: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: SILMA TTS (Apache-2.0). Allebei uit de computer."** De makers vragen om dat laatste erbij te zeggen.
+In de aftiteling hoort: **"De stemmen van Stip, Baba, Rana, Nabil, Noera, Yara en de tuinman: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0). Allemaal uit de computer."** ElevenLabs eist zijn naam erbij, ook in de titel van het spel. De makers vragen om dat laatste erbij te zeggen.
 
 | | hoe ze klinkt | toonhoogte |
 |---|---|---|

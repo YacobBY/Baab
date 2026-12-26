@@ -8,6 +8,7 @@ blijft zoveel mogelijk zoals ze hem zei: wie hem rekt of rechttrekt haalt het le
          nastoot    na een d of b gaat de mond open; dat nastootje sterft uit (`tau` s)
          kort       ba, na, ra en de losse b en r: het begin van een lange lettergreep. Na `lang` s loopt de klinker weg, eerst langzaam en dan sneller: na nog eens `weg` s is hij 20 dB zachter.
                     Staat er `tau` in plaats van `weg`, dan sterft hij meteen uit (`tau` s): voor een bron waar de keel al vlug dichtgaat, want een open einde dat daar tegenaan loopt klinkt als "raq"
+  van               zoveel s later beginnen: ze houdt een j vooraan soms zo lang aan dat je er een ie voor hoort ("ieja"). De andere tijden tellen vanaf dat nieuwe begin
   los               de b aan het eind laat zo hard los (dB onder de klinker, boven de 1500 Hz). Uit zichzelf doet ze dat zo zacht dat je hem uit een klein speakertje niet hoort, en dan klinkt "naab" als "naa"
   afloop            de laatste zoveel s lopen net zo weg als bij `kort`: voor de losse n, die anders te plotseling ophoudt
   leef              staat er alleen waar het moest. Leeg: wat te diep zakt wordt begrensd. `toon`: zoveel halve tonen hoger. `rek`: van, tot, en hoeveel keer zo lang. Haar eigen toonbeweging blijft; zie leef.py
@@ -65,9 +66,11 @@ def kamer(w, sr, onder, galm=.34):
 
 def maak(k, r, bron=HIER + "/bron"):
     x, sr = sf.read(f"{bron}/{k}.flac"); tijd = lambda t: t
+    if "van" in r: x = randen(x[int(r["van"] * sr):], sr, .02, .001)
     if "leef" in r: x, tijd = leef(x, sr, eind=r["sluit"][1] if "sluit" in r else r.get("na", 99) + .1, **r["leef"])
     y = einde(x, sr, r, tijd)
-    return np.clip(volume(kamer(np.asarray(y, "f8"), sr, r["kamer"], r.get("galm", .34))), -.98, .98), sr
+    y = kamer(np.asarray(y, "f8"), sr, r["kamer"], r.get("galm", .34)) if "kamer" in r else np.asarray(y, "f8")      # ElevenLabs klinkt zelf uit: daar hoeft geen kamer bij
+    return np.clip(volume(y), -.98, .98), sr
 
 if __name__ == "__main__":
     from stem import ogg; import tempfile, filecmp

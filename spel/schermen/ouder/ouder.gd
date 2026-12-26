@@ -106,7 +106,7 @@ func _vul() -> void:
 		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het rekent ook wel eens iets heel anders goed.")
 	_kopje("Wie er meedeed")
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New en Andika (SIL) en Nunito, alle drie OFL.")
-	_tekst("De stemmen van Stip, Baba, Rana%s: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: SILMA TTS (Apache-2.0). Allebei uit de computer. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT)." % (", Nabil, Noera, Yara en de tuinman" if _twee() else " en Nabil"))
+	_tekst("De stemmen van Stip, Baba, Rana%s: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0). Allemaal uit de computer. Wat ElevenLabs maakte is alleen voor niet-commercieel gebruik, en valt niet onder de GPL. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT)." % (", Nabil, Noera, Yara en de tuinman" if _twee() else " en Nabil"))
 	_tekst("Luisterprogramma's hebben de uitspraak van het Arabisch nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
 
