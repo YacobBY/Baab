@@ -104,15 +104,15 @@
  },
  "klank_miem": {
   "einde": "eigen",
+  "tot": 0.215,
   "kamer": 21,
   "galm": 0.5,
-  "afloop": 0.13,
-  "leef": {
-   "toon": 3.0,
-   "leven": 0.3
-  },
-  "zin": "مِيمْمْ، مِيمْمْ!",
-  "zaad": 22001
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مِ.",
+  "reeks": "k3",
+  "poging": "00",
+  "uit": "stuk_mi"
  },
  "klank_laam": {
   "einde": "eigen",
@@ -128,18 +128,28 @@
  },
  "klank_sien": {
   "einde": "eigen",
+  "van": 0.48,
   "kamer": 21,
   "galm": 0.5,
-  "afloop": 0.13,
-  "zin": "نَاسْسْ.",
-  "zaad": 22002
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "نَاسْ.",
+  "reeks": "r4",
+  "poging": "00",
+  "uit": "naas (los gezegd)",
+  "regie": "[slowly]"
  },
  "klank_kaaf": {
   "einde": "eigen",
+  "van": 0.6405,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نَعَمْ! سَمَكْكْ!",
-  "zaad": 22000
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سَمَكْ.",
+  "reeks": "w1",
+  "poging": "00",
+  "uit": "woord_samak"
  },
  "naam_ajn": {
   "einde": "eigen",
@@ -389,20 +399,28 @@
  },
  "stuk_na": {
   "einde": "kort",
-  "na": 0.0944,
-  "lang": 0.125,
-  "tau": 0.024,
-  "kamer": 23,
-  "zin": "نَاءُنْ، نَاءُنْ، نَاءُنْ. نَعَمْ!",
-  "keer": 2,
-  "zaad": 1000
+  "na": 0.2075,
+  "lang": 0.05,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "van": 0.1,
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "نَا.",
+  "reeks": "oud1",
+  "poging": "00",
+  "uit": "stuk_naa",
+  "regie": "[slowly]"
  },
  "stuk_naa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "نَاا، نَاا!",
-  "zaad": 1005
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "نَا.",
+  "reeks": "oud1",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_ra": {
   "einde": "kort",
@@ -444,14 +462,17 @@
  },
  "stuk_boe": {
   "einde": "kort",
-  "na": 0.1825,
-  "lang": 0.09,
+  "na": 0.2175,
+  "lang": 0.02,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "بُوو، بُوو!",
-  "zaad": 7007,
-  "uit": "stuk_boeoe"
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "بُ.",
+  "reeks": "oud2",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_noe": {
   "einde": "kort",
@@ -533,10 +554,12 @@
  },
  "stuk_boeoe": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "بُووو، بُووو!",
-  "zaad": 15002
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "بُو.",
+  "reeks": "oud2",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_noeoe": {
   "einde": "eigen",
@@ -572,11 +595,12 @@
  },
  "stuk_ie": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "إِي، إِي!",
-  "keer": 2,
-  "zaad": 6101
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "إِي.",
+  "reeks": "r8",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_oeoe": {
   "einde": "eigen",
@@ -625,14 +649,18 @@
  },
  "stuk_ti": {
   "einde": "kort",
-  "na": 0.15,
-  "lang": 0.09,
+  "na": 0.1675,
+  "lang": 0.08,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نَعَمْ! تِيي!",
-  "zaad": 7003,
-  "uit": "stuk_tie"
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "تِي.",
+  "reeks": "r8",
+  "poging": "00",
+  "uit": "stuk_tie",
+  "regie": "[slowly]"
  },
  "stuk_wi": {
   "einde": "kort",
@@ -698,16 +726,13 @@
   "poging": "00"
  },
  "stuk_joe": {
-  "einde": "kort",
-  "na": 0.18,
-  "lang": 0.075,
-  "weg": 0.09,
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "يُوو، يُوو!",
-  "keer": 2,
-  "zaad": 7003,
-  "uit": "stuk_joeoe"
+  "einde": "eigen",
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "يُ.",
+  "reeks": "r8",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_taa": {
   "einde": "eigen",
@@ -743,10 +768,12 @@
  },
  "stuk_tie": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "تِييي؟ نَعَمْ!",
-  "zaad": 6300
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "تِي.",
+  "reeks": "r8",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_wie": {
   "einde": "eigen",
@@ -790,11 +817,12 @@
  },
  "stuk_joeoe": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "يُو. يُو.",
-  "zaad": 50008,
-  "voorbeeld": "rustig-2"
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "يُو.",
+  "reeks": "r8",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_roeoe": {
   "einde": "eigen",
@@ -805,15 +833,18 @@
  },
  "stuk_i": {
   "einde": "kort",
-  "na": 0.095,
-  "lang": 0.09,
+  "na": 0.0925,
+  "lang": 0.08,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "إِي، إِي!",
-  "keer": 2,
-  "zaad": 6101,
-  "uit": "stuk_ie"
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "إِي.",
+  "reeks": "oud1",
+  "poging": "00",
+  "uit": "stuk_ie",
+  "regie": "[slowly]"
  },
  "stuk_a": {
   "einde": "kort",
@@ -841,17 +872,20 @@
  },
  "stuk_mie": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مِي! ... نَعَمْ!",
-  "zaad": 24100
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مِي.",
+  "reeks": "l3",
+  "poging": "00"
  },
  "stuk_saa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "سَا! ... ... سَا!",
-  "zaad": 24100
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سَا.",
+  "reeks": "r7",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_kie": {
   "einde": "eigen",
@@ -862,18 +896,19 @@
  },
  "stuk_laa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "لَاا. ... ... نَعَمْ.",
-  "zaad": 21001,
-  "uit": "woord_laa"
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "لَا.",
+  "reeks": "l3",
+  "poging": "00"
  },
  "stuk_maa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَا! ... نَعَمْ!",
-  "zaad": 24100
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مَا.",
+  "reeks": "l3",
+  "poging": "00"
  },
  "stuk_ki": {
   "einde": "kort",
@@ -888,65 +923,76 @@
  },
  "stuk_la": {
   "einde": "kort",
-  "na": 0.18,
-  "lang": 0.09,
+  "na": 0.21,
+  "lang": 0.02,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "لَاا. ... ... نَعَمْ.",
-  "zaad": 21001,
-  "uit": "stuk_laa"
+  "van": 0.06,
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "لَ.",
+  "reeks": "k3",
+  "poging": "00"
  },
  "stuk_mi": {
   "einde": "kort",
-  "na": 0.1725,
-  "lang": 0.09,
+  "na": 0.22,
+  "lang": 0.02,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "مِيي! ... نَعَمْ!",
-  "zaad": 24104,
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مِي.",
+  "reeks": "l3",
+  "poging": "00",
   "uit": "stuk_mie"
  },
  "stuk_ma": {
   "einde": "kort",
-  "na": 0.1825,
-  "lang": 0.09,
+  "na": 0.16,
+  "lang": 0.08,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "مَاا؟",
-  "zaad": 21001,
-  "uit": "stuk_maa"
+  "van": 0.1,
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مَ.",
+  "reeks": "k3",
+  "poging": "00"
  },
  "stuk_sa": {
-  "einde": "kort",
-  "na": 0.23,
-  "lang": 0.09,
-  "weg": 0.09,
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "سَاا، سَاا!",
-  "zaad": 24101,
-  "uit": "stuk_saa"
+  "einde": "eigen",
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سَ.",
+  "reeks": "r7",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_kaa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "كَاا! ... نَعَمْ!",
-  "zaad": 24101
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "كَا.",
+  "reeks": "r4",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_ka": {
   "einde": "kort",
-  "na": 0.15,
-  "lang": 0.09,
+  "na": 0.1375,
+  "lang": 0.05,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "كَاا! ... نَعَمْ!",
-  "zaad": 24101,
-  "uit": "stuk_kaa"
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "كَ.",
+  "reeks": "k3",
+  "poging": "00"
  },
  "stuk_koe": {
   "einde": "kort",
@@ -961,14 +1007,17 @@
  },
  "stuk_li": {
   "einde": "kort",
-  "na": 0.1975,
-  "lang": 0.09,
+  "na": 0.115,
+  "lang": 0.08,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "مَرْحَبًا! لِي!",
-  "zaad": 23000,
-  "uit": "stuk_lie"
+  "van": 0.1,
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "لِ.",
+  "reeks": "k3",
+  "poging": "00"
  },
  "stuk_loe": {
   "einde": "kort",
@@ -1001,10 +1050,11 @@
  },
  "stuk_lie": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "نَعَمْ! لِيي!",
-  "zaad": 23001
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "لِي.",
+  "reeks": "l3",
+  "poging": "00"
  },
  "stuk_loeoe": {
   "einde": "eigen",
@@ -1023,41 +1073,50 @@
  },
  "stuk_sie": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "سِيي، سِيي!",
-  "zaad": 23001
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سِي.",
+  "reeks": "r7",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "stuk_soeoe": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "نَعَمْ! سُوو!",
-  "zaad": 23001
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سُو.",
+  "reeks": "l3",
+  "poging": "00"
  },
  "stuk_soe": {
   "einde": "kort",
-  "na": 0.265,
-  "lang": 0.09,
+  "na": 0.1925,
+  "lang": 0.02,
   "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "klinker": 1,
-  "zin": "نَعَمْ! سُوو!",
-  "zaad": 23001,
+  "van": 0.1,
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سُو.",
+  "reeks": "l3",
+  "poging": "00",
   "uit": "stuk_soeoe"
  },
  "stuk_si": {
   "einde": "kort",
-  "na": 0.235,
-  "lang": 0.075,
-  "weg": 0.08,
+  "na": 0.295,
+  "lang": 0.02,
+  "weg": 0.09,
   "kamer": 21,
   "galm": 0.5,
-  "klinker": 1,
-  "zin": "سِييي، سِييي!",
-  "zaad": 23005,
-  "uit": "stuk_sie"
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سِي.",
+  "reeks": "r7",
+  "poging": "00",
+  "uit": "stuk_sie",
+  "regie": "[slowly]"
  },
  "woord_baab": {
   "einde": "eigen",
@@ -1183,97 +1242,115 @@
  },
  "woord_kitaab": {
   "einde": "eigen",
-  "los": -18,
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَرْحَبًا! كِتَابْ!",
-  "zaad": 24106
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "كِتَابْ.",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_laa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "لَاا. ... ... نَعَمْ.",
-  "zaad": 21001
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "لَا!",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_lajl": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "لَيْلْ، لَيْلْ!",
-  "zaad": 21003
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "لَيْلْ.",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_jawm": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَرْحَبًا! يَوْمْ!",
-  "zaad": 21000
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "يَوْمْ.",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_tamr": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "تَمْرْ، تَمْرْ!",
-  "zaad": 24004
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "تَمْرْ.",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_samak": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "سَمَكْ! ... نَعَمْ!",
-  "zaad": 21000
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سَمَكْ.",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_ism": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَرْحَبًا! اِسْمْ!",
-  "zaad": 24006
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "اِسْمْ.",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_man": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَنْ! ... ... مَنْ!",
-  "zaad": 24202
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مَنْ؟",
+  "reeks": "w3",
+  "poging": "00"
  },
  "woord_anta": {
-  "einde": "eigen",
+  "einde": "kort",
+  "klinker": -1,
+  "na": 0.415,
+  "lang": 0.07,
+  "weg": 0.08,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "نَعَمْ! أَنْتَ!",
-  "zaad": 21001
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَنْتَ!",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_anaa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَرْحَبًا! أَنَا!",
-  "zaad": 21000
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَنَا.",
+  "reeks": "r4",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "woord_arnab": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَرْحَبًا! أَرْنَبْ!",
-  "zaad": 24104
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَرْنَبْ.",
+  "reeks": "r4",
+  "poging": "00",
+  "regie": "[slowly]"
  },
  "woord_jamien": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "يَمِينْ! ... ... يَمِينْ!",
-  "keer": 2,
-  "zaad": 24204
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "يَمِينْ.",
+  "reeks": "w1",
+  "poging": "00"
  },
  "woord_jasaar": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "يَسَارْ، يَسَارْ!",
-  "keer": 2,
-  "zaad": 21004
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "يَسَارْ.",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_namir": {
   "einde": "eigen",
@@ -1284,47 +1361,57 @@
  },
  "woord_maa": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَا؟ ... ... مَا؟",
-  "keer": 2,
-  "zaad": 21004
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مَا؟",
+  "reeks": "w3",
+  "poging": "00"
  },
  "woord_anti": {
-  "einde": "eigen",
+  "einde": "kort",
+  "klinker": -1,
+  "na": 0.3825,
+  "lang": 0.1,
+  "weg": 0.08,
   "kamer": 21,
   "galm": 0.5,
-  "zin": "مَرْحَبًا! أَنْتِ!",
-  "zaad": 24101
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَنْتِ!",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_antoem": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "أَنْتُمْ، أَنْتُمْ!",
-  "zaad": 21000
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَنْتُمْ.",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_diek": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "دِيكْ! ... ... دِيكْ!",
-  "zaad": 24200
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "دِيكْ.",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_nabiel": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "نَبِيلْ! ... ... نَبِيلْ!",
-  "keer": 2,
-  "zaad": 21004
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "نَبِيلْ.",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_asad": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "أَسَدْ! ... ... أَسَدْ!",
-  "zaad": 24202
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَسَدْ.",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_aw": {
   "einde": "eigen",
@@ -1335,38 +1422,43 @@
  },
  "woord_sarier": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَرْحَبًا! سَرِيرْ!",
-  "zaad": 21000
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "سَرِيرْ.",
+  "reeks": "w2",
+  "poging": "00"
  },
  "woord_man_anta": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَنْ أَنْتَ؟ مَنْ أَنْتَ؟",
-  "zaad": 21002
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مَنْ أَنْتَ؟",
+  "reeks": "w3",
+  "poging": "00"
  },
  "woord_man_anti": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَنْ أَنْتِ؟ مَنْ أَنْتِ؟",
-  "zaad": 21003
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مَنْ أَنْتِ؟",
+  "reeks": "w3",
+  "poging": "00"
  },
  "woord_man_antoem": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "مَنْ أَنْتُمْ، مَنْ أَنْتُمْ!",
-  "zaad": 27008
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مَنْ أَنْتُمْ؟",
+  "reeks": "w3",
+  "poging": "00"
  },
  "woord_anaa_arnab": {
   "einde": "eigen",
-  "kamer": 21,
-  "galm": 0.5,
-  "zin": "أَنَا أَرْنَبْ! ... نَعَمْ!",
-  "zaad": 21000
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "أَنَا أَرْنَبْ.",
+  "reeks": "w3",
+  "poging": "00"
  },
  "groet_marhaban_nabil": {
   "einde": "eigen",
@@ -1584,10 +1676,11 @@
  },
  "groet_salaam_leeuw": {
   "einde": "eigen",
-  "kamer": 24,
-  "zin": "سَلَامْ، سَلَامْ!",
-  "zaad": 703,
-  "voorbeeld": "leeuw-22"
+  "maker": "elevenlabs",
+  "stem": "Proef leeuw",
+  "zin": "سَلَامْ.",
+  "reeks": "leeuw1",
+  "poging": "00"
  },
  "groet_man_anta_leeuw": {
   "einde": "eigen",
@@ -1605,10 +1698,11 @@
  },
  "groet_anaa_asad_leeuw": {
   "einde": "eigen",
-  "kamer": 24,
-  "zin": "أَنَا أَسَدْ، أَنَا أَسَدْ!",
-  "zaad": 704,
-  "voorbeeld": "leeuw-29"
+  "maker": "elevenlabs",
+  "stem": "Proef leeuw",
+  "zin": "أَنَا أَسَدْ!",
+  "reeks": "leeuw2",
+  "poging": "00"
  },
  "groet_anaa_nabiel_nabil": {
   "einde": "eigen",
@@ -1651,5 +1745,29 @@
   "zin": "نَعَمْ! مَنْ أَنْتِ!",
   "zaad": 714,
   "voorbeeld": "leeuw-22"
+ },
+ "woord_daanaa": {
+  "einde": "eigen",
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "دَانَا!",
+  "reeks": "w2",
+  "poging": "00"
+ },
+ "woord_jaasamien": {
+  "einde": "eigen",
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "يَاسَمِينْ.",
+  "reeks": "w2",
+  "poging": "00"
+ },
+ "woord_moenier": {
+  "einde": "eigen",
+  "maker": "elevenlabs",
+  "stem": "Proef muis",
+  "zin": "مُنِيرْ.",
+  "reeks": "w2",
+  "poging": "00"
  }
 }

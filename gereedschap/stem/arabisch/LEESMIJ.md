@@ -1,6 +1,6 @@
 # De Arabische stem
 
-Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. **Sinds 26 december 2026 zegt ElevenLabs de meeste van verhaal 1 en 2** (zie hieronder); de rest, en alles wat er voor verhaal 3 bij kwam, is van SILMA TTS. Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
+Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. **Sinds 26 december 2026 zegt ElevenLabs de meeste** (zie hieronder); de rest is van SILMA TTS. Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
 
 | | |
 |---|---|
@@ -22,10 +22,12 @@ Nodig: numpy, scipy, soundfile, praat-parselmouth, pyloudnorm en ffmpeg. Zegt ee
 ## ElevenLabs: zo gaat het nu
 **Let op de licentie:** gratis abonnement, dus alleen niet-commercieel, met "elevenlabs.io" in de titel, niet onder de GPL, en geen AI mee trainen. In `keus.json` staat bij zo'n geluid `"maker": "elevenlabs"`, met de stem, wat ze zei (`zin`), de reeks en de poging. Het tegoed is van de eigenaar: maak niets zonder dat hij ja zei.
 
-1. **Stem en model:** `eleven_v4`, met "Proef muis" (Stip) of "Proef schilder" (Baba). Kijk de voice_id na in de lijst van het account.
-2. **Zeg er tien tot twintig in een aanroep:** `بَابْ. [pause] نَارْ. [pause] ...`, altijd in Arabisch schrift met alle klinkertekens, uit `../arabisch.json`. Een teken is een tegoed; `[pause]` kost er negen, met de spaties. Knip op de stilte: dat ging in alle 21 reeksen goed (0,18 s stil, 40 dB onder de top).
+1. **Stem en model:** `eleven_v4`, met "Proef muis" (Stip), "Proef schilder" (Baba) of "Proef leeuw" (de leeuw: alleen *salaam* en *anaa asad*, met `[whispers]` ervoor). Kijk de voice_id na in de lijst van het account.
+2. **Zeg er tien tot twintig in een aanroep:** `بَابْ. … نَارْ. … ...`, altijd in Arabisch schrift met alle klinkertekens, uit `../arabisch.json`. Een teken is een tegoed. Het beletselteken (drie tekens met de spaties) werkt net zo goed als `[pause]` (negen). Knip op de stilte: 0,18 s stil, 40 dB onder de top. Staan er komma's tussen, dan is de stilte te kort: knip dan op het stilste punt tussen de woordtijden die ElevenLabs teruggeeft.
 3. **Een aanroep tegelijk, een poging per aanroep,** en twintig tellen ertussen. "Free generations are busy" kost niets: wacht dan tien minuten.
-4. **Een punt of een uitroepteken.** Met een punt is het rustig. Blijft de laatste aa van een woord te kort (*baabaa*, *noeraa*), dan helpt soms een uitroepteken. `[slowly]` doet weinig.
+4. **Een punt of een uitroepteken.** Met een punt is het rustig. Blijft de laatste aa van een woord te kort (*baabaa*, *noeraa*), dan helpt soms een uitroepteken. `[slowly]` vooraan maakt een woord niet veel langer, maar de losse *oe* en *ie* wel zuiverder.
+   Eindigt een woord op een korte klinker (*anta*), dan slikt ze die in bij een punt. Met een uitroepteken wordt hij te lang; knip hem dan op lengte (`"klinker": -1`).
+   Zegt ze een letter of een naam verkeerd, zet hem dan in een rijtje (*taa', baa', alif*). Bij *namir* en *haa* hielp dat niet.
 5. **Keur** zoals bij stap 3 en 4 hieronder, en let op zes dingen die de luisteraars niet, of niet allemaal, opschrijven:
    - **is het korte stukje kort?** Zelf gezegd is *wi* bijna even lang als *wie*. Eis 1,6 keer, gemeten zolang het harder is dan 10 dB onder de top;
    - **loopt de toon omhoog?** Haar toon klimt in het eerste stuk van elke lettergreep. Wie daar knipt krijgt een vraag;
