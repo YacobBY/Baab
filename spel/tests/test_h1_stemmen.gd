@@ -46,6 +46,7 @@ func test_een_tik_terwijl_de_letter_in_het_bord_springt() -> void:
 			stemmen.clear()
 			if q[1] == "bord": _tik(r.bord.vak(0).get_center())
 			else: _tik_midden(r.paneel.vakje("speld/alif"))
+			if q[1] == "bord": await _wacht(func() -> bool: return "nl/alif_maakt_van_ba-1" in stemmen, "eerst wat Alif doet")      # dat hele moment duurt, met de hand erbij, een kwart minuut: wacht in twee stappen
 			await _wacht(func() -> bool: return q[2] in stemmen, q[2])
 			_heel(q[0])
 		await _eind()
