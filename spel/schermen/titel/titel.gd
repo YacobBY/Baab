@@ -79,6 +79,13 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 		Geluid.speel("tik")
 		Hoofd.nu.leg_op("ouder"))
 	add_child(groot)
+	var profiel := Spelerplaatje.maak(Staat.dier_van(Staat.speler), "profiel")      # wie er speelt. Een tik: de profielen (schermen/profielen)
+	profiel.pressed.connect(func() -> void:
+		if _bezig: return
+		Geluid.speel("tik")
+		Hoofd.nu.leg_op("profielen"))
+	add_child(profiel)
+	for na: float in [0.3, 1.0, 2.5]: get_tree().create_timer(na).timeout.connect(func() -> void: if is_inside_tree(): _leg())      # de pagina zet haar knop pas neer als ze weet dat dit het beginscherm is
 	_stem.name = "stem_van"
 	_stem.text = STEM_VAN
 	_stem.add_theme_font_override("font", Stijl.LEES)
@@ -137,6 +144,8 @@ func _leg() -> void:
 	_mic_vak.size = m + Vector2(20, 20)
 	var muis := Rect2(_x + 231.0 * _f, _y + 415.0 * _f, 22.0 * _f, 34.0 * _f)
 	_muisdeur.position = muis.get_center() - Vector2(26, 28)
+	var pr := get_node_or_null("profiel") as Control         # rechtsboven. Op een telefoon zit daar al de knop van het hele scherm (web/shell.html): dan ernaast
+	if pr != null: pr.position = Vector2(veilig().end.x - 8.0 - Spelerplaatje.MAAT - (NAAST_VOL if _vol_knop() else 0.0), veilig().position.y + 8.0)
 	var h: Control = get_node_or_null("groot")
 	if h != null: h.position = Vector2(veilig().position.x + 10.0, veilig().end.y - 58.0)
 	_stem.size = Vector2(190.0, 49.0)                                        # onderaan in het midden: tussen jou en Stip door, en naast het knopje voor grote mensen
@@ -272,6 +281,10 @@ func _op_raam(nr: int) -> void:
 		await _kennismaken()
 		if is_inside_tree(): _naar_binnen(nr)
 	else: _zeg(["die_komt_later"])
+
+## Staat de knop van het hele scherm er, rechtsboven op de pagina? Die is van de pagina zelf, niet van het spel.
+const NAAST_VOL := 56.0
+static func _vol_knop() -> bool: return OS.has_feature("web") and bool(JavaScriptBridge.eval("(() => { const v = document.getElementById('vol'); return !!v && !v.hidden && getComputedStyle(v).display !== 'none'; })()", true))
 
 # ------------------------------------------------------------------ de deur
 

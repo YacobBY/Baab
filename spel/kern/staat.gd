@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Node
 ## Wat het spel onthoudt, in user://baab.json. Alles blijft op dit toestel.
+## Spelen er meer kinderen op een toestel, dan heeft elk zijn eigen profiel met een eigen bestand: profiel 1 in baab.json, zoals altijd, en profiel 2 tot en met 6 in baab-2.json tot en met baab-6.json.
+##   Staat.spelers()   Staat.wissel(2)   Staat.speler_erbij()   Staat.speler_weg(2)        wie er spelen, een ander kind is aan de beurt, een kind erbij, en een kind eraf (profiel 1 blijft altijd)
+##   Staat.naam_van(2)   Staat.dier_van(2)   Staat.noem(2, "Sara", "leeuw")                 hoe een profiel heet en welk dier erbij hoort. Alleen om het te herkennen: het spel doet er niets mee
+##   Staat.als_bestand()   Staat.uit_bestand(tekst)         het spel van dit kind als tekst voor een bestand, en terug: {} als het geen spel van Baab is
 ##   Staat.pak("pet")   Staat.heeft("pet")                  de tas
 ##   Staat.schreef("baa", "gleuf")   Staat.trede("baa")     hoe goed het kind een letter of teken kent: 0 nieuw, 1 met pijlen geschreven, 2 uit het hoofd
 ##   Staat.thuis("baa")   Staat.is_thuis("baa")             letters die thuis zijn: een speldje op de tas
@@ -15,7 +19,13 @@ extends Node
 signal veranderd()
 signal instelling_veranderd(naam: String, waarde: Variant)
 
-const BESTAND := "user://baab.json"
+const BESTAND := "user://baab.json"           ## van speler 1. Dit is het bestand van altijd: een spel van voor er meer spelers konden zijn is vanzelf speler 1
+const SPELERS := "spelers.json"               ## naast baab.json: wie er nu speelt, en hoe de profielen heten: {"nu": 2, "wie": {"2": {"naam": "Sara", "dier": "leeuw"}}}. Is er een profiel zonder naam en dier, dan is dit bestand er niet
+const MEESTE := 6                             ## zoveel profielen op een toestel
+const DIEREN: Array[String] = ["kat", "olifant", "leeuw", "haan", "beer", "wasbeer", "gans", "schildpad"]      ## de dieren waaruit een profiel kiest (ui/spelerplaatje.gd tekent ze)
+const NAAM_LANG := 14                         ## zoveel tekens heeft een naam hoogstens
+const SOORT := "baab-spel"                    ## dit staat in een bestand dat een groot mens bewaarde
+const TE_GROOT := 4000000                     ## een bestand met meer tekens dan dit is geen spel van Baab
 const VERSIE := 1
 const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis": [], "geschreven": {}, "gelezen": {}, "woorden": [], "instellingen": {}, "geteld": {}, "vlaggen": {}, "gebleven": {}, "bewaard": {}, "jij": "", "laatst": 0}
 
@@ -72,6 +82,9 @@ const TEKENS: Array[String] = ["streepje", "krul", "istreepje", "rondje", "vogel
 
 var plek := ""                    ## waar je nu bent (de wereld zet dit)
 var nu := 0                       ## het hoofdstukje dat nu speelt, of het laatst speelde
+var speler := 1                   ## wie er nu speelt: 1 tot en met MEESTE
+var _wie := {}                    ## per profiel wat iemand invulde: {"2": {"naam": "Sara", "dier": "leeuw"}}
+var map := "user://"              ## waar de bestanden staan. Een proef zet hier een eigen map neer
 var gegevens := LEEG.duplicate(true)
 var bewaart := true               ## een proef zet dit uit
 var tas: Array:
@@ -79,22 +92,157 @@ var tas: Array:
 var _vuil := false
 
 func _ready() -> void:
+	_lees_speler()
 	laad()
 	Brug.bericht.connect(func(soort: String, _g: Dictionary) -> void: if soort == "bewaar": bewaar())      # de opslag van de browser viel weg, en is er weer (web/opslag.js)
 	get_tree().auto_accept_quit = true
 
 func laad() -> void:
-	if not FileAccess.file_exists(BESTAND): return
+	var b := bestand_van(speler)
+	if not FileAccess.file_exists(b): return
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(BESTAND)) != OK or not json.data is Dictionary:
-		push_warning("Staat: %s is onleesbaar; het spel begint opnieuw" % BESTAND)
+	if json.parse(FileAccess.get_file_as_string(b)) != OK or not json.data is Dictionary:
+		push_warning("Staat: %s is onleesbaar; het spel begint opnieuw" % b)
 		return
 	neem(json.data)
+
+# ------------------------------------------------------------------ meer spelers op een toestel
+
+## Het bestand van een speler. Dat van speler 1 heet zoals het altijd heette.
+func bestand_van(nr: int) -> String: return map + (BESTAND.get_file() if nr <= 1 else "baab-%d.json" % nr)
+
+## Wie er op dit toestel spelen, op volgorde. Speler 1 is er altijd, ook als er nog niets bewaard is.
+func spelers() -> Array:
+	var wie := [1]
+	for nr in range(2, MEESTE + 1): if FileAccess.file_exists(bestand_van(nr)): wie.append(nr)
+	return wie
+
+func _lees_speler() -> void:
+	speler = 1
+	_wie = {}
+	if not FileAccess.file_exists(map + SPELERS): return
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(map + SPELERS))
+	if not d is Dictionary: return
+	var nr := int(d.get("nu", 1)) if (d.get("nu", 1) is float or d.get("nu", 1) is int) else 1
+	if nr > 1 and nr <= MEESTE and FileAccess.file_exists(bestand_van(nr)): speler = nr
+	if d.get("wie") is Dictionary: for k: Variant in d["wie"]:
+		var w: Variant = d["wie"][k]
+		if str(k).is_valid_int() and w is Dictionary: _wie[str(int(str(k)))] = {"naam": _nette_naam(str(w.get("naam", ""))), "dier": str(w.get("dier", "")) if str(w.get("dier", "")) in DIEREN else ""}
+
+func _schrijf_speler() -> void:
+	if not bewaart: return
+	for k: String in _wie.keys(): if not int(k) in spelers() or (_wie[k]["naam"] == "" and _wie[k]["dier"] == ""): _wie.erase(k)
+	if speler == 1 and spelers().size() == 1 and _wie.is_empty():      # een profiel, en niemand vulde iets in: dan is dit bestand er niet, net als vroeger
+		if FileAccess.file_exists(map + SPELERS): DirAccess.remove_absolute(ProjectSettings.globalize_path(map + SPELERS))
+		return
+	var f := FileAccess.open(map + SPELERS, FileAccess.WRITE)
+	if f == null: return
+	f.store_string(JSON.stringify({"nu": speler, "wie": _wie}))
+	f.close()
+
+## Hoe een profiel heet. Vulde niemand iets in, dan "Profiel 1": zo heet ook het spel dat er al was voor er profielen waren.
+func naam_van(nr: int) -> String:
+	var n: String = _wie.get(str(nr), {}).get("naam", "")
+	return n if n != "" else "Profiel %d" % nr
+
+## Het dier van een profiel: wat iemand koos, en anders het dier dat bij zijn nummer hoort.
+func dier_van(nr: int) -> String:
+	var d: String = _wie.get(str(nr), {}).get("dier", "")
+	return d if d in DIEREN else DIEREN[(maxi(nr, 1) - 1) % DIEREN.size()]
+
+## Een profiel krijgt een naam en een dier. "" = laat zoals het is. Een lege naam (alleen spaties) haalt de naam weg: dan heet het weer "Profiel 2".
+func noem(nr: int, naam: Variant = null, dier := "") -> void:
+	if not nr in spelers(): return
+	var w: Dictionary = _wie.get(str(nr), {"naam": "", "dier": ""})
+	if naam != null: w["naam"] = _nette_naam(str(naam))
+	if dier in DIEREN: w["dier"] = dier
+	_wie[str(nr)] = w
+	_schrijf_speler()
+	veranderd.emit()
+
+## Een naam zoals iemand hem intikte: zonder rare tekens, niet te lang. De letters waar het spel geen teken voor heeft worden de gewone letter die erop lijkt.
+static func _nette_naam(ruw: String) -> String:
+	var lijkt := {"ğ": "g", "Ğ": "G", "ş": "s", "Ş": "S", "ı": "i", "İ": "I", "ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "ß": "ss"}
+	var uit := ""
+	for t: String in ruw.strip_edges():
+		if t.unicode_at(0) < 32 or t in "<>{}[]": continue
+		uit += str(lijkt.get(t, t))
+	return uit.strip_edges().left(NAAM_LANG).strip_edges()
+
+## Een ander kind is aan de beurt. Wat het vorige deed is dan eerst bewaard. Doe dit alleen als er geen verhaal speelt (op het beginscherm, of bij "Voor grote mensen").
+func wissel(nr: int) -> bool:
+	if nr == speler or not nr in spelers(): return false
+	bewaar()
+	_word(nr)
+	laad()
+	_schrijf_speler()
+	_vuil = false
+	veranderd.emit()
+	return true
+
+func _word(nr: int) -> void:
+	speler = nr
+	gegevens = LEEG.duplicate(true)
+	nu = 0
+	plek = ""
+
+## Een kind erbij, dat meteen aan de beurt is: het begint vooraan, met de instellingen van nu. Met `van` (uit `uit_bestand`) begint het waar dat bestand was.
+## Geeft zijn nummer, of 0 als er geen plaats meer is. Het spel van de anderen blijft zoals het is.
+func speler_erbij(van := {}, naam := "", dier := "") -> int:
+	var vrij := range(2, MEESTE + 1).filter(func(n: int) -> bool: return not FileAccess.file_exists(bestand_van(n)))
+	if vrij.is_empty() or not bewaart: return 0             # zonder bewaren (een proef) is er geen bestand, en dus geen speler erbij
+	bewaar()
+	var was: Dictionary = gegevens["instellingen"].duplicate(true)
+	_word(int(vrij[0]))
+	if van.is_empty(): gegevens["instellingen"] = was
+	else: neem(van.duplicate(true))
+	bewaar()
+	_wie.erase(str(speler))
+	if _nette_naam(naam) != "" or dier in DIEREN: _wie[str(speler)] = {"naam": _nette_naam(naam), "dier": dier if dier in DIEREN else ""}
+	_schrijf_speler()
+	veranderd.emit()
+	return speler
+
+## Een kind eraf: zijn bestand is weg. Speler 1 kan niet weg (die begint opnieuw, met `begin_opnieuw`). Was dit kind aan de beurt, dan is speler 1 het nu.
+func speler_weg(nr: int) -> bool:
+	if nr <= 1 or not nr in spelers(): return false
+	if nr == speler:
+		_word(1)
+		laad()
+		_vuil = false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(bestand_van(nr)))
+	_wie.erase(str(nr))
+	_schrijf_speler()
+	veranderd.emit()
+	return true
+
+## Het spel van dit kind als tekst, voor een bestand dat een groot mens op het toestel bewaart. Er staat in waar het kind was en wat het zelf schreef; het gaat nergens heen.
+func als_bestand() -> String:
+	gegevens["laatst"] = int(Time.get_unix_time_from_system())
+	var w: Dictionary = _wie.get(str(speler), {})
+	return JSON.stringify({"soort": SOORT, "versie": VERSIE, "naam": w.get("naam", ""), "dier": w.get("dier", ""), "spel": gegevens})
+
+## De naam en het dier die in zo'n bestand staan: {"naam": "Sara", "dier": "leeuw"}, of leeg als ze er niet in staan.
+func wie_uit_bestand(tekst: String) -> Dictionary:
+	if tekst.length() > TE_GROOT: return {"naam": "", "dier": ""}
+	var d: Variant = JSON.parse_string(tekst)
+	if not d is Dictionary or not d.get("naam", "") is String or not d.get("dier", "") is String: return {"naam": "", "dier": ""}
+	return {"naam": _nette_naam(d.get("naam", "")), "dier": d.get("dier", "") if d.get("dier", "") in DIEREN else ""}
+
+## De tekst van zo'n bestand weer als spel: {} als het geen spel van Baab is. Het bestand baab.json zelf, zoals het op een toestel staat, mag ook.
+func uit_bestand(tekst: String) -> Dictionary:
+	if tekst.length() > TE_GROOT: return {}
+	var json := JSON.new()
+	if json.parse(tekst) != OK or not json.data is Dictionary: return {}
+	var d: Dictionary = json.data
+	if d.get("soort", "") is String and d.get("soort", "") == SOORT and d.get("spel") is Dictionary: d = d["spel"]
+	if not (d.get("hoofdstuk") is float or d.get("hoofdstuk") is int) or not d.get("klaar") is Array: return {}
+	return d
 
 ## Zoals het in een bestand stond, of zoals een proefspeler het eerder bewaarde (gereedschap/spel/speel.mjs --vanaf). Wat er vreemd uitziet is er niet.
 func neem(al: Dictionary) -> void:
 	for k: String in HOORT: if al.has(k) and not _past(al[k], HOORT[k]):
-		push_warning("Staat: '%s' in %s ziet er vreemd uit; dat stuk begint opnieuw" % [k, BESTAND])
+		push_warning("Staat: '%s' in %s ziet er vreemd uit; dat stuk begint opnieuw" % [k, bestand_van(speler)])
 		al.erase(k)
 	gegevens = LEEG.duplicate(true).merged(al, true)
 	gegevens["hoofdstuk"] = int(gegevens["hoofdstuk"])
@@ -135,7 +283,7 @@ func bewaar() -> void:
 	_vuil = false
 	if not bewaart: return
 	gegevens["laatst"] = int(Time.get_unix_time_from_system())
-	var f := FileAccess.open(BESTAND, FileAccess.WRITE)
+	var f := FileAccess.open(bestand_van(speler), FileAccess.WRITE)
 	if f == null:
 		push_warning("Staat: bewaren lukt niet (%s)" % error_string(FileAccess.get_open_error()))
 		return

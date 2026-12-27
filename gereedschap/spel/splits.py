@@ -19,6 +19,7 @@ straks, dan komt er geen straks.pck."""
 import hashlib, json, re, struct, sys
 from pathlib import Path
 
+PROFIEL = {"baba", "nabil", "leeuw", "haan", "beer", "wasbeer", "bakker", "wachter"}      # ui/spelerplaatje.gd, PORTRET
 EERST = {"plekken": {"kade"}, "dieren": {"konijn", "stip"}, "letters": {"baa", "alif"}, "woorden": {"baab"}}      # waar het beginscherm en hoofdstukje 1 het mee doen
 VERHALEN = {      # wat alleen van een later verhaal is
     2: {"plekken": {"heuvel", "tuin", "tuinhuis"}, "dieren": {"noera", "yara", "tuinman", "rana@handdoeken", "nabil@bankje", "nabil@pakje", "baba@verf"}, "vellen": ("bootjes2.", "figuren2.", "licht2.", "spul2."), "tweede": "2",
@@ -148,6 +149,7 @@ def wat_later_komt(spel):
         if m := re.match(r"geluid/sfeer/(.+)\.ogg", n): return van_sfeer(m[1])
         if m := re.match(r"geluid/letter_(.+)\.ogg", n): return next((v for v in VERHALEN if m[1] in letters[v]), geluid.get("letter_" + m[1], 0))      # de opgerolde Taa en het losse vogeltje zijn geen letter, maar hebben wel een toon
         if m := re.match(r"geluid/(.+?)(_\d+)?\.ogg", n): return geluid.get(m[1]) or int(m[1] in GELUID_LATER) or next((nr for nr, f in enumerate(noemt) if f(m[1])), 2)
+        if (m := re.match(r"beeld/portretten/([^/@.]+)\.", n)) and m[1] in PROFIEL: return 0      # de koppen waaruit een profiel kiest: het beginscherm heeft ze meteen nodig
         if m := re.match(r"beeld/(?:dieren|portretten)/([^/@.]+)(@\w+)?", n):
             if m[1] in EERST["dieren"]: return next((v for v, q in VERHALEN.items() if m[2] and m[1] + m[2] in q["dieren"]), 0)      # jij en Stip zijn er meteen, maar hun zwemvest is van verhaal 6
             if m[2] and (v := next((v for v, q in VERHALEN.items() if m[1] + m[2] in q["dieren"]), 0)): return v      # leeuw@raam is van 7, de leeuw zelf van 3

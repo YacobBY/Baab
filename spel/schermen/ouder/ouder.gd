@@ -6,6 +6,8 @@ const ONDER := 74.0                    ## hier staat de knop terug
 var _lijst := VBoxContainer.new()
 var _kon := false                      ## of de microfoon mocht toen de bladzijde gevuld werd
 var _zeker := 0                        ## wanneer er gevraagd is of het echt zo moet, in ms; 0 = nog niet
+var _zeker_weg := 0                    ## hetzelfde, voor "Haal deze speler weg"
+var _over_bestand := ""                ## wat er net met een bestand gebeurde, om te laten lezen
 
 func begin(_g: Dictionary) -> void:
 	var fond := ColorRect.new()
@@ -43,6 +45,7 @@ func begin(_g: Dictionary) -> void:
 	terug_.offset_top = -ONDER + 8.0 - Hoofd.randen[3]
 	terug_.offset_bottom = -8.0 - Hoofd.randen[3]
 	Oor.toestand.connect(func(_n: String) -> void: if is_inside_tree() and Oor.kan() != _kon: _vul())
+	Brug.bericht.connect(_op_bericht)
 	_vul()
 
 ## Zit het tweede verhaal in deze uitgave? Anders gaat deze bladzijde alleen over het eerste. En zo ook de verhalen erna.
@@ -95,7 +98,31 @@ func _vul() -> void:
 			Staat.bewaar()
 			_vul())
 	_kopje("Bewaren")
-	_tekst("Het spel onthoudt op dit toestel waar je kind was. Zet het op het beginscherm van je telefoon of tablet, dan blijft dat ook zo als je een tijd niet speelt. Op een iPhone of iPad kan Safari het anders na een week wissen.")
+	_tekst(bewaartekst(_browser()))
+	_kopje("Profielen")
+	_tekst("Elk kind zijn eigen spel: tik op het beginscherm rechtsboven op het dier. Nu speelt %s." % Staat.naam_van(Staat.speler))
+	_knop("bewaar_bestand", "Bewaar dit spel als bestand", func() -> void:
+		var naam := _bestandsnaam()
+		if Brug.aan(): Brug.stuur("bewaar_bestand", {"naam": naam, "tekst": Staat.als_bestand()})
+		else:
+			var f := FileAccess.open(Staat.map + naam, FileAccess.WRITE)
+			if f != null: f.store_string(Staat.als_bestand())
+		_over_bestand = "Bewaard als %s, bij je downloads." % naam
+		_vul())
+	_knop("open_bestand", "Open een bestand", func() -> void:
+		if Staat.spelers().size() >= Staat.MEESTE:
+			_over_bestand = "Er zijn al %d profielen. Haal er eerst een weg." % Staat.MEESTE
+			_vul()
+		elif Brug.aan(): Brug.stuur("open_bestand"))
+	if _over_bestand != "": _tekst(_over_bestand)
+	else: _tekst("Een bestand dat je opent komt erbij als profiel.")
+	if Staat.speler > 1: _knop("speler_weg", "Zeker weten? Tik nog eens" if _zeker_weg > 0 else "Haal dit profiel weg", func() -> void:
+		if _zeker_weg == 0:
+			_zeker_weg = maxi(1, Time.get_ticks_msec())
+			_vul()
+			return
+		if not Hoofd.rust and Time.get_ticks_msec() - _zeker_weg < 1200: return
+		if Staat.speler_weg(Staat.speler): _ander_kind())
 	_kopje("Opnieuw beginnen")
 	_knop("opnieuw", "Zeker weten? Tik nog eens" if _zeker > 0 else "Begin helemaal opnieuw", func() -> void:
 		if _zeker == 0:
@@ -185,6 +212,50 @@ func _keus(naam: String, anders: Variant, keuzes: Array) -> void:
 		_knop("%s_%s" % [naam, k[0]], str(k[1]), func() -> void:
 			Staat.stel_in(naam, k[0])
 			_vul(), k[0] == nu)
+
+## In welke browser draait het spel? "thuis" = het staat al op het beginscherm; "ios" "firefox" "chromium"; "" = iets anders, of geen browser.
+## Alleen Chromium (Chrome, Edge, Samsung) vraagt zelf of het spel op het beginscherm mag. In Firefox en Safari moet een groot mens dat zelf doen: daarom zegt de tekst hoe.
+static func _browser() -> String:
+	if not OS.has_feature("web"): return ""
+	return str(JavaScriptBridge.eval("(() => { const u = navigator.userAgent; if (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone) return 'thuis'; if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Firefox\\//.test(u)) return /Android/.test(u) ? 'firefox' : ''; if ('onbeforeinstallprompt' in window) return 'chromium'; return ''; })()", true))
+
+static func bewaartekst(browser: String) -> String:
+	var hoe: String = {
+		"thuis": "",
+		"ios": " Zet het op je beginscherm: tik op het deel-knopje en kies \"Zet op beginscherm\". Anders kan het na een week gewist zijn.",
+		"firefox": " Zet het op je beginscherm: open het menu met de drie puntjes en kies \"Installeren\" of \"Toevoegen aan startscherm\".",
+		"chromium": " Zet het op je beginscherm: je browser vraagt het vanzelf, of kies \"App installeren\" in het menu.",
+	}.get(browser, " Zet het op je beginscherm: anders kan een iPhone of iPad het na een week wissen.")
+	return "Het spel onthoudt op dit toestel waar je kind was." + hoe
+
+## Hoe het bestand van dit profiel heet: baab-sara.json, of baab-profiel-2.json als de naam geen gewone letters heeft.
+func _bestandsnaam() -> String:
+	var n := ""
+	for t: String in Staat.naam_van(Staat.speler).to_lower():
+		if (t >= "a" and t <= "z") or (t >= "0" and t <= "9"): n += t
+		elif t == " " and n != "" and not n.ends_with("-"): n += "-"
+	n = n.trim_suffix("-")
+	return "baab-%s.json" % (n if n != "" else "profiel-%d" % Staat.speler)
+
+## Een ander kind is aan de beurt: terug naar de deur, die nu van dat kind is.
+func _ander_kind() -> void:
+	klaar.emit({})
+	Hoofd.nu.ga("titel")
+
+## De pagina las het bestand dat een groot mens koos (web/brug.js).
+func _op_bericht(soort: String, g: Dictionary) -> void:
+	if soort != "bestand" or not is_inside_tree(): return
+	open_bestand(str(g.get("tekst", "")))
+
+## De tekst van een bestand wordt een kind erbij. Is het geen spel van Baab, of is er geen plaats, dan verandert er niets.
+func open_bestand(tekst: String) -> void:
+	var spel := Staat.uit_bestand(tekst)
+	if spel.is_empty(): _over_bestand = "Dat is geen spel van Baab."
+	elif Staat.speler_erbij(spel, Staat.wie_uit_bestand(tekst)["naam"], Staat.wie_uit_bestand(tekst)["dier"]) > 0:
+		_ander_kind()
+		return
+	else: _over_bestand = "Er is geen plaats meer."
+	_vul()
 
 func terug() -> bool:
 	klaar.emit({})
