@@ -618,6 +618,8 @@ Wat maakt dat een kind morgen terug wil:
 
 Na een verhaal blijven de kade en het dak open om te spelen: de bootjes roepen, de toeter, je eigen borden nog eens schilderen. (Nog niet gebouwd. Wel kan het kind elk hoofdstukje nog eens spelen, met de raampjes op het beginscherm.) Vier letters in vijfentwintig minuten is ontmoeten, niet kennen; de leergangen nemen twee lessen per letter. Daarom begint elk hoofdstukje met terugzien, en zitten er letters van verhaal 1 in bijna elk woord van verhaal 2.
 
+**Profielen** (de eigenaar, 27 december 2026). Rechtsboven op het beginscherm staat het dier van wie er speelt. Een tik, en je kiest een ander profiel of maakt er een bij, tot zes. Elk profiel heeft zijn eigen spel, en een dier en een naam die je zelf kiest. Die doen niets in het spel: een kind dat niet leest herkent zijn dier, en een groot mens de naam. Het spel dat er al was is profiel 1. Bij "Voor grote mensen" kan een spel als bestand op het toestel gezet worden en op een ander toestel weer geopend. Dat bestand gaat nergens vanzelf heen, en een bestand dat je opent komt er altijd als profiel bij. Het spel dat er al was verandert hier nooit door.
+
 ## 12. Wat er gebouwd is, en wat nog niet
 
 Wat er van Leesspel komt staat in `LENEN.md`. Dit is wat Baab zelf moest maken, in de volgorde waarin verhaal 1 het nodig had. Hoe je gebruikt wat er is staat in `BOUW.md`.
