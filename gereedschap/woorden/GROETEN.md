@@ -6,46 +6,50 @@ Om te laten **horen**, niet om te lezen: de meeste zijn te lang of hebben letter
 
 ## In het spel
 
-Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md`, `docs/VERHAAL-2.md` en `docs/VERHAAL-3.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt. Staat er "in verhaal 3" bij, dan zegt nog niemand het: dat verhaal wordt nu gebouwd.
+Wat de dieren in het Arabisch zeggen (`docs/VERHAAL.md` en `docs/VERHAAL-2.md` tot en met `docs/VERHAAL-7.md`). Het kind hoort het, en hoeft het niet te lezen. **`spel.py` leest deze tabel** en maakt er `groeten` van in `spel/kern/woorden.json`; het stopt als er een klinkerteken mist, of als "zeg" niet is wat `arabisch.py` ervan maakt. Elk dier zegt ze met een stem die op zijn eigen stem lijkt, uit de computer (`spel/stem/ar/HERKOMST.md`), en in de ballon staat hoe je het zegt. Staat er "in verhaal 5", "in verhaal 6" of "in verhaal 7" bij, dan zegt nog niemand het: die verhalen worden nu gebouwd.
 
 | woord | zeg | betekenis | wie zegt het | bron |
 |---|---|---|---|---|
-| مَرْحَبًا | marhaban | hallo | Nabil, Baba, de zusjes | W, O, P (zie hieronder) |
+| مَرْحَبًا | marhaban | hallo | Nabil, Baba, de zusjes; de wasbeer, in verhaal 4; de bakker, in verhaal 5; de lampwachter, in verhaal 7. In verhaal 6 leest en schrijft het kind het zelf | W, O, P (zie hieronder) |
 | آسِف | aasif | sorry | Nabil | W: "sorry", ook zo in Egypte, Syrie, Libanon en het westen van Saoedi-Arabie. Zo zegt een man of een jongen het; een vrouw zegt آسِفَة (aasifa) |
-| شُكْرًا | sjoekran | dank je | Nabil, de zusjes | W, O, P (zie hieronder) |
+| شُكْرًا | sjoekran | dank je | Nabil, de zusjes; de beer, in verhaal 4; de goudsmid, in verhaal 5; de ooievaar, in verhaal 6; de lampwachter, in verhaal 7 | W, O, P (zie hieronder) |
 | يَا سَلَام | jaa salaam | tjonge! | Baba | arabic.desert-sky.net (lijstje met Egyptisch): "Wow!", een uitroep van verbazing, letterlijk "o vrede". Op Wiktionary staat hij niet. **Laat dit nakijken:** as-Salaam (de vrede) is ook een van de namen van God, en een site over geloof zegt dat de uitroep daarvandaan komt. Klinkt hij voor sommige mensen als bidden, neem dan een andere |
 | أَنَا هُنَا | anaa hoenaa | ik ben hier! | Rana | W, de twee woorden (`woorden.tsv`) |
 | يَا بَابَا | jaa baabaa | papa! | Rana, de zusjes | W, de twee woorden: يَا om iemand te roepen (`woorden.tsv`) |
-| هَيَّا | hajjaa | kom op! | Rana, de zusjes | W (zie hieronder) |
+| هَيَّا | hajjaa | kom op! | Rana, de zusjes; de ooievaar, in verhaal 6 | W (zie hieronder) |
 | لَا | laa | nee | Rana, de zusjes | W (`woorden.tsv`) |
 | أَنَا رَنَا | anaa ranaa | ik ben Rana | Rana | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
 | أَهْلًا وَسَهْلًا | ahlan wasahlan | welkom | de tuinman, als hij een naam gehoord heeft | W, O, P (zie hieronder, bij أَهْلًا) |
 | أَنَا نُورَا | anaa noeraa | ik ben Noera | Noera | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
 | أَنَا يَارَا | anaa jaaraa | ik ben Yara | Yara | W, het eerste woord (`woorden.tsv`), en haar naam (`namen.tsv`) |
-| مَنْ هُوَ؟ | man hoewa? | wie is het? | Baba, de zusjes | W, de twee woorden (`woorden.tsv`), letterlijk "wie is hij?". Zo vraag je het bij een raadsel, en zo heet in het Arabisch ook het spel *Wie is het?* (gwho.net, kuwait777.com). In Irak en de Golf is er het gewone woord voor *wie?* uit gegroeid (W, bij منو). Je ziet hier alleen een pet, en je mag raden. Laat het dus als een raadsel klinken: iemand die schrikt, of iets hoort en niemand ziet, zegt eerder مَنْ هُنَاكَ؟ (man hoenaaka?, wie is daar?), en bij iemand die voor je neus staat is مَنْ هٰذَا؟ (man haadhaa?) gewoner. **Laat dit nakijken** |
+| مَنْ هُوَ؟ | man hoewa? | wie is het? | Baba, de zusjes; Rana, in verhaal 4 | W, de twee woorden (`woorden.tsv`), letterlijk "wie is hij?". Zo vraag je het bij een raadsel, en zo heet in het Arabisch ook het spel *Wie is het?* (gwho.net, kuwait777.com). In Irak en de Golf is er het gewone woord voor *wie?* uit gegroeid (W, bij منو). Je ziet hier alleen een pet, en je mag raden. Laat het dus als een raadsel klinken: iemand die schrikt, of iets hoort en niemand ziet, zegt eerder مَنْ هُنَاكَ؟ (man hoenaaka?, wie is daar?), en bij iemand die voor je neus staat is مَنْ هٰذَا؟ (man haadhaa?) gewoner. **Laat dit nakijken** |
 | هُوَ نَبِيل | hoewa nabiel | het is Nabil! | de zusjes | W, het eerste woord (`woorden.tsv`), en zijn naam (`namen.tsv`), letterlijk "hij is Nabil": het antwoord op مَنْ هُوَ؟ |
 | مَنْ أَنْتُمْ؟ | man antoem? | wie zijn jullie? | de tuinman | W, de twee woorden (`woorden.tsv`). أَنْتُمْ zeg je tegen drie of meer, als er een jongen of een man bij is, of als je dat niet weet: hier staan de drie zusjes, Stip en jij. Tegen alleen meisjes is het أَنْتُنَّ (antoenna). In oude verhalen vraagt men het een groep precies zo, en het antwoord begint met نَحْنُ (ar.wikipedia.org). Alleen is het kortaf: laat er bij bezoek dus een groet op volgen (أَهْلًا وَسَهْلًا). Goed om te weten: geblaft is het een beroemde zin uit een toespraak van de leider van Libie in 2011, waar nog steeds grappen over zijn. Dus nieuwsgierig en vriendelijk, nooit boos |
 | نَحْنُ هُنَا | nahnoe hoenaa | wij zijn hier! | de zusjes | W, de twee woorden (`woorden.tsv`); het is أَنَا هُنَا van Rana, maar nu met zijn allen |
-| صَبَاحُ الْخَيْر | sabaahoe l-chajr | goedemorgen | Nabil | W: "good morning"; op de bladzijde van خَيْر staat hij met deze klinkers. De ح mag ook een a krijgen (صَبَاحَ الْخَيْر); de taalrubriek van Al Jazeera (learning.aljazeera.net, "vraag het de leraar") noemt de oe beter als je het zelf zegt. In het echt laten de meesten die klinker weg: sabaah el-cheer |
+| صَبَاحُ الْخَيْر | sabaahoe l-chajr | goedemorgen | Nabil; Baba, in verhaal 4; de bakker, in verhaal 5 | W: "good morning"; op de bladzijde van خَيْر staat hij met deze klinkers. De ح mag ook een a krijgen (صَبَاحَ الْخَيْر); de taalrubriek van Al Jazeera (learning.aljazeera.net, "vraag het de leraar") noemt de oe beter als je het zelf zegt. In het echt laten de meesten die klinker weg: sabaah el-cheer |
 | تُصْبِحُونَ عَلَى خَيْر | toesbihoena 'alaa chajr | welterusten, goedenacht | Baba | W: "good night", letterlijk "word wakker in het goede". Dit is de vorm voor een groep met een jongen of een man erbij, of als je dat niet weet: Baba zegt het tegen iedereen. Tegen een jongen تُصْبِحُ, tegen een meisje تُصْبِحِينَ, tegen alleen meisjes تُصْبِحْنَ, tegen twee تُصْبِحَانِ |
 | وَأَنْتُمْ بِخَيْر | wa'antoem bichajr | jullie ook | de zusjes | letterlijk "en jullie in het goede": een antwoord op تُصْبِحُونَ عَلَى خَيْر. Een lijstje met zinnen (almthali.com, 36991) geeft het precies zo, voor een groep; andere geven وَأَنْتَ بِخَيْر, voor een. Het gewoonste antwoord is وَأَنْتُمْ مِنْ أَهْلِهِ (wa'antoem min ahlihi; tahniia.com), met أَهْلِ الْخَيْر voluit: dat is lang, en het kind hoort er het woord niet zo goed in terug |
 | يَا نَاس | jaa naas | hee, mensen! | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`): يَا om te roepen, نَاس mensen. In het echt roept men het ook als je iets niet kunt geloven (E) |
-| مَنْ أَنْتَ؟ | man anta? | wie ben jij? | de leeuw, in verhaal 3 | W, de twee woorden (`woorden.tsv`). Zo vraag je het aan een jongen of een man, of als je niet weet wie er staat; tegen een meisje is het مَنْ أَنْتِ؟ (man anti?). Zacht en nieuwsgierig |
-| مَنْ أَنْتِ؟ | man anti? | wie ben jij? | de leeuw, in verhaal 3 | W, de twee woorden (`woorden.tsv`). Hij zegt het tegen een kind dat in hoofdstukje 14 het laatste streepje onder zette. Zo vraag je het aan een meisje of een vrouw: alleen het laatste streepje is anders. Net zo zacht en nieuwsgierig als مَنْ أَنْتَ؟ |
+| مَنْ أَنْتَ؟ | man anta? | wie ben jij? | de leeuw, in verhaal 3; de beer, in verhaal 4 | W, de twee woorden (`woorden.tsv`). Zo vraag je het aan een jongen of een man, of als je niet weet wie er staat; tegen een meisje is het مَنْ أَنْتِ؟ (man anti?). Zacht en nieuwsgierig |
+| مَنْ أَنْتِ؟ | man anti? | wie ben jij? | de leeuw, in verhaal 3; de beer, in verhaal 4; de lampwachter, tegen Stip, in verhaal 7 | W, de twee woorden (`woorden.tsv`). Hij zegt het tegen een kind dat in hoofdstukje 14 het laatste streepje onder zette. Zo vraag je het aan een meisje of een vrouw: alleen het laatste streepje is anders. Net zo zacht en nieuwsgierig als مَنْ أَنْتَ؟ |
 | سَلَام | salaam | hallo, en ook: dag | de leeuw, in verhaal 3 | W (`woorden.tsv`); in Marokko gewoon "hoi" (P, zie hieronder bij السَّلَامُ عَلَيْكُمْ). Dat hij het ook zegt als je weggaat is E. **Laat dit nakijken** |
 | أَنَا أَسَد | anaa asad | ik ben een leeuw | de leeuw, in verhaal 3 | W, de twee woorden (`woorden.tsv`) |
 | أَنَا دِيك | anaa diek | ik ben een haan | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`) |
 | أَنَا نَبِيل | anaa nabiel | ik ben Nabil | Nabil, in verhaal 3 | W, het eerste woord (`woorden.tsv`), en zijn naam (`namen.tsv`) |
 | تَمْر | tamr | dadels! | de haan, in verhaal 3 | W (`woorden.tsv`) |
 | وَسَمَك | wasamak | en vis! | de haan, in verhaal 3 | W, de twee woorden (`woorden.tsv`): وَ schrijf je vast aan het woord erna. Na تَمْر hoort er een adem tussen: aan elkaar zou het tamr*oen* wasamak zijn |
-
-## Voor later
-
-Nog niet in het spel; `spel.py` leest deze tabel niet.
-
-| woord | zeg | betekenis | wie zou het zeggen | bron |
-|---|---|---|---|---|
-| صَبَاحُ النُّور | sabaahoe n-noer | goedemorgen (als antwoord) | wie dan ook, als een ander صَبَاحُ الْخَيْر zegt | W: "the answer" bij صَبَاح الْخَيْر. Letterlijk "morgen van licht", en نُور leest het kind aan het eind van verhaal 2 zelf. Vanaf verhaal 3 dus mooi om te laten horen |
+| صَبَاحُ النُّور | sabaahoe n-noer | goedemorgen (als antwoord) | Nabil, in verhaal 4 | W: "the answer" bij صَبَاح الْخَيْر. Letterlijk "morgen van licht": نُور leest het kind sinds verhaal 2 zelf |
+| وَأَنْتَ؟ | wa'anta? | en jij? | de wasbeer, in verhaal 4 | W, de twee woorden (`woorden.tsv`): وَ schrijf je vast aan het woord erna. Dat je het zo los als vraag zegt is E. **Laat dit nakijken** |
+| وَأَنْتِ؟ | wa'anti? | en jij? | de wasbeer, in verhaal 4 | W, de twee woorden (`woorden.tsv`): hetzelfde, tegen een meisje of een vrouw |
+| لَذِيذ | ladhiedh | lekker! | Nabil, in verhaal 5 | W (`woorden.tsv`). Dat je het zo los roept is E |
+| أَيْنَ أَنَا؟ | ajna anaa? | waar ben ik? | de goudsmid, in verhaal 5 | W, de twee woorden (`woorden.tsv`). Staat zo, met klinkertekens, in de tekst van een kinderboek over een verdwaald kuiken (أين بيتي؟, thereaderchild.com) |
+| مَاذَا؟ | maadhaa? | wat?! | de goudsmid, in verhaal 5 | W (`woorden.tsv`), als vraag. Dat je het roept als je iets niet kunt geloven is E. **Laat dit nakijken** |
+| مَنَارَة | manaara | vuurtoren: de naam van de stad | Baba, in verhaal 5; de berg, heel ver weg, in verhaal 6 | W (`woorden.tsv`) |
+| أَنَا حَارِس | anaa haaris | ik ben de wachter | de lampwachter, in verhaal 7 | W, de twee woorden: أَنَا (`woorden.tsv`), en حَارِس (wie ergens op past; ook een keeper). Zonder lidwoord, zoals أَنَا دِيك. **Laat dit nakijken** |
+| ضَوْء | daw' | licht | de lampwachter, als de lamp aangaat, in verhaal 7 | W (`woorden.tsv`) |
+| تُصْبِحُونَ | toesbihoena | het begin van welterusten | Baba, half in slaap, in verhaal 7 | zie تُصْبِحُونَ عَلَى خَيْر hierboven. Los betekent het niets af: letterlijk "jullie worden wakker". Het staat ook op het eerste van de drie plankjes boven de haven, en dat leest het kind: daarom kent `spel.py` het als leeswoord (`UIT_EEN_GROET`). عَلَى خَيْر op de andere twee zijn twee gewone woorden uit `woorden.tsv` |
+| وَأَنْتَ بِخَيْر | wa'anta bichajr | jij ook | Baba, terug tegen het kind, in verhaal 7 | lijstjes met antwoorden op تُصْبِحُ عَلَى خَيْر (mosoah.com, fekera.com), en een antwoord op hinative.com (22058654). Gewoner tegen wie je na staat is وَأَنْتَ مِنْ أَهْلِهِ. **Laat dit nakijken** |
+| وَأَنْتِ بِخَيْر | wa'anti bichajr | jij ook | Baba, als het kind *anti* koos, in verhaal 7 | hetzelfde tegen een meisje; met klinkers is deze vorm nergens gevonden, hij volgt uit أَنْتِ |
 
 ## Twaalf om te gebruiken
 

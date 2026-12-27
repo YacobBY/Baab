@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Telt wat er in docs/VERHAAL.md staat, zodat de tabellen achterin kloppen:  python3 tel.py
-  tel.py VERHAAL-2.md      telt een ander verhaal in docs/ (ook VERHAAL-3.md). Zegt dan ook hoe lang een hoofdstukje ongeveer duurt, vanaf verhaal 3 hoe lang een kind achter elkaar alleen maar toekijkt, en legt de tabellen achterin zelf naast de tekst (dat kan ook met VERHAAL.md erachter)
+  tel.py VERHAAL-2.md      telt een ander verhaal in docs/ (VERHAAL-3.md tot en met VERHAAL-7.md ook). Zegt dan ook hoe lang een hoofdstukje ongeveer duurt, vanaf verhaal 3 hoe lang een kind achter elkaar alleen maar toekijkt, en legt de tabellen achterin zelf naast de tekst (dat kan ook met VERHAAL.md erachter)
 Per hoofdstukje: hoe vaak het kind iets hardop zegt (naar soort) en schrijft (per letter, vorm en hulp), en hoeveel Nederlandse zinnen er klinken en van wie.
 Meldt ook elke zin van meer dan negen woorden, en of de aantallen in de koppen van de lijsten kloppen."""
 import re, sys
@@ -8,9 +8,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from types import SimpleNamespace
 DOCS = Path(__file__).resolve().parents[2] / "docs"
-LETTERS = "Baa Alif Noen Raa Taa Waaw Daal Jaa Kaaf Laam Miem Sien".split(); TEKENS = ["a-streepje", "oe-krul", "i-streepje", "rondje", "vogeltje"]
+LETTERS = "Baa Alif Noen Raa Taa Waaw Daal Jaa Kaaf Laam Miem Sien Sjien Thaa Zaaj Haa".split(); TEKENS = ["a-streepje", "oe-krul", "i-streepje", "rondje", "vogeltje", "dubbel-teken"]
+LETTERS += "Chaa Djiem Dhaal Faa".split(); TEKENS += ["rol-Taa"]                    # verhaal 5: de opgerolde Taa (ة) heet in [schrijven] de rol-Taa
+LETTERS += "diepe-Haa Qaaf Ajn Ghajn".split(); TEKENS += ["an-streepjes"]           # verhaal 6; de diepe Haa heet met een streepje, anders telt hij bij de lichte
+LETTERS += "Saad dikke-Taa Zaa Daad kale-Jaa".split()                               # verhaal 7; een dikke letter heet anders dan zijn dunne broer, en kale-Jaa is Jaa zonder lichtjes (ى)
 SOORT = ["nazeggen", "roepen na schrijven", "roepen", "lezen"]; VORMEN = "los vooraan midden achteraan boven onder samen gleuf pijlen hoofd".split()
 DUURT = {"zin": 2.1, "letter": 14, "teken": 7, "puntjes": 15, "nazeggen": 5, "roepen na schrijven": 3, "roepen": 7, "lezen": 14, "tik": 4, "antwoorden": 6, "streepje": 9, "hand": 4, "verder": 25}      # tellen: een zin is gemiddeld 1,6 s stem en even stil; de rest is geschat voor een kind dat rustig aan doet
+DUURT["spelen"] = 30                            # een spelletje naast het schrijven (vanaf verhaal 5), zolang het in de les zit. Geschat; vrij spelen telt niet mee
+DUURT["naam"] = 30                              # verhaal 7: je eigen naam schrijven, wat er ook staat
 
 def toekijken(stuk):
     """(tellen, waar): het langste stuk waarin er gepraat wordt en het kind niets doet. Alleen wat er klinkt telt mee: een zin 2,1 en iets in het Arabisch 1,3. Reken voor lopen en kijken nog een paar tellen erbij"""
@@ -40,7 +45,7 @@ def tel(naam):
                 assert l in LETTERS + TEKENS and {v, h} <= set(VORMEN), f"dit ken ik niet, in hoofdstukje {nr}: {l}, {v}, {h}"
                 t.doet[nr]["teken" if l in TEKENS else "letter"] += 1
                 for wat in (v, h, "samen"): t.geschreven[(l, wat)] += 1
-            for w in ("tik", "puntjes", "antwoorden", "streepje", "hand"): t.doet[nr][w] = len(re.findall(rf"\*\*\[{w}\]\*\*", d))
+            for w in ("tik", "puntjes", "antwoorden", "streepje", "hand", "naam", "spelen"): t.doet[nr][w] = len(re.findall(rf"\*\*\[{w}\]\*\*", d))
             verhaal = re.split(r"^### (?:Waar alles is|Als het anders loopt|Hints)", d, flags=re.M)[0]
             tik = re.search(r"^### Waar je op kunt tikken.*?(?=^### )", verhaal, flags=re.M | re.S)
             t.kijkt[nr] = toekijken(verhaal.replace(tik.group(0), "") if tik else verhaal)
@@ -53,7 +58,7 @@ def duur(t, nr): return (DUURT["verder"] + sum(DUURT[k] * x for k, x in wat_het_
 def nummer(naam): return int((re.findall(r"\d+", naam) or [1])[0])
 def vorige(naam):
     """de verhalen die voor dit verhaal komen, het laatste achteraan; VERHAAL.md vergelijkt zich met zichzelf"""
-    nr = nummer(naam); return [tel("VERHAAL.md" if n == 1 else f"VERHAAL-{n}.md") for n in range(1, max(nr, 2))]
+    nr = nummer(naam); return [tel(f) for n in range(1, max(nr, 2)) if (DOCS / (f := "VERHAAL.md" if n == 1 else f"VERHAAL-{n}.md")).exists()]
 def samen(t, wat): return sum(t.geschreven[(l, "samen")] for l in wat)
 
 def lijsten(t):
@@ -110,7 +115,7 @@ if __name__ == "__main__":
     print("  langer dan negen woorden:", t.lang or "geen")
     if ander:
         print("HOE LANG, geschat")
-        for nr in t.hardop: n = wat_het_doet(t, nr); print(f"  {nr}: {duur(t, nr):.1f} minuten  " + "  ".join(f"{k} {n[k]}" for k in ("zin", "letter", "teken", "puntjes", "tik")) + f"  hardop {sum(t.hardop[nr].values())}")
+        for nr in t.hardop: n = wat_het_doet(t, nr); print(f"  {nr}: {duur(t, nr):.1f} minuten  " + "  ".join(f"{k} {n[k]}" for k in ("zin", "letter", "teken", "puntjes", "tik", "spelen")) + f"  hardop {sum(t.hardop[nr].values())}")
     if ander and nummer(ander[0]) > 2:              # van 1 en 2 is het al gemeten, in het spel zelf (de proeven _echt)
         print("KIJKT, het langste stuk praten zonder dat het kind iets doet"); [print(f"  {nr}: {s} tellen, tot en met: {waar}") for nr, (s, waar) in t.kijkt.items()]
     for kop, k, n in lijsten(t): print(f"LIJST     {kop}: {k} geteld, {n} in de kop")

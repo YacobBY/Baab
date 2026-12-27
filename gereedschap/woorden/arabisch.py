@@ -9,8 +9,9 @@ A, I, U, AN, IN, UN, SJ, SU, DOLK = "\u064e\u0650\u064f\u064b\u064d\u064c\u0651\
 # ============ DE TABEL: hoe schrijf je het op in het Nederlands ============
 SPELLING = {
     # medeklinkers. ح ص ض ط ظ en ع bestaan niet in het Nederlands: hier de gewone Nederlandse letter die er het dichtst bij ligt.
+    # ظ is de dikke broer van ذ, met je tong tussen je tanden, en krijgt dus dezelfde letters: dh (klassiek; veel mensen zeggen nu een dikke z).
     "ب":"b", "ت":"t", "ث":"th", "ج":"dj", "ح":"h", "خ":"ch", "د":"d", "ذ":"dh", "ر":"r", "ز":"z", "س":"s", "ش":"sj", "ص":"s", "ض":"d",
-    "ط":"t", "ظ":"z", "ع":"'", "غ":"gh", "ف":"f", "ق":"q", "ك":"k", "ل":"l", "م":"m", "ن":"n", "ه":"h", "و":"w", "ي":"j",
+    "ط":"t", "ظ":"dh", "ع":"'", "غ":"gh", "ف":"f", "ق":"q", "ك":"k", "ل":"l", "م":"m", "ن":"n", "ه":"h", "و":"w", "ي":"j",
     "hamza":"'",            # hamza in het midden of achteraan; aan het begin van een woord schrijf je niets
     # klinkers
     "a":"a", "i":"i", "oe":"oe", "aa":"aa", "ie":"ie", "lange oe":"oe",
@@ -22,10 +23,10 @@ SPELLING = {
     "lidwoord":"al", "streepje":"-",   # al-qamar, asj-sjams. Het streepje komt ook tussen twee losse klanken die samen een andere letter lijken (t-h, s-j).
 }
 # De tweede spelling houdt alle 28 letters uit elkaar; handig voor de ontwerper, niet voor een kind.
-PRECIES = dict(SPELLING, **{"ح":"H", "ص":"S", "ض":"D", "ط":"T", "ظ":"Z", "ع":"3", "lange oe":"oeoe", "dubbel":dict(SPELLING["dubbel"], ch="cch", gh="ggh", **{"'":"''"})})
+PRECIES = dict(SPELLING, **{"ح":"H", "ص":"S", "ض":"D", "ط":"T", "ظ":"DH", "ع":"3", "lange oe":"oeoe", "dubbel":dict(SPELLING["dubbel"], DH="DDH", ch="cch", gh="ggh", **{"'":"''"})})
 # ============ einde van de tabel ============
 
-NAAM = {"ا":"alif","ب":"baa","ت":"taa","ث":"thaa","ج":"djiem","ح":"haa*","خ":"chaa","د":"daal","ذ":"dhaal","ر":"raa","ز":"zaaj","س":"sien","ش":"sjien","ص":"saad*","ض":"daad*","ط":"taa*","ظ":"zaa*","ع":"ajn*","غ":"ghajn","ف":"faa","ق":"qaaf","ك":"kaaf","ل":"laam","م":"miem","ن":"noen","ه":"haa","و":"waaw","ي":"jaa"}
+NAAM = {"ا":"alif","ب":"baa","ت":"taa","ث":"thaa","ج":"djiem","ح":"haa*","خ":"chaa","د":"daal","ذ":"dhaal","ر":"raa","ز":"zaaj","س":"sien","ش":"sjien","ص":"saad*","ض":"daad*","ط":"taa*","ظ":"dhaa*","ع":"ajn*","غ":"ghajn","ف":"faa","ق":"qaaf","ك":"kaaf","ل":"laam","م":"miem","ن":"noen","ه":"haa","و":"waaw","ي":"jaa"}
 ALLE = "".join(NAAM)                                   # de 28 letters, op volgorde van het alfabet
 BASIS = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ؤ":"و","ئ":"ي","ى":"ي","ة":"ه"}   # op welke gewone letter lijkt dit teken (de vorm, niet de klank)
 BIJZONDER = "ءأإآؤئةى"                                 # geen van de 28, maar een kind ziet ze wel
