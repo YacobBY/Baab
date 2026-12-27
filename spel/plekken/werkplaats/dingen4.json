@@ -1,0 +1,18 @@
+{
+ "platen":{
+  "raam#open":{"x":316,"y":0,"b":34,"h":61,"dx":-17,"dy":-62},
+  "raam#open@avond":{"x":351,"y":0,"b":34,"h":61,"dx":-17,"dy":-62},
+  "rivierbord":{"x":189,"y":73,"b":58,"h":46,"dx":-29,"dy":-86},
+  "rivierbord#bijna":{"x":386,"y":0,"b":70,"h":58,"dx":-35,"dy":-92},
+  "rivierbord#bijna@avond":{"x":0,"y":73,"b":70,"h":58,"dx":-35,"dy":-92},
+  "rivierbord#licht":{"x":0,"y":0,"b":84,"h":72,"dx":-42,"dy":-99},
+  "rivierbord#licht@avond":{"x":85,"y":0,"b":84,"h":72,"dx":-42,"dy":-99},
+  "rivierbord@avond":{"x":248,"y":73,"b":58,"h":46,"dx":-29,"dy":-86},
+  "winkelbord":{"x":307,"y":73,"b":46,"h":39,"dx":-23,"dy":-35},
+  "winkelbord#bijna":{"x":71,"y":73,"b":58,"h":51,"dx":-29,"dy":-41},
+  "winkelbord#bijna@avond":{"x":130,"y":73,"b":58,"h":51,"dx":-29,"dy":-41},
+  "winkelbord#licht":{"x":170,"y":0,"b":72,"h":65,"dx":-36,"dy":-48},
+  "winkelbord#licht@avond":{"x":243,"y":0,"b":72,"h":65,"dx":-36,"dy":-48},
+  "winkelbord@avond":{"x":354,"y":73,"b":46,"h":39,"dx":-23,"dy":-35}
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "platen":{
+  "boot/parasol#0":{"x":0,"y":0,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/parasol#1":{"x":71,"y":0,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/parasol#2":{"x":142,"y":0,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/parasol#3":{"x":213,"y":0,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/parasol_open#0":{"x":284,"y":0,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/parasol_open#1":{"x":355,"y":0,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/parasol_open#2":{"x":426,"y":0,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/parasol_open#3":{"x":0,"y":85,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand#0":{"x":71,"y":85,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand#1":{"x":142,"y":85,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand#2":{"x":213,"y":85,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand#3":{"x":284,"y":85,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand_leeg#0":{"x":355,"y":85,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand_leeg#1":{"x":426,"y":85,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand_leeg#2":{"x":0,"y":170,"b":70,"h":84,"dx":-33,"dy":-74},
+  "boot/wasmand_leeg#3":{"x":71,"y":170,"b":70,"h":84,"dx":-33,"dy":-74}
+ }
+}

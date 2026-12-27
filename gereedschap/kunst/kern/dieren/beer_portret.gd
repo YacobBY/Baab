@@ -1,84 +1,70 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier_portret.gd"
-## Het portret van Brom de beer, hoort bij beer.gd: brede wangen, een grote lichte snuit, ronde oren, de gestreepte nachtmuts, een
-## tikje zware oogleden, en het vosje dat onder zijn kin uitkijkt.
-
+## Portret van de beer, hoort bij beer.gd: brede wangen, een grote lichte snuit, ronde oren, zware oogleden, en het slaapmasker op zijn voorhoofd.
+## Hij heeft drie gevoelens meer dan de anderen: `slaap` (hij praat en snurkt met zijn tong tussen zijn tanden), `th` (dat doet hij voor, met ijs op zijn neus) en `neus` (hij knijpt hem dicht, voor de knoflook).
 const Beer := preload("res://kern/dieren/beer.gd")
+const TAND := Color("#FFFDF4")
 
 func maten() -> Dictionary:
-	return {"oog": [13.2, 54.5, 4.9, 5.6], "mond": [72.5, 8.0], "hoed": [36.0, 18.0], "hals": [83.0, 24.0], "wang": [21.5, 64.5], "lip": 67.0, "trek": ["blos"]}
+	return {"oog": [13.0, 54.0, 5.0, 5.8], "mond": [73.0, 8.4], "hoed": [36.0, 18.0], "hals": [83.0, 24.0], "wang": [21.5, 65.0], "lip": 67.5, "trek": ["blos"]}
 
 func lijf() -> void:
-	d.bol(44, 120, 38, 42, C["b"], {"e": 2.5})
-	d.bol(44, 116, 18, 32, C["l"], {"e": 2.4, "plat": 0.3})
+	d.bol(44, 122, 40, 44, C["b"], {"e": 2.5})
+	d.bol(44, 120, 21, 32, C["l"], {"e": 2.4, "plat": 0.3})
 
 func kop(m: Dictionary) -> void:
 	for s: float in [-1.0, 1.0]:
 		var st := oor if oor != "scheef" else ("perk" if s > 0 else "rust")
-		var q: Array = {"perk": [23.5, 33], "hang": [28, 45], "plat": [27, 40]}.get(st, [24.5, 36])
-		d.bol(44 + s * q[0], q[1], 9.5, 9.5, C["b"], {"rand": 0.35})
-		d.bol(44 + s * q[0], q[1] + 1, 5.4, 5.4, C["e"], {"op": true, "plat": 0.3})
-	d.bol(44, 54, 26, 21.5, C["b"], {"e": 2.3, "val": 4})
-	d.bol(44, 64, 28.5, 15.5, C["b"], {"e": 2.3, "plat": 1.2, "val": 3})
+		var q: Array = {"perk": [25.0, 30], "hang": [30, 42], "plat": [29, 37]}.get(st, [26.5, 33])
+		d.bol(44 + s * q[0], q[1], 10, 10, C["b"], {"rand": 0.35})
+		d.bol(44 + s * q[0], q[1] + 1, 5.8, 5.8, C["e"], {"op": true, "plat": 0.3})
+	d.bol(44, 52, 28, 23, C["b"], {"e": 2.4, "val": 4})
+	d.bol(44, 64, 30.5, 16, C["b"], {"e": 2.3, "plat": 1.2, "val": 3})
 	_ogen(m)
-	_snuit(44, 69, 16, 11.5, C["l"])
-	_neus(44, 62.5, 6.6, 4.4, NEUS)
+	_snuit(44, 69.5, 17, 12, C["l"])
+	_neus(44, 62.5, 7.0, 4.7, Color("#5B4038"))
 	_mond(m)
-	_muts()
+	_op_zijn_kop()
+	if gevoel == "th": _likje()
 
-## Een beetje slaap in de ogen als er niets aan de hand is.
+func _likje() -> void:
+	d.bol(45.5, 59.6, 4.8, 3.0, Beer.IJS[2], {"rand": 0.4})
+	d.stip(47, 58.6, 1.2, 0.9, Color.WHITE)
+
+## Het masker: van schrik schiet het omhoog.
+func _op_zijn_kop() -> void:
+	var y: float = {"schrik": 31.0, "sip": 38.0}.get(gevoel, 36.0)
+	d.hoeken([[17, y - 1], [30, y - 4], [58, y - 4], [71, y - 1], [70, y + 3], [58, y + 1], [30, y + 1], [18, y + 3]], Beer.MASKER_D, {"glad": 1, "rand": 0.3})
+	for s: float in [-1.0, 1.0]: d.bol(44 + s * 9.5, y, 11.5, 7.0, Beer.MASKER, {"e": 2.2, "rand": 0.35, "val": 2 if s < 0 else 0})
+	d.bol(44, y - 0.6, 6.0, 4.8, Beer.MASKER, {"op": true})
+	for s: float in [-1.0, 1.0]: d.boog(44 + s * 10.0, y - 0.6, 5.0, -2.4, Beer.MASKER_D, 2)
+
+## Zijn ogen zijn nooit helemaal open.
 func _oog(x: float, y: float, rx: float, ry: float, s: float) -> void:
 	super(x, y, rx, ry, s)
-	if gevoel == "neutraal" and not dicht: _ooglid(x, y, rx, ry, s, -ry * 0.62, 0.7, (C["b"] as Color).darkened(0.12))
+	if gevoel in ["neutraal", "th", "neus"] and not dicht: _ooglid(x, y, rx, ry, s, -ry * (0.30 if gevoel == "neutraal" else 0.22), 0.7, (C["b"] as Color).darkened(0.12))
 
-## De muts valt opzij; van de schrik schiet hij recht omhoog.
-func _muts() -> void:
-	var pad: Array = [[44, 35, 17.0], [43, 26, 14.6], [39, 18, 11.3], [32, 12, 8.6], [23, 11, 6.2], [16, 16, 4.4], [12, 23, 3.0]]
-	var pom := Vector2(11, 28)
-	if gevoel == "schrik":
-		pad = [[44, 35, 17.0], [44, 29, 14.4], [43.5, 24, 11.4], [42.5, 20, 8.4], [41, 16, 5.8], [39, 13, 4.0], [37, 12, 3.0]]
-		pom = Vector2(34, 10.0)
-	elif gevoel == "sip":
-		pad = [[44, 35, 17.0], [42, 28, 15.0], [36, 21, 11.0], [27, 18, 8.0], [18, 20, 5.8], [12, 27, 4.2], [10, 35, 3.0]]
-		pom = Vector2(10, 41)
-	var fijn: Array = []                    # een vloeiende lijn door de punten
-	for i in pad.size() - 1:
-		for j in 4:
-			var a: Array = pad[maxi(i - 1, 0)]
-			var e: Array = pad[mini(i + 2, pad.size() - 1)]
-			fijn.append(Vector3(pad[i][0], pad[i][1], pad[i][2]).cubic_interpolate(Vector3(pad[i + 1][0], pad[i + 1][1], pad[i + 1][2]), Vector3(a[0], a[1], a[2]), Vector3(e[0], e[1], e[2]), j / 4.0))
-	fijn.append(Vector3(pad[-1][0], pad[-1][1], pad[-1][2]))
-	var links: Array = []
-	var rechts: Array = []
-	for i in fijn.size():
-		var v: Vector3 = fijn[mini(i + 1, fijn.size() - 1)] - fijn[maxi(i - 1, 0)]
-		var dw: Vector2 = Vector2(-v.y, v.x).normalized() * float(fijn[i].z)
-		links.append([fijn[i].x - dw.x, fijn[i].y - dw.y])
-		rechts.append([fijn[i].x + dw.x, fijn[i].y + dw.y])
-	var om := rechts.duplicate()
-	om.reverse()
-	d.hoeken(links + om, Beer.MUTS, {"rond": 7.0, "rand": 0.2, "val": 1})
-	for i in range(4, fijn.size() - 4, 8):    # de lichte banen
-		var baan: Array = []
-		for j in 5: baan.append(links[i + j])
-		for j in 5: baan.append(rechts[i + 4 - j])
-		d.hoeken(baan, Beer.MUTS_L, {"op": true})
-	d.bol(pom.x, pom.y, 6.0, 6.0, Beer.POMPON, {"rand": 0.25, "val": 1})
-	d.bol(44, 35.0, 19.5, 4.4, Beer.MUTS_L, {"e": 2.6, "rand": 0.25, "val": 3})
+func _mond_zelf(m: Dictionary, laag: float) -> void:
+	if gevoel != "th" and not slaapt: return super(m, laag)
+	var y: float = m["mond"][0] + laag - 1.0
+	var groot_ := 1.0 if gevoel == "th" else 0.62
+	for x: float in [43.2, 44.2]: d.lijn(x, m["lip"], x, y, _mondkleur())
+	d.boog(44, y, m["mond"][1], -2.6, _mondkleur(), 2)
+	if slaapt and mond > 0: d.stip(44, y + 2.4 + mond, 4.0 + mond * 0.6, 2.2 + mond * 1.2, MOND_D)
+	d.bol(44, y + 4.6 * groot_ + mond * 1.2, 5.6 * groot_ + 0.6, 4.4 * groot_ + mond * 0.5, TONG, {"rand": 0.5})
+	d.lijn(43.5, y + 3.0, 43.5, y + 4.8 * groot_ + mond, TONG.darkened(0.14))
+	if gevoel == "th":
+		d.hoeken([[37.5, y - 0.6], [50.5, y - 0.6], [49.6, y + 2.6], [38.4, y + 2.6]], TAND, {"op": true})
+		d.lijn(43.5, y, 43.5, y + 2, _mondkleur().lerp(TAND, 0.6))
+	else: d.hoeken([[40.6, y + 0.6], [47.4, y + 0.6], [47.0, y + 2.2], [41.0, y + 2.2]], TAND, {"op": true})
 
-## Het vosje, stil in zijn arm: het beweegt niet mee met de kop.
-func voor(_m: Dictionary) -> void:
-	var was := d.dy
+func _bouw(stukken: Array, zak: float) -> void:
+	super(stukken, zak)
+	if gevoel == "neus": _dicht()
+
+## Zijn poot knijpt zijn neus dicht.
+func _dicht() -> void:
 	d.dy = 0.0
-	d.bol(21, 101, 9, 10, Beer.VOS, {"rand": 0.3})
-	for s: float in [-1.0, 1.0]:
-		d.hoeken([[21 + s * 2, 82], [21 + s * 9, 74], [21 + s * 10.5, 86]], Beer.VOS, {"rand": 0.4, "rond": 2.0})
-		d.hoeken([[21 + s * 7, 77], [21 + s * 9, 74], [21 + s * 9.6, 79]], Beer.VOS_D, {"op": true})
-	d.bol(21, 87, 11, 8, Beer.VOS, {"rand": 0.35, "val": 1})
-	for s: float in [-1.0, 1.0]: d.bol(21 + s * 6, 91, 5.5, 4.0, Beer.VOS_L, {"op": true})
-	d.bol(21, 90, 4.0, 3.6, Beer.VOS_L, {"op": true})
-	d.stip(21, 88.5, 1.6, 1.2, NEUS)
-	for s: float in [-1.0, 1.0]: d.stip(21 + s * 5, 86, 1.2, 1.6, OOG)
-	d.bol(32, 97, 8, 5.5, C["t"], {"rand": 0.5, "val": 1})
-	for i in 2: d.lijn(30 + i * 4, 93, 30 + i * 4, 95, (C["t"] as Color).darkened(0.28))
-	d.dy = was
+	d.hoeken([[8, 97], [14, 82], [33, 68], [41, 75], [30, 97]], C["b"], {"rand": 0.5, "rond": 3.0})
+	d.bol(42, 64.5, 9.0, 7.4, C["t"], {"e": 2.4, "rand": 0.6, "val": 1})
+	for i in 3: d.lijn(39 + i * 4, 59.0 + absf(i - 1), 39 + i * 4, 62, (C["t"] as Color).darkened(0.28))

@@ -1,0 +1,20 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_wachterskamer.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. Alles hangt recht: helling 0. heel: ook de bovenste rij van een teken staat er helemaal op. trommel = het krukje (tabl), gordijn = het rolgordijn (dhill), doos = de brillendoos (naddhaara), plank = onder de plank (alaa), snoep = de snoepdoos als hij op de plank staat (halwaa), zafir = het bordje op de vensterbank (dhaafir). Is het bord wakker, zet er dan <ding>#licht bij.",
+ "borden": {
+  "trommel": {"midden": [40, 294], "breed": 46, "hoog": 24, "helling": 0, "heel": true},
+  "gordijn": {"midden": [225, 123], "breed": 44, "hoog": 22, "helling": 0, "heel": true},
+  "doos": {"midden": [145, 138], "breed": 62, "hoog": 26, "helling": 0, "heel": true},
+  "plank": {"midden": [72, 178], "breed": 46, "hoog": 24, "helling": 0, "heel": true},
+  "snoep": {"midden": [66, 133], "breed": 50, "hoog": 24, "helling": 0, "heel": true},
+  "zafir": {"midden": [194, 183], "breed": 42, "hoog": 22, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt de dikke Taa (en de dikke Dhaa) precies over de trommel en zijn stok; lichtje = hier hangt Zafir, en hier landt het lichtje. letter = hier zweeft hij daarna (het midden), boven het bed. hoog = hoe groot hij is, in eenheden.",
+ "trommel": {"hoog": 62, "letter": [112, 214], "vak": [17.3, 232.9, 49, 46.7], "lichtje": [52, 246]},
+ "punten_uitleg": "Voor wachterskamer.gd: waar iets begint, landt of stuift. zafir = daar zit hij op de vensterbank, zafir_trommel = daar hangt hij naast de stok. gaap = de lichtjes van Jaa onder het bord van de plank, stof = daar slapen ze.",
+ "punten": {"zafir": [225, 197], "zafir_trommel": [52, 246], "krukje": [40, 278], "wachter": [186, 290], "gaap": [58, 193], "stof": [102, 150], "doos_kussen": [230, 307], "doos_plank": [66, 150], "snoep": [66, 116]},
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"trommel": [67.5, 2.0, 163, 157], "raam": [195, 1.8, 48, 52], "gordijn": [202.5, 2.0, 46, 54], "schaduw": [100, 1.8, 46, 52], "doos": [145, 2.0, 46, 54], "plank": [72, 2.0, 74, 78], "snoep": [72, 2.0, 46, 58], "bed": [128, 2.0, 123, 132], "wachter": [186, 2.0, 163, 167], "kussen": [202.5, 2.0, 163, 167], "deur": [75, 1.8, 95, 100]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: op de muur, onder de ronde balk.",
+ "zwaai": 86
+}

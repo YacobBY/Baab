@@ -12,6 +12,10 @@ const Toren := preload("toren.gd")
 const Modellen := preload("modellen.gd")
 const Textuur := preload("texturen.gd")
 const Dak := preload("res://plekken/dak/plek.gd")
+const Nacht5 := preload("nacht5.gd")
+const Stadgoud := preload("stadgoud.gd")
+const Nacht6 := preload("nacht6.gd")
+const Nacht7 := preload("nacht7.gd")
 
 const EINDER: int = Textuur.EINDER      ## de rij waar de zee ophoudt
 const NAAD: int = Textuur.NAAD
@@ -29,6 +33,26 @@ const HEUVEL := Vector2i(262, 77)
 const BANKJE := Vector2i(113, 248)
 const LATER := ["niets", "krukbord", "krukbord#licht", "heuveldeur#0", "heuveldeur#1", "heuveldeur#2", "bankje", "schildpad_lager#0", "schildpad_lager#6", "schildpad_lager#duikt", "schildpad_lager#leeg"]      ## platen die er na hoofdstukje 1 bij kwamen
 
+## Verhaal 5, in de nacht om de tafel: [x, y, kijkt] in pixels van het beeld. `_bord`: bij het grote bord van de stad. `_pot`: als de drie potten verf er staan. bakker5 en baba5_tafel: achter de tafel. Staat het pakje er, dan bakker5_pakje, en Baba op baba5: achter het pakje zie je niemand.
+const STAAN5 := {"speler5": [106, 262, 1], "maatje5": [72, 256, 0], "baba5": [146, 246, 3], "bakker5": [212, 227, 3], "baba5_tafel": [246, 240, 3], "bakker5_pakje": [246, 240, 3], "rana5": [140, 262, 0], "nabil5": [66, 262, 0],
+	"speler5_bord": [130, 262, 2], "maatje5_bord": [160, 262, 2], "nabil5_bord": [78, 254, 2], "speler5_pot": [118, 234, 0], "maatje5_pot": [70, 254, 0], "stip_blad5": [150, 262, 1], "stip_stadsbord": [76, 236, 2], "stip_verfpot5": [72, 256, 0], "stip_pakje5": [160, 262, 1],
+	# de deur van de poort; tussen Nabil en Rana in, als hun lantaarns branden; en in het laatste stuk, als de zakken meel er liggen: Baba, jij en Stip ernaast
+	"poort5": [94, 192, 3], "speler5_wie": [126, 232, 0], "maatje5_wie": [98, 224, 0], "baba5_zak": [184, 252, 3], "speler5_zak": [66, 262, 1], "maatje5_zak": [154, 262, 1], "stip_zakken5": [154, 262, 2], "stip_toren5": [76, 246, 2]}
+## Verhaal 6, in de nacht: Nabil zit op zijn kruk (nabil_kruk), met zijn lijst en de mand schelpen naast zich. `_plank`: iedereen aan de kant als de plank omhooggaat. `_pot`: achter de drie potten verf. hond6: op Nabils voet. poort6: hier komt Baba binnen.
+const STAAN6 := {"speler6": [148, 249, 1], "maatje6": [184, 249, 1], "baba6": [212, 250, 3], "baba6_potten": [222, 246, 3], "speler6_pot": [140, 228, 0], "maatje6_pot": [180, 231, 0], "stip_lijst6": [184, 249, 2], "stip_plank6": [184, 249, 2],
+	"stip_schelpenmand": [184, 249, 2], "stip_verfpot6": [178, 234, 0], "hond6": [52, 274, 1], "poort6": [94, 192, 3]}
+## Verhaal 7, de laatste nacht: jij, Stip en Baba bij de trommel, met de lege muur achter jullie. `_thuis`: jullie stappen van de walvis aan wal.
+const STAAN7 := {"speler7": [134, 257, 0], "maatje7": [96, 260, 0], "baba7": [178, 253, 3], "speler7_thuis": [172, 246, 3], "maatje7_thuis": [140, 254, 3], "baba7_thuis": [206, 256, 3], "stip_trommel7": [96, 260, 0], "stip_muurlicht7": [96, 260, 0],
+	"stip_vloot7": [150, 249, 1], "stip_slingerkist7": [118, 240, 1], "stip_toren7": [96, 260, 1]}
+static func _staan5() -> Dictionary:
+	var uit := {}
+	for n: String in STAAN5.merged(STAAN6).merged(STAAN7):
+		var q: Array = STAAN5.get(n, STAAN6.get(n, STAAN7.get(n)))
+		var s: float = q[1] - 160.0
+		var t: float = (q[0] - 118.0) / 2.0
+		uit[n] = [(s + t) / 2.0, (s - t) / 2.0, q[2]]
+	return uit
+
 func gegevens() -> Dictionary:
 	return {
 		"naam": "De kade", "gebied": "water", "geluid": "zee", "avond": true,
@@ -39,10 +63,10 @@ func gegevens() -> Dictionary:
 			# Nabil zit op zijn kruk: zijn voetpunt is dat van de kruk, en hij staat er net voor
 			"nabil_kruk": [33, 75, 0, 0, 1], "stip_kruk": [41, 61, 3], "stip_plein": [27, 29, 3],
 			# verhaal 2: Noera en Yara stappen hier aan wal, en Stip wijst de poort aan (het is dezelfde)
-			"noera_kade": [20, 16, 0], "yara_kade": [29.5, 12.5, 0], "stip_heuvel": [27, 29, 3]},
+			"noera_kade": [20, 16, 0], "yara_kade": [29.5, 12.5, 0], "stip_heuvel": [27, 29, 3]}.merged(_staan5()),
 		# hier staat nooit een ander dier tegelijk ("midden", "sloep", "paal"), of alleen Stip ("stip_poort", naast wie er op "poort" staat, en "stip_sloep",
 		# waar ze de sloep aanwijst en niets bedekt): dichterbij mag
-		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal", "nabil_kruk", "stip_kruk", "stip_plein", "noera_kade", "yara_kade", "stip_heuvel"],
+		"eigen_zit": ["stip_poort", "stip_sloep", "midden", "sloep", "paal", "nabil_kruk", "stip_kruk", "stip_plein", "noera_kade", "yara_kade", "stip_heuvel"] + STAAN5.keys() + STAAN6.keys() + STAAN7.keys(),
 		"bij": {"noera_kade": [66, 28], "yara_kade": [66, 28]},      # wie met de zusjes praat blijft op de kade: ze staan vlak langs het water
 		# De poort zelf is het grapje; de uitgang is er voor wie door de poort komt of gaat. In hoofdstukje 1 is hij dicht: de regie laat er dan geen pijl zien.
 		# Achter de poort ligt in verhaal 1 het plein, en in verhaal 2 de heuvel: het spel kiest die van de twee die het hoofdstukje kent.
@@ -74,6 +98,29 @@ func gegevens() -> Dictionary:
 			# in verhaal 2 zit hij een raam lager. Van deze twee is er altijd maar een
 			{"id": "schildpad_lager", "ding": "schildpad_lager", "vlak": [2, -88, 48, 196], "geluid": "plop",
 				"doet": [{"beeld": "schildpad_lager#6", "ms": 260}, {"beeld": "schildpad_lager#duikt", "ms": 130}, {"beeld": "schildpad_lager#leeg", "ms": 1300}, {"beeld": "schildpad_lager#duikt", "ms": 260}, {"beeld": "schildpad_lager#0", "ms": 100}]},
+			# de nacht van verhaal 5: dit is er pas als het verhaal het neerzet
+			{"id": "tafel5", "ding": "tafel5", "vlak": [146, 190, 110, 72], "geluid": "klop", "doet": [{"schud": 1}, {"deeltjes": "stof", "aantal": 2}]},
+			{"id": "vlag5", "ding": "vlag5", "vlak": [144, 154, 56, 50], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "karretje5", "ding": "karretje5", "vlak": [100, 172, 44, 44], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "blad5", "ding": "blad5", "vlak": [178, 227, 54, 34], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "pakje5", "ding": "pakje5", "vlak": [194, 192, 40, 42], "geluid": "klik", "doet": [{"hop": 4}]},
+			{"id": "pakjebord5", "ding": "pakjebord5", "vlak": [186, 226, 56, 38], "geluid": "klop", "doet": [{"schud": 1}]},
+			# en die van verhaal 6
+			# het vlak begint boven het beeld: het toneel schuift op een tablet omhoog tot het midden van het hoogste vlak, en dan blijft de hele plank te zien
+			{"id": "plank6", "ding": "plank6", "vlak": [158, -20, 100, 100], "geluid": "plank_piept", "doet": [{"schud": 1}, {"schud": 1}]},
+			{"id": "lijst6", "ding": "lijst6", "vlak": [60, 190, 76, 64], "geluid": "pen_krast", "doet": [{"schud": 1}]},
+			{"id": "verfpot6_rood", "ding": "verfpot6_rood", "vlak": [106, 219, 32, 45], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "verfpot6_geel", "ding": "verfpot6_geel", "vlak": [144, 219, 32, 45], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "verfpot6_blauw", "ding": "verfpot6_blauw", "vlak": [182, 219, 32, 45], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "schelpenmand", "ding": "schelpenmand", "vlak": [56, 239.5, 42, 35], "geluid": "klik", "doet": [{"beeld": "schelpenmand#wip", "ms": 130}, {"beeld": "schelpenmand", "ms": 90}, {"beeld": "schelpenmand#wip", "ms": 130}, {"beeld": "schelpenmand", "ms": 100}]},
+			# en die van de laatste nacht
+			{"id": "toren7", "ding": "toren7", "vlak": [2, -88, 48, 196], "geluid": "plop", "doet": [{"beeld": "toren7#1", "ms": 620}, {"beeld": "toren7#2", "ms": 620}, {"beeld": "toren7#1", "ms": 620}, {"beeld": "toren7#2", "ms": 620}, {"beeld": "toren7#0", "ms": 200}]},
+			{"id": "vloot7", "ding": "vloot7", "vlak": [177, 90, 90, 102], "geluid": "bootje_aan", "doet": [{"deeltjes": "druppel"}]},
+			{"id": "muurlicht7", "ding": "muurlicht7", "vlak": [2, 138, 55, 62], "geluid": "klop", "doet": [{"beeld": "muurlicht7#0", "ms": 300}, {"beeld": "muurlicht7#1", "ms": 300}]},
+			{"id": "trommel7", "ding": "trommel7", "vlak": [16, 192, 53, 78], "geluid": "druppel_trommel", "doet": [{"beeld": "trommel7#tok", "ms": 110}, {"beeld": "trommel7", "ms": 90}]},
+			{"id": "slingerkist7", "ding": "slingerkist7", "vlak": [118, 164, 56, 44], "geluid": "slinger_ritselt", "doet": [{"beeld": "slingerkist7#1", "ms": 170}, {"beeld": "slingerkist7", "ms": 120}, {"beeld": "slingerkist7#1", "ms": 170}, {"beeld": "slingerkist7", "ms": 100}]},
+			{"id": "toren5", "ding": "toren5", "vlak": [4, 22, 46, 82], "geluid": "lampion_wip", "doet": []},
+			{"id": "zakken5", "ding": "zakken5", "vlak": [56, 192, 108, 56], "geluid": "meel_pof", "doet": [{"schud": 1}, {"deeltjes": "stof", "aantal": 3}]},
 			{"id": "poort", "ding": "poort", "vlak": [58, 128, 50, 66], "geluid": "poort_dicht",
 				"doet": [{"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 90}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 200}, {"beeld": "poort#rammel", "ms": 90}, {"beeld": "poort#dicht", "ms": 100}]}],
 		"verstop": [
@@ -147,6 +194,9 @@ func bouw() -> void:
 	for i in range(1, 6): verschoven("schildpad_lager#%d" % i, "schildpad_lager#0", Vector2i.ZERO)      # met lus erbij knippert hij af en toe
 	_straks("bankje", BANKJE, {"": {}})
 	dingen[-1]["d"] = -10                                     # Nabil en Stip staan er vlak voor
+	_nacht5()
+	_nacht6()
+	_nacht7()
 	vooraan("tak", 0, 360)
 
 ## De lucht erboven: overdag een paar wolkjes, 's nachts sterren.
@@ -178,10 +228,91 @@ func _straks(id_: String, px: Vector2i, beelden: Dictionary, ver := false) -> vo
 	_los(id_, px, beelden, {"ver": ver})
 	dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
 
+## De nacht van verhaal 5 (nacht5.gd en stadgoud.gd), in een eigen vel: dingen5. Tot het verhaal het zegt is er niets te zien.
+const VIJF := ["tafel5", "vlag5", "lijn5", "lampion5", "schijnsel5", "blad5", "karretje5", "pakje5", "pakjebord5", "verfpot5", "wielamp5", "toren5", "zeemuur5", "stadgoud", "letterlicht/", "dana5", "zakken5"]
+func _nacht5() -> void:
+	later5 = VIJF
+	for n: String in VIJF: zelf_nacht[n] = null
+	var N := Nacht5
+	var ver := func(d: float) -> void:                        # plat tegen de achtergrond, of op zijn eigen diepte
+		dingen[-1]["d"] = d
+	_straks("schijnsel5", Vector2i(166, 236), {"": {}}, true)
+	_straks("zeemuur5", pixel(0, 0), {"": {}, "glim0": {"glim": 0}, "glim1": {"glim": 1}, "glim2": {"glim": 2}, "glim3": {"glim": 3}, "glim4": {"glim": 4}, "glim5": {"glim": 5}}, true)
+	_straks("toren5", TOREN, {"": {}, "1": {"ramen": 1}, "2": {"ramen": 2}, "3": {"ramen": 3}, "4": {"ramen": 4}, "5": {"ramen": 5}, "laag": {"laag": true}}, true)
+	_straks("lijn5", Vector2i(0, 0), {"": {}})
+	ver.call(60.0)
+	for i in N.LAMPIONNEN.size():
+		var q: Array = N.LAMPIONNEN[i]
+		_los("lampion5_%d" % i, Vector2i(q[0], q[1]), {"": {"kleur": q[2]}, "uit": {"kleur": q[2], "uit": true}}, {"model": "lampion5", "d": 140})
+		dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
+	_straks("karretje5", Vector2i(126, 212), {"": {}})
+	_straks("tafel5", pixel(N.TAFEL.x, N.TAFEL.y), {"": {}, "leeg": {"leeg": true}})
+	_straks("vlag5", N.VLAG.position, {"": {}, "licht": {"licht": true}})
+	ver.call(94.0)
+	_straks("blad5", Vector2i(N.BLAD.get_center().x, N.BLAD.end.y), {"": {}, "licht": {"kant": "licht"}, "kopjes": {"kant": "kopjes"}})
+	_straks("pakje5", N.PAKJE, {"": {}, "open": {"stand": "open"}})
+	ver.call(26.0)
+	_straks("pakjebord5", Vector2i(N.PAKJEHOUT.get_center().x, N.PAKJEHOUT.end.y + 4), {"": {}, "licht": {"licht": true}})
+	ver.call(6.0)
+	for k: String in ["rood", "geel", "blauw"]:
+		_los("verfpot5_" + k, Vector2i({"rood": 98, "geel": 135, "blauw": 172}[k], 262), {"": {"kleur": k}}, {"model": "verfpot5"})
+		dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
+	for w: String in ["rana", "nabil"]:
+		_los("wielamp5_" + w, {"rana": Vector2i(166, 264), "nabil": Vector2i(16, 250)}[w], {"": {}, "uit": {"aan": false}}, {"model": "wielamp5"})
+		dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
+	_straks("zakken5", Vector2i(110, 246), {"": {}, "slaapt0": {"stand": "slaapt0"}, "slaapt1": {"stand": "slaapt1"}})
+	for i in 6: for q: Array in [["bal", 1.0], ["pak", 1.0], ["ver", 0.67]]: beeldje("dana5#%s%d" % [q[0], i], "dana5", {"beeld": i, "mee": "bal" if q[0] == "bal" else "pak", "maat": q[1]})
+	for l: String in N.MINI: for i in 3: beeldje("letterlicht/%s#%d" % [l, i], "letterlicht", {"wie": l, "beeld": i})
+	for n: String in ["nacht", "goud"]: beeldje("stadgoud#" + n, "stadgoud", {"goud": n == "goud"})
+
+## De nacht van verhaal 6 (nacht6.gd), in dingen6.
+const ZES := ["masten6", "plank6", "plankglans6", "lijst6", "schelpenmand", "verfpot6_", "letterlicht6/"]
+func _nacht6() -> void:
+	later6 = ZES
+	for n: String in ZES: zelf_nacht[n] = null
+	var N := Nacht6
+	_straks("plankglans6", N.PLANK.get_center(), {"rood": {"kleur": "rood"}, "geel": {"kleur": "geel"}, "blauw": {"kleur": "blauw"}}, true)
+	_straks("masten6", Vector2i(0, 0), {"": {}})
+	dingen[-1]["d"] = 60                                      # over het water dat beweegt, en achter de meeuw
+	_straks("plank6", Vector2i(N.PLANK.get_center().x, N.PLANK.end.y), {"": {}, "licht": {"licht": true}, "zak1": {"zak": 8}, "zak2": {"zak": 20}, "zak3": {"zak": 34}})
+	dingen[-1]["d"] = -10
+	for k: String in ["rood", "geel", "blauw"]:
+		_los("verfpot6_" + k, Vector2i({"rood": 122, "geel": 160, "blauw": 198}[k], 262), {"": {"kleur": k}}, {"model": "verfpot5"})
+		dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
+	_straks("lijst6", N.LIJSTVOET, {"": {}, "licht": {"licht": true}})
+	_straks("schelpenmand", N.MAND, {"": {}, "wip": {"wip": 1}})
+	for l: String in N.MINI: for i in 3: beeldje("letterlicht6/%s#%d" % [l, i], "letterlicht6", {"wie": l, "beeld": i})
+
+## De laatste nacht, die van verhaal 7 (nacht7.gd), in dingen7.
+const ZEVEN := ["slingers7", "lampion7_", "vlootje7/", "vloot7", "muurlicht7", "toren7", "trommel7", "slingerkist7", "dansmuur7", "danslicht7", "dansvloer7", "dansslinger7"]
+func _nacht7() -> void:
+	later7 = ZEVEN
+	for n: String in ZEVEN: if not n.begins_with("dans") and n != "vlootje7/": zelf_nacht[n] = null      # die tekent het spel zelf, en altijd zoals ze zijn
+	var N := Nacht7
+	_straks("toren7", TOREN, _reeks(3), true)
+	dingen[-1]["ms"] = 700
+	_straks("muurlicht7", Vector2i(0, 0), {"stil": {}, "0": {"beeld": 0}, "1": {"beeld": 1}}, true)
+	dingen[-1]["ms"] = 460                                    # op de maat van het feest
+	_straks("vloot7", Vector2i(140, 88), {"": {"waar": N.vloot()}}, true)
+	_straks("slingerkist7", N.KIST, {"": {}, "1": {"beeld": 1}})
+	_straks("trommel7", N.TROMMEL, {"": {}, "tok": {"stand": "tok"}})
+	_straks("slingers7", Vector2i(0, 0), {"": {}})
+	dingen[-1]["d"] = 60
+	for i in N.LAMPIONNEN.size():
+		var q: Array = N.LAMPIONNEN[i]
+		_los("lampion7_%d" % i, Vector2i(q[0], q[1]), {"": {"kleur": q[2], "lang": q[3] == 1}}, {"model": "lampion7", "d": 140})
+		dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
+	for l: String in N.ALFABET: beeldje("vlootje7/" + l, "vlootje7", {"wie": l})
+	for n: String in ["dansmuur7", "danslicht7", "dansvloer7", "dansslinger7"]: beeldje(n, n)
+
 ## Wat er later bij kwam mag aan de rest geen beeldpunt veranderen. Een vel heeft hoogstens 256 kleuren, en het vel van hoofdstukje 1 zat al vol: daarom krijgen eerst
 ## de oude platen hun kleuren, precies zoals toen, en nemen de nieuwe daaruit wat er het meest op lijkt.
 func naar_voren(vloer: Array, avond_ = null) -> void:
 	super(vloer, avond_)
+	var vijf := {}                                          # dat komt in een eigen vel, met zijn eigen kleuren
+	for n: String in platen.keys(): if (VIJF + ZES + ZEVEN).any(func(q: String) -> bool: return n.begins_with(q)):
+		vijf[n] = platen[n]
+		platen.erase(n)
 	var later := {}
 	for n: String in LATER:
 		later[n] = platen[n]
@@ -202,6 +333,7 @@ func naar_voren(vloer: Array, avond_ = null) -> void:
 		_dicht.clear()
 		for y in img.get_height(): for x in img.get_width(): if img.get_pixel(x, y).a > 0.0 and img.get_pixel(x, y).to_rgba32() != Modellen.GRONDSCHADUW.to_rgba32(): img.set_pixel(x, y, _dichtst(img.get_pixel(x, y), geen_lamp if n == "bankje" else palet))
 		platen[n] = Art.Plaat.new(img, later[n].dx, later[n].dy)
+	platen.merge(vijf)
 
 var _dicht := {}
 func _dichtst(k: Color, palet: Dictionary) -> Color:

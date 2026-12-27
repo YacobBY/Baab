@@ -14,7 +14,7 @@
  "wijzer_uitleg": "haan = hier staat hij op de pijl, [x, y, laag]. pijl#0 wijst naar rechts (jamien, langs de bootjes), pijl#4 naar links (jasaar, langs de maan); daartussen draait hij in dezelfde acht standen als haan/draai.",
  "wijzer": {"haan": [32, 204, 319]},
  "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over het ding.",
- "kar": {"hoog": 58, "letter": [196, 258], "vak": [213.5, 235.6, 54.4, 70.3]},
+ "kar": {"hoog": 58, "letter": [196, 258], "vak": [210.5, 235.6, 54.4, 70.3]},
  "leuning_uitleg": "Hier gaat een letter met ogen op de leuning zitten, onderaan, naast de deur: Miem rechts, langs de bootjes, en Sien links, langs de maan. letter = zijn midden, hoog = hoe groot (LetterFiguur.maak(\"miem\", 28.0, \"midden\")), vorm = zo smal maakt hij zich. boven = hierheen als het tekenvlak opengaat (zoom.kiezen): dan zie je boven het vlak nog links de maan met Sien, en rechts de bootjes met Miem.",
  "leuning": {"rechts": {"letter": [189, 249], "boven": [221, 119], "hoog": 28, "vorm": "midden"}, "links": {"letter": [85, 249], "boven": [52, 121], "hoog": 28, "vorm": "midden"}},
  "treden_uitleg": "Elke tree van onder naar boven: [x, y, hoog] van wie erop staat; hoog = zoveel kunstpixels boven de grond. De eerste drie en de twee haltes zijn ook staplekken. Trap.spring (trap.gd) zet iemand erop.",

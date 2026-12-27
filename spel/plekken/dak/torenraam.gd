@@ -7,6 +7,7 @@ extends Control
 ##   await t.schim()                       er komt iemand voor het licht langs, met een rond schild en een klein kopje. Hij duikt niet weg: hij blijft staan
 ##   await t.uit()                         het lichtje gaat uit
 ##   await t.dicht()                       terug naar het dak. In de toren is het nu donker: toren#0
+## Op een lage tablet is de bovenkant van het dak niet te zien, en daar zou het raam zijn: dan zakt het zo ver als nodig (`omlaag`), ook als het toestel draait.
 ## Zolang het er is doet een tik niets: wat erachter ligt zie je niet. Het kleine raampje op het dak doet steeds mee. Vrij, dus ook zonder schim() of uit(): open, en dan dicht.
 
 const TOP := 60.0                      ## hier begint de muur met het raam erin (TOP in de kunst); erboven en eronder steeds een strook van STROOK rijen
@@ -21,6 +22,7 @@ var r: Regie
 var licht := 1.0                       ## 0 = uit
 var waar := VAN
 var staat := false                     ## hij staat stil
+var omlaag := 0.0                      ## kunstpixels
 var _t := 0.0
 
 static func open(regie: Regie) -> Control:
@@ -84,13 +86,17 @@ func _zacht(van: float, naar: float) -> void:
 	t.tween_property(self, "modulate:a", naar, KOMT_S)
 	await r.tot(func() -> bool: return not t.is_running(), 1.5)
 
+## De rij waar het raam begint, met zijn lijst: die moet te zien zijn.
+func _bovenkant() -> float: return 84.0
+
 func _process(delta: float) -> void:
+	if is_instance_valid(r) and r.op_plek(): omlaag = maxf(0.0, roundf(r.wereld.zicht().position.y - _bovenkant()))
 	_t += delta
 	queue_redraw()
 
 func _teken(naam: String, p: Vector2, tint := Color.WHITE) -> void:
 	var q: Platen.Plaat = Platen.ding("dak", naam)
-	if q != null: draw_texture(q.tex, (p - position + q.schuif).round(), tint)
+	if q != null: draw_texture(q.tex, (p + Vector2(0, omlaag) - position + q.schuif).round(), tint)
 
 func _draw() -> void:
 	var flakkert := 1.0 if Hoofd.rust else 0.97 + 0.03 * sin(_t * 5.3) * sin(_t * 2.1)
@@ -100,5 +106,5 @@ func _draw() -> void:
 		_teken("torenraam#schim%d" % beeld, waar, Color(1, 1, 1, licht))
 	_teken("torenraam", Vector2(0, TOP))
 	var muur := Platen.ding("dak", "torenwand")
-	for i in range(-5, 11): if i < 0 or i > 2: draw_texture(muur.tex, Vector2(0, TOP + i * STROOK) - position)
+	for i in range(-5, 11): if i < 0 or i > 2: draw_texture(muur.tex, Vector2(0, TOP + omlaag + i * STROOK) - position)
 	_teken("torenraam#gloed", Vector2(0, TOP), Color(1, 1, 1, licht * flakkert))

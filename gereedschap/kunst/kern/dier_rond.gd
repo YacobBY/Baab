@@ -6,7 +6,7 @@ extends "res://kern/dier.gd"
 ## tussen twee groepen komt een lijntje waar de een voor de ander langs gaat. De kop heet altijd "kop".
 ## Maten: het raster van dier.gd, vanaf het voetpunt: x naar voren, y omhoog (0 = vloer), z opzij (+ = de kant die je ziet).
 ## Verplicht in model(): _wijs("oog_ver"), _wijs("oog"), _wijs("bek") en _wijs("rug"). Zitten, liggen en springen doe je zelf.
-## Voorbeelden: dieren/beer.gd (rechtop) en dieren/olifant.gd (op vier poten).
+## Voorbeelden: dieren/brom.gd (rechtop) en dieren/olifant.gd (op vier poten).
 
 # --------------------------------------------------------------------- vormen verzamelen
 

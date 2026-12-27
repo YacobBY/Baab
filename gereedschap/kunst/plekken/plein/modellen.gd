@@ -12,13 +12,17 @@ const Huizen := preload("huizen.gd")
 const Bron := preload("bron.gd")
 const Nest := preload("nest.gd")
 const Plat := preload("plat.gd")
+const Avond6 := preload("avond6.gd")
 
 const HOUT: Array = Palet.HOUT
 
 static func tabel() -> Dictionary:
 	return {"huis_baba": Huizen.huis_baba, "bakker": Huizen.bakker, "poorthuis": Huizen.poorthuis, "deur": Huizen.deur, "raam": Huizen.raam, "bakkerluik": bakkerluik,
 		"bord": bord, "fontein": Bron.fontein, "bankje": bankje, "bloempol_plein": bloempol, "huisje": Plein.huisje, "cipres": cipres,
-		"nest": Nest.nest, "was": Plat.was, "toren_ver": Plat.toren, "zwerm": Plat.zwerm, "tak": Plat.tak}
+		"nest": Nest.nest, "was": Plat.was, "toren_ver": Plat.toren, "zwerm": Plat.zwerm, "tak": Plat.tak,
+		"fontein6": Avond6.fontein6, "kurk6": Avond6.kurk6, "ketel6": Avond6.ketel6, "kier6": Avond6.kier6, "streep6": Avond6.streep6, "chaira6": Avond6.chaira6, "poot6": Avond6.poot6, "niets": niets}
+
+static func niets(_p := {}) -> Art.Plaat: return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
 
 ## Een leeg donker houten bord dat plat op de muur ligt; het spel tekent er de letters op. breed, hoog; rechts: aan een muur die naar linksonder kijkt; poot: zoveel
 ## voxels staat het van de grond op twee pootjes. gloed: 0 = donker, 0,4 = het geeft een beetje licht, 1 = zoals het er elke avond uitzag. Het hout zelf blijft

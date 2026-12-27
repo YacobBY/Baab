@@ -228,6 +228,10 @@ const MINI := {
 	"laam": ["...g", "...g", "...g", "...g", "g..g", "g..g", ".gg."],
 	"miem": [".gg", "g.g", "ggg", "g..", "g..", "g.."],
 	"sien": ["....g.g.g", "g...ggggg", "g...g....", "g...g....", ".ggg....."],
+	"sjien": ["......L..", ".....L.L.", ".........", "....g.g.g", "g...ggggg", "g...g....", ".ggg....."],      # verhaal 4
+	"thaa": ["...L...", "..L.L..", ".......", "g.....g", "gg...gg", ".ggggg."],
+	"zaaj": ["....L", ".....", "....g", "....g", "...gg", "..gg.", "gg..."],
+	"haa": ["..g..", ".g.g.", "g...g", "g...g", ".ggg."],
 }
 ## Een letter op een bordje in de verte die net wakker werd: klein en van goud, met licht eromheen. Baa en Noen hebben hun lichtje erbij. wie, en beeld 0 tot 2 (hij twinkelt).
 ## Voetpunt: zijn midden; het spel zet hem op een punt uit `stad` in dak.json, zonder nachtkleur eroverheen.

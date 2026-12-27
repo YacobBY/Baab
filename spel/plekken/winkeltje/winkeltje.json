@@ -1,0 +1,35 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_winkeltje.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. Alles hangt recht: helling 0. heel: ook de bovenste rij van een krul staat er helemaal op (ui/opschrift.gd). winkel = het bord boven de toonbank (doekkaan), ijskar (kathier, kabier), kruk (doebb), de drie potten, en het leitje (thaa). Is het bord van het winkeltje of van de ijskar wakker, zet er dan winkelbord#licht of ijskarbord#licht bij. zayn = het bordje naast Zayn (zajn): zet eerst zaynbord neer.",
+ "borden": {
+  "winkel": {"midden": [113, 106], "breed": 62, "hoog": 24, "helling": 0, "heel": true},
+  "ijskar": {"midden": [132, 197], "breed": 58, "hoog": 26, "helling": 0, "heel": true},
+  "kruk": {"midden": [64, 297.5], "breed": 30, "hoog": 23, "helling": 0, "heel": true},
+  "zayn": {"midden": [227, 153], "breed": 26, "hoog": 24, "helling": 0, "heel": true},
+  "leitje": {"midden": [198, 241], "breed": 34, "hoog": 24, "helling": 0, "heel": true},
+  "kersen": {"midden": [20, 147], "breed": 30, "hoog": 26, "helling": 0, "heel": true},
+  "olijven": {"midden": [62, 147], "breed": 34, "hoog": 26, "helling": 0, "heel": true},
+  "suiker": {"midden": [105, 147], "breed": 32, "hoog": 26, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt Raa precies over de goot. letter = hier zweeft hij daarna (het midden). hoog = hoe groot, in eenheden. lichtje = waar het gaatje komt en Zayn hangt: het lichtje van Zaaj. begin en eind = van de goot. voor_banaan en voor_amandel: hier staat Miem of Laam op zijn pot.",
+ "knikkerbaan": {"hoog": 54, "letter": [190, 150], "vak": [218.2, 154.6, 41.9, 51.6], "lichtje": [249.6, 142.4], "begin": [250.4, 158.8], "eind": [222.4, 199.6], "plank": [210, 134, 58, 82], "schaal": 0.4, "nul": [226, 180]},
+ "voor_banaan": {"hoog": 34, "letter": [111, 172]},
+ "voor_amandel": {"hoog": 34, "letter": [155, 172]},
+ "op_je_hoofd_uitleg": "Hier staat het twintigste ijsje, als jij op staplek speler staat.",
+ "op_je_hoofd": [158, 272],
+ "raam_uitleg": "Het raam naar het strand: hier kijk je naar buiten als Rana roept.",
+ "raam": [249, 105],
+ "valt_uitleg": "Stappen voor await r.toon(ding, r.kade[\"valt\"][naam]); winkeltje.gd doet het hele stukje. eraf en erin: de knikker door de goot. kers en olijf: rolt. De stappen langs de goot volgen de streek van Raa in kern/letters.json.",
+ "valt": {
+  "eraf": [{"beeld": "knikker#rolt0", "schuif": [1, 8], "ms": 150}, {"beeld": "knikker#rolt1", "schuif": [2, 7], "ms": 140}, {"beeld": "knikker#rolt2", "schuif": [3, 8], "ms": 130}, {"beeld": "knikker#rolt3", "schuif": [-2, 7], "ms": 120}, {"beeld": "knikker#rolt0", "schuif": [-5, 6], "ms": 110}, {"beeld": "knikker#rolt1", "schuif": [-5, 5], "ms": 100}, {"beeld": "knikker#rolt2", "schuif": [-8, 3], "ms": 90}, {"beeld": "knikker#rolt3", "schuif": [-7, -1], "ms": 80}, {"beeld": "knikker#rolt0", "schuif": [-7, -1], "ms": 70}, {"beeld": "knikker#rolt1", "schuif": [-3, 6], "ms": 170}, {"beeld": "knikker#rolt2", "schuif": [0, 5], "ms": 170}, {"beeld": "niets", "schuif": [31, -53], "ms": 1}],
+  "erin": [{"beeld": "knikker#rolt0", "schuif": [1, 8], "ms": 150}, {"beeld": "knikker#rolt1", "schuif": [2, 7], "ms": 140}, {"beeld": "knikker#rolt2", "schuif": [3, 8], "ms": 130}, {"beeld": "knikker#rolt3", "schuif": [-2, 7], "ms": 120}, {"beeld": "knikker#rolt0", "schuif": [-5, 6], "ms": 110}, {"beeld": "knikker#rolt1", "schuif": [-5, 5], "ms": 100}, {"beeld": "knikker#rolt2", "schuif": [-8, 3], "ms": 90}, {"beeld": "knikker#rolt3", "schuif": [-7, -1], "ms": 80}, {"beeld": "knikker#rolt0", "schuif": [-7, -1], "ms": 70}, {"beeld": "knikker#rolt1", "schuif": [8, -26], "ms": 170}, {"beeld": "knikker#rolt2", "schuif": [19, -38], "ms": 170}, {"beeld": "knikker#rolt3", "schuif": [0, 6], "ms": 170}, {"beeld": "knikker#erin", "schuif": [1, 16], "ms": 1}],
+  "kers": [{"beeld": "rolt#kers0", "schuif": [-58, -54], "ms": 1}, {"schuif": [0, 54], "ms": 260}, {"geluid": "klik"}, {"hop": 9}, {"beeld": "rolt#kers1", "schuif": [12, 0], "ms": 130}, {"beeld": "rolt#kers2", "schuif": [11, 0], "ms": 130}, {"beeld": "rolt#kers3", "schuif": [12, 0], "ms": 130}, {"beeld": "rolt#kers0", "schuif": [11, 0], "ms": 130}, {"beeld": "rolt#kers1", "schuif": [12, 0], "ms": 130}, {"wacht": 500}, {"geluid": "doek"}, {"beeld": "rolt#kers_schoon", "ms": 900}, {"beeld": "niets", "ms": 1}],
+  "olijf": [{"beeld": "rolt#olijf0", "schuif": [-18, -54], "ms": 1}, {"schuif": [0, 54], "ms": 260}, {"geluid": "klik"}, {"hop": 9}, {"beeld": "rolt#olijf1", "schuif": [6, 0], "ms": 130}, {"beeld": "rolt#olijf2", "schuif": [6, 0], "ms": 130}, {"beeld": "rolt#olijf3", "schuif": [6, 0], "ms": 130}, {"wacht": 500}, {"geluid": "doek"}, {"beeld": "rolt#olijf_schoon", "ms": 900}, {"beeld": "niets", "ms": 1}],
+  "kruk2": [{"beeld": "kruk2", "schuif": [-46, 0], "ms": 1}, {"schuif": [46, 0], "ms": 620}],
+  "zeepbel": [{"beeld": "zeepbel#0", "ms": 120}, {"schuif": [6, -16], "ms": 600}, {"schuif": [-9, -18], "ms": 650}, {"schuif": [7, -18], "ms": 650}, {"schuif": [-4, -16], "ms": 600}, {"geluid": "plop"}, {"beeld": "zeepbel#plop", "ms": 160}, {"beeld": "niets", "schuif": [0, 68], "ms": 1}]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"bord": [113, 2.0, 4, 9], "ijskar": [132, 2.0, 86, 91], "kruk": [67.5, 2.0, 180, 185], "zaaj": [185, 1.6, 58, 62], "knikkerbaan": [202.5, 2.0, 74, 79], "toeter": [190, 2.0, 90, 95], "potten": [90, 1.5, 15, 28], "voor": [133, 2.0, 88, 93], "raam": [202.5, 2.0, 4, 9], "leitje": [198, 2.0, 136, 141], "grootijs": [202.5, 2.0, 172, 177]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, voor het doek.",
+ "zwaai": 44
+}

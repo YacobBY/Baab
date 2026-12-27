@@ -1,0 +1,26 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_zeepoort.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [238, 70], "raam": [238, 115]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout. Alles hangt recht: helling 0. poort = bahr. pot = het bordje aan de honingpot (nachl, en dan nahl): zet er honingpot#licht bij als het wakker is. zeil = twee woorden (nahnoe hoenaa), op boot#zeil of boot#licht.",
+ "borden": {
+  "poort": {"midden": [140, 118], "breed": 62, "hoog": 26, "helling": 0, "heel": true},
+  "pot": {"midden": [65, 241], "breed": 42, "hoog": 26, "helling": 0, "heel": true},
+  "zeil": {"midden": [148, 173.5], "breed": 80, "hoog": 35, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt de letter precies over het ding dat zijn vorm heeft: de diepe Haa over de haak. letter = hier zweeft hij daarna (het midden). hoog = hoe groot hij is, in eenheden.",
+ "haak": {"hoog": 54, "letter": [140, 194], "vak": [106.4, 157.2, 64.8, 73.6]},
+ "adem_uitleg": "Hier komt de vlek adem op het koper: op de buik van de haak.",
+ "adem": [122, 196],
+ "schelpen_uitleg": "Waar de vier schelpen liggen (het ding schelpen), half in het water voor de poort. Het spelletje zelf speelt van dichtbij (kern/regie/schelpen.gd). pot = het lege glas van Baba: daar valt de parel in, en dan is het theeglas#parel.",
+ "schelpen": {"plekken": [[162, 261], [184, 262], [168, 274], [191, 275]], "pot": [253, 240], "spoelt": [140, 242]},
+ "zayn_uitleg": "Waar Zayn hangt als hij onder het deksel uit komt (hij), waar de zeven bijen rondjes draaien (bijen: midden, breed, hoog), en waar ze vandaan komen (van).",
+ "zayn": {"hij": [65, 204], "bijen": [65, 200, 34, 18], "van": [290, 90]},
+ "valt_uitleg": "Stappen voor await r.toon(ding, r.kade[\"valt\"][naam]). dadel: hij valt uit de kruin van de palm, en stuitert een keer.",
+ "valt": {
+  "dadel": [{"beeld": "dadel#0", "schuif": [-14, -182], "ms": 1}, {"schuif": [0, 168], "ms": 420}, {"geluid": "plop"}, {"schuif": [8, -10], "ms": 110}, {"schuif": [6, 24], "ms": 140}, {"geluid": "tik"}]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"bord": [140, 2.0, 30, 42], "haak": [140, 2.0, 108, 128], "poort": [140, 1.5, 76, 90], "pot": [67.5, 2.0, 142, 150], "kar": [90, 1.5, 141, 110], "zeil": [149, 2.0, 102, 118], "toren": [202.5, 2.0, 14, 40], "water": [140, 1.6, 150, 160]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven het bord.",
+ "zwaai": 40
+}

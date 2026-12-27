@@ -8,7 +8,7 @@ const fouten = [], letOp = [];
 const fout = (t) => fouten.push(t), let_ = (t) => letOp.push(t);
 const j = JSON.parse(readFileSync(`${map}/plek.json`, 'utf8'));
 const van = (f) => (existsSync(`${map}/${f}.json`) ? JSON.parse(readFileSync(`${map}/${f}.json`, 'utf8')).platen : {});
-const platen = { ...van('dingen3'), ...van('dingen') };      // dingen3 = wat er in verhaal 3 bij kwam op een oude plek
+const platen = { ...van('dingen7'), ...van('dingen6'), ...van('dingen5'), ...van('dingen4'), ...van('dingen3'), ...van('dingen') };      // dingen3 tot en met dingen7 = wat er in verhaal 3 tot en met 7 bij kwam op een oude plek
 const [B, H] = j.maat;
 const EIGEN = j.eigen_zit ?? [];      // staplekken waar een figuur IN iets zit (een hoed, een boot aan tafel): die mogen bedekt zijn en dicht bij elkaar (erbij/_bouw.gd)
 
@@ -74,7 +74,7 @@ const bereikt = (x, z, ruim = 2) => { for (let a = -ruim; a <= ruim; a++) for (l
 for (const n of namen) if (!EIGEN.includes(n) && !bereikt(...j.staan[n])) fout(`staplek ${n} is niet te belopen vanaf de speler`);
 
 // --- uitgangen
-if (!j.uitgangen.length) fout('geen uitgangen');
+if (!j.uitgangen.length && j.id !== 'zee') fout('geen uitgangen');      // op zee kun je nergens heen lopen
 const inBeeld = ([x, y, b, h]) => x >= 0 && y >= 0 && x + b <= B && y + h <= H;
 for (const u of j.uitgangen) {
   if (!u.id || !Array.isArray(u.vlak) || !Array.isArray(u.loop)) { fout(`uitgang ${u.id}: id, vlak of loop ontbreekt`); continue; }
@@ -148,7 +148,12 @@ for (const s of j.verstop) {
 
 // --- omvang en vast resultaat
 const kb = readdirSync(map).filter((f) => /\.(png|json)$/.test(f)).reduce((n, f) => n + statSync(`${map}/${f}`).size, 0) / 1024;
-if (kb > 150 && !j.erbij) fout(`${kb.toFixed(0)} kB; het mag hoogstens 150 kB zijn`);
+// Wat er in een later verhaal bij kwam (dingen3 tot en met dingen7) zit in het pakket van dat verhaal: de plek zelf mag 150 kB zijn, en elk later vel 75.
+const later = new Map();
+for (const f of readdirSync(map).filter((q) => /^dingen\d\.(png|json)$/.test(q))) later.set(f.split('.')[0], (later.get(f.split('.')[0]) || 0) + statSync(`${map}/${f}`).size / 1024);
+const zelf = kb - [...later.values()].reduce((n, q) => n + q, 0);
+if (zelf > 150 && !j.erbij) fout(`${zelf.toFixed(0)} kB; het mag hoogstens 150 kB zijn`);
+for (const [v, q] of later) if (q > 75) fout(`${v}: ${q.toFixed(0)} kB; een later vel mag hoogstens 75 kB zijn`);
 for (const f of readdirSync(bron).filter((q) => q.endsWith('.gd'))) {
   const t = readFileSync(`${bron}/${f}`, 'utf8');
   if (/\b(randf|randi|randomize|Time\.|RandomNumberGenerator)/.test(t)) fout(`${f}: gebruik Ruis in plaats van randf() of Time; elke keer bakken moet hetzelfde geven`);

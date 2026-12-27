@@ -22,15 +22,15 @@ const BLOS := Color("#F4A3AB")
 const GEVOEL := ["neutraal", "blij", "sip", "schrik", "denkt", "boos", "lacht"]
 ## Wie met zijn ogen dicht praat heeft een achtste gevoel, `slaap`: de kop van `neutraal`, ogen dicht, een klein mondje. In Baab is dat Baba, als hij de trap naar het dak op
 ## komt; de rest is van Leesspel.
-const SLAAP := ["baba", "gans@dons", "kangoeroe@bakker", "konijn@knol", "hond@postbode", "vos@schipper", "poes@dommel", "beer", "beer@wiel", "wasbeer", "olifant", "leeuw",
-	"schaap", "schaap@dot", "konijn@schatzoeker", "poes@molenaar", "uil@sterrenkijker", "mol", "haan"]
-## En wat er verder nog per dier bij komt. Stip luistert: haar oren rechtop, en een poot achter haar oor. De haan kraait (zijn snavel naar de lucht, en alles eruit), en wordt duizelig. De leeuw zegt sst: zijn mond klein en rond, en een poot voor zijn lippen.
-const ERBIJ := {"stip": ["luistert"], "haan": ["kraait", "duizelig"], "leeuw": ["sst"]}
+const SLAAP := ["baba", "gans@dons", "kangoeroe@bakker", "konijn@knol", "hond@postbode", "vos@schipper", "poes@dommel", "beer", "brom", "brom@wiel", "tinus", "wasbeer", "olifant", "leeuw",
+	"schaap", "schaap@dot", "konijn@schatzoeker", "poes@molenaar", "uil@sterrenkijker", "mol", "haan", "bakker", "bakker@vlag", "ooievaar", "ooievaar@kriebel", "wachter", "wachter@bril"]
+## En wat er verder nog per dier bij komt. Stip luistert: haar oren rechtop, en een poot achter haar oor. De haan kraait (zijn snavel naar de lucht, en alles eruit), en wordt duizelig. De leeuw zegt sst: zijn mond klein en rond, en een poot voor zijn lippen. De beer zegt th: zijn tong tussen zijn tanden, en ijs op zijn neus; en hij knijpt zijn neus dicht.
+const ERBIJ := {"stip": ["luistert"], "haan": ["kraait", "duizelig"], "leeuw": ["sst"], "beer": ["th", "neus"], "wasbeer": ["schuim"], "ooievaar": ["klepper"], "ooievaar@kriebel": ["klepper"]}
 ## Per gevoel: hoeveel de kop zakt, wat de oren doen.
 const STAND := {
 	"neutraal": {"dy": 0, "oor": "rust"}, "blij": {"dy": -1, "oor": "perk"}, "sip": {"dy": 3, "oor": "hang"},
 	"schrik": {"dy": -2, "oor": "perk"}, "denkt": {"dy": 0, "oor": "scheef"}, "boos": {"dy": 2, "oor": "plat"}, "lacht": {"dy": -2, "oor": "perk"},
-	"luistert": {"dy": 0, "oor": "recht"}, "kraait": {"dy": -3, "oor": "perk"}, "duizelig": {"dy": 1, "oor": "scheef"}, "sst": {"dy": 0, "oor": "rust"},
+	"luistert": {"dy": 0, "oor": "recht"}, "kraait": {"dy": -3, "oor": "perk"}, "duizelig": {"dy": 1, "oor": "scheef"}, "sst": {"dy": 0, "oor": "rust"}, "th": {"dy": 0, "oor": "perk"}, "neus": {"dy": 1, "oor": "hang"}, "schuim": {"dy": 0, "oor": "rust"}, "klepper": {"dy": 6, "oor": "hang"},
 }
 ## oog = [afstand tot het midden, rij, halve breedte, halve hoogte]; mond = [rij, halve breedte];
 ## hoed = [rij van de rand, halve breedte van de kop daar]; hals = [rij, halve breedte]; wang = [afstand, rij].

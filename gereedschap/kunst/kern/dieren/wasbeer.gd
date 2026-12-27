@@ -1,312 +1,321 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier_rond.gd"
-## De wasbeer: Tinus, de stationschef. Rechtop, rond als een peer, met een donker maskertje, wangplukken en een dikke geringde staart die
-## achter hem omhoog krult. Rode pet, blauw jasje, fluitje aan een rood koord en een veel te groot zakhorloge aan een ketting.
-## Getekend met gladde vormen, zie kern/dier_rond.gd; ogen, neus, bek, fluitje en horloge zijn losse pixels.
+## De wasbeer van het winkeltje (verhaal 4): netjes en vlug. Ze wast alles, ook wat daar niet tegen kan. Een geel schort, een gele band met een knoop tussen haar oren, en in elke poot een doek.
+## Haar kop en haar geringde staart komen van Tinus, de stationschef van Leesspel (tinus.gd).
 ##
-## Grapje, drie stukjes achter elkaar: doe("klok", 900) hij kijkt op zijn horloge; doe("schud", 1100) hij schudt eraan;
-## doe("veer", 900) er springt een veertje uit en hij schrikt.
+## Dit bestand is de wasbeer achter haar toonbank, van voren. (0, 0) = midden op de bovenkant van het blad. Wat van haar achter het blad zit is al weg; haar poten, en wat ze vasthoudt, liggen erop.
+## Helemaal, voor de toonbank langs: wasbeer@heel.gd. Een houding is een regel in DOE; wat daar niet staat is als in STIL.
+## Maten: x naar je toe, y omhoog, z opzij (+ = links op het beeld). Een maat is 2,1 beeldpunt breed en 1,5 hoog.
 
-const ROOD := Color("#D9655D")
-const MARINE := Color("#5873AB")
-const MARINE_D := Color("#475A8A")
-const GOUD := Color("#F4CB58")
-const GOUD_D := Color("#C08A3E")
-const GOUD_R := Color("#80552F")
-const PLAAT := Color("#FFF8E6")
-const INKT := Color("#4A3A3E")
+const RECHT := PI / 4.0
+const GEEL := Color("#F7CF5C")
+const GEEL_D := Color("#D9A53C")
+const STIPPEL := Color("#FFF8E2")
+const DOEK := Color("#F3F7FA")
+const DOEK_S := Color("#7DB9D3")
+const SCHUIM := Color("#F4FBFF")
+const BAKJE := Color("#8CC9D6")
+const BOL := Color("#F7A8B4")
+const KAN := Color("#8FB7DE")
+const STAAL := Color("#CBD6DE")
+const OP_HET_BLAD := ["hand1", "hand-1", "doek", "doek2", "bakje", "bol", "schep", "kan", "straal", "arm1", "arm-1"]      ## dit ligt op het blad, of hangt ervoor
+
+## [elleboog, hand] vanaf haar heupen, voor de arm links op het beeld (z = +); aan de andere kant gespiegeld.
+const ARM := {
+	"blad": [Vector3(3.2, 0.6, 7.6), Vector3(8.6, -3.4, 5.4)],
+	"blad_in": [Vector3(3.4, 0.2, 8.4), Vector3(9.6, -3.4, 2.4)],
+	"blad_uit": [Vector3(2.6, 0.6, 8.4), Vector3(8.0, -3.4, 8.8)],
+	"hangt": [Vector3(0.8, 4.0, 8.4), Vector3(2.4, -0.8, 8.8)],
+	"voor": [Vector3(1.4, 4.0, 8.2), Vector3(4.0, 0.0, 8.0)],
+	"achter": [Vector3(-1.2, 4.0, 8.2), Vector3(-2.4, -0.4, 8.4)],
+	"praat": [Vector3(3.4, 3.8, 9.2), Vector3(8.0, 5.0, 10.2)],
+	"wijst": [Vector3(3.0, 7.4, 10.0), Vector3(5.0, 9.0, 14.6)],
+	"zwaaitA": [Vector3(2.0, 8.4, 10.6), Vector3(3.0, 14.2, 13.4)],
+	"zwaaitB": [Vector3(2.0, 8.4, 10.4), Vector3(3.4, 15.0, 10.8)],
+	"juichtA": [Vector3(1.4, 10.0, 10.8), Vector3(2.0, 16.4, 12.6)],
+	"juichtB": [Vector3(1.4, 9.2, 11.2), Vector3(2.4, 15.0, 14.0)],
+	"schrikt": [Vector3(3.6, 7.6, 9.6), Vector3(7.4, 11.6, 9.6)],
+	"oorA": [Vector3(3.0, 11.0, 11.6), Vector3(3.0, 18.4, 9.6)],
+	"oorB": [Vector3(3.0, 11.6, 11.8), Vector3(3.0, 20.0, 8.2)],
+	"klaptA": [Vector3(5.0, 4.2, 8.8), Vector3(9.4, 7.0, 3.6)],
+	"klaptB": [Vector3(5.0, 4.2, 8.4), Vector3(9.8, 7.2, 1.3)],
+	"schuift": [Vector3(7.0, 0.6, 7.0), Vector3(14.0, -3.2, 4.0)],
+	"telt": [Vector3(6.0, 2.8, 8.0), Vector3(12.6, 0.4, 2.6)],
+	"geeft": [Vector3(6.0, 3.0, 8.0), Vector3(12.4, 3.4, 4.6)],
+	"zetA": [Vector3(5.0, 3.4, 9.0), Vector3(10.0, 2.4, 8.4)],
+	"zetB": [Vector3(5.0, 1.8, 9.6), Vector3(10.6, -2.2, 11.4)],
+	"schept": [Vector3(3.6, 3.4, 10.0), Vector3(7.0, -1.0, 13.6)],
+	"schept_op": [Vector3(3.6, 5.4, 10.2), Vector3(7.4, 7.4, 13.0)],
+	"veegtA": [Vector3(3.0, 7.0, 10.2), Vector3(6.0, 9.6, 14.6)],
+	"veegtB": [Vector3(3.0, 5.6, 10.2), Vector3(7.0, 4.0, 14.6)],
+	"schenkt": [Vector3(5.0, 6.6, 9.4), Vector3(9.4, 9.4, 7.4)],
+	"duwt": [Vector3(4.6, 6.0, 7.6), Vector3(9.8, 4.4, 5.4)],
+	"hap": [Vector3(6.6, 7.6, 8.4), Vector3(9.8, 11.6, 3.0)],
+}
+## arm = beide armen, of [links op het beeld, rechts]; vast = wat ze in haar poten heeft; draai = haar kop opzij (+ = de kant die ze op kijkt); schuim = op haar oren.
+## mond: 0 dicht, 1 lacht, 2 sip, 3 praat, 4 rond;  oog: 0 open, -1 omlaag, 1 blij, 2 sip, 3 dicht, 4 schrik
+const STIL := {"arm": "blad", "vast": "doeken", "kop": [0.0, 0.0], "knik": -0.04, "draai": 0.0, "scheef": 0.0, "helt": 0.0, "opzij": 0.0, "oor": "rust", "mond": 0, "oog": 0, "schuim": false}
+const DOE := {
+	"rust": {}, "knipper": {"oog": 3}, "kijk": {"draai": 0.40, "oor": "perk"},
+	"praatA": {"mond": 3, "kop": [0.2, 0.6], "knik": -0.08}, "praatB": {"kop": [0.0, -0.2]},
+	"blijA": {"mond": 1, "oog": 1, "oor": "perk", "scheef": 0.07}, "blijB": {"mond": 1, "oog": 1, "oor": "perk", "scheef": -0.07, "kop": [0.0, 0.6]},
+	"sip": {"mond": 2, "oog": 2, "oor": "hang", "knik": 0.16, "kop": [0.4, -1.4]},
+	"schrikA": {"mond": 4, "oog": 4, "oor": "perk", "arm": "schrikt", "vast": "", "kop": [-0.4, 1.2]}, "schrikB": {"mond": 4, "oog": 4, "oor": "perk", "arm": "schrikt", "vast": "", "kop": [-0.2, 0.5]},
+	"juichA": {"mond": 1, "oog": 1, "oor": "perk", "arm": "juichtA", "vast": "", "kop": [0.0, 0.8]}, "juichB": {"mond": 1, "oog": 1, "oor": "perk", "arm": "juichtB", "vast": ""},
+	"wijs": {"arm": ["blad", "wijst"], "vast": "doek", "draai": 0.30}, "wijs_praatA": {"arm": ["blad", "wijst"], "vast": "doek", "draai": 0.30, "mond": 3, "kop": [0.2, 0.6]}, "wijs_praatB": {"arm": ["blad", "wijst"], "vast": "doek", "draai": 0.30},
+	"wuifA": {"arm": ["blad", "zwaaitA"], "vast": "doek", "mond": 1}, "wuifB": {"arm": ["blad", "zwaaitB"], "vast": "doek", "mond": 1},
+	"hap1": {"arm": ["blad", "geeft"], "vast": "ijs2", "mond": 1}, "hap2": {"arm": ["blad", "hap"], "vast": "ijs2", "mond": 3, "oog": 1},
+	"slaaptA": {"oog": 3, "oor": "hang", "knik": 0.30, "kop": [0.6, -2.0]}, "slaaptB": {"oog": 3, "oor": "hang", "knik": 0.26, "kop": [0.5, -1.5]},
+	# wassen en poetsen
+	"poetstA": {"arm": ["blad_uit", "blad_in"], "oog": -1, "opzij": 0.8, "knik": 0.10, "scheef": 0.04}, "poetstB": {"arm": ["blad_in", "blad_uit"], "oog": -1, "opzij": -0.8, "knik": 0.10, "scheef": -0.04},
+	"poetst_praatA": {"arm": ["blad_uit", "blad_in"], "mond": 3, "opzij": 0.8}, "poetst_praatB": {"arm": ["blad_in", "blad_uit"], "opzij": -0.8},
+	"orenA": {"arm": "oorA", "vast": "", "schuim": true, "oog": 1, "mond": 1, "scheef": 0.07}, "orenB": {"arm": "oorB", "vast": "", "schuim": true, "oog": 1, "mond": 1, "scheef": -0.07},
+	"oren_praatA": {"arm": "oorA", "vast": "", "schuim": true, "oog": 3, "mond": 3, "scheef": 0.05}, "oren_praatB": {"arm": "oorB", "vast": "", "schuim": true, "oog": 3, "scheef": -0.05},
+	"schuim": {"schuim": true}, "schuim_knipper": {"schuim": true, "oog": 3}, "schuim_praatA": {"schuim": true, "mond": 3, "kop": [0.2, 0.6]}, "schuim_praatB": {"schuim": true},
+	"veegtA": {"arm": ["blad", "veegtA"], "vast": "veegt", "draai": 0.40}, "veegtB": {"arm": ["blad", "veegtB"], "vast": "veegt", "draai": 0.40, "oog": -1},
+	# het winkeltje
+	"schuift": {"arm": "schuift", "vast": "", "helt": 0.12, "mond": 1, "kop": [0.6, -0.6]}, "schuift_praatA": {"arm": "schuift", "vast": "", "helt": 0.12, "mond": 3, "kop": [0.6, 0.0]}, "schuift_praatB": {"arm": "schuift", "vast": "", "helt": 0.12, "kop": [0.6, -0.6]},
+	"teltA": {"arm": ["telt", "blad"], "vast": "", "oog": -1, "helt": 0.08, "knik": 0.18, "kop": [0.8, -0.8]}, "teltB": {"arm": ["schuift", "blad"], "vast": "", "oog": -1, "helt": 0.08, "knik": 0.24, "kop": [0.8, -1.4], "mond": 3},
+	"klaptA": {"arm": "klaptA", "vast": "", "mond": 1, "oog": 1, "oor": "perk"}, "klaptB": {"arm": "klaptB", "vast": "", "mond": 1, "oog": 1, "oor": "perk", "kop": [0.0, 0.6]},
+	"deeltA": {"arm": ["blad", "zetA"], "vast": "ijs", "draai": 0.22, "mond": 1}, "deeltB": {"arm": ["blad", "zetB"], "vast": "ijs", "draai": 0.26, "oog": -1, "opzij": -0.6},
+	"scheptA": {"arm": ["blad", "schept"], "vast": "schep", "draai": 0.40, "oog": -1, "opzij": -0.8, "knik": 0.14}, "scheptB": {"arm": ["blad", "schept_op"], "vast": "schep_vol", "draai": 0.36, "mond": 1},
+	"schenktA": {"arm": ["schenkt", "blad_in"], "vast": "kan", "oog": -1, "knik": 0.10}, "schenktB": {"arm": ["schenkt", "blad_in"], "vast": "kan_uit", "oog": -1, "knik": 0.12},
+	"geeft": {"arm": ["geeft", "blad"], "vast": "bakje", "mond": 1, "helt": 0.06}, "geeft_praatA": {"arm": ["geeft", "blad"], "vast": "bakje", "mond": 3, "helt": 0.06, "kop": [0.2, 0.6]}, "geeft_praatB": {"arm": ["geeft", "blad"], "vast": "bakje", "helt": 0.06},
+	"geeft_ijs": {"arm": ["geeft", "blad"], "vast": "ijs1", "mond": 1, "oor": "perk", "helt": 0.06}, "geeft_ijs_praatA": {"arm": ["geeft", "blad"], "vast": "ijs1", "mond": 3, "helt": 0.06, "kop": [0.2, 0.6]}, "geeft_ijs_praatB": {"arm": ["geeft", "blad"], "vast": "ijs1", "mond": 1, "helt": 0.06},
+	# voor de toonbank langs (wasbeer@heel.gd)
+	"loopA": {"stap": 1, "arm": ["voor", "achter"], "vast": "", "rol": 0.05}, "loopM": {"stap": 3, "arm": "hangt", "vast": "", "op": 0.7}, "loopB": {"stap": 2, "arm": ["achter", "voor"], "vast": "", "rol": -0.05},
+	"duwtA": {"stap": 1, "arm": "duwt", "vast": "", "helt": 0.34, "oog": 0, "mond": 1}, "duwtB": {"stap": 2, "arm": "duwt", "vast": "", "helt": 0.38, "oog": 3},
+}
+const ALLEEN_HEEL := ["loopA", "loopM", "loopB", "duwtA", "duwtB"]
+
+var s := {}
+
+func _init() -> void: groot = 0.94
+
+## Staat ze voor de toonbank (wasbeer@heel.gd)?
+func heel() -> bool: return false
+func houdingen() -> Array: return DOE.keys().filter(func(h: String) -> bool: return not h in ALLEEN_HEEL)
 
 func gegevens() -> Dictionary:
 	return {
 		"kleuren": {"b": Color("#B3A8A4"), "d": Color("#6E5F66"), "e": Color("#8E7E83"), "l": Color("#F6EEE4"), "t": Color("#7F7075"), "s": Color("#D8CCC3")},
-		"loop": [1.05, 0.44, 1.8],
-		"staat": "twee",
-		"huid": Color("#6E5F66"),
-		"plek": "station",
-		"eigen": {
-			"klok": {"hx": 1, "hy": -1, "oor": "vooruit", "staart": "mid", "oog": -1, "klok": "kijk"},
-			"schudA": {"hx": 0, "hy": 0, "oor": "vooruit", "staart": "l", "oog": 1, "klok": "schudA"},
-			"schudB": {"hx": 0, "hy": 0, "oor": "vooruit", "staart": "r", "oog": 1, "klok": "schudB"},
-			"veerA": {"hx": -1, "hy": 1, "oor": "perk", "staart": "r", "oog": 4, "mond": 3, "klok": "veerA"},
-			"veerB": {"hx": 0, "hy": 0, "oor": "hang", "staart": "mid", "oog": 0, "mond": 2, "klok": "veerB"},
-		},
+		"loop": [1.25, 0.40, 1.8], "staat": "twee", "huid": Color("#6E5F66"), "plek": "kade", "eigen": DOE, "alleen_voor": houdingen(),
 	}
+
+func houding(naam: String) -> Dictionary: return {"hx": 0, "hy": 0, "naam": naam}.merged(STIL).merged(DOE.get(naam, {}), true)
 
 # ------------------------------------------------------------------------------ het lijf
 
 func model() -> void:
-	if p["lig"]: _ligt()
-	else: _staat()
-
-func _staat() -> void:
-	var hop := float(p.get("hop", 0))
-	var zit: bool = p["zit"] > 0
-	var arm := int(p.get("poot", 0))
-	var juicht: bool = arm > 1 and p.get("steiger", 0)
-	var happen := float(p["hy"]) < -3.0
-	var sip: bool = p["mond"] == 2 and not p.has("klok")
-	var schrik: bool = int(p["oog"]) == 4
-	var klok := str(p.get("klok", ""))
-	var stap := int(p["stap"])
-	var heup := Vector3(-0.8, 7.0 + hop + (0.7 if p.get("zweef", 0) else 0.0), 0)
-	var schuin := 0.03
-	var knik := 0.0
-	var zij := 0.0
-	if zit: heup = Vector3(-2.2, 6.0, 0)
-	if happen: schuin = 0.42 if hy > -6 else 0.60; knik = 0.26; heup.x -= 1.8
-	if sip: schuin = 0.10; knik = 0.20
-	if schrik: schuin = -0.08; knik = -0.10
-	if stap > 0: schuin = 0.10; zij = 0.05 if stap == 1 else -0.05
-	if juicht: knik = -0.10
-	_staart(heup, zit, sip)
-	_benen(heup, zit, hop, stap)
-	var LIJF := _stelsel(heup, schuin, 0.0, zij)
+	s = p
+	var op: float = s.get("op", 0.0)
+	var heup := Vector3(-1.0, (7.2 if heel() else 5.0) + op, 0)
+	var yaw := RECHT if not heel() or not s.has("stap") else 0.30
+	var ROND := Transform3D(Basis(Vector3.UP, -yaw), Vector3.ZERO)
+	if heel(): _benen(ROND, heup)
+	_staart(ROND, heup)
+	var LIJF := ROND * _stelsel(heup + Vector3(0, 0, s["opzij"]), 0.03 + s["helt"], 0.0, s.get("rol", 0.0) + s["opzij"] * 0.05)
 	_T = LIJF
-	_bol(Vector3(0, 0.6, 0), Vector3(7.0, 6.6, 7.6), C["b"], "lijf")
+	_bol(Vector3(0, 0.6, 0), Vector3(7.0, 6.6, 7.8), C["b"], "lijf")
 	_bol(Vector3(0, 7.0, 0), Vector3(5.2, 5.0, 6.2), C["b"], "lijf", 4.0)
-	_kleur(Vector3(5.6, -1.4, 0), Vector3(4.6, 5.4, 4.8), C["l"], "lijf")
-	_kleur(Vector3(0, 10.0, 0), Vector3(12, 10.6, 13), GOUD, "lijf")          # het jasje met zijn gouden zoom
-	_kleur(Vector3(0, 10.0, 0), Vector3(11.6, 9.7, 12.6), MARINE, "lijf")
+	_schort()
 	_wijs("rug", Vector3(-5.0, 8.6, 0))
-	var kop := Vector3(0.8 + hx * 0.7, 11.2 + (hy * 0.7 if not happen else 0.0), 0)
-	_kop(LIJF * _stelsel(kop, knik, 0.46 if schrik or happen or klok != "" else 0.34, zij * -0.6))
-	# de verre arm wijst en zwaait
-	_T = LIJF
-	var s := Vector3(0.4, 8.6, -5.0)
-	var e := Vector3(1.0, 4.8, -8.4)
-	var h := Vector3(3.8, 2.0, -8.0)
-	if arm == 1: e = Vector3(5.6, 8.0, -7.0); h = Vector3(11.4, 9.6, -7.0)
-	elif juicht: e = Vector3(1.4, 10.2, -10.8); h = Vector3(2.2, 16.4, -13.2 + (arm - 2) * 1.6)
-	elif arm > 1: e = Vector3(1.6, 8.2, -10.4); h = Vector3(2.8, 14.0, -13.2) if arm == 2 else Vector3(4.2, 14.6, -10.8)
-	elif schrik: e = Vector3(3.0, 8.4, -8.0); h = Vector3(5.4, 12.4, -7.8)
-	elif happen: e = Vector3(3.8, 5.4, -7.0); h = Vector3(7.4, 3.6, -5.4)
-	elif klok != "" and klok != "veerB": e = Vector3(3.6, 5.4, -6.6); h = Vector3(8.0, 4.8, -3.6)
-	elif stap > 0: e.x += 1.4 if stap == 2 else -1.4; h.x += 3.0 if stap == 2 else -2.6
-	elif p["mond"] == 3: e = Vector3(3.2, 5.6, -8.0); h = Vector3(7.0, 8.0, -7.6)
-	elif p["mond"] == 1: e = Vector3(2.2, 6.2, -8.6); h = Vector3(4.6, 10.0 + hy * 0.4, -8.6)
-	_arm(s, e, h, "arm_ver")
-	# de arm die je ziet, met het horloge
-	s.z = 5.0
-	e = Vector3(0.6, 4.4, 8.8)
-	h = Vector3(5.6, 2.4, 7.4)
-	var kl := Vector3(8.8, 0.4, 5.0)
-	if juicht: e = Vector3(1.0, 9.8, 10.2); h = Vector3(1.8, 15.6, 12.2 + (arm - 2) * -1.4); kl = Vector3(3.4, 14.6, 14.6)
-	elif klok == "kijk": e = Vector3(2.6, 4.4, 7.8); h = Vector3(7.8, 4.8, 5.4); kl = Vector3(10.4, 5.0, 1.8)
-	elif klok == "schudA": e = Vector3(2.6, 6.0, 8.0); h = Vector3(7.8, 7.4, 5.8); kl = Vector3(10.4, 7.8, 2.6)
-	elif klok == "schudB": e = Vector3(2.6, 3.8, 8.0); h = Vector3(7.8, 2.4, 6.4); kl = Vector3(10.4, 2.2, 3.4)
-	elif klok != "": e = Vector3(2.6, 4.4, 7.8); h = Vector3(7.8, 3.4, 5.4); kl = Vector3(10.4, 3.4, 2.4)
-	elif stap > 0: e = Vector3(1.0 if stap == 1 else -1.0, 4.2, 8.8); h = Vector3(3.6 if stap == 1 else -0.6, 0.4, 9.6); kl = Vector3(7.6, 2.4, 1.6)
-	elif happen: h = Vector3(4.4, 1.6, 9.0); kl = Vector3(6.0, -1.6, 9.4)
-	_arm(s, e, h, "arm")
-	_wijs("klok", kl)
-	_wijs("ketting", Vector3(5.4, 5.6, -1.6))
-	_wijs("koordL", Vector3(2.4, 11.0, -4.0))
-	_wijs("koordR", Vector3(2.4, 11.0, 4.6))
-	_wijs("fluit", Vector3(6.6, 6.6, 1.6))
-	_ruim.assign([LIJF * Vector3(14, 14, -10), LIJF * Vector3(14, -8, 12), LIJF * Vector3(12, -10, 2)] if klok != "" else [LIJF * kl + Vector3(6, -3, 4)])
+	_kop(ROND * _stelsel(ROND.affine_inverse() * (LIJF * Vector3(0.8 + s["kop"][0], 11.0 + s["kop"][1], 0)), float(s["knik"]) + s["helt"] * 0.3, -float(s["draai"]) if not heel() or not s.has("stap") else 0.20, float(s["scheef"])))
+	var arm: Variant = s["arm"]
+	for i in 2: _arm(LIJF, ARM[arm if arm is String else arm[i]] if not heel() or not (arm is String and arm == "blad" or arm is Array and arm[i].begins_with("blad")) else ARM["hangt"], 1.0 if i == 0 else -1.0)
+	_vast(LIJF, arm)
+	for r: Vector3 in [Vector3(0, 34, -12), Vector3(0, 34, 12), Vector3(16, 0, 0)]: _ruim.append(r)
 
-func _benen(heup: Vector3, zit: bool, hop: float, stap: int) -> void:
-	_T = Transform3D.IDENTITY
+## Het schort: een slabbetje, een bandje om haar middel, en stippen.
+func _schort() -> void:
+	_kleur(Vector3(7.0, -1.0, 0), Vector3(7.4, 7.4, 6.8), GEEL, "lijf")
+	_kleur(Vector3(6.0, 6.6, 0), Vector3(5.0, 4.0, 3.8), GEEL, "lijf")
+	_kleur(Vector3(0, 2.6, 0), Vector3(20, 0.7, 20), GEEL_D, "lijf")
+	for q: Array in [[5.2, 6.6, -1.6], [5.2, 5.0, 1.4], [6.8, 0.2, -3.4], [6.8, 0.0, 3.2], [7.0, -0.8, 0.0], [6.2, -3.4, -1.8], [6.2, -3.4, 1.9]]: _kleur(Vector3(q[0], q[1], q[2]), Vector3(3.0, 0.62, 0.62), STIPPEL, "lijf")
+
+func _benen(t: Transform3D, heup: Vector3) -> void:
+	var stap := int(s.get("stap", 0))
 	for kant: float in [-1.0, 1.0]:
 		var g := "been%d" % kant
-		if zit:
-			_staf(heup + Vector3(2.0, -2.6, kant * 4.4), Vector3(7.6, 2.4, kant * 6.0), 3.0, 2.4, C["b"], g)
-			_bol(Vector3(9.4, 2.9, kant * 6.4), Vector3(1.6, 3.0, 2.7), C["t"], g, 0.6)
-			continue
-		var y := hop * 0.55
 		var x := 0.0
-		if stap > 0:
+		var y: float = s.get("op", 0.0) * 0.5
+		if stap in [1, 2]:
 			var voor := (stap == 1) == (kant < 0.0)
-			x = 2.6 if voor else -2.0
+			x = 2.8 if voor else -2.2
 			if voor: y += 1.0
-		elif p.get("zweef", 0) and kant > 0.0: y += 1.2
-		_staf(heup + Vector3(0.3, -2.6, kant * 3.5), Vector3(0.6 + x, 2.4 + y, kant * 4.4), 3.5, 2.7, C["b"], g)
-		_bol(Vector3(1.8 + x, 1.7 + y, kant * 4.7), Vector3(4.0, 1.9, 3.0), C["t"], g, 0.6)
+		elif stap == 3 and kant > 0.0: y += 1.3
+		_T = t
+		_staf(heup + Vector3(0.3, -2.6, kant * 3.6), Vector3(0.0 + x, 2.4 + y, kant * 4.5), 3.5, 2.7, C["b"], g)
+		_bol(Vector3(1.4 + x, 1.7 + y, kant * 4.8), Vector3(3.9, 1.9, 2.9), C["t"], g, 0.6)
 
-## Een dikke staart met ringen, die achter hem omhoog krult.
-func _staart(heup: Vector3, zit: bool, sip: bool) -> void:
-	var tz: float = {"l": -2.4, "r": 2.4}.get(p["staart"], 0.0)
-	var l: Array = [Vector3(-4.6, -1.6, 0), Vector3(-9.0, -2.6, 0.4 + tz * 0.2), Vector3(-13.0, 1.8, 1.0 + tz * 0.6), Vector3(-14.0, 7.4, 1.4 + tz), Vector3(-16.6, 11.4, 1.8 + tz * 1.5)]
-	if sip or p["staart"] == "laag": l = [Vector3(-4.6, -1.8, 0), Vector3(-8.4, -3.4, 0.8), Vector3(-12.0, -3.6, 2.4), Vector3(-15.4, -3.6, 4.6), Vector3(-18.2, -3.2, 7.4)]
-	if zit: l = [Vector3(-3.4, -2.4, 1.6), Vector3(-7.4, -2.8, 3.6), Vector3(-9.6, -2.6, 7.4), Vector3(-9.4, -2.4, 11.6), Vector3(-7.4, -2.0, 15.0)]
-	_ringen(l.map(func(q: Vector3) -> Vector3: return Vector3(q.x + heup.x, maxf(q.y + heup.y, 3.2), q.z)))
+func _arm(t: Transform3D, a: Array, kant: float) -> void:
+	_T = t
+	var sp := Vector3(1, 1, kant)
+	var e := (a[0] as Vector3) * sp
+	var h := (a[1] as Vector3) * sp
+	var r := (h - e).normalized()
+	_staf(Vector3(0.4, 8.4, 5.0) * sp, e, 2.5, 2.2, C["b"], "arm%d" % kant)
+	_staf(e, h - r * 1.0, 2.2, 1.9, C["d"], "arm%d" % kant, 0.8)
+	_bol(h + r * 0.4, Vector3.ONE * 2.2, C["t"], "hand%d" % kant, 0.3)
+	if kant > 0.0: _wijs("poot", h + r * 1.6)
 
-func _ringen(l: Array) -> void:
-	_T = Transform3D.IDENTITY
+## Een dikke staart met ringen, die achter haar schouder omhoog krult.
+func _staart(t: Transform3D, heup: Vector3) -> void:
+	_T = t
+	var l: Array = [Vector3(-5.0, -1.0, 1.0), Vector3(-7.0, 0.0, 6.0), Vector3(-7.4, 5.0, 10.0), Vector3(-7.2, 10.4, 11.0), Vector3(-7.0, 15.0, 9.4)]
+	if s["mond"] == 2: l = [Vector3(-5.0, -1.0, 1.0), Vector3(-7.0, -2.0, 6.0), Vector3(-7.4, 0.0, 9.6), Vector3(-7.2, 3.4, 11.0), Vector3(-7.0, 6.6, 11.0)]
+	elif s["naam"] in ["kijk", "blijB", "praatA", "poetstB", "klaptB", "loopB", "duwtB"]: l[4] = Vector3(-7.0, 15.4, 11.0)
 	var n := l.size() - 1
 	var vorig: Vector3 = l[0]
-	for i in 14:
-		var t := (i + 1) / 14.0 * n
-		var a := mini(int(t), n - 1)
-		var w := (l[a] as Vector3).cubic_interpolate(l[a + 1], l[maxi(a - 1, 0)], l[mini(a + 2, n)], t - a)
-		_staf(vorig, w, _dik(i / 14.0), _dik((i + 1) / 14.0), C["d"] if i / 2 % 2 == 0 or i > 10 else C["s"], "staart", 0.3)
+	for i in 18:
+		var u := (i + 1) / 18.0 * n
+		var a := mini(int(u), n - 1)
+		var w := (l[a] as Vector3).cubic_interpolate(l[a + 1], l[maxi(a - 1, 0)], l[mini(a + 2, n)], u - a)
+		_staf(heup + vorig, heup + w, _dik(i / 18.0), _dik((i + 1) / 18.0), C["d"] if i % 4 < 2 else C["s"], "staart", 0.3)
 		vorig = w
 
-static func _dik(t: float) -> float: return 2.0 + 2.0 * sin(minf(t * 1.25, 1.0) * PI * 0.56) - 1.7 * smoothstep(0.78, 1.0, t)
+static func _dik(t: float) -> float: return 1.8 + 1.5 * sin(minf(t * 1.25, 1.0) * PI * 0.56) - 1.6 * smoothstep(0.78, 1.0, t)
 
-func _arm(s: Vector3, e: Vector3, h: Vector3, g: String) -> void:
-	var r := (h - e).normalized()
-	_staf(s, e, 2.5, 2.1, MARINE, g)
-	_staf(e, h - r * 1.4, 2.1, 2.0, MARINE, g, 0.8)
-	_staf(h - r * 1.0, h - r * 0.4, 2.1, 2.1, GOUD, g)
-	_bol(h + r * 1.2, Vector3(2.2, 2.2, 2.2), C["t"], g, 0.3)
+# ------------------------------------------------------------------------------ de kop
 
-## De kop: brede wangen, een maskertje dat naar buiten afzakt, lichte wenkbrauwen, en de pet tussen de oren.
 func _kop(t: Transform3D) -> void:
 	_T = t
 	_bol(Vector3(0.2, 4.6, 0), Vector3(6.2, 5.8, 7.4), C["b"], "kop")
 	for kant: float in [-1.0, 1.0]:
 		_bol(Vector3(1.8, 2.4, kant * 3.8), Vector3(4.3, 3.4, 4.0), C["b"], "kop", 1.6)
-		_staf(Vector3(0.6, 2.4, kant * 5.6), Vector3(-0.8, 0.8, kant * 9.4), 2.6, 0.6, C["l"], "kop", 1.6)       # wangpluk
+		_staf(Vector3(0.6, 2.4, kant * 5.6), Vector3(-0.8, 0.8, kant * 9.0), 2.6, 0.6, C["l"], "kop", 1.6)
 	_bol(Vector3(6.4, 1.9, 0), Vector3(3.6, 2.6, 3.5), C["l"], "kop", 0.8)
-	if p["mond"] == 3: _bol(Vector3(5.8, 0.2, 0), Vector3(2.8, 2.0, 2.5), C["l"], "kop", 0.8)
+	if s["mond"] in [3, 4]: _bol(Vector3(5.8, 0.0, 0), Vector3(2.8, 2.0, 2.5), C["l"], "kop", 0.8)
 	_kleur(Vector3(6.0, 3.4, 0), Vector3(6.6, 5.7, 10.0), C["l"], "kop")
 	for kant: float in [-1.0, 1.0]: _kleur(Vector3(5.0, 4.7, kant * 4.2), Vector3(5.0, 2.7, 4.3), C["d"], "kop", Vector3(kant * 0.42, 0, 0))
 	_kleur(Vector3(5.4, 7.2, 0), Vector3(4.4, 3.4, 1.2), C["e"], "kop")
 	_kleur(Vector3(8.4, 1.4, 0), Vector3(3.4, 2.5, 3.6), C["l"], "kop")
 	for kant: float in [-1.0, 1.0]:
-		var m := Vector3(-0.6, 9.0, kant * 6.6)
-		match p["oor"]:
-			"perk": m = Vector3(-0.4, 10.0, kant * 6.4)
-			"hang": m = Vector3(-1.0, 7.2, kant * 7.8)
-			"vooruit": m = Vector3(0.6, 9.2, kant * 6.5)
+		var m: Vector3 = {"perk": Vector3(-0.4, 10.0, 6.4), "hang": Vector3(-1.0, 7.2, 7.8)}.get(s["oor"], Vector3(-0.6, 9.0, 6.6))
+		m.z *= kant
 		var g := "oor%d" % kant
 		_bol(m, Vector3(1.7, 3.0, 3.0), C["l"], g)
 		_kleur(m + Vector3(-1.4, 0, 0), Vector3(2.0, 2.5, 2.5), C["b"], g)
 		_kleur(m + Vector3(1.6, -0.2, 0), Vector3(1.7, 2.0, 2.0), C["d"], g)
+		if s["schuim"]:
+			for q: Vector3 in [Vector3(0.8, 2.0, -0.6), Vector3(0.6, 2.4, 1.6), Vector3(1.6, 0.6, 1.9), Vector3(1.8, 0.2, -0.8), Vector3(1.0, 3.6, 0.6)]: _bol(m + q * Vector3(1, 1, kant), Vector3.ONE * (1.9 - absf(q.y - 2.0) * 0.25), SCHUIM, "schuim%d" % kant, 0.5)
+	# de band, met een knoop bovenop
+	_T = t * _stelsel(Vector3(0.4, 8.7, 0), -0.10)
+	_bus(Vector3(0, -0.2, 0), 0.8, 5.7, 5.2, GEEL, "band", 0.7)
+	for q: float in [-3.4, 0.0, 3.4]: _kleur(Vector3(5.2 - absf(q) * 0.3, 0.1, q), Vector3(1.6, 0.6, 0.6), STIPPEL, "band")
+	for kant: float in [-1.0, 1.0]: _staf(Vector3(3.6, 1.5, kant * 0.5), Vector3(3.2, 3.9, kant * 3.0), 0.9, 1.4, GEEL, "punt%d" % kant)
+	_bol(Vector3(4.0, 1.4, 0), Vector3(1.4, 1.3, 1.4), GEEL_D, "knoop")
+	_T = t
 	_wijs("neus", Vector3(9.8, 3.0, 0))
-	_wijs("bek", Vector3(9.6, 0.6, 0))
-	_wijs("oog_ver", Vector3(5.8, 5.4, -3.5))
-	_wijs("oog", Vector3(5.8, 5.4, 3.5))
+	_wijs("bek", Vector3(9.6, 0.5, 0))
+	_wijs("oog_ver", Vector3(5.8, 5.4, -3.6))
+	_wijs("oog", Vector3(5.8, 5.4, 3.6))
 	_wijs("blos", Vector3(5.6, 1.6, 5.4))
-	_T = t * _stelsel(Vector3(0.0, 9.6, 0), -0.04)
-	_bus(Vector3(0, 0.2, 0), 1.0, 4.5, 4.4, GOUD, "pet", 0.3)
-	_bus(Vector3(0, 2.7, 0), 1.9, 4.2, 4.7, ROOD, "pet", 0.8)
-	_kleur(Vector3(4.6, 2.4, 0), Vector3(1.4, 1.1, 1.1), GOUD, "pet")
-	_bol(Vector3(3.6, -0.7, 0), Vector3(3.2, 0.8, 4.1), MARINE_D, "klep")
+	_wijs("blos_ver", Vector3(5.6, 1.6, -5.4))
 
-func _ligt() -> void:
-	var adem := 0.8 if p.get("adem", 0) else 0.0
-	_ringen([Vector3(-9.0, 3.2, 1.0), Vector3(-10.5, 3.4, 7.0), Vector3(-5.0, 3.4, 11.4), Vector3(1.0, 3.2, 11.6), Vector3(5.6, 2.8, 10.4)])
-	_T = _stelsel(Vector3(-3.4, 0, 0))
-	_bol(Vector3(-2.2, 5.0 + adem * 0.5, 0), Vector3(7.2, 5.6 + adem, 7.6), C["b"], "lijf")
-	_bol(Vector3(4.0, 4.4 + adem * 0.3, 0), Vector3(6.0, 4.8 + adem * 0.6, 6.6), C["b"], "lijf", 4.0)
-	_kleur(Vector3(6.6, 5.0, 0), Vector3(8.0, 9, 9), GOUD, "lijf")
-	_kleur(Vector3(7.2, 5.0, 0), Vector3(8.0, 9, 9), MARINE, "lijf")
-	_wijs("rug", Vector3(-2, 10, 0))
-	_arm(Vector3(6.4, 3.6, -5.0), Vector3(9.6, 2.4, -7.6), Vector3(14.0, 2.2, -5.6), "arm_ver")
-	_arm(Vector3(6.4, 3.6, 5.0), Vector3(9.8, 2.4, 8.0), Vector3(14.2, 2.2, 7.6), "arm")
-	_kop(_stelsel(Vector3(5.6, 2.2 + adem * 0.3, 0), 0.12, 0.36, 0.05))
-	_wijs("klok", Vector3(15.4, 1.0, 13.4))
-	_ruim = [Vector3(17, 0, 20)]
+# ------------------------------------------------------------------------------ wat ze vastheeft
 
-# ------------------------------------------------------------------ ogen, fluitje en horloge, in pixels
+func _vast(t: Transform3D, arm: Variant) -> void:
+	_T = t
+	var hand := func(i: int) -> Vector3: return (ARM[arm if arm is String else arm[i]][1] as Vector3) * Vector3(1, 1, 1 if i == 0 else -1)
+	if heel(): return
+	var wat: String = s["vast"]
+	match wat:
+		"doeken":
+			_doek(hand.call(0), "doek")
+			_doek(hand.call(1), "doek2")
+		"doek": _doek(hand.call(0), "doek")
+		"veegt":
+			_doek(hand.call(0), "doek")
+			_doekje(hand.call(1) + Vector3(1.6, 0, -0.6), "doek2")
+		"ijs": _bakje(hand.call(1) + Vector3(1.8, 1.0, -0.6), 0.62, 1)
+		"ijs2": _bakje(hand.call(1) + Vector3(1.8, 0.4, 0.4), 0.7, 1)
+		"bakje": _bakje(hand.call(0) + Vector3(2.0, 1.6, -0.8), 1.0, 0)
+		"ijs1": _bakje(hand.call(0) + Vector3(2.0, 1.6, -0.8), 1.0, 1)
+		"schep", "schep_vol":
+			var h: Vector3 = hand.call(1)
+			_staf(h + Vector3(0.6, -0.4, 0.4), h + Vector3(1.4, 2.6, -2.2) if wat == "schep_vol" else h + Vector3(1.2, -2.4, -2.4), 0.8, 0.8, STAAL, "schep")
+			_bol(h + (Vector3(1.6, 3.6, -3.2) if wat == "schep_vol" else Vector3(1.4, -3.4, -3.4)), Vector3(2.2, 1.8, 2.2), STAAL, "schep", 0.5)
+			if wat == "schep_vol": _bol(h + Vector3(1.8, 4.8, -3.3), Vector3.ONE * 2.2, BOL, "bol")
+		"kan", "kan_uit": _kan(hand.call(0), wat == "kan_uit")
+
+## Een doek onder haar poot, op het blad.
+func _doek(h: Vector3, g: String) -> void:
+	_bol(h + Vector3(1.0, -1.7, 0), Vector3(3.4, 0.8, 3.7), DOEK, g)
+	for q: Vector3 in [Vector3(4.0, -1.9, 2.4), Vector3(4.2, -1.9, -2.0), Vector3(-0.4, -1.9, 3.8), Vector3(-0.4, -1.9, -3.8)]: _bol(h + q, Vector3(1.4, 0.6, 1.4), DOEK, g, 1.6)
+	for i in [-1, 1]: _kleur(h + Vector3(1.0, -1.6, i * 2.2), Vector3(9, 3, 0.45), DOEK_S, g)
+
+## En een die ze ergens tegenaan houdt.
+func _doekje(h: Vector3, g: String) -> void:
+	_bol(h + Vector3(0.2, -1.4, 0), Vector3(1.2, 3.6, 3.0), DOEK, g)
+	for i in [-1, 1]: _kleur(h + Vector3(0.2, -1.4, i * 1.6), Vector3(3, 9, 0.45), DOEK_S, g)
+
+func _bakje(m: Vector3, maat: float, bollen: int) -> void:
+	_bus(m, 1.8 * maat, 2.2 * maat, 3.6 * maat, BAKJE, "bakje", 0.4)
+	if bollen > 0: _bol(m + Vector3(0, 2.9, 0) * maat, Vector3.ONE * 3.0 * maat, BOL, "bol")
+	else: _kleur(m + Vector3(0, 1.9, 0), Vector3(2.9, 0.7, 2.9), (BAKJE as Color).darkened(0.25), "bakje")
+
+func _kan(h: Vector3, uit: bool) -> void:
+	var was := _T
+	_T = was * Transform3D(Basis(Vector3.RIGHT, -1.0 if uit else -0.35), h + Vector3(2.0, 0.6, -2.6))
+	_bus(Vector3(0, 0, 0), 2.8, 2.8, 2.3, KAN, "kan", 0.7)
+	_kleur(Vector3(0, 0.2, 0), Vector3(9, 0.6, 9), STIPPEL, "kan")
+	_staf(Vector3(0, 1.8, -2.0), Vector3(0, 2.8, -3.6), 0.9, 0.7, KAN, "kan", 0.8)
+	_T = was
+	if uit: _staf(h + Vector3(2.0, -0.4, -7.0), h + Vector3(2.0, -10.0, -7.6), 0.7, 0.6, Color("#BFE6F2"), "straal")
+
+# ------------------------------------------------------------------------------ achter het blad
+
+func _kijk(zicht: int) -> Dictionary:
+	var z := super(zicht)
+	if heel(): return z
+	var delen: Array = []
+	for v: Dictionary in _vorm: if not v["g"] in delen: delen.append(v["g"])
+	for y in range(maxi(0, -int(z["y0"])), z["h"]):
+		for x: int in z["b"]:
+			var j: int = y * z["b"] + x
+			if z["gr"][j] >= 0 and not delen[z["gr"][j]] in OP_HET_BLAD: z["gr"][j] = -1; z["t"][j] = -999.0
+	return z
+
+# Wat onder y 0 komt tekent dier_rond.gd niet: haar poten rusten er precies op.
+
+# ------------------------------------------------------------------------------ ogen, neus en mond, in pixels
+
+const OGEN := {
+	0: ["..rrr..", ".rXXXr.", "rXXooXr", "rXXooXr", "rXXXXXr", "rXoXXXr", ".rXXXr.", "..rrr.."],
+	-1: [".......", "..rrr..", ".rrrrr.", "rXXXXXr", "rXXooXr", "rXXXXXr", ".rXXXr.", "..rrr.."],
+	1: [".......", "..ccc..", ".cc.cc.", "cc...cc", "c.....c", ".......", ".......", "......."],
+	2: [".......", ".rrr...", "rrrrrr.", "rXXXrrr", "rXXooXr", "rXXXXXr", ".rXXXr.", "..rrr.."],
+	3: [".......", ".......", ".......", "c.....c", "cc...cc", ".ccccc.", ".......", "......."],
+	4: ["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", "XwwwwwX", ".XwwwX.", "..XXX.."],
+}
+const MOND_RIJ := {
+	0: ["l....l", ".llll."], 1: ["m.....m", "mmmmmmm", ".mTTTm.", "..mmm.."], 2: [".lll.", "l...l"],
+	3: [".mmmmm.", ".mMMMm.", ".mTTTm.", "..mmm.."], 4: [".mm.", "mMMm", "mMMm", ".mm."],
+}
+
+func _rij(img: Image, z: Dictionary, naam: String, rijen: Array, kl: Dictionary, o: Vector2i, spiegel: bool, schuif := Vector2i.ZERO) -> void:
+	if spiegel: rijen = rijen.map(func(r: String) -> String: return r.reverse())
+	_erop(img, z, naam, rijen, kl, o, spiegel, schuif)
 
 func _gezicht(img: Image, z: Dictionary, o: Vector2i, spiegel: bool) -> void:
-	var K := {"r": Color("#CDBFBC"), "c": C["l"], "N": Color("#4A3B3F"), "n": Color("#8C7B7F"), "l": Color("#7C5E60"), "m": MOND, "t": TONG, "p": Color("#F0B4B4")}
-	var staat_oog := int(p["oog"])
-	if staat_oog in [1, 3]:                # dicht: een licht boogje op het masker
-		var boog: Array = [["..cc..", ".c..c.", "c....c"], [".cc.", "c..c", "c..c"]] if staat_oog == 1 else [["c....c", ".c..c.", "..cc.."], ["c..c", "c..c", ".cc."]]
-		_erop(img, z, "oog", boog[0], K, o, spiegel)
-		_erop(img, z, "oog_ver", boog[1], K, o, spiegel)
-	else:
-		if staat_oog != 4:                 # een licht randje, anders verdwijnt het oog in het masker
-			_erop(img, z, "oog", ["..rrr..", ".rrrrr.", "rrrrrrr", "rrrrrrr", "rrrrrrr", "rrrrrrr", ".rrrrr.", "..rrr.."], K, o, spiegel)
-			_erop(img, z, "oog_ver", [".rrrr.", "rrrrrr", "rrrrrr", "rrrrrr", "rrrrrr", "rrrrrr", "rrrrrr", ".rrrr."], K, o, spiegel)
-		_ogen_erop(img, z, o, spiegel)
-	if staat_oog != 4: _erop(img, z, "blos", [".pp.", "pppp"], K, o, spiegel)
-	_erop(img, z, "neus", [".Nn.", "NNnN", "NNNN", ".NN."], K, o, spiegel)
-	_erop(img, z, "bek", {1: ["m....m", ".mmmm.", "..tt.."], 2: [".ll.", "l..l"], 3: [".mmmm.", ".mmmm.", ".mttm.", "..tt.."]}.get(int(p["mond"]), ["l..l", ".ll."]), K, o, spiegel)
-	_spullen(img, z, o, spiegel)
+	var K := {"r": Color("#C9BAB8"), "c": C["l"], "X": Color("#2F2327"), "o": Color.WHITE, "w": Color.WHITE, "N": Color("#4A3B3F"), "n": Color("#8C7B7F"), "l": Color("#7C5E60"), "m": Color("#7C5E60"), "M": MOND, "T": TONG, "p": Color("#F0B4B4")}
+	for naam: String in ["oog_ver", "oog"]:
+		var rijen: Array = OGEN[int(s["oog"])]
+		if int(s["oog"]) == 2 and naam == "oog_ver": rijen = rijen.map(func(r: String) -> String: return r.reverse())
+		_rij(img, z, naam, rijen, K, o, spiegel)
+		if s["oog"] in [0, -1]:                                                              # twee wimpers aan de buitenkant
+			var buiten := 1 if naam == "oog_ver" else -1
+			var bw: Array = ["c..", ".c.", "..."] if buiten < 0 else ["..c", ".c.", "..."]
+			_erop(img, z, naam, bw, K, o, spiegel, Vector2i(buiten * 4, -3 if s["oog"] == 0 else -1))
+	if s["oog"] != 4: for naam: String in ["blos", "blos_ver"]: _erop(img, z, naam, [".pp.", "pppp"], K, o, spiegel)
+	_rij(img, z, "bek", MOND_RIJ[int(s["mond"])], K, o, spiegel, Vector2i(0, 1 if s["mond"] in [1, 3] else 0))
+	_rij(img, z, "neus", [".NnN.", "NnNNN", "NNNNN", ".NNN."], K, o, spiegel)
 
-func _spullen(img: Image, z: Dictionary, o: Vector2i, spiegel: bool) -> void:
-	# mag een pixel op deze diepte over het lijf heen? `los` = ook naast het lijf
-	var vrij := func(naam: String, bij: float, los: bool) -> Callable:
-		var diep := _naar(_punt[naam], 0).z + bij
-		return func(u: Vector2i) -> bool:
-			var x := u.x - 2
-			if spiegel: x = int(z["b"]) - 1 - x
-			var i: int = (u.y - 2) * int(z["b"]) + x
-			if x < 0 or x >= z["b"] or u.y < 2 or u.y - 2 >= z["h"] or z["gr"][i] < 0: return los
-			return z["t"][i] <= diep
-	var zij := -1.0 if spiegel else 1.0
-	var c := Vector2(_pix("klok", z, o, spiegel))
-	var klok := str(p.get("klok", ""))
-	var straal := 6.4 if klok != "" else 5.4
-	var hoek: float = {"schudA": -0.5, "schudB": 0.5, "veerA": 0.25, "veerB": 0.12}.get(klok, float({"l": -0.2, "r": 0.2}.get(p["staart"], 0.0)))
-	if not p["lig"]:
-		var f := _pix("fluit", z, o, spiegel)
-		for naam in ["koordL", "koordR"]: _lijn(img, Vector2(_pix(naam, z, o, spiegel)), Vector2(f), ROOD, vrij.call("fluit", 0.6, false))
-		_erop(img, z, "fluit", ["swws", "wsww", ".sS."], {"w": Color("#FFFDF6"), "s": Color("#C9D3DC"), "S": Color("#8C98A8")}, o, spiegel)
-		_ketting(img, Vector2(_pix("ketting", z, o, spiegel)), c + Vector2(sin(hoek), -cos(hoek)) * (straal + 2.0), vrij.call("ketting", 1.2, false))
-	_klok(img, c, straal, hoek, vrij.call("klok", 3.0 if klok != "" else 1.5, true), klok != "", klok.begins_with("veer"))
-	if klok.begins_with("schud"):
-		for kant: float in [-1.0, 1.0]:
-			for i in 2:
-				for j in 5 - i * 2: _px(img, roundi(c.x + kant * (straal + 4.0 + i * 3 + (1.0 if j in [1, 2, 3] else 0.0))), roundi(c.y - 3.0 + j + i), Color("#FFF8E6"))
-	if klok == "veerA": _veer(img, c + Vector2(12.0 * zij, -straal - 3.0), false, spiegel)
-	if klok == "veerB": _veer(img, c + Vector2(12.0 * zij, straal + 3.0), true, spiegel)
-
-func _px(img: Image, x: int, y: int, c: Color) -> void:
-	if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height(): img.set_pixel(x, y, c)
-
-func _lijn(img: Image, a: Vector2, b: Vector2, c: Color, mag: Callable) -> void:
-	var n := maxi(1, ceili(maxf(absf(b.x - a.x), absf(b.y - a.y))))
-	for i in n + 1:
-		var u := Vector2i(a.lerp(b, float(i) / n).round())
-		if mag.call(u): _px(img, u.x, u.y, c)
-
-func _ketting(img: Image, a: Vector2, b: Vector2, mag: Callable) -> void:
-	var m := (a + b) * 0.5 + Vector2(0, 4.0)
-	var was := Vector2i(-99, -99)
-	var nr := 0
-	for i in 40:
-		var t := i / 39.0
-		var u := Vector2i(a.lerp(m, t).lerp(m.lerp(b, t), t).round())
-		if u == was: continue
-		was = u
-		nr += 1
-		if mag.call(u): _px(img, u.x, u.y, GOUD if nr % 3 else GOUD_D)
-
-## Het zakhorloge: een gouden rand, een witte plaat met wijzers, een knopje en een oogje erboven.
-func _klok(img: Image, c: Vector2, r: float, hoek: float, mag: Callable, groot := false, stuk := false) -> void:
-	var op := Vector2(sin(hoek), -cos(hoek))
-	var top := c + op * (r + 1.2)
-	for y in range(floori(c.y - r - 6), ceili(c.y + r + 3)):
-		for x in range(floori(c.x - r - 6), ceili(c.x + r + 6)):
-			var u := Vector2i(x, y)
-			var q := Vector2(x + 0.5, y + 0.5)
-			var a := q.distance_to(c)
-			var kl: Color
-			if a <= r - 1.5: kl = PLAAT if (q - c).dot(Vector2(0.5, -0.8)) > -r * 0.45 else Color("#EADFC8")
-			elif a <= r: kl = GOUD.lerp(Color.WHITE, 0.35) if (q - c).dot(Vector2(0.6, -0.8)) > r * 0.5 else (GOUD if (q - c).dot(Vector2(0.6, -0.8)) > -r * 0.4 else GOUD_D)
-			elif a <= r + 1.0: kl = GOUD_R
-			elif q.distance_to(top) <= 1.6: kl = GOUD
-			elif q.distance_to(top) <= 2.4: kl = GOUD_R
-			else: continue
-			if mag.call(u): _px(img, x, y, kl)
-	var x0 := Vector2i(floori(c.x), floori(c.y))
-	var wijzer := func(d: Vector2, k: Color) -> void: _lijn(img, Vector2(x0), Vector2(x0) + d.rotated(hoek), k, mag)
-	wijzer.call(Vector2(0, -(r - 2.6)) if not stuk else Vector2(-1.4, r - 2.8), INKT)
-	wijzer.call(Vector2(r - 3.4, 0) if not stuk else Vector2(1.6, r - 3.6), ROOD)
-	if groot:
-		for i in 4:
-			var q := c + Vector2(0, -(r - 2.2)).rotated(hoek + i * PI / 2)
-			if i > 0 and mag.call(Vector2i(q.floor())): _px(img, floori(q.x), floori(q.y), Color("#B9A48A"))
-
-## Het springveertje: slingers van staal met een donker randje.
-const VEER := [".kkkkkk.", "kWWWWWWk", ".kkkkSSk", "kSSkkkk.", "kWWWWWWk", ".kkkkSSk", "kSSkkkk.", "kWWWWWWk", ".kkkkkk."]
-
-func _veer(img: Image, c: Vector2, ligt: bool, spiegel: bool) -> void:
-	var rijen: Array = VEER
-	if ligt:
-		rijen = []
-		for i in 8:
-			var r := ""
-			for j in VEER.size(): r += VEER[j][i]
-			rijen.append(r)
-	if spiegel: rijen = rijen.map(func(r: String) -> String: return r.reverse())
-	var kl := {"k": Color("#5E5768"), "W": Color("#EDF4F8"), "S": Color("#B9C6D4")}
-	for y in rijen.size():
-		for x in (rijen[y] as String).length():
-			if rijen[y][x] != ".": _px(img, roundi(c.x) - 4 + x, roundi(c.y) - 4 + y, kl[rijen[y][x]])
+func ankerpunten(naam: String) -> Dictionary:
+	_bouw(naam)
+	var uit := {}
+	for k: String in ["bek", "poot"]:
+		var q := _naar(_punt[k], 0)
+		uit[k] = [[roundi(q.x), roundi(q.y)], [roundi(q.x), roundi(q.y)], [-roundi(q.x), roundi(q.y)], [-roundi(q.x), roundi(q.y)]]
+	return uit

@@ -1,0 +1,25 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_goudsmid.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [66, 67], "raam": [66, 100]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout. Alles hangt recht: helling 0. winkel = het bord boven de winkel (dhahaba en dhahab). kaart = het grote kaartje met alleen haadhaa, rechts op het hout: links blijft plaats voor het tweede woord; kaart2 = hetzelfde kaartje met haadhaa dhahab. wat = de twee helften samen (maadhaa); maa = de helft van de krab, zolang die er alleen ligt.",
+ "borden": {
+  "winkel": {"midden": [160, 119], "breed": 66, "hoog": 28, "helling": 0, "heel": true},
+  "kaart": {"midden": [173, 244.5], "breed": 36, "hoog": 31, "helling": 0, "heel": true},
+  "kaart2": {"midden": [147, 244.5], "breed": 90, "hoog": 31, "helling": 0, "heel": true},
+  "wat": {"midden": [40, 287], "breed": 58, "hoog": 26, "helling": 0, "heel": true},
+  "maa": {"midden": [57, 287], "breed": 24, "hoog": 26, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt Dhaal (of Daal) precies op de rug van dana#hangt; de gouden bal (danabal) hangt waar zijn lichtje komt. letter = hier zweeft hij daarna (het midden). hoog = hoe groot, in eenheden.",
+ "dana": {"hoog": 66, "letter": [46, 126], "vak": [25, 161, 36, 46], "lichtje": [43, 147]},
+ "punten_uitleg": "Voor goudsmid.gd: waar iets begint, landt of glinstert.",
+ "punten": {"bal": [149, 216], "tafelrand": [170, 226], "lepel": [184, 275], "water": [46, 214], "danabal": [43, 154], "gat": [228, 290], "wat": [41, 287], "lepels": [113, 150], "knopen": [150, 153], "kroontje": [187, 150], "toeter": [178, 190]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven het zonnescherm.",
+ "zwaai": 40,
+ "luiden_uitleg": "Voor het spelletje luiden (kern/regie/luiden.gd): waar de drie belletjes hangen, en waar de berg antwoordt: ver over zee.",
+ "luiden": {"bellen": [{"top": [214, 188], "hoog": 16, "touw": [204, 188, 222], "letter": "chaa"}, {"top": [231, 188], "hoog": 22, "touw": [230, 188, 222], "letter": "djiem"}, {"top": [253, 188], "hoog": 28, "touw": [256, 188, 222], "letter": "dhaal"}], "duiven": [4, 66, 78, 60], "berg": [24, 112], "luiken": [], "straten": []},
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"zee": [67.5, 2.0, 42, 62], "bord": [160, 2.0, 52, 64], "dana": [84.4, 1.6, 34, 66], "kaart": [165, 1.5, 136, 144], "goudsmid": [202.5, 2.0, 170, 180], "wat": [67.5, 2.0, 170, 180], "belletjes": [202.5, 2.0, 100, 110]},
+ "boot": {"maat": 0.62, "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24, "doek": [0, -16], "deint": [0, -1, -1, 0], "ms": 500,
+  "wacht_uitleg": "[x, y, hoe groot]: het tweede is heel ver weg.",
+  "wacht": [[52, 200, 0.7], [22, 134, 0.42]], "lig": [[46, 258], [17, 259]], "vaart": [[[52, 200], [58, 220], [54, 240], [46, 258, 0.62]], [[22, 134], [28, 160], [24, 200], [17, 259, 0.62]]]}
+}

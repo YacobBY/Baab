@@ -1,0 +1,31 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_lampdeur_plek.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. lamp (daw) en haak_0 tot haak_2 (arnab, qitt, noeqta) horen bij het beeld van de deur; lijn (chatt) en pijl (ilaa) bij de laatste trap. Hang lijn en pijl pas op als je het bord ziet: letters liggen boven het donker.",
+ "borden": {
+  "lamp": {"midden": [137, 131.5], "breed": 66, "hoog": 28, "helling": 0, "heel": true},
+  "haak_0": {"midden": [233, 111], "breed": 56, "hoog": 29, "helling": 0, "heel": true},
+  "haak_1": {"midden": [233, 162], "breed": 56, "hoog": 29, "helling": 0, "heel": true},
+  "haak_2": {"midden": [233, 213], "breed": 56, "hoog": 29, "helling": 0, "heel": true},
+  "lijn": {"midden": [218, 119], "breed": 68, "hoog": 27, "helling": 0, "heel": true},
+  "pijl": {"midden": [243, 217], "breed": 40, "hoog": 33, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt Saad precies over Sabir (en met zijn lichtje: vak_daad). Komt uit `rollen` in beeld/dieren/slak.json. letter = hier zweeft hij daarna (het midden). hoog = hoe groot hij is, in eenheden.",
+ "slak": {"hoog": 58, "letter": [137, 214], "vak": [135.4, 186.4, 49.4, 32.1]},
+ "slak_daad": {"hoog": 70, "letter": [137, 208], "vak": [135.4, 179.0, 49.4, 39.6]},
+ "krijt_uitleg": "Waar de woorden op de muur staan (krijtmuur.gd): het vak, en hoeveel naast en onder elkaar.",
+ "krijt": {"vak": [5, 93, 84, 142], "naast": 2, "onder": 8},
+ "licht_uitleg": "Midden van wat licht geeft of licht krijgt (torenlicht.gd): naast je hand, waar de streep begint; de onderste tree; vier punten langs de streep; en bij de deur het ronde raam, de muur, de haakjes en de open deur.",
+ "hand": [222, 194],
+ "onderste_tree": [178, 236],
+ "streep": [[196, 176], [138, 136], [80, 94], [22, 54]],
+ "rondraam": [137, 97],
+ "midden_muur": [47, 168],
+ "midden_haken": [233, 162],
+ "midden_deur": [137, 190],
+ "zafir_uitleg": "Hier hangt Zafir met zijn lichtje, naast het bord van de lijn.",
+ "zafir": [158, 112],
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"deur": [137, 1.45, 113, 158], "lampbord": [137, 2.0, 36, 50], "raam": [137, 2.0, 0, 13], "muur": [67.5, 1.5, 67, 106], "haken": [202.5, 1.45, 55, 101], "haak_2": [202.5, 2.0, 111, 126], "slak": [137, 2.0, 108, 123], "lijn": [202.5, 1.8, 30, 50], "pijl": [202.5, 2.0, 105, 120], "trap": [135, 1.2, 27, 150]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: onder de nok, boven de deur.",
+ "zwaai": 70
+}

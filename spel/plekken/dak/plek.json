@@ -7,7 +7,7 @@
  "oorsprong":[135,264],
  "geluid":"dak",
  "vloer":[[-25.75,35.75],[35.75,-25.75],[73.75,12.25],[12.25,73.75]],
- "staan":{"speler":[28.25,5.75,3],"maatje":[12.75,19.25,0],"rana":[0.25,35.75,0],"baba":[43.75,-5.75,3],"rana_hut":[-12.0,29.0,0],"hut":[8.25,25.75,2],"toeter":[22.75,5.25,1],"roepbord":[35.75,0.25,1],"baba_luik":[37.25,-13.25,3],"stip_hut":[3.75,24.25,2],"stip_toeter":[19.25,6.75,1],"stip_roepbord":[31.75,0.25,1],"stip_verfpotten":[19.25,18.75,0],"stip_nest":[11.75,12.25,2],"stip_zee":[13.75,6.25,2]},
+ "staan":{"speler":[28.25,5.75,3],"maatje":[12.75,19.25,0],"rana":[0.25,35.75,0],"baba":[43.75,-5.75,3],"rana_hut":[-12.0,29.0,0],"hut":[8.25,25.75,2],"toeter":[22.75,5.25,1],"roepbord":[35.75,0.25,1],"baba_luik":[37.25,-13.25,3],"stip_hut":[3.75,24.25,2],"stip_toeter":[19.25,6.75,1],"stip_roepbord":[31.75,0.25,1],"stip_verfpotten":[19.25,18.75,0],"stip_nest":[11.75,12.25,2],"stip_zee":[13.75,6.25,2],"speler_bed":[5.75,32.25,0],"maatje_bed":[17.25,19.75,0],"baba_bord":[5.75,26.25,2],"baba_half":[27.25,8.75,3],"stip_hierbord":[8.25,19.75,2],"stip_bedden":[25.25,10.75,2]},
  "uitgangen":[
   {"id":"werkplaats","naar":"werkplaats","vlak":[206,268,60,38],"loop":[38.75,-0.75],"richting":"deur"}
  ],
@@ -43,6 +43,7 @@
   {"id":"stranddeur","plaat":"niets","x":-54.5,"z":-19.5,"y":0,"d":0,"ver":true,"beeld":["niets"],"ms":200,"lus":false},
   {"id":"dana","plaat":"niets","x":-19.5,"z":-42.5,"y":0,"d":0,"ver":true,"beeld":["niets"],"ms":200,"lus":false,"avond":"niets"},
   {"id":"krab","plaat":"niets","x":7.25,"z":32.75,"y":0,"d":0,"ver":false,"beeld":["niets"],"ms":200,"lus":false},
+  {"id":"bakkerdeur","plaat":"niets","x":-14.0,"z":-27.0,"y":0,"d":15,"ver":false,"beeld":["niets"],"ms":200,"lus":false},
   {"id":"rand","plaat":"rand","x":-42.75,"z":24.75,"y":0,"d":18,"ver":false,"beeld":["rand"],"ms":200,"lus":false},
   {"id":"schoorsteen","plaat":"schoorsteen","x":-5.75,"z":9.75,"y":0,"d":0,"ver":false,"beeld":["schoorsteen"],"ms":200,"lus":false},
   {"id":"gekko","plaat":"gekko#0","x":2.75,"z":-3.75,"y":0,"d":2,"ver":false,"beeld":["gekko#0"],"ms":200,"lus":false},
@@ -54,6 +55,9 @@
   {"id":"hut_binnen","plaat":"hut_binnen","x":-15.0,"z":31.0,"y":0,"d":0,"ver":false,"beeld":["hut_binnen"],"ms":200,"lus":false},
   {"id":"hut","plaat":"hut#los0","x":-13.0,"z":33.0,"y":0,"d":0,"ver":false,"beeld":["hut#los0","hut#los1","hut#los2","hut#los3"],"ms":210,"lus":true},
   {"id":"hutbord","plaat":"hutbord","x":-13.75,"z":41.75,"y":0,"d":0,"ver":false,"beeld":["hutbord"],"ms":200,"lus":false},
+  {"id":"hierglans","plaat":"niets","x":-7.5,"z":29.5,"y":0,"d":-47,"ver":false,"beeld":["niets"],"ms":200,"lus":false},
+  {"id":"hierbord","plaat":"niets","x":-7.5,"z":29.5,"y":0,"d":0,"ver":false,"beeld":["niets"],"ms":200,"lus":false},
+  {"id":"bedden","plaat":"niets","x":13.75,"z":28.25,"y":0,"d":-7,"ver":false,"beeld":["niets"],"ms":200,"lus":false},
   {"id":"bloempol_citroen","plaat":"bloempol_citroen","x":25.25,"z":84.75,"y":0,"d":0,"ver":false,"beeld":["bloempol_citroen"],"ms":200,"lus":false},
   {"id":"bloempol_dak","plaat":"bloempol_dak","x":85.25,"z":26.75,"y":0,"d":0,"ver":false,"beeld":["bloempol_dak"],"ms":200,"lus":false},
   {"id":"kussens","plaat":"niets","x":-5.25,"z":34.25,"y":0,"d":0,"ver":false,"beeld":["niets"],"ms":200,"lus":false},
@@ -69,6 +73,8 @@
   {"id":"rand","ding":"pleintje","vlak":[130,204,35,38],"geluid":"vleugels","doet":[{"beeld":"pleintje#vlucht1","ms":170},{"beeld":"pleintje#vlucht2","ms":170},{"beeld":"pleintje#vlucht3","ms":170},{"beeld":"pleintje#vlucht4","ms":170},{"beeld":"pleintje#vlucht5","ms":170},{"beeld":"pleintje#vlucht6","ms":170},{"beeld":"pleintje#vlucht7","ms":170},{"beeld":"pleintje#0","ms":100}]},
   {"id":"hutbord","ding":"hutbord","vlak":[2,238,38,54],"geluid":"klop","doet":[{"schud":1}]},
   {"id":"kussens","ding":"kussens","geluid":"plof","doet":[{"schud":1},{"deeltjes":"stof"}]},
+  {"id":"hierbord","ding":"hierbord","vlak":[38,192,44,40],"geluid":"klop","doet":[{"schud":1}]},
+  {"id":"bedden","ding":"bedden","vlak":[62,273,88,36],"geluid":"plof","doet":[{"beeld":"bedden#veer1","ms":260},{"beeld":"bedden#veer2","ms":320},{"beeld":"bedden#veer3","ms":380},{"beeld":"bedden","ms":100}]},
   {"id":"theeblad","ding":"theeblad","geluid":"tinkel","doet":[{"schud":1},{"deeltjes":"stof","aantal":4}]},
   {"id":"toeter","ding":"toeter","vlak":[170,208,34,56],"geluid":"toeter_pfff","doet":[{"beeld":"toeter#stoot0","ms":240},{"deeltjes":"stof","aantal":3},{"beeld":"toeter#0","ms":160},{"schud":1}]},
   {"id":"roepbord","ding":"roepbord","vlak":[210,202,54,42],"geluid":"klop","doet":[{"schud":1},{"deeltjes":"stof"}]},
@@ -80,6 +86,6 @@
   {"id":"voor_links","x":22.25,"z":59.75,"y":0,"achter":""},
   {"id":"voor_rechts","x":57.25,"z":24.75,"y":0,"achter":""}
  ],
- "eigen_zit":["baba","rana_hut","hut","toeter","roepbord","baba_luik","stip_hut","stip_toeter","stip_roepbord","stip_verfpotten","stip_nest","stip_zee"],
+ "eigen_zit":["baba","rana_hut","hut","toeter","roepbord","baba_luik","stip_hut","stip_toeter","stip_roepbord","stip_verfpotten","stip_nest","stip_zee","speler_bed","maatje_bed","baba_bord","baba_half","stip_hierbord","stip_bedden"],
  "avond":{"tint":[0.31,0.37,0.62],"lichtjes":[[24,258,46],[236,229,62]]}
 }

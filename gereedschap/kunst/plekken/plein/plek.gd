@@ -13,9 +13,14 @@ const BAKKER := Vector2i(8, -2)         ## de hoek van de bakker; de poort staat
 const TOREN := Vector2i(238, 98)       ## de toren, ver weg: zijn voetpunt in pixels
 const BRON := Textuur.FONTEIN
 
+## De avond van verhaal 6 (hoofdstukje 5): paars, met licht achter de ramen. avond.png is er alleen voor dat hoofdstukje, en wat er los bij komt staat in dingen6 (avond6.gd). Overdag verandert er geen beeldpunt.
+const PAARS := [Color("#4A4B8E"), Color("#5F589E"), Color("#7A68AB"), Color("#9A7AB4"), Color("#BE8CB4"), Color("#DEA0AC"), Color("#F4B9A2"), Color("#FFD2A0")]
+const HOGER_PAARS := [Color("#33366F"), Color("#393C78"), Color("#404282"), Color("#454788")]
+const ZES := ["fontein6", "kurk6", "ketel6", "kier6", "streep6", "chaira6", "poot6"]
+
 func gegevens() -> Dictionary:
 	return {
-		"naam": "Het plein", "gebied": "stad", "geluid": "plein",
+		"naam": "Het plein", "gebied": "stad", "geluid": "plein", "avond": true,
 		"vloer": [[10, 6], [15, 3], [77, 3], [131, 57], [68, 120], [10, 62]],
 		# Niemand staat lager dan rij 256: op een tablet ligt daar de balk met Stip en de tas, en het beeld schuift omhoog tot iedereen erboven staat. Zo blijft
 		# bovenin het hele ei te zien. Voor het bankje staat er een punt dat verder naar achteren en lager ligt, en op het scherm op dezelfde plaats: anders telt het als lage plek.
@@ -25,12 +30,14 @@ func gegevens() -> Dictionary:
 			# voxels hoog) en staat er dan vlak voor: zo blijven ook zijn oren onder de letters. Stip zit op het bankje.
 			"nabil_deur": [26, 48, 2], "nabil_opzij": [24, 14, 3], "baba_deur": [10, 47, 0], "baba_binnen": [6, 45, 0, 2],
 			# Stip wijst uit de steeg: daar staat ze vrij van Nabil voor de deur, en van jou, of je nu net binnenkomt of net met hem praatte
-			"stip_deur": [16, 12, 3], "stip_nest": [16, 12, 2], "stip_werkplaats": [16, 12, 3], "stip_fontein": [31, 19, 0], "stip_kade": [66, 6, 1], "stip_bankje": [28, 68, 0, 2]},
+			"stip_deur": [16, 12, 3], "stip_nest": [16, 12, 2], "stip_werkplaats": [16, 12, 3], "stip_fontein": [31, 19, 0], "stip_kade": [66, 6, 1], "stip_bankje": [28, 68, 0, 2],
+			# verhaal 6, in de avond: Baba zit op de rand van de fontein, zijn poten naar ons toe. Jij en Stip ervoor, naast haar bord
+			"baba6": [56.0, 34.0, 0, 8], "speler6": [45.75, 53.25, 3], "maatje6": [35.25, 60.75, 0], "stip_fontein6": [35.25, 60.75, 0]},
 		# hier staan nooit twee dieren tegelijk (Nabil is weg als jij voor de deur staat), of alleen Stip komt er
-		"eigen_zit": ["deur", "nest", "fontein", "nabil_deur", "nabil_opzij", "baba_deur", "baba_binnen", "stip_deur", "stip_nest", "stip_fontein", "stip_kade", "stip_werkplaats", "stip_bankje"],
+		"eigen_zit": ["deur", "nest", "fontein", "nabil_deur", "nabil_opzij", "baba_deur", "baba_binnen", "stip_deur", "stip_nest", "stip_fontein", "stip_kade", "stip_werkplaats", "stip_bankje", "baba6", "speler6", "maatje6", "stip_fontein6"],
 		# Waar jij staat als je praat met wie daar staat. Bij Nabil opzij is dat waar je straks ook met Baba praat: hij gaat weg, de deur gaat open, en je staat al goed.
 		# Zo ver uit elkaar als de wereld wil (_bezet in wereld.gd): anders schuift iedereen daarna nog een stap opzij.
-		"bij": {"nabil_deur": [46, 38], "nabil_opzij": [31, 45], "baba_deur": [31, 45]},
+		"bij": {"nabil_deur": [46, 38], "nabil_opzij": [31, 45], "baba_deur": [31, 45], "baba6": [45.75, 53.25]},
 		# Het looppunt ligt een paar stappen voor de drempel: wie binnenkomt begint 48 pixels daarachter, en dat is dan precies in de opening.
 		"uitgangen": [
 			{"id": "kade", "naar": "kade", "vlak": [230, 162, 40, 60], "loop": [79, 14], "richting": "achter"},
@@ -67,13 +74,14 @@ func gegevens() -> Dictionary:
 ## De lucht erboven.
 func bouw_boven() -> void:
 	maat(270, BOVEN)
-	lucht([Color("#5B9FDB"), Color("#68AAE1"), Color("#75B4E6"), Color("#81BDEA"), Palet.LUCHT["dag"][0]], BOVEN)
+	lucht([Color("#5B9FDB"), Color("#68AAE1"), Color("#75B4E6"), Color("#81BDEA"), Palet.LUCHT["dag"][0]], BOVEN, {"avond": HOGER_PAARS + [PAARS[0]]})
 	wolk(66, BOVEN - 30, 40, 6)
 	wolk(228, BOVEN - 60, 32, 2)
 
 func bouw() -> void:
 	maat(270, 360, Vector2i(113, 157))
-	lucht("dag", EINDER + 2, {})
+	lucht("dag", EINDER + 2, {"avond": PAARS})
+	tint = Vector3(0.62, 0.60, 0.84)                          # alleen voor avond.png: paars, en nog niet donker
 	wolk(154, 32, 34, 4)
 	wolk(196, 47, 22, 7)
 	verte("eigen/zee_ver", 134, 134 - EINDER)
@@ -103,13 +111,16 @@ func bouw() -> void:
 	_lus("deurbord", ["zwak0", "zwak1", "zwak2", "zwak1"], 620)
 	_los("raambord", _aan(2, 30), _bord(19, 10, false, 0, -1), {"ver": true, "model": "bord"})
 	# --- de bakker, en de poort
-	_poortschaduw()
+	if not avond: _poortschaduw()
 	zet("bakker", BAKKER.x, BAKKER.y, {"los": false, "blok": false})
 	zet("poorthuis", BAKKER.x, BAKKER.y, {"los": false, "blok": false})
 	_los("bakkerluik", pixel(BAKKER.x, BAKKER.y), {"0": {"stand": "0"}, "adem": {"stand": "adem"}, "open": {"stand": "open"}, "zwaai0": {"stand": "zwaai0"}, "zwaai1": {"stand": "zwaai1"}}, {"ver": true})
 	_los("bakkerbord", pixel(BAKKER.x + 17, BAKKER.y + 1, 29), _bord(22, 10, true), {"ver": true, "model": "bord"})
 	# --- op het plein
-	na_grond(_bladschaduw)
+	if not avond: na_grond(_bladschaduw)
+	else:
+		var warm := Color("#FFC46E")
+		for q: Array in [[_aan(11, 20), 34], [pixel(BAKKER.x + 28, BAKKER.y + 3, 12), 40]]: lichtjes.append([q[0], q[1], warm])
 	ding("fontein", "fontein", BRON.x, BRON.y, 4, {"ms": 150})
 	for i in 3: beeldje("fontein#spuit%s" % ["0", "", "1"][i], "fontein", {"beeld": i, "spuit": i + 1})
 	for r: Array in [[10, 5], [8, 8], [5, 10]]: blok.append([int(BRON.x) - r[0], int(BRON.y) - r[1], int(BRON.x) + r[0] + 1, int(BRON.y) + r[1] + 1])
@@ -117,6 +128,7 @@ func bouw() -> void:
 	# om stil te staan, en zo blijven de letters te lezen
 	_los("fonteinbord", pixel(BRON.x + 11, BRON.y - 6, 0), _bord(17, 10, false, 1), {"d": 32, "model": "bord"})
 	blok.append([int(BRON.x) + 10, int(BRON.y) - 6, int(BRON.x) + 12, int(BRON.y) + 11])
+	_avond6()
 	ding("bankje", "bankje", 28, 64)
 	zet("bloempol_plein", 48, 3)
 	vooraan("tak", 270, 360)
@@ -140,6 +152,32 @@ static func _minder(tel: Dictionary) -> Dictionary:
 	for c: int in naar: while naar.has(naar[c]): naar[c] = naar[naar[c]]
 	return naar
 
+## De losse dingen van die avond. De fontein, het luik en het raam krijgen er alleen een beeldje bij; de rest is er pas als het verhaal het neerzet (pleinavond.gd).
+func _avond6() -> void:
+	later6 = ZES
+	beeldje("fontein6#droog", "fontein6", {})
+	for i in 2:
+		beeldje("fontein6#gorgel%d" % i, "fontein6", {"gorgel": i + 1})
+		beeldje("fontein6#druppel%d" % i, "fontein6", {"gorgel": i + 1, "open": true})
+	beeldje("fontein6#open", "fontein6", {"open": true})
+	for i in 4: beeldje("fontein6#vol%d" % i, "fontein6", {"vol": i})
+	for w: String in ["raam", "raam_open", "luik", "luik_open"]: beeldje("kier6#" + w, "kier6", {"wie": w})
+	beeldje("kurk6#weg", "niets", {})
+	_straks("streep6", pixel(BAKKER.x + 28, BAKKER.y + 2), {"": {}, "breed": {"ver": 1.0}}, {"ver": true})
+	_straks("ketel6", Vector2i(130, 256), {"": {}, "vol": {"vol": true}})
+	_straks("kurk6", pixel(BRON.x, BRON.y, 22), {"": {}}, {"d": 90})
+	_straks("chaira6", Vector2i(182, 173), {"0": {}, "1": {"beeld": 1}}, {"ver": true})
+	for w: String in POTEN: _straks("poot6_" + w, POTEN[w], {"0": {"wie": w}, "1": {"wie": w, "beeld": 1}}, {"model": "poot6", "naam": "poot6_" + w, "ver": true})
+
+const POTEN := {"raam": Vector2i(90, 146), "luik": Vector2i(178, 163), "deur": Vector2i(33, 194), "dak": Vector2i(224, 107)}
+
+func _straks(id_: String, px: Vector2i, beelden: Dictionary, op := {}) -> void:
+	_los(id_, px, beelden, op)
+	dingen[-1].merge({"plaat": "kurk6#weg", "beeld": ["kurk6#weg"]}, true)
+
+## Er valt licht op alles wat los staat, maar daar zorgt het spel zelf voor: zo komt er in het vel van overdag niets bij.
+func is_licht(_r: Rect2i) -> bool: return false
+
 func maak_af() -> Image:
 	super()
 	var tel := {}
@@ -151,6 +189,10 @@ func maak_af() -> Image:
 ## Hetzelfde voor de losse platen; wat half doorzichtig is (licht om een bord) blijft zoals het is.
 func naar_voren(vloer: Array, avond_ = null) -> void:
 	super(vloer, avond_)
+	var zes := {}                                           # dat komt in een eigen vel, met zijn eigen kleuren
+	for n: String in platen.keys(): if ZES.any(func(q: String) -> bool: return n.begins_with(q)):
+		zes[n] = platen[n]
+		platen.erase(n)
 	var tel := {}
 	var data := {}
 	for n: String in platen:
@@ -161,6 +203,7 @@ func naar_voren(vloer: Array, avond_ = null) -> void:
 		var px: PackedInt32Array = data[n]
 		for i in px.size(): if px[i] >> 24 & 255 == 255: px[i] = naar.get(px[i] & 0xFFFFFF, px[i] & 0xFFFFFF) | 0xFF << 24
 		platen[n] = Art.Plaat.new(Image.create_from_data(platen[n].img.get_width(), platen[n].img.get_height(), false, Image.FORMAT_RGBA8, px.to_byte_array()), platen[n].dx, platen[n].dy)
+	platen.merge(zes)
 
 # ------------------------------------------------------------------ licht en schaduw
 

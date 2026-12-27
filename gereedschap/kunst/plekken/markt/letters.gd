@@ -14,7 +14,7 @@ static var _punten := {}
 static func ruw(naam: String) -> PackedVector2Array:
 	if _punten.has(naam): return _punten[naam]
 	var pad := ProjectSettings.globalize_path("res://").path_join("../../spel/kern/letters.json")
-	var tekst: String = JSON.parse_string(FileAccess.get_file_as_string(pad))["letters"].get(naam, HAND[naam])
+	var tekst: String = JSON.parse_string(FileAccess.get_file_as_string(pad))["letters"].get(naam, HAND.get(naam, ""))
 	var uit := PackedVector2Array()
 	for stuk in tekst.get_slice("/", 0).split("|", false):
 		var p := PackedVector2Array()

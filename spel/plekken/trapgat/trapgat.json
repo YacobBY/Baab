@@ -1,0 +1,23 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_trapgat_plek.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. Alles hangt recht. zomer (sajf, en in 35 dajf) alleen onderin; raam (matar), luik (qitt) en trommel (tabl) alleen halverwege; sabir (saabir) is er na Torentrap.sabirbord(r). Is een bord wakker, zet er dan zomerbord#licht, raambord#licht, luikbord#licht of trommelbord#licht bij.",
+ "borden": {
+  "zomer": {"midden": [45, 117.5], "breed": 62, "hoog": 26, "helling": 0, "heel": true},
+  "raam": {"midden": [219, 109.5], "breed": 66, "hoog": 32, "helling": 0, "heel": true},
+  "luik": {"midden": [43, 161.5], "breed": 42, "hoog": 30, "helling": 0, "heel": true},
+  "trommel": {"midden": [137, 250.5], "breed": 40, "hoog": 24, "helling": 0, "heel": true},
+  "sabir": {"midden": [153, 196], "breed": 48, "hoog": 25, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt de letter precies over Sabir (Saad) en over de trommel met zijn stok (de dikke Taa). Komt uit `rollen` in beeld/dieren/slak.json en trommel.json. letter = hier zweeft hij daarna (het midden). hoog = hoe groot hij is, in eenheden.",
+ "slak": {"hoog": 58, "letter": [135, 134], "vak": [92.4, 150.4, 49.4, 32.1]},
+ "trommel": {"hoog": 70, "letter": [135, 140], "vak": [113.3, 180.9, 49.0, 46.7]},
+ "vel_uitleg": "Hier landt een druppel op de trommel, en hier op het glas.",
+ "vel": [149, 208],
+ "glasrand": [165, 148],
+ "zomerplekje_uitleg": "Hier landt in de laatste nacht het lichtje dat van de zomer een gast maakt: boven de eerste letter van het zomerbord. Komt uit Opschrift.lichtjes(0) van dajf.",
+ "mand_uitleg": "De mand van de wachter komt achter het raam langs: r.mand_voorbij(\"raam\", {...}). De lijst en het glas liggen ervoor.",
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"gat": [135, 1.7, 0, 0], "slak": [122, 2.0, 72, 87], "zomer": [67.5, 1.9, 104, 121], "zomerbord": [67.5, 2.0, 22, 36], "daad": [75, 1.7, 0, 24], "raam": [202.5, 1.8, 90, 110], "raambord": [202.5, 2.0, 14, 28], "trommel": [137, 2.0, 127, 142], "luik": [67.5, 1.9, 105, 122]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in het donkere gat.",
+ "zwaai": 84
+}

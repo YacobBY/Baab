@@ -1,0 +1,35 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_bakker.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. Alles hangt recht: helling 0. heel: ook de bovenste rij van een krul staat er helemaal op (ui/opschrift.gd). bakker = het bord op de toonbank (hibr, choebz): zet eerst bakkerbord neer. haak = hetzelfde bord boven de deur (haakbord). vlaggetje = de vlag in het brood (chajr): eerst brood#vlag. Is het bord wakker, zet er dan bakkerbord#licht bij; Bakkersluik.hang_op() doet dat aan de haak vanzelf.",
+ "borden": {
+  "bakker": {"midden": [110, 191], "breed": 46, "hoog": 34, "helling": 0, "heel": true},
+  "haak": {"midden": [39, 128], "breed": 46, "hoog": 34, "helling": 0, "heel": true},
+  "vlaggetje": {"midden": [110, 173.5], "breed": 44, "hoog": 31, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt Chaa precies over de slapende bakker (staplek bakker_slaapt, plaat bakker@slaap); het lichtje komt waar het bolletje deeg ligt (lichtje). letter = hier zweeft hij daarna (het midden). hoog = hoe groot, in eenheden.",
+ "gans": {"hoog": 36, "letter": [166, 160], "vak": [142.9, 143.5, 43.9, 63.8], "lichtje": [167, 147]},
+ "torenlichtje_uitleg": "Daar vandaan komt het lichtje van Zaaj (torenlichtje), en hier blijft het hangen: boven de laatste letter van het bord op de toonbank (zweeft).",
+ "torenlichtje": [244, 118],
+ "zweeft": [95, 163],
+ "daklijn_uitleg": "Voor dageraad.gd: van kolom, tot kolom, en op welke rij het huis (of de zee) daar begint. Daarboven tekent hij zelf de lucht. zon = [x, y vlak onder zee, y als het dag is].",
+ "daklijn": [[0, 148, 66], [148, 176, 51], [176, 214, 66], [214, 270, 150]],
+ "zon": [224, 160, 104],
+ "licht_uitleg": "Voor dageraad.gd: waar licht vandaan komt, [x, y, straal, hoe sterk]. kier = zolang het luik dicht is, luik = als het open staat, deur = als die open staat. opening en gang: daar is het altijd licht. streep = [midden, bovenkant, halve breedte, hoe lang].",
+ "licht": {
+  "kier": [[142, 158, 26, 0.7]],
+  "luik": [[142, 176, 96, 1.0], [142, 246, 90, 0.75]],
+  "deur": [[44, 214, 66, 1.0], [48, 280, 52, 0.8]],
+  "opening": [82, 126, 202, 206],
+  "gang": [11, 156, 67, 258],
+  "streep": [142, 206, 57, 96]
+ },
+ "valt_uitleg": "Stappen voor await r.toon(ding, ...); bakker.gd doet het hele stukje. bolletje: het rolt over de plank en valt op de kop van de bakker (lichtje). neer: iets wordt neergezet.",
+ "valt": {
+  "bolletje": [{"beeld": "bolletje#rol3", "schuif": [-6, 0], "ms": 120}, {"beeld": "bolletje#rol2", "schuif": [-6, 0], "ms": 110}, {"beeld": "bolletje#rol1", "schuif": [-7, 0], "ms": 100}, {"beeld": "bolletje", "schuif": [-6, 1], "ms": 90}, {"beeld": "bolletje#rol3", "schuif": [0, 5], "ms": 80}, {"beeld": "bolletje#rol2", "schuif": [0, 12], "ms": 90}, {"beeld": "bolletje#op_haar_kop", "schuif": [25, -18], "ms": 1}],
+  "neer": [{"hop": 6}]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"luik": [142, 1.5, 46, 70], "bakkerbord": [110, 2.0, 80, 85], "brood": [110, 2.0, 70, 76], "gans": [166, 2.0, 68, 74], "haak": [67.5, 2.0, 22, 27], "deur": [67.5, 2.0, 101, 106]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven het dak.",
+ "zwaai": 40
+}

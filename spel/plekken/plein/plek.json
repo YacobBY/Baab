@@ -7,7 +7,7 @@
  "oorsprong":[113,157],
  "geluid":"plein",
  "vloer":[[10,6],[15,3],[77,3],[131,57],[68,120],[10,62]],
- "staan":{"speler":[62,37,3],"maatje":[48,51,0],"kade":[73,8,1],"deur":[26,45,2],"nest":[46,38,2],"fontein":[40,25,0],"nabil_deur":[26,48,2],"nabil_opzij":[24,14,3],"baba_deur":[10,47,0],"baba_binnen":[6,45,0,2],"stip_deur":[16,12,3],"stip_nest":[16,12,2],"stip_werkplaats":[16,12,3],"stip_fontein":[31,19,0],"stip_kade":[66,6,1],"stip_bankje":[28,68,0,2]},
+ "staan":{"speler":[62,37,3],"maatje":[48,51,0],"kade":[73,8,1],"deur":[26,45,2],"nest":[46,38,2],"fontein":[40,25,0],"nabil_deur":[26,48,2],"nabil_opzij":[24,14,3],"baba_deur":[10,47,0],"baba_binnen":[6,45,0,2],"stip_deur":[16,12,3],"stip_nest":[16,12,2],"stip_werkplaats":[16,12,3],"stip_fontein":[31,19,0],"stip_kade":[66,6,1],"stip_bankje":[28,68,0,2],"baba6":[56.0,34.0,0,8],"speler6":[45.75,53.25,3],"maatje6":[35.25,60.75,0],"stip_fontein6":[35.25,60.75,0]},
  "uitgangen":[
   {"id":"kade","naar":"kade","vlak":[230,162,40,60],"loop":[79,14],"richting":"achter"},
   {"id":"werkplaats","naar":"werkplaats","vlak":[12,166,40,46],"loop":[29,57],"richting":"achter"}
@@ -26,6 +26,14 @@
   {"id":"bakkerbord","plaat":"bakkerbord","x":-4.0,"z":-30.0,"y":0,"d":0,"ver":true,"beeld":["bakkerbord"],"ms":200,"lus":false},
   {"id":"fontein","plaat":"fontein#0","x":61.0,"z":22.0,"y":0,"d":0,"ver":false,"beeld":["fontein#0","fontein#1","fontein#2","fontein#3"],"ms":150,"lus":true},
   {"id":"fonteinbord","plaat":"fonteinbord","x":72.0,"z":16.0,"y":0,"d":32,"ver":false,"beeld":["fonteinbord"],"ms":200,"lus":false},
+  {"id":"streep6","plaat":"kurk6#weg","x":36.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["kurk6#weg"],"ms":200,"lus":false},
+  {"id":"ketel6","plaat":"kurk6#weg","x":53.75,"z":45.25,"y":0,"d":0,"ver":false,"beeld":["kurk6#weg"],"ms":200,"lus":false},
+  {"id":"kurk6","plaat":"kurk6#weg","x":39.0,"z":0.0,"y":0,"d":90,"ver":false,"beeld":["kurk6#weg"],"ms":200,"lus":false},
+  {"id":"chaira6","plaat":"kurk6#weg","x":25.25,"z":-9.25,"y":0,"d":0,"ver":true,"beeld":["kurk6#weg"],"ms":200,"lus":false},
+  {"id":"poot6_raam","plaat":"kurk6#weg","x":-11.25,"z":0.25,"y":0,"d":0,"ver":true,"beeld":["kurk6#weg"],"ms":200,"lus":false},
+  {"id":"poot6_luik","plaat":"kurk6#weg","x":19.25,"z":-13.25,"y":0,"d":0,"ver":true,"beeld":["kurk6#weg"],"ms":200,"lus":false},
+  {"id":"poot6_deur","plaat":"kurk6#weg","x":-1.5,"z":38.5,"y":0,"d":0,"ver":true,"beeld":["kurk6#weg"],"ms":200,"lus":false},
+  {"id":"poot6_dak","plaat":"kurk6#weg","x":2.75,"z":-52.75,"y":0,"d":0,"ver":true,"beeld":["kurk6#weg"],"ms":200,"lus":false},
   {"id":"bankje","plaat":"bankje#0","x":28.0,"z":64.0,"y":0,"d":0,"ver":false,"beeld":["bankje#0"],"ms":120,"lus":false},
   {"id":"vast_5","plaat":"bloempol_plein","x":48.0,"z":3.0,"y":0,"d":0,"ver":false,"beeld":["bloempol_plein"],"ms":0,"lus":false}
  ],
@@ -47,6 +55,7 @@
   {"id":"bij_bakker","x":36,"z":10,"y":0,"achter":""},
   {"id":"bij_poort","x":80,"z":20,"y":0,"achter":""}
  ],
- "bij":{"nabil_deur":[46,38],"nabil_opzij":[31,45],"baba_deur":[31,45]},
- "eigen_zit":["deur","nest","fontein","nabil_deur","nabil_opzij","baba_deur","baba_binnen","stip_deur","stip_nest","stip_fontein","stip_kade","stip_werkplaats","stip_bankje"]
+ "bij":{"nabil_deur":[46,38],"nabil_opzij":[31,45],"baba_deur":[31,45],"baba6":[45.75,53.25]},
+ "eigen_zit":["deur","nest","fontein","nabil_deur","nabil_opzij","baba_deur","baba_binnen","stip_deur","stip_nest","stip_fontein","stip_kade","stip_werkplaats","stip_bankje","baba6","speler6","maatje6","stip_fontein6"],
+ "avond":{"tint":[0.62,0.6,0.84],"lichtjes":[[83,142,34,"#ffc46e"],[183,170,40,"#ffc46e"]]}
 }

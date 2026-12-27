@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends "res://plekken/strandpoort/rijen.gd"
+## De kleuren van de brug in de vroege ochtend, naast die van de strandpoort: elke rij loopt in tien trappen van het eerste zonlicht naar diepe schaduw. Het licht kiest de trap.
+const BERG: Array = [Color("#F6F0D4"), Color("#DDE3C2"), Color("#C0D2B4"), Color("#A3BFAC"), Color("#8AABA7"), Color("#7596A1"), Color("#648199"), Color("#566D8B"), Color("#4A5B7A"), Color("#404B67")]      ## gras op een berg waar nog nevel voor hangt
+const ROTS: Array = [Color("#FFF1DC"), Color("#F5DEC9"), Color("#E4C7BA"), Color("#CDAFAE"), Color("#B399A4"), Color("#98849A"), Color("#7E708D"), Color("#665E7D"), Color("#524E6B"), Color("#424058")]
+const WEI: Array = [Color("#F3F5BE"), Color("#DDEAA2"), Color("#C2DB90"), Color("#A4C985"), Color("#87B47F"), Color("#6D9D79"), Color("#598675"), Color("#4A706E"), Color("#3F5C65"), Color("#374B59")]
+const KLOOF: Array = [Color("#D9F0EC"), Color("#A9DADA"), Color("#7CBEC8"), Color("#5AA0B4"), Color("#45849F"), Color("#386B88"), Color("#305672"), Color("#29455E"), Color("#23374C"), Color("#1D2A3C")]      ## diep water
+const PLANK: Array = [Color("#FFF0CE"), Color("#F7DBAC"), Color("#E8C08C"), Color("#D3A272"), Color("#B8845E"), Color("#996A52"), Color("#7B544A"), Color("#604144"), Color("#49333D"), Color("#372834")]
+const KETTING: Array = [Color("#E9E6F0"), Color("#C6C2D6"), Color("#A29EBA"), Color("#827E9E"), Color("#676484"), Color("#524F6D"), Color("#413F59"), Color("#343248"), Color("#292839"), Color("#20202E")]
+const BRONS: Array = [Color("#F7D6A4"), Color("#E9B47C"), Color("#D99A63"), Color("#B67248"), Color("#93553A"), Color("#7E4731"), Color("#6B3A28"), Color("#532C21"), Color("#3B2019"), Color("#2A1613")]      ## de bel: hetzelfde roodbruin als LuidBeeld.BRONS (ui/luidbeeld.gd), want het is dezelfde bel, en een gouden letter erop blijft te zien
+const HOOP: Array = [Color("#FFF5D8"), Color("#F8E5BB"), Color("#EED49F"), Color("#E0BF85"), Color("#CBA466"), Color("#AD8758"), Color("#8E6B50"), Color("#6F524B"), Color("#543F45"), Color("#3F303B")]      ## het zand dat de mol omhoog gooit: dezelfde kleur als onder Rana en de mol (kern/dieren/rana@hoopje.gd)
+const VLECHT: Array = [Color("#F3D3A0"), Color("#DDB57E"), Color("#C99D67"), Color("#B58552"), Color("#9A6D45"), Color("#7F583C"), Color("#694836"), Color("#533932"), Color("#402C2C"), Color("#302226")]      ## het riet van de broodmand, zoals die van kern/dieren/rana@broodmand.gd

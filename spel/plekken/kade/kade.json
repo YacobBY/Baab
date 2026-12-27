@@ -27,5 +27,63 @@
  "zoom_uitleg": "[x, vergroting, op]: x komt in het midden, vanaf de bovenrand gerekend. op = op een tablet schuiven er boven zoveel kunstpixels uit beeld. zee_2 = de blik op zee als de tas twee rijen heeft (vanaf verhaal 2): dan staat alles op een tablet al hoger.",
  "zoom": {"zee": [185.5, 2.0, 22], "zee_2": [185.5, 2.0, 12], "bord": [72, 2.0], "kruk": [67.5, 2.0, 40]},
  "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht. Vlak boven de dieren, waar ze anders staan, liggen de bootjes en de borden.",
- "zwaai": 11
+ "zwaai": 11,
+ "nacht5_uitleg": "De nacht van verhaal 5 (kadenacht5.gd). Kadenacht5.zet legt dit over de rest heen, in een kopie: in verhaal 1 tot en met 4 kent niemand het. borden: vlag (chajr) in het grootste brood, blad (findjaan) van Baba, pakje (hadieja). boot: vier plekken, van rechts naar links dhaal chaa djiem faa (zo staat Chaa nooit voor Dhaal, ook niet als er een ontbreekt); ver = hun lantaarn op zee; thuis = de zestien die er al liggen. stad = waar een letter op de muur aangaat als zijn bootje thuis is. lucht = [x, y, breed, hoog]: hier schrijft het kind in de lucht. broden, strooien_erbij en luiden zijn van het strooien en het luiden (docs/BOUW.md). voor_wie = het midden van de drie lantaarns. zeedeur en ramen: de deur aan het eind, en de vijf ramen van de toren, van boven naar beneden.",
+ "nacht5": {
+  "lucht_lijn": true,
+  "lucht": [56, 0, 214, 100],
+  "borden": {
+   "vlag": {"midden": [170, 172], "breed": 38, "hoog": 24, "helling": 0, "heel": true},
+   "blad": {"midden": [205, 242], "breed": 50, "hoog": 20, "helling": 0, "heel": true},
+   "pakje": {"midden": [214, 245], "breed": 44, "hoog": 22, "helling": 0, "heel": true}
+  },
+  "boot": {
+   "maat": 0.5,
+   "wacht": [[252, 106], [228, 103], [204, 106], [180, 103]],
+   "lig": [[256, 176], [237, 170], [218, 164], [199, 158]],
+   "vaart": [
+    [[252, 106], [262, 124], [262, 150], [256, 176]],
+    [[228, 103], [240, 118], [246, 142], [237, 170]],
+    [[204, 106], [212, 120], [224, 140], [218, 164]],
+    [[180, 103], [186, 118], [200, 136], [199, 158]]
+   ],
+   "ver": {"chaa": [246, 92], "djiem": [221, 94], "dhaal": [197, 91], "faa": [170, 93]},
+   "thuis": [[176, 146], [182, 143], [188, 147], [194, 144], [200, 148], [206, 145], [212, 149], [218, 146], [224, 150], [230, 147], [236, 151], [242, 148], [248, 152], [254, 149], [260, 153], [266, 150]]
+  },
+  "stad": {"dhaal": [[114, 74], [46, 131]], "chaa": [[100, 81], [33, 137]], "djiem": [[86, 88], [20, 144]], "faa": [[72, 95], [7, 150]]},
+  "broden": [[232, 226, 20], [212, 220, 20], [160, 206, 20], [148, 212, 18]],
+  "strooien_erbij": true,
+  "luiden": {"bellen": [{"top": [255, 112], "hoog": 14, "touw": [250, 132, 214], "letter": "djiem"}], "duiven": [120, 40, 140, 60], "berg": [262, 74], "luiken": [[187, 133], [200, 129], [213, 126], [226, 121], [239, 115]], "straten": [[0, 1, 2, 3, 4]]},
+  "voor_wie": {"rana": [178, 238], "nabil": [28, 224], "toren": [27, 95]},
+  "ramen": [[27, 53], [27, 64], [27, 75], [27, 85], [27, 95]],
+  "zeedeur": [148, 126],
+  "zoom": {"stad": [67.5, 2.0, 100, 110], "blad": [202.5, 2.0, 130, 140], "vlag": [170, 2.0, 96, 104], "pakje": [202.5, 2.0, 130, 140], "toren": [67.5, 2.0, 10, 0], "zeedeur": [140, 2.0, 40, 40], "tafel": [190, 1.5, 90, 80]}
+ },
+ "nacht6_uitleg": "De nacht van verhaal 6 (kadenacht6.gd), net zo. borden: plank (marhaban, van het kind) boven de ingang van de haven, lijst (djaa'a) van Nabil. boot: van rechts naar links qaaf ajn ghajn haa_dik; thuis = de twintig die er al liggen. stad = waar een letter op de muur aangaat.",
+ "nacht6": {
+  "lucht_lijn": true,
+  "lucht": [56, 0, 214, 100],
+  "borden": {
+   "plank": {"midden": [208, 60], "breed": 84, "hoog": 32, "helling": 0, "heel": true},
+   "lijst": {"midden": [95, 217], "breed": 48, "hoog": 28, "helling": 0, "heel": true}
+  },
+  "boot": {
+   "maat": 0.5,
+   "wacht": [[250, 122], [228, 119], [206, 122], [184, 119]],
+   "lig": [[256, 176], [237, 170], [218, 164], [199, 158]],
+   "vaart": [
+    [[250, 122], [260, 134], [262, 154], [256, 176]],
+    [[228, 119], [240, 130], [246, 148], [237, 170]],
+    [[206, 122], [214, 132], [224, 146], [218, 164]],
+    [[184, 119], [190, 128], [200, 140], [199, 158]]
+   ],
+   "ver": {"qaaf": [244, 95], "ajn": [221, 98], "ghajn": [199, 94], "haa_dik": [174, 97]},
+   "thuis": [[176, 143], [180, 147], [185, 142], [189, 146], [194, 143], [198, 148], [203, 144], [207, 147], [212, 143], [216, 149], [221, 145], [225, 148], [230, 144], [234, 150], [239, 146], [243, 149], [248, 145], [253, 151], [259, 147], [265, 150]]
+  },
+  "stad": {"qaaf": [[114, 74], [46, 131]], "ajn": [[100, 81], [33, 137]], "ghajn": [[86, 88], [20, 144]], "haa_dik": [[72, 95], [7, 150]]},
+  "zoom": {"haven": [162, 1.25, -14, 8], "plank": [202.5, 2.0, 8, 0], "lijst": [95, 2.0, 120, 130], "mand": [78, 2.0, 140, 160], "toren": [67.5, 2.0, 10, 0]}
+ },
+ "nacht7_uitleg": "De laatste nacht (kadenacht7.gd). vloot = het voetpunt van elk bootje, op de waterlijn: in de volgorde van het alfabet, van rechts naar links en van ver weg naar dichtbij. zoom: muur (de lege muur), haven, toren, zomerraam (daar zitten er twee aan de thee).",
+ "nacht7": {"vloot": {"alif": [248, 112], "baa": [233, 112], "taa": [218, 112], "thaa": [203, 112], "djiem": [188, 112], "haa_dik": [255, 128], "chaa": [240, 128], "daal": [225, 128], "dhaal": [210, 128], "raa": [195, 128], "zaaj": [250, 145], "sien": [234, 145], "sjien": [218, 145], "saad": [202, 145], "daad": [255, 161], "taa_dik": [239, 161], "dhaa_dik": [223, 161], "ajn": [207, 161], "ghajn": [191, 161], "faa": [250, 178], "qaaf": [234, 178], "kaaf": [218, 178], "laam": [202, 178], "miem": [186, 178], "noen": [255, 195], "haa": [239, 195], "waaw": [223, 195], "jaa": [207, 195]},
+  "zoom": {"muur": [67.5, 2.0, 100, 110], "haven": [202.5, 2.0, 50, 46], "toren": [67.5, 2.0, -16, 0], "zomerraam": [67.5, 2.0, -16, 0], "trommel": [67.5, 2.0, 130, 140]}}
 }

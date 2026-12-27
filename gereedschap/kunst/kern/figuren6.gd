@@ -49,7 +49,7 @@ static func stoetgast(p := {}) -> Art.Plaat:
 	var h: String = ["loopA", "loopB"][k]
 	var q: Art.Plaat
 	match wie:
-		"tinus", "rem": q = load("res://kern/dier.gd").laad({"tinus": "wasbeer", "rem": "das"}[wie]).plaat(h, 0)
+		"tinus", "rem": q = load("res://kern/dier.gd").laad({"tinus": "tinus", "rem": "das"}[wie]).plaat(h, 0)
 		"giraf": q = _maak6("giraf", h)
 		"kuiken": q = _bruin(_maak("kuikentje", "kijk", 0), k)
 		_:

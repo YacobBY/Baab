@@ -38,6 +38,10 @@ var heeft_avond := false
 var dingen: Array = []           ## losse dingen voor plek.json
 var platen := {}                 ## naam -> Plaat voor dingen.png
 var later: Array = []            ## wat zo begint kwam er pas in verhaal 3 bij: dat komt in dingen3.png. Dan blijft het vel van eerder zoals het was, en zit het nieuwe in het pakket van verhaal 3
+var later4: Array = []           ## en zo voor verhaal 4: dat komt in dingen4.png
+var later5: Array = []           ## en voor verhaal 5: dingen5.png
+var later6: Array = []           ## en voor verhaal 6: dingen6.png
+var later7: Array = []           ## en voor verhaal 7: dingen7.png
 var zelf_nacht := {}             ## waar zo'n naam mee begint -> het voetpunt, in pixels: van die platen komt er ook een in de nacht, <naam>@avond. Een lamp of een raam houdt dan strakke randen. null = hij is al nachtkleurig getekend
 var lichtjes: Array = []
 var blok: Array = []             ## [x0, z0, x1, z1] waar iets staat (vanzelf, uit de onderste voxels)

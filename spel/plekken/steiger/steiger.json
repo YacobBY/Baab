@@ -1,0 +1,28 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_steiger.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [193, 51], "raam": [193, 106]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt recht: helling 0. De boot ligt in het water vier naar links en vier lager: daar zijn zeil28 en boeg28 voor. Is een bord wakker, zet er dan #licht bij (boot#water_licht, paalbord#licht, mand#licht, kist#licht).",
+ "borden": {
+  "zeil": {"midden": [130, 114], "breed": 82, "hoog": 34, "helling": 0, "heel": true},
+  "zeil28": {"midden": [126, 118], "breed": 82, "hoog": 34, "helling": 0, "heel": true},
+  "boeg": {"midden": [94, 220], "breed": 46, "hoog": 26, "helling": 0, "heel": true},
+  "boeg28": {"midden": [90, 224], "breed": 46, "hoog": 26, "helling": 0, "heel": true},
+  "paal": {"midden": [31, 178], "breed": 48, "hoog": 30, "helling": 0, "heel": true},
+  "nest": {"midden": [43, 214], "breed": 28, "hoog": 20, "helling": 0, "heel": true},
+  "kaartje": {"midden": [87, 281.5], "breed": 46, "hoog": 27, "helling": 0, "heel": true},
+  "mand": {"midden": [31, 298.5], "breed": 46, "hoog": 27, "helling": 0, "heel": true},
+  "mand28": {"midden": [239, 299.5], "breed": 46, "hoog": 27, "helling": 0, "heel": true},
+  "kist": {"midden": [158, 287], "breed": 60, "hoog": 32, "helling": 0, "heel": true},
+  "sleutel": {"midden": [241, 168], "breed": 52, "hoog": 30, "helling": 0, "heel": true},
+  "pet": {"midden": [222, 209.5], "breed": 38, "hoog": 33, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt Qaaf precies over Qamar (ooievaar@lus op staplek qamar), met de twee sterretjes op zijn lichtjes. Zet haar dan op houding lus, dan zijn de sterretjes er niet dubbel. blijft = hij blijft daar liggen, zo groot als zij: zij is Qaaf, en zo is hij ook van dichtbij (zoom qamar) in beeld. hoog = hoe groot hij is, in eenheden. r.verschijn(\"qaaf\", \"qamar\", true)",
+ "qamar": {"hoog": 60, "blijft": true, "letter": [34.2, 226.1], "vak": [9.5, 195.7, 49.4, 60.8]},
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {
+  "zeil": [130, 2.0, 44, 60], "boot": [133, 2.0, 144, 140], "paal": [67.5, 2.0, 100, 100], "honing": [95, 2.0, 190, 180], "mand": [67.5, 2.0, 200, 200], "lijst": [202.5, 2.0, 180, 170], "qamar": [67.5, 2.0, 138, 146], "qamar_paal": [67.5, 2.0, 44, 56],
+  "zeil28": [126, 2.0, 48, 64], "boot28": [110, 2.0, 148, 144], "kist": [158, 2.0, 184, 176], "sleutel": [202.5, 2.0, 66, 70], "pet": [202.5, 2.0, 138, 145], "mand28": [202.5, 2.0, 200, 200], "nest": [67.5, 2.0, 150, 140]
+ },
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven het zeil.",
+ "zwaai": 52
+}

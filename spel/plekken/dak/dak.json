@@ -7,6 +7,8 @@
   "roepbord": {"midden": [236, 229], "breed": 48, "hoog": 25, "helling": 0},
   "leitje": {"midden": [196.5, 248.5], "breed": 20, "hoog": 18, "helling": 0}
  },
+ "borden_4": {"hier": {"midden": [61, 212], "breed": 38, "hoog": 30, "helling": 0, "heel": true}},
+ "borden_4_uitleg": "De nacht van verhaal 4 (daknacht4.gd zet het bij `borden`): borden.hier is het grote bord dat het kind zelf schildert (hoenaa), aan de hut van Rana. Het ding hierbord is er pas als het verhaal het zegt; hierglans#rood, #geel of #blauw is zijn schijnsel.",
  "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over het nest, met zijn puntje op het ei.",
  "nest": {"hoog": 58, "letter": [150, 206], "vak": [81, 194, 46, 56]},
  "boot_uitleg": "Zoals in kade.json, maar ver weg: maat = zo klein is alles, ook het zeil. wacht = de voetpunten op zee (overdag de eerste twee, 's nachts alle vier, met lading nacht), vaart = de weg naar de haven, lig = daar liggen ze, achter de huizen, en zie je alleen hun zeil nog, met de hele letter: ook het puntje van Baa. Alles achter de stad: z_index 2 tot 5. Van rechts naar links zijn het de plekken 0, 2, 3 en 1, op zee en in de haven: let op welk woord de zeilen samen zijn, en zet nooit Raa met Baa erachter. ver = hier dobbert in de nacht de lantaarn van elk bootje dat de haven niet ziet, tegen de einder: zo eindigt hoofdstukje 4, en zo begint 5.",
@@ -23,8 +25,9 @@
    [[124, 195], [127, 202], [131, 208], [132, 213]],
    [[90, 195], [84, 201], [79, 209], [78, 216]]
   ],
-  "ver": {"noen": [176, 193], "baa": [137, 191], "raa": [84, 192], "alif": [47, 194], "miem": [176, 193], "laam": [137, 191], "sien": [84, 192], "kaaf": [47, 194]},
-  "thuis": [[192, 197], [184, 198], [169, 196], [148, 198], [143, 200], [68, 201], [62, 199], [40, 200]]
+  "ver": {"noen": [176, 193], "baa": [137, 191], "raa": [84, 192], "alif": [47, 194], "miem": [176, 193], "laam": [137, 191], "sien": [84, 192], "kaaf": [47, 194], "sjien": [176, 193], "zaaj": [137, 191], "thaa": [84, 192], "haa": [47, 194]},
+  "thuis": [[192, 197], [184, 198], [169, 196], [148, 198], [143, 200], [68, 201], [62, 199], [40, 200]],
+  "thuis_4": [[192, 197], [184, 198], [176, 197], [169, 196], [148, 198], [143, 200], [116, 199], [100, 200], [68, 201], [62, 199], [44, 201], [38, 199]]
  },
  "punt_uitleg": "De punten voor een los stukje van iemand (Kijkgat): [x, y, laag, kant]. laag = de rij waarop hij meetelt voor wat er voor hem staat en wat erachter (anders is dat y); kant -1 = gespiegeld.",
  "rand_uitleg": "Het vrije stuk muurtje. hoofd = daar komt Nabil erbovenuit: het midden van zijn kop, op de bovenkant van het muurtje, voor de stad en achter het muurtje. slurf = daar komt zijn slurf eroverheen, en hij buigt naar het midden: aan de andere kant staat de toeter. vrij = [van x, tot x]: daar staat niets voor.",
@@ -45,10 +48,14 @@
   "kaaf": [[208, 195], [179, 206], [167, 206], [4, 209]],
   "laam": [[262, 184], [241, 195], [149, 208], [64, 212]],
   "miem": [[266, 194], [229, 196], [199, 205], [51, 210]],
-  "sien": [[247, 185], [190, 214], [150, 222], [38, 212]]
+  "sien": [[247, 185], [190, 214], [150, 222], [38, 212]],
+  "sjien": [[266, 194], [229, 196], [199, 205], [51, 210]],
+  "zaaj": [[247, 185], [190, 214], [150, 222], [38, 212]],
+  "thaa": [[262, 184], [241, 195], [149, 208], [64, 212]],
+  "haa": [[208, 195], [179, 206], [167, 206], [4, 209]]
  },
  "raampjes_uitleg": "Verhaal 3: de letters van eerder branden dan als gewone raampjes, en kaaf laam miem sien staan er als letter, elk op vier van dezelfde huizen (Stadslichtjes.raampjes). Er staat dus nooit een oude letter naast een nieuwe.",
  "raampjes": [[254, 194], [234, 186], [219, 187], [167, 216], [150, 238], [135, 216], [135, 206], [77, 208]],
  "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld. Hier staat alles laag, dus dat moet ook op een telefoon.",
- "zoom": {"hut": [43, 2.0, 168, 170], "toren": [43, 2.0, 96, 96], "roepbord": [203, 2.0, 160, 140], "toeter": [203, 2.0, 164, 146], "luik": [196, 2.0, 180, 146], "zee": [107, 2.0, 112, 100], "thee": [112, 2.0, 176, 176], "rand": [150, 2.0, 150, 128]}
+ "zoom": {"hut": [43, 2.0, 168, 170], "toren": [43, 2.0, 96, 96], "toren_4": [43, 1.75, 130, 142], "roepbord": [203, 2.0, 160, 140], "toeter": [203, 2.0, 164, 146], "luik": [196, 2.0, 180, 146], "zee": [107, 2.0, 112, 100], "thee": [112, 2.0, 176, 176], "rand": [150, 2.0, 150, 128], "toren_slaap": [43, 1.6, 155, 165], "bakker": [150, 2.0, 150, 142], "hier": [67.5, 2.0, 150, 132], "bedden": [106, 2.0, 172, 160]}
 }

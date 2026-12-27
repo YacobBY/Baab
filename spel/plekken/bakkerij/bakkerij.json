@@ -1,0 +1,24 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_bakkerij.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. Alles hangt recht: helling 0. heel: ook de bovenste rij van een krul staat er helemaal op. raam = het bord boven het raam (ladhiedh), kist = het halve bord van Nabil (fie, fiel), vlag = het vlaggetje in het brood (chajr, chajra). Is het bord wakker, zet er dan raambord#licht, kistbord#licht of vlagbrood#licht bij.",
+ "borden": {
+  "raam": {"midden": [152, 103], "breed": 72, "hoog": 22, "helling": 0, "heel": true},
+  "kist": {"midden": [231, 289], "breed": 42, "hoog": 24, "helling": 0, "heel": true},
+  "vlag": {"midden": [162, 184], "breed": 38, "hoog": 24, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt Faa met zijn lichtje precies over de kop, de slurf en de pet van Nabil in de kist. letter = hier zweeft hij daarna (het midden). hoog = hoe groot hij is, in eenheden. Haal de pet weg (r.beeld(\"pet\", \"niets\")) voor de letter er is: anders heeft hij twee lichtjes.",
+ "slurf": {"hoog": 44, "letter": [214, 180], "vak": [191.8, 202.9, 67.7, 62.7]},
+ "taa_uitleg": "Hier staat Taa als hij uit je boekje stapt, op de tafel naast het sliertje deeg, en hier rolt hij zich op en slaapt hij. rolbrood = het midden van het ronde broodje.",
+ "taa": {"hoog": 42, "letter": [126, 236]},
+ "rolbrood": [166, 243],
+ "broden_uitleg": "[x, y, hoog]: midden onder van elk letterbrood op de plank voor het raam, van rechts naar links, zoals je leest. r.zet_broden() zet ze neer, met een rond broodje ertussen.",
+ "broden": [[206, 150, 22], [170, 150, 22], [134, 150, 22], [98, 150, 22]],
+ "vuur_uitleg": "Het midden van het vuur: vanaf daar valt het licht als het donker is (ovenlicht.gd).",
+ "vuur": [37, 194],
+ "pet_uitleg": "Zo zweeft de pet boven de kop van Nabil, en dit is zijn plek in de wereld: het voetpunt van het ding `pet`.",
+ "pet": [246, 218],
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"raam": [152, 1.6, 40, 40], "oven": [67.5, 2.0, 108, 125], "tafel": [135, 2.0, 140, 150], "bakplaat": [138, 2.0, 138, 165], "vlag": [160, 2.0, 120, 125], "kist": [202.5, 2.0, 190, 180], "slurf": [202.5, 2.0, 110, 128], "taa": [138, 2.0, 160, 165]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: onder de balk, boven het bord.",
+ "zwaai": 66
+}

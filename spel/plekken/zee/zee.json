@@ -1,0 +1,42 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_zee.gd vergelijkt ze met het beeld.",
+ "zitten_uitleg": "Jij en Stip blijven in de boot zitten waar jullie zitten, waar het kind ook op tikt (schermen/wereld/wereld.gd, _zit_vast).",
+ "zitten": true,
+ "toren": {"top": [234, 104], "raam": [234, 142], "deur": [234, 200]},
+ "borden_uitleg": "midden, breed en hoog van het lege vlak. Alles hangt recht: helling 0. zeil = nahnoe hoenaa, touw = ma'a, oog = 'ajn, het woord ajn_oog (het bord van licht op het water), rots = ghajm en ghanam, vlag = samaa', nest = 'oessj (het kaartje van Qamar), deur = boerdj, en dat blijft dof. Is een bord wakker, zet er dan touw#slap_licht, oogbord#licht, rotsbord#licht of nestkaart#licht bij.",
+ "borden": {
+  "zeil": {"midden": [84, 158], "breed": 82, "hoog": 34, "helling": 0, "heel": true},
+  "vlag": {"midden": [114, 122], "breed": 50, "hoog": 22, "helling": 0, "heel": true},
+  "touw": {"midden": [128, 279], "breed": 32, "hoog": 30, "helling": 0, "heel": true},
+  "oog": {"midden": [208, 194], "breed": 48, "hoog": 30, "helling": 0, "heel": true},
+  "rots": {"midden": [171, 175], "breed": 46, "hoog": 32, "helling": 0, "heel": true},
+  "nest": {"midden": [128, 264], "breed": 42, "hoog": 30, "helling": 0, "heel": true},
+  "deur": {"midden": [234, 168], "breed": 34, "hoog": 20, "helling": 0, "heel": true, "wek": true}
+ },
+ "boot_uitleg": "De twee bootjes met een lantaarn in de mist (Zee.mistboot), zoals in kade.json. Ze komen nergens aan: lig is dezelfde plaats. Ze liggen hoog, want lager zit de walvis ervoor, en in de mist zie je toch niet waar de zee ophoudt.",
+ "boot": {
+  "maat": 0.8,
+  "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24,
+  "doek": [0, -16],
+  "deint": [0, -1, -1, 0], "ms": 500,
+  "wacht": [[184, 204], [240, 190]],
+  "lig": [[184, 204], [240, 190]],
+  "vaart": [[[184, 204], [184, 204]], [[240, 190], [240, 190]]]
+ },
+ "walvis_uitleg": "vak = [x, y, breed, hoog]: hier ligt Ajn precies over de walvis (plaat walvis op staplek walvis, met zijn kop omhoog): zijn oog en de lijn van zijn mond. letter = daar blijft hij (het midden): op zijn plek. hoog = hoe groot hij is, in eenheden. r.verschijn(\"ajn\", \"walvis\", true, true), en zet hem dan op houding letter: anders kijken er drie ogen.",
+ "walvis": {"hoog": 72, "letter": [225, 262.7], "vak": [196.6, 223.8, 57.0, 77.9]},
+ "meeuw_uitleg": "Hier hangt de meeuw in de lucht: achter de vlag, zoals je leest. mast = zo zit ze op de masttop.",
+ "meeuw": {"mast": [84, 111], "lucht": [60, 124]},
+ "lantaarn_uitleg": "Waar de lantaarn van zo'n bootje hangt, vanaf zijn voetpunt en nog maal `maat`.",
+ "lantaarn": [17, -29],
+ "boeg": [151, 250],
+ "druppels": [[122, 284], [150, 284], [200, 292]],
+ "sleep_uitleg": "Voor de sleep (kern/regie/sleep.gd): vanaf rij `water` tekent dat spelletje alles zelf. weg = de dingen die er dan even niet zijn. Er zijn drie soorten water: open zee, in de wolken, en bij de rots. Daar staan de rots en de toren boven die rij.",
+ "sleep": {"water": 190, "weg": ["boot", "binnen", "mast", "zeil", "vlag", "meeuw", "touw", "oogbord", "nestkaart"], "kleuren": {"ver": "#70C3D7", "midden": "#54ACCB", "dichtbij": "#4195BB", "schuim": "#F6FFFC", "donker": "#2F6B92"}},
+ "sleep_wolken": {"water": 190, "weg": ["boot", "binnen", "mast", "zeil", "vlag", "meeuw", "touw", "oogbord", "nestkaart"], "kleuren": {"ver": "#D3DCE2", "midden": "#C3CFD8", "dichtbij": "#A9BAC8", "schuim": "#F4F7F8", "donker": "#8397A8"}},
+ "sleep_rots": {"water": 238, "weg": ["boot", "binnen", "mast", "zeil", "vlag", "meeuw", "touw", "oogbord", "nestkaart"], "kleuren": {"ver": "#54ACCB", "midden": "#4AA0C4", "dichtbij": "#4195BB", "schuim": "#F6FFFC", "donker": "#2F6B92"}},
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld (op een tablet komt daar bij wat er al boven uit beeld is). Stip staat er helemaal op, of helemaal niet.",
+ "zoom": {"zee": [150, 1.0, 0, 0], "vlag": [110, 2.0, 4, 34], "zeil": [84, 2.0, 50, 80], "bord": [182, 2.0, 66, 96], "schapen": [182, 2.0, 110, 140], "toren": [180, 1.5, 22, 80], "nest": [202.5, 2.0, 10, 30], "raam": [202.5, 2.0, 36, 60], "deur": [202.5, 2.0, 74, 104], "trap": [202.5, 2.0, 130, 150], "oog": [202.5, 2.0, 142, 168], "oogbord": [202.5, 2.0, 84, 112], "touw": [150, 2.0, 138, 164], "nestkaart": [120, 1.5, 108, 164], "boot": [90, 1.5, 160, 214]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht.",
+ "zwaai": 40
+}

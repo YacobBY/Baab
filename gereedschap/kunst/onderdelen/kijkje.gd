@@ -29,7 +29,7 @@ func _initialize() -> void:
 	for i in 5: await process_frame
 	var borden: Dictionary = load("res://kern/platen.gd").punten("plein")["borden"]
 	await h.ga("wereld", {"plek": "plein", "speler": "", "maatje": "", "leven": false, "dicht": ["kade", "werkplaats"], "dieren": [{"id": "nabil", "plaat": "nabil@kaal", "staplek": "nabil_deur", "houding": "leest"}]}, func(w: Control) -> void:
-		for q: Array in [["deur", "naab"], ["raam", "naafidha"], ["bakker", "choebz"], ["fontein", "maa'"]]:
+		for q: Array in [["deur", "naab"], ["raam", "naafidha"], ["bakker", "choebz"], ["fontein", "maa_hamza"]]:
 			var o: Node2D = load("res://ui/opschrift.gd").maak(q[1], borden[q[0]])
 			w.toneel().add_child(o)
 			if q[0] == "deur": o.wakker(true)

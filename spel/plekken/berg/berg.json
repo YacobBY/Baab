@@ -1,0 +1,20 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_berg.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. bel = het bord aan de balk (djaras). Is het wakker, zet er dan belbord#licht bij.",
+ "borden": {
+  "bel": {"midden": [51, 130], "breed": 62, "hoog": 28, "helling": 0, "heel": true}
+ },
+ "luiden_uitleg": "Voor het luiden (kern/regie/luiden.gd). bellen: top = waar de bel aan de balk hangt, touw = [x, van, tot], en het eind hangt op schouderhoogte van wie op staplek speler staat. duiven = [x, y, breed, hoog] waar ze vliegen. berg = waar de echo vandaan komt. luiken = raampjes in de stad, straten = welke er samen een straat zijn (nummers in luiken).",
+ "luiden": {
+  "bellen": [{"top": [126, 106], "hoog": 62, "touw": [214, 104, 268], "letter": "djiem"}],
+  "duiven": [8, 18, 254, 76], "berg": [30, 160],
+  "luiken": [[46, 203], [53, 203], [60, 202], [46, 231], [53, 231], [62, 232], [76, 230], [83, 230], [91, 232], [107, 231], [114, 231], [121, 232], [167, 199], [177, 174], [170, 174]],
+  "straten": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 13, 14]]
+ },
+ "spoor_uitleg": "Het begin van het spoor: het winkeltje van de goudsmid, aan het water.",
+ "spoor": [48, 176],
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"bord": [67.5, 2.0, 10, 40], "bel": [126, 1.5, 10, 60], "touw": [180, 1.5, 104, 90], "stad": [90, 1.5, 72, 100], "winkel": [67.5, 2.0, 70, 90], "hoopje": [67.5, 2.0, 156, 165]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven de balk.",
+ "zwaai": 40
+}

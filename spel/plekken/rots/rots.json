@@ -1,0 +1,28 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_rots.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt recht: helling 0. deur = boerdj, tree = ard (hoofdstukje 35, bij nacht). Is een bord wakker, zet er dan torenbord#licht of treebord#licht bij.",
+ "borden": {
+  "deur": {"midden": [120, 122], "breed": 62, "hoog": 30, "helling": 0, "heel": true},
+  "tree": {"midden": [177, 233], "breed": 46, "hoog": 32, "helling": 0, "heel": true}
+ },
+ "boot_uitleg": "De twee bootjes met een lantaarn in de mist (Rots.mistboot), zoals op zee: een links en een rechts van de toren. Ze komen nergens aan: lig is dezelfde plaats.",
+ "boot": {
+  "maat": 0.8,
+  "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24,
+  "doek": [0, -16],
+  "deint": [0, -1, -1, 0], "ms": 500,
+  "wacht": [[28, 206], [226, 172]],
+  "lig": [[28, 206], [226, 172]],
+  "vaart": [[[28, 206], [28, 206]], [[226, 172], [226, 172]]]
+ },
+ "lantaarn_uitleg": "Waar de lantaarn van zo'n bootje hangt, vanaf zijn voetpunt en nog maal `maat`.",
+ "lantaarn": [17, -29],
+ "mand_uitleg": "Zo ver gaat de mand omhoog, in kunstpixels. praat = daar hangt hij even stil, half in de mist, en je ziet hem nog. weg = boven de mist.",
+ "mand": {"praat": 82, "weg": 330},
+ "roetsj_uitleg": "Hoofdstukje 35: het laatste stuk van de leuning. Uit de open deur, over de trap, in de hoop zeewier (r.roetsj). De voeten, van boven naar beneden.",
+ "roetsj": [[146, 176], [136, 200], [126, 226], [119, 254], [118, 280]],
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld (op een tablet komt daar bij wat er al boven uit beeld is).",
+ "zoom": {"zee": [135, 1.0, 0, 0], "bord": [120, 2.0, 24, 44], "deur": [112, 1.5, 86, 104], "hallo": [104, 1.3, 255, 140], "hijs": [104, 1.2, -48, 95], "mand": [160, 1.5, 30, 70], "mist": [135, 1.0, 0, 0], "boot": [202.5, 2.0, 130, 146], "raam": [135, 2.0, 0, 10], "tree": [177, 2.0, 122, 150]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de mist, boven het bord.",
+ "zwaai": 40
+}

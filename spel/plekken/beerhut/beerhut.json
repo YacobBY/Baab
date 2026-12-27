@@ -1,0 +1,22 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_beerhut.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Is het bord wakker, zet er dan bedbord#licht bij.",
+ "borden": {
+  "bed": {"midden": [100, 137], "breed": 74, "hoog": 36, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt de letter met zijn lichtjes precies over het bakje: ijsje voor Taa (twee bollen), ijsje_thaa voor Thaa (drie). lichtjes = waar de bollen liggen, eerst de twee onderste. letter = hier zweeft hij daarna (het midden). hoog = hoe groot hij is, in eenheden. Haal de bollen weg (ijsje#bakje) voor de letter er is: anders telt een kind er zes.",
+ "ijsje": {"hoog": 42, "letter": [40, 218], "vak": [3.1, 233, 64, 38], "lichtjes": [[40.9, 241.7], [25.4, 241.7], [31.3, 224.9]]},
+ "ijsje_thaa": {"hoog": 42, "letter": [40, 210], "vak": [3.1, 217, 64, 54]},
+ "valt_uitleg": "Stappen voor await r.toon(ding, r.kade[\"valt\"][naam]): elke uil vliegt onder het bord langs en het raampje uit, en is dan weg. Beerhut.uilen_weg(r) laat ze achter elkaar gaan.",
+ "valt": {
+  "uil_0": [{"beeld": "uil_0#kijkt", "ms": 160}, {"geluid": "vleugels"}, {"beeld": "uil_0#vliegt0", "schuif": [0, -6], "ms": 150}, {"beeld": "uil_0#vliegt1", "schuif": [32, -8], "ms": 150}, {"beeld": "uil_0#vliegt0", "schuif": [36, 7], "ms": 150}, {"beeld": "uil_0#vliegt1", "schuif": [36, -5], "ms": 150}, {"beeld": "uil_0#vliegt0", "schuif": [30, -8], "ms": 150}, {"beeld": "uil_0#vliegt1", "schuif": [14, -28], "ms": 150}, {"beeld": "uil_0#vliegt0", "schuif": [2, -35], "ms": 150}, {"beeld": "uil_0#ver", "schuif": [0, -4], "ms": 160}, {"beeld": "niets", "schuif": [-150, 87], "ms": 1}],
+  "uil_1": [{"beeld": "uil_1#kijkt", "ms": 160}, {"geluid": "vleugels"}, {"beeld": "uil_1#vliegt0", "schuif": [0, -6], "ms": 150}, {"beeld": "uil_1#vliegt1", "schuif": [36, -8], "ms": 150}, {"beeld": "uil_1#vliegt0", "schuif": [34, 7], "ms": 150}, {"beeld": "uil_1#vliegt1", "schuif": [30, -13], "ms": 150}, {"beeld": "uil_1#vliegt0", "schuif": [14, -28], "ms": 150}, {"beeld": "uil_1#vliegt1", "schuif": [2, -35], "ms": 150}, {"beeld": "uil_1#ver", "schuif": [0, -4], "ms": 160}, {"beeld": "niets", "schuif": [-116, 87], "ms": 1}],
+  "uil_2": [{"beeld": "uil_2#kijkt", "ms": 160}, {"geluid": "vleugels"}, {"beeld": "uil_2#vliegt0", "schuif": [0, -10], "ms": 150}, {"beeld": "uil_2#vliegt1", "schuif": [-16, -8], "ms": 150}, {"beeld": "uil_2#vliegt0", "schuif": [-10, -20], "ms": 150}, {"beeld": "uil_2#vliegt1", "schuif": [10, -24], "ms": 150}, {"beeld": "uil_2#vliegt0", "schuif": [8, -21], "ms": 150}, {"beeld": "uil_2#ver", "schuif": [0, -4], "ms": 160}, {"beeld": "niets", "schuif": [8, 87], "ms": 1}]
+ },
+ "neus_uitleg": "de neus van de beer als hij op de vloer zit: daar valt de streep zon (zonlicht#kier)",
+ "neus": [120, 224],
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"bord": [100, 2.0, 40, 74], "ijsje": [67.5, 2.0, 118, 152], "raampje": [178, 2.0, 40, 50], "beer": [118, 1.5, 165, 160], "bed": [110, 1.25, 100, 90]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: onder het dak, boven het bord.",
+ "zwaai": 60
+}

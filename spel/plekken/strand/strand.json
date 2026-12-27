@@ -1,0 +1,36 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_strand.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [116, 66], "raam": [116, 99]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt recht: helling 0. hokjes = het bord dat kan draaien (Strand.draai haalt de letters zolang weg); hokje_hij en hokje_zij hangen boven hun deurtje, dus ze blijven te lezen als het opengaat. Is een bord wakker, zet er dan hokjesbord#licht, wasbord#licht of hutbord#licht bij.",
+ "borden": {
+  "hokjes": {"midden": [54, 121.5], "breed": 62, "hoog": 29, "helling": 0, "heel": true},
+  "hokje_hij": {"midden": [29, 168], "breed": 30, "hoog": 28, "helling": 0, "heel": true},
+  "hokje_zij": {"midden": [81, 168], "breed": 30, "hoog": 28, "helling": 0, "heel": true},
+  "waslijn": {"midden": [236, 176.5], "breed": 48, "hoog": 25, "helling": 0, "heel": true},
+  "hut": {"midden": [236, 220.5], "breed": 54, "hoog": 27, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt Haa precies over de ronde ingang van de hut. letter = hier zweeft hij daarna (het midden), boven de hut en voor de zee. hoog = hoe groot hij is, in eenheden. r.verschijn(\"haa\", Strand.HAA): wordt het een ander ding dan de hut, verander dan alleen die naam en geef dat ding hier zo'n rijtje.",
+ "hut": {"hoog": 58, "letter": [155, 140], "vak": [126.3, 193, 57.4, 67.2]},
+ "boot_uitleg": "Zoals in kade.json, maar een stukje verder weg: maat = zo groot is alles. Twee wachten op zee, en komen dan aan weerskanten van de hut op het zand te liggen: 0 ligt links, 1 rechts. mandrand = waar Zayn zit op de rand van de wasmand, vanaf het voetpunt van het bootje en nog maal `maat`.",
+ "boot": {
+  "maat": 0.8,
+  "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24,
+  "doek": [0, -16], "mandrand": [9, -21],
+  "deint": [0, -1, -1, 0], "ms": 500,
+  "wacht": [[148, 157], [184, 140]],
+  "lig": [[132, 189], [184, 188]],
+  "vaart": [
+   [[148, 157], [145, 166], [138, 178], [132, 189]],
+   [[184, 140], [180, 156], [181, 172], [184, 188]]
+  ]
+ },
+ "was_uitleg": "Hier hangt elk stuk was aan de lijn (het midden van zijn bovenrand); Strand.was_vliegt laat ze er een voor een heen vliegen.",
+ "was": {"strik": [211.5, 121], "schort": [221, 122.5], "zwembroek": [234.5, 123.5], "badpak": [246.5, 123], "sokken": [256.5, 121]},
+ "teen_uitleg": "Hier steekt Baba zijn teen in het water, en hier springt Dana vlak voor hem op.",
+ "teen": [131, 198],
+ "dana": [161, 180],
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld (op een tablet komt daar bij wat er al boven uit beeld is). hokjes = allebei, met het bord erboven en de poten eronder. hut = de ingang, en ook Haa die erboven zweeft. teen = de zee boven de omgevallen hut, met Baba en Rana aan de rand.",
+ "zoom": {"zee": [163, 2.0, 27, 60], "waslijn": [202.5, 2.0, 55, 70], "hut": [155, 1.6, 108, 88], "hutbord": [202.5, 2.0, 115, 112], "hokjesbord": [67.5, 2.0, 30, 44], "hokjes": [90, 1.5, 86, 60], "hokje_hij": [67.5, 2.0, 99, 108], "hokje_zij": [81, 2.0, 99, 108], "toren": [116, 2.0, 0, 20], "teen": [163, 2.0, 67, 78]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht.",
+ "zwaai": 40
+}

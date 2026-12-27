@@ -8,6 +8,7 @@ const Vloer := preload("vloer.gd")
 const Stad := preload("stad.gd")
 const Toren := preload("toren.gd")
 const Spullen := preload("spullen.gd")
+const Nacht4 := preload("nacht4.gd")
 
 const NUL := Vector2i(135, Vloer.VLOER)          ## de pixel van voxel (0, 0, 0): het midden van de vloer, tegen het muurtje
 # waar alles staat: het voetpunt, in pixels van het beeld
@@ -21,6 +22,7 @@ const LUIK := Vector2i(236, 294)
 const KUSSENS := Vector2i(56, 293)
 const THEE := Vector2i(112, 312)
 const VERF := {"verfpot_1": [Vector2i(166, 313), "rood"], "verfpot_2": [Vector2i(204, 313), "geel"], "verfpot_3": [Vector2i(242, 313), "blauw"]}
+const BAKKER := Vector2i(161, 223)               ## beneden op het plein
 const KRAB := Vector2i(84, 304)                  ## naast Stip, voor de hut: daar staat niemand als Rana slaapt
 const DANA := Vector2i(181, 202)
 const LICHT := ["zwerm", "hutbord#licht", "roepbord#licht", "luik#open", "ster", "stad@avond", "verfpot", "letterlicht", "tuindeur"]      ## wat 's nachts zelf licht geeft, of al nachtkleurig is
@@ -42,9 +44,11 @@ func gegevens() -> Dictionary:
 		# Iedereen staat op een rij voor zijn ding: Rana bij de hut, Stip en jij in het midden, Baba bij het luik.
 		"staan": {"speler": _sta(180, 298, 3), "maatje": _sta(122, 296, 0), "rana": _sta(64, 300, 0), "baba": _sta(234, 302, 3),
 			"rana_hut": _sta(53, 281, 0), "hut": _sta(100, 298, 2), "toeter": _sta(170, 292, 1), "roepbord": _sta(206, 300, 1), "baba_luik": _sta(236, 288, 3),
-			"stip_hut": _sta(94, 292, 2), "stip_toeter": _sta(160, 290, 1), "stip_roepbord": _sta(198, 296, 1), "stip_verfpotten": _sta(136, 302, 0), "stip_nest": _sta(134, 288, 2), "stip_zee": _sta(150, 284, 2)},
+			"stip_hut": _sta(94, 292, 2), "stip_toeter": _sta(160, 290, 1), "stip_roepbord": _sta(198, 296, 1), "stip_verfpotten": _sta(136, 302, 0), "stip_nest": _sta(134, 288, 2), "stip_zee": _sta(150, 284, 2),
+			# de nacht van verhaal 4: jullie op de matrasjes, Baba bij het bord, en halverwege terug naar het luik
+			"speler_bed": _sta(82, 302, 0), "maatje_bed": _sta(130, 301, 0), "baba_bord": _sta(94, 296, 2), "baba_half": _sta(172, 300, 3), "stip_hierbord": _sta(112, 292, 2), "stip_bedden": _sta(164, 300, 2)},
 		# hier staat nooit een ander dier tegelijk, of alleen Stip, of (in de hut, en in het trapgat) iemand die er half achter hoort te zitten
-		"eigen_zit": ["baba", "rana_hut", "hut", "toeter", "roepbord", "baba_luik", "stip_hut", "stip_toeter", "stip_roepbord", "stip_verfpotten", "stip_nest", "stip_zee"],
+		"eigen_zit": ["baba", "rana_hut", "hut", "toeter", "roepbord", "baba_luik", "stip_hut", "stip_toeter", "stip_roepbord", "stip_verfpotten", "stip_nest", "stip_zee", "speler_bed", "maatje_bed", "baba_bord", "baba_half", "stip_hierbord", "stip_bedden"],
 		"uitgangen": [{"id": "werkplaats", "naar": "werkplaats", "vlak": [206, 268, 60, 38], "loop": _v(214, 302), "richting": "deur"}],
 		"grapjes": [
 			# het laken waait los, en gaat weer hangen zoals het hing
@@ -63,6 +67,8 @@ func gegevens() -> Dictionary:
 			# het bordje van de hut wiebelt; geeft het licht, dan leest het zichzelf voor (dat doet het verhaal). De kussens en het blad zijn er pas als het verhaal ze neerzet
 			{"id": "hutbord", "ding": "hutbord", "vlak": [2, 238, 38, 54], "geluid": "klop", "doet": [{"schud": 1}]},
 			{"id": "kussens", "ding": "kussens", "geluid": "plof", "doet": [{"schud": 1}, {"deeltjes": "stof"}]},
+			{"id": "hierbord", "ding": "hierbord", "vlak": [38, 192, 44, 40], "geluid": "klop", "doet": [{"schud": 1}]},
+			{"id": "bedden", "ding": "bedden", "vlak": [62, 273, 88, 36], "geluid": "plof", "doet": [{"beeld": "bedden#veer1", "ms": 260}, {"beeld": "bedden#veer2", "ms": 320}, {"beeld": "bedden#veer3", "ms": 380}, {"beeld": "bedden", "ms": 100}]},
 			{"id": "theeblad", "ding": "theeblad", "geluid": "tinkel", "doet": [{"schud": 1}, {"deeltjes": "stof", "aantal": 4}]},
 			{"id": "toeter", "ding": "toeter", "vlak": [170, 208, 34, 56], "geluid": "toeter_pfff", "doet": [{"beeld": "toeter#stoot0", "ms": 240}, {"deeltjes": "stof", "aantal": 3}, {"beeld": "toeter#0", "ms": 160}, {"schud": 1}]},
 			{"id": "roepbord", "ding": "roepbord", "vlak": [210, 202, 54, 42], "geluid": "klop", "doet": [{"schud": 1}, {"deeltjes": "stof"}]},
@@ -83,6 +89,8 @@ func bouw() -> void:
 	maat(270, 360, NUL)
 	later = ["krab", "dana", "torenraam", "torenwand", "stranddeur", "toren#licht", "toren#schim", "toren#lager", "letterlicht/kaaf", "letterlicht/laam", "letterlicht/miem", "letterlicht/sien"]
 	zelf_nacht = {"toren#licht": TOREN, "toren#schim": TOREN, "toren#lager": TOREN, "stranddeur": null, "krab": null, "dana": null}
+	later4 = ["bedden", "hierbord", "hierglans", "toren#half", "bakkerdeur", "torenraam4", "ranabriefje", "letterlicht/sjien", "letterlicht/thaa", "letterlicht/zaaj", "letterlicht/haa"]      # de nacht van verhaal 4
+	zelf_nacht.merge({"toren#half": TOREN, "hierbord": Nacht4.HIER, "bedden": Nacht4.BEDDEN, "hierglans": null, "bakkerdeur": null, "torenraam4": null})
 	tint = Vector3(0.31, 0.37, 0.62)                          # 's nachts blauw en stil
 	for y in Vloer.VLOER: for x in b: punt(x, y, Lucht.kleur(x, y, avond))
 	if avond:
@@ -118,6 +126,13 @@ func bouw() -> void:
 	dingen[-1].merge({"plaat": "niets", "beeld": ["niets"]}, true)
 	for n: String in ["torenwand", "torenraam", "torenraam#binnen", "torenraam#gloed"]: beeldje(n, n)      # het raam van dichtbij: spel/plekken/dak/torenraam.gd
 	for i in 3: beeldje("torenraam#schim%d" % i, "torenraam#schim", {"beeld": i})
+	# --- de nacht van verhaal 4 (nacht4.gd en torenraam4.gd): tot het verhaal het zegt is er niets te zien
+	for s: String in ["", "_boven", "_uit", "_schim", "_zwaai0", "_zwaai1", "_laag"]: beeldje("toren#half" + s, "toren#half", {"brandt": s.trim_prefix("_") if s != "" else "half"})
+	for i in 8: beeldje("toren#half_zoekt%d" % i, "toren#half", {"brandt": ["boven", "boven", "boven", "uit", "half", "half", "half", "uit"][i]})
+	_straks("bakkerdeur", BAKKER, "bakkerdeur", {}, {"diep": -26})
+	for i in 6: beeldje("bakkerdeur#%d" % i, "bakkerdeur", {"beeld": i})
+	for i in 3: beeldje("torenraam4#%d" % i, "torenraam4", {"open": i * 0.5})
+	for q: Array in [["kijkt", "kijkt", 0], ["leest", "leest", 0], ["dicht", "dicht", 0], ["poot1", "leest", 1], ["poot2", "kijkt", 2], ["poot3", "kijkt", 3], ["zwaait0", "lacht", 4], ["zwaait1", "lacht", 5]]: beeldje("torenraam4#" + q[0], "torenraam4#schildpad", {"oog": q[1], "poot": q[2]})
 	# --- het dak zelf
 	_los("rand", Vector2i(0, Vloer.MUUR), {"": {}}, {"model": "muurtje", "diep": 0})
 	_los("schoorsteen", SCHOORSTEEN, {"": {}})
@@ -132,6 +147,13 @@ func bouw() -> void:
 		"dicht": {"stand": "dicht"}, "slaapt0": {"stand": "dicht"}, "slaapt1": {"stand": "dicht", "beeld": 1}}, {"model": "laken"})
 	_lus("hut", ["los0", "los1", "los2", "los3"], 210)        # in het begin waait het los; staat de hut, dan is het hut#vast
 	_los("hutbord", HUTBORD, {"": {}, "licht": {"licht": true}})
+	_straks("hierglans", Nacht4.HIER, "hierglans", {"kleur": "geel"}, {"diep": -25})      # over de stad heen, en achter alles wat op het dak staat
+	for k: String in Nacht4.KLEUR: beeldje("hierglans#" + k, "hierglans", {"kleur": k})
+	_straks("hierbord", Nacht4.HIER, "hierbord", {})
+	beeldje("hierbord#licht", "hierbord", {"licht": true})
+	_straks("bedden", Nacht4.BEDDEN, "bedden", {}, {"diep": 299 - Vloer.VLOER})      # wie erop ligt zie je voor de kussens
+	beeldje("ranabriefje", "ranabriefje")                    # de toeter staat nog in het winkeltje: het ding `toeter` is die nacht dit briefje
+	for i in range(1, 4): beeldje("bedden#veer%d" % i, "bedden", {"veer": i})
 	# --- vooraan, onder in beeld: op een tablet ligt daar de balk
 	_los("bloempol_citroen", Vector2i(16, 374), {"": {}})
 	_los("bloempol_dak", Vector2i(252, 376), {"": {}})
@@ -147,7 +169,7 @@ func bouw() -> void:
 	na_grond(_vloer_erop)
 	if not avond:
 		var bij := {}                                        # wat in dingen3 komt telt niet mee: die heeft zijn eigen kleuren
-		for n: String in platen.keys(): if later.any(func(q: String) -> bool: return n.begins_with(q)): bij[n] = platen[n]
+		for n: String in platen.keys(): if (later + later4).any(func(q: String) -> bool: return n.begins_with(q)): bij[n] = platen[n]
 		for n: String in bij: platen.erase(n)
 		_minder_kleuren()
 		platen.merge(bij)

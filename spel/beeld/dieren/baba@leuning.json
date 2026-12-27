@@ -1,0 +1,37 @@
+{
+ "rollen":{
+  "baba@leuning":{"dier":"baba@leuning","pak":"","loop":[0.78,0.32,1.0]}
+ },
+ "anker":{
+  "baba@leuning/rust":{"bek":[[4,-21],[3,-32],[-3,-32],[-4,-21]],"rug":[[-5,-23],[-5,-15],[5,-15],[5,-23]]},
+  "baba@leuning/knipper":{"bek":[[4,-21],[3,-32],[-3,-32],[-4,-21]],"rug":[[-5,-23],[-5,-15],[5,-15],[5,-23]]},
+  "baba@leuning/praatA":{"bek":[[4,-21],[3,-32],[-3,-32],[-4,-21]],"rug":[[-5,-23],[-5,-15],[5,-15],[5,-23]]},
+  "baba@leuning/praatB":{"bek":[[4,-21],[3,-32],[-3,-32],[-4,-21]],"rug":[[-5,-23],[-5,-15],[5,-15],[5,-23]]},
+  "baba@leuning/roetsjA":{"bek":[[0,-25],[0,-30],[0,-30],[0,-25]],"rug":[[-7,-25],[-7,-12],[7,-12],[7,-25]]},
+  "baba@leuning/roetsjB":{"bek":[[0,-25],[0,-29],[0,-29],[0,-25]],"rug":[[-7,-25],[-7,-12],[7,-12],[7,-25]]},
+  "baba@leuning/roetsj_praatA":{"bek":[[0,-25],[0,-30],[0,-30],[0,-25]],"rug":[[-7,-25],[-7,-12],[7,-12],[7,-25]]},
+  "baba@leuning/roetsj_praatB":{"bek":[[0,-25],[0,-29],[0,-29],[0,-25]],"rug":[[-7,-25],[-7,-12],[7,-12],[7,-25]]}
+ },
+ "platen":{
+  "baba@leuning/knipper/0":{"x":386,"y":0,"b":42,"h":63,"dx":-24,"dy":-53},
+  "baba@leuning/knipper/3":{"x":429,"y":0,"b":42,"h":63,"dx":-18,"dy":-53},
+  "baba@leuning/praat/0":{"x":472,"y":0,"b":42,"h":63,"dx":-24,"dy":-53},
+  "baba@leuning/praat/3":{"x":515,"y":0,"b":42,"h":63,"dx":-18,"dy":-53},
+  "baba@leuning/praatA/0":{"x":472,"y":0,"b":42,"h":63,"dx":-24,"dy":-53},
+  "baba@leuning/praatA/3":{"x":515,"y":0,"b":42,"h":63,"dx":-18,"dy":-53},
+  "baba@leuning/praatB/0":{"x":300,"y":0,"b":42,"h":63,"dx":-24,"dy":-53},
+  "baba@leuning/praatB/3":{"x":343,"y":0,"b":42,"h":63,"dx":-18,"dy":-53},
+  "baba@leuning/roetsj/0":{"x":0,"y":0,"b":49,"h":66,"dx":-29,"dy":-55},
+  "baba@leuning/roetsj/3":{"x":50,"y":0,"b":49,"h":66,"dx":-20,"dy":-55},
+  "baba@leuning/roetsjA/0":{"x":0,"y":0,"b":49,"h":66,"dx":-29,"dy":-55},
+  "baba@leuning/roetsjA/3":{"x":50,"y":0,"b":49,"h":66,"dx":-20,"dy":-55},
+  "baba@leuning/roetsjB/0":{"x":200,"y":0,"b":49,"h":64,"dx":-29,"dy":-54},
+  "baba@leuning/roetsjB/3":{"x":250,"y":0,"b":49,"h":64,"dx":-20,"dy":-54},
+  "baba@leuning/roetsj_praatA/0":{"x":100,"y":0,"b":49,"h":66,"dx":-29,"dy":-55},
+  "baba@leuning/roetsj_praatA/3":{"x":150,"y":0,"b":49,"h":66,"dx":-20,"dy":-55},
+  "baba@leuning/roetsj_praatB/0":{"x":200,"y":0,"b":49,"h":64,"dx":-29,"dy":-54},
+  "baba@leuning/roetsj_praatB/3":{"x":250,"y":0,"b":49,"h":64,"dx":-20,"dy":-54},
+  "baba@leuning/rust/0":{"x":300,"y":0,"b":42,"h":63,"dx":-24,"dy":-53},
+  "baba@leuning/rust/3":{"x":343,"y":0,"b":42,"h":63,"dx":-18,"dy":-53}
+ }
+}

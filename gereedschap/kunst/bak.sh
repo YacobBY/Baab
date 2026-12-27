@@ -90,7 +90,7 @@ fi
 	cp "$WERK/uit/$f" "$DOEL/$f.$$.nieuw" && mv -f "$DOEL/$f.$$.nieuw" "$DOEL/$f"
 done
 if [ "$DOEL" = "$PLEKKEN/$WAT" ]; then
-	for f in voor.png avond.png boven.png boven_avond.png dingen.png dingen.json dingen3.png dingen3.json; do
+	for f in voor.png avond.png boven.png boven_avond.png dingen.png dingen.json dingen3.png dingen3.json dingen4.png dingen4.json dingen5.png dingen5.json dingen6.png dingen6.json dingen7.png dingen7.json; do
 		if [ ! -f "$WERK/uit/$f" ]; then rm -f "$DOEL/$f" "$DOEL/$f.import"; fi
 	done
 	index

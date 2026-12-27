@@ -1,0 +1,45 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_lamp.gd vergelijkt ze met het beeld.",
+ "toren_uitleg": "top = hier komt het licht vandaan (de lichtjes van een letter in de lucht): het hart van de lamp.",
+ "toren": {"top": [135, 143]},
+ "borden_uitleg": "Er hangt hier geen bord.",
+ "borden": {},
+ "lucht_uitleg": "[x, y, breed, hoog]: het glas is het tekenvlak. Sta daarvoor aan het glas (Lampkamer.aan_het_glas).",
+ "lucht": [0, 0, 270, 196],
+ "letters_uitleg": "Hierheen gaat de letter van het glas: r.over_zee(\"saad\", r.kade[\"letters\"][\"saad\"]). Net boven het zeil van zijn bootje.",
+ "letters": {"saad": [222, 170], "taa_dik": [157, 168], "dhaa_dik": [112, 168], "daad": [48, 171]},
+ "boot_uitleg": "Zoals in kade.json. Van rechts naar links saad taa_dik dhaa_dik daad. ver = hun lantaarn, zolang jullie bij de lamp staan; wacht = aan het glas; bij = als ze bijdraaien, dichterbij; lig = aan de kade onder de grote trap en de markt. thuis = de vierentwintig in de haven.",
+ "boot": {
+  "maat": 0.5,
+  "zeil": [1, -41], "zeil_breed": 28, "zeil_hoog": 24,
+  "doek": [0, -16],
+  "deint": [0, -1, -1, 0], "ms": 600,
+  "ver": {"saad": [246, 199], "taa_dik": [222, 190], "dhaa_dik": [50, 206], "daad": [24, 196]},
+  "wacht": [[222, 208], [157, 205], [112, 205], [48, 209]],
+  "bij": [[220, 222, 0.8], [154, 222, 0.8], [115, 222, 0.8], [50, 222, 0.8]],
+  "lig": [[206, 178, 0.32], [186, 178, 0.32], [166, 178, 0.32], [146, 178, 0.32]],
+  "vaart": [
+   [[232, 206, 0.6], [228, 190, 0.4], [206, 178, 0.32]],
+   [[170, 208, 0.6], [196, 190, 0.4], [186, 178, 0.32]],
+   [[130, 210, 0.6], [154, 196, 0.4], [166, 178, 0.32]],
+   [[76, 214, 0.6], [126, 200, 0.4], [146, 178, 0.32]]
+  ],
+  "thuis": [[44, 163], [54, 163], [64, 163], [74, 163], [84, 163], [94, 163], [104, 163], [114, 163], [48, 167], [58, 167], [68, 167], [78, 167], [88, 167], [98, 167], [108, 167], [118, 167], [41, 171], [51, 171], [71, 171], [81, 171], [91, 171], [101, 171], [111, 171], [121, 171]]
+ },
+ "straten_uitleg": "Zeven straten, van links naar rechts, met de raampjes en lantaarns die daar aangaan (LampLicht.straat). Uit gereedschap/kunst/plekken/lamp/stad.gd: Stad.straten(), zonder wat er achter een ander huis zit.",
+ "straten": [
+  [[64, 136], [69, 128], [69, 141], [84, 134], [89, 120], [96, 127]],
+  [[97, 144], [101, 127], [103, 144], [106, 121], [107, 136], [112, 134], [114, 142]],
+  [[116, 116], [117, 134], [121, 142], [122, 152], [123, 144], [125, 136]],
+  [[126, 128], [127, 120], [130, 115], [146, 115], [148, 120], [149, 128], [150, 136]],
+  [[152, 144], [153, 152], [156, 128], [158, 141], [161, 128], [164, 141]],
+  [[171, 135], [177, 127], [178, 135], [184, 127], [187, 143], [193, 102], [193, 143]],
+  [[199, 129], [206, 129], [234, 158], [242, 158], [252, 158], [259, 158]]
+ ],
+ "roetsj_uitleg": "De lijn van de leuning, van boven naar beneden, waar jullie zitten (r.roetsj): hij loopt het beeld uit.",
+ "roetsj": [[204, 228], [222, 237], [246, 249], [268, 260], [300, 276]],
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld (op een tablet komt daar bij wat er al boven uit beeld is).",
+ "zoom": {"lamp": [135, 2.0, 46, 62], "wiel": [135, 1.5, 50, 90], "kan": [88, 2.0, 128, 140], "leuning": [202.5, 2.0, 156, 140], "stad": [135, 1.5, 0, 50], "boot_saad": [202.5, 2.0, 80, 118], "boot_taa_dik": [154, 2.0, 80, 118], "boot_dhaa_dik": [115, 2.0, 80, 118], "boot_daad": [67.5, 2.0, 80, 118]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht.",
+ "zwaai": 40
+}

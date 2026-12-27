@@ -1,0 +1,21 @@
+{
+ "platen":{
+  "ooievaar/ver#0":{"x":19,"y":102,"b":18,"h":10,"dx":-9,"dy":-6},
+  "ooievaar/ver#1":{"x":0,"y":102,"b":18,"h":12,"dx":-9,"dy":-6},
+  "ooievaar/ver_nest#0":{"x":228,"y":76,"b":18,"h":13,"dx":-9,"dy":-12},
+  "ooievaar/ver_nest#klep":{"x":209,"y":76,"b":18,"h":14,"dx":-9,"dy":-13},
+  "ooievaar/ver_nest#leeg":{"x":38,"y":102,"b":18,"h":6,"dx":-9,"dy":-5},
+  "walvis/staart#0":{"x":185,"y":76,"b":23,"h":19,"dx":-12,"dy":-16},
+  "walvis/staart#1":{"x":33,"y":0,"b":28,"h":34,"dx":-14,"dy":-31},
+  "walvis/staart#2":{"x":0,"y":0,"b":32,"h":47,"dx":-15,"dy":-44},
+  "walvis/staart#3":{"x":62,"y":0,"b":41,"h":33,"dx":-18,"dy":-30},
+  "walvis/ver#0":{"x":0,"y":48,"b":69,"h":27,"dx":-35,"dy":-24},
+  "walvis/ver#1":{"x":140,"y":48,"b":71,"h":26,"dx":-34,"dy":-23},
+  "walvis/ver#2":{"x":70,"y":48,"b":69,"h":27,"dx":-35,"dy":-24},
+  "walvis/ver#3":{"x":175,"y":0,"b":71,"h":28,"dx":-34,"dy":-25},
+  "walvis/ver_blij#0":{"x":104,"y":0,"b":70,"h":29,"dx":-36,"dy":-26},
+  "walvis/ver_duik#0":{"x":115,"y":76,"b":69,"h":20,"dx":-35,"dy":-17},
+  "walvis/ver_duik#1":{"x":53,"y":76,"b":61,"h":23,"dx":-35,"dy":-20},
+  "walvis/ver_duik#2":{"x":0,"y":76,"b":52,"h":25,"dx":-33,"dy":-22}
+ }
+}

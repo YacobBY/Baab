@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Legt pennenstreken over de letters van het lettertype en maakt daar spel/kern/letters.json van. Verander dat bestand nooit met de hand.
   streken.py                maakt letters.json
+  streken.py --alleen saad,taa_dik      alleen deze letters opnieuw, en wat op hun romp staat; de rest blijft zoals hij in letters.json staat. Vlugger dan alles
   streken.py --vel vel.png  tekent ook een vel: grijs = de letter uit het lettertype, goud = de streek, zoals het kind hem schrijft
   streken.py --alleen-vel vel.png      alleen dat vel, van de streken die er al zijn
 Nodig: fontTools, numpy, scipy en Pillow. Zie LEESMIJ.md.
@@ -31,6 +32,8 @@ ROND = 60                       # zo vaak strijken we de middellijn glad: een vi
 KRAP = 24                       # ... maar minder als hij ergens langs moet: anders verdwijnt het tandje
 LUS = 10                        # ... en een lus nog minder: die loopt anders dicht
 RUIM = {"los": 1.5, "begin": 1.0, "midden": 1.0, "eind": 1.0}      # twee puntjes zitten in het lettertype tegen elkaar aan. Een losse letter staat in het vlak kleiner, dus daar moeten ze verder uit elkaar
+
+RUIM_ANDERS = {"sjien_los": 1.2, "marboeta_los": 1.25, "qaaf_los": 1.3}      # die van Sjien liggen boven een tand: zo ver uit elkaar als bij een andere losse letter raken ze die. En de opgerolde Taa is een smal rondje: daar vielen ze ernaast
 
 # sleutel: (letter, staart van de vorm, waar je begint, waar je ophoudt, hoeveel de streek van de middellijn af mag). Een begin of eind mag ook een punt zijn, in letterhonderdsten.
 ROMPEN = {
@@ -73,6 +76,40 @@ ROMPEN = {
     "noen_eind": ("ں", ".fina", "rechts", "hoog links", 2.2),
     "rondje_boven": ("\u0652", "", (17, 194), (8, 192), 0.5),         # rond, zoals een o, en net dicht: het mag ook de andere kant op
     "vogeltje_boven": ("uni0654", "", (37, 191), "links", 1.2),        # een haakje, en dan een streepje eronder langs
+    # verhaal 4. Sjien, Thaa en Zaaj staan op de romp van Sien, Baa en Raa. Hoe Haa gaat staat bij HAA
+    "haa_los": ("ه", "", (39, 72), (36, 73), 1.8),            # een rondje, van boven een beetje spits: bovenaan begint het, en daar komt het weer uit
+    "haa_begin": ("ه", ".init", (32, 84), "links", 2.6),     # een grote lus, met aan het eind een kleine erin, en door naar zijn buur
+    "haa_midden": ("ه", ".medi", "rechts", "links", 2.6),    # een rondje boven de regel, en een eronder. Alleen om te laten zien (het bord van de rivier)
+    "dubbel_boven": ("\u0651", "", "hoog rechts", (-2, 187), 1.6),      # twee kuiltjes in een streek
+    # verhaal 5. Djiem staat op de romp van Chaa, Dhaal en Zaaj op die van Daal en Raa, en de opgerolde Taa op die van Haa. Hoe het rondje van Faa gaat staat bij FAA_RONDJE
+    "chaa_los": ("خ", "", (18, 54), (153, -83), 2.6),        # een haakje, recht naar rechts, en terug: onder de lijn door de buik in
+    "chaa_begin": ("خ", ".init", (12, 58), "links", 2.6),    # zijn buik blijft thuis: na het haakje schuin terug naar de lijn, en door naar zijn buur
+    "chaa_midden": ("خ", ".medi", "rechts", "links", 2.8),   # van zijn buur omhoog, eroverheen naar het haakje, en dan als vooraan
+    "chaa_eind": ("خ", ".fina", "rechts", (153, -83), 2.8),
+    "faa_los": ("ف", "", (184, 84), (31, 78), 2.6),          # begint in zijn hals: met de klok mee rond, en langs de lijn tot het omkrult
+    "faa_begin": ("ف", ".init", (48, 54), "links", 2.4),
+    "faa_midden": ("ف", ".medi", "rechts", "links", 2.6),    # komt van zijn buur, omhoog, met de klok mee rond, en over zijn eigen streek heen verder
+    "faa_eind": ("ف", ".fina", "rechts", (32, 59), 2.6),
+    "haa_eind": ("ه", ".fina", "rechts", (70, 44), 2.6),     # van zijn buur omhoog, en dan het rondje
+    # verhaal 6. De diepe Haa is de romp van Chaa zonder lichtje, Ghajn die van Ajn met een lichtje, en Qaaf vooraan en in het midden die van Faa met twee. Het rondje van Qaaf gaat zoals dat van Faa
+    "qaaf_los": ("ق", "", (128, 50), (32, 71), 2.6),         # een rondje, en dan een diepe kom onder de lijn door
+    "qaaf_eind": ("ق", ".fina", "rechts", (33, 31), 2.6),
+    "ajn_los": ("ع", "", (82, 95), (156, -82), 2.8),         # eerst het kleine boogje, dan het grote eronder
+    "ajn_begin": ("ع", ".init", (90, 83), "links", 2.6),
+    "ajn_midden": ("ع", ".medi", "rechts", "links", 3.4),    # met een buur aan allebei de kanten: een klein dicht lusje
+    "ajn_eind": ("ع", ".fina", (122, 15), (155, -82), 3.4),
+    "hamza_los": ("ء", "", (59, 48), (9, -20), 2.6),          # het vogeltje alleen: een haakje, en een streepje eronder langs
+    # verhaal 7. Daad staat op de romp van Saad, en Zaa op die van de dikke Taa. Hun lus begint op de lijn: omhoog, over de top naar rechts, en langs de lijn terug. Komt er een buur van rechts, dan loopt de vinger
+    # eerst langs de lijn tot waar de lus begint, en daarna nog eens. De stok van de dikke Taa is een tweede streek (TWEEDE)
+    "saad_los": ("ص", "", (143, 15), (27, 13), 2.8),         # de lus, een klein tandje, en dan de kom van Sien
+    "saad_begin": ("ص", ".init", (68, 15), "links", 2.6),
+    "saad_midden": ("ص", ".medi", "rechts", "links", 3.0),
+    "saad_eind": ("ص", ".fina", "rechts", (27, 13), 3.2),
+    "taa_dik_los": ("ط", "", (76, 24), (12, 27), 2.6),       # de lus, en door langs de lijn
+    "taa_dik_begin": ("ط", ".init", (31, 24), "links", 2.6),
+    "taa_dik_midden": ("ط", ".medi", "rechts", "links", 2.8),
+    "taa_dik_eind": ("ط", ".fina", "rechts", (12, 27), 2.8),
+    "alifje_boven": ("\u0670", "", "hoog", "laag", 4.0),       # een klein streepje, rechtop. Alleen om te laten zien (haadhaa)
 }
 # De tweede streek van een letter: na de eerste gaat de pen van het papier. Waar hij begint, waar hij ophoudt, en hoeveel hij van de middellijn af mag.
 TWEEDE = {
@@ -80,6 +117,10 @@ TWEEDE = {
     "kaaf_eind": ((99, 114), (62, 65), 2.0),
     "kaaf_begin": ((127, 151), (15, 93), 2.0),               # zijn arm: van boven, naar de romp toe
     "kaaf_midden": ((131, 166), (18, 99), 2.0),
+    "taa_dik_los": ((73, 144), (75, 30), 2.0),               # zijn stok: van boven naar beneden, tot in de hoek van de lus
+    "taa_dik_begin": ((28, 144), (30, 30), 2.0),
+    "taa_dik_midden": ((36, 144), (38, 30), 2.0),
+    "taa_dik_eind": ((73, 144), (75, 30), 2.0),
     "laamalif_los": ((13, 160), (76, 14), 2.2),              # Alif: schuin omlaag, tot in de hoek van Laam
 }
 # Hier vindt de middellijn de weg niet zelf: hij gaat langs deze punten.
@@ -109,10 +150,59 @@ MET_DE_HAND = {
     "sien_begin": [(131, 60), (129, 38), (115, 25), (102, 33), (95, 52), (88, 34), (74, 17), (58, 14), (48, 22), (42, 38), (35, 25), (20, 16)],
     "sien_midden": [(150, 16), (137, 26), (129, 45), (122, 29), (111, 20), (101, 29), (95, 45), (88, 28), (74, 17), (60, 14), (48, 22), (41, 42), (34, 25), (20, 16)],
     "sien_eind": [(212, 16), (200, 26), (193, 45), (186, 28), (175, 19), (165, 28), (158, 45), (151, 28), (138, 17), (124, 22), (115, 36), (113, 12)],
+    "haa_los": [(28, 68), (20, 54), (15, 38), (18, 24), (29, 15), (43, 14), (56, 21), (63, 34), (60, 50), (51, 63), (42, 71), (36, 73)],
+    "haa_begin": [(44, 92), (58, 86), (72, 70), (84, 50), (90, 32), (82, 21), (68, 24), (52, 31), (38, 40), (27, 52), (31, 68), (45, 77), (59, 70), (64, 56), (58, 41), (44, 27), (24, 16), (6, 14)],
+    "haa_midden": [(110, 15), (80, 14), (52, 20), (42, 36), (55, 66), (74, 82), (86, 72), (86, 52), (72, 32), (48, 20), (36, 8), (44, -24), (58, -46), (76, -44), (86, -26), (78, -10), (58, 4), (36, 14)],
+    "dubbel_boven": [(49, 184), (44, 172), (36, 169), (28, 178), (25, 192), (21, 174), (13, 162), (5, 160), (-1, 168), (-2, 187)],
+    "chaa_los": [(32, 59), (52, 60), (78, 57), (106, 56), (131, 57), (106, 50), (78, 41), (52, 23), (31, 1)],
+    "chaa_begin": [(22, 69), (38, 73), (60, 67), (90, 57), (118, 54), (142, 53), (118, 51), (96, 48), (75, 38), (50, 23)],
+    "chaa_midden": [(130, 15), (110, 19), (103, 34), (96, 50), (78, 60), (56, 69), (36, 73), (20, 67), (11, 57), (22, 67), (40, 69), (62, 58), (76, 42), (52, 24), (26, 15)],
+    "chaa_eind": [(136, 15), (116, 17), (105, 30), (98, 48), (76, 57), (50, 60), (30, 58), (16, 52), (32, 57), (54, 57), (76, 45), (54, 24), (31, 0)],
+    "faa_los": [(170, 77), (157, 84), (154, 99), (161, 114), (174, 121), (187, 111), (195, 91), (198, 70), (188, 48), (168, 34)],
+    "faa_begin": [(37, 51), (23, 54), (14, 67), (18, 82), (31, 93), (44, 88), (53, 71), (57, 50), (45, 28)],
+    "faa_midden": [(78, 15), (57, 23), (37, 37), (29, 54), (39, 73), (57, 84), (72, 73), (75, 56), (63, 36), (42, 21), (16, 14)],
+    "faa_eind": [(208, 15), (187, 23), (167, 37), (158, 54), (168, 73), (186, 84), (202, 73), (204, 56), (191, 36), (164, 19)],
+    "qaaf_los": [(112, 51), (99, 59), (95, 74), (102, 90), (116, 97), (130, 86), (138, 66), (140, 40), (128, 12)],
+    "qaaf_eind": [(136, 15), (112, 14), (96, 20), (89, 35), (97, 51), (110, 54), (123, 44), (128, 26), (128, 6), (123, -14), (106, -32)],
+    "ajn_los": [(62, 98), (42, 88), (28, 67), (33, 50), (50, 43), (74, 49), (88, 53), (99, 58), (88, 51), (70, 42), (50, 27)],
+    "ajn_begin": [(66, 94), (42, 83), (23, 60), (32, 45), (58, 40), (80, 46), (95, 54), (80, 43), (56, 29), (28, 17)],
+    "ajn_midden": [(84, 17), (62, 32), (42, 45), (28, 56), (34, 67), (50, 70), (66, 67), (72, 56), (60, 45), (42, 30), (24, 17)],
+    "ajn_eind": [(104, 16), (82, 26), (62, 40), (42, 53), (42, 65), (58, 70), (74, 67), (80, 56), (66, 42), (50, 25)],
+    "saad_los": [(153, 33), (170, 53), (190, 67), (212, 74), (228, 69), (234, 53), (221, 37), (199, 24), (173, 16), (147, 14), (127, 16), (118, 24), (115, 36), (118, 10)],
+    "saad_begin": [(78, 33), (95, 53), (115, 67), (137, 74), (153, 69), (159, 53), (146, 37), (124, 24), (98, 16), (72, 14), (52, 16), (42, 26), (36, 41), (30, 27), (18, 18)],
+    "saad_midden": [(150, 14), (110, 14), (72, 16), (78, 33), (95, 53), (115, 67), (137, 74), (153, 69), (159, 53), (146, 37), (124, 24), (98, 16), (72, 14), (52, 16), (42, 26), (36, 41), (30, 27), (18, 18)],
+    "saad_eind": [(225, 14), (185, 14), (147, 16), (153, 33), (170, 53), (190, 67), (212, 74), (228, 69), (234, 53), (221, 37), (199, 24), (173, 16), (147, 14), (127, 16), (118, 24), (115, 36), (118, 10)],
+    "taa_dik_los": [(86, 45), (100, 58), (118, 69), (141, 74), (154, 67), (157, 52), (144, 36), (120, 23), (92, 16), (60, 14), (36, 16)],
+    "taa_dik_begin": [(41, 45), (55, 58), (73, 69), (96, 74), (109, 67), (112, 52), (99, 36), (75, 23), (47, 16), (15, 14)],
+    "taa_dik_midden": [(120, 14), (75, 15), (41, 20), (49, 45), (63, 58), (81, 69), (104, 74), (117, 67), (120, 52), (107, 36), (83, 23), (55, 16), (23, 14)],
+    "taa_dik_eind": [(150, 14), (110, 15), (78, 20), (86, 45), (100, 58), (118, 69), (141, 74), (154, 67), (157, 52), (144, 36), (120, 23), (92, 16), (60, 14), (36, 16)],
+    "hamza_los": [(46, 57), (28, 49), (13, 28), (24, 14), (46, 8), (70, 12), (82, 19), (62, 6), (36, -7)],
+    "haa_eind": [(86, 15), (73, 28), (67, 50), (62, 78), (59, 93), (53, 71), (34, 60), (18, 42), (15, 27), (34, 26), (54, 36)],
     "rondje_boven": [(4, 189), (-1, 177), (4, 164), (15, 160), (27, 167), (30, 179), (25, 190), (16, 194)],
     "vogeltje_boven": [(31, 203), (18, 199), (7, 186), (12, 175), (28, 174), (45, 181), (28, 173)],
 }
-LANGE = ("kaaf_eind", "kaaf_midden", "sien_los", "sien_eind", "baa_eind")      # een lange streek met een tand of een stok erin: met elf punten komt hij er niet
+# Hoe Haa gaat, daar spreken de bronnen elkaar over tegen (LEESMIJ.md, "Nagekeken"). Zet hier wat het wordt en draai dit bestand: verder hoeft er niets om. In het spel merkt een kind er
+# alleen in de gleuf iets van; het oordeel let niet op de volgorde.
+HAA_LOS = "tegen de klok in"      # of "met de klok mee"
+HAA_BEGIN = "groot eerst"         # de grote lus, en dan de kleine erin; of "klein eerst"
+if HAA_LOS == "met de klok mee":
+    ROMPEN["haa_los"] = ("ه", "", (36, 73), (39, 72), 1.8)
+    MET_DE_HAND["haa_los"] = [(42, 71), (51, 63), (60, 50), (63, 34), (56, 21), (43, 14), (29, 15), (18, 24), (15, 38), (20, 54), (28, 68), (39, 72)]
+if HAA_BEGIN == "klein eerst":    # het kleine rondje, eromheen het grote, en langs de linkerkant weer omlaag naar zijn buur
+    ROMPEN["haa_begin"] = ("ه", ".init", (51, 32), "links", 3.0)
+    MET_DE_HAND["haa_begin"] = [(38, 41), (28, 52), (30, 66), (41, 77), (55, 74), (64, 62), (60, 46), (53, 33), (66, 24), (82, 21), (90, 29), (87, 44), (79, 59), (67, 77), (54, 90), (40, 91), (32, 82), (28, 66), (28, 48), (30, 30), (22, 17), (6, 14)]
+# Welke kant het rondje van Faa op gaat, daar spreken de bronnen elkaar ook over tegen (LEESMIJ.md, "Nagekeken"). Met de klok mee is het de kop van Waaw, die het kind al kent. Geldt voor Faa los en vooraan;
+# in het midden en achteraan komt zijn arm van onderen, en is er maar een weg.
+FAA_RONDJE = "met de klok mee"    # of "tegen de klok in"
+if FAA_RONDJE == "tegen de klok in":      # eerst omhoog, over de top naar links, en onderlangs terug
+    MET_DE_HAND["faa_los"] = [(194, 94), (187, 111), (174, 121), (161, 114), (154, 99), (157, 84), (170, 77), (184, 77), (195, 66), (188, 48), (168, 34)]
+    MET_DE_HAND["qaaf_los"] = [(136, 74), (130, 86), (116, 97), (102, 90), (95, 74), (99, 59), (112, 51), (128, 52), (139, 42), (128, 12)]
+    MET_DE_HAND["faa_begin"] = [(53, 70), (44, 88), (31, 93), (18, 82), (14, 67), (23, 54), (37, 51), (52, 50), (57, 42), (45, 28)]
+# De stok van de dikke Taa en Zaa: na de trommel, van boven naar beneden, of in een adem door omhoog (LEESMIJ.md, "Nagekeken"). Het oordeel vindt allebei goed; alleen in de gleuf merkt een kind er iets van.
+STOK = "van boven"                # of "van onder"
+if STOK == "van onder":
+    for s in ("taa_dik_los", "taa_dik_begin", "taa_dik_midden", "taa_dik_eind"): TWEEDE[s] = (TWEEDE[s][1], TWEEDE[s][0], TWEEDE[s][2])
+LANGE = ("saad_los", "saad_begin", "saad_midden", "saad_eind", "taa_dik_midden", "taa_dik_eind", "qaaf_los", "qaaf_eind", "ajn_los", "ajn_begin", "ajn_midden", "ajn_eind", "hamza_los", "chaa_los", "chaa_begin", "chaa_midden", "chaa_eind", "faa_los", "faa_midden", "faa_eind", "haa_eind", "haa_los", "haa_begin", "haa_midden", "kaaf_eind", "kaaf_midden", "sien_los", "sien_eind", "baa_eind")      # een lange streek met een tand of een stok erin: met elf punten komt hij er niet
 # wie op dezelfde romp staat: alleen de puntjes verschillen
 PUNTJES = {
     "baa_los": "ب", "taa_los": "ت", "thaa_los": "ث", "noen_los": "ن", "zaaj_los": "ز",
@@ -120,9 +210,22 @@ PUNTJES = {
     "baa_midden": "ب", "noen_midden": "ن", "taa_midden": "ت", "jaa_midden": "ي", "thaa_midden": "ث",
     "jaa_los": "ي", "jaa_eind": "ي", "dhaal_los": "ذ",
     "baa_eind": "ب", "taa_eind": "ت", "noen_eind": "ن",
+    "sjien_los": "ش", "sjien_begin": "ش", "sjien_midden": "ش", "sjien_eind": "ش",
+    "chaa_los": "خ", "chaa_begin": "خ", "chaa_midden": "خ", "chaa_eind": "خ", "djiem_los": "ج", "djiem_begin": "ج", "djiem_midden": "ج", "djiem_eind": "ج",
+    "faa_los": "ف", "faa_begin": "ف", "faa_midden": "ف", "faa_eind": "ف", "qaaf_begin": "ق", "qaaf_midden": "ق", "qaaf_los": "ق", "qaaf_eind": "ق", "ghajn_los": "غ", "ghajn_begin": "غ", "ghajn_midden": "غ", "ghajn_eind": "غ", "dhaal_eind": "ذ", "zaaj_eind": "ز", "marboeta_los": "ة", "marboeta_eind": "ة",
+    "daad_los": "ض", "daad_begin": "ض", "daad_midden": "ض", "daad_eind": "ض", "dhaa_dik_los": "ظ", "dhaa_dik_begin": "ظ", "dhaa_dik_midden": "ظ", "dhaa_dik_eind": "ظ",
 }
 OP = {"taa_los": "baa_los", "thaa_los": "baa_los", "zaaj_los": "raa_los", "taa_begin": "baa_begin", "thaa_begin": "baa_begin", "noen_begin": "baa_begin", "jaa_begin": "baa_begin",
-    "noen_midden": "baa_midden", "taa_midden": "baa_midden", "jaa_midden": "baa_midden", "thaa_midden": "baa_midden", "dhaal_los": "daal_los", "taa_eind": "baa_eind"}
+    "noen_midden": "baa_midden", "taa_midden": "baa_midden", "jaa_midden": "baa_midden", "thaa_midden": "baa_midden", "dhaal_los": "daal_los", "taa_eind": "baa_eind",
+    "sjien_los": "sien_los", "sjien_begin": "sien_begin", "sjien_midden": "sien_midden", "sjien_eind": "sien_eind",
+    "djiem_los": "chaa_los", "djiem_begin": "chaa_begin", "djiem_midden": "chaa_midden", "djiem_eind": "chaa_eind", "qaaf_begin": "faa_begin", "qaaf_midden": "faa_midden",
+    "ghajn_los": "ajn_los", "ghajn_begin": "ajn_begin", "ghajn_midden": "ajn_midden", "ghajn_eind": "ajn_eind",
+    "haa_dik_los": "chaa_los", "haa_dik_begin": "chaa_begin", "haa_dik_midden": "chaa_midden", "haa_dik_eind": "chaa_eind",
+    "dhaal_eind": "daal_eind", "zaaj_eind": "raa_eind", "marboeta_los": "haa_los", "marboeta_eind": "haa_eind",
+    "daad_los": "saad_los", "daad_begin": "saad_begin", "daad_midden": "saad_midden", "daad_eind": "saad_eind", "dhaa_dik_los": "taa_dik_los", "dhaa_dik_begin": "taa_dik_begin", "dhaa_dik_midden": "taa_dik_midden", "dhaa_dik_eind": "taa_dik_eind",
+    "jaa_kaal_los": "jaa_los", "jaa_kaal_eind": "jaa_eind"}
+KAAL = {"haa_dik": "ح", "jaa_kaal": "ى", "anstreepjes": "\u064b"}      # op de romp van een ander, en zonder puntjes: hoe hij dan heet in het lettertype
+STAPEL = {"anstreepjes_boven": ("streepje_boven", 30)}      # twee keer hetzelfde teken, het tweede zoveel hoger: zo staan ze ook in het lettertype. Eerst het onderste
 STAART = {"los": "", "begin": ".init", "midden": ".medi", "eind": ".fina", "boven": "", "onder": ""}
 
 font = TTFont(LETTERTYPE)
@@ -292,7 +395,7 @@ def punten(lijn, mag, hoogstens=11):
 def zet_puntjes(sleutel):
     """Het midden van elk puntje van een letter, van rechts naar links, de onderste rij eerst. Waar ze horen staat al in de tabel van de lichtjes."""
     p = np.array(lichtjes[PUNTJES[sleutel]][sleutel.rsplit("_", 1)[1]]["lichtjes"]) * font["head"].unitsPerEm * MAAT
-    p = p.mean(0) + (p - p.mean(0)) * RUIM[sleutel.rsplit("_", 1)[1]]
+    p = p.mean(0) + (p - p.mean(0)) * RUIM_ANDERS.get(sleutel, RUIM[sleutel.rsplit("_", 1)[1]])
     return sorted(np.round(p).tolist(), key=lambda q: (round(q[1] / 12), -q[0]))
 
 
@@ -310,12 +413,18 @@ def leg_streken(sleutel):
     return uit, "\n".join(zegt)
 
 
-def maak():
-    with ProcessPoolExecutor() as hulp: gelegd = dict(zip(ROMPEN, hulp.map(leg_streken, ROMPEN)))
+def maak(alleen=()):
+    """Alle streken. `alleen`: letters; dan krijg je alleen die, en wie op hun romp staat."""
+    rompen = [s for s in ROMPEN if not alleen or s.rsplit("_", 1)[0] in alleen]
+    with ProcessPoolExecutor() as hulp: gelegd = dict(zip(rompen, hulp.map(leg_streken, rompen)))
     for _, zegt in gelegd.values(): print(zegt)
     uit = {}
-    for sleutel in list(ROMPEN) + [s for s in PUNTJES if s not in ROMPEN]:
+    for sleutel in list(ROMPEN) + [s for s in list(PUNTJES) + list(OP) if s not in ROMPEN]:
+        if OP.get(sleutel, sleutel) not in gelegd: continue
         uit[sleutel] = " / ".join([tekst(p) for p in gelegd[OP.get(sleutel, sleutel)][0]] + [tekst(p) for p in (zet_puntjes(sleutel) if sleutel in PUNTJES else [])])
+    for sleutel, (een, hoger) in STAPEL.items():
+        if een not in uit: continue
+        uit[sleutel] = uit[een] + " / " + " ".join("%s,%g" % (x, float(y) + hoger) for x, y in (q.split(",") for q in uit[een].split()))
     return uit
 
 
@@ -327,7 +436,7 @@ def vel(streken, pad):
         o = np.array([nr % per * vak[0] + 90, nr // per * vak[1] + {"boven": 890, "onder": 60}.get(sleutel.rsplit("_", 1)[1], 560)])
         naar = lambda p: [tuple(q) for q in np.atleast_2d(p) * (k, -k) + o]
         letter, vorm = sleutel.rsplit("_", 1)
-        glyf_ = glyf(PUNTJES.get(sleutel) or ROMPEN[sleutel][0], STAART[vorm])
+        glyf_ = glyf(PUNTJES.get(sleutel) or KAAL.get(letter) or ROMPEN[sleutel][0], STAART[vorm])
         d.line([(o[0] - 70, o[1]), (o[0] + 600, o[1])], fill="#c9b9e6", width=2)
         for v in omtrek(glyf_): d.polygon(naar(v), fill="#8a8490")
         for i, deel in enumerate(tekst_.split(" / ")):
@@ -345,8 +454,12 @@ def vel(streken, pad):
 
 
 if __name__ == "__main__":
-    if "--alleen-vel" in sys.argv: vel(json.load(open(UIT))["letters"], sys.argv[-1]); sys.exit()
-    streken = maak()
+    if "--alleen-vel" in sys.argv:                      # daarachter mag staan welke: streken.py --alleen-vel saad,daad vel.png
+        welke = sys.argv[-2].split(",") if sys.argv[-2] != "--alleen-vel" else []
+        vel({s: p for s, p in json.load(open(UIT))["letters"].items() if not welke or s.rsplit("_", 1)[0] in welke}, sys.argv[-1]); sys.exit()
+    if "--alleen" in sys.argv:
+        streken = json.load(open(UIT))["letters"]; streken.update(maak(sys.argv[sys.argv.index("--alleen") + 1].split(",")))
+    else: streken = maak()
     with open(UIT, "w") as f: f.write('{"letters": {\n' + ",\n".join(' "%s": "%s"' % s for s in streken.items()) + "\n}}\n")
     print("letters.json: %d vormen" % len(streken))
     if "--vel" in sys.argv: vel(streken, sys.argv[sys.argv.index("--vel") + 1])

@@ -6,13 +6,18 @@
  "borden": {
   "deur": {"midden": [34, 140], "breed": 50, "hoog": 18, "helling": -0.5},
   "raam": {"midden": [85, 114.5], "breed": 32, "hoog": 14, "helling": -0.5},
-  "bakker": {"midden": [184, 126], "breed": 38, "hoog": 14, "helling": 0.5},
-  "fontein": {"midden": [211, 243.5], "breed": 28, "hoog": 14, "helling": -0.5, "langs": "fonteinbord"}
+  "bakker": {"midden": [184, 126], "breed": 38, "hoog": 14, "helling": 0.5, "wek": true},
+  "fontein": {"midden": [211, 243.5], "breed": 28, "hoog": 14, "helling": -0.5, "langs": "fonteinbord", "wek": true}
  },
  "letter_uitleg": "letter = hier zweeft de letter (het midden). hoog = hoe groot hij is, in eenheden. vak = [x, y, breed, hoog]: hier ligt hij precies over het nest, met zijn puntje op het ei.",
  "nest": {"hoog": 58, "letter": [101, 60], "vak": [34, 18, 50, 61]},
  "raam_uitleg": "wie = waar Baba naar buiten leunt: midden voor het raam, op de rand van de bloembak. Hij zit er dan voor, ook voor de bloemen, en zijn oren blijven onder de letters van het bord.",
  "raam": {"wie": [84, 158]},
  "zoom_uitleg": "[x, vergroting, op]: x komt in het midden, vanaf de bovenrand gerekend. op = op een tablet schuiven er boven zoveel kunstpixels uit beeld.",
- "zoom": {"deur": [67.5, 2.0, 62], "nest": [67.5, 2.0, 5], "plein": [135, 1.0]}
+ "zoom": {"deur": [67.5, 2.0, 62], "nest": [67.5, 2.0, 5], "plein": [135, 1.0]},
+ "avond6_uitleg": "De avond van verhaal 6 (pleinavond.gd). Pleinavond.zet legt dit over de rest heen, in een kopie. straal: van = de mond van de pijp, bak = [x, y, half breed] het water waar hij in terugvalt, hoog = zoveel rijen omhoog, tot boven de daken (kern/regie/straal.gd). bord = het midden van het bord van de fontein, als ze opengaan: raam, luik, deur, dak = waar een poot naar buiten komt.",
+ "avond6": {
+  "straal": {"van": [193, 198], "bak": [193, 229, 22], "hoog": 170},
+  "zoom": {"fontein": [202.5, 2.0, 132, 120], "luik": [180, 2.0, 70, 80]}
+ }
 }

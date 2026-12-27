@@ -95,6 +95,6 @@ func _draw() -> void:
 	if _wat == "krab": _teken("", "bedlamp#1" if adem == 1 else "bedlamp", HAAK)
 	if _wat == "meeuw": _teken("", "bedveer", VEER)
 	var warm := Color(1.0, 0.94, 0.86)
-	if _erin > 0.0: for q: Array in [["konijn", JIJ, 0], [Stipje.PLAAT, STIP, 3]]:
+	if _erin > 0.0: for q: Array in [["konijn", JIJ, 0], [Stipje.nu(), STIP, 3]]:
 		_teken("dieren", "%s/slaapt%s/%d" % [q[0], "AB"[(adem + int(q[2] == 3)) % 2], q[2]], q[1] + Vector2(0, 34.0 * (1.0 - _erin)), warm)
 	_teken("", "beddek", Vector2(0, TOP))

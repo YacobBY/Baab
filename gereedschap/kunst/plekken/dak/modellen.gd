@@ -11,6 +11,8 @@ const Planten := preload("res://plekken/dak/planten.gd")
 const Dolfijn := preload("res://beeld1/dolfijn.gd")
 const Beestjes := preload("res://plekken/grotetrap/beestjes.gd")
 const Torenraam := preload("res://plekken/dak/torenraam.gd")
+const Nacht4 := preload("res://plekken/dak/nacht4.gd")
+const Torenraam4 := preload("res://plekken/dak/torenraam4.gd")
 
 const Art := preload("res://kern/art.gd")
 const Lucht := preload("res://plekken/dak/lucht.gd")
@@ -26,4 +28,5 @@ static func tabel() -> Dictionary:
 		"luik": Spullen.luik, "schoorsteen": Spullen.schoorsteen, "nest": Nest.nest, "theeblad": Spullen.theeblad, "verfpot": Spullen.verfpot, "kussens": Spullen.kussens, "gekko": Spullen.gekko,
 		"hut_binnen": Hut.binnen, "laken": Hut.laken, "stad": Stad.plaat, "muurtje": Vloer.muurtje, "toren": Toren.toren, "zwerm": Toren.zwerm, "pleintje": Stad.pleintje, "rook": Stad.rook, "letterlicht": Stad.letterlicht, "tuindeur": Stad.deurglimp, "stranddeur": Stad.stranddeur,
 		"dana": dana_nacht, "krab": Beestjes.krab, "torenwand": Torenraam.wand, "torenraam": Torenraam.raam, "torenraam#binnen": Torenraam.binnen, "torenraam#gloed": Torenraam.gloed, "torenraam#schim": Torenraam.schim,
+		"ranabriefje": func(_p := {}) -> Art.Plaat: return Nacht4.ranabriefje(), "bedden": Nacht4.bedden, "hierbord": Nacht4.hierbord, "hierglans": Nacht4.hierglans, "toren#half": Nacht4.toren, "bakkerdeur": Nacht4.bakkerdeur, "torenraam4": Torenraam4.raam, "torenraam4#schildpad": Torenraam4.schildpad,      # verhaal 4
 		"bloempol_dak": Planten.bloemen, "bloempol_citroen": Planten.citroen, "niets": niets, "ster": Lucht.ster, "glinster": Lucht.glinster}

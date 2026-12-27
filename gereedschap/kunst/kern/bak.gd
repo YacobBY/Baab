@@ -53,15 +53,16 @@ static func plek(id: String, uit: String) -> void:
 		q.bouw_boven()
 		Teken.bewaar(q._naar_image(), uit + ("/boven_avond.png" if nacht else "/boven.png"))
 	p.naar_voren(geg.get("vloer", []), av)
-	var bij := {}
-	for n: String in p.platen.keys(): if p.later.any(func(b: String) -> bool: return n.begins_with(b)):
-		bij[n] = p.platen[n]
-		p.platen.erase(n)
-		for z: String in p.zelf_nacht: if av != null and n.begins_with(z): bij[n + "@avond"] = av.nachtplaat(av.platen[n], p.zelf_nacht[z]) if p.zelf_nacht[z] != null else av.platen[n]
-	if not bij.is_empty():
+	for vel: Array in [["dingen7", p.later7], ["dingen6", p.later6], ["dingen5", p.later5], ["dingen4", p.later4], ["dingen3", p.later]]:      # wat er in verhaal 7, 6, 5, 4 en 3 bij kwam op een oude plek
+		var bij := {}
+		for n: String in p.platen.keys(): if vel[1].any(func(b: String) -> bool: return n.begins_with(b)):
+			bij[n] = p.platen[n]
+			p.platen.erase(n)
+			for z: String in p.zelf_nacht: if av != null and n.begins_with(z): bij[n + "@avond"] = av.nachtplaat(av.platen[n], p.zelf_nacht[z]) if p.zelf_nacht[z] != null else av.platen[n]
+		if bij.is_empty(): continue
 		var at := Teken.atlas(bij)
-		Teken.bewaar(at[0], uit + "/dingen3.png")
-		_schrijf(uit + "/dingen3.json", {"platen": at[1]})
+		Teken.bewaar(at[0], uit + "/%s.png" % vel[0])
+		_schrijf(uit + "/%s.json" % vel[0], {"platen": at[1]})
 	if not p.platen.is_empty():
 		var at := Teken.atlas(p.platen)
 		Teken.bewaar(at[0], uit + "/dingen.png")
@@ -73,6 +74,7 @@ static func plek(id: String, uit: String) -> void:
 	if geg.has("bij"): j["bij"] = geg.bij                               # {staplek: [x, z]}: waar het kind staat als het praat met wie daar staat (achter een tafel)
 	if geg.has("grond"): j["grond"] = geg.grond                        # waar je op loopt: "hout" klinkt anders dan steen (spel/kern/geluid.gd, stap)
 	if geg.has("eigen_zit"): j["eigen_zit"] = geg.eigen_zit             # staplekken die dicht bij een andere mogen liggen (kern/keur.mjs)
+	if geg.has("precies"): j["precies"] = geg.precies                   # wie hier op elk stukje van zijn plaat te tikken is (wereld.gd)
 	if av != null:
 		var li := []
 		for l in av.lichtjes: li.append([l[0].x, l[0].y, l[1]] + ([] if l[2] == Bouw.Palet.LICHT_D else ["#" + (l[2] as Color).to_html(false)]))

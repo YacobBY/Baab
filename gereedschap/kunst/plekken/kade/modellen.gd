@@ -10,6 +10,10 @@ const Toren := preload("toren.gd")
 const Plat := preload("plat.gd")
 const Meeuw := preload("meeuw.gd")
 const Beestjes := preload("res://kern/klein/beestjes.gd")
+const Nacht5 := preload("nacht5.gd")
+const Stadgoud := preload("stadgoud.gd")
+const Nacht6 := preload("nacht6.gd")
+const Nacht7 := preload("nacht7.gd")
 
 const HOUT: Array = Palet.HOUT
 const WIT: Array = Palet.WITHOUT
@@ -26,7 +30,13 @@ static func tabel() -> Dictionary:
 	return {"poorthuis": poorthuis, "stadsmuur": stadsmuur, "poort": poort, "bord": bord, "toren": Toren.toren, "torenrots": Toren.rots,
 		"sloep": Plat.sloep, "paal": Plat.paal, "torenlamp": Toren.lamp, "zwerm": Toren.zwerm, "schildpad": Toren.schildpad,
 		"meeuw": meeuw, "krab": krab, "kist": kist, "dichte_kist": dichte_kist, "kruk": kruk, "pet": Plat.pet, "bloempol_roze": bloempol_roze, "tak": Plat.tak,
-		"niets": niets, "krukbord": krukbord, "heuveldeur": Plat.heuveldeur, "bankje": bankje, "schildpad_lager": Toren.schildpad_lager}
+		"niets": niets, "krukbord": krukbord, "heuveldeur": Plat.heuveldeur, "bankje": bankje, "schildpad_lager": Toren.schildpad_lager,
+		"tafel5": Nacht5.tafel5, "vlag5": Nacht5.vlag5, "lijn5": Nacht5.lijn5, "lampion5": Nacht5.lampion5, "schijnsel5": Nacht5.schijnsel5, "blad5": Nacht5.blad5, "karretje5": Nacht5.karretje5, "pakje5": Nacht5.pakje5,
+		"pakjebord5": Nacht5.pakjebord5, "verfpot5": Nacht5.verfpot5, "wielamp5": Nacht5.wielamp5, "toren5": Nacht5.toren5, "zeemuur5": Nacht5.zeemuur5, "stadgoud": Stadgoud.plaat, "letterlicht": Nacht5.letterlicht,
+		"masten6": Nacht6.masten6, "plank6": Nacht6.plank6, "plankglans6": Nacht6.plankglans6, "lijst6": Nacht6.lijst6, "schelpenmand": Nacht6.mand6, "letterlicht6": Nacht6.letterlicht6,
+		"slingers7": Nacht7.slingers7, "lampion7": Nacht7.lampion7, "vlootje7": Nacht7.vlootje7, "vloot7": Nacht7.vlootglans7, "muurlicht7": Nacht7.muurlicht7, "toren7": Nacht7.toren7, "trommel7": Nacht7.trommel7, "slingerkist7": Nacht7.slingerkist7,
+		"dansmuur7": Nacht7.dansmuur7, "danslicht7": Nacht7.danslicht7, "dansvloer7": Nacht7.dansvloer7, "dansslinger7": Nacht7.dansslinger7,
+		"dana5": Nacht5.dana5, "zakken5": Nacht5.zakken5}
 
 # ------------------------------------------------------------------ de muur en de poort
 

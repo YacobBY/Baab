@@ -1,0 +1,37 @@
+{
+ "id":"lamp",
+ "naam":"De lamp",
+ "gebied":"toren",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,262],
+ "geluid":"lamp",
+ "vloer":[[-28.25,34.25],[34.25,-28.25],[53.25,-9.25],[-9.25,53.25]],
+ "staan":{"speler":[3.75,15.25,1],"maatje":[16.25,4.75,2],"baba":[-11.75,41.75,0],"baba_naast":[-7.25,35.25,0],"wachter":[-9.25,29.25,0],"wachter_wiel":[-16.25,24.25,0],"wachter_olie":[-13.25,25.25,0],"baba_trap":[26.5,-5.5,0],"glas_speler":[3.75,15.25,1],"glas_maatje":[16.25,4.75,2],"glas_baba":[-10.25,40.25,1],"glas_wachter":[36.75,-10.75,2],"stip_lamp":[16.25,4.75,2],"stip_wiel":[16.25,4.75,2],"stip_kan":[16.25,4.75,2],"stip_leuning":[16.25,4.75,2],"stip_glas":[16.25,4.75,2]},
+ "uitgangen":[],
+ "blok":[],
+ "dingen":[
+  {"id":"nest","plaat":"nest#0","x":-97.75,"z":-133.25,"y":0,"d":0,"ver":true,"beeld":["nest#0","nest#0","nest#0","nest#0","nest#0","nest#0","nest#0","nest#knipper"],"ms":420,"lus":true,"loop":[3.75,15.25]},
+  {"id":"glas","plaat":"glas","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["glas"],"ms":200,"lus":false,"loop":[3.75,15.25]},
+  {"id":"wiel","plaat":"wiel","x":0.0,"z":0.0,"y":0,"d":0,"ver":false,"beeld":["wiel"],"ms":200,"lus":false,"loop":[3.75,15.25]},
+  {"id":"lamp","plaat":"lamp#uit","x":0.0,"z":0.0,"y":0,"d":1,"ver":false,"beeld":["lamp#uit"],"ms":420,"lus":false,"loop":[3.75,15.25]},
+  {"id":"kan","plaat":"kan","x":-8.75,"z":14.75,"y":0,"d":0,"ver":false,"beeld":["kan"],"ms":200,"lus":false,"loop":[3.75,15.25]},
+  {"id":"leuning","plaat":"leuning","x":44.75,"z":-4.75,"y":0,"d":-34,"ver":false,"beeld":["leuning"],"ms":200,"lus":false,"loop":[3.75,15.25]}
+ ],
+ "grapjes":[
+  {"id":"lamp","ding":"lamp","vlak":[104,6,62,176],"geluid":"glas_tik","doet":[{"beeld":"lamp#glim","ms":260},{"beeld":"lamp#uit","ms":90},{"beeld":"lamp#glim","ms":160},{"beeld":"lamp#uit","ms":60}]},
+  {"id":"wiel","ding":"wiel","vlak":[66,176,138,92],"geluid":"wiel_kraakt","doet":[{"schud":1}]},
+  {"id":"kan","ding":"kan","vlak":[72,236,40,36],"geluid":"olie_klotst","doet":[{"schud":1},{"beeld":"kan#druppel","ms":700},{"beeld":"kan","ms":60}]},
+  {"id":"leuning","ding":"leuning","vlak":[192,228,78,74],"geluid":"leuning_ting","doet":[{"beeld":"leuning#0","ms":60},{"beeld":"leuning#1","ms":60},{"beeld":"leuning#2","ms":60},{"beeld":"leuning#3","ms":60},{"beeld":"leuning#4","ms":60},{"beeld":"leuning#5","ms":60},{"beeld":"leuning#6","ms":60},{"beeld":"leuning#7","ms":60},{"beeld":"leuning","ms":60}]},
+  {"id":"glas","ding":"glas","vlak":[0,84,270,146],"geluid":"glas_tik","doet":[{"deeltjes":"ster","aantal":4}]}
+ ],
+ "verstop":[
+  {"id":"voor_links","x":13.25,"z":50.75,"y":0,"achter":""},
+  {"id":"voor_midden","x":33.75,"z":34.25,"y":0,"achter":""},
+  {"id":"bij_de_voet","x":-5.75,"z":15.75,"y":0,"achter":""},
+  {"id":"bij_het_glas","x":-22.75,"z":34.75,"y":0,"achter":""}
+ ],
+ "bij":{},
+ "eigen_zit":["maatje","baba","baba_naast","wachter","wachter_wiel","wachter_olie","baba_trap","glas_speler","glas_maatje","glas_baba","glas_wachter","stip_lamp","stip_wiel","stip_kan","stip_leuning","stip_glas"],
+ "avond":{"tint":[0.36,0.42,0.66],"lichtjes":[]}
+}

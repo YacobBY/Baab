@@ -1,0 +1,21 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_brug.gd vergelijkt ze met het beeld.",
+ "borden_uitleg": "midden, breed en hoog van het lege hout. brug = het bord aan de balk van de poort (djisr): het hangt voor de brug, en blijft hangen als die ligt. hoop = het bordje dat scheef in het hoopje van Rana staat, en pad = hetzelfde bordje, recht bij het pad de berg op (djabal). Is een bord wakker, zet er dan brugbord#licht of padbord#licht bij.",
+ "borden": {
+  "brug": {"midden": [175, 148], "breed": 66, "hoog": 28, "helling": 0, "heel": true},
+  "hoop": {"midden": [81, 200], "breed": 50, "hoog": 24, "helling": 0.14, "heel": true},
+  "pad": {"midden": [90, 196], "breed": 50, "hoog": 24, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "bel = de bel van dichtbij (belplaat.gd): vak = [x, y, breed, hoog], hier ligt Djiem precies over de scheve bel; letter = hier zweeft hij daarna (het midden); hoog = hoe groot, in eenheden; klepel = waar de klepel hangt: daar komt het lichtje.",
+ "bel": {"hoog": 92, "letter": [135, 184], "vak": [73.2, 121.2, 124, 140], "klepel": [136, 197.6]},
+ "luiden_uitleg": "Hier komt de echo vandaan (kern/regie/luiden.gd).",
+ "luiden": {"berg": [78, 108]},
+ "valt_uitleg": "Stappen voor await r.toon(ding, r.kade[\"valt\"][naam]); brug.gd doet het hele stukje.",
+ "valt": {
+  "zakt": [{"beeld": "brug#rammel0", "ms": 140}, {"beeld": "brug#rammel1", "ms": 140}, {"beeld": "brug#op", "ms": 160}, {"beeld": "brug#zakt0", "ms": 420}, {"beeld": "brug#zakt1", "ms": 380}, {"beeld": "brug#zakt2", "ms": 260}, {"beeld": "brug#neer", "ms": 60}, {"geluid": "brug_plof"}, {"beeld": "brug#veer", "ms": 110}, {"beeld": "brug#neer", "ms": 90}, {"beeld": "brug#veer", "ms": 80}, {"beeld": "brug#neer", "ms": 60}]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"bel": [78, 2.0, 0, 30], "bord": [175, 2.0, 40, 60], "brug": [175, 1.5, 60, 90], "mand": [67.5, 2.0, 160, 165], "hoopjes": [67.5, 2.0, 95, 110], "pad": [90, 1.5, 60, 90]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven de bel.",
+ "zwaai": 44
+}

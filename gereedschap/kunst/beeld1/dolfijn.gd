@@ -3,6 +3,8 @@ extends RefCounted
 ## Dana, de dolfijn die de letter Daal is (docs/VERHAAL-2.md, hoofdstukje 3). Op elke plek met zee roept `modellen.gd` haar hier aan:
 ##   Dolfijn.hangt({})                    groot, met haar neus omhoog en haar staart plat, zoals ze even boven het water blijft hangen. Voetpunt: hetzelfde als klein
 ##   Dolfijn.hangt({"zakt": 20})          zoveel rijen lager: ze komt uit het water of valt terug, en wat onder de waterlijn zit zie je niet
+##   Dolfijn.hangt({"bal": true})         verhaal 5: met de gouden bal van de goudsmid vlak boven haar neus, precies waar het lichtje van Dhaal hoort. Los is hij Dolfijn.bal(), met zijn midden op
+##                                        (0, 0); hangt() met een losse bal: zet die dan op Dolfijn.BAL, vanaf haar voetpunt
 ##   Dolfijn.springt({"beeld": 2})        klein: zes beeldjes van een boog uit zee, van rechts naar links. Voetpunt: midden onder de boog, op de waterlijn
 ##   Dolfijn.springt({"beeld": 2, "nacht": true})     in het licht van de maan: die plaat heet dana#2@avond, en het spel neemt hem vanzelf als het donker is
 ##   Dolfijn.springt({"beeld": 2, "maat": 0.67})      nog kleiner, voor ver weg: 1 is een dolfijn van 24 breed, 0.67 een van 16
@@ -96,7 +98,35 @@ static func hangt(p := {}) -> Art.Plaat:
 	for q: Vector2i in [Vector2i(107, 120), Vector2i(108, 120), Vector2i(107, 121), Vector2i(108, 121), Vector2i(107, 122), Vector2i(108, 122)]: v.zet(q.x, q.y, OOG)
 	v.zet(108, 120, Color.WHITE)
 	for q: Vector2i in [Vector2i(96, 112), Vector2i(97, 113), Vector2i(98, 114), Vector2i(99, 115), Vector2i(100, 116), Vector2i(101, 117), Vector2i(102, 118), Vector2i(103, 119), Vector2i(104, 119)]: v.zet(q.x, q.y, RUG[4])
-	return _in_het_water(v, int(p.get("zakt", 0)), p.get("zakt", 0) == 0)
+	var uit := _in_het_water(v, int(p.get("zakt", 0)), p.get("zakt", 0) == 0)
+	return uit if not p.get("bal", false) else _met_bal(uit)
+
+const BAL := Vector2i(-1, -65)        ## het midden van de gouden bal, vanaf haar voetpunt: het lichtje van Dhaal (dhaal_los in letters.json)
+const GOUD: Array = [Color("#FFF1B8"), Color("#F9CF55"), Color("#E9AC36"), Color("#C98529"), Color("#7C4A22")]
+
+## De gouden bal: warmer en doffer dan een lichtje, met een band eromheen. `rol` 0 tot 3: hij draait een kwartslag verder.
+static func bal(p := {}) -> Art.Plaat:
+	var img := Image.create_empty(13, 13, false, Image.FORMAT_RGBA8)
+	var h := int(p.get("rol", 0)) * PI / 4.0 + 0.4
+	for y in 13: for x in 13:
+		var q := Vector2(x - 6, y - 6)
+		if q.length() > 6.3: continue
+		if q.length() > 5.3:
+			img.set_pixel(x, y, GOUD[4])
+			continue
+		var l := (q - Vector2(1.8, -2.0)).length()
+		var t := 0 if l < 1.3 else 1 if l < 4.0 else 2 if l < 6.4 else 3
+		if absf(q.rotated(-h).y - 0.10 * q.rotated(-h).x * q.rotated(-h).x + 1.0) < 0.7 and t > 0: t = mini(t + 1, 3)
+		img.set_pixel(x, y, GOUD[t])
+	return Art.Plaat.new(img, -6, -6)
+
+static func _met_bal(dana: Art.Plaat) -> Art.Plaat:
+	var b := bal({"rol": 0})
+	var top := mini(dana.dy, BAL.y + b.dy)
+	var uit := Image.create_empty(dana.img.get_width(), dana.img.get_height() + dana.dy - top, false, Image.FORMAT_RGBA8)
+	uit.blit_rect(dana.img, Rect2i(Vector2i.ZERO, dana.img.get_size()), Vector2i(0, dana.dy - top))
+	uit.blend_rect(b.img, Rect2i(Vector2i.ZERO, b.img.get_size()), BAL + Vector2i(b.dx - dana.dx, b.dy - top))
+	return Art.Plaat.new(uit, dana.dx, top)
 
 ## Zet haar op haar plaats, snijdt af wat onder water zit, en tekent de druppels en het schuim.
 static func _in_het_water(v: Vel, zakt: int, hangt_: bool) -> Art.Plaat:

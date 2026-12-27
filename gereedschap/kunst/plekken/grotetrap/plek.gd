@@ -76,7 +76,7 @@ func gegevens() -> Dictionary:
 			{"id": "leeslint", "ding": "leeslint", "vlak": [90, 282, 38, 37], "geluid": "touw", "doet": [{"beeld": "leeslint#trek", "ms": 320}, {"geluid": "boeken_vallen"}, {"beeld": "leeslint", "ms": 1500}, {"geluid": "sst"}, {"wacht": 500}]},      # achter de deur valt iets om, en dan: sst!
 			# de pijl tolt drie keer rond, en gaat steeds langzamer
 			{"id": "wijzer", "ding": "pijl", "vlak": [4, 158, 50, 60], "geluid": "wijzer_piept", "doet": draai},
-			{"id": "kar", "ding": "kar", "vlak": [210, 240, 58, 74], "geluid": "giechel", "doet": [{"beeld": "kar#beweeg0", "ms": 160}, {"beeld": "kar#doek", "ms": 80}, {"beeld": "kar#beweeg1", "ms": 160}, {"beeld": "kar#doek", "ms": 90}, {"beeld": "kar#beweeg0", "ms": 150}, {"beeld": "kar#doek", "ms": 100}]},
+			{"id": "kar", "ding": "kar", "vlak": [187, 240, 82, 76], "geluid": "giechel", "doet": [{"beeld": "kar#beweeg0", "ms": 160}, {"beeld": "kar#doek", "ms": 80}, {"beeld": "kar#beweeg1", "ms": 160}, {"beeld": "kar#doek", "ms": 90}, {"beeld": "kar#beweeg0", "ms": 150}, {"beeld": "kar#doek", "ms": 100}]},
 			# het vlak begint boven het beeld: het toneel schuift op een tablet omhoog tot het midden van het hoogste vlak, en dan blijft de lucht te zien
 			{"id": "toren", "ding": "toren", "vlak": [115, -166, 40, 306], "geluid": "plop",
 				"doet": [{"beeld": "toren#knipper", "ms": 200}, {"beeld": "toren#duikt", "ms": 130}, {"beeld": "toren#0", "ms": 1300}, {"beeld": "toren#duikt", "ms": 260}, {"beeld": "toren#schildpad", "ms": 100}]},
@@ -171,7 +171,7 @@ func bouw() -> void:
 	# waar jouw dier gaat staan als je op iets tikt waar het verhaal om vraagt: gewoon vooraan, en niet voor de deur langs. Bij de kar ernaast
 	for d in dingen:
 		if d.id in ["boekdeur", "luikje", "boekdeurbord", "leeslint", "bloemen", "toren", "wijzer", "pijl", "wijzerbord", "rondbord", "trap_links", "trap_rechts"]: d["loop"] = _v(146, 312)
-		elif d.id == "kar": d["loop"] = _v(178, 313)
+		elif d.id == "kar": d["loop"] = _v(175, 313)
 	na_grond(_grond_erop)
 	if not avond: _minder_kleuren()
 	# --- 's nachts geeft het bord van de deur licht

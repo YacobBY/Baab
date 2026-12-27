@@ -1,0 +1,37 @@
+{
+ "rollen":{
+  "rana@roetsj":{"dier":"rana@roetsj","pak":"","loop":[1.3,0.22,2.0]}
+ },
+ "anker":{
+  "rana@roetsj/rust":{"bek":[[15,0],[15,-19],[-15,-19],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]},
+  "rana@roetsj/knipper":{"bek":[[15,0],[15,-19],[-15,-19],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]},
+  "rana@roetsj/praatA":{"bek":[[15,0],[15,-20],[-15,-20],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]},
+  "rana@roetsj/praatB":{"bek":[[15,0],[15,-19],[-15,-19],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]},
+  "rana@roetsj/roetsjA":{"bek":[[15,0],[15,-20],[-15,-20],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]},
+  "rana@roetsj/roetsjB":{"bek":[[15,0],[15,-19],[-15,-19],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]},
+  "rana@roetsj/roetsj_praatA":{"bek":[[15,0],[15,-20],[-15,-20],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]},
+  "rana@roetsj/roetsj_praatB":{"bek":[[15,0],[15,-19],[-15,-19],[-15,0]],"rug":[[-1,-10],[-1,-9],[1,-9],[1,-10]]}
+ },
+ "platen":{
+  "rana@roetsj/knipper/0":{"x":438,"y":0,"b":52,"h":44,"dx":-25,"dy":-31},
+  "rana@roetsj/knipper/3":{"x":491,"y":0,"b":52,"h":44,"dx":-27,"dy":-31},
+  "rana@roetsj/praat/0":{"x":0,"y":0,"b":51,"h":47,"dx":-24,"dy":-34},
+  "rana@roetsj/praat/3":{"x":52,"y":0,"b":51,"h":47,"dx":-27,"dy":-34},
+  "rana@roetsj/praatA/0":{"x":0,"y":0,"b":51,"h":47,"dx":-24,"dy":-34},
+  "rana@roetsj/praatA/3":{"x":52,"y":0,"b":51,"h":47,"dx":-27,"dy":-34},
+  "rana@roetsj/praatB/0":{"x":332,"y":0,"b":52,"h":44,"dx":-25,"dy":-31},
+  "rana@roetsj/praatB/3":{"x":385,"y":0,"b":52,"h":44,"dx":-27,"dy":-31},
+  "rana@roetsj/roetsj/0":{"x":104,"y":0,"b":56,"h":47,"dx":-29,"dy":-34},
+  "rana@roetsj/roetsj/3":{"x":161,"y":0,"b":56,"h":47,"dx":-27,"dy":-34},
+  "rana@roetsj/roetsjA/0":{"x":104,"y":0,"b":56,"h":47,"dx":-29,"dy":-34},
+  "rana@roetsj/roetsjA/3":{"x":161,"y":0,"b":56,"h":47,"dx":-27,"dy":-34},
+  "rana@roetsj/roetsjB/0":{"x":544,"y":0,"b":57,"h":44,"dx":-30,"dy":-31},
+  "rana@roetsj/roetsjB/3":{"x":602,"y":0,"b":57,"h":44,"dx":-27,"dy":-31},
+  "rana@roetsj/roetsj_praatA/0":{"x":218,"y":0,"b":56,"h":47,"dx":-29,"dy":-34},
+  "rana@roetsj/roetsj_praatA/3":{"x":275,"y":0,"b":56,"h":47,"dx":-27,"dy":-34},
+  "rana@roetsj/roetsj_praatB/0":{"x":660,"y":0,"b":57,"h":44,"dx":-30,"dy":-31},
+  "rana@roetsj/roetsj_praatB/3":{"x":0,"y":48,"b":57,"h":44,"dx":-27,"dy":-31},
+  "rana@roetsj/rust/0":{"x":332,"y":0,"b":52,"h":44,"dx":-25,"dy":-31},
+  "rana@roetsj/rust/3":{"x":385,"y":0,"b":52,"h":44,"dx":-27,"dy":-31}
+ }
+}

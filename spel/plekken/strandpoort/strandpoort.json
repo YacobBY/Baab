@@ -1,0 +1,22 @@
+{
+ "uitleg": "Punten die het verhaal nodig heeft, in kunstpixels van het beeld van de plek (270 x 360). Met de hand; tests/test_strandpoort.gd vergelijkt ze met het beeld.",
+ "toren": {"top": [27, 79], "raam": [27, 112]},
+ "borden_uitleg": "midden, breed en hoog van het lege hout binnen de lijst. Alles hangt recht: helling 0. Is het bord van de poort wakker, zet er dan poortbord#licht bij. Schenkt Baba, dan gaat de theepot omhoog: Strandpoort.schenk() haalt de letters zolang weg.",
+ "borden": {
+  "poort": {"midden": [119, 118], "breed": 62, "hoog": 26, "helling": 0, "heel": true},
+  "theepot": {"midden": [246, 258], "breed": 30, "hoog": 24, "helling": 0, "heel": true}
+ },
+ "letter_uitleg": "vak = [x, y, breed, hoog]: hier ligt de letter precies over het ding dat zijn vorm heeft: Sien over de steelpan (zonder zijn lichtjes; die van Sjien komen op de drie punten van `lichtjes`, waar de druppels dansen), Miem over Moenier met zijn staart over de rand (moenier#0). letter = hier zweeft hij daarna (het midden). hoog = hoe groot hij is, in eenheden.",
+ "steelpan": {"hoog": 38, "letter": [181, 208], "vak": [146.1, 218.5, 58.1, 43.6], "lichtjes": [[192, 213], [181, 213], [185, 201]]},
+ "moenier": {"hoog": 42, "letter": [200, 152], "vak": [159, 113, 30, 73]},
+ "hutje_uitleg": "Door de open poort: het hutje van de beer. Daar komt de zucht vandaan.",
+ "hutje": [104, 195],
+ "valt_uitleg": "Stappen voor await r.toon(ding, r.kade[\"valt\"][naam]). lepel: hij komt uit de emmer, gaat naar boven de pan, en er vallen drie druppels; daarna is hij weer weg. Strandpoort.druppels(r) doet het hele stukje.",
+ "valt": {
+  "lepel": [{"beeld": "lepel#0", "ms": 1}, {"geluid": "plonsje"}, {"schuif": [-20, -34], "ms": 260}, {"schuif": [6, -44], "ms": 300}, {"schuif": [33, -34], "ms": 320}, {"beeld": "lepel#giet1", "ms": 170}, {"geluid": "druppel"}, {"beeld": "lepel#giet2", "ms": 170}, {"geluid": "druppel"}, {"beeld": "lepel#giet3", "ms": 170}, {"geluid": "druppel"}, {"beeld": "niets", "schuif": [-19, 112], "ms": 1}]
+ },
+ "zoom_uitleg": "[x, vergroting, op tablet, op telefoon]: x komt in het midden; op = zoveel kunstpixels schuiven er boven uit beeld.",
+ "zoom": {"bord": [119, 2.0, 25, 42], "moenier": [185, 2.0, 47, 58], "steelpan": [175, 2.0, 120, 142], "theepot": [202.5, 2.0, 123, 142], "poort": [119, 1.5, 72, 132], "nabil": [67.5, 2.0, 139, 132]},
+ "zwaai_uitleg": "Eindigt een hoofdstukje hier, dan zwaaien de letters die thuis zijn hier, van boven gerekend: in de lucht, boven het bord.",
+ "zwaai": 40
+}
