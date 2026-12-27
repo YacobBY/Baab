@@ -86,8 +86,9 @@ func test_een_ding_zegt_zijn_eigen_woord() -> void:
 ## De laatste bladzijde van het grote boek: het woord van het briefje. Alleen de middelste letter is wakker, en van de andere twee kent het kind de naam nog niet.
 func test_het_woord_van_het_briefje() -> void:
 	var r := await _in(14)
-	gelijk(await _kind(r, r.boek_open.bind("daw'", {"standen": ["dof", "goud", "dof"]})), true, "de bladzijde ligt open")
-	gelijk([r.bord.woord, r.bord.stand()["standen"], Woorden.woord("daw'")["letters"][1]["wie"]], ["daw'", ["dof", "goud", "dof"], "waaw"], "Waaw is wakker")
+	gelijk(await _kind(r, r.boek_open.bind("daw", {"standen": ["dof", "goud", "dof"]})), true, "de bladzijde ligt open")
+	gelijk([r.bord.woord, r.bord.stand()["standen"], Woorden.woord("daw")["letters"][1]["wie"]], ["daw", ["dof", "goud", "dof"], "waaw"], "Waaw is wakker")
+	gelijk([r.bord._w["leesbaar"], r.bord._w["hokjes"]], [false, []], "en er hangt nog geen hokje onder: lezen doet het kind dit woord pas in verhaal 7")
 	r.boek_weg()
 	await _weg()
 

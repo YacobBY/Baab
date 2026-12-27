@@ -40,6 +40,20 @@ func test_elke_zin_past_in_de_ballon() -> void:
 		await _einde()
 	waar(drie.size() < zinnen.size() / 50, "drie regels blijft een uitzondering, hoogstens een op de vijftig: %s" % [drie.keys()])
 
+## De diepe Haa staat er dik, net als in de hokjes: zo zie je dat hij anders klinkt dan de gewone. De zin erna niet meer.
+func test_een_diepe_letter_staat_er_dik() -> void:
+	var r := await _toneel(SCHERMEN[0])
+	var p := r.paneel
+	var gewoon := p._tekst.get_theme_font("font")
+	p.zeg_klank("h", true)
+	waar(p._tekst.get_theme_font("font") == Stijl.LEES_VET, "dik")
+	p.zeg_klank("h")
+	waar(p._tekst.get_theme_font("font") == gewoon, "gewoon")
+	p.zeg_klank("h", true)
+	p.zeg("stip", "blij", "Hoi!")
+	waar(p._tekst.get_theme_font("font") == gewoon, "en een zin is weer gewoon")
+	await _einde()
+
 func test_een_nieuwe_regel_begint_na_een_punt() -> void:
 	gelijk(Paneel.breek("Zie je die lange paal? Tik erop!", 320.0, 30), "Zie je die lange paal?\nTik erop!", "na een vraag begint de volgende zin op een nieuwe regel")
 	gelijk(Paneel.breek("Roep zijn naam!", 320.0, 30), "Roep zijn naam!", "wat past blijft op een regel")

@@ -6,7 +6,7 @@ extends RefCounted
 ## Op de vier borden erbij staan Baa (choebz, kitaab), Alif (naafidha, maa', kitaab) en Noen (naafidha), en ze slapen. Dat van de poort is al wakker. Op zee wachten
 ## Alif en Raa.
 
-const BORDEN := {"a": [[100, 34], "choebz"], "b": [[142, 96], "naafidha"], "c": [[120, 66], "maa'"], "d": [[60, 60], "kitaab"]}
+const BORDEN := {"a": [[100, 34], "choebz"], "b": [[142, 96], "naafidha"], "c": [[120, 66], "maa_hamza"], "d": [[60, 60], "kitaab"]}
 const LETTERS := ["baa", "alif", "noen", "raa"]
 
 static func begin(h: Hoofd, dieren := true, nummer := 2) -> Regie:

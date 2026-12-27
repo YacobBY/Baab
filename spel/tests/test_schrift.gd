@@ -57,7 +57,7 @@ func test_elke_letter_heeft_zijn_romp_en_zijn_lichtjes() -> void:
 			waar(not s.letters[i]["romp"].is_empty(), wat + " heeft een romp")
 			if i > 0 and is_same(s.letters[i], s.letters[i - 1]): continue      # de Alif van لا: samen een teken
 			var streepjes := str(w["teken"]).substr(int(l["van"]), int(l["tot"]) - int(l["van"]) + 1).length() - 1 - int("ـ" in str(w["teken"]).substr(int(l["van"]), int(l["tot"]) - int(l["van"]) + 1))
-			var vogel := int("أ" in str(w["teken"]).substr(int(l["van"]), 1))      # het vogeltje op Alif hoort in de tekst bij de letter, en is hier een teken apart
+			var vogel := int(str(w["teken"])[int(l["van"])] in "أإ")      # het vogeltje op Alif (of eronder) hoort in de tekst bij de letter, en is hier een teken apart
 			waar(s.letters[i]["tekens"].size() <= streepjes + vogel and (streepjes == 0 or not s.letters[i]["tekens"].is_empty()), wat + ": zijn klinkertekens")
 			var letter := Woorden.letter(l["wie"])
 			if letter.is_empty(): continue
@@ -85,6 +85,7 @@ func test_lam_alif() -> void:
 
 # ------------------------------------------------------------------ het bord
 
+## Letters van 72, en 60 bij twee woorden. *Toesbihoena* is met zes letters het langste van het hele spel, en krijgt er ook 60: het bord doet het voor. En *'alaa chajr* 58: daar hangt het in de haven ook op twee plankjes (docs/VERHAAL-7.md, "Hoe groot").
 func test_alles_past() -> void:
 	for id: String in Woorden.bron()["woorden"]: for maat: Vector2 in MATEN: for hoe: String in ["hokjes", "regel", "geen"]:
 		if Woorden.woord(id).has("naam"): continue              # die hangt nooit op een houten bord, alleen op zijn eigen bordje: test_naambordje.gd
@@ -92,7 +93,7 @@ func test_alles_past() -> void:
 		_b.ondertitel = hoe
 		var wat := "%s op %s, %s" % [id, maat, hoe]
 		var ls: Array = range(Woorden.woord(id)["letters"].size())
-		waar(_b._maat * Bord.PX >= 72.0, "%s: letters van %d" % [wat, _b._maat * Bord.PX])
+		waar(_b._maat * Bord.PX >= (72.0 if not Woorden.woord(id).has("woorden") and id != "toesbihoena" else 58.0 if id == "alaa_chajr" else 60.0), "%s: letters van %d" % [wat, _b._maat * Bord.PX])
 		for i: int in ls: waar(_b.get_global_rect().grow(-8.0).encloses(_b.vak(i)), wat + ": letter %d op het bord" % i)
 		for i: int in ls: for p in _b.lichtje_plek(i): waar(_b.vak(i).has_point(p), wat + ": lichtje bij zijn letter")
 		var hok := Woorden.woord(id)["hokjes"].size() as int
@@ -146,7 +147,7 @@ func test_in_de_rust_is_het_meteen_klaar() -> void:
 	_bord_weg()
 
 func test_een_dof_bord_leest_niet() -> void:
-	_bord("manaara", [])
+	_bord("naafidha", [])
 	waar(not await _b.lees_voor(), "er is nog niets te lezen")
 	_tik(Vector2(4, 4))
 	_tik(_b.vak(0).get_center() - _b.position)
@@ -156,8 +157,8 @@ func test_een_dof_bord_leest_niet() -> void:
 
 func test_een_wakkere_letter_op_een_dof_bord_zegt_alleen_zijn_naam() -> void:
 	Engine.time_scale = 12.0
-	_bord("findjaan", ["dof", "goud", "dof", "dof", "dof"])
-	_tik(_b.vak(1).get_center() - _b.position)
+	_bord("naafidha", ["goud", "dof", "dof", "dof", "dof"])
+	_tik(_b.vak(0).get_center() - _b.position)
 	await _tot_stil()
 	gelijk(_zei, ["naam_noen"], "Noen is al wakker")
 	_bord_weg()

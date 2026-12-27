@@ -138,7 +138,7 @@ func _kijkt_waar_het_op_tikt(maten: Array) -> void:
 				_past_een_vinger(r, wat, str(maat))
 			_tik_op(wat)
 			await _wacht(func() -> bool: return r._wacht["wat"] != wat, "%s: de tik op %s komt aan" % [maat, wat])
-		gelijk(had, ["vogeltje meeuw", "nabil dier:nabil", "jij baliebord", "ik koektrommel", "jouw_bladzijde boek", "koekjes koektrommel", "meeuw meeuw", "krab krab", "kikker kikker"], "%s: negen keer een tik op de plek zelf" % maat)
+		gelijk(had, ["vogeltje meeuw", "nabil dier:nabil", "jij baliebord", "ik koektrommel", "konijn boek", "jouw_bladzijde boek", "leeuw boek", "koekjes koektrommel", "meeuw meeuw", "krab krab", "kikker kikker"], "%s: elf keer een tik op de plek zelf" % maat)
 		await _eind()
 
 ## Groot genoeg voor een vinger, boven de balk, en jij en Stip staan er niet voor.

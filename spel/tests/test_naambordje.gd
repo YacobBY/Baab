@@ -73,7 +73,7 @@ func test_elke_naam_past() -> void:
 		var b := Naambordje.new()
 		_vp.add_child(b)
 		b.ondertitel = hoe
-		b.size = Naambordje.maat(ls.size(), breed)
+		b.size = Naambordje.voor(Woorden.woord(id), breed)
 		b.zet(id, ls.map(func(_l: Dictionary) -> String: return "goud"))
 		var wat := "%s, %d breed, %s" % [id, breed, hoe]
 		waar(b.size.x <= breed, wat + ": het bordje past op het scherm")

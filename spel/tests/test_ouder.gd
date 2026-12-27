@@ -25,7 +25,7 @@ func test_wat_er_geteld_is() -> void:
 ## Zit het tweede verhaal erin, dan staat er ook wat dat leert, met de namen van de twee nieuwe klinkertekens. Zit het er niet in, dan noemt de bladzijde het niet.
 func test_het_tweede_verhaal() -> void:
 	for er: bool in [true, false]:
-		Hoofd.boek = {6: "res://tests/nep/hoofdstuk6.gd" if er else "res://tests/nep/nog_niet.gd", 11: "res://tests/nep/nog_niet.gd"}      # het derde is er nog niet
+		Hoofd.boek = {6: "res://tests/nep/hoofdstuk6.gd" if er else "res://tests/nep/nog_niet.gd", 11: "res://tests/nep/nog_niet.gd", 16: "res://tests/nep/nog_niet.gd", 21: "res://tests/nep/nog_niet.gd", 26: "res://tests/nep/nog_niet.gd", 31: "res://tests/nep/nog_niet.gd"}      # de latere zijn er nog niet
 		var h := await hoofd()
 		if er:
 			Staat.gegevens["geteld"] = {"keer_5": 1.0, "duur_5": 60.0, "keer_6": 2.0, "duur_6": 185.0}
@@ -43,7 +43,7 @@ func test_het_tweede_verhaal() -> void:
 ## En zo ook het derde: vier letters, twee tekens die een naam krijgen, en twee stemmen erbij.
 func test_het_derde_verhaal() -> void:
 	for er: bool in [true, false]:
-		Hoofd.boek = {11: "res://tests/nep/hoofdstuk2.gd" if er else "res://tests/nep/nog_niet.gd"}
+		Hoofd.boek = {11: "res://tests/nep/hoofdstuk2.gd" if er else "res://tests/nep/nog_niet.gd", 16: "res://tests/nep/nog_niet.gd", 21: "res://tests/nep/nog_niet.gd", 26: "res://tests/nep/nog_niet.gd", 31: "res://tests/nep/nog_niet.gd"}      # de latere zijn er nog niet
 		var h := await hoofd()
 		if er: Staat.gegevens["geteld"] = {"keer_11": 1.0, "duur_11": 60.0}
 		if er: Staat.gegevens["geschreven"] = {"kaaf": {"gleuf": 1.0}, "rondje": {"gleuf": 1.0}, "vogeltje": {"pijlen": 1.0}}
@@ -52,6 +52,73 @@ func test_het_derde_verhaal() -> void:
 		var t := "\n".join(_teksten(s))
 		for q: String in ["Kaaf, Laam, Miem en Sien", "soekoen", "hamza", "anti", "de tuinman, de leeuw en de haan: VoxCPM2"] + (["Verhaal 3, hoofdstukje 1: 1 keer", "Kaaf: 1 keer", "Het rondje: 1 keer", "Het vogeltje: 1 keer"] if er else []):
 			gelijk(q in t, er, "derde verhaal %s: %s" % ["erin" if er else "nog niet", q])
+		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
+		ruim_op()
+	Hoofd.boek = {}
+
+## En zo ook het vierde.
+func test_het_vierde_verhaal() -> void:
+	for er: bool in [true, false]:
+		Hoofd.boek = {16: "res://tests/nep/hoofdstuk2.gd" if er else "res://tests/nep/nog_niet.gd", 21: "res://tests/nep/nog_niet.gd", 26: "res://tests/nep/nog_niet.gd", 31: "res://tests/nep/nog_niet.gd"}      # de latere zijn er nog niet
+		var h := await hoofd()
+		if er: Staat.gegevens["geteld"] = {"keer_16": 1.0, "duur_16": 60.0}
+		if er: Staat.gegevens["geschreven"] = {"sjien": {"gleuf": 1.0}, "dubbel": {"gleuf": 1.0}}
+		var s: Scherm = await h.ga("ouder")
+		await beelden(3)
+		var t := "\n".join(_teksten(s))
+		for q: String in ["in het vierde Sjien, Thaa, Zaaj en Haa", "sjadda", "de leeuw, de haan, de beer en de wasbeer: VoxCPM2"] + (["Verhaal 4, hoofdstukje 1: 1 keer", "Sjien: 1 keer", "Het dubbel-teken: 1 keer"] if er else []):
+			gelijk(q in t, er, "vierde verhaal %s: %s" % ["erin" if er else "nog niet", q])
+		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
+		ruim_op()
+	Hoofd.boek = {}
+
+## En het vijfde, met de opgerolde Taa en het kleine Alifje.
+func test_het_vijfde_verhaal() -> void:
+	for er: bool in [true, false]:
+		Hoofd.boek = {16: "res://tests/nep/hoofdstuk2.gd", 21: "res://tests/nep/hoofdstuk2.gd" if er else "res://tests/nep/nog_niet.gd", 26: "res://tests/nep/nog_niet.gd", 31: "res://tests/nep/nog_niet.gd"}
+		var h := await hoofd()
+		if er: Staat.gegevens["geteld"] = {"keer_21": 1.0, "duur_21": 60.0}
+		if er: Staat.gegevens["geschreven"] = {"chaa": {"gleuf": 1.0}, "marboeta": {"gleuf": 1.0}}
+		var s: Scherm = await h.ga("ouder")
+		await beelden(3)
+		var t := "\n".join(_teksten(s))
+		for q: String in ["in het vijfde Chaa, Djiem, Dhaal en Faa", "taa marboeta", "alif chandjarijja", "de bakker en de goudsmid: VoxCPM2"] + (["Verhaal 5, hoofdstukje 1: 1 keer", "Chaa: 1 keer", "De opgerolde Taa: 1 keer"] if er else []):
+			gelijk(q in t, er, "vijfde verhaal %s: %s" % ["erin" if er else "nog niet", q])
+		waar("Sjien, Thaa, Zaaj en Haa" in t, "en het vierde staat er ook nog")
+		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
+		ruim_op()
+	Hoofd.boek = {}
+
+## En het zesde: de an-streepjes, het vogeltje alleen, en de diepe Haa naast de gewone.
+func test_het_zesde_verhaal() -> void:
+	for er: bool in [true, false]:
+		Hoofd.boek = {16: "res://tests/nep/hoofdstuk2.gd", 21: "res://tests/nep/hoofdstuk2.gd", 26: "res://tests/nep/hoofdstuk2.gd" if er else "res://tests/nep/nog_niet.gd", 31: "res://tests/nep/nog_niet.gd"}
+		var h := await hoofd()
+		if er: Staat.gegevens["geteld"] = {"keer_26": 1.0, "duur_26": 60.0}
+		if er: Staat.gegevens["geschreven"] = {"haa": {"gleuf": 1.0}, "haa_dik": {"gleuf": 1.0}, "hamza": {"gleuf": 1.0}, "anstreepjes": {"gleuf": 1.0}}
+		var s: Scherm = await h.ga("ouder")
+		await beelden(3)
+		var t := "\n".join(_teksten(s))
+		for q: String in ["in het zesde de diepe Haa, Qaaf, Ajn en Ghajn", "tanwien", "de goudsmid en de ooievaar: VoxCPM2"] + (["Verhaal 6, hoofdstukje 1: 1 keer", "\nHaa: 1 keer", "De diepe Haa: 1 keer", "Het vogeltje alleen: 1 keer", "De twee streepjes: 1 keer"] if er else []):
+			gelijk(q in t, er, "zesde verhaal %s: %s" % ["erin" if er else "nog niet", q])
+		waar("Chaa, Djiem, Dhaal en Faa" in t, "en het vijfde staat er ook nog")
+		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
+		ruim_op()
+	Hoofd.boek = {}
+
+## En het zevende: wat dik en dun is, dat Zaa een dikke Dhaal is, en Jaa zonder lichtjes.
+func test_het_zevende_verhaal() -> void:
+	for er: bool in [true, false]:
+		Hoofd.boek = {16: "res://tests/nep/hoofdstuk2.gd", 21: "res://tests/nep/hoofdstuk2.gd", 26: "res://tests/nep/hoofdstuk2.gd", 31: "res://tests/nep/hoofdstuk2.gd" if er else "res://tests/nep/nog_niet.gd"}
+		var h := await hoofd()
+		if er: Staat.gegevens["geteld"] = {"keer_31": 1.0, "duur_31": 60.0}
+		if er: Staat.gegevens["geschreven"] = {"taa": {"gleuf": 1.0}, "taa_dik": {"gleuf": 1.0}, "dhaa_dik": {"gleuf": 1.0}, "jaa_kaal": {"gleuf": 1.0}}
+		var s: Scherm = await h.ga("ouder")
+		await beelden(3)
+		var t := "\n".join(_teksten(s))
+		for q: String in ["in het zevende Saad, de dikke Taa, Zaa en Daad", "alle achtentwintig", "moefachcham", "alif maqsoera", "de ooievaar en de wachter: VoxCPM2"] + (["Verhaal 7, hoofdstukje 1: 1 keer", "\nTaa: 1 keer", "De dikke Taa: 1 keer", "\nZaa: 1 keer", "Jaa zonder lichtjes: 1 keer"] if er else []):
+			gelijk(q in t, er, "zevende verhaal %s: %s" % ["erin" if er else "nog niet", q])
+		waar("de diepe Haa, Qaaf, Ajn en Ghajn" in t, "en het zesde staat er ook nog")
 		for k in s._lijst.get_children(): waar((k as Control).size.x <= 360, "past in de breedte: %s" % k)
 		ruim_op()
 	Hoofd.boek = {}
@@ -85,11 +152,15 @@ func _muis(p: Vector2, neer: bool) -> void:
 
 ## De bladzijde is langer dan een telefoon. Begint de vinger op een knop, dan rolt hij ook, en is dat geen tik op die knop. Een gewone tik doet het nog.
 func test_vegen_vanaf_een_knop() -> void:
+	Hoofd.boek = {26: "res://tests/nep/nog_niet.gd", 31: "res://tests/nep/nog_niet.gd"}      # met alle verhalen erin is de tekst langer, en staat de knop eerst nog onder het beeld
 	var h := await hoofd()
 	var s: Scherm = await h.ga("ouder")
 	await beelden(3)
 	var rol: ScrollContainer = s.find_children("*", "ScrollContainer", true, false)[0]
 	var knop: Control = s._lijst.get_node("ondertitel_regel")
+	rol.ensure_control_visible(knop)                         # hoe meer verhalen er zijn, hoe langer de tekst erboven
+	await beelden(2)
+	var begon := rol.scroll_vertical
 	var p := knop.get_global_rect().get_center()
 	_muis(p, true)
 	for i in 10:
@@ -102,14 +173,15 @@ func test_vegen_vanaf_een_knop() -> void:
 		await beelden()
 	_muis(p + Vector2(0, -120), false)
 	await beelden(3)
-	waar(rol.scroll_vertical > 90, "de bladzijde rolt mee: %d" % rol.scroll_vertical)
+	waar(rol.scroll_vertical > begon + 90, "de bladzijde rolt mee: %d" % (rol.scroll_vertical - begon))
 	gelijk(Staat.instelling("ondertitel"), null, "en er is niets gekozen")
-	rol.scroll_vertical = 0
+	rol.scroll_vertical = begon
 	await beelden(20)
-	rol.scroll_vertical = 0
+	rol.scroll_vertical = begon
 	await beelden(2)
 	knop = s._lijst.get_node("ondertitel_regel")
 	for neer: bool in [true, false]: _muis(knop.get_global_rect().get_center(), neer)
 	await beelden(3)
 	gelijk(Staat.instelling("ondertitel"), "regel", "een tik kiest hem wel")
+	Hoofd.boek = {}
 	ruim_op()

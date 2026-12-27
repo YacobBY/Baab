@@ -41,7 +41,7 @@ func _plein() -> void:
 	r.opschrift("deur", "naab", "alles")
 	r.opschrift("raam", "naafidha")
 	r.opschrift("bakker", "choebz")
-	r.opschrift("fontein", "maa'")
+	r.opschrift("fontein", "maa_hamza")
 
 func _werk() -> void:
 	for i in range(1, 9): r.opschrift("wand_%d" % i, r.kade["borden"]["wand_%d" % i]["woord"])

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Speelproef
-## Van twee letters die in het Nederlands hetzelfde heten krijgt de dikke er _dik achter: taa en taa_dik, haa en haa_dik, zaa_dik. Ze komen pas in verhaal 6 en 7, maar hun opnames zijn er al.
+## Van twee letters die in het Nederlands hetzelfde heten krijgt de dikke er _dik achter: taa en taa_dik, haa en haa_dik, dhaa_dik. Ze komen pas in verhaal 6 en 7, maar hun opnames zijn er al.
 ## In een opname (naam_taa_dik) en in de streken (taa_dik_los) zitten dan twee streepjes, en de naam moet heel blijven.
 
-const LANG: Array[String] = ["taa_dik", "haa_dik", "zaa_dik", "saad", "daad", "ajn", "sjien", "baa"]
+const LANG: Array[String] = ["taa_dik", "haa_dik", "dhaa_dik", "saad", "daad", "ajn", "sjien", "baa"]
 
 func test_over_welke_letter_gaat_een_opname() -> void:
 	for l in LANG:
@@ -13,7 +13,11 @@ func test_over_welke_letter_gaat_een_opname() -> void:
 ## Wat er in de ballon staat terwijl een opname klinkt. Een dikke letter schrijf je in een hokje net als zijn dunne broer, maar het is een andere opname (stuk_sa_dik).
 func test_zo_zeg_je_het() -> void:
 	for q: Array in [["naam_baa", "baa"], ["klank_baa", "b"], ["klank_alif", "aa"], ["stuk_ba", "ba"], ["stuk_sa_dik", "sa"], ["woord_ranaa", "ranaa"]]: gelijk(Woorden.zo_zeg_je(q[0]), q[1], q[0])
-	for w: Dictionary in Woorden.bron()["woorden"].values(): for h: Dictionary in w["hokjes"]: gelijk(Woorden.zo_zeg_je(h["klank"]), h["tekst"], "%s: wat er klinkt staat ook in het hokje" % w["latijn"])
+	for w: Dictionary in Woorden.bron()["woorden"].values(): for h: Dictionary in w["hokjes"]:
+		var ls: Array = w["letters"]
+		var na: int = h["letters"][-1] + 1
+		var kort: bool = na < ls.size() and ls[na]["wie"] == "jaa" and str(h["tekst"]).ends_with("ie") and ls[na]["vorm"] in ["midden", "eind", "begin"]      # thie-jaab, ha-dij-ja: Jaa zegt zelf iets, dus de i ervoor is kort. Zo klinkt hij ook, en onder het bord staat ie: "ij" lees je anders
+		gelijk(Woorden.zo_zeg_je(h["klank"]), str(h["tekst"]).trim_suffix("e") if kort else h["tekst"], "%s: wat er klinkt staat ook in het hokje" % w["latijn"])
 
 func test_letter_en_vorm() -> void:
 	for l in LANG: for v: String in ["los", "begin", "midden", "eind"]:

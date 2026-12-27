@@ -4,6 +4,10 @@ extends Speelproef
 ## telt nog niet mee: komt er een plek bij, dan loopt deze proef er vanzelf langs.
 
 const Nep := preload("res://tests/nep/nepplekken.gd")
+## Waar je eerst iets voor moet doen: dat is hier al gebeurd. Zolang de brug omhoog staat kan niemand naar de overkant (test_brug.gd kijkt daarnaar).
+const AL_GEDAAN := {"brug/brug": "brug#neer", "brug/kloof": ""}
+## Hier staat nooit het kind zelf: op de paal van Qamar, achter het tafeltje en de kist, in de boot, in het kamertje van de zomer, en op de rots in de boot, in de deur en in de mand. Daar loopt het dus ook niet heen.
+const NIET_VOOR_JOU: Array[String] = ["steiger/qamar_paal", "steiger/nabil28", "steiger/nabil_sleutel", "steiger/boot_speler", "steiger/boot_maatje", "steiger/boot_qamar", "trapgat/baba_zomer", "rots/baba", "rots/wachter", "rots/mand"]
 
 ## Alle plekken zijn open. Liggen er twee uitgangen op een plaats (de poort op de kade: het plein of de heuvel), dan kent dit kind van die twee alleen waar het nu heen wil.
 func _ken(r: Regie, er: Dictionary, plek: String, u: Dictionary) -> void:
@@ -20,6 +24,7 @@ func test_overal_heen_en_terug() -> void:
 		await _tot(h, func() -> bool: return h.regie.wachten.wacht_nu)
 		Nep.ruim_op()                                        # vanaf hier de echte plekken
 		var r: Regie = h.regie
+		for d: String in AL_GEDAAN: if er.has(d.get_slice("/", 0)): r.beeld(d, AL_GEDAAN[d])
 		for plek: String in er:
 			for u: Dictionary in Platen.plek(plek)["uitgangen"]:
 				_ken(r, er, plek, u)
@@ -29,7 +34,7 @@ func test_overal_heen_en_terug() -> void:
 				# de twee trappen van de grote trap heten anders dan waar ze heen gaan: die doet alleen het verhaal open, en je komt er niet langs terug
 				if u["id"] == u["naar"]: waar(not r.reis._uitgang(u["naar"], plek).is_empty(), "van %s kun je terug naar %s" % [u["naar"], plek])
 				for s: String in Platen.plek(plek)["staan"]:
-					if Platen.plek(plek)["staan"][s].size() > 3: continue      # daar zit of klimt iemand
+					if Platen.plek(plek)["staan"][s].size() > 3 or "%s/%s" % [plek, s] in NIET_VOOR_JOU: continue      # daar zit of klimt iemand
 					await r.reis.ga(plek)
 					await r.wereld.loop("speler", s)
 					var wat := "%s, van %s naar %s, op %s" % [plek, s, u["naar"], maat]

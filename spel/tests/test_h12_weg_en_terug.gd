@@ -63,3 +63,13 @@ func test_weg_midden_in_een_stuk() -> void:
 			waar(not "een_leeuw_fluistert" in zinnen, "en niet weer vooraan")
 			await _wacht(func() -> bool: return q[1] in zinnen or r.is_af(q[2]), "en het komt er weer")
 		await _eind()
+
+## Loopt het kind precies weg als jij in de zaal op je plek gezet wordt, dan is er geen zaal meer om iets aan te vragen: dan gebeurt er niets, en het beeld staat niet stil.
+func test_net_weg_als_je_op_je_plek_gaat() -> void:
+	var r := Regie.new()                                     # nergens: de zaal is al weg
+	var v: RefCounted = load("res://verhaal/hoofdstuk12.gd").new()
+	v.r = r
+	waar(not r.op_plek(), "er is geen plek")
+	v._blijf_staan(Vector2(100, 300))
+	v._op_je_plek(Vector2(100, 300))
+	r.free()

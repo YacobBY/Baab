@@ -22,5 +22,7 @@ func beurt(verwacht: PackedStringArray, _seconden: float) -> Dictionary:
 	if tijdens.is_valid(): tijdens.call()
 	nu = "klaar"
 	toestand.emit(nu)
-	var soort: String = antwoorden.pop_front() if not antwoorden.is_empty() else daarna
+	var komt: Variant = antwoorden.pop_front() if not antwoorden.is_empty() else daarna
+	if komt is Dictionary: return komt                       # {"soort": "goed", "wie": "naam_miem"}: dit kind roept een van de andere die ook goed zijn
+	var soort: String = komt
 	return {"soort": soort, "wie": verwacht[0] if soort == "goed" and not verwacht.is_empty() else ""}

@@ -8,6 +8,10 @@ const Nep := preload("res://tests/nep/nepplekken.gd")
 const HIER_EINDIGT_HET := ["heuvel", "tuin", "tuinhuis"]      ## op deze plekken mag er nooit iemand achter een letter staan; ergens anders alleen als er boven zijn kop geen plaats is
 const MATEN: Array[Vector2i] = [Vector2i(360, 640), Vector2i(360, 780), Vector2i(390, 844), Vector2i(480, 640), Vector2i(768, 1024)]
 
+const AAN_ZEE := ["baba_zee", "rana_zee", "baba_droog"]      ## achteraan, bij het water: daar staat nooit iemand als het hoofdstukje uit is, en boven zijn kop is er geen plaats voor twee rijen
+const OP_DE_PAAL := ["qamar_paal"]      ## de steiger: aan het eind van 27 staat Qamar klaar op `qamar_vooraan`, en niet meer op haar paal
+const IN_HET_RAAM := ["wachter_mand", "wachter_bank"]      ## de kamer van de wachter: daar komt hij alleen langs, op weg naar binnen
+
 var _lijnen := {}                                            ## "taa 44" -> punten op de lijn van die letter
 
 func _tot(h: Hoofd, f: Callable) -> void:
@@ -38,7 +42,7 @@ func test_twee_rijen_voor_niemand() -> void:
 		var r := await _begin(maat)
 		for plek: String in Platen.plekken():
 			if Boekplekken.PLEKKEN.has(plek): continue               # daar speelt verhaal 3, met een boekje: zie hieronder
-			var staan: Array = Platen.plek(plek)["staan"].keys().filter(func(s: String) -> bool: return not s.begins_with("stip_") and not s.begins_with("yara_") and not s in ["speler", "maatje"])
+			var staan: Array = Platen.plek(plek)["staan"].keys().filter(func(s: String) -> bool: return not s.begins_with("stip_") and not s.begins_with("yara_") and not s in ["speler", "maatje"] and not (plek == "strand" and s in AAN_ZEE) and not (plek == "steiger" and s in OP_DE_PAAL) and not (plek == "wachterskamer" and s in IN_HET_RAAM))
 			for n in staan.size():
 				var nr := (11 if plek in ["grotetrap", "leeszaal", "markt"] else 6) + n % 5      # op de plekken van verhaal 3 zwaaien alleen de letters van dat verhaal
 				r.nummer = nr
@@ -54,6 +58,7 @@ func test_twee_rijen_voor_niemand() -> void:
 					thuis.remove_at(bij)
 					thuis.insert(bij + 1, "taa")
 				r._stap = ""
+				if staan[n].begins_with("zayn"): continue                 # daar hangt een bij, zo groot als een lichtje: nooit Nabil. Het echte slot van het winkeltje staat in test_winkeltje.gd
 				_zet(r, plek, staan[n])
 				await r.reis.ga(plek)
 				r.slot()
@@ -86,6 +91,34 @@ func test_in_verhaal_3_zwaaien_alleen_de_letters_van_nu() -> void:
 			for i in vakken.size():
 				waar(Rect2(0, 0, slot.size.x, r.paneel.position.y).encloses(vakken[i]), "%s: letter %d is in beeld: %s" % [wat, i, vakken[i]])
 				if i > 0: waar(vakken[i].end.x < vakken[i - 1].position.x + 1.0, "%s: letter %d staat links van de vorige" % [wat, i])
+			slot.free()
+		Hoofd.nu.stop_verhaal()
+		await beelden(2)
+		ruim_op()
+	Hoofd.boek = {}
+
+## Vier brede letters naast elkaar (Saad, de dikke Taa, Zaa en Daad) passen op een smalle telefoon alleen als ze een stukje kleiner zijn.
+func test_vier_brede_letters_passen_in_beeld() -> void:
+	Hoofd.boek = {2: "res://tests/nep/hoofdstuk3.gd"}
+	for maat in MATEN:
+		var r := await _begin(maat)
+		for nr: int in [15, 20, 25, 30, 34, 35]:
+			r.nummer = nr
+			Staat.begin_van(nr)
+			if nr % 5 == 4 and not "daad" in Staat.gegevens["thuis"]: Staat.gegevens["thuis"].append("daad")      # aan het eind van 34 is hij net thuis
+			r._stap = ""
+			await r.reis.ga("kade")
+			r.slot()
+			await _tot(Hoofd.nu, func() -> bool: return r._boven.get_node_or_null("slot/verder") != null)
+			await beelden(3)
+			var slot: Slot = r._boven.get_node("slot")
+			gelijk(slot.letters.size(), 4, "hoofdstukje %d: vier letters" % nr)
+			var vakken: Array = slot.letters.map(func(f: LetterFiguur) -> Rect2: return Rect2(f.position + f.vlak().position, f.vlak().size))
+			for i in vakken.size():
+				waar(vakken[i].position.x >= 2.0 and vakken[i].end.x <= slot.size.x - 2.0, "hoofdstukje %d, op %s: %s staat helemaal in beeld: %s" % [nr, maat, slot.letters[i].letter, vakken[i]])
+				if i > 0: waar(vakken[i].end.x < vakken[i - 1].position.x + 1.0, "hoofdstukje %d, op %s: %s staat naast de vorige" % [nr, maat, slot.letters[i].letter])
+			if nr < 34: gelijk(slot.letters[0].hoog, Slot.hoog(slot.size.x), "hoofdstukje %d, op %s: zo groot als altijd" % [nr, maat])
+			waar(slot.letters[0].hoog > 0.7 * Slot.hoog(slot.size.x), "hoofdstukje %d, op %s: en nooit klein" % [nr, maat])
 			slot.free()
 		Hoofd.nu.stop_verhaal()
 		await beelden(2)

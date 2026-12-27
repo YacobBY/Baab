@@ -125,6 +125,7 @@ func _kijk(r: Regie) -> Array[String]:
 	var n: Node2D = w.dier("maatje")
 	if n == null or not n.is_visible_in_tree() or n.loopt() or n.offset_lucht != Vector2.ZERO or n.modulate.a < 0.5: return uit
 	if r.vlak != null and is_instance_valid(r.vlak) and r.vlak.stijl != "lucht" and r.vlak.get_global_rect().intersects(w.toneel().get_global_transform() * n.vlak().grow(-4.0)): return uit      # er ligt een tekenvlak overheen
+	if is_instance_valid(r.groot) and r.groot is StrooiVlak and r.groot.get_global_rect().intersects(w.toneel().get_global_transform() * n.vlak().grow(-4.0)): return uit      # of de bakplaat
 	var beeld := Rect2(0.0, 0.0, w.size.x, r.paneel.position.y)
 	var maat: float = w.maat()
 	var p := stip_van(n)

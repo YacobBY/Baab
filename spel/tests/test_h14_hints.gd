@@ -34,8 +34,8 @@ func test_een_letter_uit_het_hoofd() -> void:
 
 ## Overal waar er een tik kan maar niet hoeft, gaat het na een paar tellen vanzelf verder, en mist het kind niets.
 func test_wie_alleen_toekijkt() -> void:
-	for q: Array in [["diek", "meeuw", "ze_blijft_zitten"], ["vogeltje", "dier:nabil", "nabil_nabil_nu_staat_het_er"], ["nabil", "baliebord", "anta_aan_een_jongen"], ["jij", "koektrommel", "anaa_dat_is_ik"],
-		["konijn", "boek", "leeuw_nu_sta_jij_erin"], ["leeuw", "koektrommel", "leeuw_jij_dat_is_er_een"], ["jullie", "meeuw", "leeuw_precies_op"]]:
+	for q: Array in [["diek", "meeuw", "ze_blijft_zitten"], ["vogeltje", "dier:nabil", "nabil_nabil_nu_staat_het_er"], ["nabil", "baliebord", "anta_aan_een_jongen"], ["jij", "koektrommel", "anaa_dat_is_ik"], ["ik", "boek", "anaaarnab_een_konijn"],
+		["konijn", "boek", "leeuw_nu_sta_jij_erin"], ["jouw_bladzijde", "boek", "leeuw_hoera"], ["leeuw", "koektrommel", "leeuw_jij_dat_is_er_een"], ["jullie", "meeuw", "leeuw_precies_op"]]:
 		_met_microfoon("goed")
 		var r := await _na(q[0])
 		await _wacht(func() -> bool: return r._wacht["wat"] == q[1], "na %s wacht het verhaal op %s" % [q[0], q[1]])

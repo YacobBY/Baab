@@ -13,18 +13,23 @@ func test_klanken_zijn_die_van_de_woorden() -> void:
 		var w := Woorden.woord(id)
 		for h: Dictionary in w["hokjes"]:
 			var l: Dictionary = w["letters"][h["letters"][0]]
-			var lang: bool = h["letters"].size() == 2
-			if not str(l["zegt"]).begins_with("stuk_"): continue
+			var lang: bool = h["letters"].size() == 2 and w["letters"][h["letters"][1]]["wie"] != "marboeta" and l["klinker"] != "anstreepjes"      # de opgerolde Taa staat in het hokje van zijn buur, maar maakt niets lang; en de Alif achter de an-streepjes ook niet
+			if l["wie"] == "hamza": continue      # het vogeltje alleen ook niet
+			if Schrift.klinker(w, h["letters"][0]) == "alifje": continue      # het kleine Alifje zit nooit op de toeter
+			if not str(l["zegt"]).begins_with("stuk_") or Schrift.klinker(w, h["letters"][0]) == "dubbel": continue      # met een dubbel-teken stoot hij twee keer de losse klank ("b-b!"): zie test_tekens_4.gd
+			if h["tekst"] != Woorden.zo_zeg_je(h["klank"]): continue      # thie-jaab: een korte i, waar ie onder staat (test_lange_namen.gd)
 			var k := Schrift.klank(l["wie"], lang, Schrift.klinker(w, h["letters"][0]))
 			gezien[k["hokjes"][0]["klank"]] = true
 			gelijk([k["latijn"], k["hokjes"][0]["klank"], k["letters"][0]["zegt"], Schrift.zegt_hier(k, 0)], [h["tekst"], h["klank"], l["zegt"], Schrift.zegt_hier(w, h["letters"][0])], "%s in %s" % [h["tekst"], id])
-			if id != "ism": waar(k["teken"] in w["teken"], "%s staat zo in %s" % [k["teken"], w["teken"]])      # op de toeter heeft Alif vooraan altijd een vogeltje, en in ism niet
+			var kaal: bool = lang and w["letters"][h["letters"][1]]["wie"] == "jaa_kaal"      # Jaa zonder lichtjes klinkt als Alif, en ziet er anders uit: op de toeter staat Alif
+			if id != "ism" and not kaal: waar(k["teken"] in w["teken"], "%s staat zo in %s" % [k["teken"], w["teken"]])      # op de toeter heeft Alif vooraan altijd een vogeltje, en in ism niet
 			if lang: gelijk([k["letters"][1]["zegt"], Schrift.zegt_hier(k, 1)], [w["letters"][h["letters"][1]]["zegt"], Schrift.zegt_hier(w, h["letters"][1])], "wat de letter zegt die hem lang maakt, in " + id)
-			if lang and l["vorm"] == k["letters"][0]["vorm"] and w["letters"][h["letters"][1]]["vorm"] in ["los", "eind"]: gelijk(k["letters"].map(func(q: Dictionary) -> String: return q["vorm"]), h["letters"].map(func(i: int) -> String: return w["letters"][i]["vorm"]), "dezelfde vormen als in " + id)
+			if lang and not kaal and l["vorm"] == k["letters"][0]["vorm"] and w["letters"][h["letters"][1]]["vorm"] in ["los", "eind"]: gelijk(k["letters"].map(func(q: Dictionary) -> String: return q["vorm"]), h["letters"].map(func(i: int) -> String: return w["letters"][i]["vorm"]), "dezelfde vormen als in " + id)
 	var klanken := gezien.keys()
 	klanken.sort()
-	gelijk(klanken, ["stuk_a", "stuk_ba", "stuk_baa", "stuk_bie", "stuk_daa", "stuk_die", "stuk_i", "stuk_ja", "stuk_jaa", "stuk_ki", "stuk_la", "stuk_laa", "stuk_ma", "stuk_maa", "stuk_mi", "stuk_mie", "stuk_moe", "stuk_na", "stuk_naa", "stuk_nie",
-		"stuk_noeoe", "stuk_ra", "stuk_raa", "stuk_rie", "stuk_sa", "stuk_saa", "stuk_ta", "stuk_taa", "stuk_ti", "stuk_toe", "stuk_toeoe", "stuk_wa"], "gezien: in verhaal 3 ook Alif vooraan (a en i)")
+	gelijk(klanken, ["stuk_a", "stuk_a_ajn", "stuk_ba", "stuk_baa", "stuk_ban", "stuk_bi", "stuk_bie", "stuk_boe", "stuk_boeoe", "stuk_cha", "stuk_choe", "stuk_da_dik", "stuk_daa", "stuk_dha", "stuk_dhaa", "stuk_dhaa_dik", "stuk_dhi_dik", "stuk_dhie", "stuk_die", "stuk_dja", "stuk_djaa", "stuk_dji", "stuk_doe", "stuk_fa", "stuk_fi", "stuk_fie",
+		"stuk_gha", "stuk_ha", "stuk_ha_dik", "stuk_hi", "stuk_hoe", "stuk_hoeoe_dik", "stuk_i", "stuk_ja", "stuk_jaa", "stuk_ka", "stuk_ki", "stuk_la", "stuk_laa", "stuk_ma", "stuk_maa", "stuk_mi", "stuk_mie", "stuk_moe", "stuk_na", "stuk_naa", "stuk_nie", "stuk_noe", "stuk_noeoe", "stuk_oe_ajn", "stuk_qa", "stuk_qaa",
+		"stuk_qi", "stuk_ra", "stuk_raa", "stuk_ran", "stuk_ri", "stuk_rie", "stuk_sa", "stuk_sa_dik", "stuk_saa", "stuk_saa_dik", "stuk_sja", "stuk_sjaa", "stuk_sjoe", "stuk_soe", "stuk_ta", "stuk_ta_dik", "stuk_taa", "stuk_thie", "stuk_thoeoe", "stuk_ti", "stuk_toe", "stuk_toeoe", "stuk_wa", "stuk_waa", "stuk_za"], "gezien: in verhaal 3 ook Alif vooraan (a en i)")
 	gelijk(["ba", "baa", "na", "naa", "ra", "raa"].filter(func(k: String) -> bool: return not ResourceLoader.exists("res://stem/ar/stuk_%s.ogg" % k)), [], "van elke klank van verhaal 1 is er een stem")
 
 func test_raa_houdt_alif_niet_vast() -> void:

@@ -20,13 +20,20 @@ func _klaar() -> void:
 func _speelt(nr: int, wat: String) -> void:
 	if await _wacht(func() -> bool: return h.regie != null and h.regie.paneel != null and not h._wisselt, wat): gelijk(h.regie.nummer, nr, wat)
 
-## Zolang er geluid van het gratis abonnement van ElevenLabs in het spel zit, moet hun naam in de titel staan (stem/ar/HERKOMST.md): op het beginscherm, leesbaar en binnen beeld.
+## Zolang er geluid van het gratis abonnement van ElevenLabs in het spel zit, moet hun naam in de titel staan (stem/ar/HERKOMST.md): op het beginscherm, leesbaar en binnen beeld. En zo ook Fish Audio.
 func test_wie_de_arabische_stem_maakte() -> void:
-	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640), Vector2i(360, 780)]:
+	for maat: Vector2i in [Vector2i(360, 640), Vector2i(480, 640), Vector2i(360, 780), Vector2i(390, 844), Vector2i(768, 1024)]:
 		await _deur({}, maat)
 		var l := h.scherm.get_node_or_null("stem_van") as Label
 		waar(l != null and l.visible and "elevenlabs.io" in l.text, "elevenlabs.io staat op het beginscherm (%s)" % [maat])
 		if l != null: waar(Rect2(Vector2.ZERO, h.scherm.size).encloses(l.get_rect()), "en binnen beeld (%s): %s" % [maat, l.get_rect()])
+		if l != null:
+			waar("Built with Fish Audio" in l.text.split("\n"), "en Built with Fish Audio, precies zo (%s): dat vraagt de licentie van de stem van verhaal 4" % [maat])
+			waar(l.get_minimum_size().x <= l.size.x and l.get_minimum_size().y <= l.size.y, "het past in zijn vak (%s): %s in %s" % [maat, l.get_minimum_size(), l.size])
+			waar(not l.get_rect().intersects((h.scherm.get_node("groot") as Control).get_rect()), "en ligt niet over het knopje voor grote mensen (%s)" % [maat])
+			for d: Node2D in [h.scherm._jij, h.scherm._stip]:
+				var v := Rect2(d.position + Vector2(-36, -70), Vector2(72, 70))      # je dier en Stip staan op de stoep
+				waar(not Rect2(l.position + Vector2((l.size.x - l.get_minimum_size().x) * 0.5, 0), l.get_minimum_size()).intersects(v), "en niet over wie er op de stoep staat (%s): %s en %s" % [maat, l.get_rect(), v])
 		await _klaar()
 
 ## Waar de deur heen gaat.
@@ -152,3 +159,12 @@ func test_verhaal_2_is_er_nog_niet() -> void:
 	await _twee({"klaar": [1, 2, 3, 4, 5], "hoofdstuk": 6}, [])
 	gelijk([_staat_op_de_deur(), Hoofd.verhaal_nu(), Hoofd.achter_de_deur()], [["baab", ""], 1, 1], "de deur is die van verhaal 1, en begint weer vooraan")
 	await _klaar()
+
+## Is het laatste hoofdstukje een keer uit, dan brandt hier voortaan de lamp van de toren (hoofdstukje 35). Daarvoor niet.
+func test_de_lamp_van_de_toren() -> void:
+	for q: Array in [[[], false], [[1, 34], false], [[35], true]]:
+		await _twee({"klaar": q[0], "hoofdstuk": 35}, range(6, 36))
+		h.scherm.queue_redraw()
+		await _s(0.3)
+		gelijk(h.scherm.lamp_brandt(), q[1], "na %s" % [q[0]])
+		await _klaar()

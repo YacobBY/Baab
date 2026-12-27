@@ -5,8 +5,8 @@ extends Proef
 
 const LETTERS := ["alif_los", "alif_eind", "baa_los", "baa_begin", "noen_los", "noen_begin", "raa_los", "streepje_boven", "taa_los", "thaa_los", "zaaj_los", "taa_begin", "thaa_begin", "jaa_begin",
 	"baa_midden", "noen_midden", "taa_midden", "thaa_midden", "jaa_midden", "raa_eind", "waaw_los", "waaw_eind", "daal_los", "daal_eind", "dhaal_los", "jaa_los", "jaa_eind", "krul_boven", "istreepje_onder"]
-## De letters van verhaal 3 kent het kind hier nog niet: die staan in test_schrijver_3.gd.
-const LATER := ["kaaf", "laam", "laamalif", "miem", "sien"]
+## De letters van verhaal 3 en 4 kent het kind hier nog niet: die staan in test_schrijver_3.gd en test_schrijver_4.gd.
+const LATER := ["kaaf", "laam", "laamalif", "miem", "sien", "haa"]
 ## Vormen die in dit spel (nog) geen letter zijn, uit de hand getekend: ajn, sien, saad, miem, haa; een zeven, een kruis en een plus.
 const VREEMD := ["75,90 35,95 25,65 60,50 | 15,20 10,-30 50,-55 90,-45", "150,55 140,10 125,50 | 112,10 98,50 | 95,-10 50,-35 8,-10 8,30", "90,20 130,60 165,40 150,5 90,5 | 85,25 | 80,-30 45,-38 8,-10 8,30",
 	"60,40 40,62 18,42 40,22 60,40 | 40,22 18,15 12,-60", "50,80 90,40 50,5 12,35 50,80", "10,120 80,120 | 30,0", "0,100 | 100,0 / 0,0 | 100,100", "50,100 | 50,0 / 0,50 | 100,50"]
@@ -453,10 +453,10 @@ func test_een_halve_letter_wacht_niet_eeuwig() -> void:
 	_schrijf(v, [l.slice(0, l.size() * 2 / 3)])
 	_wacht(v, 4.0)
 	gelijk([v._wenk.visible, v.stand()["lijnen"], v.stand()["keer"]], [true, 1, 1], "het stuk dat mist gloeit")
-	_wacht(v, 9.0)
+	_wacht(v, TekenVlak.WENK_NA)
 	gelijk([v._wenk.visible, v.stand()["lijnen"], v.stand()["keer"], v.stand()["hulp"]], [false, 0, 2, "pijlen"], "en na een tijdje begint het weer leeg")
 	_schrijf(v, [l.slice(0, l.size() * 2 / 3)])
-	_wacht(v, 13.0)
+	_wacht(v, TekenVlak.WENK_NA + 4.0)
 	gelijk([v.stand()["lijnen"], v.stand()["hulp"]], [0, "gleuf"], "de tweede keer komt er meer hulp")
 	v.free()
 	ruim_op()

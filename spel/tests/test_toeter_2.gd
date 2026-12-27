@@ -272,13 +272,15 @@ func test_wie_er_achter_kruipt_staat_klaar() -> void:
 		gelijk(LetterFiguur._gemaakt.keys().filter(func(k: String) -> bool: return k.begins_with("waaw")), klaar, "en hij wordt niet nog eens gemaakt")
 		await _weg()
 
-## Kent het kind Kaaf, dan is een kom zonder lichtje nog altijd een Baa: hij blijft staan, en het lichtje mag erbij. Een kar zonder krul blijft een kar. Gemeten met honderd kinderhanden.
+## Kent het kind Kaaf, dan is een kom zonder lichtje nog altijd een Baa: hij blijft staan, en het lichtje mag erbij. Een kar zonder krul blijft een kar. Gemeten met honderd kinderhanden. (De letters
+## van verhaal 4 en later kent het dan nog niet.)
+const NOG_NIET := ["haa", "chaa", "faa", "marboeta", "haa_dik", "qaaf", "ajn", "hamza", "saad", "taa_dik", "jaa_kaal"]
 func test_vrij_spelen_met_kaaf_erbij() -> void:
 	var baa := 0
 	var kar := 0
 	for i in 100:
-		baa += int(Schrijver.oordeel("baa_los", KinderHand.new(i * 7 + 3).teken("baa_los").slice(0, 1), Transform2D(), ["kaaf_los"])["romp"])
-		kar += int(Schrijver.oordeel("baa_los", KinderHand.new(i * 7 + 4).teken("kaaf_los").slice(0, 1), Transform2D(), ["kaaf_los"]).get("krul", false))
+		baa += int(Schrijver.oordeel("baa_los", KinderHand.new(i * 7 + 3).teken("baa_los").slice(0, 1), Transform2D(), ["kaaf_los"], NOG_NIET)["romp"])
+		kar += int(Schrijver.oordeel("baa_los", KinderHand.new(i * 7 + 4).teken("kaaf_los").slice(0, 1), Transform2D(), ["kaaf_los"], NOG_NIET).get("krul", false))
 	waar(baa >= 82, "een kom is een Baa: %d van de 100 (eerst 61)" % baa)
 	waar(kar >= 76, "een kar wacht op zijn krul: %d van de 100 (eerst 83)" % kar)
 	var r := await _verhaal_2(["streepje", "krul", "istreepje", "rondje"])

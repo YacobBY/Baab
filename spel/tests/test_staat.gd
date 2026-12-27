@@ -148,6 +148,10 @@ func test_het_tweede_verhaal() -> void:
 	waar(not Staat.gegevens.has("planten"), "tot het kind ze opnieuw laat groeien")
 	Staat.begin_opnieuw()
 	_verhaal_3()
+	_verhaal_4()
+	_verhaal_5()
+	_verhaal_6()
+	_verhaal_7()
 	for q: Array in [[{"1": {"wie": "noen", "lijnen": ["1,2 3,4"]}, "los": {"wie": "taa", "lijnen": []}}, true], [{"1": 5}, false], [{"1": {"wie": 3}}, false], [{"1": {"wie": "noen", "lijnen": [[1]]}}, false]]:
 		gelijk(Staat._past(q[0], Staat.HOORT["planten"]), q[1], "planten uit een bestand: %s" % [q[0]])
 	Staat.begin_opnieuw()
@@ -163,3 +167,62 @@ func _verhaal_3() -> void:
 		waar(Staat.tas.filter(func(d: String) -> bool: return d != "boekje").size() <= 3 and (Staat.tas.find("boekje") == 0) == (nr > 11), "%d: het boekje ligt vooraan, en daarnaast hoogstens drie dingen: %s" % [nr, Staat.tas])
 	gelijk(zo, [[[], [], []], [["kaaf"], ["boekje"], []], [["kaaf", "laam"], ["boekje", "deksel"], ["rondje"]], [["kaaf", "laam", "miem", "sien"], ["boekje"], ["rondje"]],
 		[["kaaf", "laam", "miem", "sien"], ["boekje", "leeuwenbord"], ["rondje", "vogeltje"]]], "wat er in 11 tot en met 15 bij kwam")
+
+## Verhaal 4: hoofdstukje 16 tot en met 20 (docs/VERHAAL-4.md, "Wat er aan het begin al is").
+func _verhaal_4() -> void:
+	gelijk(range(15, 22).map(func(nr: int) -> int: return Staat.verhaal(nr)), [3, 4, 4, 4, 4, 4, 5], "elk vijf hoofdstukjes")
+	var zo: Array = []
+	for nr in range(16, 21):
+		Staat.begin_van(nr)
+		gelijk(Staat.gegevens["thuis"].slice(0, 12), Staat.BEGIN[15]["thuis"], "%d: de twaalf van ervoor zijn thuis" % nr)
+		gelijk(Staat.tas.slice(0, 3), ["boekje", "kwast", "briefje"], "%d: het boekje ligt vooraan" % nr)
+		zo.append([Staat.gegevens["thuis"].slice(12), Staat.tas.slice(3), "dubbel" in Staat.tekens()])
+	gelijk(zo, [[[], [], false], [["sjien"], [], false], [["sjien", "thaa"], ["ijsbakje"], false], [["sjien", "thaa", "zaaj"], [], true], [["sjien", "thaa", "zaaj", "haa"], [], true]], "wat er in 16 tot en met 20 bij kwam")
+	Staat.begin_van(15)
+	Staat.schreef("dubbel", "gleuf")
+	waar(not "dubbel" in Staat.tekens(), "wie verhaal 3 nog eens speelt vindt daar geen dubbel-teken")
+
+## Verhaal 5: hoofdstukje 21 tot en met 25 (docs/VERHAAL-5.md, "Wat er aan het begin al is").
+func _verhaal_5() -> void:
+	gelijk(range(20, 27).map(func(nr: int) -> int: return Staat.verhaal(nr)), [4, 5, 5, 5, 5, 5, 6], "elk vijf hoofdstukjes")
+	var zo: Array = []
+	for nr in range(21, 26):
+		Staat.begin_van(nr)
+		gelijk(Staat.gegevens["thuis"].slice(0, 16), Staat.BEGIN[20]["thuis"], "%d: de zestien van ervoor zijn thuis" % nr)
+		gelijk(Staat.tas.slice(0, 3), ["boekje", "kwast", "briefje"], "%d: het boekje ligt vooraan" % nr)
+		zo.append([Staat.gegevens["thuis"].slice(16), Staat.tas.slice(3), "marboeta" in Staat.tekens()])
+	gelijk(zo, [[[], [], false], [["chaa"], ["broodmand"], false], [["chaa", "djiem"], [], false], [["chaa", "djiem", "dhaal"], ["goudverf"], false], [["chaa", "djiem", "dhaal", "faa"], ["goudverf"], true]], "wat er in 21 tot en met 25 bij kwam")
+	Staat.begin_van(24)
+	Staat.schreef("marboeta", "gleuf")
+	waar("marboeta" in Staat.tekens() and not "marboeta" in Staat.gegevens["thuis"], "wie de opgerolde Taa in 24 schreef kent hem meteen, maar hij is geen van de 28")
+	Staat.begin_van(20)
+	waar(not "marboeta" in Staat.tekens(), "wie verhaal 4 nog eens speelt vindt hem daar niet")
+
+## Verhaal 6: hoofdstukje 26 tot en met 30 (docs/VERHAAL-6.md, "Wat er aan het begin al is").
+func _verhaal_6() -> void:
+	gelijk(range(25, 32).map(func(nr: int) -> int: return Staat.verhaal(nr)), [5, 6, 6, 6, 6, 6, 7], "elk vijf hoofdstukjes")
+	var zo: Array = []
+	for nr in range(26, 31):
+		Staat.begin_van(nr)
+		gelijk(Staat.gegevens["thuis"].slice(0, 20), Staat.BEGIN[25]["thuis"], "%d: de twintig van ervoor zijn thuis" % nr)
+		gelijk(Staat.tas.slice(0, 3), ["boekje", "kwast", "briefje"], "%d: het boekje ligt vooraan" % nr)
+		zo.append([Staat.gegevens["thuis"].slice(20), Staat.tas.slice(3), Staat.tekens().slice(7)])
+	gelijk(zo, [[[], [], []], [["haa_dik"], ["honingpot"], []], [["haa_dik", "qaaf"], [], ["anstreepjes"]], [["haa_dik", "qaaf", "ajn"], [], ["anstreepjes"]], [["haa_dik", "qaaf", "ajn", "ghajn"], [], ["anstreepjes", "hamza"]]], "wat er in 26 tot en met 30 bij kwam")
+	Staat.begin_van(25)
+	waar(not "anstreepjes" in Staat.tekens(), "wie verhaal 5 nog eens speelt vindt ze daar niet")
+
+## Verhaal 7: hoofdstukje 31 tot en met 35 (docs/VERHAAL-7.md, "Wat er aan het begin al is"). Daarna zijn alle achtentwintig letters thuis.
+func _verhaal_7() -> void:
+	gelijk(range(30, 36).map(func(nr: int) -> int: return Staat.verhaal(nr)), [6, 7, 7, 7, 7, 7], "elk vijf hoofdstukjes")
+	var zo: Array = []
+	for nr in range(31, 36):
+		Staat.begin_van(nr)
+		gelijk(Staat.gegevens["thuis"].slice(0, 24), Staat.BEGIN[30]["thuis"], "%d: de vierentwintig van ervoor zijn thuis" % nr)
+		gelijk(Staat.tas.slice(0, 3), ["boekje", "kwast", "briefje"], "%d: het boekje ligt vooraan" % nr)
+		zo.append([Staat.gegevens["thuis"].slice(24), Staat.tas.slice(3), Staat.tekens().slice(9)])
+	gelijk(zo, [[[], [], []], [["saad"], ["lampje"], []], [["saad", "taa_dik"], ["lampje"], []], [["saad", "taa_dik", "dhaa_dik"], ["lampje"], ["jaa_kaal"]], [["saad", "taa_dik", "dhaa_dik", "daad"], ["lampje"], ["jaa_kaal"]]], "wat er in 31 tot en met 35 bij kwam")
+	Staat.begin_van(33)
+	Staat.schreef("jaa_kaal", "gleuf")
+	waar("jaa_kaal" in Staat.tekens() and not "jaa_kaal" in Staat.gegevens["thuis"], "wie Jaa zonder lichtjes in 33 schreef kent hem meteen, maar hij is geen van de 28")
+	Staat.begin_van(30)
+	waar(not "jaa_kaal" in Staat.tekens(), "wie verhaal 6 nog eens speelt vindt hem daar niet")

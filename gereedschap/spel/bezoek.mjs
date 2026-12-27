@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Komt het spel terug zonder internet, komt een nieuwe versie vanzelf, en gaat het goed als de andere pakketten (straks.pck: hoofdstukje 2 en verder, en dan verhaal2.pck en verhaal3.pck) er nog niet zijn?
+// Komt het spel terug zonder internet, komt een nieuwe versie vanzelf, en gaat het goed als de andere pakketten (straks.pck: hoofdstukje 2 en verder, en dan verhaal2.pck en verder) er nog niet zijn?
 //   node gereedschap/spel/bezoek.mjs [map van een bouw] [map met een nieuwere bouw] [--foto <map>]
 // 1. het eerste bezoek; 2. nog eens, met de server uit; en met een tweede map: 3. de server is terug met de nieuwe versie; 4. die nog eens, met de server uit.
 // Daarna, met een debug-bouw (alleen die kan meteen naar hoofdstukje 2), in een verse browser: 5. de lijn valt weg voor het tweede pakket er is, en komt later terug;
 // 6. de lijn is traag, en het kind is er eerder: dan komt het vel met de lichtjes terug, en daarop is te spelen. Bij 1 tot en met 4 begint dan ook hoofdstukje 2 even,
-// en het eerste hoofdstukje van elk volgend verhaal dat er is (6, 11).
+// en het eerste hoofdstukje van elk volgend verhaal dat er is (6, 11, 16, 21, 26, 31).
 // En 7. hoofdstukje 1 van begin tot eind, zonder dat het tweede pakket ooit komt: zo valt het op als het begin iets nodig heeft wat splits.py bij straks zette. Dat duurt drie minuten.
 // En 8. een browser die niets mag bewaren, omdat een groot mens alle cookies dichtzette: dan speelt het spel ook, alleen weet het de volgende keer niets meer.
 // Laatste regel: BEZOEK GOED, of BEZOEK FOUT: <waarom>.

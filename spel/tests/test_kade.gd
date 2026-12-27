@@ -44,7 +44,7 @@ func test_staplekken() -> void:
 	var l: Node2D = w.dier("speler")
 	var m: Node2D = w.dier("maatje")
 	for naam: String in Platen.plek("kade")["staan"]:
-		if naam == "nabil_kruk": continue                          # daar zit alleen Nabil
+		if naam in ["nabil_kruk", "hond6"]: continue                # daar zit alleen Nabil, met het hondje op zijn voet
 		var hier: Vector2 = w.staplek(naam)
 		waar(w.vrij(hier), naam + " is vrij")
 		waar(await w.loop("speler", naam), naam + " is te belopen")

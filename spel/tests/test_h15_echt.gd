@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends H15proef
-## Hoofdstukje 15 in echte tijd, met een vinger op het glas: van de wijzer die draait tot het lege dak, over allebei de trappen, en dan terug naar de deur.
+## Hoofdstukje 15 in echte tijd, met een vinger op het glas: van de wijzer die draait tot het lege dak, over allebei de trappen, en dan verder naar verhaal 4.
 
 const KIJKT := 24.0                    ## s: langer kijkt het kind nooit alleen maar. Dat is de toren: iemand die voor het licht langs komt, en wat Baba dan zegt
 const STIL := 11.0                     ## s: langer zegt er nooit niemand iets. Het laatste beeld heeft geen woorden, en mag rustig
@@ -40,7 +40,9 @@ func _van_begin_tot_eind(kant: String) -> void:
 	if await _wacht(func() -> bool: return r._boven.get_node_or_null("slot/verder") != null, "de knoppen"):
 		waar(not "die_komt_later" in zinnen, "er wordt niets beloofd: het verhaal is uit")
 		_tik_midden(r._boven.get_node("slot/verder"))
-		await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "terug naar de deur")
+		if Hoofd.is_er(16):
+			if await _wacht(_ander_verhaal.bind(r.get_instance_id()), "verder: verhaal 4 begint"): gelijk([h.regie.nummer, h.regie.reis.plek, h.regie.avond], [16, "strandpoort", false], "het is ochtend bij de strandpoort")
+		else: await _wacht(func() -> bool: return h.naam == "titel" and not h._wisselt, "terug naar de deur")      # in een uitgave zonder verhaal 4 staat het kind weer voor de deur
 	await _eind()
 
 func test_langs_de_bootjes() -> void: await _van_begin_tot_eind("rechts")

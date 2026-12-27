@@ -54,13 +54,13 @@ func test_leesbaar_op_een_klein_bord() -> void:
 		waar(Opschrift._past(woord, 42, 14)["klein"], woord + " is met de hand getekend")
 		waar(not Opschrift._past(woord, 90, 60)["klein"], woord + " komt op een groot bord uit het lettertype")
 		o.free()
-	for woord: String in ["maa'", "kitaab", "naafidha", "qaarib", "doekkaan", "sarier", "bahr", "nahr", "choebz"]:
+	for woord: String in ["maa_hamza", "kitaab", "naafidha", "qaarib", "doekkaan", "sarier", "bahr", "nahr", "choebz"]:
 		waar(Opschrift._past(woord, 44, 20, true)["maat"] >= 18, "%s is op een bord van 44 bij 20 groot genoeg: %s" % [woord, Opschrift._past(woord, 44, 20, true)])
 
 ## Alle borden met een woord die in een plek hangen: [plek, bord, woord].
 func _alle_borden() -> Array:
 	var wand: Dictionary = Platen.punten("werkplaats")["borden"]
-	return [["plein", "raam", "naafidha"], ["plein", "bakker", "choebz"], ["plein", "fontein", "maa'"], ["dak", "roepbord", "baabaa"]] + wand.keys().map(func(k: String) -> Array: return ["werkplaats", k, wand[k]["woord"]])
+	return [["plein", "raam", "naafidha"], ["plein", "bakker", "choebz"], ["plein", "fontein", "maa_hamza"], ["dak", "roepbord", "baabaa"]] + wand.keys().map(func(k: String) -> Array: return ["werkplaats", k, wand[k]["woord"]])
 
 ## Op elk bord dat in een plek hangt is elke letter een geheel: er ligt nergens een los stukje naast. Een los stipje lijkt hier een lichtje.
 func test_geen_letter_valt_uit_elkaar() -> void:
@@ -105,10 +105,10 @@ const BAAB_GOUD := 1460993575
 const STAD_DOF := 3996604335
 const STAD_GOUD := 3860003307
 
-## Het boek en het bed op de wand van Baba leest het kind pas in verhaal 3, en daar op een ander bord. De wand zelf blijft zoals hij was, ook nu die twee leeswoorden zijn.
+## Het boek en het bed op de wand van Baba leest het kind pas in verhaal 3, en daar op een ander bord; de rivier en het winkeltje pas in verhaal 4, het kopje in verhaal 5, en de zee, de boot en de fontein in verhaal 6, en de lamp en de toren in verhaal 7. De wand zelf blijft zoals hij was, ook nu dat leeswoorden zijn.
 func test_de_wand_blijft_zoals_hij_was() -> void:
-	for wand: String in ["wand_1", "wand_6"]:
-		var bord: Dictionary = Platen.punten("werkplaats")["borden"][wand]
+	for wand: String in ["wand_1", "wand_2", "wand_3", "wand_4", "wand_5", "wand_6", "wand_7", "wand_8", "bakker", "stad", "fontein", "toren"]:      # en het bord van de bakker op het plein, en dat van de stad op de kade: ook die leest het in verhaal 5 van dichtbij
+		var bord: Dictionary = {"woord": {"bakker": "choebz", "stad": "manaara", "fontein": "maa_hamza", "toren": "boerdj"}.get(wand, "")}.merged(Platen.punten({"bakker": "plein", "stad": "kade", "fontein": "plein", "toren": "zee"}.get(wand, "werkplaats"))["borden"][wand if wand != "toren" else "deur"], true)
 		var w := Woorden.woord(bord["woord"])
 		waar(w["leesbaar"], "%s is een leeswoord geworden" % bord["woord"])
 		var hoe := []
@@ -117,7 +117,7 @@ func test_de_wand_blijft_zoals_hij_was() -> void:
 			for stand: String in ["dof", "goud"]:
 				Opschrift._kas.clear()
 				var o := Opschrift.maak(bord["woord"], bord if lees else bord.merged({"wek": false}, true))
-				hoe.append(Opschrift._beeld(o.woord, bord["breed"], bord["hoog"], bord["helling"], o.letters.map(func(_l: String) -> String: return stand), lees).get_image().get_data())
+				hoe.append(Opschrift._beeld(o.woord, bord["breed"], bord["hoog"], bord["helling"], o.letters.map(func(_l: String) -> String: return stand), lees and bord.get("wek", false)).get_image().get_data())
 				hoe.append(o.lichtjes())
 				o.free()
 		w["leesbaar"] = true

@@ -77,6 +77,19 @@ func test_de_vraag_naar_de_toren() -> void:
 			gelijk(r.wereld.ding("toren")["naam"], "toren#0", "het lichtje is uit")
 		await _eind()
 
+## Komt het raam in de toren dichtbij, dan zie je het helemaal, met wie erachter staat: ook op een lage tablet, waar de bovenkant van het dak buiten beeld valt.
+func test_het_raam_past_erop() -> void:
+	for maat in MATEN:
+		_met_microfoon("goed")
+		var r := await _na("toren", "rechts", maat)
+		await _tikt("tas:leeuwenbord")
+		if await _wacht(func() -> bool: return is_instance_valid(r) and r.op_plek() and r.wereld.toneel().has_node("torenraam") and r.wereld.toneel().get_node("torenraam").staat, "%s: hij staat er" % maat):
+			await _s(0.4)
+			var t: Control = r.wereld.toneel().get_node("torenraam")
+			if maat != Vector2i(480, 640): gelijk(t.omlaag, 0.0, "%s: het hoeft niet te zakken" % maat)
+			_te_zien(r, Rect2(84, 85 + t.omlaag, 102, 93), "%s: het raam, met zijn lijst" % maat)
+		await _eind()
+
 ## Het laatste beeld: het dak is leeg, ook de krab is weg, want zijn lantaarn hangt bij je bed. Van dichtbij zie je het raam in de toren en de vierde deur, en daarna weer de hele haven.
 func test_het_laatste_beeld() -> void:
 	for maat in MATEN:

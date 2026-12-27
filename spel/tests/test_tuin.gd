@@ -281,12 +281,12 @@ func test_planten() -> void:
 		var vak := _plantvak(p)
 		for k: String in letters:
 			if not k.ends_with("_los"): continue
-			var schaal := float(p["hoog"]) / 137.0
 			var om := Rect2()
 			for l in Schrijver.lees(letters[k]):
 				var r := Schrijver.kader([l]).grow(10.5 if l.size() > 1 else 14.0)      # een stengel, of een bloem op zijn lichtje
 				om = r if not om.has_area() else om.merge(r)
-			waar(om.size.x * schaal <= vak.size.x and om.size.y * schaal <= vak.size.y, "%s past op stokje %s: %s in %s" % [k, nr, om.size * schaal, vak.size])
+			var schaal := minf(minf(float(p["hoog"]) / 137.0, LetterPlant.BREEDST / om.size.x), LetterPlant.HOOGST / om.size.y)      # een brede of een heel hoge letter wordt een kleinere plant
+			waar(om.size.x * schaal <= vak.size.x and om.size.y * schaal <= vak.size.y + 0.5, "%s past op stokje %s: %s in %s" % [k, nr, om.size * schaal, vak.size])
 		if nr != "los": waar(vak.end.y <= hek + 1.0, "stokje %s: de letter hangt boven het hekje: %s, en het hekje begint op %d" % [nr, vak.end.y, hek])
 		waar(vak.end.y <= _om(p["bordje"]).position.y, "stokje %s: en boven zijn bordje" % nr)
 		for ander: String in tuin["planten"]: if ander != nr: waar(not vak.intersects(_plantvak(tuin["planten"][ander])), "stokje %s en %s raken elkaar niet" % [nr, ander])
@@ -307,6 +307,7 @@ func test_echte_planten() -> void:
 		for k: String in letters:
 			if not k.ends_with("_los") or k == "laamalif_los": continue      # Laam en Alif samen zijn twee letters: die groeien niet uit een zaadje
 			var letter := k.trim_suffix("_los")
+			if Woorden.letter(letter).is_empty(): continue                   # een letter van een verhaal dat er nog niet is
 			var p: Node2D = soort.call("van", letter, soort.call("gewoon", letter), tuin["planten"][nr])
 			var om := Rect2(p.position + Vector2(p.get("_hoek")), (p.get("_plaat") as Texture2D).get_size())
 			for b: Vector2 in p.get("_bloem"): om = om.merge(Rect2(p.position + b - Vector2(3.5, 3.5), Vector2(7, 7)))

@@ -204,6 +204,6 @@ static func uitkomsten() -> int:
 		var h := KinderHand.new(k * 17 + 9)
 		h.slof = [1.0, 1.6][k % 2]
 		for b: String in [oud[i], oud[(i + 1 + k) % oud.size()]]:
-			var u := Schrijver.oordeel(oud[i], h.teken(b) if k < 17 else h.krabbel(), Transform2D(), [], ["kaaf", "laam", "laamalif", "miem", "sien"])
+			var u := Schrijver.oordeel(oud[i], h.teken(b) if k < 17 else h.krabbel(), Transform2D(), [], ["kaaf", "laam", "laamalif", "miem", "sien", "haa", "chaa", "faa", "marboeta", "haa_dik", "qaaf", "ajn", "hamza", "saad", "taa_dik", "jaa_kaal"])
 			uit.append([u["soort"], u["letter"], u["puntjes"].size(), u["mist"].size()])
 	return hash(str(uit))

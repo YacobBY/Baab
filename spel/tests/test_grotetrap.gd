@@ -109,6 +109,33 @@ func test_tikvlakken() -> void:
 					waar(not v[a].grow(-0.5).intersects(v[b]), "%s en %s liggen niet over elkaar (%s): %s en %s" % [a, b, maat, v[a], v[b]])
 			ruim_op()
 
+## "Die kar krult! Kijk jij eens?" (hoofdstukje 11): je ziet de hele kar, ook de rand van het doek, en een tik op de krul die eronderuit steekt telt net zo goed als een tik op de kar.
+func test_de_krul_is_ook_de_kar() -> void:
+	var b := _beeld("kar#doek").get_used_rect()
+	waar(_hoek("kar", "kar#doek").x + b.end.x <= 270.0, "het doek valt niet buiten beeld: tot %s" % (_hoek("kar", "kar#doek").x + b.end.x))
+	for maat: Vector2i in [Vector2i(360, 640), Vector2i(390, 844)]:
+		var w := await _wereld(maat, {"dicht": ["leeszaal", "markt"]})
+		w._zak_rand.z = -INF
+		var tikte := [""]
+		w.getikt.connect(func(wat: String) -> void: tikte[0] = wat)
+		for naam: String in ["kar#krult0", "kar#krult1"]:
+			w.zet_beeld("kar", naam)
+			await beelden(3)
+			var vlak: Rect2 = w.vlakken()["ding:kar"]
+			var img := _beeld(naam)
+			var buiten := 0
+			var krul := Vector2.INF
+			for y in range(0, img.get_height(), 2): for x in range(0, img.get_width(), 2): if img.get_pixel(x, y).a > 0.5:
+				var p := _hoek("kar", naam) + Vector2(x + 0.5, y + 0.5)
+				if not vlak.grow(0.5).has_point(w.op_scherm(p)): buiten += 1
+				if p.x < krul.x: krul = p
+			waar(buiten <= 4, "%s op %s: het tikvlak is zo groot als wat je ziet, op het puntje van de stok na (%d)" % [naam, maat, buiten])
+			tikte[0] = ""
+			w.tik(w.op_scherm(krul))
+			await beelden(2)
+			gelijk(tikte[0], "kar", "%s op %s: een tik op het puntje van de krul" % [naam, maat])
+		ruim_op()
+
 func test_grapjes() -> void:
 	for nacht: bool in [false, true]:
 		var w := await _wereld(MATEN[0], {"avond": nacht})

@@ -135,7 +135,8 @@ func _tot(tot: String, soort := "", elke := Callable()) -> bool:
 			if tot in r.stappen and s["stap"] != tot: break
 			match s["wacht"]["soort"]:
 				"schrijf": if r.vlak != null and is_instance_valid(r.vlak): _schrijf(r.vlak)
-				"tik": if tijd > straks:
+				"tik": if _wacht_op_de_oven(): tikken = 0          # het brood bakt nog: dan kijkt het kind naar het ruitje
+				elif tijd > straks:
 					straks = tijd + 3.0
 					tikken += 1
 					_tik_op(str(s["wacht"]["wat"]))
@@ -196,12 +197,41 @@ func _tik(p: Vector2) -> void:
 
 ## Op een ding van de plek ("paal"), op wie er staat ("dier:maatje"), op een bootje waar het verhaal op wacht ("bootje:waaw"), of op iets in de tas ("tas:briefje").
 func _tik_op(wat: String) -> void:
+	if wat == "knikker": return                          # die mag nog eens rollen, zo vaak als het kind wil: dit kind kijkt er een keer naar, en dan gaat het verhaal vanzelf verder
 	if wat.begins_with("tas:"): return _tik_midden(h.regie.paneel.vakje(wat.replace(":", "/")))
+	if wat == "snuit": return _tik_midden(h.regie.groot)      # Stips snuit, groot in beeld
+	if wat in ["streepje", "helften"]: return _tik(h.regie.vlakken()["ding:" + wat].get_center())      # over een groot bord heen (kern/regie/bordjes5.gd)
+	if wat == "trapgat" and h.regie.groot is GatVlak: return      # de letter vliegt het gat in, en komt vanzelf terug
+	if _in_het_groot(wat): return
+	if wat == "water" and is_instance_valid(h.regie.groot) and h.regie.groot.has_method("vlakken"):      # de sleep: een vinger die de walvis naar de dichtste bel stuurt, en blijft liggen
+		var bel: Rect2 = h.regie.groot.vlakken().get("ding:water", Rect2())
+		if not bel.has_area(): return
+		if _duim == Vector2.INF: _leg_duim(DUIM)
+		_vinger(1, Vector2.ZERO, false)
+		return _vinger(1, bel.get_center(), true)
 	var w: Scherm = h.regie.wereld
-	var v: Dictionary = w.vlakken() if not wat.begins_with("bootje:") else h.regie.vlakken()
 	var k := wat if wat.contains(":") else "ding:" + wat
+	var v: Dictionary = w.vlakken()
+	if wat.begins_with("bootje:") or wat == "donker_puntje" or wat == "touw" and h.regie.vlakken().has(k): v = h.regie.vlakken()      # het touw van de bel in 22 is van het spelletje; dat van de walvis in 28 ligt gewoon in de plek
 	if v.has(k): _tik(w.get_global_transform() * v[k].get_center())
 	else: fout("op %s kan het kind niet tikken" % wat)
+
+## Past het kind op de winkel van de bakker (hoofdstukje 24), en is er nog geen brood klaar?
+func _wacht_op_de_oven() -> bool:
+	var g: Variant = h.regie.groot
+	return is_instance_valid(g) and g is BakVlak and h.regie._wacht["wat"] == "bakoven" and g.klaar_vak() < 0
+
+## Ligt er iets groot in beeld (de bakplaat van verhaal 5), dan is de tik daarvoor. Is er een plaat gebakken, dan is dit kind klaar met spelen: het vinkje.
+func _in_het_groot(wat: String) -> bool:
+	var g: Variant = h.regie.groot
+	if is_instance_valid(g) and g is BakVlak and not g.is_queued_for_deletion():
+		if g.klaar_vak() >= 0: _tik(g.global_position + g.deur_vlak(g.klaar_vak()).get_center() * PixelVak.PX)
+		elif wat == "bakken_klaar": _tik_midden(g.get_node(wat))
+		return true
+	if not is_instance_valid(g) or not g is StrooiVlak or g.is_queued_for_deletion(): return false
+	if g.gebakken_platen > 0 and g.has_node("toeter_klaar"): _tik_midden(g.get_node("toeter_klaar"))
+	elif g.vlakken().has("ding:" + wat): _tik(g.vlakken()["ding:" + wat].get_center())
+	return true
 
 ## Op een knop, een speldje, een ballon: midden erop.
 func _tik_midden(c: Control) -> void: _tik(c.get_global_rect().get_center())

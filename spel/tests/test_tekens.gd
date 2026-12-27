@@ -265,7 +265,7 @@ func test_het_vlak_wacht_op_het_tweede() -> void:
 	_pen_neer(v, v._gaten[0])
 	_pen_op(v)
 	_na(v, 5.6)
-	gelijk(zei, ["zoekt "], "blijft het bij een, dan bestaat die letter niet")
+	gelijk([zei, v.stand()["lichtjes"]], [[], 1], "blijft het bij een, dan blijft dat liggen: het ligt goed, en Stip vraagt om het tweede (test_bijna_af.gd)")
 	v.free()
 	ruim_op()
 

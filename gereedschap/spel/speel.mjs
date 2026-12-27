@@ -15,6 +15,7 @@
 //     --geluid <map>     neemt op wat er uit de luidsprekers komt, met de naam van elk geluid erbij (neemop.mjs); gereedschap/geluid/meng.py meet het na
 //     --traag 4          een toestel dat vier keer zo traag is        --net 1     er komt maar 1 MB per tel binnen
 //     --wachtspel        het kind speelt eerst het spelletje op het wachtvel, tot het spel er is
+//     --kies wielamp5_rana   wacht het verhaal op een tik, en is dit ding dan ook aan te tikken, dan kiest het kind dit (bij de drie lantaarns van hoofdstukje 25)
 //     --tot <stap>       stop zodra het verhaal bij die stap is        --adres "rust=1"     wat er verder achter het vraagteken staat
 //     --bewaar <bestand>          onthoudt hoe het spel er bij elke stap voor staat. Met --vanaf <bestand>:<stap> begint een volgende keer daar, met alles zoals het toen was: dan hoef
 //                        je niet steeds het hele hoofdstukje te spelen (alleen in een debug-bouw). Verandert er iets aan wat ervoor gebeurt, bewaar het dan opnieuw
@@ -49,7 +50,7 @@ function raakpunt(knoppen, naam) {
 }
 
 /** Speelt door tot het hoofdstukje uit is, of tot de stap `tot`. Geeft { stappen: [{ stap, soort, wat, ms }], zinnen, fotos }. */
-export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot = '', foto = '', breed = 360, zeg = () => {}, elkaar = 0, verder = false, bewaar = null } = {}) {
+export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot = '', foto = '', breed = 360, zeg = () => {}, elkaar = 0, verder = false, bewaar = null, kies = '' } = {}) {
   const t0 = Date.now(), stappen = [], zinnen = [], fotos = [], eerst = new Set(), stom = new Set(), plekken = [];      // eerst: waar dit kind al iets anders deed. stom: wat het niet kan zeggen, want er is nog geen opname van
   let vorige = '', sinds = t0, hoofdstuk = null, halen = [];
   const lot = elkaar ? dobbel(+elkaar) : null;
@@ -85,8 +86,41 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
     const s = await kijk(); return [s.knoppen, vind(s.knoppen, wat)];
   };
 
+  /** Het bakspel: midden in een letter gaat de bel van de oven, en dan tikt een kind daar eerst op. Een kind dat fouten maakt laat er een donker worden, en tikt ook een keer te vroeg. */
+  const oven = async (s) => {
+    if (mis && !eerst.has('oven te vroeg') && s.knoppen['bak:oven0'] && !s.knoppen['ding:bakoven'] && eerst.has('oven')) { eerst.add('oven te vroeg'); await spel.tik(midden(s.knoppen['bak:oven0'])); await wacht(400); return true; }
+    if (!s.knoppen['ding:bakoven']) return false;
+    if (mis && eerst.has('oven') && !eerst.has('oven donker')) { await wacht(1500); if (!(await kijk()).knoppen['ding:bakoven']) { eerst.add('oven donker'); await plaatje('oven donker'); } return true; }
+    eerst.add('oven');
+    await plaatje('oven klaar');
+    await spel.tik(midden(s.knoppen['ding:bakoven'])); await wacht(300); return true;
+  };
+
   const doe = {
     async tik(s) {
+      const haal = async (punten, ms = 30) => { await spel.neer(punten[0]); for (const q of punten.slice(1)) { await spel.naar(q); await wacht(ms); } await spel.op(); };
+      if (s.wat === 'naambord' && !zwijg && !eerst.has('naambord') && s.knoppen['ding:naambord']) {      // je eigen naam: een krul en een streep, en dan pas het vinkje
+        eerst.add('naambord');
+        const [x, y, b, h] = s.knoppen['ding:naambord'];
+        await haal(Array.from({ length: 40 }, (_, i) => [x + b * (0.2 + 0.4 * i / 39), y + h * (0.5 + 0.2 * Math.sin(i / 3))]));
+        await haal([[x + b * 0.7, y + h * 0.3], [x + b * 0.72, y + h * 0.5], [x + b * 0.71, y + h * 0.7]]);
+        await wacht(400); await plaatje(`${s.v.stap} naam`); return;
+      }
+      if (s.wat === 'plank' && !zwijg && s.knoppen['ding:plank']) {      // de plank onder de druppel: de ene keer het glas, de andere keer de trommel
+        const p = midden(s.knoppen['ding:plank']), kant = breed * (eerst.has('plank') ? 0.14 : -0.14);
+        eerst.has('plank') ? eerst.delete('plank') : eerst.add('plank');
+        await haal([0, 0.25, 0.5, 0.75, 1].map((d) => [breed * 0.5 + (p[0] - breed * 0.5) + (kant - (p[0] - breed * 0.5)) * d, p[1]]), 45);
+        await wacht(1100); return;
+      }
+      if (s.wat === 'wiel' && !zwijg && s.knoppen['ding:wiel']) {      // het lampje: twee vegen opzij en een paar rondjes, en dan loslaten
+        if (eerst.has(s.v.stap + ' wiel')) { await wacht(500); return; }
+        eerst.add(s.v.stap + ' wiel');
+        const [x, y, b, h] = s.knoppen['ding:wiel'];
+        for (let k = 0; k < 2; k++) await haal(Array.from({ length: 12 }, (_, i) => [x + b * i / 11, y + h * (0.5 - 0.3 * Math.sin(i / 11 * Math.PI))]), 25);
+        await haal(Array.from({ length: 60 }, (_, i) => [x + b / 2 + 45 * Math.sin(i / 4), y - 60 - 45 * Math.cos(i / 4)]), 16);
+        await plaatje(`${s.v.stap} draait`); return;
+      }
+      if (s.wat === 'bakoven' && s.knoppen['bak:oven0']) { if (!await oven(s)) await wacht(150); return; }      // er is even niets te schrijven: wachten op de bel
       if (s.knoppen.toeter_klaar) { await spel.tik(midden(s.knoppen.toeter_klaar)); await wacht(500); return; }      // het kind speelde met de toeter, en is daar nu klaar mee: het vinkje
       if (mis && !eerst.has(s.v?.stap)) {
         eerst.add(s.v?.stap);
@@ -101,11 +135,25 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
       if (Math.min(b, h) < klein) throw new Error(`"${naam}" is ${Math.round(b)} x ${Math.round(h)} css-pixels; dat moet minstens ${Math.round(klein)} x ${Math.round(klein)} zijn`);
       const p = raakpunt(knoppen, naam), ligt = await spel.page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[id]')?.id, p);
       if (ligt !== 'canvas') throw new Error(`over "${naam}" ligt iets van de pagina: #${ligt}`);
+      const daar = s.wat === 'schelp' && !zwijg && knoppen['schelp:naar'] && midden(knoppen['schelp:naar']);      // de schelpen: eerst luisteren, dan de ene tegen de andere leggen
+      const los = s.wat === 'lichtje' && !zwijg && knoppen['lichtje:naar'] && midden(knoppen['lichtje:naar']);      // het lichtje van de honingpot: eraf, en ergens neerleggen
+      if (los) { await spel.neer(p); for (const d of [0.3, 0.7, 1]) { await spel.naar([p[0] + (los[0] - p[0]) * d, p[1] + (los[1] - p[1]) * d]); await wacht(60); } await spel.op(); await anders(2500); return; }
+      if (daar && eerst.has('schelp') || ['water', 'straal'].includes(s.wat) && !zwijg) {      // de walvis en de straal volgen een vinger
+        const naar = daar || (s.wat === 'straal' ? [p[0] + breed * 0.2, p[1] - 20] : p);
+        await spel.neer(p);
+        for (const d of [0.3, 0.6, 0.9]) { await spel.naar([p[0] + (naar[0] - p[0]) * d, p[1] + (naar[1] - p[1]) * d]); await wacht(60); }
+        await wacht(s.wat === 'schelp' ? 100 : 700);
+        await spel.op();
+        await anders(s.wat === 'water' ? 300 : 2500);
+        return;
+      }
+      if (s.wat === 'schelp') eerst.add('schelp');
       await spel.tik(p);
       await anders(4000);
     },
     /** Een haal. Loopt de streek daarna gewoon door, dan blijft de vinger op het glas. */
     async schrijf(s) {
+      if (await oven(s)) return;
       if (!s.knoppen.pen_van) { await wacht(100); return; }
       let van = midden(s.knoppen.pen_van), naar = midden(s.knoppen.pen_naar);
       const stip = ver(van, naar) < 10 && !s.knoppen.pen_1, sleutel = `${s.v.stap} ${s.wat} ${stip ? 'stip' : 'romp'}`;
@@ -202,6 +250,7 @@ export async function speel(spel, { oor = 'nep', zwijg = false, mis = false, tot
     if (s.wisselt) await wacht(80);
     else if (!s.v) { if (s.scherm === 'titel' && s.knoppen.deur) { if (foto && !fotos.length) await plaatje('titel'); await doe.tik({ ...s, wat: s.knoppen.mic ? 'mic' : 'deur' }); } else await wacht(100); }
     else if (lot && s.soort !== 'schrijf' && Date.now() - t0 < GRILLIG_MS && lot() < (s.soort === 'tik' ? 0.7 : 0.05)) await zomaar(s);
+    else if (kies && s.soort === 'tik' && !eerst.has(kies) && vind(s.knoppen, kies)) { eerst.add(kies); await doe.tik({ ...s, wat: kies }); }
     else if (doe[s.soort]) await doe[s.soort](s);
     else await wacht(80);
   }
@@ -222,7 +271,7 @@ export async function begin_bij(spel, nr, oor = 'nep', gegevens = null) {
 }
 
 async function begin() {
-  const o = opties(['maat', 'oor', 'stem', 'foto', 'geluid', 'traag', 'net', 'tot', 'adres', 'hoofdstuk', 'door-elkaar', 'bewaar', 'vanaf'], ['zwijg', 'mis', 'wachtspel', 'verder']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
+  const o = opties(['maat', 'oor', 'stem', 'foto', 'geluid', 'traag', 'net', 'tot', 'adres', 'hoofdstuk', 'door-elkaar', 'bewaar', 'vanaf', 'kies'], ['zwijg', 'mis', 'wachtspel', 'verder']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
   if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel(-\d+)?)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
   let spel = null, uit = null, reden = '', band = null;
   const bewaar = o.bewaar && {};
@@ -246,7 +295,7 @@ async function begin() {
     await spel.begonnen();
     console.log(`de titel staat er na ${s1(Date.now() - t0)} s`);
     if (vanaf || o.hoofdstuk) await begin_bij(spel, vanaf?.gebleven.hoofdstuk ?? +o.hoofdstuk, oor, vanaf);
-    uit = await speel(spel, { oor, zwijg, mis, tot, foto, breed, zeg: console.log, elkaar: o['door-elkaar'], verder: o.verder, bewaar });
+    uit = await speel(spel, { oor, zwijg, mis, tot, foto, breed, zeg: console.log, elkaar: o['door-elkaar'], verder: o.verder, bewaar, kies: o.kies });
     const weg = spel.regels.find((r) => /Geluid: '.*' is er niet|Platen: '.*' staat niet in/.test(r));
     if (weg) throw new Error('er ontbreekt een geluid of een plaatje: ' + weg.trim());
     const per = new Map();
