@@ -8,10 +8,10 @@ extends Scherm
 
 const HOOG := 600.0                    ## kunstpixels
 const HOOFDSTUKKEN := Staat.PER_VERHAAL
-const WOORD := {1: "baab", 2: "toet", 3: "kitaab"}      ## wat er op de deur staat, per verhaal
+const WOORD := {1: "baab", 2: "toet", 3: "kitaab", 4: "sjams", 5: "choebz", 6: "bahr", 7: "boerdj"}      ## wat er op de deur staat, per verhaal
 const BORDJE := Rect2(5, 257, 56, 46)  ## hier hangt het kleine bordje, in kunstpixels: onder de lamp
 const ANTWOORD_S := 8.0
-const STEM_VAN := "Arabische stem: elevenlabs.io"
+const STEM_VAN := "Arabische stem: elevenlabs.io\nBuilt with Fish Audio"      ## de tweede regel precies zo, in het Engels: dat vraagt de licentie van de stem van verhaal 4
 
 var _f := 1.0                          ## eenheden per kunstpixel
 var _x := 0.0                          ## waar het plaatje begint
@@ -83,6 +83,8 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 	_stem.text = STEM_VAN
 	_stem.add_theme_font_override("font", Stijl.LEES)
 	_stem.add_theme_font_size_override("font_size", 13)
+	_stem.add_theme_constant_override("line_spacing", -7)
+	_stem.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_stem.add_theme_color_override("font_color", Stijl.INKT)
 	_stem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stem.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -137,8 +139,8 @@ func _leg() -> void:
 	_muisdeur.position = muis.get_center() - Vector2(26, 28)
 	var h: Control = get_node_or_null("groot")
 	if h != null: h.position = Vector2(veilig().position.x + 10.0, veilig().end.y - 58.0)
-	_stem.size = Vector2(190.0, 22.0)                                        # onderaan in het midden: tussen jou en Stip door, en naast het knopje voor grote mensen
-	_stem.position = Vector2(veilig().get_center().x - _stem.size.x * 0.5, veilig().end.y - 28.0).round()
+	_stem.size = Vector2(190.0, 49.0)                                        # onderaan in het midden: tussen jou en Stip door, en naast het knopje voor grote mensen
+	_stem.position = Vector2(veilig().get_center().x - _stem.size.x * 0.5, veilig().end.y - 51.0).round()
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -148,8 +150,29 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_plaat("open" if _open else "dicht")
 	if _open: return
+	if lamp_brandt(): _lamp_van_de_toren()
 	if _kier >= 0: _plaat("kier#%d" % _kier)
 	elif not Hoofd.rust: _plaat("gloed", 0.5 + 0.5 * sin(_t * 1.7))              # achter de deur is licht, en het ademt: tik hier
+
+## Is het laatste hoofdstukje een keer uit (35, docs/VERHAAL-7.md), dan staat hier voortaan de toren, klein boven het dak, en zijn lamp draait. Op een brede tablet valt de lucht buiten beeld: daar zie je alleen
+## dat de lantaarn aan de muur warmer schijnt. [x, y, breed, hoog, kleur] in kunstpixels.
+const TOREN := [[114, 70, 12, 16, "F4EADB"], [114, 73, 12, 4, "D9705C"], [114, 81, 12, 4, "D9705C"], [123, 70, 3, 16, "7A628855"], [112, 68, 16, 2, "5B4A6E"], [116, 61, 8, 7, "FFF3B0"], [116, 61, 1, 7, "5B4A6E"], [123, 61, 1, 7, "5B4A6E"], [115, 59, 10, 2, "5B4A6E"], [118, 57, 4, 2, "5B4A6E"]]
+const LAMP := Vector2(120, 64)
+const LANTAARN := Vector2(34, 231)
+const BAAN_LANG := 58.0
+static func lamp_brandt() -> bool: return Hoofd.eerste_van(7) + HOOFDSTUKKEN - 1 in Staat.gegevens["klaar"]
+func _lamp_van_de_toren() -> void:
+	var vak := func(x: float, y: float, b: float, h: float, k: Color) -> void: draw_rect(Rect2(Vector2(_x, _y) + Vector2(x, y) * _f, Vector2(b, h) * _f), k)
+	for q: Array in TOREN: vak.call(q[0], q[1], q[2], q[3], Color(q[4]))
+	var opzij := cos(_t * 0.7) if not Hoofd.rust else 1.0
+	for kant: float in [-1.0, 1.0]:                          # twee banen, tegenover elkaar: ze worden korter als ze naar ons toe draaien
+		var x := 6.0
+		while x < BAAN_LANG * absf(opzij):
+			var half := roundf(1.0 + x * 0.12)
+			vak.call(LAMP.x + kant * x - (2.0 if kant < 0.0 else 0.0), LAMP.y - half, 2.0, half * 2.0, Color(1.0, 0.95, 0.55, 0.75 * (1.0 - x / BAAN_LANG)))
+			x += 2.0
+	for g: float in [9.0, 6.0]: vak.call(LAMP.x - g, LAMP.y - g * 0.7, g * 2.0, g * 1.4, Color(1.0, 0.94, 0.6, 0.22 + 0.2 * absf(sin(_t * 0.7))))
+	for g: float in [22.0, 13.0]: vak.call(LANTAARN.x - g, LANTAARN.y - g * 0.8, g * 2.0, g * 1.6, Color(1.0, 0.93, 0.6, 0.12 + 0.05 * sin(_t * 1.7)))
 
 func _plaat(naam: String, a := 1.0) -> void:
 	var q := Platen.plaat("titel", naam)

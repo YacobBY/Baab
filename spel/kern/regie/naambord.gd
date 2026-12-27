@@ -27,16 +27,21 @@ static func kent(woord: String) -> bool:
 func getikt(id: String) -> bool:
 	var ding := r.reis.plek + "/" + id
 	if not _dieren.has(ding): return false
+	return tik_op(ding)
+
+## Hetzelfde voor wie los op de plek staat (Qamar, verhaal 6): r.naambord.dier("steiger/ooievaar", "qamar", ""), en dan bij een tik r.naambord.tik_op("steiger/ooievaar"). Zonder zin doet het
+## hoofdstukje zelf iets bij de eerste tik. true = nu komt het bordje.
+func tik_op(ding: String) -> bool:
 	var nu := Time.get_ticks_msec() / 1000.0
 	var weer := nu - float(_tikte.get(ding, -INF)) < TWEEDE_S
 	if r.les() or r._wacht["soort"] in ["roep", "zelf", "schrijf"] or hangt(): return true
 	if weer and kent(_dieren[ding][0]) and r.wachten.wacht_nu:
 		_tikte.erase(ding)
 		toon(_dieren[ding][0], ding)
-	else:
-		_tikte[ding] = nu
-		r.tussendoor([_dieren[ding][1]])
-	return true
+		return true
+	_tikte[ding] = nu
+	if _dieren[ding][1] != "": r.tussendoor([_dieren[ding][1]])
+	return _dieren[ding][1] != ""
 
 func hangt() -> bool: return bordje != null and is_instance_valid(bordje) and not bordje.is_queued_for_deletion()
 
@@ -51,7 +56,7 @@ func toon(woord: String, ding: String) -> void:
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.ondertitel = str(Staat.instelling("ondertitel", "hokjes"))
 	r._boven.add_child(b)
-	b.size = Naambordje.maat(Woorden.woord(woord)["letters"].size(), w.veilig().size.x - 16.0)
+	b.size = Naambordje.voor(Woorden.woord(woord), w.veilig().size.x - 16.0)
 	b.zet(woord, Woorden.woord(woord)["letters"].map(func(_l: Dictionary) -> String: return "goud"))
 	b.position = _plaats(w, ding, b.size)
 	b.praat.connect(func(ja: bool) -> void:
@@ -70,6 +75,7 @@ func toon(woord: String, ding: String) -> void:
 		klaar[0] = true
 	lees.call()
 	while not klaar[0] and is_instance_valid(b) and _mag(w):
+		r._stil = 0.0                                        # het kind luistert: het verhaal gaat er niet vanzelf doorheen
 		b.position = _plaats(w, ding, b.size)                # draait het kind zijn toestel, of schuift het beeld, dan blijft het bij het dier
 		await r.get_tree().process_frame
 	_weg(b)
@@ -78,6 +84,7 @@ func toon(woord: String, ding: String) -> void:
 func _mag(w: Variant) -> bool: return not r.gestopt and is_instance_valid(w) and w == r.wereld and r.wachten.wacht_nu and r.wachten._raak == null and r.wachten._door == ""
 
 func _staat_er(ding: String) -> bool:
+	if r.wereld.dier(ding.get_slice("/", 1)) != null: return ding.get_slice("/", 0) == r.reis.plek
 	var d: Dictionary = r.wereld.ding(ding)
 	return ding.get_slice("/", 0) == r.reis.plek and not d.is_empty() and not d.get("weg", false)
 
@@ -95,7 +102,8 @@ func _weg(b: Variant) -> void:
 
 ## Boven het dier, of eronder, of ernaast: waar het hem het minst bedekt. En altijd helemaal tussen de bovenrand en de balk.
 func _plaats(w: Scherm, ding: String, maat: Vector2) -> Vector2:
-	var d: Rect2 = w.ding_vlak(ding.get_slice("/", 1))
+	var dier_: Node2D = w.dier(ding.get_slice("/", 1))
+	var d: Rect2 = w.ding_vlak(ding.get_slice("/", 1)) if dier_ == null else Rect2(w.op_scherm(dier_.vlak().position), dier_.vlak().size * w.maat())
 	var v: Rect2 = w.veilig()
 	var vak := Rect2(v.position + Vector2(8, 8), Vector2(v.size.x - 16.0, r.paneel.position.y - v.position.y - 16.0) - maat)
 	var c := d.get_center() - maat * 0.5

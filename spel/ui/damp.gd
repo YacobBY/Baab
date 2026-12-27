@@ -10,6 +10,8 @@ extends TekenVlak
 ##   v.begin_vrij()                      geen letter: het kind tekent zomaar wat, en na een poosje is het raam weer wit
 ## Wat er achter het glas staat, wat er open is en de damp zelf zijn een beeld van een punt per kunstpixel; pas dat komt groot op het scherm. Er wordt nooit iets teruggelezen.
 
+signal tikje(p: Vector2)               ## een tik in de damp, en geen veeg: daar mag een hoofdstukje iets mee
+
 const BREED := 244.0                   ## zoveel kunstpixels breed is het glas: op een tablet worden ze groter, dan staat alles net zo
 const VINGER := 1.15                   ## zo breed veegt een vinger, in halve gleuven
 const DROOGT_S := 4.2                  ## s: zo lang duurt het tot het glas weer dicht is waar een vinger kwam ...
@@ -197,6 +199,7 @@ func doe_voor() -> void:
 	else: _laat_lopen()
 
 func _vliegje() -> Vector2: return Vector2.INF              # hier loopt een druppel, en vliegt er niets
+func _bijna_af() -> bool: return false                      # en die druppel wijst zelf waar het spoor nog dicht is: er gloeit niets, en Stip zegt haar eigen zin nog eens
 
 # ------------------------------------------------------------------ elk beeld
 
@@ -405,6 +408,10 @@ func _sleep(p: Vector2) -> void:
 	_giet(a, p)
 
 func _op() -> void:
-	if not vrij: return super()
+	if not vrij:
+		var l := _lijnen[-1]
+		super()
+		if Schrijver.kader([l]).size.length() < 1.5 * _dik: tikje.emit(l[0])
+		return
 	_pen = false
 	_stil = 0.0

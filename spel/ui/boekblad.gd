@@ -84,7 +84,9 @@ func _neem(g: Dictionary) -> void:
 		bord.ondertitel = str(Staat.instelling("ondertitel", "hokjes"))
 		bord.size = Vector2(300, 176)
 		add_child(bord)
-		bord.zet(str(g["woord"]), g.get("standen", w["letters"].map(func(_l: Dictionary) -> String: return "goud")))
+		var zo: Array = g.get("standen", w["letters"].map(func(_l: Dictionary) -> String: return "goud"))
+		if g.get("later", false): bord.zet_los(w.merged({"leesbaar": false, "hokjes": []}, true), Schrift.woord(str(g["woord"])), zo)
+		else: bord.zet(str(g["woord"]), zo)
 		var naam := str(g.get("plaatje", w.get("plaatje", "")))
 		if Platen.heeft("licht", naam): _plaatje = Platen.plaat("licht", naam)
 	add_child(_tekening)                                     # de tekening komt uit het papier, en mag over de rand van het bord

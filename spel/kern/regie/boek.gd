@@ -61,7 +61,7 @@ func _gaat_open(woord: String, hoe: Dictionary) -> bool:
 	await r.get_tree().process_frame                         # de kaft en de bladzijde samen in een beeld is voor een trage telefoon te veel
 	if not _nog_open() or ui != dit: return false
 	ui.toon(inhoud(woord, hoe))
-	_stip = Stipje.maak(Stipje.PLAAT, 3)
+	_stip = Stipje.maak(Stipje.nu(), 3)
 	_stip.hide()
 	ui.add_child(_stip)
 	_neem_het_bord()
@@ -112,6 +112,7 @@ func inhoud(woord: String, hoe := {}) -> Dictionary:
 	if hoe.get("leeg", false): uit["woord"] = ""
 	elif hoe.has("standen"): uit["standen"] = hoe["standen"]
 	elif hoe.get("slaapt", false) or hoe.has("gloeit"): uit["standen"] = range(n).map(func(_i: int) -> String: return "dof")
+	if Staat.LEEST.keys().any(func(nr: int) -> bool: return nr > Staat.nu and Staat.nu > 0 and woord in Staat.LEEST[nr]): uit["later"] = true      # het woord van het briefje, in hoofdstukje 14: dat leest het kind pas in verhaal 7
 	for k: String in ["plaatje", "gloeit", "kop", "kop_stand"]: if hoe.has(k): uit[k] = hoe[k]
 	uit["straks"] = woord                                    # voor een lege bladzijde: wie hier komt te staan
 	return uit

@@ -86,7 +86,7 @@ func _plein() -> void:
 	for q: Array in [["deur", "deur#open"], ["deurbord", "deurbord#licht"], ["raam", "raam#open"], ["bakkerluik", "bakkerluik#open"]]: r.beeld(q[0], q[1])
 	for d: String in ["raam", "bakkerluik"]: r.geen_grapje(d)
 	r.opschrift("deur", "baab", "alles")
-	for q: Array in [["raam", "naafidha"], ["bakker", "choebz"], ["fontein", "maa'"]]: r.opschrift(q[0], q[1], WAKKER)
+	for q: Array in [["raam", "naafidha"], ["bakker", "choebz"], ["fontein", "maa_hamza"]]: r.opschrift(q[0], q[1], WAKKER)
 
 ## Voor het bord van het fornuis licht geeft groet Nabil, en is de zee nog leeg.
 func _kade() -> void:

@@ -20,7 +20,7 @@ const ADEM_S := 0.45                   ## s rust tussen twee stappen: eerst dit,
 const RUSTIG_S := 0.35                  ## s: en zoveel na elke klank midden in een zin, de eerste keer
 const MAG_S := 3.0                     ## s: zo lang luistert het oor of het kind het nazegt. Het hoeft niet
 ## Wat een klinkerteken in zijn eentje zegt.
-const KLINKT := {"streepje": "stuk_a", "krul": "stuk_oe", "istreepje": "stuk_i"}
+const KLINKT := {"streepje": "stuk_a", "krul": "stuk_oe", "istreepje": "stuk_i", "anstreepjes": "stuk_an"}
 
 var r: Regie
 
@@ -154,7 +154,7 @@ func _hoor(borden: Array, i: int, deel: String) -> void:
 	for b: Variant in borden: if is_instance_valid(b): _licht_op(b, i, deel)
 	match deel:
 		"romp": await r.klank("klank_" + str(l["wie"]))
-		"teken": await r.klank(KLINKT[Schrift.klinker(w, i)])
+		"teken": if KLINKT.has(Schrift.klinker(w, i)): await r.klank(KLINKT[Schrift.klinker(w, i)])      # een rondje, een vogeltje en een dubbel-teken zeggen zelf niets
 		_: await r.bordwerk()._klinkt(str(l["zegt"]), Schrift.zegt_hier(w, i))
 	for b: Variant in borden: if is_instance_valid(b): b.wijs_niets()
 
@@ -183,6 +183,7 @@ func _kort_en_lang(b: Variant, k: int) -> void:
 
 func _is_lang(k: int) -> bool:
 	var ls: Array = r.bord._w["hokjes"][k]["letters"]
+	if str(r.bord._w["hokjes"][k]["klank"]) == str(r.bord._w["letters"][ls[0]]["zegt"]): return false      # "ran": de Alif achter de an-streepjes hoort erbij, maar maakt niets lang (en de opgerolde Taa ook niet)
 	return ls.size() > 1 and ls.all(func(n: int) -> bool: return r.bord.letter_stand(n) == "goud")
 
 static func _welk_hokje(w: Dictionary, i: int) -> int:

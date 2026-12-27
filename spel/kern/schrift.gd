@@ -46,8 +46,9 @@ static func van(w: Dictionary) -> Schrift:
 
 ## De klinkertekens: hoe ze eruitzien, wat ze kort zeggen, en wie ze lang maakt: [die letter, wat je dan leest, de opname van het stukje, zijn eigen opname]. Een lange oe schrijf je
 ## in onze letters net als een korte; de opname heet anders.
-const KLINKER := {"streepje": "\u064e", "krul": "\u064f", "istreepje": "\u0650", "rondje": "\u0652"}
-const KORT := {"streepje": "a", "krul": "oe", "istreepje": "i", "rondje": "", "vogeltje": "a"}      # met een rondje zegt een letter alleen zichzelf
+const KLINKER := {"streepje": "\u064e", "krul": "\u064f", "istreepje": "\u0650", "rondje": "\u0652", "dubbel": "\u0651", "alifje": "\u0670", "anstreepjes": "\u064b"}
+const KORT := {"streepje": "a", "krul": "oe", "istreepje": "i", "rondje": "", "vogeltje": "a", "dubbel": "", "alifje": "aa", "anstreepjes": "an"}      # met een rondje zegt een letter alleen zichzelf, en met een dubbel-teken twee keer
+const TWEE_KEER := {"sj": "ssj", "th": "tth"}      # zo schrijf je een klank van twee letters dubbel (gereedschap/woorden/arabisch.py)
 const LANG := {"streepje": ["alif", "aa", "aa", "klank_alif"], "krul": ["waaw", "oe", "oeoe", "stuk_oeoe"], "istreepje": ["jaa", "ie", "ie", "stuk_ie"]}
 
 ## Een letter met zijn klinkerteken, en met `lang` de letter erachter die daarbij hoort: wat de toeter zegt. Hetzelfde formaat als een woord uit kern/woorden.json. Bij een rondje komt er nooit
@@ -59,7 +60,8 @@ static func klank(letter_: String, lang := false, teken_ := "streepje") -> Dicti
 	var kort := (str(l["hokje"]) if letter_ != "alif" else "") + str(KORT[teken_])
 	var ar := str(l["ar"]) if letter_ != "alif" else "إ" if teken_ == "istreepje" else "أ"
 	var teken := ar + str(KLINKER.get(teken_, KLINKER["streepje"])) + ("ـ" if hand and not (letter_ == "laam" and LANG[teken_][0] == "alif") else "")      # tussen Laam en Alif past geen arm: die knuffelen
-	var op := "stuk_" + kort if teken_ != "rondje" else "klank_" + letter_
+	if teken_ == "dubbel": kort = TWEE_KEER.get(kort, kort + kort)
+	var op := stuk_van(letter_, kort) if not teken_ in ["rondje", "dubbel"] else "klank_" + letter_      # dubbel: twee keer kort achter elkaar die klank
 	var ls := [{"wie": letter_, "vorm": "begin" if hand else "los", "van": 0, "tot": teken.length() - 1, "zegt": op, "klinker": teken_, "tekst": kort}]
 	var zegt := kort
 	if lang:
@@ -67,9 +69,13 @@ static func klank(letter_: String, lang := false, teken_ := "streepje") -> Dicti
 		ls.append({"wie": q[0], "vorm": "eind" if hand else "los", "van": teken.length(), "tot": teken.length(), "zegt": q[3], "klinker": "", "tekst": q[1]})
 		teken += str(Woorden.letter(q[0])["ar"])
 		zegt = str(l["hokje"]) + str(q[1])
-		op = "stuk_" + str(l["hokje"]) + str(q[2])
+		op = stuk_van(letter_, str(l["hokje"]) + str(q[2]))
 		Woorden._knuffelt(ls)
-	return {"ar": teken.replace("ـ", ""), "teken": teken, "latijn": zegt, "nl": "", "leesbaar": true, "letters": ls, "hokjes": [{"tekst": zegt, "letters": range(ls.size()), "klank": op, "dik": false}], "plaatje": ""}
+	return {"ar": teken.replace("ـ", ""), "teken": teken, "latijn": zegt, "nl": "", "leesbaar": true, "letters": ls, "hokjes": [{"tekst": zegt, "letters": range(ls.size()), "klank": op, "dik": letter_ in DIKKE}], "plaatje": ""}
+
+## Hoe de opname van een stukje heet. Een dikke letter klinkt anders dan zijn dunne broer, en Ajn heeft een haakje dat niet in een naam past: stuk_ha_dik, stuk_a_ajn (net als in gereedschap/woorden/spel.py).
+const DIKKE := ["haa_dik", "saad", "daad", "taa_dik", "dhaa_dik", "ajn"]
+static func stuk_van(letter_: String, tekst: String) -> String: return "stuk_" + tekst.replace("'", "") + ("_ajn" if letter_ == "ajn" else "_dik" if letter_ in DIKKE else "")
 
 ## Welk klinkerteken hoort er bij letter i van dit woord? "" = geen (of een dat het kind nog niet kent).
 static func klinker(w: Dictionary, i: int) -> String:
@@ -129,7 +135,10 @@ func _uit_elkaar(i: int, delen: Array) -> void:
 ## In het lettertype zijn het vogeltje en het streepje (of de krul) erop samen een teken, en Laam en Alif ook. Hier zijn het er twee, want het kind schrijft ze na elkaar: nummer -> [[nummer, plek], ...],
 ## in delen van de lettermaat. Van een vogeltje staat het klinkerteken voorop, en van een knuffel Laam. De nummers horen bij precies dit lettertype (tests/test_tekens_3.gd kijkt het na).
 const VOGEL := [165, 166]              ## het vogeltje op Alif, en eronder
-const MET_VOGEL := {193: [[172, Vector2(62, -480) / 2048.0], [165, Vector2(34, 57) / 2048.0]], 194: [[173, Vector2(35, -480) / 2048.0], [165, Vector2(34, 57) / 2048.0]]}
+const MET_VOGEL := {193: [[172, Vector2(62, -480) / 2048.0], [165, Vector2(34, 57) / 2048.0]], 194: [[173, Vector2(35, -480) / 2048.0], [165, Vector2(34, 57) / 2048.0]],
+	201: [[172, Vector2(62, -497) / 2048.0], [177, Vector2.ZERO]], 202: [[173, Vector2(35, -480) / 2048.0], [177, Vector2.ZERO]], 203: [[174, Vector2(33, -480) / 2048.0], [177, Vector2.ZERO]], 204: [[172, Vector2(62, 22) / 2048.0], [177, Vector2(0, -347) / 2048.0]]}
+const DUBBEL := 177                    ## het dubbel-teken. Zit er een klinker op, dan is dat in het lettertype ook een teken (201 tot en met 204)
+const EROP := ["vogeltje", "dubbel"]   ## hierop zit nog een klinkerteken, dat vanzelf meespringt: het kind schrijft alleen dit
 const KNUFFEL := {113: [[112, Vector2(689, 0) / 2048.0], [5, Vector2.ZERO]]}
 
 func _leg(l: Dictionary, nr: int, plek: Vector2, breed: float) -> void:
@@ -161,8 +170,9 @@ func vlak(i: int) -> Rect2: return letters[i]["vlak"]
 ## Waar de streken van letter i hun nulpunt hebben (zijn verbindingsstreepje ligt links van hem), en die van zijn klinkerteken; Vector2.INF = hij heeft er geen.
 func nul(i: int) -> Vector2: return letters[i].get("nul", letters[i]["romp"][-1][1])
 func nul_streepje(i: int) -> Vector2: return letters[i]["tekens"][0][1] if not letters[i]["tekens"].is_empty() else Vector2.INF
-## Hetzelfde voor het vogeltje op Alif. Zit het onder hem (إ), dan ligt daar het nulpunt van datzelfde vogeltje.
+## Hetzelfde voor het vogeltje op Alif, en voor het dubbel-teken. Zit het onder hem (إ), dan ligt daar het nulpunt van datzelfde vogeltje.
 func nul_vogel(i: int) -> Vector2:
+	for t: Array in letters[i]["tekens"]: if t[0] == DUBBEL: return t[1]
 	for t: Array in letters[i]["tekens"]: if t[0] in VOGEL: return t[1] + (_om([[t[0], Vector2.ZERO]]).get_center() - _om([[VOGEL[0], Vector2.ZERO]]).get_center())
 	return Vector2.INF
 func vlak_streepje(i: int) -> Rect2: return _om(letters[i]["tekens"])

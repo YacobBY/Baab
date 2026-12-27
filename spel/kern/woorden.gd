@@ -8,7 +8,12 @@ extends RefCounted
 ##   Woorden.woord("man_anta") twee woorden op een bord: hetzelfde, met een spatie in "teken" en "latijn", en "woorden": [{"woord": "man", "letters": [0, 1], "hokjes": [0, 1]}, {"woord": "anta", ...}]
 ##   Woorden.groet("marhaban") {"ar", "latijn", "nl"}      wat een dier in het Arabisch zegt: om te horen, niet om te lezen. Zijn opname: ar/groet_marhaban
 ##   Woorden.wie("naam_taa_dik")      "taa_dik": over welke letter deze opname gaat. Ook van "klank_..." en met "ar/" ervoor. Een letter kan zelf ook een streepje in zijn naam hebben
-##   Woorden.zo_zeg_je("klank_baa")   "b": wat er in de ballon staat terwijl deze opname klinkt. Van een naam, een klank, een stukje (stuk_ba, stuk_sa_dik) of een woord
+##   Woorden.zo_zeg_je("klank_baa")   "b": wat er in de ballon staat terwijl deze opname klinkt. Van een naam, een klank, een stukje (stuk_ba, stuk_sa_dik, stuk_a_ajn) of een woord
+##   Woorden.dik("naam_saad")         true: in de ballon staat hij dan dik, zoals in de hokjes
+##   Woorden.mag_naast("zaaj", "alif")      mag alif achter zaaj komen, als het kind zelf twee letters naast elkaar zet (de knikkerbaan)? false = samen lees je dan iets anders: maak de plank
+##                              weer leeg, en laat het kind de tweede opnieuw kiezen. Nooit fout, en niemand zegt er iets van. Vraag het zodra je weet welke letter het wordt
+##   Woorden.deeg("kop")       {"letters": {"boven1": "chaa", "onder1": "djiem"}, "naast": ["boot", ...]}      een letter van deeg zonder lichtjes (strooien, verhaal 5): wie het met welke lichtjes
+##                              wordt ("0" = zonder; staat het er niet, dan slaapt hij nog of wordt het een grappig broodje), en welke vormen er LINKS van mogen liggen. De vormen: Woorden.bron()["deeg"]
 static var _bron := {}
 static func bron() -> Dictionary:
 	if _bron.is_empty():
@@ -26,7 +31,21 @@ static func zo_zeg_je(opname: String) -> String:
 	match opname.get_slice("_", 0):
 		"naam": return str(letter(wie(opname)).get("naam", ""))
 		"klank": return str(letter(wie(opname)).get("hokje", ""))
-	return wie(opname).trim_suffix("_dik").replace("oeoe", "oe")      # een lange oe lees je als een korte, maar het is een andere opname: stuk_toeoe
+		"woord": return str(woord(wie(opname)).get("latijn", wie(opname)))
+	var zeg := wie(opname)
+	for haakje: String in ["_ajn", "_hamza"]: if zeg.ends_with(haakje): zeg = "'" + zeg.trim_suffix(haakje)      # stuk_a_ajn: in een hokje staat voor Ajn en voor het hikje een haakje
+	return zeg.trim_suffix("_dik").replace("oeoe", "oe")      # een lange oe lees je als een korte, maar het is een andere opname: stuk_toeoe
+## De opname van zijn naam: "naam_baa". Het vogeltje alleen heeft geen naam: dat hikt. En Jaa zonder lichtjes (verhaal 7) heeft geen eigen opnames: hij heet Jaa, en zegt aa, net als Alif.
+const HEET_ALS := {"naam_hamza": "klank_hamza", "naam_jaa_kaal": "naam_jaa", "klank_jaa_kaal": "klank_alif"}
+static func naam_van(wat: String) -> String: return HEET_ALS.get(wat, wat)
+## Staat deze klank dik in de ballon? Dat zijn de letters die in het hokje ook dik staan (Schrift.DIKKE). De naam van Ajn staat gewoon: dan klinkt er geen haakje.
+static func dik(opname: String) -> bool:
+	if opname.begins_with("stuk_"): return opname.ends_with("_dik") or opname.ends_with("_ajn")
+	return (opname.begins_with("klank_") or opname.begins_with("naam_")) and wie(opname) in Schrift.DIKKE and opname != "naam_ajn"
 static func letter(id: String) -> Dictionary: return bron()["letters"].get(id, {})
+## Hoe een woord heet, en zijn opname (woord_<id>). Dat is zijn latijn, maar zonder haakjes: van "ma'a" is het ma_a. Alleen als het anders is staat er "id" bij.
+static func id(w: Dictionary) -> String: return str(w.get("id", w["latijn"]))
 static func woord(id: String) -> Dictionary: return bron()["woorden"].get(id, {})
 static func groet(id: String) -> Dictionary: return bron()["groeten"].get(id, {})
+static func deeg(vorm: String) -> Dictionary: return bron()["deeg"].get(vorm, {})
+static func mag_naast(eerste: String, tweede: String) -> bool: return tweede in bron()["paren"].get(eerste, [])

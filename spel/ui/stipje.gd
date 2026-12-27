@@ -8,6 +8,13 @@ extends Node2D
 ## Haar vel in beeld/dieren en beeld/portretten, overal waar ze staat. Noem je het anders, zet dan ook start.gd om: die haalt het vast op.
 const PLAAT := "stip"
 const OP_DE_PLANK := PLAAT + "@plank"  ## zo staat ze onder een bord
+const MET_BORDJE := PLAAT + "@bordje"  ## met haar eigen bordje om, uit hoofdstukje 34
+static var bordje_om := false          ## vanaf hoofdstukje 35 zet de regie dit vanzelf; 34 doet het zelf, als het bordje af is
+
+## Haar vel zoals ze er nu uitziet, en hetzelfde zonder staart, voor op een plank. In een hoofdstukje altijd deze twee; het beginscherm neemt PLAAT.
+static func nu() -> String: return MET_BORDJE if bordje_om else PLAAT
+static func op_de_plank() -> String: return MET_BORDJE + "plank" if bordje_om else OP_DE_PLANK
+
 const WIP_S := 2.6                     ## om de zoveel tellen wipt ze even
 
 var plaat := PLAAT
@@ -105,8 +112,8 @@ func _staart() -> int: return clampi(roundi(_zwaai), -2, 2) + 2 if not Hoofd.rus
 
 ## Waar op haar plank de gouden stip aan die staart hangt, vanaf haar voeten. INF = hij hangt er nu niet. In een sprong telt waar ze landt.
 func stip() -> Vector2:
-	if plaat != OP_DE_PLANK: return Vector2.INF
-	var hangt := func(nr: int) -> Vector2: return (Platen.anker("dieren", "%s/plank_staart%d" % [PLAAT, nr], "stip", kijkt) + Vector2(0.5, 0.5)) * PixelVak.PX
+	if not plaat in [OP_DE_PLANK, MET_BORDJE + "plank"]: return Vector2.INF
+	var hangt := func(nr: int) -> Vector2: return (Platen.anker("dieren", "%s/plank_staart%d" % [PLAAT if plaat == OP_DE_PLANK else MET_BORDJE, nr], "stip", kijkt) + Vector2(0.5, 0.5)) * PixelVak.PX
 	if mag.is_valid() and not mag.call(Vector2(_doel if _sprong < 1.0 else position.x, position.y) + hangt.call(2)): return Vector2.INF
 	return hangt.call(_staart()) - Vector2(0.0, roundf(_stand()[1]) * PixelVak.PX)
 

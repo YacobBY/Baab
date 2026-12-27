@@ -33,6 +33,9 @@ const GEBAAR := {
 	"sabaahoe_l_chajr": ["blij", "wuif"], "toesbihoena_alaa_chajr": ["blij", "wuif"], "wa_antoem_bichajr": ["blij", "wuif"],
 	"man_anta": ["denkt", "kijk"], "man_anti": ["denkt", "kijk"], "salaam": ["blij", "wuif"], "anaa_asad": ["blij", "buig"], "anaa_nabiel": ["blij", "buig"],
 	"jaa_naas": ["blij", "kraai"], "anaa_diek": ["blij", "kraai"], "tamr": ["blij", "kraai"], "wasamak": ["blij", "kraai"],
+	"sabaahoe_n_noer": ["blij", "wuif"], "wa_anta": ["blij", "kijk"], "wa_anti": ["blij", "kijk"],
+	"ladhiedh": ["blij", "juich"], "ajna_anaa": ["denkt", "kijk"], "maadhaa": ["blij", "schrik"], "manaara": ["blij", "kijk"],
+	"anaa_haaris": ["blij", "buig"], "daw": ["blij", "kijk"], "toesbihoena": ["neutraal", "kijk"], "wa_anta_bichajr": ["blij", "kijk"], "wa_anti_bichajr": ["blij", "kijk"],
 }
 
 var r: Regie
@@ -119,11 +122,11 @@ func mond(ja: bool) -> void:
 		_stond.erase(_nu)
 	if _wipt != null: _wipt.kill()
 	_wipt = null
-	d.offset_lucht = Vector2.ZERO
+	d.offset_lucht = d.hangt
 	if not ja or d.houding == "praat" or d.houding.ends_with(PRAAT_OOK) or not d.mag_wippen() or d.loopt() or Hoofd.rust: return
 	_wipt = d.create_tween().set_loops()
 	for y: float in [-1.0, 0.0]:
-		_wipt.tween_property(d, "offset_lucht", Vector2(0.0, y), 0.02)
+		_wipt.tween_property(d, "offset_lucht", d.hangt + Vector2(0.0, y), 0.02)
 		_wipt.tween_interval(0.14)
 
 ## Wat er klonk is afgekapt: elke mond gaat dicht.

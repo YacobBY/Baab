@@ -224,6 +224,11 @@ func op_uitgang(uitgang: String) -> void:
 	if not r.reis.is_open(r.reis.naar_van(uitgang)): r.reis.bij_dichte_deur("", uitgang)
 	elif wacht_nu and _raak == null: _door = uitgang
 
+## Een taak begint nu anders dan net, of heeft andere hints (een plek met twee verdiepingen): kijk opnieuw, en begin weer bij de eerste hint.
+func opnieuw() -> void:
+	_stand = ""
+	_hints_van = ""
+
 # ------------------------------------------------------------------ wat er kan
 
 func _moet_nog() -> bool: return _lijst.any(func(t: Taak) -> bool: return t.hoeft and not is_af(t))
@@ -428,6 +433,9 @@ func _leeft() -> bool:
 	if r._spreekt != "" or r._bord_praat or Geluid.praat() or Hoofd.nu.blad() != null: return true
 	if r.vlak != null and is_instance_valid(r.vlak) and (r._wacht["soort"] == "schrijf" or r.vlak._fase == "schrijft"): return true
 	if r._wacht["soort"] == "roep" and Oor.nu == "luistert": return true
+	if r._zeespel.values().any(func(q: RefCounted) -> bool: return q.leeft()): return true      # het kind vaart, of luistert aan schelpen: daar hoeft niemand bij te praten (verhaal 6)
+	if r.op_plek() and r.wereld.toneel().has_node("schaduwdans"): return true      # ze dansen, en het kind trommelt: ook daar hoeft niemand bij te praten (verhaal 7); de dans houdt zelf een keer op
+	if not r.veegt_van.is_empty(): return true               # het kind veegt de wolken weg, zo langzaam als het wil
 	return r.op_plek() and r.wereld.dieren().values().any(func(n: Node2D) -> bool: return n.loopt())
 
 func _te_tikken(wat: String) -> bool:
@@ -444,6 +452,9 @@ func _zoek() -> void:
 		_los.al = func() -> bool: return true
 		_stop_los()
 	if not wacht_nu or _los != null or _hoofd == null or _raak != null or _door != "" or Hoofd.nu._wisselt or not r.op_plek() or r._wacht["soort"] != "tik": return
+	if r._zeespel.values().any(func(q: RefCounted) -> bool: return q.leeft()):      # het kind speelt tussendoor een spelletje, met zijn eigen dingen om op te tikken (de oven van de bakker): die liggen niet op de plek
+		_kwijt = 0
+		return
 	if _hoofd.vanzelf_heen and _hoofd.plek != r.reis.plek or r._wacht["wat"] != "" and _te_tikken(str(r._wacht["wat"])):
 		_kwijt = 0
 		return

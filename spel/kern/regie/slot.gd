@@ -17,6 +17,7 @@ const HOOG_TWEE := [44.0, 36.0, 30.0]      ## ... en vanaf verhaal 2: op een tel
 const KLEINE_TABLET := 520.0           ## smaller dan dit: met grotere letters hangt het lichtje van Baa daar op het zeil van Raa, en dat is een andere letter
 const TUSSEN_RIJEN := [5.0, 16.0]      ## minstens, en als er boven de dieren plaats voor is: een lichtje hangt dan duidelijk bij zijn eigen letter
 const TUSSEN_LETTERS := 6.0            ## minstens, als ze allemaal op een rij staan
+const RAND := 8.0                      ## eenheden: zo ver blijft een rij letters van de rand van het scherm
 const BOVEN_SPRONG := 14.0             ## zo ver blijft een letter die opspringt onder de letter die boven hem hangt
 const TUSSEN_KNOPPEN := 8.0
 const ONDER_KNOP := 12.0               ## zo ver blijven de knoppen boven de balk ...
@@ -73,11 +74,21 @@ static func hoog(breed: float, verhaal := 0) -> float:
 	if (verhaal if verhaal > 0 else Staat.verhaal(Staat.nu)) < 2: return HOOG
 	return HOOG_TWEE[0 if breed < Scherm.TABLET else 2 if breed < KLEINE_TABLET else 1]
 
+## Zo groot staan deze letters er naast elkaar. Vier brede (die van verhaal 7) passen op een telefoon anders niet: dan zijn ze een stukje kleiner.
+static func hoog_van(wie: Array, breed: float, verhaal := 0) -> float:
+	var h := hoog(breed, verhaal)
+	var rij: Array = wie.map(func(l: String) -> LetterFiguur: return LetterFiguur.maak(l, h))
+	var nodig: float = _rijmaat(rij).x
+	for f: LetterFiguur in rij: f.free()
+	return h * minf(1.0, (breed - 2.0 * RAND - (wie.size() - 1) * TUSSEN_LETTERS) / maxf(nodig, 1.0))
+
 func _word_rustig() -> void:
 	if Hoofd.rust: _donker = 1.0
 	else: create_tween().tween_property(self, "_donker", 1.0, 0.8)
-	for l: String in Paneel.rijen().reduce(func(bij: Array, rij: Array) -> Array: return bij + rij, []):
-		letters.append(LetterFiguur.maak(l, hoog(size.x)))
+	var rijen := Paneel.rijen()
+	var h: float = rijen.map(func(rij: Array) -> float: return hoog_van(rij, size.x)).min()
+	for l: String in rijen.reduce(func(bij: Array, rij: Array) -> Array: return bij + rij, []):
+		letters.append(LetterFiguur.maak(l, h))
 		letters[-1].hide()
 		add_child(letters[-1])
 	_leg()

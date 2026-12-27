@@ -5,6 +5,7 @@ extends RefCounted
 ##   var hoe := await r.roepen("raa")                 het speldje op de tas wordt groot, en het kind roept. "goed" (het oor hoorde hem), "stem" (twee keer een stem die het niet kent)
 ##                                                    of "hand" (het kind schreef hem)
 ##   await r.roepen("raa", leitje)                    de letter staat al ergens, een Control of een Rect2 op het scherm: dat blijft vrij, en wat het kind schrijft springt erheen
+##   await r.roepen("sien", null, ["miem"])           er staan er meer die het kind al kan zien: roept het die, dan is dat ook goed. r.roep.werd zegt daarna wie het werd
 ##   await r.wek(["baa", "alif"])                     het speldje op de tas wordt groot, het kind roept, en al die letters op de borden van deze plek worden goud
 ##   await r.wek(["noen"], true)                      het kind schreef hem net: het mag meeroepen, en hij roept zichzelf toch. Het tekenvlak mag nog openstaan
 ##   var l := await r.roep_bootjes(["alif", "raa"])   welk bootje er komt: dat wat het oor hoorde. De eerste is die het verhaal nodig heeft. Laat het dan binnenvaren (haven.gd), en
@@ -50,18 +51,22 @@ func _init(regie: Regie) -> void: r = regie
 
 # ------------------------------------------------------------------ een letter
 
-func roepen(letter: String, bij: Variant = null) -> String:
+var werd := ""                         ## wie het kind het laatst riep
+
+func roepen(letter: String, bij: Variant = null, ook: Array = []) -> String:
+	werd = ""
 	if r.gestopt: return ""
 	_schoon()
 	_rijtje()
 	_bij = bij
 	var van_de_tas: bool = bij == null and not (is_instance_valid(r.figuur) and r.figuur.letter == letter)
 	if van_de_tas: await _speldje_groot(letter)
-	var u := await _moment([letter])
+	var u := await _moment([letter] + ook)
 	_bij = null
+	werd = u[1]
 	if not r.gestopt:
 		await r._blij()
-		await r.klank("naam_" + letter)
+		await r.klank("naam_" + str(u[1]))
 		if van_de_tas: await _speldje_terug()
 	_geen_letter()
 	return u[0]
@@ -212,7 +217,7 @@ func _schrijf_in_de_lucht() -> void:
 func _maak_plaats() -> void:
 	_leg_letter(0.25)
 	if r.leg_anders.is_valid(): r._leg()
-	if not _boten or not r.op_plek() or r.wereld._zoom.z <= 1.0: return
+	if not (_boten or _bij is Rect2) or not r.op_plek() or r.wereld._zoom.z <= 1.0: return      # `bij` is een bord van de plek: dat schuift mee, anders ligt het tekenvlak over de letter heen die het kind schrijft
 	_schuif_beeld(maxf(0.0, _lees_tot() + 8.0 - lucht_vak().position.y) / r.wereld.maat() if _lucht else 0.0)
 
 ## Een telefoon met een volle tas: het tekenvlak past net niet onder de zeilen. Dan staat het ingezoomde beeld zolang zoveel kunstpixels hoger; 0 = weer gewoon.
@@ -228,7 +233,7 @@ func _schuif_beeld(hoger: float) -> void:
 	else: w.create_tween().tween_method(zet, w._zoom_op, naar, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 ## Waar de letter staat die niet op een zeil of op de tas zit.
-func _vak_erbij() -> Rect2: return _bij if _bij is Rect2 else (_bij as Control).get_global_rect() if _bij is Control and is_instance_valid(_bij) else Rect2()
+func _vak_erbij() -> Rect2: return Rect2(_bij.position - Vector2(0.0, _hoger * r.wereld.maat() if r.op_plek() else 0.0), _bij.size) if _bij is Rect2 else (_bij as Control).get_global_rect() if _bij is Control and is_instance_valid(_bij) else Rect2()
 
 ## De geschreven letter springt naar zijn zeil, naar de grote letter, of naar waar hij staat. Is er niets van dat alles, dan dooft hij gewoon.
 func _spring_erheen() -> void:

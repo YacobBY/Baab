@@ -45,9 +45,13 @@ func begin(_g: Dictionary) -> void:
 	Oor.toestand.connect(func(_n: String) -> void: if is_inside_tree() and Oor.kan() != _kon: _vul())
 	_vul()
 
-## Zit het tweede verhaal in deze uitgave? Anders gaat deze bladzijde alleen over het eerste. En zo ook het derde.
+## Zit het tweede verhaal in deze uitgave? Anders gaat deze bladzijde alleen over het eerste. En zo ook de verhalen erna.
 static func _twee() -> bool: return Hoofd.is_er(Hoofd.eerste_van(2))
 static func _drie() -> bool: return Hoofd.is_er(Hoofd.eerste_van(3))
+static func _vier() -> bool: return Hoofd.is_er(Hoofd.eerste_van(4))
+static func _vijf() -> bool: return Hoofd.is_er(Hoofd.eerste_van(5))
+static func _zes() -> bool: return Hoofd.is_er(Hoofd.eerste_van(6))
+static func _zeven() -> bool: return Hoofd.is_er(Hoofd.eerste_van(7))
 
 func _vul() -> void:
 	for k in _lijst.get_children():
@@ -55,7 +59,7 @@ func _vul() -> void:
 		k.queue_free()
 	_kop("Voor grote mensen")
 	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. " + (
-		"In het eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. In het tweede komen Taa, Waaw, Daal en Jaa erbij%s. Elk verhaal heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen." % (", en in het derde Kaaf, Laam, Miem en Sien" if _drie() else "") if _twee() else
+		"In het eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. In het tweede komen Taa, Waaw, Daal en Jaa erbij%s. Elk verhaal heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen." % (", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, in het vijfde Chaa, Djiem, Dhaal en Faa, in het zesde de diepe Haa, Qaaf, Ajn en Ghajn, en in het zevende Saad, de dikke Taa, Zaa en Daad. Dan zijn het ze alle achtentwintig" if _zeven() else ", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, in het vijfde Chaa, Djiem, Dhaal en Faa, en in het zesde de diepe Haa, Qaaf, Ajn en Ghajn" if _zes() else ", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, en in het vijfde Chaa, Djiem, Dhaal en Faa" if _vijf() else ", in het derde Kaaf, Laam, Miem en Sien, en in het vierde Sjien, Thaa, Zaaj en Haa" if _vier() else ", en in het derde Kaaf, Laam, Miem en Sien" if _drie() else "") if _twee() else
 		"In dit eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. Het heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen.") + " Speel de eerste keer even samen.")
 	_kopje("Onder het Arabisch")
 	_keus("ondertitel", "hokjes", [["hokjes", "Hokjes die meegroeien"], ["regel", "Gewone regel"]])
@@ -79,6 +83,17 @@ func _vul() -> void:
 			Staat.kies_jij(k[0])
 			_vul(), Staat.jij() == k[0])
 		_tekst("Anta zeg je ook als je niet weet wie er staat. Dat zegt het spel dus zolang er niets gekozen is.")
+	if _vijf():
+		_kopje("Haast bij het bakken")
+		_keus("haast", true, [[true, "Met haast"], [false, "Zonder haast"]])
+		_tekst("In de winkel van de bakker (verhaal 5) bakt je kind letterbroden, met een oven waar het op tijd op tikt. Is het te laat, dan wordt het brood donker, en eet Nabil het op. Dat is het enige stuk met haast in het spel, en niemand hoeft het te spelen. Wordt je kind er naar van, kies dan zonder haast: dan wacht de oven.")
+	if not Staat.gegevens.get("eigen_naam", {}).get("lijnen", []).is_empty():
+		_kopje("De eigen naam van je kind")
+		_tekst("Aan het eind van verhaal 7 schreef je kind zijn eigen naam op een bord. Het spel leest die niet, en hij blijft op dit toestel. Hier kun je hem weghalen. Een tik op het lege bord, in de werkplaats, en je kind kan hem opnieuw schrijven.")
+		_knop("naam_weg", "Haal de naam van het bord", func() -> void:
+			Staat.gegevens.erase("eigen_naam")
+			Staat.bewaar()
+			_vul())
 	_kopje("Bewaren")
 	_tekst("Het spel onthoudt op dit toestel waar je kind was. Zet het op het beginscherm van je telefoon of tablet, dan blijft dat ook zo als je een tijd niet speelt. Op een iPhone of iPad kan Safari het anders na een week wissen.")
 	_kopje("Opnieuw beginnen")
@@ -98,6 +113,17 @@ func _vul() -> void:
 		_tekst("Het krulletje boven een letter heet damma en is een korte oe. Staat er een Waaw achter, dan wordt hij lang. Een streepje onder een letter heet kasra en is een korte i; met Jaa erachter wordt dat een lange ie.")
 	if _drie():
 		_tekst("Een rondje boven een letter heet soekoen: daar hoor je alleen de letter zelf, zonder klinker erachter. Het vogeltje op Alif heet hamza: zo begint een woord met een a, een i of een oe.")
+	if _vier():
+		_tekst("Een klein bakje met twee kuiltjes boven een letter heet sjadda: die letter zeg je twee keer, of eigenlijk houd je hem langer vast. Het spel noemt het het dubbel-teken. Thaa zeg je met het puntje van je tong tussen je tanden, zoals in het Engelse thing. Zegt je kind nog taa, saa of faa, dan telt dat ook.")
+	if _vijf():
+		_tekst("Een rondje met twee lichtjes aan het eind van een woord heet taa marboeta. Als het woord los staat hoor je hem niet: het spel zegt dat hij slaapt. Komt er in een zin nog iets achteraan, dan wordt hij wakker, en hoor je een t. Het heel kleine Alifje boven een letter heet alif chandjarijja: het maakt de a net zo lang als een gewone Alif.")
+		_tekst("Chaa klinkt als de ch in ach, Djiem als dj in het Engelse jam, en Dhaal als th in het Engelse this: met je tong tussen je tanden, en een zoem erbij. Zegt je kind nog gaa of haa, zjiem of jiem, daal of zaal, dan telt dat ook. In oude boeken uit Marokko staat het puntje van Faa eronder.")
+	if _zes():
+		_tekst("Twee streepjes boven elkaar heten tanwien: je zegt an. Er staat dan vaak nog een Alif achter, en die hoor je niet. Het vogeltje dat los op de regel staat is dezelfde hamza als op Alif: een hikje, de klank stopt even. In het hokje staat daar een dun haakje.")
+		_tekst("De letters van dit verhaal klinken achter in de mond en in de keel, en in het Nederlands bestaan ze niet. De diepe Haa is een h met een smalle keel, alsof je op een ruit ademt. In boeken schrijven ze dat met een puntje onder de h; in dit spel is zijn hokje dik. Qaaf is een k, maar dan zo ver mogelijk naar achteren. Bij Ajn knijp je je keel even dicht; zijn haakje is dik. En Ghajn klinkt als gorgelen, een beetje als de Franse r. Zegt je kind nog een gewone h, k of g, of helemaal niets op de plek van Ajn, dan telt dat ook.")
+	if _zeven():
+		_tekst("De vier letters van dit verhaal heten in de Arabische les dik (moefachcham); hun broers Sien, Taa, Dhaal en Daal heten dun (moeraqqaq). Je tong staat op dezelfde plek, maar je mond is van binnen hol en groot, en de a ernaast klinkt donkerder. In het spel staat een dik hokje. Je kind hoeft dik nog niet te kunnen zeggen: het moet het gehoord hebben, en weten dat het een andere letter is. Zegt het gewoon sien, taa, dhaal of daal, dan telt dat ook.")
+		_tekst("Zaa zeg je met je tong tussen je tanden, als een dikke Dhaal: zo is het klassiek, en zo staat het ook in de hokjes (dh). Veel mensen zeggen nu een dikke z. Jaa zonder lichtjes achteraan heet alif maqsoera: hij ziet eruit als Jaa, en klinkt als een lange a.")
 	_tekst("Dit is een probeerversie. Alle stemmen komen uit de computer, en er heeft nog geen moedertaalspreker naar het Arabisch geluisterd. Er kan dus een fout in zitten.")
 	var g: Dictionary = Staat.gegevens["geteld"]
 	if not g.is_empty():
@@ -116,11 +142,11 @@ func _vul() -> void:
 		_tekst("Dit is geen cijfer. Het spel is met opzet vergevend: het rekent ook wel eens iets heel anders goed.")
 	_kopje("Wie er meedeed")
 	_tekst("Baab is vrije software (GPL-3.0) en leent veel van Leesspel. Gemaakt met Godot (MIT). Letters: Scheherazade New en Andika (SIL) en Nunito, alle drie OFL.")
-	_tekst("De stemmen van Stip, Baba, Rana%s: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0)%s. Allemaal uit de computer. Wat ElevenLabs maakte is alleen voor niet-commercieel gebruik, en valt niet onder de GPL. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT)." % [", Nabil, Noera, Yara, de tuinman, de leeuw en de haan" if _drie() else ", Nabil, Noera, Yara en de tuinman" if _twee() else " en Nabil", "; de groeten zijn van SILMA, behalve die van Baba" if _drie() else ""])
+	_tekst("De stemmen van Stip, Baba, Rana%s: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0)%s%s. Allemaal uit de computer. Wat ElevenLabs maakte is alleen voor niet-commercieel gebruik. Dat, en wat Fish Audio maakte, valt niet onder de GPL, en er mag geen AI mee getraind worden. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT)." % [", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer, de wasbeer, de bakker, de goudsmid, de ooievaar en de wachter" if _zeven() else ", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer, de wasbeer, de bakker, de goudsmid en de ooievaar" if _zes() else ", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer, de wasbeer, de bakker en de goudsmid" if _vijf() else ", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer en de wasbeer" if _vier() else ", Nabil, Noera, Yara, de tuinman, de leeuw en de haan" if _drie() else ", Nabil, Noera, Yara en de tuinman" if _twee() else " en Nabil", "; de groeten zijn van SILMA, behalve die van Baba" if _drie() else "", "; vanaf verhaal 4 is het Fish Audio Drama 3 (Built with Fish Audio)" if _vier() else ""])
 	_tekst("Luisterprogramma's hebben de uitspraak van het Arabisch nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
 
-const TEKEN := {"streepje": "Het streepje", "krul": "Het krulletje", "istreepje": "Het streepje eronder", "rondje": "Het rondje", "vogeltje": "Het vogeltje"}
+const TEKEN := {"streepje": "Het streepje", "krul": "Het krulletje", "istreepje": "Het streepje eronder", "rondje": "Het rondje", "vogeltje": "Het vogeltje", "dubbel": "Het dubbel-teken", "marboeta": "De opgerolde Taa", "anstreepjes": "De twee streepjes", "hamza": "Het vogeltje alleen", "haa_dik": "De diepe Haa", "taa_dik": "De dikke Taa", "dhaa_dik": "Zaa", "jaa_kaal": "Jaa zonder lichtjes"}
 static func _hoofdstukje(nr: int) -> String: return "Hoofdstukje %d" % nr if nr <= Staat.PER_VERHAAL else "Verhaal %d, hoofdstukje %d" % [Staat.verhaal(nr), (nr - 1) % Staat.PER_VERHAAL + 1]
 func _duur(s: int) -> String: return "%d %s en %d tellen" % [s / 60, "minuut" if s / 60 == 1 else "minuten", s % 60] if s > 0 else "nog geen keer helemaal"
 

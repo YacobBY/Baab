@@ -39,6 +39,7 @@ class Plaatje extends Control:
 		draw_texture_rect(beeld, Rect2((size.x - s) * 0.5, (size.y - s) * 0.5 + op, s, s), false)
 
 var _plaatjes := {}                    ## letter -> zijn plaatje
+var _rechts := []                      ## deze zit rechts, want links zit er al een
 var _bij_het_gat := {}                 ## letter -> de letter zelf, op de rand
 
 ## Boven het tekenvlak, naast het kleine bord: het eerste rechts, het tweede links.
@@ -93,10 +94,11 @@ func _fluister_woord(woord: String) -> void:
 		if not await r.bordwerk()._klinkt(str(h["klank"]), str(h["tekst"]), Praten.ZACHT): return
 		await r.pauze(0.2)
 
-## Waar een letter zit: op de bovenrand van het tekenvlak, onder zijn plaatje. Heeft hij er geen meer, dan links: aan het eind van het woord, nooit ervoor.
+## Waar een letter zit: op de bovenrand van het tekenvlak, onder zijn plaatje. Heeft hij er geen meer, dan links: aan het eind van het woord, nooit ervoor. Zijn het er twee zonder plaatje, dan zit
+## de eerste rechts: ze zaten op precies dezelfde plek, en een kind dat de diepe Haa zocht zag alleen Djiem (hoofdstukje 28).
 func _rand_plek(l: String) -> Vector2:
 	var f: LetterFiguur = _bij_het_gat[l]
-	var x: float = _plaatjes[l].position.x + _plaatjes[l].size.x * 0.5 if _plaatjes.has(l) and is_instance_valid(_plaatjes[l]) else r.vlak.position.x + 40.0
+	var x: float = _plaatjes[l].position.x + _plaatjes[l].size.x * 0.5 if _plaatjes.has(l) and is_instance_valid(_plaatjes[l]) else r.vlak.position.x + (40.0 if not _rechts.has(l) else r.vlak.size.x - 40.0)
 	return Vector2(x, r.vlak.position.y + 5.0 - f.vlak().end.y)
 
 func _op_de_rand(l: String) -> LetterFiguur:
@@ -106,8 +108,10 @@ func _op_de_rand(l: String) -> LetterFiguur:
 	f.position = _rand_plek(l)
 	return f
 
-## De letters die erin passen springen van je tas, gaan onder hun plaatje zitten, en zeggen wat ze hier zeggen: "aa", "oe".
-func _letters_onder_hun_plaatje(past: Array, woorden: Dictionary, i: int) -> void:
+## De letters die erin passen springen van je tas, gaan onder hun plaatje zitten, en zeggen wat ze hier zeggen: "aa", "oe". `zacht`: ze zeggen niets, want Stip praat nog.
+func _letters_onder_hun_plaatje(past: Array, woorden: Dictionary, i: int, zacht := false) -> void:
+	_rechts = past.filter(func(l: String) -> bool: return not _plaatjes.has(l))
+	_rechts = _rechts.slice(0, 1) if _rechts.size() > 1 else []
 	for l: String in past:
 		if r.gestopt or r.vlak == null or not is_instance_valid(r.vlak): return
 		var f := _op_de_rand(l)
@@ -118,6 +122,7 @@ func _letters_onder_hun_plaatje(past: Array, woorden: Dictionary, i: int) -> voi
 		r.hoor("zwiep")
 		await f.vlieg(hier, 0.55)
 		if r.gestopt or not is_instance_valid(f): return
+		if zacht: continue
 		var hij: Dictionary = Woorden.woord(str(woorden[l]))["letters"][i]
 		f.praat = true
 		await r.bordwerk()._klinkt(str(hij["zegt"]), Schrift.zegt_hier(Woorden.woord(str(woorden[l])), i))
@@ -129,7 +134,7 @@ func _springt_eraf(w: Dictionary, i: int, standen: Array, rand := "") -> void:
 	var wie := str(Woorden.woord(b.woord)["letters"][i]["wie"])
 	var van := b.vak(i).get_center()
 	r.hoor("zwiep")
-	_zet_bord(w, Schrift.woord(str(w["latijn"])), standen)
+	_zet_bord(w, Schrift.woord(Woorden.id(w)), standen)
 	if Hoofd.rust: return
 	var f := LetterFiguur.maak(wie, UIT_HET_BORD)
 	r._boven.add_child(f)

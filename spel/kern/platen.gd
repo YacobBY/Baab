@@ -165,11 +165,11 @@ static func beeld(id: String, soort := "achter") -> Texture2D:
 static func ding(id: String, naam: String) -> Plaat:
 	var pad := "res://plekken/%s/dingen" % id
 	if _erbij.has(id) and not _atlas(pad).has(naam): for vel: String in _vellen_erbij(id): if heeft(vel, naam): return plaat(vel, naam)
-	if not _atlas(pad).has(naam) and _atlas(pad + "3").has(naam): pad += "3"      # wat er in verhaal 3 bij kwam op een oude plek heeft een eigen vel (de bedstee in de werkplaats)
+	if not _atlas(pad).has(naam): for n: String in ["3", "4", "5", "6", "7"]: if _atlas(pad + n).has(naam): return _plaat(pad + n, naam)      # wat er in verhaal 3 tot en met 7 bij kwam op een oude plek heeft een eigen vel (de bedstee in de werkplaats)
 	return _plaat(pad, naam)
 
 static func heeft_ding(id: String, naam: String) -> bool:
-	return _atlas("res://plekken/%s/dingen" % id).has(naam) or _atlas("res://plekken/%s/dingen3" % id).has(naam) or _vellen_erbij(id).any(func(vel: String) -> bool: return heeft(vel, naam))
+	return _atlas("res://plekken/%s/dingen" % id).has(naam) or ["3", "4", "5", "6", "7"].any(func(n: String) -> bool: return _atlas("res://plekken/%s/dingen%s" % [id, n]).has(naam)) or _vellen_erbij(id).any(func(vel: String) -> bool: return heeft(vel, naam))
 
 # ------------------------------------------------------------------ gedeelde atlassen
 
@@ -183,8 +183,12 @@ static func heeft(atlas: String, naam: String) -> bool:
 ## Wat bij verhaal 2 hoort staat in een eigen vel, met een 2 erachter (licht2, spul2 ...): de eerste vellen zitten in het eerste bezoek, en blijven zo klein. Wie iets vraagt merkt
 ## er niets van: `Platen.plaat("licht", "moerbeien")` vindt het zelf. Een dier kan ook zo'n tweede vel hebben, met houdingen die er later bij kwamen (dieren/baba2).
 ## Verhaal 3 heeft er drie, een per plek: 3 van de grote trap, 4 van de leeszaal, 5 van de markt.
+## Verhaal 4 heeft er vier: 6 van de strandpoort, 7 van de hut van de beer, 8 van het winkeltje, 9 van het strand.
+## Verhaal 5 heeft er vijf: 10 van voor de bakker, 11 van de brug, 12 van de berg, 13 van de winkel van de goudsmid, 14 van de bakkerij.
+## Verhaal 6 heeft er vijf: 15 van de zeepoort, 16 van de steiger, 17 van de zee, 18 van de dieren en de keel, 19 van het plein en de kade in de laatste nacht.
+## Verhaal 7 heeft er zeven: 20 van de dieren en de spelletjes, 21 van de rots, 22 van het trapgat, 23 van de kamer van de wachter, 24 van de deur van de lamp, 25 van de lamp, 26 van de kade en de werkplaats in de laatste nacht.
 const MEER_VELLEN: Array[String] = ["licht", "spul", "bootjes", "figuren"]
-const NOG_EEN: Array[String] = ["2", "3", "4", "5"]
+const NOG_EEN: Array[String] = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"]
 
 ## In welk vel een naam staat: dat van het dier in dit pak, dat van het dier zelf, of het gewone (de beestjes).
 static func _vel(atlas: String, naam: String) -> String:
@@ -196,7 +200,7 @@ static func _vel(atlas: String, naam: String) -> String:
 	if atlas in MEER_VELLEN and not _atlas(pad).has(naam): for n in NOG_EEN: if _atlas(pad + n).has(naam): return pad + n
 	if not atlas in ["dieren", "portretten"]: return pad
 	var wie := naam.get_slice("/", 0)
-	for eigen: String in [pad + "/" + wie, pad + "/" + wie + "2", pad + "/" + wie + "3", pad + "/" + wie.get_slice("@", 0)]: if _atlas(eigen).has(naam): return eigen
+	for eigen: String in [pad + "/" + wie, pad + "/" + wie + "2", pad + "/" + wie + "3", pad + "/" + wie + "4", pad + "/" + wie + "5", pad + "/" + wie + "6", pad + "/" + wie + "7", pad + "/" + wie.trim_suffix("plank"), pad + "/" + wie.get_slice("@", 0)]: if _atlas(eigen).has(naam): return eigen
 	return pad
 
 ## Een punt op een plaat, zoals het in de .json bij `anker` staat: anker("dieren", "stip/rust", "stip", 3) is waar haar stip is als ze naar links kijkt, in kunstpixels vanaf haar
@@ -222,7 +226,7 @@ static func loop(soort: String, anders: Array) -> Array:
 static func vergeet_dieren(houd: Array = []) -> void:
 	for d: Dictionary in [_atlassen, _texturen]:
 		for k: String in d.keys():
-			var wie := k.get_file().get_basename().trim_suffix("2").trim_suffix("3")      # het tweede en het derde vel horen bij het eerste
+			var wie := k.get_file().get_basename().trim_suffix("2").trim_suffix("3").trim_suffix("6")      # het tweede en het derde vel horen bij het eerste, en dat van verhaal 6 ook
 			if (k.begins_with("res://beeld/dieren/") or k.begins_with("res://beeld/portretten/")) and not wie in houd and not _blijft.has(wie): d.erase(k)
 
 static var _blijft := {}         ## plekken en dieren die in het geheugen blijven, ook als ze even niet in beeld zijn

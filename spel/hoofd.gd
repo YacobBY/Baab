@@ -34,6 +34,37 @@ const VERHAAL_3 := {
 	"res://kern/regie/tuin_basis.gd": [11, 15], "res://kern/regie/tuin_instap.gd": [11], "res://kern/regie/tuinwerk.gd": [11], "res://kern/regie/tuin_rand.gd": [15], "res://kern/regie/tuin_gat.gd": [15],
 	"res://kern/regie/wijzerwerk.gd": [15], "res://kern/regie/tweewoorden.gd": [14, 15], "res://kern/regie/jij.gd": [14], "res://kern/regie/uitdetas.gd": [12, 13, 14, 15],
 	"res://ui/boekblad.gd": [11, 12, 13, 14, 15], "res://ui/boekje.gd": [11, 12, 13, 14, 15], "res://ui/grootboek.gd": [11, 12, 13, 14], "res://kern/regie/boek.gd": [11, 12, 13, 14]}
+## En in het vierde. Een plek van dit verhaal met een eigen script zet het hierbij; `tests/test_verhaal_4.gd` zegt het als er een mist.
+const VERHAAL_4 := {
+	"res://plekken/strandpoort/strandpoort.gd": [16], "res://plekken/beerhut/beerhut.gd": [17], "res://plekken/beerhut/bol.gd": [17], "res://plekken/strand/strand.gd": [19], "res://plekken/winkeltje/winkeltje.gd": [18, 19], "res://ui/boekblad.gd": [16, 17, 18, 19, 20], "res://ui/boekje.gd": [16, 17, 18, 19, 20], "res://kern/regie/uitdetas.gd": [16, 17, 18, 19, 20],
+	"res://kern/regie/tuin_basis.gd": [17, 18, 19], "res://kern/regie/tuin_rand.gd": [18, 19], "res://kern/regie/tuin_gat.gd": [18, 19], "res://ui/knikkervlak.gd": [18, 19], "res://kern/regie/tuin_instap.gd": [19], "res://kern/regie/tuinwerk.gd": [18, 19], "res://ui/zayn.gd": [18, 19, 20], "res://kern/regie/knikkerbaan.gd": [18, 19], "res://kern/regie/puntwerk.gd": [17, 18], "res://kern/regie/snuit.gd": [17], "res://kern/regie/tweewoorden.gd": [19], "res://plekken/tuinhuis/avondzon.gd": [19],
+	"res://plekken/dak/stadslichtjes.gd": [20], "res://plekken/dak/lantaarn.gd": [20], "res://plekken/dak/daknacht.gd": [20], "res://plekken/dak/torenraam.gd": [20], "res://plekken/dak/daknacht4.gd": [20], "res://plekken/dak/torenzwaai.gd": [20], "res://plekken/dak/dakrand.gd": [20], "res://plekken/werkplaats/bed.gd": [20], "res://plekken/werkplaats/werknacht4.gd": [20]}
+## En in het vijfde. Wat er nog niet is slaat het over; `tests/test_verhaal_5.gd` zegt welke dat zijn.
+const VERHAAL_5 := {
+	"res://plekken/bakker/bakker.gd": [21], "res://plekken/brug/brug.gd": [22], "res://plekken/berg/berg.gd": [22], "res://plekken/goudsmid/goudsmid.gd": [23], "res://plekken/bakkerij/bakkerij.gd": [24], "res://plekken/bakkerij/ovenlicht.gd": [24], "res://plekken/dak/lantaarn.gd": [25], "res://plekken/kade/kadenacht5.gd": [25], "res://plekken/kade/torenpoot.gd": [25], "res://plekken/kade/stadgoud.gd": [25],
+	"res://ui/boekblad.gd": [21, 22, 23, 24, 25], "res://ui/boekje.gd": [21, 22, 23, 24, 25], "res://kern/regie/uitdetas.gd": [21, 22, 23, 24, 25], "res://kern/regie/snuit.gd": [21, 22, 23],
+	"res://kern/regie/tuin_basis.gd": [21, 24], "res://kern/regie/tuin_rand.gd": [21, 24], "res://kern/regie/tuin_gat.gd": [21, 24], "res://kern/regie/puntwerk.gd": [21, 24], "res://kern/regie/tweewoorden.gd": [23],
+	"res://ui/luidbeeld.gd": [22, 23, 24, 25], "res://ui/luidspel.gd": [22, 23, 25], "res://kern/regie/luiden.gd": [22, 23, 25], "res://kern/regie/echo.gd": [22, 23, 25], "res://ui/letterplant.gd": [24, 25], "res://ui/deegbrood.gd": [24, 25], "res://ui/strooivlak.gd": [24, 25],
+	"res://kern/regie/strooien.gd": [24, 25], "res://ui/bakbeeld.gd": [24], "res://ui/bakvlak.gd": [24], "res://kern/regie/bakken.gd": [24], "res://kern/regie/bordjes5.gd": [23, 24, 25]}
+
+## En in het zesde. Wat er nog niet is slaat het over; `tests/test_verhaal_6.gd` zegt welke dat zijn.
+const VERHAAL_6 := {
+	"res://plekken/zeepoort/zeepoort.gd": [26], "res://plekken/steiger/steiger.gd": [27, 28], "res://plekken/zee/zee.gd": [28, 29], "res://plekken/plein/pleinavond.gd": [30], "res://plekken/kade/kadenacht6.gd": [30],
+	"res://ui/boekblad.gd": [26, 27, 28, 29, 30], "res://ui/boekje.gd": [26, 27, 28, 29, 30], "res://kern/regie/uitdetas.gd": [26, 27, 28, 29, 30], "res://kern/regie/snuit.gd": [26, 27, 28, 29],
+	"res://kern/regie/tuin_basis.gd": [26, 27, 28, 29, 30], "res://kern/regie/tuin_rand.gd": [26, 27, 28, 29], "res://kern/regie/tuin_gat.gd": [26, 27, 28, 29], "res://kern/regie/puntwerk.gd": [26, 29], "res://kern/regie/tweewoorden.gd": [26],
+	"res://ui/damp.gd": [27, 29], "res://kern/regie/tuin_vegen.gd": [27, 29], "res://kern/regie/zeespel.gd": [26, 27, 28, 29, 30],
+	"res://ui/sleepbeeld.gd": [26, 27, 28, 29, 30], "res://ui/schelpbeeld.gd": [26, 27, 28, 30], "res://ui/schelpvlak.gd": [26, 27, 28, 30], "res://kern/regie/schelpen.gd": [26, 27, 28, 30],
+	"res://kern/regie/lichtjelos.gd": [26, 28], "res://ui/sleepletter.gd": [28, 29], "res://ui/sleepzee.gd": [28, 29], "res://kern/regie/sleep.gd": [28, 29], "res://ui/straalbeeld.gd": [30], "res://kern/regie/straal.gd": [30]}
+
+## En in het zevende. Wat er nog niet is slaat het over; `tests/test_verhaal_7.gd` zegt welke dat zijn.
+const VERHAAL_7 := {
+	"res://plekken/rots/rots.gd": [31, 35], "res://plekken/trapgat/trapgat.gd": [31, 32, 33, 35], "res://plekken/wachterskamer/wachterskamer.gd": [33], "res://plekken/lampdeur/lampdeur.gd": [34, 35], "res://plekken/lamp/lamp.gd": [35],
+	"res://plekken/kade/kadenacht7.gd": [35], "res://plekken/werkplaats/werknacht7.gd": [35], "res://plekken/werkplaats/bed.gd": [35],
+	"res://ui/boekblad.gd": [31, 32, 33, 34, 35], "res://ui/boekje.gd": [31, 32, 33, 34, 35], "res://kern/regie/uitdetas.gd": [31, 32, 33, 34, 35], "res://kern/regie/snuit.gd": [31, 32, 33, 34], "res://kern/regie/tweewoorden.gd": [35],
+	"res://kern/regie/tuin_basis.gd": [31, 32, 33, 34, 35], "res://kern/regie/tuin_rand.gd": [31, 32, 33, 34], "res://kern/regie/tuin_gat.gd": [31, 32, 33, 34], "res://ui/damp.gd": [32], "res://kern/regie/tuin_vegen.gd": [32],
+	"res://ui/tweesnuit.gd": [31, 32, 33], "res://kern/regie/tweesnuiten.gd": [31, 32, 33], "res://ui/eigennaam.gd": [35], "res://kern/regie/eigennaam.gd": [35],
+	"res://kern/regie/lampje.gd": [31, 32, 33, 34, 35], "res://kern/regie/trapgat.gd": [31, 32, 33, 34], "res://kern/regie/druppels.gd": [32, 33], "res://kern/regie/torenwerk.gd": [31, 32, 33, 34, 35],
+	"res://ui/lampvlak.gd": [31, 32, 33, 34, 35], "res://ui/lampbeeld.gd": [31, 32, 33, 34, 35], "res://ui/lampzee.gd": [35], "res://ui/druppelvang.gd": [32, 33], "res://ui/druppelbeeld.gd": [32, 33], "res://ui/gatvlak.gd": [31, 32, 33, 34]}
 
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.
@@ -220,7 +251,9 @@ func _even_niets() -> bool:
 
 ## De scripts die dit hoofdstukje straks nodig heeft, en die er nog niet zijn.
 func _nog_te_lezen(nr: int) -> Array:
-	return ((DAARNA if nr > 1 else []) + VERHAAL_2.keys().filter(func(pad: String) -> bool: return nr in VERHAAL_2[pad]) + VERHAAL_3.keys().filter(func(pad: String) -> bool: return nr in VERHAAL_3[pad])).filter(func(pad: String) -> bool: return not _vast.has(pad) and ResourceLoader.exists(pad))
+	var wil: Array = DAARNA.duplicate() if nr > 1 else []
+	for lijst: Dictionary in [VERHAAL_2, VERHAAL_3, VERHAAL_4, VERHAAL_5, VERHAAL_6, VERHAAL_7]: wil += lijst.keys().filter(func(pad: String) -> bool: return nr in lijst[pad])
+	return wil.filter(func(pad: String) -> bool: return not _vast.has(pad) and ResourceLoader.exists(pad))
 
 ## Zoveel tellen, beeld voor beeld. Niet met een timer van de boom: is het hoofd er intussen niet meer, dan geeft die een fout.
 func _adem(s: float) -> void:

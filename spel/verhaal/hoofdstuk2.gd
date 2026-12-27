@@ -7,7 +7,7 @@ const BAA := "baa"
 const ALIF := "alif"
 const NOEN := "noen"
 const GOUD := ["goud", "goud", "goud"]
-const BORDEN := {"raam": "naafidha", "bakker": "choebz", "fontein": "maa'"}      ## de donkere borden van het plein: hier slapen de letters
+const BORDEN := {"raam": "naafidha", "bakker": "choebz", "fontein": "maa_hamza"}      ## de donkere borden van het plein: hier slapen de letters
 ## Van dichtbij: [x in het midden, zoveel kunstpixels boven uit beeld op een telefoon, en op een tablet, en hoe dichtbij (anders 2)].
 const BIJ_ALLEMAAL := [102.0, 62.0, 98.0, 1.5]      ## Nabil voor de deur, Baba in zijn raam, en jij en Stip ernaast, met haar staart: wie er praat is te zien
 const BIJ_DE_DEUR := [77.0, 88.0, 108.0]      ## de deur met zijn bord, en wie ervoor staat

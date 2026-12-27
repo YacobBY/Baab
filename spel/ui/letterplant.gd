@@ -17,6 +17,7 @@ const BLOEM := {"noen": Color("fff6ff"), "baa": Color("ff9cc0"), "taa": Color("f
 const HART := Color("fff0a0")
 const DIK := 1                         ## de stengel is drie kunstpixels dik: een naar elke kant
 const BREEDST := 31.0                  ## breder dan dit wordt een letter niet: dan raakt hij zijn buur niet
+const HOOGST := 38.0                   ## en hoger ook niet: Ghajn heeft een lichtje erboven en een grote buik eronder
 const NAAST := 4.0                     ## zo ver hangt hij naast het stokje
 const ONDER := 0.62                    ## de regel ligt zoveel keer de hoogte van Alif boven de aarde: dan zweeft ook een staart er nog boven
 const VRIJ := 3.0                      ## zoveel lucht zit er minstens tussen hem en de aarde
@@ -110,7 +111,7 @@ func _bouw(lijnen: Array) -> void:
 	var om := Schrijver.kader(l["romp"])
 	var alles := om if l["lichtjes"].is_empty() else om.merge(Schrijver.kader([l["lichtjes"]]))
 	var hoog := float(gegevens["hoog"])
-	_s = minf(hoog / 150.0, (BREEDST - 2.0 * DIK - 3.0) / alles.size.x)
+	_s = minf(minf(hoog / 150.0, (BREEDST - 2.0 * DIK - 3.0) / alles.size.x), (HOOGST - 2.0 * DIK - 3.0) / alles.size.y)
 	var hart := alles.get_center()                           # (0, 0) van de plant is het midden van de letter
 	var voet := Vector2(gegevens["voet"][0], gegevens["voet"][1])
 	var hier := Vector2(voet.x - NAAST - alles.size.x * 0.5 * _s, voet.y - ONDER * hoog + hart.y * _s).round()
@@ -165,7 +166,7 @@ func _zet_bloemen(p: PackedVector2Array) -> void:
 		var m := (p[0] + p[1]) * 0.5
 		for i in 2: p[i] = m + (p[i] - m).normalized() * 4.5
 	var t := letter + "_los"
-	var op := -1.0 if Schrijver.is_boven(Schrijver.puntjes(t)[0], Schrijver.romp(t)) else 1.0
+	var op := -1.0 if Schrijver.staat_boven(t, Schrijver.puntjes(t)[0], Schrijver.romp(t)) else 1.0
 	for keer in 12:
 		if Array(p).all(func(q: Vector2) -> bool: return q.distance_to(TekenLicht.dichtst(q, stam)) >= DIK + 5.5): break
 		for i in p.size(): p[i].y += op

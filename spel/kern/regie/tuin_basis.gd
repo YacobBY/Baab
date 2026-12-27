@@ -179,7 +179,7 @@ static func _zet_vast(bij: Control, w: Dictionary, s: Schrift = null, standen: A
 	var b := Bord.new()
 	b.size = Regie.maten(bij.size)["bord"]
 	bij.add_child(b)
-	b.zet_los(w, s if s != null else Schrift.woord(str(w["latijn"])), standen)
+	b.zet_los(w, s if s != null else Schrift.woord(Woorden.id(w)), standen)
 	if gloed >= 0: b._s.plaat(gloed, b._maat, "gloed" if standen[gloed] == "goud" else "gloed_kaal")
 	if "kaal" not in standen: b.toon_plaatje(str(w.get("plaatje", "")))      # als het voorgelezen is komt zijn plaatje erboven
 

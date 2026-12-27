@@ -73,10 +73,10 @@ func _deel(i: int, erboven := false) -> Rect2:
 
 ## Waar het klinkerteken staat dat het kind bij letter i schrijft. Bij het vogeltje telt het streepje erop niet mee: dat springt er straks vanzelf bij.
 func _vlak_teken(i: int) -> Rect2:
-	if klinker(i) != "vogeltje": return _s.vlak_streepje(i)
-	var k := Schrijver.kader(Schrijver.romp("vogeltje_boven")).grow(Streken.DIK_KRUL)
+	if not klinker(i) in Schrift.EROP: return _s.vlak_streepje(i)
+	var k := Schrijver.kader(Schrijver.romp(Schrijver.KLINKERS[klinker(i)])).grow(Streken.DIK_KRUL)
 	return Rect2(k.position / Schrift.HONDERD + _s.nul_vogel(i), k.size / Schrift.HONDERD)
-func _nul_teken(i: int) -> Vector2: return _s.nul_vogel(i) if klinker(i) == "vogeltje" else _s.nul_streepje(i)
+func _nul_teken(i: int) -> Vector2: return _s.nul_vogel(i) if klinker(i) in Schrift.EROP else _s.nul_streepje(i)
 
 ## Alles wat er kan staan, in delen van de lettermaat.
 func _alles() -> Rect2:
@@ -167,13 +167,13 @@ func _met_zijn_lichtjes() -> Vector3:
 	if Array(_s.letters[_naar]["lichtjes"]).all(erop): return Vector3(0.0, 0.0, 1.0)
 	return _naar_achteren(_s.vlak(_naar).merge(_s.vlak_streepje(_naar)), BOVEN_HET_TEKEN if klinker(_naar) != "istreepje" else NAAST_EEN_LICHTJE)
 
-## Zit er al een vogeltje op Alif, dan komt dat hoger dan elk ander teken, met zijn streepje erop. Is de letter ernaast aan de beurt (Raa in arnab), of springt het er net op, dan viel het er
+## Zit er al een vogeltje op Alif (of een dubbel-teken op een letter), dan komt dat hoger dan elk ander teken, met zijn streepje erop. Is de letter ernaast aan de beurt (Raa in arnab), of springt het er net op, dan viel het er
 ## boven half af. Dan gaat het bord zoveel naar achteren dat het er helemaal op staat, samen met de letter waar het om gaat.
 func _met_het_vogeltje() -> Vector3:
 	var samen := _s.vlak(_naar)
 	var zit_er := false
 	for k in aantal():
-		if klinker(k) != "vogeltje" or _letters[k].stand != "goud" or k == _naar and not _erboven: continue
+		if not klinker(k) in Schrift.EROP or _letters[k].stand != "goud" or k == _naar and not _erboven: continue
 		var hij := _s.vlak(k).merge(_s.vlak_streepje(k))
 		if absf((_doel.x + hij.get_center().x * _maat) * PX - size.x * 0.5) > size.x * 0.5: continue      # opzij uit beeld
 		samen = samen.merge(hij)
@@ -280,7 +280,7 @@ func samen_in_beeld(i: int) -> bool: return heeft_streepje(i) and _s.vlak(i).mer
 func letter(i: int) -> Dictionary: return _w["letters"][i]
 func aantal() -> int: return _letters.size()
 func heeft_streepje(i: int) -> bool: return _s.nul_streepje(i) != Vector2.INF
-## Welk teken schrijft het kind bij letter i: "streepje", "krul", "istreepje", "rondje", "vogeltje" of "".
+## Welk teken schrijft het kind bij letter i: "streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel" of "".
 func klinker(i: int) -> String: return Schrift.klinker(_w, i)
 ## Waar letter i ligt als het bord stilligt, in eenheden op dit bord.
 func vlak_van(i: int) -> Rect2:

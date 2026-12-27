@@ -9,8 +9,8 @@ extends Schrift
 ## Lijnen en puntjes staan in letterhonderdsten van het hele woord: (0, 0) = rechts, op de schrijfregel, y omlaag. s.van_letter(1) brengt de streken van een letter daarheen.
 
 const DIK := 10.5                      ## halve dikte van een streek, in letterhonderdsten: net als in het tekenvlak
-const DIK_KRUL := 7.0                  ## die van de oe-krul, het rondje en het vogeltje: met de gewone dikte loopt hun lus dicht
-const FIJN_TEKEN := ["krul", "rondje", "vogeltje"]
+const DIK_KRUL := 7.0                  ## die van de oe-krul, het rondje, het vogeltje en het dubbel-teken: met de gewone dikte loopt hun lus dicht
+const FIJN_TEKEN := ["krul", "rondje", "vogeltje", "dubbel", "alifje"]      ## (en het kleine Alifje, omdat het maar klein is)
 const GAT := 1.12                      ## een lichtje is iets dikker
 
 var woord_ := ""                       ## welk woord dit is (woorden.json)
@@ -49,11 +49,15 @@ static func van_woord(w: Dictionary) -> Schrift:
 		_bekend[sleutel] = s
 	return _bekend[sleutel]
 
-## De streken van het klinkerteken van letter i, in het hele woord. Zit er een vogeltje op Alif, dan hoort dat erbij, met zijn streepje erop.
+## De streken van het klinkerteken van letter i, in het hele woord. Zit er een vogeltje op Alif, of een dubbel-teken op een letter, dan staat dat achteraan, en ervoor zijn streepje (of zijn
+## krul), als dat erop zit.
 static func _teken_van(s: Streken, i: int) -> Array:
-	var wat: String = s.klinkers[i] if s.klinkers[i] != "vogeltje" else "streepje"
-	var uit := [Transform2D(0.0, s.gewoon.nul_streepje(i) * HONDERD) * Schrijver.romp(Schrijver.KLINKERS[wat])[0]]
-	if s.gewoon.nul_vogel(i) != Vector2.INF: uit.append(Transform2D(0.0, s.gewoon.nul_vogel(i) * HONDERD) * Schrijver.romp("vogeltje_boven")[0])
+	var zelf: String = s.klinkers[i] if s.klinkers[i] in EROP else ""
+	var onder := Transform2D(0.0, s.gewoon.nul_vogel(i) * HONDERD) if s.gewoon.nul_vogel(i) != Vector2.INF else Transform2D()
+	if zelf == "dubbel" and s.gewoon.letters[i]["tekens"].size() < 2: return [onder * Schrijver.romp("dubbel_boven")[0]]
+	var wat: String = s.klinkers[i] if zelf == "" else "streepje" if zelf == "vogeltje" or s.gewoon.letters[i]["tekens"][0][0] == 172 else "krul"
+	var uit := Schrijver.romp(Schrijver.KLINKERS[wat]).map(func(l: PackedVector2Array) -> PackedVector2Array: return Transform2D(0.0, s.gewoon.nul_streepje(i) * HONDERD) * l)      # de an-streepjes zijn er twee
+	if s.gewoon.nul_vogel(i) != Vector2.INF: uit.append(onder * Schrijver.romp("vogeltje_boven" if zelf != "dubbel" else "dubbel_boven")[0])
 	return uit
 
 static func leeg(w: Dictionary, verf_: Dictionary) -> Streken:
@@ -62,7 +66,7 @@ static func leeg(w: Dictionary, verf_: Dictionary) -> Streken:
 	return s
 
 ## Van de streken van letter i (kern/letters.json), of van het klinkerteken dat het kind daar schrijft, naar het hele woord.
-func van_letter(i: int, streepje := false) -> Transform2D: return Transform2D(0.0, (gewoon.nul(i) if not streepje else gewoon.nul_vogel(i) if klinkers[i] == "vogeltje" else gewoon.nul_streepje(i)) * HONDERD)
+func van_letter(i: int, streepje := false) -> Transform2D: return Transform2D(0.0, (gewoon.nul(i) if not streepje else gewoon.nul_vogel(i) if klinkers[i] in EROP else gewoon.nul_streepje(i)) * HONDERD)
 func nul(i: int) -> Vector2: return gewoon.nul(i)            # ook van Laam en Alif die knuffelen: anders begint de pijl van Laam naast het vlak
 func nul_vogel(i: int) -> Vector2: return gewoon.nul_vogel(i)
 
@@ -108,7 +112,7 @@ func kader() -> Rect2:
 	return r
 
 func vlak_streepje(i: int) -> Rect2: return _maat_van(tekens[i], _dik_teken(i)) if not tekens[i].is_empty() else gewoon.vlak_streepje(i)
-func _dik_teken(i: int) -> float: return DIK_KRUL if klinkers[i] in FIJN_TEKEN else DIK
+func _dik_teken(i: int) -> float: return DIK_KRUL if klinkers[i] in FIJN_TEKEN or gewoon.nul_vogel(i) != Vector2.INF else DIK      # onder Alif staat het vogeltje vlak boven zijn i-streepje (ilaa)
 
 static func straal(maat: int, dik := DIK) -> int: return maxi(1, roundi(dik * maat / HONDERD))
 func straal_lichtje(maat: int) -> int: return maxi(1, roundi(DIK * GAT * maat / HONDERD))

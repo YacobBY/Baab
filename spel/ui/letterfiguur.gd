@@ -6,6 +6,8 @@ extends Node2D
 ##   var l := LetterFiguur.maak("baa", 60.0)     hoog = hoe hoog een letter zonder stok is, in eenheden; het midden van de letter ligt op (0, 0)
 ##   LetterFiguur.maak("taa", 44.0, "begin")     smal, zoals hij vooraan in een woord staat
 ##   l.goud = false   l.lichtjes = false          nog bleek, met een leeg rondje waar zijn lichtje hoort
+##   l.toont = 0                                  zijn lichtjes komen nog, een voor een: daarna 1, 2, 3. Er is dan ook geen leeg rondje te zien (Sien, die Sjien wordt)   -1 = gewoon, allemaal
+##   l.lichtje_plek(0)                            waar zijn eerste lichtje hoort, in de maat van zijn ouder
 ##   l.doe("stuiter")   l.kijk_naar(p)   l.praat = true   await l.vlieg(naar, 0.6)
 
 const PX := PixelVak.PX
@@ -13,8 +15,11 @@ const DIK := 10.5                      ## halve dikte van zijn lijn, in letterho
 const DUUR := {"stuiter": 1.0, "rek": 1.1, "wiebel": 0.9, "zwaai": 1.4}
 const EIGEN := {"alif": "rek"}         ## wat een letter uit zichzelf doet; de anderen stuiteren
 ## Zijn ogen zitten waar je begint met schrijven, en zijn mond daaronder. Bij Waaw en Miem zitten ze boven op hun dikke kop, en is hun mond onder het gat erin; bij Daal en Jaa zou zijn mond achter een oog
-## zitten. Zover langs zijn lijn: [ogen, mond].
-const KOP := {"waaw_los": [0.22, 0.05], "daal_los": [0.1, 0.36], "jaa_los": [0.045, 0.15], "miem_los": [0.19, 0.45], "miem_begin": [0.25, 0.6]}
+## zitten. Saad en Daad zijn een slak (verhaal 7): de lus is zijn huisje, en zijn kop komt aan het eind van zijn lijf weer omhoog. In een woord blijft zijn lijf thuis, en kijkt hij uit zijn huisje. De
+## dikke Taa en Zaa zijn een trommel, met hun ogen erop. Zover langs zijn lijn: [ogen, mond].
+const KOP := {"waaw_los": [0.22, 0.05], "daal_los": [0.1, 0.36], "jaa_los": [0.045, 0.15], "miem_los": [0.19, 0.45], "miem_begin": [0.25, 0.6],
+	"saad_los": [0.94, 0.84], "saad_begin": [0.3, 0.47], "saad_midden": [0.47, 0.61], "saad_eind": [0.94, 0.85], "daad_los": [0.94, 0.84], "daad_begin": [0.3, 0.47], "daad_midden": [0.47, 0.61], "daad_eind": [0.94, 0.85],
+	"taa_dik_los": [0.31, 0.52], "taa_dik_begin": [0.32, 0.56], "taa_dik_midden": [0.54, 0.67], "taa_dik_eind": [0.51, 0.68], "dhaa_dik_los": [0.31, 0.52], "dhaa_dik_begin": [0.32, 0.56], "dhaa_dik_midden": [0.54, 0.67], "dhaa_dik_eind": [0.51, 0.68]}
 const OOG := Color("fffdf6")
 const PUPIL := Color("3d2a38")
 
@@ -27,6 +32,12 @@ var lichtjes := true:                  ## heeft hij zijn lichtje al
 	set(w):
 		lichtjes = w
 		queue_redraw()
+var toont := -1:                       ## zoveel van zijn lichtjes zijn er al; -1 = allemaal
+	set(w):
+		toont = w
+		queue_redraw()
+var slaapt := false                    ## zijn ogen zijn dicht, en hij ligt stil (de opgerolde Taa) ...
+var gluurt := false                    ## ... of een ervan is even open
 var goud := true:                      ## false = nog bleek
 	set(w):
 		goud = w
@@ -70,6 +81,8 @@ func kijk_naar(p: Vector2) -> void: _doel = p
 
 ## Waar hij staat, met zijn lichtjes, om (0, 0) heen.
 func vlak() -> Rect2: return Rect2(Vector2(_om.size) * -0.5 * PX, Vector2(_om.size) * PX)
+
+func lichtje_plek(i: int) -> Vector2: return position + (_punten[i] - _midden()) * PX * scale
 
 ## Hoeveel plaats hij nodig heeft, om (0, 0) heen: met zijn ogen, en als hij stuitert. `zwaait`: ook als hij zwaait.
 func ruimte(zwaait := false) -> Rect2:
@@ -183,7 +196,7 @@ func _process(delta: float) -> void:
 	_straks -= delta
 	if _straks < 0.0:
 		_straks = randf_range(4.0, 7.0)
-		if _over <= 0.0 and not praat: doe(EIGEN.get(letter, "stuiter"))
+		if _over <= 0.0 and not praat and not slaapt: doe(EIGEN.get(letter, "stuiter"))
 	_knip -= delta
 	if _knip < -0.13: _knip = randf_range(1.8, 4.5)
 	_kijk -= delta
@@ -199,6 +212,7 @@ func _midden() -> Vector2: return Vector2(_om.position) + Vector2(_om.size) * 0.
 ## Hoe hij nu staat: omhoog (kunstpixels), breed en hoog (1 = gewoon), en scheef.
 func _houding() -> Array:
 	var x: float = 1.0 - _over / DUUR[_doet] if _over > 0.0 else 1.0
+	if slaapt and x >= 1.0: return [0.0, Vector2(1.0, 1.0 + sin(_t * 2.2) * 0.02), 0.0]      # hij ademt
 	var op := sin(_t * 1.9) * 0.9
 	if x >= 1.0: return [op, Vector2.ONE, 0.0]
 	var weg := 1.0 - x
@@ -223,19 +237,32 @@ func _draw() -> void:
 	var hier := Vector2(_om.position) - Vector2(9, 9) - voet
 	if goud: draw_texture(_platen["gloed"], hier, Color(1, 1, 1, 0.45 + 0.1 * sin(_t * 2.1)))
 	draw_texture(_platen["goud" if goud else "bleek"], hier)
-	for i in _punten.size():
+	for i in _punten.size() if toont < 0 else mini(toont, _punten.size()):
 		var leeg: ImageTexture = Schrift.lichtje(_dik + 1)["leeg"]
 		if lichtjes: Schrift.teken_lichtje(self, _punten[i].floor() - voet, _dik + 1, _t + i * 1.3)
 		else: draw_texture(leeg, _punten[i].floor() - voet - (leeg.get_size() * 0.5).floor())
 	_teken_gezicht((_kop - voet).floor(), (_mond - voet).floor())
 
+## De opgerolde Taa slaapt met zijn gezicht onderaan op zijn rondje: ogen boven op zijn kop zouden het gat vullen, en dan is hij geen letter meer.
+func _teken_slaapgezicht() -> void:
+	var m := (Vector2(_om.position.x + _om.size.x * 0.5, _om.end.y - _dik) - Vector2(_midden().x, _om.end.y)).floor()
+	for kant: float in [-1.0, 1.0]:
+		var o := m + Vector2(kant * (_dik + 1.0), -1.0)
+		if gluurt and kant > 0.0:
+			_rond(o, 3, Schrift.STIJL["goud"]["rand"])
+			_rond(o, 2, OOG)
+			_rond(o, 1, PUPIL)
+		else: for x in range(-2, 3): draw_rect(Rect2(o + Vector2(x, 1.0 if absi(x) < 2 else 0.0), Vector2.ONE), PUPIL)
+	draw_rect(Rect2(m + Vector2(0, 2), Vector2.ONE), PUPIL)
+
 func _teken_gezicht(kop: Vector2, mond: Vector2) -> void:
+	if slaapt and letter == "marboeta": return _teken_slaapgezicht()
 	var r := _dik + 1
 	var rand: Color = Schrift.STIJL["goud" if goud else "bleek"]["rand"]
 	for kant: float in [-1.0, 1.0]:
 		var m := kop + Vector2(kant * r + (0.0 if kant < 0.0 else 1.0), 0.0)
 		_rond(m, r + 1, rand)
-		if _knip < 0.0 and not Hoofd.rust:                     # knipper
+		if (slaapt and not (gluurt and kant > 0.0)) or not slaapt and _knip < 0.0 and not Hoofd.rust:                     # knipper
 			_rond(m, r, Schrift.STIJL["goud" if goud else "bleek"]["vol"])
 			for x in range(-r + 1, r): draw_rect(Rect2(m + Vector2(x, 1.0 + roundf((1.0 - float(x * x) / (r * r)) * 1.6)), Vector2.ONE), PUPIL)
 			continue

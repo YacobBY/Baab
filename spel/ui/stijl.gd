@@ -8,7 +8,7 @@ extends RefCounted
 ##   PanelContainer  "Kaart" (een zin om te lezen)   "KaartAan" (de zin die nu gelezen wordt)
 
 const LEES := preload("res://letters/Leesletter-Regular.ttf")          ## leestekst: Andika, ingekort
-const LEES_VET := preload("res://letters/Leesletter-Bold.ttf")         ## alleen voor namen
+const LEES_VET := preload("res://letters/Leesletter-Bold.ttf")         ## voor namen, en voor een diepe letter
 const KNOP := preload("res://letters/Nunito-Bold.ttf")
 
 const INKT := Color("4b3f52")

@@ -100,6 +100,7 @@ func _meer_om_op_te_tikken() -> void:
 
 ## De zaal is klein, en je staat overal al bij. Liep je naar elk ding toe waar het kind op tikt, dan stond Stip steeds half achter jou, of voor de neus van Rana.
 func _blijf_staan(px: Vector2) -> void:
+	if not r.op_plek(): return                               # het kind liep net weg
 	var w := r.wereld
 	var hier := Platen.van_plek(w.plek, px)
 	for ding: String in w.dingen(): w.sta_bij(ding, hier)

@@ -25,7 +25,12 @@ const LOOP := {
 	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.25, 0.26, 5.0], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
 }
 const KLEIN: Array[String] = ["egel", "muis", "stip", "vogel", "uil", "rana"]
-const SCHADUW := {"nabil": Vector2i(60, 23), "nabil@kruk": Vector2i(36, 15), "haan": Vector2i(30, 13), "leeuw": Vector2i(1, 1), "leeuw@ogen": Vector2i(1, 1), "leeuw@deur": Vector2i(52, 18)}      ## wie te groot of te smal is voor de gewone schaduw
+const SCHADUW := {"nabil": Vector2i(60, 23), "nabil@kruk": Vector2i(36, 15), "haan": Vector2i(30, 13), "leeuw": Vector2i(1, 1), "leeuw@ogen": Vector2i(1, 1), "leeuw@deur": Vector2i(52, 18),
+	"beer": Vector2i(56, 21), "beer@bed": Vector2i(1, 1), "beer@overeind": Vector2i(1, 1), "beer@kruk": Vector2i(1, 1), "beer@krukken": Vector2i(1, 1), "wasbeer": Vector2i(1, 1), "wasbeer@heel": Vector2i(38, 15),
+	"bakker": Vector2i(1, 1), "bakker@vlag": Vector2i(1, 1), "bakker@heel": Vector2i(34, 14), "bakker@vlagheel": Vector2i(34, 14), "bakker@slaap": Vector2i(30, 9), "goudsmid": Vector2i(28, 12), "goudsmid@hoopje": Vector2i(1, 1), "goudsmid@kruk": Vector2i(26, 11),
+	"nabil@broodkist": Vector2i(1, 1), "rana@broodmand": Vector2i(32, 13), "rana@hoopje": Vector2i(1, 1), "rana@roetsj": Vector2i(34, 12),
+	"ooievaar": Vector2i(30, 11), "ooievaar@lus": Vector2i(46, 12), "ooievaar@nest": Vector2i(1, 1), "walvis": Vector2i(1, 1), "hondje": Vector2i(20, 8), "nabil@lijst": Vector2i(36, 15),
+	"wachter": Vector2i(40, 16), "wachter@mand": Vector2i(1, 1), "slak": Vector2i(1, 1), "trommel": Vector2i(1, 1), "zafir": Vector2i(1, 1), "baba@bol": Vector2i(48, 18), "baba@wachter": Vector2i(42, 17), "baba@leuning": Vector2i(1, 1), "stip@leuning": Vector2i(1, 1), "konijn@leuning": Vector2i(1, 1), "leeuw@raam": Vector2i(1, 1)}      ## wie te groot of te smal is voor de gewone schaduw
 const TEMPO := 2.42               ## vlotter dan in het rekenspel: een hond haalt 41 voxels per seconde
 const HOOGSTENS := 1.9            ## s: een lange weg gaat in draf
 const HARDST := 2.0
@@ -35,17 +40,29 @@ const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 16
 
 const ZIT: Array[String] = ["zit", "lig", "slaapt", "slaaptA"]
 ## Midden tussen de ogen, in kunstpixels vanaf de voet, als het dier naar rechts kijkt.
-const OGEN := {"konijn": Vector2(14, -17), "stip": Vector2(2, -18), "baba": Vector2(3, -33), "rana": Vector2(13, -15), "nabil": Vector2(13, -21), "noera": Vector2(12, -13), "yara": Vector2(12, -13), "tuinman": Vector2(7, -26), "haan": Vector2(0, -34), "leeuw": Vector2(1, -64), "leeuw@deur": Vector2(1, -74)}
+const OGEN := {"konijn": Vector2(14, -17), "stip": Vector2(2, -18), "baba": Vector2(3, -33), "rana": Vector2(13, -15), "nabil": Vector2(13, -21), "noera": Vector2(12, -13), "yara": Vector2(12, -13), "tuinman": Vector2(7, -26), "haan": Vector2(0, -34), "leeuw": Vector2(1, -64), "leeuw@deur": Vector2(1, -74),
+	"beer": Vector2(7, -45), "beer@vloer": Vector2(1, -43), "beer@kussen": Vector2(1, -43), "beer@bed": Vector2(-14, -11), "beer@overeind": Vector2(1, -36), "beer@kruk": Vector2(-8, -42), "beer@krukken": Vector2(-1, -42), "wasbeer": Vector2(0, -25), "wasbeer@heel": Vector2(0, -28),
+	"bakker": Vector2(0, -26), "bakker@vlag": Vector2(0, -26), "bakker@heel": Vector2(0, -36), "bakker@vlagheel": Vector2(0, -36), "bakker@slaap": Vector2(-3, -54), "goudsmid": Vector2(4, -22), "goudsmid@hoopje": Vector2(4, -20), "goudsmid@kruk": Vector2(4, -29),
+	"nabil@broodkist": Vector2(19, -33), "rana@broodmand": Vector2(2, -19), "rana@hoopje": Vector2(13, -19), "rana@roetsj": Vector2(14, -5),
+	"ooievaar": Vector2(9, -51), "ooievaar@lus": Vector2(9, -48), "ooievaar@nest": Vector2(7, -35), "ooievaar@kriebel": Vector2(8, -47), "walvis": Vector2(-1, -70), "hondje": Vector2(4, -11), "nabil@lijst": Vector2(4, -40), "rana@mast": Vector2(4, -21), "rana@zeil": Vector2(4, -21),
+	"wachter": Vector2(9, -33), "wachter@bril": Vector2(9, -33), "wachter@mand": Vector2(-3, -34), "slak": Vector2(-21, -12), "oma": Vector2(5, -28), "baba@wachter": Vector2(7, -27), "baba@bol": Vector2(6, -31), "baba@leuning": Vector2(3, -27), "baba@deur": Vector2(-4, -33), "nabil@touw": Vector2(14, -20), "stip@leuning": Vector2(1, -14), "konijn@leuning": Vector2(6, -26), "leeuw@raam": Vector2(1, -28)}
 
 ## Voor verhaal 2: ook de zusjes hebben een kleine schaduw (zoals KLEIN); nog een paar houdingen (zoals MS); en hoe lang het duurt voor een dier uit zichzelf iets doet. Yara staat nooit stil, Noera en de tuinman bijna altijd; de rest is 1.
 const KLEIN_2: Array[String] = ["noera", "yara"]
-const MS_2 := {"jojo": 340, "giet": 170, "wiebelt": 260, "schud": 110, "open": 1100, "kraait": 100, "schrijft": 300, "waait": 130, "gaapt": 1100, "wenk": 340, "gooit": 320}      # de haan: ademen met zijn snavel wijd open, en trillen als hij kraait; en dan de leeuw
-const RUSTIG := {"yara": 0.45, "noera": 1.7, "tuinman": 1.5}
+const MS_2 := {"zitpraat": 170, "zitwuif": 190, "zitblij": 170, "zitschrik": 110, "zitkijk": 700, "jojo": 340, "giet": 170, "wiebelt": 260, "schud": 110, "open": 1100, "kraait": 100, "schrijft": 300, "waait": 130, "gaapt": 1100, "wenk": 340, "gooit": 320,
+	"snurk": 1100, "zucht": 1300, "lik": 520, "th": 620, "knik": 300, "oog_knik": 300, "oren": 170, "poetst": 230, "deelt": 210, "schept": 460, "schenkt": 420, "veegt": 170, "klapt": 130, "duwt": 260, "hangt": 70,
+	"rolt": 380, "strooit": 420, "bol": 1100, "ach": 260, "voelt": 480, "wat": 190, "neus": 340, "duikt": 200, "tong": 520, "likt": 260, "blaast": 240, "broodje": 700, "niest": 520, "staart": 260, "schuift": 110, "roetsj": 100,
+	"klepper": 90, "een_poot_klepper": 90, "zit_klepper": 90, "kriebel": 260, "slik": 380, "schudt": 110, "zit_gooit": 320, "duizel": 260, "lus": 900, "vliegt": 170, "gorgel": 170, "trekt": 420, "druppel": 700, "spuit": 150, "blaft": 160, "kwispelt": 110, "zitkwispelt": 130,
+	"hijst": 420, "ademt": 700, "zitademt": 700, "zitpoetst": 230, "bang": 700, "sleutel": 420,
+	"tree": 1500, "krabt": 260, "krijt": 300, "olie": 900, "strijkt": 380, "draait": 420, "snoept": 340, "klem": 900, "pof": 220, "thee": 1500, "kauwt": 300, "wieg": 420, "tok": 130}      # de haan: ademen met zijn snavel wijd open, en trillen als hij kraait; en dan de leeuw
+const RUSTIG := {"ooievaar": 1.3, "walvis": 1.4, "hondje": 0.5, "yara": 0.45, "noera": 1.7, "tuinman": 1.5, "beer": 1.6, "wasbeer": 0.7, "bakker": 0.7, "wachter": 1.8, "oma": 1.4, "slak": 2.0}
+const TRAAG := {"wachter": 2.0}      ## zoveel langer duurt elk beeldje: hij praat, zwaait en loopt heel langzaam
 
 ## Voor verhaal 3: wie ergens achter staat (de leeuw achter zijn balie, zijn ogen achter het luikje) wipt niet op. Hij is bij de rand afgesneden, en dan zou je eronderdoor kijken.
-const GEEN_WIP: Array[String] = ["leeuw", "leeuw@ogen"]
-const KNIPPERT_OOK := {"leeuw@ogen": ["laag", "hoog", "kijk"]}      ## zie je alleen zijn ogen, dan knippert hij ook als hij ergens naar kijkt
-const VAN_VOREN: Array[String] = ["leeuw"]      ## en hem zie je nooit van achteren: kijkt hij omhoog, dan blijft hij naar ons toe staan
+const GEEN_WIP: Array[String] = ["leeuw", "leeuw@ogen", "wasbeer", "beer@bed", "beer@overeind", "beer@kruk", "beer@krukken", "bakker", "bakker@vlag", "bakker@slaap", "goudsmid@hoopje", "goudsmid@kruk", "nabil@broodkist", "rana@broodmand", "rana@hoopje", "ooievaar@lus", "ooievaar@nest", "walvis", "nabil@lijst", "wachter@mand", "slak", "trommel", "baba@leuning", "stip@leuning", "konijn@leuning", "leeuw@raam"]
+const KNIPPERT_OOK := {"wachter": ["poot", "verlegen"], "wachter@bril": ["poot", "verlegen"], "slak": ["lichtje", "zit"], "baba@dicht": ["wijd"], "baba@wachter": ["wijd"], "ooievaar": ["een_poot", "zit", "kaartje"], "ooievaar@lus": ["lus"], "walvis": ["bult", "touw", "druppel"], "leeuw@ogen": ["laag", "hoog", "kijk"], "beer@kussen": ["oog"], "beer@bed": ["wakker"], "beer@krukken": ["ijs"], "wasbeer": ["schuim"], "wasbeer@heel": ["schuim"]}      ## zie je alleen zijn ogen, dan knippert hij ook als hij ergens naar kijkt
+const VAN_VOREN: Array[String] = ["wachter@mand", "baba@leuning", "baba@deur", "stip@leuning", "konijn@leuning", "nabil@touw", "nabil@lijst", "leeuw", "wasbeer", "beer@vloer", "beer@kussen", "beer@overeind", "bakker", "bakker@vlag", "goudsmid@hoopje", "goudsmid@kruk", "rana@broodmand", "rana@hoopje", "rana@roetsj"]      ## en hem zie je nooit van achteren: kijkt hij omhoog, dan blijft hij naar ons toe staan
+const ALTIJD_ZO: Array[String] = ["slak", "trommel", "ooievaar@lus", "walvis", "beer@bed", "beer@kruk", "beer@krukken", "bakker@slaap", "nabil@broodkist"]      ## en deze draait helemaal niet: zijn hoofdkussen en zijn kruk doen dat ook niet; en wie van opzij een letter is, is dat maar van een kant
 
 static var _schaduwen := {}
 
@@ -80,6 +97,7 @@ var licht := 0.0:                  ## 0 tot 1: ingedrukt
 		licht = w
 		_lijf.self_modulate = Color.WHITE.lerp(Color(1.28, 1.24, 1.14), w)
 
+var hangt := Vector2.ZERO          ## hier hangt het zolang (de wachter in zijn mand): praat het, dan blijft het daar
 var offset_lucht := Vector2.ZERO   ## zo ver hangt het nu van zijn plek in de lucht; de schaduw blijft op de grond
 var _plek := {}
 var _lijf := Sprite2D.new()
@@ -156,7 +174,8 @@ func mag_wippen() -> bool: return not plaat in GEEN_WIP
 ## De kant die je ziet: 0 en 3 van voren, 1 en 2 van achteren.
 func kant() -> int:
 	var k := 3 - kijkt if om else kijkt
-	return k if not soort in VAN_VOREN else 0 if k < 2 else 3
+	if plaat in ALTIJD_ZO: return 0
+	return k if not (plaat in VAN_VOREN or soort == "leeuw") else 0 if k < 2 else 3
 
 ## Zijn ogen en wat eromheen zit, in kunstpixels. Leeg als je hem op zijn rug ziet.
 func gezicht() -> Rect2:
@@ -266,9 +285,12 @@ func doe(naam: String, ms := 900) -> void:
 	if not beide and not heeft(naam):
 		_rij.append(["rust", ms, 5.0])          # dan maar een sprongetje
 		return
-	var stap: int = MS.get(naam, MS_2.get(naam, 180)) if beide else ms
+	var stap: int = _ms(naam) if beide else ms
 	for i in maxi(1, roundi(float(ms) / stap)):
 		_rij.append([naam + ("AB"[i % 2] if beide else ""), stap, 5.0 if naam in ["blij", "juich", "schrik"] else 0.0])
+
+## Zo lang duurt een beeldje van deze houding, bij dit dier.
+func _ms(naam: String) -> int: return roundi(MS.get(naam, MS_2.get(naam, 180)) * float(TRAAG.get(soort, 1.0)))
 
 ## Heeft dit dier deze houding?
 func heeft(naam: String) -> bool:
@@ -281,7 +303,7 @@ func _toon_houding() -> void:
 ## De houding als er niets bijzonders is; houdingen met A en B wisselen.
 func _stil() -> String:
 	if houding == "": return "rust"
-	if heeft(houding + "A") and heeft(houding + "B"): return houding + "AB"[int(_klok * 1000.0 / MS.get(houding, MS_2.get(houding, 180))) % 2]
+	if heeft(houding + "A") and heeft(houding + "B"): return houding + "AB"[int(_klok * 1000.0 / _ms(houding)) % 2]
 	return houding
 
 func _leef(delta: float) -> void:
@@ -302,7 +324,7 @@ func _leef(delta: float) -> void:
 			_iets()
 		elif houding in KNIPPERT_OOK.get(plaat, []) and _klok > _volgende:
 			_volgende = _klok + randf_range(1.6, 4.2)
-			doe("knipper", 130)
+			doe(houding + "_knipper" if heeft(houding + "_knipper") else "knipper", 130)      # met een ijsje in zijn poten: ijs_knipper
 	if not mag_wippen(): wip = 0.0
 	if not _druk: _lijf.position = Vector2(0.0, -roundf(wip)) + offset_lucht.round()
 	if _wolk != null: _wolk.position.y = vlak().position.y - position.y - 5.0 + (1.0 if fmod(_klok, 1.2) < 0.6 else 0.0)

@@ -42,12 +42,12 @@ func kies_letter(woord: String, i: int, hoe := {}) -> String:
 	var wie := str(u["letter"])
 	var werd := Woorden.woord(str(woorden[wie]))
 	Staat.schreef(wie, str(u["hulp"]))
-	_zet_bord(werd, Schrift.woord(str(werd["latijn"])), _allemaal("goud", werd))      # ook op het grote bord staat meteen het hele woord
+	_zet_bord(werd, Schrift.woord(Woorden.id(werd)), _allemaal("goud", werd))      # ook op het grote bord staat meteen het hele woord
 	r.bord.zet_letter(i, "weg", true)
 	await b._landt(v, i, "goud")
 	r.hoor("letter_" + wie)
 	for k in werd["letters"].size(): if Schrift.klinker(werd, k) != "" and is_instance_valid(v) and v.bord.letter_stand(k) == "kaal": v.bord.zet_letter(k, "goud")
-	r._deed[str(werd["latijn"])] = true                      # het schreef er net zelf een letter op
+	r._deed[Woorden.id(werd)] = true                      # het schreef er net zelf een letter op
 	await r.pauze(0.3)
 	if r.gestopt: return ""
 	r.sluit_vlak()

@@ -271,13 +271,16 @@ func zeg(wie: String, gevoel: String, tekst: String) -> void:
 	hoofd.zet(wie, gevoel)
 	_zin = tekst
 	_is_klank = false
+	_tekst.add_theme_font_override("font", _letter)
 	_tekst.remove_theme_color_override("font_color")
 	_pas_letters()
 	_tekst.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_ballon.show()
 
 ## Een Arabisch woord in gewone letters, terwijl het klinkt.
-func zeg_klank(latijn: String) -> void:
+## `dik`: een diepe letter (de Haa van de zeepoort) klinkt anders dan de gewone, en staat dus ook dikker, net als in de hokjes.
+func zeg_klank(latijn: String, dik := false) -> void:
+	_tekst.add_theme_font_override("font", Stijl.LEES_VET if dik else _letter)
 	_zin = latijn
 	_tekst.text = latijn
 	_is_klank = true
@@ -468,13 +471,16 @@ class Vakje extends Control:
 			var b := t.get_size() * PixelVak.PX
 			draw_texture_rect(t, Rect2((m - b * 0.5).round(), b), false)
 		elif wat == "tas/" + BOEKJE: load(BOEKJE_UI).teken_dicht(self, m, klap)
+		elif wat == "tas/lampje":                            # het lampje van de wachter (verhaal 7): zoveel ruitjes als er letters thuis zijn
+			var t: Texture2D = load("res://ui/lampbeeld.gd").klein(Staat.gegevens["thuis"].size())
+			draw_texture_rect(t, Rect2((m - t.get_size() * PixelVak.PX * 0.5).round(), t.get_size() * PixelVak.PX), false)
 		elif Platen.heeft("spul", Paneel.plaat_van(wat)):
 			var q := Platen.plaat("spul", Paneel.plaat_van(wat))
 			var b := q.maat() * PixelVak.PX
 			draw_texture_rect(q.tex, Rect2((m - b * 0.5).round(), b), false)
 
-## Welk plaatje bij een vakje hoort. Aan het eind van verhaal 2 werd op het briefje een letter wakker: daarna blijft Waaw er van goud op staan. Het heet nog gewoon briefje.
-static func plaat_van(wat: String) -> String: return "tas/briefje_waaw" if wat == "tas/briefje" and Staat.verhaal(Staat.nu) > 2 else wat
+## Welk plaatje bij een vakje hoort. Aan het eind van verhaal 2 werd op het briefje een letter wakker: daarna blijft Waaw er van goud op staan, en na verhaal 6 ook het vogeltje; na hoofdstukje 34 zijn ze alle drie goud. Het heet nog gewoon briefje.
+static func plaat_van(wat: String) -> String: return ("tas/briefje_daad" if Staat.nu > 34 else "tas/briefje_hamza" if Staat.verhaal(Staat.nu) > 6 else "tas/briefje_waaw") if wat == "tas/briefje" and Staat.verhaal(Staat.nu) > 2 else wat
 
 ## Deze dingen in de tas gloeien, tot je iets anders zegt.
 func gloei(dingen: Array) -> void:

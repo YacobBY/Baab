@@ -36,7 +36,7 @@ static func goud_beeld(teken: String, hoog := 40.0, lichtjes := true) -> Image:
 		var m := Schrijver.kader([gaten]).get_center()
 		var ruim := maxf(1.0, (2.0 * (rond + om) + 2.0) / s / gaten[0].distance_to(gaten[1]))
 		for i in gaten.size(): gaten[i] = m + (gaten[i] - m) * ruim
-	var op := -1.0 if not gaten.is_empty() and Schrijver.is_boven(gaten[0], Schrijver.romp(teken)) else 1.0
+	var op := -1.0 if not gaten.is_empty() and Schrijver.staat_boven(teken, gaten[0], Schrijver.romp(teken)) else 1.0
 	for keer in 16:
 		if Array(gaten).all(func(g: Vector2) -> bool: return Schrijver.romp(teken).all(func(l: PackedVector2Array) -> bool: return g.distance_to(dichtst(g, l)) >= (r + rond + om + 1.5) / s)): break
 		for i in gaten.size(): gaten[i].y += op / s

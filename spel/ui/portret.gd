@@ -26,18 +26,29 @@ static var figuren := {
 	"haan": {"naam": "de haan", "portret": "haan", "plaat": "haan"},
 	"rana@vol": {"naam": "Rana", "portret": "rana@vol", "plaat": "rana@vol"},             # tussen de dadels: bolle wangen, en een masker op haar kop
 	"nabil@kaartje": {"naam": "Nabil", "portret": "nabil@kaartje", "plaat": "nabil@kaartje"},      # met zijn naam op zijn pet
+	"beer": {"naam": "de beer", "portret": "beer", "plaat": "beer"},                      # verhaal 4
+	"beer@kussen": {"naam": "de beer", "portret": "beer@kussen", "plaat": "beer@kussen"},      # met een kussen op zijn kop: er komt een oog onderuit
+	"wasbeer": {"naam": "de wasbeer", "portret": "wasbeer", "plaat": "wasbeer"},
+	"bakker": {"naam": "de bakker", "portret": "bakker", "plaat": "bakker"},                # verhaal 5: een gans
+	"bakker@vlag": {"naam": "Chaira", "portret": "bakker@vlag", "plaat": "bakker@vlag"},      # met het vlaggetje in haar muts: vanaf dan weet het kind hoe ze heet
+	"goudsmid": {"naam": "de goudsmid", "portret": "goudsmid", "plaat": "goudsmid"},        # een mol
+	"goudsmid@zand": {"naam": "de goudsmid", "portret": "goudsmid@zand", "plaat": "goudsmid@zand"},      # met zijn brilletje vol zand: tot het kind het schoonveegt
+	"ooievaar": {"naam": "Qamar", "portret": "ooievaar", "plaat": "ooievaar"},              # verhaal 6
+	"ooievaar@kriebel": {"naam": "de ooievaar", "portret": "ooievaar@kriebel", "plaat": "ooievaar@kriebel"},      # tot ze zegt hoe ze heet (hoofdstukje 27, stap 5)
+	"wachter": {"naam": "de wachter", "portret": "wachter", "plaat": "wachter"},              # verhaal 7: de oude schildpad die op de lamp past
+	"oma": {"naam": "oma", "portret": "oma", "plaat": "oma"},                              # van de drie zusjes; ze zegt niets
 }
 const INVAL := "olifant"         ## wie nog geen eigen plaat heeft
 
 ## Zijn vel in beeld/dieren: dat van hoe hij er nu uitziet, anders zijn gewone, en anders zolang de olifant.
 static func plaat(id: String) -> String:
-	var p := str(figuren.get(id, {}).get("plaat", id))
+	var p := str(figuren.get(id, {}).get("plaat", id)) if id != "stip" or not Stipje.bordje_om else Stipje.nu()      # met of zonder haar bordje
 	for q: String in [p, p.get_slice("@", 0)]: if Platen.heeft("dieren", q + "/rust/0"): return q
 	return INVAL
 
 ## Zijn vel in beeld/portretten; "" = er is geen portret van hem, en dan staat er niemand naast de ballon.
 static func portret(id: String) -> String:
-	var p := str(figuren.get(id, {}).get("portret", ""))
+	var p := str(figuren.get(id, {}).get("portret", "")) if id != "stip" or not Stipje.bordje_om else Stipje.nu()
 	for q: String in [p, p.get_slice("@", 0)]: if q != "" and Platen.heeft("portretten", q + "/neutraal/0"): return q
 	return ""
 

@@ -175,7 +175,7 @@ func _kies_lichtje(w: Dictionary, a: Dictionary, paar: Array, keer: int, hoe: Di
 	v.bord.zet_los(werd, Streken.van_woord(werd), _nog_kaal(w, paar))
 	v._licht.hide()
 	for l: TekenLicht.Lichtje in v._lichtjes + [v.tweede]: if is_instance_valid(l): l.hide()
-	_zet_bord(werd, Schrift.woord(str(werd["latijn"])), _nog_kaal(w, paar))
+	_zet_bord(werd, Schrift.woord(Woorden.id(werd)), _nog_kaal(w, paar))
 	for i: int in paar:
 		if r.gestopt or not is_instance_valid(v): return ""
 		r.bord.zet_letter(i, "goud")
@@ -184,7 +184,7 @@ func _kies_lichtje(w: Dictionary, a: Dictionary, paar: Array, keer: int, hoe: Di
 
 static func _staat_boven(w: Dictionary, i: int) -> bool:
 	var t := "%s_%s" % [w["letters"][i]["wie"], w["letters"][i]["vorm"]]
-	return Schrijver.is_boven(Schrijver.puntjes(t)[0], Schrijver.romp(t))
+	return Schrijver.staat_boven(t, Schrijver.puntjes(t)[0], Schrijver.romp(t))
 
 # ------------------------------------------------------------------ vast klaarzetten
 

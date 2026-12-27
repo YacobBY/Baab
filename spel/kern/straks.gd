@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Straks
 extends RefCounted
-## De pakketten die na het begin binnenkomen: straks.pck met de rest van verhaal 1 (hoofdstukje 2 en verder), en dan een per verhaal: verhaal2.pck, verhaal3.pck (gereedschap/spel/splits.py).
+## De pakketten die na het begin binnenkomen: straks.pck met de rest van verhaal 1 (hoofdstukje 2 en verder), en dan een per verhaal: verhaal2.pck tot en met verhaal7.pck (gereedschap/spel/splits.py).
 ## Een kind begint zonder.
 ## De pagina haalt ze na elkaar op zodra het beginscherm er staat (web/straks.js), en hier gaan ze open. In de editor en in de proeven is er maar een pakket, en is alles er al.
 ##   Straks.heeft(3)                  hoofdstukje 3 zit in een later pakket: het hoort bij deze uitgave, ook als het nog onderweg is
@@ -14,7 +14,7 @@ const STIL_S := 20.0                 ## komt er zo lang niets bij, dan komt het 
 const KEER := 3                      ## ... en ook niet als het zo vaak achter elkaar niet lukte. De pagina blijft het daarna wel proberen
 const VEL_S := 3.0                   ## zo lang mag de pagina over haar wachtvel doen
 
-static var pakketten: Array = _lees()      ## per pakket de hoofdstukjes die erin zitten: [[2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15]]
+static var pakketten: Array = _lees()      ## per pakket de hoofdstukjes die erin zitten: [[2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], ...]
 static var open := {}                ## nummer van het pakket -> true: het is binnen, en open
 static var weg := false              ## het kind wil niet meer wachten. Wie het laat wachten zet dit eerst weer uit
 static var _mis := 0

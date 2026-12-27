@@ -321,7 +321,7 @@ func _schilder() -> void:
 	_vellen.clear()
 	var later := range(3, mini(Dal.nummer(), 9) + 1).map(func(nr: int) -> String: return "dal%d" % nr)      # wat blijft heeft per aflevering een eigen vel
 	for v: String in Platen._vellen_erbij(plek["id"]) + ["dal", "afl%d" % Dal.nummer()] + later: if not "res://beeld/" + v in _vellen and not Platen._atlas("res://beeld/" + v).is_empty(): _vellen.append("res://beeld/" + v)
-	if not Platen._atlas(_eigen("dingen3")).is_empty(): _vellen.append(_eigen("dingen3"))      # wat er in verhaal 3 bij kwam op een oude plek
+	for v: String in ["dingen3", "dingen4", "dingen5", "dingen6", "dingen7"]: if not Platen._atlas(_eigen(v)).is_empty(): _vellen.append(_eigen(v))      # wat er in verhaal 3 tot en met 7 bij kwam op een oude plek
 	for id: String in _dingen: _dingen[id]["licht"] = _licht_van(_dingen[id]["g"])
 	_zet_licht()
 	for id: String in _dingen: _beeld_nu(_dingen[id], true)
@@ -956,7 +956,9 @@ func _wat(p: Vector2) -> String:
 	if onder_.is_empty(): return _vlakbij(v, p)
 	if onder_.size() > 1: onder_.erase("dier:speler")      # je eigen dier staat vaak voor iets: het vangt alleen een tik die nergens anders voor kan zijn
 	if onder_.any(func(id: String) -> bool: return id.begins_with("uitgang:")): onder_.erase("dier:maatje")      # Komma in de deuropening
-	for u: Dictionary in plek.get("uitgangen", []): if "uitgang:" + str(u["id"]) in onder_ and not _dicht(u): onder_ = onder_.filter(_niet_de_deur.bind(u))
+	for u: Dictionary in plek.get("uitgangen", []): if "uitgang:" + str(u["id"]) in onder_:
+		if u.get("laat", []).any(func(d: String) -> bool: return "ding:" + d in onder_): onder_.erase("uitgang:" + str(u["id"]))
+		elif not _dicht(u): onder_ = onder_.filter(_niet_de_deur.bind(u))
 	if onder_.size() == 1: return onder_[0]
 	var beste := ""
 	var score := INF
@@ -978,9 +980,9 @@ func _wat(p: Vector2) -> String:
 ## Een tik op een open deur is voor de uitgang, en niet voor de deur zelf: false voor een ding dat in de uitgang ligt. Vraagt het verhaal om dat ding, dan wel.
 func _niet_de_deur(id: String, u: Dictionary) -> bool: return not id.begins_with("ding:") or id.substr(5) in _tikbaar() or uitgang_van(id.substr(5)) != u["id"]
 
-## Bij welke uitgang dit ding hoort: de deur die erin staat. "" = bij geen.
+## Bij welke uitgang dit ding hoort: de deur die erin staat. "" = bij geen. Wat er los voor staat of aan hangt noemt de uitgang in `laat` (de sleutel op de steiger): een tik daarop is niet voor de deur.
 func uitgang_van(ding_: String) -> String:
-	for u: Dictionary in plek.get("uitgangen", []): if Rect2(u["vlak"][0], u["vlak"][1], u["vlak"][2], u["vlak"][3]).has_point(_vlak_ding(ding_).get_center()): return u["id"]
+	for u: Dictionary in plek.get("uitgangen", []): if not ding_ in u.get("laat", []) and Rect2(u["vlak"][0], u["vlak"][1], u["vlak"][2], u["vlak"][3]).has_point(_vlak_ding(ding_).get_center()): return u["id"]
 	return ""
 
 ## De z_index van wat hier echt te zien is; -1 = je vinger ligt er alleen dichtbij.
@@ -994,6 +996,7 @@ func _geraakt(id: String, p: Vector2, af: float) -> int:
 		"voorwerp": return VOOR + 3 if _vlak_ligt(_ligt[naam]).grow(3.0).has_point(px) else -1      # half achter iets, en het verhaal heeft het nodig
 		"dier":
 			var n: Node2D = _dieren[naam]
+			if naam in plek.get("precies", []): return n.z_index if _raakt_plaat(n.lijf(), px - n.voet()) else -1      # "precies" in plek.json: elk stukje van zijn plaat telt, zoals de bril boven op de kop van de wachter
 			if not naam in ["speler", "maatje"]: return n.z_index if af < 0.72 else -1
 			return n.z_index if af < 0.45 and _raakt_plaat(n.lijf(), px - n.voet()) else -1
 		"ding":
@@ -1275,7 +1278,11 @@ func _leider() -> Node2D:
 func _volger() -> Node2D:
 	return _dieren.get("maatje") if _dieren.has("speler") else null
 
+## In een boot blijven jij en Stip zitten waar jullie zitten ("zitten": true in <plek>.json): er wordt wel gekeken en gewezen, maar niemand loopt over de ander heen.
+func _zit_vast(n: Node2D) -> bool: return n != null and n in [_leider(), _volger()] and Platen.punten(str(plek.get("id", ""))).get("zitten", false)
+
 func _route(n: Node2D, doel: Vector2) -> PackedVector2Array:
+	if _zit_vast(n): return PackedVector2Array()
 	var druk: Array[Rect2i] = []
 	for a: Node2D in _dieren.values():
 		if a != n and a != _volger() and (a != _leider() or n != _volger()): druk.append(Rect2i(Vector2i(a.voxel.round()) - Vector2i(10, 10), Vector2i(20, 20)))
@@ -1483,6 +1490,7 @@ func _voor_het_gezicht(m: Node2D, h: String, kant: int, a: Node2D) -> int:
 	var g: Rect2 = a.gezicht()
 	if not g.has_area() or a.z_index > m.z_index: return 0
 	var q := Platen.dier(m.atlas(), h, kant)
+	if q == null: return 0                                   # een vel dat niet elke houding heeft (stip@leuning)
 	var uit := 0
 	for i in 4: for j in 3:
 		var p := (g.position + g.size * Vector2(0.05 + 0.3 * i, 0.1 + 0.4 * j) - m.position - q.schuif).floor()
@@ -1544,7 +1552,7 @@ func _let_op_zicht(delta: float) -> void:
 	if _dieren.values().any(func(n: Node2D) -> bool: return n.loopt()):
 		_stil = 0.0
 		return
-	if _leider() != null and _leider().hoogte > 0.0: return      # je zit nog in bed
+	if _leider() != null and (_leider().hoogte > 0.0 or _leider().houding == "zit"): return      # je zit nog in bed, of in een boot
 	if _stil < 0.0 or _bezig != "" or not _speelt.is_empty() or not _druk.is_empty() or Hoofd.nu != null and Hoofd.nu.blad() != null: return
 	_stil += delta
 	if _stil < SCHIK: return
@@ -1552,6 +1560,7 @@ func _let_op_zicht(delta: float) -> void:
 	_schik()
 
 func _schik() -> void:
+	if _zit_vast(_leider()): return
 	var l := _leider()
 	var m := _volger()
 	if l == null: return
@@ -2425,14 +2434,15 @@ func vlakken() -> Dictionary:
 	var zelf: Array = _tikbaar() + plek.get("grapjes", []).map(func(g: Dictionary) -> String: return g["id"])
 	for g: Dictionary in plek.get("grapjes", []): if _is_er_al(g) and (g.get("ding", g["id"]) == g["id"] or not g["ding"] in zelf): _erbij(uit, "ding:" + g["id"], _vlak_ding(g["id"]))
 	for id: String in _tikbaar(): if _dingen.has(id): _erbij(uit, "ding:" + id, _vlak_ding(id))
-	for id: String in _dieren: _erbij(uit, "dier:" + id, _dieren[id].vlak().grow_individual(-6, -4, -6, 0))
+	for id: String in _dieren: _erbij(uit, "dier:" + id, _dieren[id].vlak() if id in plek.get("precies", []) else _dieren[id].vlak().grow_individual(-6, -4, -6, 0))
 	for id: String in _ligt: _erbij(uit, "voorwerp:" + id, _vlak_ligt(_ligt[id]))
 	if _praatwolk != null and is_instance_valid(_praatwolk): _erbij(uit, "praatje:" + _praatwolk.id, _praatwolk.vlak())
 	for k: String in _schuif: if _schuif[k].visible: uit["schuif:" + k] = _schuif[k].get_rect().grow(8.0)
 	return uit
 
-## Wat het verhaal pas later neerzet heeft tot dan het beeld "niets": daar valt nog niets aan te tikken.
-func _is_er_al(g: Dictionary) -> bool: return _dingen.get(g.get("ding", ""), {}).get("naam", "") != "niets"
+## Wat het verhaal pas later neerzet heeft tot dan het beeld "niets": daar valt nog niets aan te tikken. Staat er "altijd" bij, dan gaat het om die plek zelf (een tik op de
+## zee, en Dana springt), en die is er altijd.
+func _is_er_al(g: Dictionary) -> bool: return g.get("altijd", false) or _dingen.get(g.get("ding", ""), {}).get("naam", "") != "niets"
 
 ## Ruim genoeg voor een kindervinger, en alleen het deel dat te zien is.
 func _erbij(uit: Dictionary, id: String, r: Rect2) -> void:
@@ -2465,6 +2475,10 @@ func _wacht(ms: float) -> bool:
 	t.tween_interval(ms / 1000.0)
 	await t.finished
 	return true
+
+## Een pijl bij iets dat geen uitgang is, zolang jullie op deze plek zijn: de trap omhoog in het trapgat van de toren, waar het verhaal op wacht. `kant` zoals bij een uitgang: links rechts voor achter.
+func hang_pijl(id: String, vlak: Rect2, kant := "achter") -> void:
+	if not _pijlen.has(id): _zet_pijl({"id": id, "naar": plek["id"], "vlak": [vlak.position.x, vlak.position.y, vlak.size.x, vlak.size.y], "richting": kant})
 
 func _zet_pijl(u: Dictionary) -> void:
 	if u.get("naar", "") == "": return

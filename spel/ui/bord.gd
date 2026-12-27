@@ -49,6 +49,7 @@ const ARM := 0.26                      ## zo ver reikt de arm in dat gat
 const SCHUD_S := 0.7                   ## s: zo lang schudt een letter zijn kop die links geen hand geeft
 const LOS := 5.0                       ## kunstpixels: zo ver blijven twee hokjes van elkaar, ook als ze allebei oplichten en groeien
 const BLIJFT := 1.6                    ## s: zo lang staat het plaatje er nog na het woord
+const HALF: Array[String] = ["grotezon"]      ## zo groot dat ze half achter het bord blijft: ze komt erachter op, en alleen haar bovenste helft is te zien
 const KRAP := 9.0                      ## kunstpixels: zoveel ruimer dan zijn tekst is een hokje als er weinig plaats is
 
 ## Hoe een letter of een hokje er nu bij staat.
@@ -85,6 +86,14 @@ var toon_hokjes := true:
 		if w and not toon_hokjes: for q in _hokjes: q.te_zien = 0.3
 		toon_hokjes = w
 		_lagen["hokjes"].queue_redraw()
+## Een bord zonder hokjes: het kind leest het Arabisch zelf (de torendeur van verhaal 7). Vraagt het om hulp, met een tik of door stil te blijven, dan leest het bord voor, en hangen ze er weer.
+func zonder_hokjes() -> void:
+	toon_hokjes = false
+	_tot_hulp = true
+var _tot_hulp := false
+func _hokjes_terug() -> void:
+	if _tot_hulp: toon_hokjes = true
+	_tot_hulp = false
 
 var _w := {}                           ## het woord uit kern/woorden.json
 var _s: Schrift
@@ -103,6 +112,7 @@ var _stapt := false
 var _los_ver := 0.0                    ## ... en is zo ver, 0 tot 1
 var _aan := 0.0                        ## het hele woord is goud: dan geeft het bord licht
 var _plaatje: Platen.Plaat
+var _plaatje_half := false
 var _plaatje_aan := 0.0
 var _plaatje_over := 0.0               ## s: zo lang blijft het nog
 var _straks := {}                      ## letter -> s: die gaat zo ook aan
@@ -157,7 +167,8 @@ func zet_los(w: Dictionary, s: Schrift, standen := []) -> void:
 	_gat_doel = 0.0
 	_alleen = []
 	_kort.clear()
-	woord = w.get("id", w["latijn"])
+	woord = Woorden.id(w)
+	_hokjes_terug()
 	_w = w
 	_s = s
 	_letters.clear()
@@ -331,6 +342,7 @@ func toon_plaatje(naam: String, hoe_lang := INF) -> void:
 	_plaatje_over = 0.0
 	if naam == "" or not Platen.heeft("licht", naam): return
 	_plaatje = Platen.plaat("licht", naam)
+	_plaatje_half = naam in HALF
 	_plaatje_over = hoe_lang
 
 func stand() -> Dictionary: return {"woord": woord, "standen": _letters.map(func(q: Stuk) -> String: return q.stand), "praat": _bezig}
@@ -367,7 +379,8 @@ func _leg() -> void:
 		for h: Dictionary in hokjes_:
 			var van: float = _nul.x + _s.letters[h["letters"][-1]]["links"] * _maat
 			var tot: float = _nul.x + _s.letters[h["letters"][0]]["rechts"] * _maat
-			var breed := ceilf(maxf(_breed(h["tekst"], hoog, h["dik"]) + 13.0, hoog + 5.0))
+			var tekst_ := _breed(h["tekst"], hoog, h["dik"])
+			var breed := ceilf(maxf(maxf(tekst_ + 13.0, tekst_ * MATEN[-1] + 5.0), hoog + 5.0))      # ook als het oplicht past de tekst erin: thoe
 			if h["letters"].size() > 1: breed = maxf(breed, roundf(tot - van - 6.0))          # een lange klank: een breed hokje
 			var x := minf(roundf((van + tot - breed) * 0.5), grens - breed)
 			rij.append(Rect2(x, y, breed, hoog))
@@ -545,6 +558,7 @@ func wijs_hokjes(s: float) -> void:
 
 func _begin(buiten: bool) -> int:
 	_nr += 1
+	_hokjes_terug()
 	_buiten = buiten
 	_stapt = false
 	wijs_niets()
@@ -574,7 +588,10 @@ func _lees(rondes: PackedStringArray, buiten: bool, welk := -1) -> bool:
 			"namen": for i: int in ls:                       # zonder hokje: een naam is iets anders dan wat je daar zegt
 				wijs_letter(i, false)
 				_zeg_erbij(str(Woorden.letter(_w["letters"][i]["wie"])["naam"]))
-				if not await _klink("naam_" + _w["letters"][i]["wie"], nr): return false
+				if not await _klink("naam_" + _w["letters"][i]["wie"], nr, SLAAPT_DB if _w["letters"][i]["wie"] in Schrijver.STIL else 0.0): return false
+				if _w["letters"][i]["wie"] in Schrijver.STIL:      # de opgerolde Taa slaapt: zijn naam klinkt zacht, en dan snurkt hij even
+					Geluid.speel("marboeta_snurkt")
+					if not await _wacht(0.7, nr): return false
 			"stukjes": for k: int in ks:
 				wijs_stuk(k)
 				_zeg_erbij(str(_w["hokjes"][k]["tekst"]))
@@ -632,10 +649,12 @@ func _zeg_erbij(latijn: String) -> void:
 	zegt.emit(latijn)
 
 ## Laat een opname horen en wacht tot hij uit is. Is hij er niet, dan duurt het ongeveer even lang en licht alles toch om de beurt op. false = er kwam iets tussen.
-func _klink(klank: String, nr: int) -> bool:
+const SLAAPT_DB := -8.0
+func _klink(klank: String, nr: int, db := 0.0) -> bool:
 	if Hoofd.rust: return nr == _nr
+	klank = Woorden.naam_van(klank)
 	_klinkt = klank
-	Geluid.stem("ar/" + klank)
+	Geluid.stem("ar/" + klank, db)
 	var over := Geluid.stem_duur() + 1.0
 	while _klinkt != "" and over > 0.0:
 		await get_tree().process_frame
@@ -1013,6 +1032,12 @@ func _teken_plaatje() -> void:
 	var n: Node2D = _lagen["plaatje"]
 	var maat := _plaatje.maat()
 	var plaats := (get_global_transform().origin.y - Hoofd.randen[1]) / maxf(get_global_transform().get_scale().y, 0.01) - 4.0      # wat er boven het bord vrij is
+	if _plaatje_half:
+		var op := clampf(roundf(maat.y * 0.5 * smoothstep(0.0, 1.0, _plaatje_aan) + (0.0 if Hoofd.rust else sin(_t * 1.6) * 1.5)), 0.0, maat.y)
+		var keer := 1.5 if maat.y * 0.75 * PX <= plaats else 1.0
+		if op < 1.0: return
+		n.draw_set_transform(Vector2(size.x * 0.5, 0.0), 0.0, Vector2(keer, keer) * PX)
+		return n.draw_texture_rect_region(_plaatje.tex, Rect2(-roundf(maat.x * 0.5), -op, maat.x, op), Rect2(0.0, 0.0, maat.x, op), Color(1, 1, 1, minf(1.0, _plaatje_aan * 2.0)))
 	var s := (1.0 if maat.y * PX <= plaats else 0.75 if maat.y * PX * 0.75 <= plaats else 0.5) * lerpf(0.6, 1.0, smoothstep(0.0, 1.0, _plaatje_aan))
 	var zweef := 0.0 if Hoofd.rust else roundf(sin(_t * 1.6) * 2.0)
 	n.draw_set_transform(Vector2(size.x * 0.5, -4.0 + zweef * PX), 0.0, Vector2(s, s) * PX)

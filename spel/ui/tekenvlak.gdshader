@@ -18,6 +18,7 @@ uniform sampler2D veld : filter_nearest;   // tekenvlak_veld.gdshader
 uniform sampler2D stand : filter_linear;   // per punt van de letter: rood = 1 min hoe ver het licht nog weg is (in drie keer `straal`), groen = hoe vers het is
 uniform float straal = 15.0;               // halve breedte van de gleuf
 uniform float gat = 17.0;                  // straal van het gat van een puntje
+uniform float gaten = 1.0;                 // zo goed zijn de gaten van de puntjes te zien
 uniform float vanaf = 1000.0;              // vanaf dit nummer zijn het puntjes
 uniform float stap = 3.0;                  // pixels van punt naar punt
 uniform float gleuf = 1.0;                 // is de gleuf te zien?
@@ -74,11 +75,11 @@ void fragment() {
 		vec2 n = vec2(ver(p + vec2(1.0, 0.0)) - ver(p - vec2(1.0, 0.0)), ver(p + vec2(0.0, 1.0)) - ver(p - vec2(0.0, 1.0)));
 		float kant = dot(n, vec2(-0.55, -0.83)) / max(length(n), 0.001);
 		if (d < r) {
-			dicht = gleuf;
+			dicht = gleuf * (punt ? gaten : 1.0);
 			c = d > r - 5.0 * max(kant, 0.0) ? schaduw : bodem;
 			if (kant < -0.3 && d > r - 1.2) c = mix(bodem, lip, 0.3);
 		} else if (d < r + 1.3 && kant < 0.1) {
-			dicht = gleuf * clamp(0.3 - kant, 0.0, 1.0);
+			dicht = gleuf * (punt ? gaten : 1.0) * clamp(0.3 - kant, 0.0, 1.0);
 			c = lip;
 		}
 		// het licht dat erin staat: zo ver is deze pixel van het dichtste licht

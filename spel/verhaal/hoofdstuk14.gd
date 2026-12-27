@@ -427,7 +427,7 @@ func _met_hints(schrijf: Callable) -> Variant:
 
 func _konijn() -> void:
 	await _begin_stuk(OPZIJ)
-	r.houding("leeuw", "bladert")
+	if not await _jij_slaat_om(): return
 	await Zaaldingen.bladzijde(r, "open")
 	if not await r.boek_open("arnab", {"van": "boek"}): return
 	await r.pauze(1.2)
@@ -462,6 +462,21 @@ func _jouw_bladzijde() -> void:
 	await r.pauze(0.3)
 	await r.zeg(["haan_vers_konijn", "niet_vers_nieuw"])
 
+## De leeuw bladert, en jij slaat de bladzijde om. Het hoeft niet. Van het ene bord tot het volgende keek het kind hier twee keer achttien tellen alleen maar toe. false = gestopt.
+func _jij_slaat_om() -> bool:
+	r.houding("leeuw", "bladert")
+	await r.pauze(0.5)                                       # wat er net op het glas lag gaat nog dicht: daar komt een tik op het boek niet doorheen
+	if not await r.lok("tik:boek", _het_boek_ritselt, 1.8, 2.5): return false
+	await _begin_stuk(OPZIJ)
+	r.houding("leeuw", "bladert")
+	return r.op_plek()
+
+func _het_boek_ritselt() -> void:
+	if not r.op_plek(): return
+	r.hoor("bladzijde", -8.0)
+	r.toon("boek", [{"schud": 1}])
+	_glans(r.wereld.vlak_van("boek").get_center(), 26.0, 5)
+
 func _het_boek_glinstert() -> void:
 	if not r.op_plek(): return
 	r.hoor("pen_krast", -8.0)
@@ -488,8 +503,8 @@ func _leeuw() -> void:
 	r.houding("leeuw", "ik")
 	await r.groet("leeuw", "anaa_asad")
 	if r.gestopt: return
-	r.houding("leeuw", "bladert")
 	r.zoom("")
+	if not await _jij_slaat_om(): return
 	await Zaaldingen.bladzijde(r, "leeg")
 	if not await r.boek_open("asad", {"leeg": true, "van": "boek"}): return
 	await r.pauze(0.4)
@@ -601,7 +616,7 @@ func _briefje() -> void:
 	r.houding("leeuw", "bladert")
 	await r.zeg("leeuw_nog_maar_een")
 	await Zaaldingen.bladzijde(r, "open")
-	if not await r.boek_open("daw'", {"standen": ["dof", "goud", "dof"], "van": "boek"}): return
+	if not await r.boek_open("daw", {"standen": ["dof", "goud", "dof"], "van": "boek"}): return
 	r.beeld("meeuw", "")                                     # ze is weer weg: straks zie je door het raam de toren, en daar zou ze net voor zitten
 	await r.zeg("er_gloeit_iets")
 	if await r.tik("tas:briefje", ["hint_op_je_tas", "hint_daar_gloeit_iets"], "er_gloeit_iets") == "": return

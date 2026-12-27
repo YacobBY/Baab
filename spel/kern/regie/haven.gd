@@ -31,6 +31,7 @@ func zet_bootje(letter: String, lading: String, nr: int, doek := true) -> Bootje
 	b.wakker = not ligt.is_empty() or Staat.is_thuis(letter)
 	var p: Array = r.punten["boot"]["wacht"][nr] if ligt.is_empty() else r.punten["boot"]["lig"][int(ligt["nr"])]
 	b.position = Vector2(p[0], p[1])
+	if p.size() > 2: b.maat = float(p[2])                    # het ene wacht dichtbij, het andere heel ver weg
 	b.z_index = 2 + nr if ligt.is_empty() else r.wereld.laag(b.position) - 1
 	_blik_op_zee()
 	r.wereld.toneel().add_child(b)

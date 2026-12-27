@@ -18,6 +18,7 @@ const KLEUR := {
 	"ruit": {"vlak": Color("dbe6ea"), "rand": Color("f1eadb"), "nerf": Color("dbe6ea"), "naad": Color("dbe6ea"), "regel": Color("dbe6ea"), "bodem": Color("b9cdd3"), "schaduw": Color("8a9a8c"), "lip": Color("f6fbfb")},
 	"bordje": {"vlak": Color("a98455"), "rand": Color("6f9c57"), "nerf": Color("9c784b"), "naad": Color("87653d"), "regel": Color("cdab76"), "bodem": Color("6c4f2e"), "schaduw": Color("523a21"), "lip": Color("ccaa74")},
 	"papier": {"vlak": Color("f4e8cc"), "rand": Color("d98f52"), "nerf": Color("e9d9b6"), "naad": Color("ecdcb9"), "regel": Color("a7b9cf"), "bodem": Color("dcc79c"), "schaduw": Color("b99d70"), "lip": Color("fffaf0")},
+	"deeg": {"vlak": Color("f3e0bb"), "rand": Color("d9a066"), "nerf": Color("ecd6ab"), "naad": Color("e6cda0"), "regel": Color("d6b684"), "bodem": Color("cfa873"), "schaduw": Color("a97f4c"), "lip": Color("fffaf0")},
 	"kaal": {"vlak": Color("a8713f"), "rand": Color("8a5a35"), "nerf": Color("9b663a"), "naad": Color("83532e"), "regel": Color("c18c59"), "bodem": Color("8a5a33"), "schaduw": Color("744826"), "lip": Color("c4915c")},
 }
 

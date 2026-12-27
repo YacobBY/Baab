@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// De pakketten die na het begin komen (gereedschap/spel/splits.py): straks.pck met hoofdstukje 2 en verder, en dan een per verhaal: verhaal2.pck, verhaal3.pck. Ligt er een al op het toestel, dan krijgt het spel het
+// De pakketten die na het begin komen (gereedschap/spel/splits.py): straks.pck met hoofdstukje 2 en verder, en dan een per verhaal: verhaal2.pck tot en met verhaal7.pck. Ligt er een al op het toestel, dan krijgt het spel het
 // meteen. Anders haalt dit ze na elkaar op zodra het beginscherm er staat: het eerste bezoek hoeft er niet op te wachten. Ze gaan in dezelfde kas als de rest, voor spelen zonder
 // internet; een nieuwe uitgave haalt sw.js zelf helemaal op. Het spel opent ze (kern/straks.gd).
 //   straks(motor)               een keer, als de motor loopt
 // Van het spel:   straks { nodig }         er wacht een kind op: haal het nu, en zeg hoe ver het is. false = het wacht niet meer
 //                 wacht { ja }             hang het wachtvel met het spelletje ervoor, of haal het weg. Het antwoord is hetzelfde bericht terug
 // Naar het spel:  straks { deel: 0.4 }     zoveel is er binnen      straks { pad, nr }   het ligt klaar      straks { mis }   het lukte net niet; straks probeert de pagina het weer
-// Achter het vraagteken: straks=nee: er komt er nooit een. Zo ziet de proefspeler of hoofdstukje 1 echt zonder kan. En verhaal2=nee: alleen het eerste komt; verhaal3=nee: alleen de eerste twee.
+// Achter het vraagteken: straks=nee: er komt er nooit een. Zo ziet de proefspeler of hoofdstukje 1 echt zonder kan. En verhaal2=nee: alleen het eerste komt; verhaal3=nee: alleen de eerste twee; verhaal4=nee: alleen de eerste drie; verhaal5=nee: alleen de eerste vier; verhaal6=nee: alleen de eerste vijf; verhaal7=nee: alleen de eerste zes.
 import { doe } from './brug.js';
 import { STRAKS } from './bestanden.js';       // [{ naam, merk, bytes }, ...], in de volgorde waarin ze komen; leeg: dan zit alles in index.pck (gereedschap/spel/pagina.sh)
 
 const KAS = 'baab-bestanden', STIL_MS = 20000;                               // komt er zo lang niets binnen, dan begint het opnieuw
 const schil = window.baabSchil, { meld, staat } = window.BaabBrug, wil = new URLSearchParams(location.search);
-const PAKKETTEN = wil.get('straks') === 'nee' ? [] : STRAKS.slice(0, wil.get('verhaal2') === 'nee' ? 1 : wil.get('verhaal3') === 'nee' ? 2 : undefined), nooit = PAKKETTEN.length < STRAKS.length;
+const PAKKETTEN = wil.get('straks') === 'nee' ? [] : STRAKS.slice(0, [2, 3, 4, 5].find((v) => wil.get(`verhaal${v}`) === 'nee') - 1 || undefined), nooit = PAKKETTEN.length < STRAKS.length;
 let komt = PAKKETTEN.length;                                                 // zoveel pakketten zijn er nog onderweg
 const na = (ms) => new Promise((ok) => setTimeout(ok, ms));
 let wachtEr = false, vraag, gevraagd;

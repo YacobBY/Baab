@@ -9,7 +9,10 @@ const RAND := Color("ffd98a")
 const LAAG := 158.0                    ## eenheden: zo hoog is het. Lager, en de tekens boven en onder de letters vallen dicht
 const LETTER := 36.0                   ## en zoveel breedte krijgt elke letter
 
-static func maat(letters: int, breed: float) -> Vector2: return Vector2(minf(breed, 56.0 + LETTER * maxi(3, letters)), LAAG).round()
+const DIK_ERBIJ := 12.0                ## een dik hokje is breder: anders steekt dat van Zafir uit het bordje
+
+static func maat(letters: int, breed: float, dik := false) -> Vector2: return Vector2(minf(breed, 56.0 + LETTER * maxi(3, letters) + (DIK_ERBIJ if dik else 0.0)), LAAG).round()
+static func voor(woord_: Dictionary, breed: float) -> Vector2: return maat(woord_["letters"].size(), breed, woord_["hokjes"].any(func(h: Dictionary) -> bool: return h["dik"]))
 
 func _teken_hout() -> void:
 	var n := (_lagen["hout"] as Node2D).get_canvas_item()

@@ -8,6 +8,7 @@ extends Node
 ##   Geluid.lus("vuurtje")            iets dat blijft klinken, over de laag van de plek heen, tot lus("") of tot het verhaal stopt. Ook een laag uit geluid/sfeer/
 ##   Geluid.stem("nl/stip")           de opname stem/nl/stip.ogg; true = die is er. Er klinkt er hoogstens een, en al het andere zakt dan. stem("") = zwijg()
 ##                                    stem("ar/klank_baa", -8.0) = zacht: een letter die voorzegt, of een ding dat fluistert
+##   Geluid.galmt = "ar/naam_saad"    en dan stem("ar/naam_saad"): lager, en met een galm
 ##   Geluid.demp(true)                het oor luistert: alles is in ZAKT s stil. demp(false): de zee komt terug, wat nog naklonk niet (zo stopt ook de film)
 ##
 ## Na elke stem() komt precies een keer stem_klaar met die id: als hij uit is, als hij afgebroken wordt, en ook als de opname er niet is, na ongeveer zo lang
@@ -171,6 +172,7 @@ func _stap(dt: float) -> void:
 	_later = []
 	for id in nu: _klaar(id)
 	if _id != "" and _klok >= _eind + (MARGE if _klinkt else 0.0): _stem_af()
+	if not _galm_straks.is_empty(): _galm_stap(dt)
 	if _oud.playing:
 		_oud.volume_linear = move_toward(_oud.volume_linear, 0.0, dt / BREEKT)
 		if _oud.volume_linear <= 0.0: _oud.stop()
@@ -278,11 +280,35 @@ func _mist(naam: String) -> void:
 
 # ------------------------------------------------------------------ stemmen
 
+var laatste_klank := ""                ## het laatste Arabisch dat het spel zei: dat zegt de berg na (kern/regie/echo.gd). Nooit iets van het kind
+var galmt := ""                       ## deze stem komt straks lager, en met een galm: zo praat het trapgat van de toren terug (kern/regie/trapgat.gd). Geldt een keer
+const GALM_LAAG := 0.84                ## drie halve tonen lager
+const GALM := [[0.17, -8.0], [0.36, -13.0], [0.58, -18.0], [0.85, -24.0]]      ## s erna, en hoeveel zachter
+var _galm_vast := AudioStreamOggVorbis.new()
+var _galm_spelers: Array[AudioStreamPlayer] = []
+var _galm_straks: Array = []           ## [over hoeveel s, welke speler, db]
+func _galm(pad: String, db: float) -> void:
+	if _galm_spelers.is_empty(): for i in GALM.size(): _galm_spelers.append(_speler("Master"))
+	for p in _galm_spelers: p.stop()
+	Band.vul(_galm_vast, pad)
+	_galm_straks.clear()
+	for i in GALM.size():
+		_galm_spelers[i].stream = _galm_vast
+		_galm_spelers[i].pitch_scale = GALM_LAAG
+		_galm_straks.append([GALM[i][0], i, db + GALM[i][1]])
+func _galm_stap(dt: float) -> void:
+	for q: Array in _galm_straks: q[0] -= dt
+	for q: Array in _galm_straks: if q[0] <= 0.0 and not _gedempt:
+		_galm_spelers[q[1]].volume_db = q[2]
+		_galm_spelers[q[1]].play()
+	_galm_straks = _galm_straks.filter(func(q: Array) -> bool: return q[0] > 0.0)
+
 func stem(id: String, db := 0.0) -> bool:
 	if id == "":
 		zwijg()
 		return false
 	if _gedempt: demp(false)                          # een stem gaat voor: het oor merkt dat het spel praat, en gaat zolang dicht
+	if id.begins_with("ar/"): laatste_klank = id.trim_prefix("ar/")
 	var was := _id
 	var pad := stemmap + id + ".ogg"
 	var is_er := ResourceLoader.exists(pad)
@@ -290,13 +316,17 @@ func stem(id: String, db := 0.0) -> bool:
 	_laat_los()
 	_id = id
 	_eind = _klok
+	var galm := galmt == id
+	galmt = ""
+	_stem.pitch_scale = GALM_LAAG if galm else 1.0
 	if is_er and not rust:
 		_klinkt = true
 		Band.vul(_stem.stream, pad)
 		_stem.volume_db = db
 		begint.emit("stem/" + id, db)
 		_stem.play()
-		_eind += _stem.stream.get_length()
+		_eind += _stem.stream.get_length() / _stem.pitch_scale
+		if galm: _galm(pad, db)
 	elif not rust: _eind += _ongeveer(id)
 	if was != "": _klaar(was)
 	return is_er
@@ -310,6 +340,7 @@ func praat() -> bool: return _id != ""
 func stop_geluidjes() -> void:
 	for p in _spelers: if p.playing and not p in _sterft: _sterft.append(p)
 	_straks = []
+	_galm_straks.clear()
 	_lus_wil = ""
 
 func zwijg() -> void:
