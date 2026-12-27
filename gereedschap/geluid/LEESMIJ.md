@@ -19,7 +19,28 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 | `boek.py` | verhaal 3, het grote boek en je boekje: een bladzijde die omslaat, en een schrift dat open en dicht klapt |
 | `trap.py` | verhaal 3, bij de grote trap: het luikje, boeken die achter de deur omvallen, de wijzer die piept, een lantaarn per tree, de deur, en de leeuw die snurkt (van dichtbij en van ver). Met zijn eigen laag: `trap`, de stad ver weg |
 | `leeszaal.py` | verhaal 3, in de leeszaal: het elastiek en het dikke boek, boeken die omvallen, vier lampen, het gordijn, het bord dat draait, de koektrommel, de pen, de sok; en de laag `leeszaal` |
+| `strandpoort.py` | verhaal 4: de tonen van Sjien, Zaaj, Thaa en Haa; en bij de strandpoort de pan met druppels (`pan_sj`: het sissen wordt lager en ronder), water dat kookt, drie parasols die openklappen, en een zucht uit het hutje. De laag is `zee`, van de kade |
+| `rots.py` | verhaal 7, de rots onder de toren: een deur die na jaren opengaat, nat zeewier, een walvis die blaast, een boot die op het zand vastloopt, een touw over een wieltje; en de laag `rots` (mist: bijna niets) |
+| `steiger.py` | verhaal 6, de steiger: een snavel die klappert (dichtbij, kort, en ver weg), een bonk tegen een mast, een boot die het water in glijdt, een mand, een hondje, een kist die rommelt, een slot en een sleutel, touw en krijt; en de laag `steiger` |
+| `knikker.py` | verhaal 4: de knikkerbaan |
+| `bakkerij.py` `kadenacht5.py` | verhaal 5: het vuur in de oven (ook de laag van de plek), het deurtje, de schep, de kist, een slurf die blaast, een kurk, en Taa die snurkt; en op de kade de lantaarntjes, het goud over de daken, elk bord zijn toon, een klein gouden belletje, en iets dat tegen een deur klotst |
+| `luiden.py` | verhaal 5: de bel, kort en lang en van ver, het touw en de duiven |
+| `strooien.py` | verhaal 5: bolletjes, deeg, de oven, de grappige broodjes, de slapende Taa, en de kleine stukken met borden |
+| `zeepoort.py` `kadenacht6.py` | verhaal 6: een warme zucht op koper, een lap, de haak die losspringt, een golf onder de poort, een kar die kraakt, zeven bijen (en de laag van de plek); en in de avond en de nacht de pijp van de fontein, de kettingen van de plank, en twee bootjes die klepperen en gorgelen |
+| `beerhut.py` `winkeltje.py` `strand.py` | verhaal 4: drie uilen die roepen, een lik aan een ijsje, en de beer die snurkt met zijn tong tussen zijn tanden; Zayn die zoemt; en wie er puft in de hut, en de deurtjes van de kleedhokjes |
+| `bakker.py` | verhaal 5: de tonen van Chaa, Djiem, Dhaal en Faa; en voor de bakker een deur en een hap die kraken als een korst, een ring rook, meel dat stuift, het bord aan de haak, de bakker die snurkt met een ch erin, en de laag `bakker`: het plein in de nacht, met de oven achter het luik |
+| `brug.py` | verhaal 5, bij de brug en op de berg: kettingen, de brug die zakt en neerkomt, een mand die kraakt, zand dat schuift, wind om de top, en de bel die in de wind maar half klinkt |
+| `goudsmid.py` | verhaal 5, bij de goudsmid: goud dat glimt, een lepel en een bal die rollen, drie belletjes, een bril die piept, twee planken die klikken, zand dat omhoog komt; en de laag `goudsmid`, een stille winkel met een klok |
+| `zee.py` | verhaal 6, op zee: water tegen de boot, een touw dat strak trekt, een zeil dat bol staat, wind die wolken brengt en weghaalt, iets heel groots dat ademt, de walvis en Stip die gorgelen, en schapen. Met twee lagen: `open_zee` en `zee_wolken` |
+| `keel.py` | verhaal 6: de tonen van de diepe Haa, Qaaf, Ajn en Ghajn |
+| `dik.py` | verhaal 7: de tonen van Saad, de dikke Taa, Zaa en Daad, en van Jaa zonder lichtjes |
+| `zeespel.py` | verhaal 6: de spelletjes. De sleep (een bel die knapt, een letter die aanhaakt, de golf, de walvis die blaast en alles opgooit, en de laag `vaart`), de schelpen (kier, klik, de slappe lach, een parel, de drie grapjes) en de laag `straal` van de fontein |
+| `trapgat.py` `lampdeur.py` | verhaal 7: in de toren. De lagen `trapgat` (hol en stil), `trapgat_regen` en `lampdeur` (de stilste); *tik* op het glas en *tok* op de trommel, een raam dat klappert en dichtslaat, een golf, warme lucht door een luikje, een slak die kijkt; en boven een hommel op de trap, een streep die oplicht, krijt dat van de muur valt, en een koperen deur |
+| `torenspel.py` | verhaal 7: de spelletjes. Het lampje (een ruitje verder, dicht, open en donker, de vlam, en het feest aan het eind), druppels vangen (`druppel_glas` op a5 en `druppel_trommel` een octaaf lager; het spel schuift ze naar de toon van elke letter), het trapgat, en de twee snuiten |
+| `wachterskamer.py` | verhaal 7, in de kamer van de wachter: de trommel, een touw over een katrol, een hommel (dichtbij, en als reuzenschaduw), het rolgordijn, de brillendoos en de bril, een schelp die wiebelt, snoep, en lichtjes die gapen; en de laag `wachterskamer` |
+| `lamp.py` | verhaal 7: de lamp boven in de toren. Twee lagen (`lamp`, de grootste stilte van het spel, en `lamp_draait`, precies een rondje lang), olie, een vlammetje, het wiel dat loskomt en ratelt, het glas dat de vlam groot maakt (`lamp_gaat_aan`), de leuning, en de bootjes van de dikke Taa en Zaa |
 | `sfeer.py` | de lagen die rondlopen: `zee` (de kade), `plein`, `binnen` (de werkplaats), `dak`, `nacht` (als het donker is), `heuvel` (ook bij het tuinhuis) en `tuin`. En `vuurtje`: dat is geen plek, maar klinkt over een laag heen (`Geluid.lus`) |
+| `kadenacht7.py` | verhaal 7, de laatste nacht: papieren slingers, de leeuw die door het raam komt, de lamp die langs het raam glijdt, een plankje dat oplicht, en de laag `feest`: het hele liedje van de stad met een trommel, in tellen van 0,46 s (net als `TEL` in `schaduwdans.gd`) |
 
 **Een geluid erbij:** een recept in `stad.py`, `huis.py` of `tuin.py`, `maak.py <naam>`, `keur.py`. Meer hoeft niet; `lijst.json` volgt vanzelf. Een geluid dat er niet is blijft in het spel stil.
 **Luisteren** doe je op het vel dat `keur.py` maakt: elk geluid los, en bovenaan knoppen voor de toeter en het roepbord met de stem erbij, en elke laag zo zacht als in het spel.
@@ -34,6 +55,22 @@ gewone ladder (g a b d e), dus een letter past ook over een lichtje of het akkoo
 De letters van verhaal 2: Taa a5, Jaa b5, Waaw a4, Daal g4. In die volgorde, weer lang, kort, kort, lang, zijn ze het tweede stukje van het liedje. Het eerste klimt en blijft open, dit komt thuis op de g. Zo is
 *daar* (huis: daal alif raa) g b g, het akkoord van thuis, en klinkt *toet* (taa waaw taa) als een hoorn: hoog, laag, hoog. Elke letter doet er iets bij dat bij hem past: bij Taa tikken twee glazen, Waaw zingt
 *oe*, Daal komt in twee treden omlaag, en Jaa wipt op en neer als een jojo.
+
+De letters van verhaal 4: Sjien g6, Zaaj b3, Thaa a3, Haa g3. In die volgorde (zo liggen hun bootjes op zee) zijn ze het vierde stukje: het derde bleef hangen op de d, en dit komt weer thuis op de g. Bij
+Sjien vallen er druppels en klinkt een zachte *sj*, bij Zaaj zoemt een bij, langs Thaa waait lucht, en Haa puft twee keer. Alleen nagemeten; er heeft nog niemand naar geluisterd.
+
+De letters van verhaal 5: Chaa c5, Djiem c6, Dhaal fis5, Faa fis4. De zestien plekken van de ladder g a b d e zijn op; de c en de fis zijn de twee noten die het liedje nog niet had. In die volgorde (zo liggen
+hun bootjes op zee) zijn ze het vijfde stukje, en dat blijft hangen op de fis, vlak onder de g: verhaal 6 mag het thuisbrengen. Chaa snurkt, Djiem is een bel die twee keer zwaait, Dhaal zoemt, en Faa blaast.
+Alleen nagemeten; er heeft nog niemand naar geluisterd.
+
+De letters van verhaal 6: Qaaf c4, Ajn fis3, Ghajn e3, de diepe Haa d3. Achter in de keel is het laag, dus dit is de kelder van de ladder; er klinkt een octaaf mee, anders hoor je ze op een telefoon niet.
+In die volgorde (zo liggen hun bootjes op zee) zijn ze het zesde stukje, en dat loopt trap af naar de d: van daar is het een stap naar de g, en die mag verhaal 7 zetten. Qaaf klept, Ajn knijpt even, Ghajn
+gorgelt, en de diepe Haa zucht warm. Alleen nagemeten; er heeft nog niemand naar geluisterd.
+
+De letters van verhaal 7: Saad c3, de dikke Taa b2, Zaa a2, Daad g2. Dik is laag, en dit is het slot: na de d van de diepe Haa gaat het stap voor stap de trap af, c b a g, en bij Daad is het thuis. Zonder deze
+vier blijft het liedje van het lampje op de d hangen, en dat moet je horen. Boven Daad klinkt een belletje op de g van Raa: zijn lichtje. Zo laag geeft een telefoon niets, dus het octaaf klinkt hard mee. Saad
+schuift, de dikke Taa trommelt, en Zaa zoemt. Jaa zonder lichtjes is geen letter van de 28 en krijgt geen trede: hij klinkt als Jaa, een octaaf lager. Alleen nagemeten; het hele liedje, langzaam, vlug en
+achteruit, ligt klaar om naar te luisteren.
 
 ## De toeter en het roepbord
 

@@ -22,6 +22,7 @@ RUST = (0.08, 0.3, 0.65)        # s: zo lang is het stil voor en na een Arabisch
 EERST = 1.5                     # dB: en de eerste tiende tel van een Arabische opname zoveel: daar zit de letter waar het om gaat
 ADEM = 0.2                      # s: zo lang is het minstens stil tussen twee zinnen, en tussen de naam van een letter en zijn klank
 PIEK = 0.95                     # daarboven komt een luidspreker niet meer mee
+ANDERS = {('lamp', 'sfeer/lamp_draait'), ('kade', 'sfeer/feest'), ('goudsmid', 'sfeer/zee'), ('plein', 'sfeer/straal'), ('trapgat', 'sfeer/trapgat_regen')}      # in het trapgat regent het tot het raam dicht is (32); de klok van de goudsmid staat stil zolang het kind naar Dhaal luistert (hoofdstukje 23), en in 30 ruist de fontein; in 35 draait de lamp, en is het feest
 SAMEN = ('toeter_', 'roepbord_dreun')      # die klinken met opzet tegelijk met een stem (docs/BOUW.md, "De toeter")
 
 db = lambda v: 20 * np.log10(np.maximum(v, 1e-7))
@@ -108,7 +109,7 @@ def keur(map_, verloop=False):
     # ---- hoort de laag bij de plek? 's Nachts klinkt die overal hetzelfde
     for g in b.geluiden:
         w = [b.waar(g['van'] + dt) for dt in (1.0, 2.0)]; hoort = geluid_van(w[0]['plek'])
-        if g['naam'].startswith('sfeer/') and g['naam'] not in ('sfeer/nacht', 'sfeer/vuurtje') and hoort and w[0]['scherm'] == 'wereld' and w[0]['plek'] == w[1]['plek'] and g['af'] - g['van'] > 2 and g['naam'] not in ('sfeer/' + hoort, 'sfeer/' + hoort + '_open'):      # de markt klinkt anders als hij open is
+        if g['naam'].startswith('sfeer/') and g['naam'] not in ('sfeer/nacht', 'sfeer/vuurtje', 'sfeer/vaart', 'sfeer/zee_wolken') and hoort and w[0]['scherm'] == 'wereld' and w[0]['plek'] == w[1]['plek'] and g['af'] - g['van'] > 2 and g['naam'] not in ('sfeer/' + hoort, 'sfeer/' + hoort + '_open') and (w[0]['plek'], g['naam']) not in ANDERS:      # de markt klinkt anders als hij open is, en de zee in de wolken ook
             mis.append("%.1f s: op '%s' klinkt %s, en niet %s" % (g['van'], w[0]['plek'], g['naam'], hoort))
     # ---- de rust rond een Arabisch woord, en tussen twee zinnen
     in_, tussen, buren = [], [], naast(zinnen)

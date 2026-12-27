@@ -47,7 +47,8 @@ try:
         if len(keer) < 3: raise RuntimeError("CUDA failed with error out of memory")
         return "klaar"
     uit, sys.stdout = sys.stdout, stil; klaar = maak.geduld(vol, "x"); sys.stdout = uit; gelijk([klaar, keer], ["klaar", ["x"] * 3], "zit de kaart vol, dan wacht hij, en doet hij dezelfde poging nog eens")
-    gelijk([w for w in sorted({z["wie"] for z in Z.values()}) if not os.path.exists(f"{HIER}/ankers/{WIE[wiens(w)]['gekozen']}.flac")], [], "ieder die praat heeft een gekozen stem, met een voorbeeld in ankers/")
+    gebouwd = lambda z: os.path.exists(f"{WORTEL}/spel/verhaal/hoofdstuk{z.get('vanaf', 1)}.gd")      # een nieuw dier mag nog op zijn stem wachten, zolang zijn hoofdstukje er niet is
+    gelijk([w for w in sorted({z["wie"] for z in Z.values() if gebouwd(z)}) if not os.path.exists(f"{HIER}/ankers/{WIE[wiens(w)]['gekozen']}.flac")], [], "ieder die praat heeft een gekozen stem, met een voorbeeld in ankers/")
     gelijk([R["yara_onze_koffer"]["stem"], R["yara_onze_koffer"]["wie"]], [R["noera_bij_oma"]["stem"], "yara"], "Noera en Yara praten met dezelfde stem")
     gelijk([Zin("Dan komt {Alif}. Schrijf jij hem?").nl, Zin("{Baa} is thuis.").draag(0)], [["Dan komt", "Schrijf jij hem?"], "Baa... is thuis."], "een zin met een gat")
     gelijk([Zin("{Man anta|woord_man_anta}? Wie ben jij?").nl, [n for _, n in Zin("{Man anta|woord_man_anta}? Wie ben jij?").woorden()]], [["Wie ben jij?"], [-1, -1, 0, 0, 0]], "twee Arabische woorden in een gat zijn een geheel: daar hoeft het tussen niet stil te zijn")

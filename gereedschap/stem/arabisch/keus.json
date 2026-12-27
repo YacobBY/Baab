@@ -186,11 +186,11 @@
  },
  "naam_daad": {
   "einde": "eigen",
-  "maker": "elevenlabs",
-  "stem": "Proef muis",
-  "zin": "ضَادْ!",
-  "reeks": "rest2",
-  "poging": "00"
+  "maker": "drama3",
+  "zin": "ضَادْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c1/Mg-005",
+  "zaad": 5083
  },
  "naam_daal": {
   "einde": "eigen",
@@ -233,22 +233,21 @@
   "poging": "00"
  },
  "naam_haa": {
-  "einde": "hamza",
-  "sluit": [0.441, 0.472],
-  "trager": 1.6,
-  "stil": 0.07,
-  "tik": -6,
-  "kamer": 23,
-  "zin": "هَاا أَنْ، هَاا أَنْ!",
-  "zaad": 1025
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نُونْ. هَاءْ. وَاوْ.",
+  "voorbeeld": "stip-E",
+  "poging": "r1/Er-010",
+  "zaad": 10086,
+  "uit": "het rijtje, het midden"
  },
  "naam_haa_dik": {
   "einde": "eigen",
-  "maker": "elevenlabs",
-  "stem": "Proef muis",
+  "maker": "drama3",
   "zin": "حَاءْ.",
-  "reeks": "namen20b",
-  "poging": "01"
+  "voorbeeld": "stip-M",
+  "poging": "c1/Mg-004",
+  "zaad": 4083
  },
  "naam_jaa": {
   "einde": "eigen",
@@ -347,15 +346,14 @@
   "poging": "00"
  },
  "naam_thaa": {
-  "einde": "hamza",
-  "sluit": [0.378, 0.409],
-  "trager": 1.9,
-  "stil": 0.075,
-  "tik": -12,
-  "leef": {},
-  "kamer": 23,
-  "zin": "هَذَا ثَااءَنْ.",
-  "zaad": 5200
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ثَاءْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r1/Ep-001",
+  "zaad": 1084,
+  "aanloop": [0.21, 6]
  },
  "naam_waaw": {
   "einde": "eigen",
@@ -365,7 +363,7 @@
   "reeks": "namen8",
   "poging": "00"
  },
- "naam_zaa_dik": {
+ "naam_dhaa_dik": {
   "einde": "eigen",
   "maker": "elevenlabs",
   "stem": "Proef muis",
@@ -1769,5 +1767,2159 @@
   "zin": "مُنِيرْ.",
   "reeks": "w2",
   "poging": "00"
+ },
+ "stuk_sja": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r1/Ep-005",
+  "zaad": 5084
+ },
+ "stuk_sjaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Ms-004",
+  "zaad": 4095
+ },
+ "woord_sjaaj": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شَاايْ!",
+  "regie": "[excited] [slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "s1/Me-010",
+  "zaad": 10081
+ },
+ "woord_sjams": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شَمْسْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r1/Eu-016",
+  "zaad": 16089
+ },
+ "klank_sjien": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "رَشّْ.",
+  "voorbeeld": "stip-E",
+  "poging": "r1/Ep-004",
+  "zaad": 4084,
+  "van": 0.3,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "rasj, het eind"
+ },
+ "groet_sabaahoe_n_noer_nabil": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَبَاحُ النُّورْ!",
+  "voorbeeld": "nabil-M",
+  "poging": "r1/Mu-011",
+  "zaad": 11000
+ },
+ "groet_sabaahoe_l_chajr_baba": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَبَاحُ الْخَيْرْ!",
+  "voorbeeld": "baba-M",
+  "poging": "r3/Mu-003",
+  "zaad": 3000
+ },
+ "woord_boem": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "بُومْ.",
+  "voorbeeld": "stip-M",
+  "poging": "r2/Mg-002",
+  "zaad": 2083
+ },
+ "woord_nawm": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَوْمْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-002",
+  "zaad": 2089
+ },
+ "woord_kabier": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَبِيرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-001",
+  "zaad": 1089
+ },
+ "woord_doebb": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "دُبّ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Ep-003",
+  "zaad": 3084
+ },
+ "woord_mawz": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَوْزْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-008",
+  "zaad": 8089
+ },
+ "woord_lawz": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "لَوْزْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-001",
+  "zaad": 1089
+ },
+ "woord_karaz": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَرَزْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-008",
+  "zaad": 8089
+ },
+ "woord_zajtoen": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "زَيْتُونْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-005",
+  "zaad": 5089
+ },
+ "woord_soekkar": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "سُكَّرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-007",
+  "zaad": 7089
+ },
+ "woord_doekkaan": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "دُكَّانْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-002",
+  "zaad": 2089
+ },
+ "woord_zajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "زَيْنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Ep-001",
+  "zaad": 1084
+ },
+ "stuk_za": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "زَ.",
+  "voorbeeld": "stip-M",
+  "poging": "r2/Mg-001",
+  "zaad": 1083
+ },
+ "stuk_bb": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "دُبّ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Ep-003",
+  "zaad": 3084,
+  "van": 0.31,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_doebb"
+ },
+ "stuk_kka": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "سُكَّرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-007",
+  "zaad": 7089,
+  "van": 0.393,
+  "tot": 0.61,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_soekkar"
+ },
+ "stuk_kkaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "دُكَّانْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-002",
+  "zaad": 2089,
+  "van": 0.253,
+  "tot": 0.575,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_doekkaan"
+ },
+ "klank_zaaj": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "زَ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-005",
+  "zaad": 5089,
+  "tot": 0.2,
+  "kamer": 21,
+  "galm": 0.5,
+  "leef": {
+   "rek": [
+    [0.06, 0.15, 2.5]
+   ],
+   "leven": 0.5
+  },
+  "uit": "stuk_za, het begin"
+ },
+ "stuk_rr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هِرّ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-005",
+  "zaad": 5089,
+  "van": 0.338,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_hirr"
+ },
+ "klank_thaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "أَثَاثْ.",
+  "voorbeeld": "stip-M",
+  "poging": "r5/Mg-003",
+  "zaad": 3083,
+  "van": 0.535,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "athaath, het eind"
+ },
+ "woord_thoem": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ثُومْ.",
+  "voorbeeld": "stip-M",
+  "poging": "r1/Mg-001",
+  "zaad": 1083,
+  "aanloop": [0.158, 15],
+  "van": 0.012
+ },
+ "stuk_thoeoe": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ثُوو.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "s2/Ma-001",
+  "zaad": 1077,
+  "aanloop": [0.16, 7]
+ },
+ "stuk_thoe": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "ثُوو.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "s2/Ma-001",
+  "zaad": 1077,
+  "na": 0.205,
+  "lang": 0.06,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "stuk_thoeoe",
+  "aanloop": [0.16, 7]
+ },
+ "stuk_thi": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "ثِيَابْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-004",
+  "zaad": 4089,
+  "na": 0.2,
+  "lang": 0.06,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_thiejaab",
+  "aanloop": [0.168, 11]
+ },
+ "stuk_thie": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَثِيرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-003",
+  "zaad": 3089,
+  "van": 0.15,
+  "tot": 0.6,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_kathier",
+  "aanloop": [0.145, 14]
+ },
+ "woord_kathier": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَثِيرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-002",
+  "zaad": 2089,
+  "aanloop": [0.155, 0.265, 14]
+ },
+ "woord_thiejaab": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ثِيَابْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-004",
+  "zaad": 4089,
+  "aanloop": [0.168, 11],
+  "tot": 0.82
+ },
+ "klank_haa": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "هَ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-001",
+  "zaad": 1089,
+  "na": 0.135,
+  "lang": 0.03,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "woord_hoenaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هُنَاا!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-M",
+  "poging": "s2/Ma-008",
+  "zaad": 8077
+ },
+ "woord_hoewa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هُوَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Ep-003",
+  "zaad": 3084
+ },
+ "woord_hieja": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هِيَ.",
+  "voorbeeld": "stip-M",
+  "poging": "r2/Mg-001",
+  "zaad": 1083
+ },
+ "woord_hirr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هِرّ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-005",
+  "zaad": 5089
+ },
+ "woord_hoewa_hirr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هُوَ هِرّ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Ep-001",
+  "zaad": 1084
+ },
+ "woord_anaa_hoenaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "أَنَاا هُنَاا!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-M",
+  "poging": "s2/Ma-002",
+  "zaad": 2077
+ },
+ "woord_man_hoewa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَنْ هُوَ؟",
+  "regie": "[curious]",
+  "voorbeeld": "stip-E",
+  "poging": "r2/Eu-010",
+  "zaad": 10089
+ },
+ "woord_nahr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَهْرْ.",
+  "voorbeeld": "stip-M",
+  "poging": "r2/Mg-001",
+  "zaad": 1083
+ },
+ "stuk_hi": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هِ.",
+  "voorbeeld": "stip-M",
+  "poging": "r2/Mg-003",
+  "zaad": 3083
+ },
+ "stuk_hoe": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "هُنَا.",
+  "voorbeeld": "stip-M",
+  "poging": "r1/Mg-002",
+  "zaad": 2083,
+  "na": 0.13,
+  "lang": 0.03,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_hoenaa"
+ },
+ "groet_man_hoewa_rana": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَنْ هُوَ؟",
+  "regie": "[curious]",
+  "voorbeeld": "rana-M",
+  "poging": "r7/RMc-009",
+  "zaad": 9064
+ },
+ "groet_man_anta_beer": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَنْ أَنْتَا؟",
+  "voorbeeld": "beer-M",
+  "poging": "b2/BMd-003",
+  "zaad": 3049
+ },
+ "groet_man_anti_beer": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَنْ أَنْتِ؟",
+  "regie": "[curious]",
+  "voorbeeld": "beer-M",
+  "poging": "b1/BMb-008",
+  "zaad": 8047
+ },
+ "groet_sjoekran_beer": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شُكْرَنْ!",
+  "regie": "[calm]",
+  "voorbeeld": "beer-M",
+  "poging": "b1/BMb-008",
+  "zaad": 8047
+ },
+ "groet_marhaban_wasbeer": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَرْحَبَنْ.",
+  "voorbeeld": "wasbeer-M",
+  "poging": "b1/BMa-002",
+  "zaad": 2046
+ },
+ "groet_wa_anta_wasbeer": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "وَأَنْتَا؟",
+  "voorbeeld": "wasbeer-M",
+  "poging": "b2/BMd-009",
+  "zaad": 9049,
+  "klinker": -1,
+  "na": 0,
+  "lang": 0.07,
+  "weg": 0.09,
+  "kamer": 24
+ },
+ "groet_wa_anti_wasbeer": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "وَأَنْتِ؟",
+  "regie": "[curious]",
+  "voorbeeld": "wasbeer-M",
+  "poging": "b1/BMb-014",
+  "zaad": 14047,
+  "klinker": -1,
+  "na": 0,
+  "lang": 0.07,
+  "weg": 0.09,
+  "kamer": 24
+ },
+ "woord_choebz": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "خُبْزْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Ms-003",
+  "zaad": 3095
+ },
+ "woord_chajr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "خَيْرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c3/Eu-001",
+  "zaad": 1089
+ },
+ "woord_djisr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "جِسْرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c3/Eu-004",
+  "zaad": 4089
+ },
+ "woord_djabal": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "جَبَلْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-006",
+  "zaad": 6089
+ },
+ "woord_djaras": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "جَرَسْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-003",
+  "zaad": 3089
+ },
+ "woord_dhahaba": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ذَهَبَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c5/Ml-001",
+  "zaad": 1088
+ },
+ "woord_dhahab": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ذَهَبْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-004",
+  "zaad": 4083
+ },
+ "woord_maadhaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَاذَا!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-006",
+  "zaad": 6089
+ },
+ "woord_fie": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "فِي!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-004",
+  "zaad": 4089
+ },
+ "woord_fiel": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "فِيلْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-003",
+  "zaad": 3083
+ },
+ "woord_chajra": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "خَيْرَةْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-006",
+  "zaad": 6089
+ },
+ "woord_manaara": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَنَارَةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-001",
+  "zaad": 1083
+ },
+ "woord_hadieja": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هَدِيَّةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-001",
+  "zaad": 1083
+ },
+ "woord_hibr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حِبْرْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-003",
+  "zaad": 3083
+ },
+ "woord_haadhaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هٰذَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-004",
+  "zaad": 4083
+ },
+ "woord_ladhiedh": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "لَذِيذْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-005",
+  "zaad": 5089
+ },
+ "woord_findjaan": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "فِنْجَانْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-003",
+  "zaad": 3083
+ },
+ "woord_haadhaa_dhahab": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هٰذَا ذَهَبْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Ms-001",
+  "zaad": 1095
+ },
+ "woord_qalb": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قَلْبْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-005",
+  "zaad": 5083
+ },
+ "woord_kalb": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَلْبْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-003",
+  "zaad": 3083
+ },
+ "woord_nahnoe": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَحْنُ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-002",
+  "zaad": 2083
+ },
+ "woord_nahnoe_hoenaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَحْنُ هُنَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-004",
+  "zaad": 4083
+ },
+ "woord_ghajm": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غَيْمْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-005",
+  "zaad": 5083
+ },
+ "woord_bahr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "بَحْرْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-004",
+  "zaad": 4083
+ },
+ "woord_qaarib": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قَارِبْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-001",
+  "zaad": 1083
+ },
+ "woord_sajf": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَيْفْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-003",
+  "zaad": 3083
+ },
+ "woord_matar": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَطَرْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-003",
+  "zaad": 3083
+ },
+ "woord_tabl": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "طَبْلْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-005",
+  "zaad": 5083
+ },
+ "woord_dajf": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضَيْفْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-003",
+  "zaad": 3083
+ },
+ "woord_dhill": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظِلّ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-003",
+  "zaad": 3083
+ },
+ "woord_daw": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضَوْءْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-003",
+  "zaad": 3083
+ },
+ "woord_ma_a": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَعَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c5/Ml-004",
+  "zaad": 4088,
+  "tot": 0.42,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "naam_marboeta": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "تَاءْ مَرْبُوطَةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-006",
+  "zaad": 6083
+ },
+ "groet_manaara_baba": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَنَارَةْ.",
+  "regie": "[softly]",
+  "voorbeeld": "baba-M",
+  "poging": "c4/Mc-002",
+  "zaad": 2079
+ },
+ "groet_ladhiedh_nabil": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "لَذِيذْ!",
+  "regie": "[excited]",
+  "voorbeeld": "nabil-M",
+  "poging": "c4/Mu-005",
+  "zaad": 5000,
+  "volmond": 1400
+ },
+ "stuk_cha": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "خَ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-001",
+  "zaad": 1083
+ },
+ "stuk_dja": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "جَ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-005",
+  "zaad": 5083
+ },
+ "stuk_dha": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ذَ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-004",
+  "zaad": 4083
+ },
+ "stuk_fa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "فَ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-002",
+  "zaad": 2083
+ },
+ "stuk_ha": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "هَ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "c4/Eu-001",
+  "zaad": 1089,
+  "na": 0.135,
+  "lang": 0.05,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_choe": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "خُبْزْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Ms-003",
+  "zaad": 3095,
+  "na": 0.225,
+  "lang": 0.07,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_dji": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "جِ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-003",
+  "zaad": 3083,
+  "na": 0.232,
+  "lang": 0.06,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_dhi": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "ذِ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-002",
+  "zaad": 2083,
+  "na": 0.23,
+  "lang": 0.06,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_fi": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "فِ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-005",
+  "zaad": 5083,
+  "na": 0.238,
+  "lang": 0.06,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_chaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "خَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-E",
+  "poging": "d1/Es-002",
+  "zaad": 2087
+ },
+ "stuk_djaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "جَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Ms-002",
+  "zaad": 2095
+ },
+ "stuk_dhaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ذَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Ms-006",
+  "zaad": 6095
+ },
+ "stuk_dhie": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ذِي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Ms-004",
+  "zaad": 4095
+ },
+ "stuk_faa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "فَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Ms-001",
+  "zaad": 1095
+ },
+ "stuk_fie": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "فِي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Ms-006",
+  "zaad": 6095
+ },
+ "stuk_haa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Ms-005",
+  "zaad": 5095
+ },
+ "klank_chaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مُخّ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-001",
+  "zaad": 1083,
+  "van": 0.313,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "moechch, het eind"
+ },
+ "klank_faa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "رَفّ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-001",
+  "zaad": 1083,
+  "van": 0.305,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "raff, het eind"
+ },
+ "klank_haa_dik": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "حَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-003",
+  "zaad": 3083,
+  "na": 0.23,
+  "lang": 0.03,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_djiem": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "جَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-002",
+  "zaad": 2083,
+  "na": 0.222,
+  "lang": 0.0,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_qaaf": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "قَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-005",
+  "zaad": 5083,
+  "na": 0.12,
+  "lang": 0.02,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_ajn": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "عَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-003",
+  "zaad": 3083,
+  "na": 0.098,
+  "lang": 0.06,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_saad": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "صَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Ms-005",
+  "zaad": 5095,
+  "na": 0.265,
+  "lang": 0.03,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_taa_dik": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "طَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-001",
+  "zaad": 1083,
+  "na": 0.095,
+  "lang": 0.03,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_dhaa_dik": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "ظَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-004",
+  "zaad": 4083,
+  "na": 0.265,
+  "lang": 0.03,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_daad": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "ضَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-005",
+  "zaad": 5083,
+  "na": 0.218,
+  "lang": 0.03,
+  "weg": 0.05,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "klank_dhaal": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَذَّابْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-001",
+  "zaad": 1083,
+  "van": 0.165,
+  "tot": 0.327,
+  "kamer": 21,
+  "galm": 0.5,
+  "leef": {
+   "rek": [
+    [0.02, 0.117, 2.0]
+   ],
+   "leven": 0.5
+  },
+  "uit": "kaddhaab, het midden"
+ },
+ "klank_ghajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غَا.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-004",
+  "zaad": 4083,
+  "tot": 0.175,
+  "kamer": 21,
+  "galm": 0.5,
+  "leef": {
+   "rek": [
+    [0.05, 0.135, 2.2]
+   ],
+   "leven": 0.5
+  },
+  "uit": "lang_ghajn, het begin"
+ },
+ "stuk_jja": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هَدِيَّةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c4/Mg-001",
+  "zaad": 1083,
+  "van": 0.36,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_hadieja, het eind"
+ },
+ "stuk_zaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "زَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-E",
+  "poging": "d1/Es-001",
+  "zaad": 1087
+ },
+ "bel_ta": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "تَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Mg-008",
+  "zaad": 8083
+ },
+ "bel_taa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "تَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Ms-003",
+  "zaad": 3095
+ },
+ "bel_ka": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Mg-002",
+  "zaad": 2083
+ },
+ "bel_kaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "كَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Ms-003",
+  "zaad": 3095
+ },
+ "bel_wa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "وَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Mg-006",
+  "zaad": 6083
+ },
+ "bel_waa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "وَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-E",
+  "poging": "d1/Es-004",
+  "zaad": 4087
+ },
+ "bel_da": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "دَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d1/Mg-008",
+  "zaad": 8083
+ },
+ "bel_daa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "دَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-E",
+  "poging": "d1/Es-005",
+  "zaad": 5087
+ },
+ "groet_sabaahoe_l_chajr_bakker": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَبَاحُ الْخَيْرْ.",
+  "voorbeeld": "bakker-M",
+  "poging": "g5/DMa-002",
+  "zaad": 2048
+ },
+ "groet_marhaban_bakker": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَرْحَبَنْ.",
+  "voorbeeld": "bakker-M",
+  "poging": "g5/DMa-001",
+  "zaad": 1048
+ },
+ "groet_ajna_anaa_goudsmid": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "أَيْنَ أَنَا؟",
+  "voorbeeld": "goudsmid-M",
+  "poging": "g5/DMa-001",
+  "zaad": 1048
+ },
+ "groet_maadhaa_goudsmid": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَاذَا؟!",
+  "regie": "[excited]",
+  "voorbeeld": "goudsmid-M",
+  "poging": "g5/DMb-003",
+  "zaad": 3049
+ },
+ "groet_sjoekran_goudsmid": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شُكْرَنْ!",
+  "regie": "[excited]",
+  "voorbeeld": "goudsmid-M",
+  "poging": "g5/DMb-001",
+  "zaad": 1049
+ },
+ "woord_nachl": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَخْلْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-003",
+  "zaad": 3083
+ },
+ "woord_nahl": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَحْلْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-007",
+  "zaad": 7083
+ },
+ "woord_laqlaq": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "لَقْلَقْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d2/Eu-006",
+  "zaad": 6089
+ },
+ "woord_qamar": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قَمَرْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-002",
+  "zaad": 2083
+ },
+ "woord_habl": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حَبْلْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-007",
+  "zaad": 7083
+ },
+ "woord_ghanam": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غَنَمْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-002",
+  "zaad": 2083
+ },
+ "woord_oessj": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عُشّ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-001",
+  "zaad": 1083
+ },
+ "woord_sjoekran": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شُكْرَنْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d2/Eu-004",
+  "zaad": 4089
+ },
+ "woord_marhaban": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَرْحَبَنْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d2/Eu-006",
+  "zaad": 6089
+ },
+ "woord_miftaah": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مِفْتَاحْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d2/Eu-001",
+  "zaad": 1089
+ },
+ "woord_hoet": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حُووتْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Ms-006",
+  "zaad": 6095
+ },
+ "woord_samaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "سَمَاءْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d2/Eu-002",
+  "zaad": 2089
+ },
+ "woord_maa_hamza": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَاءْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d2/Eu-006",
+  "zaad": 6089
+ },
+ "woord_fataha": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "فَتَحَا.",
+  "voorbeeld": "stip-E",
+  "poging": "d2/El-004",
+  "zaad": 4080
+ },
+ "woord_ajn_oog": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عَيْنْ.",
+  "voorbeeld": "stip-M",
+  "poging": "c1/Mg-006",
+  "zaad": 6083
+ },
+ "woord_djaa_a": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "جَاءَا.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Ml-002",
+  "zaad": 2088
+ },
+ "stuk_ran": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "رَنْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-003",
+  "zaad": 3083
+ },
+ "stuk_an": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "أَنْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-003",
+  "zaad": 3083
+ },
+ "stuk_ban": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "بَنْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-001",
+  "zaad": 1083
+ },
+ "stuk_qa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-004",
+  "zaad": 4083
+ },
+ "stuk_qaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Ms-008",
+  "zaad": 8095
+ },
+ "stuk_ha_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-002",
+  "zaad": 2083
+ },
+ "stuk_hoeoe_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حُوو.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Ms-006",
+  "zaad": 6095
+ },
+ "stuk_gha": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-008",
+  "zaad": 8083
+ },
+ "stuk_a_hamza": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "أَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-007",
+  "zaad": 7083
+ },
+ "stuk_sjoe": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "شُ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-001",
+  "zaad": 1083,
+  "na": 0.295,
+  "lang": 0.06,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_hoe_dik": {
+  "einde": "kort",
+  "maker": "drama3",
+  "zin": "حُ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-002",
+  "zaad": 2083,
+  "na": 0.248,
+  "lang": 0.06,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_a_ajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عَدْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d5/Mk-003",
+  "zaad": 3087,
+  "tot": 0.335,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "het woord 'ad, het begin"
+ },
+ "stuk_oe_ajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عُدْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d5/Mk-001",
+  "zaad": 1087,
+  "tot": 0.295,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "het woord 'oed, het begin"
+ },
+ "klank_hamza": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَاءْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d2/Eu-006",
+  "zaad": 6089,
+  "van": 0.415,
+  "uit": "woord_maa_hamza, het eind"
+ },
+ "stuk_ssj": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عُشّ.",
+  "voorbeeld": "stip-M",
+  "poging": "d2/Mg-001",
+  "zaad": 1083,
+  "van": 0.288,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_oessj, het eind"
+ },
+ "stuk_qie": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قِيي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-002",
+  "zaad": 2095
+ },
+ "stuk_ghaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-007",
+  "zaad": 7095
+ },
+ "stuk_ghie": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غِيي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-005",
+  "zaad": 5095
+ },
+ "stuk_ghoeoe": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غُوو.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-007",
+  "zaad": 7095
+ },
+ "stuk_haa_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-005",
+  "zaad": 5095
+ },
+ "stuk_hie_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حِيي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-004",
+  "zaad": 4095
+ },
+ "stuk_aa_ajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-004",
+  "zaad": 4095
+ },
+ "stuk_ie_ajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عِيي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-003",
+  "zaad": 3095
+ },
+ "stuk_oeoe_ajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عُوو.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Ms-004",
+  "zaad": 4095
+ },
+ "stuk_ghi": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غِ.",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Mg-003",
+  "zaad": 3083
+ },
+ "stuk_ghoe": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "غُ.",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Mg-006",
+  "zaad": 6083
+ },
+ "stuk_hi_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حِ.",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Mg-002",
+  "zaad": 2083
+ },
+ "stuk_i_ajn": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عِ.",
+  "voorbeeld": "stip-M",
+  "poging": "d4/Mg-001",
+  "zaad": 1083
+ },
+ "stuk_qi": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قِ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-004",
+  "zaad": 4083
+ },
+ "qamar_kriebel_1": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قْ! قْ! قْ!",
+  "voorbeeld": "ooievaar-M",
+  "poging": "g6/QMd-002",
+  "zaad": 2064,
+  "tot": 1.12,
+  "uit": "drie keer q, de eerste twee"
+ },
+ "qamar_kriebel_2": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قَ! قَ!",
+  "regie": "[hiccups]",
+  "voorbeeld": "ooievaar-M",
+  "poging": "g6/QMc-004",
+  "zaad": 4063,
+  "tot": 1.0,
+  "uit": "drie keer q, de eerste twee"
+ },
+ "groet_sjoekran_ooievaar": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شُكْرَنْ.",
+  "voorbeeld": "ooievaar-M",
+  "poging": "g6/QMa-004",
+  "zaad": 4061
+ },
+ "groet_hajjaa_ooievaar": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "هَيَّا.",
+  "voorbeeld": "ooievaar-M",
+  "poging": "g6/QMa-005",
+  "zaad": 5061
+ },
+ "woord_boerdj": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "بُرْجْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-004",
+  "zaad": 4083
+ },
+ "woord_qitt": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "قِطّ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-004",
+  "zaad": 4083
+ },
+ "woord_chatt": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "خَطّ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-004",
+  "zaad": 4083
+ },
+ "woord_noeqta": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نُقْطَةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-002",
+  "zaad": 2083
+ },
+ "woord_ard": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "أَرْضْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-001",
+  "zaad": 1083
+ },
+ "woord_naddhaara": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَظَّارَةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-001",
+  "zaad": 1083
+ },
+ "woord_alaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عَلَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Ms-003",
+  "zaad": 3095
+ },
+ "woord_halwaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "حَلْوَى.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-004",
+  "zaad": 4083
+ },
+ "woord_ilaa": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "إِلَى!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d3/Eu-004",
+  "zaad": 4089
+ },
+ "woord_misbaah": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مِصْبَاحْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-005",
+  "zaad": 5083
+ },
+ "woord_saabir": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَاابِرْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Ms-002",
+  "zaad": 2095
+ },
+ "woord_dhaafir": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظَافِرْ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip-E",
+  "poging": "d3/Eu-001",
+  "zaad": 1089
+ },
+ "woord_alaa_chajr": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "عَلَى خَيْرْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-002",
+  "zaad": 2083
+ },
+ "woord_toesbihoena": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "تُصْبِحُونَا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Ms-004",
+  "zaad": 4095
+ },
+ "groet_wa_anta_bichajr_baba": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "وَأَنْتَ بِخَيْرْ.",
+  "voorbeeld": "baba-M",
+  "poging": "d3/Mg-001",
+  "zaad": 1083
+ },
+ "groet_wa_anti_bichajr_baba": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "وَأَنْتِ بِخَيْرْ.",
+  "voorbeeld": "baba-M",
+  "poging": "d3/Mg-002",
+  "zaad": 2083
+ },
+ "groet_toesbihoena_baba": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "تُصْبِحُونَا.",
+  "regie": "[sleepy] [slowly]",
+  "voorbeeld": "baba-M",
+  "poging": "d3/Mg-005",
+  "zaad": 5083,
+  "tot": 1.72,
+  "kamer": 21,
+  "galm": 0.5
+ },
+ "stuk_sa_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-002",
+  "zaad": 2083
+ },
+ "stuk_da_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضَ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-008",
+  "zaad": 8083
+ },
+ "stuk_dhi_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظِلّ.",
+  "voorbeeld": "stip-M",
+  "poging": "d5/Mk-004",
+  "zaad": 4087,
+  "tot": 0.315,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_dhill, het begin"
+ },
+ "stuk_saa_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Ms-004",
+  "zaad": 4095
+ },
+ "stuk_dhaa_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Ms-004",
+  "zaad": 4095
+ },
+ "stuk_ta_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "طَأْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d5/Mk-008",
+  "zaad": 8087
+ },
+ "stuk_ddhaa_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَظَّارَةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-001",
+  "zaad": 1083,
+  "van": 0.21,
+  "tot": 0.6,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_naddhaara, het midden"
+ },
+ "stuk_tt_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "خَطّ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-004",
+  "zaad": 4083,
+  "van": 0.4,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_chatt, het eind"
+ },
+ "stuk_ll": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظِلّ.",
+  "voorbeeld": "stip-M",
+  "poging": "c3/Mg-003",
+  "zaad": 3083,
+  "van": 0.385,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_dhill, het eind"
+ },
+ "stuk_dha_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظَ.",
+  "voorbeeld": "stip-M",
+  "poging": "c2/Mg-002",
+  "zaad": 2083
+ },
+ "stuk_ddha_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "نَظَّارَةْ.",
+  "voorbeeld": "stip-M",
+  "poging": "d3/Mg-001",
+  "zaad": 1083,
+  "van": 0.21,
+  "tot": 0.46,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "woord_naddhaara, het midden"
+ },
+ "groet_marhaban_wachter": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَرْحَبَنْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "wachter-M",
+  "poging": "w7/WMs-003",
+  "zaad": 3085
+ },
+ "groet_anaa_haaris_wachter": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "أَنَا حَارِسْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "wachter-M",
+  "poging": "w7/WMs-004",
+  "zaad": 4085
+ },
+ "groet_sjoekran_wachter": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "شُكْرَنْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "wachter-M",
+  "poging": "w7/WMs-002",
+  "zaad": 2085
+ },
+ "groet_man_anti_wachter": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "مَنْ أَنْتِ؟",
+  "regie": "[slowly]",
+  "voorbeeld": "wachter-M",
+  "poging": "w7/WMk-003",
+  "zaad": 3077
+ },
+ "groet_daw_wachter": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضَوْءْ.",
+  "regie": "[slowly]",
+  "voorbeeld": "wachter-M",
+  "poging": "w7/WMs-007",
+  "zaad": 7085
+ },
+ "stuk_san_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صَنْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mg-003",
+  "zaad": 3083
+ },
+ "stuk_taa_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "طَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Ms-008",
+  "zaad": 8095
+ },
+ "stuk_tie_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "طِيي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Ms-007",
+  "zaad": 7095
+ },
+ "stuk_tan_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "طَنْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mg-002",
+  "zaad": 2083
+ },
+ "stuk_dhie_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظِيي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Ms-003",
+  "zaad": 3095
+ },
+ "stuk_dhoeoe_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظُوو.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Ms-005",
+  "zaad": 5095
+ },
+ "stuk_dhan_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظَنْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mg-002",
+  "zaad": 2083
+ },
+ "stuk_daa_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضَاا.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Ms-008",
+  "zaad": 8095
+ },
+ "stuk_die_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضِيي.",
+  "regie": "[slowly]",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Ms-001",
+  "zaad": 1095
+ },
+ "stuk_soe_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "صُدْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mk-007",
+  "zaad": 7087,
+  "tot": 0.315,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "soed, met een dikke letter vooraan, het begin"
+ },
+ "stuk_ti_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "طِدْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mk-005",
+  "zaad": 5087,
+  "tot": 0.19,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "tid, met een dikke letter vooraan, het begin"
+ },
+ "stuk_dhoe_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ظُدْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mk-001",
+  "zaad": 1087,
+  "tot": 0.33,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "dhoed, met een dikke letter vooraan, het begin"
+ },
+ "stuk_di_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضِدْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mk-007",
+  "zaad": 7087,
+  "tot": 0.308,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "did, met een dikke letter vooraan, het begin"
+ },
+ "stuk_doe_dik": {
+  "einde": "eigen",
+  "maker": "drama3",
+  "zin": "ضُدْ.",
+  "voorbeeld": "stip-M",
+  "poging": "t7/Mk-006",
+  "zaad": 6087,
+  "tot": 0.302,
+  "kamer": 21,
+  "galm": 0.5,
+  "uit": "doed, met een dikke letter vooraan, het begin"
  }
 }

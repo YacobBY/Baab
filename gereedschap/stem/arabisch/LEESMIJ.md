@@ -1,14 +1,16 @@
 # De Arabische stem
 
-Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. **Sinds 26 december 2026 zegt ElevenLabs de meeste** (zie hieronder); de rest is van SILMA TTS. Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
+Hier komen de geluiden in `spel/stem/ar/` vandaan: de letters, de stukjes, de woorden en de groeten. **Sinds 26 december 2026 zegt ElevenLabs de meeste** (zie hieronder); de rest is van SILMA TTS. **Wat er voor verhaal 4 tot en met 7 bij kwam is van Fish Audio Drama 3** (de eigenaar koos dat op 27 december). Wat er per geluid gedaan is en hoe zeker het is staat in `spel/stem/ar/HERKOMST.md`.
 
 | | |
 |---|---|
 | `voorbeeld/` | zes tot negen tellen Arabisch van Stip (drie keer, en `rustig`, `rustig-2` en `rustig-3` van vijf tot zes tellen), Baba, Nabil, Rana, de zusjes, de tuinman, de leeuw en de haan (die vier twee keer), uit de computer. Daar doet de stem het van na. `tekst.txt` = wat ze zeggen, `tekst-korter.txt` = hetzelfde zonder het laatste woord |
 | `spreek.py` | (niet voor ElevenLabs) laat SILMA TTS een klank of een groet een aantal keer zeggen: ruwe pogingen |
+| `drama.py`, `voorbeeld/drama/` | (verhaal 4) laat Fish Audio Drama 3 een ding een aantal keer zeggen, met onze eigen stem als voorbeeld |
 | `bron/` | per geluid de gekozen poging, uit zijn zinnetje geknipt. Verder is er niets aan gedaan |
 | `keus.json` | per geluid hoe het einde gemaakt wordt, wat er verder nodig was, en wat ze zei |
 | `vorm.py` | maakt van `bron/` en `keus.json` de geluiden van het spel. Zonder modellen, in een paar tellen, en steeds dezelfde bytes |
+| `lengte.py` | hoe lang elke klinker klinkt: is een lange aa echt lang? |
 | `uitklink.py` | knipt een woord uit zijn zinnetje met zijn eigen staartje eraan, en meet hoe het wegsterft |
 | `leef.py` | schuift of rekt een klank zonder dat hij gaat klinken als een robot. Alleen voor pogingen die het nodig hebben |
 
@@ -37,6 +39,36 @@ Nodig: numpy, scipy, soundfile, praat-parselmouth, pyloudnorm en ffmpeg. Zegt ee
    - **ranaa of raanaa:** laat altijd een luisteraar meedoen die gewone letters schrijft (jonatasgrosman). De andere zeven vonden *raanaa* goed.
 6. **`bron/` en `keus.json`.** Klinkt het vanzelf uit, dan is `"einde": "eigen"` genoeg, zonder `kamer`. Een geknipt stukje gaat met `kort`, `weg` en wel een kamer.
 7. Het ruwe geluid blijft buiten git.
+
+## Fish Audio Drama 3: zo ging verhaal 4
+**Let op de licentie:** "Built with Fish Audio" erbij, niet onder de GPL, en geen AI mee trainen (`spel/stem/ar/HERKOMST.md`). In `keus.json` staat bij zo'n geluid `"maker": "drama3"`, met het voorbeeld, wat ze zei (`zin`), de poging en het zaad.
+
+1. **Het draait op een eigen computer**, met audio.cpp en een grafische kaart met 32 GB of meer: `drama.py`. Een poging duurt twee tellen.
+2. **Het voorbeeld** is onze eigen stem die eerst Arabisch zegt en dan Nederlands. `stip-E` heeft hardere hoge tonen en klinkt helder; `stip-M` is zachter en rustiger. Voor Stip staat er `[excited]` voor: anders zegt ze een los woord laag en vlak.
+3. **Woorden lukken bijna altijd.** *Sjams* hoorden de strenge drie 32 van de 32 keer goed, *hoenaa* 30 van de 31. Knippen is alleen de stilte eraf.
+4. **Een kort stukje** (*sja*) zegt ze zelf kort, ongeveer half zo lang als *sjaa*. Loopt de klinker nog iets te lang door, dan helpt `"einde": "kort"`.
+5. **Een losse sj, s of th** is het eind van een woord: *rasj*, *athaath*. Na de klinker is het alleen nog lucht. Een z kan dat niet: aan het eind van een woord verliest hij zijn stem en wordt het een s. Neem daar het begin van *za*. De losse h is het eind van *mijaah*, niet van *wadjh* (dan hoor je de dj nog).
+6. **Een letternaam die los niet lukt, lukt soms in "de letter ..."**: in حَرْفُ الثَّاءْ ("harfoe th-thaa'") is de naam het laatste wat ze zegt, met een dichte keel aan het eind. Knip waar de oe ophoudt.
+7. **Een th of een s? Een lichte of een zware h?** Vraag het niet alleen aan een luisteraar. Zijn oordeel hangt aan het woord dat hij verwacht: *thoem* hoort hij goed (dat woord kent hij), *thaa'* niet. Laat dezelfde stem daarom ook *saa'*, *faa'* en de zware *haa'* zeggen, en leg ze ernaast: hoe hard is de lucht voor de klinker, en hoe breed? Zo zat het bij deze stem (sterkte tegenover de klinker, en breedte van de ruis):
+
+   | | sterkte | breedte |
+   |---|---|---|
+   | s (*saa'*, *soem*) | -9 tot -23 dB | 800 tot 2300 Hz |
+   | th (*thaa'*, *thoem*) | -20 tot -37 dB | 1400 tot 3700 Hz |
+   | f (*faa'*, *foem*) | -20 tot -35 dB | 2900 tot 3600 Hz, en meer onder de 3000 Hz |
+   | lichte h (*haa'*) | -16 tot -26 dB, het zwaartepunt rond de 2000 Hz | |
+
+   Een s en een th overlappen dus aan de rand: kijk naar allebei, en naar meer dan een poging. Laat een luisteraar ook niet opschrijven wat hij hoort, maar vraag hoe goed elke letter past, en trek daar zijn cijfer voor *saa'* van dezelfde stem van af.
+8. **Reken na:** 15 tot 40 pogingen per ding is genoeg voor een woord. De strenge drie vinden een dubbele letter aan het eind zelden goed, en in een Nederlands geschreven doel moet "an-noer" met twee keer een n staan (صَبَاحُ نُّورْ), niet met de l die je niet hoort.
+
+9. **Is lang echt lang? Meet het** (`lengte.py`). De eigenaar hoorde in *sjaaj* "shaj": de aa stond 342 ms open en gleed dan al naar de j, en alle luisteraars schreven toch شاي op. Zet er `[slowly]` voor en schrijf de aa met een alif meer (شَاايْ): dan wordt het 400 tot 500 ms, en komt de j er apart achteraan. Bij een oe of ie helpt een extra و of ي (ثُوو), alleen voor de stem: het kind ziet dat nooit. Rustig gezegd kwam ook de th er beter uit.
+10. **Een nieuw dier** krijgt een voorbeeld in twee stappen: laat zijn eigen Nederlandse stem (`../ankers/`) eerst de Arabische proeftekst zeggen, een keer of acht. Kies wat het meest op hem lijkt en waar alle woorden goed in zitten. Plak dat voor zijn Nederlands, met een halve tel stilte ertussen.
+
+11. **Een dikke letter hoor je aan de klinker ernaast.** Meet hoe donker die is (de tabel in `spel/stem/ar/HERKOMST.md`): bij deze stem meestal -7 tot -15 dB naast een dunne letter, en -20 tot -38 naast een dikke. F2 zelf is bij zo'n hoge stem niet goed te meten.
+12. **De losse klank van een dikke letter** is het begin van de lettergreep met 30 ms klinker erbij. Van alleen de s van Saad hoor je niet dat hij dik is.
+13. **Een korte a aan het eind** (*ma'a*, *dhahaba*): schrijf er voor de stem een alif achter, anders slikt ze hem in.
+14. **Een kort stukje dat los niet lukt** (*'a* en *'oe* met Ajn, de dikke *ta*): laat haar er een stopje achter zeggen (عَدْ, عُدْ, طَأْ) en knip het begin eruit met `tot`, precies waar de klinker ophoudt. Los hoorde geen programma een Ajn, zo steeds wel.
+15. **Twee klanken naast elkaar vergelijken** (de schelpen): laat er 0,03 tel van de klinker achter staan. Alleen een zuchtje verschilt bijna alleen in hoe hard het is, en in het spel is alles even hard.
 
 ## Een nieuw woord of een nieuwe letter, met SILMA TTS
 1. Zet het in `../arabisch.json` bij `los`, met alle klinkertekens. Het staat al in de woordenbank (`gereedschap/woorden/`).

@@ -126,3 +126,12 @@ def geroezemoes(r, D, hoeveel):
 def _(r, D): return 0.6 * filter_(golven(r, D), 'low', 800, 1) + 0.5 * zeilen(r, D, 1.1) + strooi(np.zeros(n_(D)), r, 1.6, lambda: F.druppel_(r.uniform(300, 620), r.uniform(0.05, 0.09), 1.2), 0.02, 0.09)
 @laag("markt_open", "de markt op een drukke dag: geroezemoes zonder woorden, en het water", 16.0, 0.5)
 def _(r, D): return 0.5 * geroezemoes(r, D, 9) + 0.32 * filter_(golven(r, D), 'low', 800, 1) + 0.18 * zeilen(r, D, 0.7) + strooi(np.zeros(n_(D)), r, 0.5, lambda: filter_(F.LIJST["klik"][3](r), 'low', 1800, 1), 0.02, 0.08)
+
+# ------------------------------------------------------------------ verhaal 5
+def hol(r):
+    """Een druppel die ver beneden valt, tussen twee muren."""
+    return galm(F.druppel_(r.uniform(330, 560), r.uniform(0.06, 0.1), 1.25), 0.9, 0.7, 1500)
+@laag("brug", "bij de brug, vroeg in de ochtend: diep beneden stroomt water, en er drupt iets", 16.0, 2.0)
+def _(r, D): return 0.3 * ruis(D, r, 180, 900, -3) * traag(r, D, 0.7, 1, 1.4) + 0.14 * ruis(D, r, 700, 2200, -3) * traag(r, D, 0.3, 1, 0.7) + 0.2 * filter_(golven(r, D), 'low', 500, 1) + strooi(np.zeros(n_(D)), r, 1.3, lambda: hol(r), 0.02, 0.1)
+@laag("berg", "boven op de berg: wind, hoger en dunner dan op de heuvel, en verder is het stil", 16.0, 2.0)
+def _(r, D): return 0.6 * ruisglij(D, r, np.exp(traag(r, D, np.log(480), np.log(1250), 2.4)), 0.38) * traag(r, D, 0.15, 1, 2.2) + 0.16 * ruis(D, r, 260, 900, -3) * traag(r, D, 0.5, 1, 2) + 0.12 * filter_(golven(r, D), 'low', 500, 1)

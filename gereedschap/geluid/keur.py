@@ -11,18 +11,25 @@ import base64, html, json, os, sys
 from multiprocessing import Pool
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import boek, effecten, huis, maak, markt, sfeer, stad, tuin
+import bakker, bakkerij, boek, brug, dik, effecten, goudsmid, huis, kadenacht5, kadenacht6, kadenacht7, keel, knikker, lamp, lampdeur, maak, markt, rots, sfeer, stad, steiger, strandpoort, torenspel, trapgat, tuin, zeepoort, zeespel
 from klank import *
 
 VEL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(maak.UIT, '../../tmp/geluid')
 STEM = -20.0                    # LUFS van een stem
 VAN_3 = ('trap', 'leeszaal', 'markt', 'boek')          # de bestanden met de geluidjes van verhaal 3
-NIEUW = [n for n, l in effecten.LIJST.items() if l[3].__module__ in ('stad', 'huis', 'tuin') + VAN_3]
-KREUNT = {'poort_open', 'poort_toe', 'deur_titel', 'deur_schuur', 'luik_open', 'lucifer', 'vuur_aan', 'groeit', 'plop_los', 'klimop_valt', 'vuur_uit', 'marktluik_open', 'luiken_open', 'luiken_dicht', 'marktluik_dicht', 'pan_sist', 'pit_rolt', 'zonnescherm'}          # krakend hout en vuur zijn een reeks tikjes, dus daar horen sprongen in de golf
-L = {**stad.LETTER, **tuin.LETTER, **markt.LETTER}
+VAN_4 = ('strandpoort', 'knikker', 'beerhut', 'winkeltje', 'strand')          # en van verhaal 4
+VAN_5 = ('bakken', 'bakker', 'brug', 'goudsmid', 'bakkerij', 'kadenacht5', 'luiden', 'strooien')          # en van verhaal 5
+VAN_6 = ('zeepoort', 'steiger', 'zee', 'kadenacht6', 'keel', 'zeespel')          # en van verhaal 6
+VAN_7 = ('dik', 'torenspel', 'kadenacht7', 'rots', 'trapgat', 'lampdeur', 'wachterskamer', 'lamp')          # en van verhaal 7
+NIEUW = [n for n, l in effecten.LIJST.items() if l[3].__module__ in ('stad', 'huis', 'tuin') + VAN_3 + VAN_4 + VAN_5 + VAN_6 + VAN_7]
+KREUNT = {'poort_open', 'poort_toe', 'deur_titel', 'deur_schuur', 'luik_open', 'lucifer', 'vuur_aan', 'groeit', 'plop_los', 'klimop_valt', 'vuur_uit', 'marktluik_open', 'luiken_open', 'luiken_dicht', 'marktluik_dicht', 'pan_sist', 'pit_rolt', 'zonnescherm', 'knikker_rolt', 'kettingen', 'brug_zakt', 'brug_plof', 'mand_kraakt', 'zand_schuift', 'klepper', 'klepper_kort', 'klepper_ver', 'boot_glijdt', 'mand_om', 'kist_rommelt', 'slot_krak', 'touwkist_open', 'touw_rolt', 'krijt', 'deur_kraakt', 'torendeur_open', 'boot_schuurt', 'touw_hijst'}          # krakend hout en vuur zijn een reeks tikjes, dus daar horen sprongen in de golf
+L = {**stad.LETTER, **tuin.LETTER, **markt.LETTER, **strandpoort.LETTER, **bakker.LETTER, **keel.LETTER, **dik.LETTER}
 VERHAAL_2 = {'heuvel', 'tuin', 'vuurtje'}          # deze lagen, en alles uit tuin.py
 VERHAAL_3 = {'trap', 'leeszaal', 'markt', 'markt_open'}          # en deze, met alles uit VAN_3
-GRENS = {1: 650e3, 2: 400e3, 3: 650e3}          # bytes per verhaal: in 1 zonder de lagen, in 2 en 3 met; 3 heeft vier lagen. Elk verhaal is een eigen pakket
+VERHAAL_5 = {'bakker', 'brug', 'berg', 'goudsmid', 'bakkerij'}          # en deze, met alles uit VAN_5
+VERHAAL_6 = {'zeepoort', 'steiger', 'open_zee', 'zee_wolken'}          # en deze, met alles uit VAN_6
+VERHAAL_7 = {'feest', 'rots', 'trapgat', 'trapgat_regen', 'lampdeur', 'wachterskamer', 'lamp', 'lamp_draait'}          # en deze lagen, met alles uit VAN_7
+GRENS = {1: 650e3, 2: 400e3, 3: 650e3, 4: 650e3, 5: 800e3, 6: 800e3, 7: 950e3}          # bytes per verhaal: in 1 zonder de lagen, in 2 en 3 met; 3 heeft vier lagen, 5 en 6 hebben er vijf en vier en twee nieuwe spelletjes; 7 heeft er acht (samen 384 kB) en drie spelletjes. Elk verhaal is een eigen pakket
 # Wat er te horen moet zijn: (s na het begin, noot)
 NOTEN = {**{'letter_' + n: [({'raa': 0.11, 'daal': 0.15, 'laam': 0.18}.get(n, 0), m)] for n, m in L.items()}, 'lichtje_land': [(0.095, stad.G6)],
     **{n: [(bij + tel * sum(l for _, l in noten[:i]), m) for i, (m, _) in enumerate(noten)] for n, (bij, tel, noten) in stad.WIJS.items()}}
@@ -62,6 +69,10 @@ def meet(w):
     return m
 
 def verhaal(m):
+    if m['naam'] in VERHAAL_7 or m['soort'] != 'sfeer' and effecten.LIJST[m['naam']][3].__module__ in VAN_7: return 7
+    if m['naam'] in VERHAAL_6 or m['soort'] != 'sfeer' and effecten.LIJST[m['naam']][3].__module__ in VAN_6: return 6
+    if m['naam'] in VERHAAL_5 or m['soort'] != 'sfeer' and effecten.LIJST[m['naam']][3].__module__ in VAN_5: return 5
+    if m['soort'] != 'sfeer' and effecten.LIJST[m['naam']][3].__module__ in VAN_4: return 4
     if m['naam'] in VERHAAL_3 or m['soort'] != 'sfeer' and effecten.LIJST[m['naam']][3].__module__ in VAN_3: return 3
     return 2 if m['naam'] in VERHAAL_2 or m['soort'] != 'sfeer' and effecten.LIJST[m['naam']][3].__module__ == 'tuin' else 1
 

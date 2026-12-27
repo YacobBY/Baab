@@ -7,7 +7,7 @@ Daarna: keur.py (meet de gemaakte bestanden na, tekent ze, en maakt een vel om t
 """
 import json, os, sys
 from multiprocessing import Pool
-import boek, effecten, huis, leeszaal, markt, sfeer, stad, trap, tuin
+import bakken, bakker, bakkerij, beerhut, boek, brug, dik, effecten, goudsmid, huis, kadenacht5, kadenacht6, kadenacht7, keel, knikker, lamp, lampdeur, leeszaal, luiden, markt, rots, sfeer, stad, steiger, strand, strandpoort, strooien, torenspel, trap, trapgat, tuin, wachterskamer, winkeltje, zee, zeepoort, zeespel
 from klank import *
 
 UIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../spel/geluid')

@@ -14,6 +14,7 @@ blijft zoveel mogelijk zoals ze hem zei: wie hem rekt of rechttrekt haalt het le
   los               de b aan het eind laat zo hard los (dB onder de klinker, boven de 1500 Hz). Uit zichzelf doet ze dat zo zacht dat je hem uit een klein speakertje niet hoort, en dan klinkt "naab" als "naa"
   afloop            de laatste zoveel s lopen net zo weg als bij `kort`: voor de losse n, die anders te plotseling ophoudt
   volmond           alleen voor Rana met haar mond vol dadels: boven zoveel Hz blijft er weinig over
+  aanloop           [tot, dB], of [van, tot, dB] midden in een woord: de lucht voor de klinker (een th) zoveel harder. Uit zichzelf is hij soms zo zacht dat je op een telefoon alleen "aa" hoort
   leef              staat er alleen waar het moest. Leeg: wat te diep zakt wordt begrensd. `toon`: zoveel halve tonen hoger. `rek`: van, tot, en hoeveel keer zo lang. Haar eigen toonbeweging blijft; zie leef.py
   kamer, galm       zoveel dB onder de stem klinkt de kamer na, en zo lang (s). Achter een woord iets meer dan achter een letter: een letter eindigt met een dichte keel, een woord loopt open weg
 De rest vertelt waar het vandaan komt: `zin` is wat ze zei, `keer` de hoeveelste keer daarin, `zaad` welke beurt, `voorbeeld` welke Stip ze nadeed, `uit` van welke klank dit een stukje is."""
@@ -76,6 +77,7 @@ def maak(k, r, bron=HIER + "/bron"):
     x, sr = sf.read(f"{bron}/{k}.flac"); tijd = lambda t: t
     if "tot" in r: x = randen(x[:int(r["tot"] * sr)], sr, .001, .05)
     if "van" in r: x = randen(x[int(r["van"] * sr):], sr, .02, .001)
+    if "aanloop" in r: u, v, g = ([-1] + r["aanloop"])[-3:]; x = x * 10 ** (np.interp(np.arange(len(x)) / sr, [u, u + .012, v - .012, v], [0, g, g, 0]) / 20)
     if "leef" in r: x, tijd = leef(x, sr, eind=r["sluit"][1] if "sluit" in r else r.get("na", 99) + .1, **r["leef"])
     y = einde(x, sr, r, tijd)
     if "volmond" in r: y = volmond(np.asarray(y, "f8"), sr, r["volmond"])

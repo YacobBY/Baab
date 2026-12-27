@@ -174,12 +174,132 @@
     "A cocky little rooster in a children's audiobook, male, high gravelly voice, boastful, cheerful, crisp, natural, clear recording",
     "An older man with a thin high hoarse voice narrating a children's audiobook, proud, loud, deadpan, natural, clear recording",
     "A high-voiced herald in a children's audiobook, man, raspy strained high voice, solemn, self-important, slow and clear, natural, clear recording"]
+  },
+  "beer": {
+   "gekozen": "beer-1", "snel": [2.4, 3.9], "top": 190, "helder": 3, "harder": 1,
+   "anker": "Dag. Kom maar zitten, naast mijn bed. Ik ben zo moe. Vannacht sliep ik niet, en gisteren ook niet. Buiten is het warm, en hier is het donker. Dat is fijn. Nog even mijn ogen dicht.",
+   "stemmen": {
+    "beer-1": {"wat": "de laagste: donker en een beetje brommerig", "hz": 75, "mos": 3.6, "toonhoogte": [70, 88], "omschrijving": "A big soft-hearted bear in a children's audiobook, man with a deep dark voice, grumbling a little, slow, comical, natural, clear recording", "zaad": 1002, "tempo": 0.8},
+    "beer-2": {"wat": "laag en zacht, met veel adem: een grote man die bijna slaapt", "hz": 97, "mos": 3.9, "toonhoogte": [88, 102], "omschrijving": "A very tired big man with a deep soft bass voice narrating a children's audiobook, drowsy, slow, full of breath, gentle, natural, clear recording", "zaad": 1003, "tempo": 0.83},
+    "beer-3": {"wat": "de lichtste van de drie: dromerig en warm, als iemand die een slaapverhaal vertelt", "hz": 109, "mos": 4.0, "toonhoogte": [102, 122], "omschrijving": "A very sleepy storyteller, man with a deep mellow baritone voice, dreamy, unhurried, warm, children's audiobook, natural, clear recording", "zaad": 1004, "tempo": 0.8}
+   },
+   "proef": ["beer_ik_wil_slapen", "beer_op_mijn_bed_slaapt_alles", "beer_uilen_in_mijn_bed", "beer_eerst_een_ijsje", "beer_dan_hoort_dat_erin", "beer_is_het_dag", "beer_eindelijk", "beer_ik_rook_ijs", "beer_ik_tel_dubbel"],
+   "luister": ["beer_ik_wil_slapen", "beer_op_mijn_bed_slaapt_alles"],
+   "zoek": [
+    "A huge sleepy bear in a children's audiobook, man with a very deep slow drowsy voice, breathy, yawning, kind, every word clear, natural, clear recording",
+    "A very tired big man with a deep soft bass voice narrating a children's audiobook, drowsy, slow, full of breath, gentle, natural, clear recording",
+    "A grandfather who has just woken up narrating a children's audiobook, man, deep rumbling sleepy voice, slow and clear, kind, natural, clear recording",
+    "A big lazy bear in a children's audiobook, male, low warm rounded voice, half asleep, slow, good-natured, natural, clear recording",
+    "A heavy slow man with an extremely low gravelly voice narrating a children's audiobook, sleepy, friendly, unhurried, natural, clear recording",
+    "A drowsy giant in a children's audiobook, man, deep woolly voice, sighing, tender, slow and clear, natural, clear recording",
+    "A sleepy man in his forties with a low husky voice narrating a children's bedtime story, warm, relaxed, slow, natural, clear recording",
+    "A big soft-hearted bear in a children's audiobook, man with a deep dark voice, grumbling a little, slow, comical, natural, clear recording",
+    "A tired kind man with a low airy voice narrating a children's audiobook, dragging his words, slow and clear, natural, clear recording",
+    "A very sleepy storyteller, man with a deep mellow baritone voice, dreamy, unhurried, warm, children's audiobook, natural, clear recording"]
+  },
+  "wasbeer": {
+   "gekozen": "wasbeer-1", "snel": [3.4, 5.0], "top": 340,
+   "anker": "Hallo! Voeten vegen, graag. Zo, dat is schoon. En dit is ook schoon. Ik was alles, van boven tot onder: de borden, de potten, zelfs de knikkers. Wat mag het zijn? Kies maar iets lekkers.",
+   "stemmen": {
+    "wasbeer-1": {"wat": "een opgewekte vrouw: de laagste van de drie, vlug en netjes", "hz": 207, "mos": 3.5, "toonhoogte": [180, 215], "omschrijving": "A chirpy woman with a high clear voice narrating a children's audiobook, busy, quick, neat, friendly, natural, clear recording", "zaad": 1000, "tempo": 0.99},
+    "wasbeer-2": {"wat": "een doortastende huishoudster: stevig en warm", "hz": 227, "mos": 3.3, "toonhoogte": [215, 250], "omschrijving": "A no-nonsense housekeeper in a children's audiobook, woman, firm warm voice, quick, articulate, amused, natural, clear recording", "zaad": 1000, "tempo": 0.94},
+    "wasbeer-3": {"wat": "de hoogste en de helderste: jong en speels", "hz": 278, "mos": 3.5, "toonhoogte": [250, 295], "omschrijving": "A young woman with a sparkling clear voice narrating a children's audiobook, brisk, tidy, playful, very precise, natural, clear recording", "zaad": 1003, "tempo": 0.86}
+   },
+   "proef": ["wasbeer_niet_aankomen", "wasbeer_ik_was_mijn_oren", "wasbeer_schrijf_maar_op", "wasbeer_knikkerbaan_is_stuk", "wasbeer_hij_valt_er_af", "wasbeer_toen_was_hij_weg", "wasbeer_op_elke_kruk", "wasbeer_dubbel", "wasbeer_een_amandelijs"],
+   "luister": ["wasbeer_niet_aankomen", "wasbeer_ik_was_mijn_oren"],
+   "zoek": [
+    "A brisk tidy shopkeeper in a children's audiobook, woman with a bright clear voice, quick, crisp, cheerful, every word polished, natural, clear recording",
+    "A busy little raccoon who washes everything, in a children's audiobook, woman, nimble light voice, precise, funny, natural, clear recording",
+    "A neat lively woman in her forties narrating a children's audiobook, clear medium voice, quick, matter-of-fact, dry humour, natural, clear recording",
+    "A fussy friendly shop lady in a children's audiobook, woman with a crisp medium-low voice, fast, proud, articulate, natural, clear recording",
+    "A cheerful market woman in a children's audiobook, bright energetic voice, quick and clear, warm, natural, clear recording",
+    "A young woman with a sparkling clear voice narrating a children's audiobook, brisk, tidy, playful, very precise, natural, clear recording",
+    "A no-nonsense housekeeper in a children's audiobook, woman, firm warm voice, quick, articulate, amused, natural, clear recording",
+    "A clever quick raccoon in a children's audiobook, female, slightly husky bright voice, snappy, kind, natural, clear recording",
+    "A chirpy woman with a high clear voice narrating a children's audiobook, busy, quick, neat, friendly, natural, clear recording",
+    "A witty woman with a clear alto voice narrating a children's audiobook, brisk, exact, smiling, natural, clear recording"]
+  },
+  "bakker": {
+   "gekozen": "bakker-1", "snel": [3.3, 5.0], "top": 310,
+   "anker": "Goedemorgen! Kom binnen, het is hier lekker warm. Ik bak de hele nacht door, en dan ben ik moe. Zo moe. Maar het deeg wacht niet! Kijk, dit brood is klaar. Proef maar een stukje.",
+   "stemmen": {
+    "bakker-1": {"wat": "een moe maar opgewekte vrouw: warm, zacht hees en levendig; de laagste van de drie", "hz": 220, "mos": 4.0, "toonhoogte": [205, 235], "omschrijving": "A tired but cheerful woman with a soft husky voice narrating a children's audiobook, quick, warm, sighing a little, natural, clear recording", "zaad": 1003, "tempo": 0.94},
+    "bakker-2": {"wat": "een oudere vrouw van het land: een beetje krakend en praatgraag", "hz": 261, "mos": 3.0, "toonhoogte": [235, 275], "omschrijving": "An old countrywoman with a warm cracked voice narrating a children's audiobook, lively, talkative, kind, clear, natural, clear recording", "zaad": 1002, "tempo": 0.98},
+    "bakker-3": {"wat": "een moederlijke winkelvrouw: vlug en helder; de hoogste van de drie", "hz": 301, "mos": 3.6, "toonhoogte": [275, 310], "omschrijving": "A motherly shopkeeper in a children's audiobook, woman with a smoky alto voice, brisk, cheerful, articulate, natural, clear recording", "zaad": 1003, "tempo": 0.92}
+   },
+   "proef": ["bakker_vers_brood", "bakker_ik_bak_wat_er_staat", "bakker_legde_het_binnen", "bakker_brood_op_een_brood", "bakker_zoveel_brood", "bakker_daar_is_mijn_schrijver", "bakker_strooi_jij_de_lichtjes", "bakker_alleen_mijn_brood", "bakker_dat_mag_jij_kiezen"],
+   "luister": ["bakker_vers_brood", "bakker_daar_is_mijn_schrijver"],
+   "zoek": [
+    "A warm husky baker woman in a children's audiobook, low slightly hoarse voice, quick, hearty, proud, every word clear, natural, clear recording",
+    "A busy goose who bakes bread all night, in a children's audiobook, woman, husky warm voice, fast, funny, a little tired, natural, clear recording",
+    "A woman in her fifties with a warm raspy low voice narrating a children's audiobook, lively, quick, generous, natural, clear recording",
+    "A motherly shopkeeper in a children's audiobook, woman with a smoky alto voice, brisk, cheerful, articulate, natural, clear recording",
+    "A plump jolly woman with a rich hoarse voice narrating a children's audiobook, energetic, warm, laughing, natural, clear recording",
+    "A proud busy goose in a children's audiobook, female, slightly nasal husky voice, quick, bossy but kind, natural, clear recording",
+    "A tired but cheerful woman with a soft husky voice narrating a children's audiobook, quick, warm, sighing a little, natural, clear recording",
+    "An old countrywoman with a warm cracked voice narrating a children's audiobook, lively, talkative, kind, clear, natural, clear recording"]
+  },
+  "goudsmid": {
+   "gekozen": "goudsmid-2", "snel": [2.9, 4.5], "top": 300,
+   "anker": "O, pardon. Is dit de goede weg? Ik zie niet zo goed, door al dat zand. Ik maak kleine dingen. Een knoop, een lepel, een belletje. Heel netjes, met een klein hamertje. Nu moet ik weer verder.",
+   "stemmen": {
+    "goudsmid-1": {"wat": "een vriendelijke oude man: de laagste van de drie, en verstrooid", "hz": 160, "mos": 3.9, "toonhoogte": [150, 175], "omschrijving": "A gentle old man with a thin high soft voice narrating a children's audiobook, courteous, absent-minded, kind, natural, clear recording", "zaad": 1001, "tempo": 0.8},
+    "goudsmid-2": {"wat": "een klein, oud molletje: zacht, licht en verwonderd", "hz": 189, "mos": 3.8, "toonhoogte": [175, 205], "omschrijving": "A tiny old mole with glasses in a children's audiobook, male, high delicate voice, careful, wondering, natural, clear recording", "zaad": 1000, "tempo": 0.86},
+    "goudsmid-3": {"wat": "een oude man met een dun, hoog stemmetje: de hoogste en de levendigste", "hz": 213, "mos": 3.8, "toonhoogte": [205, 235], "omschrijving": "A gentle old man with a thin high soft voice narrating a children's audiobook, courteous, absent-minded, kind, natural, clear recording", "zaad": 1003, "tempo": 0.8}
+   },
+   "proef": ["goudsmid_is_dit_mijn_winkel", "goudsmid_dan_ga_ik_weer", "goudsmid_alleen_maar_zand", "goudsmid_aan_alles_een_kaartje", "goudsmid_dit_en_dit", "goudsmid_dit_is_goud", "goudsmid_wat_een_mooie_winkel", "goudsmid_een_potje_gouden_verf", "goudsmid_bewaar_het"],
+   "luister": ["goudsmid_is_dit_mijn_winkel", "goudsmid_wat_een_mooie_winkel"],
+   "zoek": [
+    "A little old mole in a children's audiobook, man with a soft high elderly voice, polite, hurried, a bit lost, natural, clear recording",
+    "A gentle old man with a thin high soft voice narrating a children's audiobook, courteous, absent-minded, kind, natural, clear recording",
+    "A small elderly goldsmith in a children's audiobook, man, light tenor voice, precise, shy, friendly, slightly breathless, natural, clear recording",
+    "A shy old professor with a high quavering voice narrating a children's audiobook, polite, confused, sweet, clear, natural, clear recording",
+    "A tiny old mole with glasses in a children's audiobook, male, high delicate voice, careful, wondering, natural, clear recording",
+    "A soft-spoken grandfather with a light high voice narrating a children's audiobook, gentle, a little hurried, natural, clear recording",
+    "A timid old watchmaker in a children's audiobook, man, high mellow voice, neat, apologetic, warm, natural, clear recording",
+    "An elderly gentleman with a high reedy voice narrating a children's audiobook, polite, dreamy, slow and clear, natural, clear recording"]
+  },
+  "ooievaar": {
+   "gekozen": "ooievaar-1", "snel": [2.9, 4.5], "top": 340,
+   "anker": "Goedemiddag. Ik ben komen vliegen. Het was ver, en het regende. Mijn veren zijn nat, maar mijn nek is recht. Ik zoek een plek om te staan. Op een been, graag. Dat staat netjes.",
+   "stemmen": {
+    "ooievaar-1": {"wat": "een voorname dame: helder, rustig en droog; de laagste van de drie", "hz": 184, "mos": 4.1, "toonhoogte": [170, 190], "omschrijving": "A dignified tall lady with a clear cool alto voice narrating a children's audiobook, dry humour, few words, precise, natural, clear recording", "zaad": 1001, "tempo": 0.84},
+    "ooievaar-2": {"wat": "een beetje deftig: vlugger en scherper", "hz": 197, "mos": 4.2, "toonhoogte": [190, 212], "omschrijving": "A dry-witted aristocratic lady in a children's audiobook, clear medium voice, crisp, calm, understated, natural, clear recording", "zaad": 1002, "tempo": 0.8},
+    "ooievaar-3": {"wat": "de hoogste en de levendigste: licht en verbaasd", "hz": 258, "mos": 3.9, "toonhoogte": [232, 268], "omschrijving": "A dignified tall lady with a clear cool alto voice narrating a children's audiobook, dry humour, few words, precise, natural, clear recording", "zaad": 1000, "tempo": 0.8}
+   },
+   "proef": ["qamar_dat_is_van_mijn_nest", "qamar_er_mist_iets", "qamar_zo_klinkt_mijn_snavel", "qamar_ik_heet_qamar", "qamar_daar_regent_het", "qamar_boven_op_de_toren", "qamar_of_hij_mee_mag", "qamar_zo_was_het_elke_nacht", "qamar_vannacht_zakt_de_zee"],
+   "luister": ["qamar_daar_regent_het", "qamar_zo_klinkt_mijn_snavel"],
+   "zoek": [
+    "A dignified tall lady with a clear cool alto voice narrating a children's audiobook, dry humour, few words, precise, natural, clear recording",
+    "A stately white stork in a children's audiobook, woman with a clear low voice, deadpan, elegant, unhurried, every word clear, natural, clear recording",
+    "A refined woman in her fifties with a bright clear voice narrating a children's audiobook, dry, composed, a little proud, natural, clear recording",
+    "A dry-witted aristocratic lady in a children's audiobook, clear medium voice, crisp, calm, understated, natural, clear recording",
+    "A tall elegant woman with a slightly husky clear voice narrating a children's audiobook, matter-of-fact, wry, slow and clear, natural, clear recording",
+    "A former ballet teacher in a children's audiobook, woman, clear firm voice, upright, short sentences, secretly kind, natural, clear recording"]
+  },
+  "wachter": {
+   "gekozen": "wachter-2", "snel": [2.4, 4.0], "top": 250, "helder": 1,
+   "anker": "Zo. Daar zit ik weer. Ik ben oud, en ik loop niet zo hard. Dat geeft niet. Boven brandt een lamp. Die moet ik poetsen, elke dag. Wat zocht ik ook weer? O ja. Mijn doekje. Dat ligt op de trap.",
+   "stemmen": {
+    "wachter-1": {"wat": "een heel oude man: licht, zacht en levendig; de meeste melodie van de drie", "hz": 159, "mos": 3.9, "toonhoogte": [142, 165], "omschrijving": "A very old gentle tortoise in a children's audiobook, man with a soft creaky voice, slow, friendly, a little absent-minded, every word clear, natural, clear recording", "zaad": 1003, "tempo": 0.8},
+    "wachter-2": {"wat": "een oude verteller: zacht, een beetje schor en rustig; de laagste en de duidelijkste van de drie", "hz": 122, "mos": 4.0, "toonhoogte": [115, 138], "omschrijving": "A tiny old storyteller with a mild raspy voice in a children's audiobook, man, tender, a bit forgetful, slow and clear, natural, clear recording", "zaad": 1004, "tempo": 0.8},
+    "wachter-3": {"wat": "een opa met een dun, hoog stemmetje: bijna zo hoog als de goudsmid", "hz": 194, "mos": 3.9, "toonhoogte": [180, 205], "omschrijving": "A gentle grandfather with a thin creaky warm voice telling a bedtime story, children's audiobook, unhurried, smiling, natural, clear recording", "zaad": 1003, "tempo": 0.8}
+   },
+   "proef": ["wachter_ik_kwam_hulp_halen", "wachter_jij_riep_wie_ben_jij", "wachter_neem_mijn_lampje_mee", "wachter_mijn_zomerkamer", "wachter_dan_trommel_ik", "wachter_dag_kast", "wachter_waar_is_mijn_snoepdoos", "wachter_toen_durfde_ik_niet", "wachter_iemand_moet_zwaaien"],
+   "luister": ["wachter_ik_kwam_hulp_halen", "wachter_dag_kast"],
+   "zoek": [
+    "A very old gentle tortoise in a children's audiobook, man with a soft creaky voice, slow, friendly, a little absent-minded, every word clear, natural, clear recording",
+    "A kind old lighthouse keeper narrating a children's audiobook, man in his eighties, soft slightly creaky voice, slow and clear, natural, clear recording",
+    "A gentle grandfather with a thin creaky warm voice telling a bedtime story, children's audiobook, unhurried, smiling, natural, clear recording",
+    "An absent-minded old man with a soft grainy tenor voice narrating a children's audiobook, kind, slow, precise, natural, clear recording",
+    "A tiny old storyteller with a mild raspy voice in a children's audiobook, man, tender, a bit forgetful, slow and clear, natural, clear recording",
+    "A friendly very old man with a soft weathered voice narrating a children's audiobook, calm, modest, takes his time, natural, clear recording"]
   }
  },
  "klank": ["Bij, huis, deur, weg, meel.", "Mij, kuiken, neus, goed, schip.", "Tijd, uil, vuur, dag, boot.", "Klein, muis, sleutel, gieter, zee."],
- "zin": {"Stip!": "Stip.", "Tik op Rana.": "Tik op, Rana.", "Bij Baba.": "Bij, Baba.", "Ik ben Baba. Van de borden.": "Ik ben, Baba. Van de borden.", "Knijpers. Voor Rana.": "Knijpers. Voor, Rana.", "Bij Yara's hand.": "Bij, Yara's hand.", "Die zoeken we nog. Rana heeft er al een.": "Die zoeken we nog. Rana heeft er al één.", "Het werkt! Nog een.": "Het werkt! Nog één.", "Wa. Dat is: en.": "Wa. Dat is: 'En'.", "Sst…": "Sssssst…"},
- "spreek": {"meeuw": "mee-uw", "roetsj": "roetch", "Roetsj": "Roetch", "Moerbeien": "Moerbijen"},
- "gelijk": [["hoi", "hoy", "hoei"], ["yasmin", "jasmin", "jasmien", "yasmien"], ["moenier", "mounir", "munir", "munier", "monier", "moeniër", "moniër"], ["mmm", "mm", "hm", "hmm"], ["hij", "hi"], ["he", "hé", "hè", "heh", "hee", "hey"], ["baa", "ba", "bah"], ["alif", "allif", "alief", "aliff", "allief", "aliv"], ["baba", "baaba", "baabaa", "babá"], ["nabil", "nabiel", "nabiël"], ["thee", "tee", "t"], ["je", "ye", "juh"], ["zeilbootje", "zijlbootje"], ["o", "oh", "ooh"], ["slagtand", "slachtand", "slag tand", "slacht tand", "slachttand", "slachthand"], ["roetsj", "roetch", "roetje", "roets", "roetsch", "roetsh", "rutsch", "rutsj", "rooch"], ["tjonge", "chonge", "djonge"], ["landde", "landen", "lande", "land de"], ["ei", "ij"], ["en", "n", "end"], ["sjouw", "sjou"], ["voor", "for"], ["rana", "ranna", "raana"], ["noera", "noura", "nura", "nuura", "noora", "noerra", "noeraa"], ["yara", "jara", "iara", "yarra", "jarra", "yaara", "jaara", "yaraa"], ["yara s", "yaras", "jaras"],
+ "zin": {"Stip!": "Stip.", "Tik op Rana.": "Tik op, Rana.", "Bij Baba.": "Bij, Baba.", "Ik ben Baba. Van de borden.": "Ik ben, Baba. Van de borden.", "Knijpers. Voor Rana.": "Knijpers. Voor, Rana.", "Bij Yara's hand.": "Bij, Yara's hand.", "Die zoeken we nog. Rana heeft er al een.": "Die zoeken we nog. Rana heeft er al één.", "Het werkt! Nog een.": "Het werkt! Nog één.", "Wa. Dat is: en.": "Wa. Dat is: 'En'.", "Sst…": "Sssssst…", "Rana! Ik ben het. Baba.": "Rana, ik ben het. Baba."},
+ "spreek": {"meeuw": "mee-uw", "roetsj": "roetch", "Roetsj": "Roetch", "Moerbeien": "Moerbijen", "Zayn": "Zajn", "Chaira": "Chajra", "Djing": "Dzjing", "zoemen": "zoe-men", "Qamar": "Kamar", "jongenspoes": "jongens-poes"},
+ "gelijk": [["hoi", "hoy", "hoei"], ["yasmin", "jasmin", "jasmien", "yasmien"], ["koel", "cool"], ["moenier", "mounier", "mounir", "munir", "munier", "monier", "moeniër", "moniër"], ["mmm", "mm", "hm", "hmm"], ["hij", "hi"], ["he", "hé", "hè", "heh", "hee", "hey"], ["baa", "ba", "bah"], ["alif", "allif", "alief", "aliff", "allief", "aliv"], ["baba", "baaba", "baabaa", "babá"], ["nabil", "nabiel", "nabiël"], ["thee", "tee", "t"], ["je", "ye", "juh"], ["zeilbootje", "zijlbootje"], ["o", "oh", "ooh"], ["slagtand", "slachtand", "slag tand", "slacht tand", "slachttand", "slachthand"], ["roetsj", "roetch", "roetje", "roets", "roetsch", "roetsh", "rutsch", "rutsj", "rooch"], ["tjonge", "chonge", "djonge"], ["landde", "landen", "lande", "land de"], ["ei", "ij"], ["en", "n", "end"], ["sjouw", "sjou"], ["voor", "for"], ["rana", "ranna", "raana"], ["noera", "noura", "nura", "nuura", "noora", "noerra", "noeraa"], ["yara", "jara", "iara", "yarra", "jarra", "yaara", "jaara", "yaraa"], ["yara s", "yaras", "jaras"],
   ["jojo", "yoyo", "joyo", "joio", "jo jo", "yo yo", "jo yo", "jojoo"], ["jojo s", "jojos", "yoyos", "joyos", "joios", "jo jos", "yo yos", "jo yos", "jojoos", "yoyoos", "joyoos", "jo joos", "yo yoos"],
-  ["kukelekuuu", "kukeleku", "kukelekuu", "kukelekuuuu", "kukelekuuuuu", "kukelekoe", "kukeluku", "kukuleku", "kuku leku", "kukele ku", "koekelekoe", "kukelekuh", "kukelekoo"], ["welteru", "welteruh", "welterue", "wel te ru", "welterug", "welteruu"], ["aw", "au", "auw", "ouw"], ["arnab", "arnap", "arnaab"], ["maak het", "maakt het"], ["pan die sist", "pandicist", "pandisist", "pandiesist"]]
+  ["kukelekuuu", "kukeleku", "kukelekuu", "kukelekuuuu", "kukelekuuuuu", "kukelekoe", "kukeluku", "kukuleku", "kuku leku", "kukele ku", "koekelekoe", "kukelekuh", "kukelekoo"], ["welteru", "welteruh", "welterue", "wel te ru", "welterug", "welteruu"], ["aw", "au", "auw", "ouw"], ["arnab", "arnap", "arnaab"], ["qamar", "kamar", "kammar", "camar", "gamar", "khamar", "kamaar", "qamaar"], ["ooievaar", "oyevaar", "oievaar", "ooyevaar"], ["chaira", "chajra", "gaira", "gajra", "chayra", "gayra", "ghaira", "kheira", "khaira", "cheira", "geira", "gijra", "ghayra", "hayra", "haira"], ["zoemen", "zoomen"], ["djing", "dzjing", "tsjing", "dzing", "ding", "jing", "zjing", "tjing", "ging", "ching"], ["ach", "ag", "agh", "ah"], ["driehonderd", "300", "drie honderd"], ["sabir", "saabir", "sabier", "saber", "sabeer", "zabir"], ["zafir", "zaafir", "zafier", "zaphir"], ["tok", "tock"], ["tik", "tick"], ["zayn", "zain", "zajn", "zein", "zijn", "sein", "zine", "sain", "zaijn", "zeijn"], ["maak het", "maakt het"], ["pan die sist", "pandicist", "pandisist", "pandiesist"]]
 }
