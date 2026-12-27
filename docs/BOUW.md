@@ -9,7 +9,7 @@ Voor wie eraan bouwt. Wat het spel doet staat in `VERHAAL.md` en `ONTWERP.md`; h
 - Het beeld van een plek is 270 bij 360 kunstpixels; 1 kunstpixel is 4/3 eenheid op een telefoon (`PixelVak.PX`). Op een lange telefoon komt er lucht boven, hoogstens 120 kunstpixels: reken dus nooit met 480 eenheden voor de plek, maar met `r.wereld.op_scherm(punt)` en `r.paneel.position.y` ("De ruimte op het scherm").
 - `Hoofd.rust` = zonder bewegen en wachten (proeven). Alles moet dan ook werken, en meteen klaar zijn.
 - Geen Arabische tekens in namen van bestanden, sleutels of zinnen: `baa`, `alif`, `baab`. De namen komen uit `arabisch.py`.
-- Nooit een kruis, nooit rood, nooit "fout", geen klok, geen punten. Geen stem of tekst zegt ooit links of rechts.
+- Nooit een kruis, nooit rood, nooit "fout", geen klok, geen punten. (Haast zit er alleen in het bakspel: "Letterbroden bakken".) Geen stem of tekst zegt ooit links of rechts.
 
 ## Wie doet wat
 
@@ -17,17 +17,17 @@ Voor wie eraan bouwt. Wat het spel doet staat in `VERHAAL.md` en `ONTWERP.md`; h
 |---|---|---|
 | hoofd | `start.gd`, `hoofd.gd`, `kern/scherm.gd`, `kern/staat.gd`, `schermen/titel/`, `schermen/ouder/`, `schermen/kijkje/`, `ui/stijl.gd`, `ui/pixelvak.gd` | schermen wisselen en bewaren; het beginscherm, "Voor grote mensen" en het slot van hoofdstukje 1; hoe knoppen, vakken en letters eruitzien |
 | verhaal | `verhaal/`, `kern/zinnen.gd`, `gereedschap/verhaal/` | per hoofdstukje een script met wat er na elkaar gebeurt, de film, en alle zinnen met wie ze zegt |
-| regie | `kern/regie.gd`, en in `kern/regie/`: `reis.gd` rondlopen en onthouden, `wachten.gd` waar het verhaal op wacht, `haven.gd` de bootjes, `slot.gd` het einde, `praten.gd`, `roepen.gd`, `bordwerk.gd` alles wat het kind schrijft, `meekijkers.gd` wie er opkijkt als er een letter landt, `tuinwerk.gd` en `tuin_*.gd` de spelstukken van verhaal 2 (vegen, groeien, lichtjes ruilen, een gat, instappen), elk in een eigen bestand, en van verhaal 3 `boek.gd` het grote boek en `tweewoorden.gd` twee woorden op een bord lezen, en `wijzerwerk.gd` een gat dat de rest van zijn woord meebrengt; en `ui/grootboek.gd` en `ui/boekblad.gd` | hoe elk ding gaat; een hoofdstukje gebruikt alles via `r` |
-| onderin | `ui/paneel.gd`, `ui/ballon.gd`, `ui/portret.gd`, `ui/stipje.gd`, `ui/glinster.gd`, `ui/plank.gd`, `ui/kleintje.gd`, `ui/boekje.gd` | de balk met de tas en de ballon, ingedeeld naar hoeveel plaats er is; wie er praat; Stip van dichtbij op haar plank onder een bord; en het kleintje van Waaw dat ergens heen kruipt |
+| regie | `kern/regie.gd`, en in `kern/regie/`: `reis.gd` rondlopen en onthouden, `wachten.gd` waar het verhaal op wacht, `haven.gd` de bootjes, `slot.gd` het einde, `praten.gd`, `roepen.gd`, `bordwerk.gd` alles wat het kind schrijft, `meekijkers.gd` wie er opkijkt als er een letter landt, `tuinwerk.gd` en `tuin_*.gd` de spelstukken van verhaal 2 (vegen, groeien, lichtjes ruilen, een gat, instappen), elk in een eigen bestand, en van verhaal 3 `boek.gd` het grote boek en `tweewoorden.gd` twee woorden op een bord lezen, en `wijzerwerk.gd` een gat dat de rest van zijn woord meebrengt, en van verhaal 4 `knikkerbaan.gd`, `puntwerk.gd` (een bord met meer uitkomsten) en `snuit.gd` (Stips mond groot in beeld), en van verhaal 5 `luiden.gd`, `echo.gd`, `strooien.gd`, `bakken.gd` en `bordjes5.gd`, en van verhaal 6 `sleep.gd`, `schelpen.gd`, `straal.gd` en `lichtjelos.gd`, met `zeespel.gd` waar in staat wat die delen, en van verhaal 7 `lampje.gd`, `druppels.gd`, `trapgat.gd`, `tweesnuiten.gd`, `eigennaam.gd` en `torenwerk.gd`; en `ui/grootboek.gd` en `ui/boekblad.gd` | hoe elk ding gaat; een hoofdstukje gebruikt alles via `r` |
+| onderin | `ui/paneel.gd`, `ui/ballon.gd`, `ui/portret.gd`, `ui/stipje.gd`, `ui/glinster.gd`, `ui/plank.gd`, `ui/zayn.gd`, `ui/kleintje.gd`, `ui/boekje.gd` | de balk met de tas en de ballon, ingedeeld naar hoeveel plaats er is; wie er praat; Stip van dichtbij op haar plank onder een bord; en het kleintje van Waaw dat ergens heen kruipt |
 | wereld | `schermen/wereld/`, `schermen/slapers/`, `kern/platen.gd`, `kern/hup.gd`, `los/` | rondlopen en dingen aantikken; geleend van Leesspel, zo weinig mogelijk veranderen. `slapers/` is wat een slapend dier op en boven zijn kop heeft, en `los/` zijn kleine plaatsvervangers voor wat Leesspel daar verder nog heeft |
 | schrift | `kern/schrift.gd`, `kern/woorden.gd`, `kern/woorden.json`, `ui/bord.gd`, `ui/letterfiguur.gd`, `ui/letterwissel.gd`, `ui/plekjes.gd`, `ui/opschrift.gd`, `ui/naambordje.gd`, `letters/`, `gereedschap/woorden/`, `gereedschap/letters/` | Arabische woorden tekenen, letter voor letter oplichten, lichtjes los, hokjes; letters met ogen; en de letters op een bord dat in een plek hangt |
-| schrijven | `kern/schrijver.gd`, `kern/letters.json`, `kern/streken.gd`, `ui/tekenvlak.gd` met zijn shaders `ui/tekenvlak*.gdshader`, `ui/tekenvlak_kind.gd` (leeg: dan gaat het inlezen in kleinere stukken), `ui/tekenlicht.gd`, `ui/tekengrond.gd`, `ui/tekenbord.gd`, `ui/toeter.gd`, `ui/eigenbord.gd`, `ui/damp.gd` met `ui/damp*.gdshader`, `ui/letterplant.gd`, `ui/druppels.gd`, `gereedschap/streken/` | een letter schrijven met je vinger en het oordeel; een heel bord onder de hand, de toeter, je eigen bord met de kwast; een beslagen raam, en een letter die groeit |
-| plekken | `plekken/`: `kade`, `plein`, `werkplaats` en `dak`, voor verhaal 2 `heuvel`, `tuin` en `tuinhuis`, en voor verhaal 3 `grotetrap`, `leeszaal` en `markt`, elk met zijn bron in `gereedschap/kunst/plekken/`; `ui/bootje.gd` | waar het verhaal speelt, en de zeilbootjes. In `dak/` staan ook `stadslichtjes.gd` (de lichtjes in de stad), `lantaarn.gd` (bootjes heel ver weg in de nacht) en `kijkgat.gd` (wie achter een rand vandaan komt), in `tuinhuis/` `avondzon.gd` en `verre_lantaarn.gd`, in `leeszaal/` `zaallicht.gd` (donker, aan, middag), en in `markt/` `marktdag.gd` (de markt gaat open en dicht) |
+| schrijven | `kern/schrijver.gd`, `kern/letters.json`, `kern/streken.gd`, `ui/tekenvlak.gd` met zijn shaders `ui/tekenvlak*.gdshader`, `ui/tekenvlak_kind.gd` (leeg: dan gaat het inlezen in kleinere stukken), `ui/tekenlicht.gd`, `ui/tekengrond.gd`, `ui/tekenbord.gd`, `ui/toeter.gd`, `ui/eigenbord.gd`, `ui/damp.gd` met `ui/damp*.gdshader`, `ui/letterplant.gd`, `ui/druppels.gd`, `ui/knikkervlak.gd` met `ui/knikkergoot.gdshader` en `ui/knikkerbeeld.gd`, voor verhaal 6 `ui/sleepzee.gd` met `ui/sleepletter.gd`, `ui/sleepbeeld.gd` en `ui/sleepmist.gdshader`, `ui/schelpvlak.gd` met `ui/schelpbeeld.gd`, en `ui/straalbeeld.gd`, voor verhaal 7 `ui/lampvlak.gd` met `ui/lampbeeld.gd` en `ui/lampzee.gd`, `ui/druppelvang.gd` met `ui/druppelbeeld.gd`, `ui/gatvlak.gd` (het trapgat) en `ui/tweesnuit.gd`, `ui/strooivlak.gd` met `ui/deegbrood.gd`, `ui/bakvlak.gd` met `ui/bakbeeld.gd`, `ui/luidspel.gd` met `ui/luidbeeld.gd`, `ui/zayn.gd` (de bij van Zaaj), `gereedschap/streken/` | een letter schrijven met je vinger en het oordeel; een heel bord onder de hand, de toeter, je eigen bord met de kwast; een beslagen raam, een letter die groeit, de knikkerbaan, de bakplaat en de bel |
+| plekken | `plekken/`: `kade`, `plein`, `werkplaats` en `dak`, voor verhaal 2 `heuvel`, `tuin` en `tuinhuis`, voor verhaal 3 `grotetrap`, `leeszaal` en `markt`, voor verhaal 4 `strandpoort`, `beerhut`, `winkeltje` en `strand`, voor verhaal 5 `bakker`, `brug`, `berg`, `goudsmid` en `bakkerij`, voor verhaal 6 `zeepoort`, `steiger` en `zee`, en voor verhaal 7 `rots`, `trapgat`, `wachterskamer`, `lampdeur` en `lamp`, elk met zijn bron in `gereedschap/kunst/plekken/`; `ui/bootje.gd` | waar het verhaal speelt, en de zeilbootjes. In `dak/` staan ook `stadslichtjes.gd` (de lichtjes in de stad), `lantaarn.gd` (bootjes heel ver weg in de nacht) en `kijkgat.gd` (wie achter een rand vandaan komt), in `tuinhuis/` `avondzon.gd` en `verre_lantaarn.gd`, in `leeszaal/` `zaallicht.gd` (donker, aan, middag), en in `markt/` `marktdag.gd` (de markt gaat open en dicht), en in `strandpoort/` `strandpoort.gd` (de druppels, de thee, en de poort die openzwaait), en voor verhaal 5 in `brug/` `brug.gd` en `belplaat.gd` (de bel van dichtbij), en in `berg/` `berg.gd`, en in `bakker/` `bakker.gd` (het luik, het brood en het bord), `dageraad.gd` (van nacht tot dag) en `zweeflicht.gd` (een lichtje dat blijft hangen), en voor verhaal 6 in `zeepoort/` `zeepoort.gd`, in `steiger/` `steiger.gd`, en in `zee/` `zee.gd` met `mist.gd` en `stroom.gd`; de laatste nacht van verhaal 6 staat in `plein/pleinavond.gd` en `kade/kadenacht6.gd`, en die van verhaal 7 in `kade/kadenacht7.gd`, `kade/schaduwdans.gd` en `werkplaats/werknacht7.gd` |
 | beeld | `beeld/`, `web/icoon-192.png`, `web/icoon-512.png`, `web/wacht.png`, `gereedschap/kunst/` | het beginscherm, wat je door de poort ziet, de plaatjes van licht, spullen, knopjes, bootjes, en de dieren |
 | geluid | `kern/geluid.gd`, `geluid/`, `gereedschap/geluid/` | geluidjes, de lagen die rondlopen (de zee, de nacht), en stemmen afspelen |
 | stemmen | `stem/nl/`, `stem/ar/`, `gereedschap/stem/` | de opnames: het Nederlands van de dieren, en het Arabisch (`gereedschap/stem/arabisch/`) |
 | oor | `kern/oor.gd`, `../oor/` | luisteren (`oor/LEESMIJ.md`) |
-| pagina | `web/`, `kern/brug.gd`, `kern/straks.gd` | de webpagina eromheen: `shell.html` laadt het spel, `brug.js` praat ermee, `straks.js` haalt de pakketten op die later komen (hoofdstukje 2 en verder, en verhaal 2), `toestel.js` (geluid op een iPhone, terugknop, volledig scherm), `opslag.js`, `waker.js` en `sw.js` (bewaren, spelen zonder internet, een nieuwe versie), en `wachtspel.js` met `wachtletters.js` en `wachtnamen.js` (het spelletje terwijl er geladen wordt) |
+| pagina | `web/`, `kern/brug.gd`, `kern/straks.gd` | de webpagina eromheen: `shell.html` laadt het spel, `brug.js` praat ermee, `straks.js` haalt de pakketten op die later komen (de rest van verhaal 1, en dan een per verhaal), `toestel.js` (geluid op een iPhone, terugknop, volledig scherm), `opslag.js`, `waker.js` en `sw.js` (bewaren, spelen zonder internet, een nieuwe versie), en `wachtspel.js` met `wachtletters.js` en `wachtnamen.js` (het spelletje terwijl er geladen wordt) |
 | bouwen en proeven | `gereedschap/godot/`, `gereedschap/spel/`, `tests/` | de kleine Godot, de webversie maken en in pakketten splitsen (`splits.py`), de proeven en de proefspeler, en `zet-online.sh`: een nieuwe uitgave op de site. Wanneer dat mag staat in `AGENTS.md`, "Veilig" |
 
 ## Afspraken
@@ -88,6 +88,7 @@ r.grapje("ketel")   r.geen_grapje("raam")  het grapje van een ding, nu; en dit d
 await r.toon("krab", [{"beeld": "krab#loopt0", "schuif": [-13, 1], "ms": 85}, {"geluid": "plop"}])      een ding speelt een filmpje, beeldje voor beeldje
 r.brom()   r.wakker("fornuis")             de slapende letters op de borden van deze plek brommen; en alle letters op dit bord zijn wakker
 ```
+Hangt een dier ergens, of staat het op een tree (`d.offset_lucht`), zet dan ook `d.hangt` op diezelfde plek: anders staat het weer op de grond zodra het praat.
 Haal een dier na `r.zet(...)` opnieuw op met `r.wereld.dier("rana")`: er staat dan een nieuw beeld.
 
 Daarnaast heeft het `static func vooruit() -> Array[Callable]`: wat er straks in beeld komt, in stukjes van een beeld. `Hoofd.laad_vooruit` zet die klaar, achter wat er te zien is: terwijl het spel nog laadt, en tijdens het slot van het vorige hoofdstukje. Zo blijft het beeld er later niet op hangen. Tikt het kind al op verder als dat nog bezig is, dan houdt het op; de grote scripts die er dan nog niet zijn leest `Hoofd.speel` in achter het dichte doek. In verhaal 2 begint het klaarzetten al aan het begin van het slot, en komt wat er dan nog over is tijdens het verhaal, stuk voor stuk: als er iemand praat of het verhaal op een tik wacht, niemand loopt, en het kind niets onder zijn hand heeft (`_zet_de_rest_klaar`). Een stuk mag daarom niet rekenen op wat er op dat moment te zien is, en niet langer duren dan een paar beelden: maak er liever twee. Zet iets klaar in de maat die het straks krijgt (`Regie.maten`), anders helpt het niet. Hoofdstukje 1 zegt met `EERST_KLAAR` hoeveel stukken er voor het beginscherm klaar moeten staan (wat er meteen achter de deur ligt); de andere komen als het kind al naar de deur kijkt. Een stuk krijgt de `Control` waar het zolang in hangt, en verandert niets aan wat het spel onthoudt. Voor plekken en dieren is er `Reis.vooruit(["werkplaats", "plein"], ["baba", "rana"])`.
@@ -144,9 +145,9 @@ await r.slot()                                    het einde, op de plek zelf: he
 
 **Voor elk hoofdstukje, met een of met meer plekken:**
 - **Een nieuw hoofdstukje** vraagt: het script (dan gaat zijn raampje op het beginscherm vanzelf open), zijn borden in de tabel bovenin `gereedschap/woorden/spel.py`, zijn zinnen, wie er praat in `figuren` in `ui/portret.gd`, de proeven onderaan, en een plek met `<plek>.json` en met wat er op een lange telefoon boven te zien is (`bouw_boven()` in `plek.gd`). Zet in `gereedschap/kunst/plekken/<plek>/plek.gd` bij `staan` voor elk ding dat Stip aanwijst een plekje `stip_<ding>`, waar ze niets bedekt (daar blijft ze staan, ook als er vlakbij iemand staat; ergens anders doet ze dan een stap opzij), en bak de plek opnieuw; `plek.json` zelf verander je nooit met de hand.
-- **De nummers lopen door.** Elk verhaal heeft vijf hoofdstukjes (`Staat.PER_VERHAAL`): 6 tot en met 10 zijn die van verhaal 2, 11 tot en met 15 die van verhaal 3, en `Staat.verhaal(7)` is 2. Wat er aan het begin van een hoofdstukje al is staat in `BEGIN` in `staat.gd`: de letters thuis, de tas, en de klinkertekens die het kind kent.
-- **Een verhaal erbij** vraagt verder: het woord op de deur (`WOORD` in `titel.gd`; daar is nu plaats voor twee verhalen), en wat er alleen van dat verhaal is in `splits.py`. Vast op verhaal 1 staat nog `kijkje.gd`: dat is alleen het slot van hoofdstukje 1.
-- Elke letter die op een bord gevraagd wordt heeft een zin nodig: `hoi_<letter>_kijken` en `bord_wacht_op_<letter>`.
+- **De nummers lopen door.** Elk verhaal heeft vijf hoofdstukjes (`Staat.PER_VERHAAL`): 6 tot en met 10 zijn die van verhaal 2, 11 tot en met 15 die van verhaal 3, 16 tot en met 20 die van verhaal 4, 21 tot en met 25 die van verhaal 5, 26 tot en met 30 die van verhaal 6, 31 tot en met 35 die van verhaal 7, en `Staat.verhaal(7)` is 2. Wat er aan het begin van een hoofdstukje al is staat in `BEGIN` in `staat.gd`: de letters thuis, de tas, en de klinkertekens die het kind kent. De opgerolde Taa (`marboeta`) staat bij de tekens en niet bij `thuis`: het kind schrijft hem als een letter, maar hij is geen van de 28. Zo ook de twee an-streepjes (`anstreepjes`) en het vogeltje alleen (`hamza`).
+- **Een verhaal erbij** vraagt verder: het woord op de deur (`WOORD` in `titel.gd`), zijn regels in `spel.py`, `BEGIN` en `LEEST` in `staat.gd`, wat er voor elk hoofdstukje vast ingelezen wordt (`VERHAAL_4` in `hoofd.gd`), wat er alleen van dat verhaal is in `splits.py` en de naam van zijn pakket in `pagina.sh`, `_vier()` in `ouder.gd`, en de kaartjes voor het oor. `tests/test_verhaal_4.gd` loopt het na. Vast op verhaal 1 staat nog `kijkje.gd`: dat is alleen het slot van hoofdstukje 1.
+- Elke letter die op een bord gevraagd wordt heeft een zin nodig: `hoi_<letter>_kijken` en `bord_wacht_op_<letter>`. Het losse vogeltje heeft geen naam: daar zegt Stip `WACHT_OP` in `regie.gd`.
 
 ### Praten en roepen (`kern/regie/praten.gd`, `kern/regie/roepen.gd`)
 Een hoofdstukje gebruikt alles hiervan via `r`; bovenaan die twee bestanden staat hoe het precies gaat.
@@ -162,6 +163,7 @@ await r.groet("nabil", "marhaban")           hij zwaait, buigt of springt, en in
 await r.fluister("naar", "fornuis")          een ding of een dier zegt een leeswoord zacht in stukjes: "naa… r". Vanaf dan doet het dat bij elke tik, ook tijdens het schrijven
 await r.roepen("raa", bij) -> String         zelf een letter herkennen, met de hele ladder: "goed", "stem" of "hand". Daarna roept de letter zichzelf. `bij` = een Control of Rect2 waar hij te zien
                                              is: dat blijft vrij als het tekenvlak komt, en de geschreven letter springt erheen. Zonder `bij` wordt zijn speldje op de tas groot, zoals bij wek()
+                                             r.roepen("sien", null, ["miem"]) = roept het die ander, dan is dat ook goed; r.roep.werd zegt wie het werd
 await r.wek(["baa", "alif"])                 een rijtje: het speldje wordt groot, het kind roept, en die letters op alle opschriften van deze plek worden goud, met een lichtje van `toren.top` in de
                                              json van de plek (binnen: uit het ding `raam`). wek(["noen"], true) = het kind schreef hem net; het tekenvlak mag nog openstaan
 await r.maak_wakker("raa")                   hetzelfde zonder roepen
@@ -181,7 +183,7 @@ await r.roep_bootjes(["alif", "raa"]) -> String      welk bootje er komt. De eer
 - `Roepen.vooruit(["baa", "alif"], punten, [["fontein", "maa'"]])` geeft stukken voor `vooruit()` van een hoofdstukje.
 
 ### Schermen (`hoofd.gd`, `kern/scherm.gd`)
-**Het beginscherm** (`schermen/titel/`): een deur met het woord van het verhaal waar het kind in is, en vijf raampjes erboven. Is verhaal 1 uit, dan staat het volgende op de deur, en hangt er onder de lamp een klein bordje met het woord van het andere. Een tik, en ze ruilen van plaats; de Arabische stem zegt wat er nu op de deur staat. Is verhaal 2 ook uit, dan staat op het bordje steeds het volgende, en is het na drie tikken rond. Zit het volgende verhaal niet in deze uitgave, dan is er niets te merken. (Een voorstel: de eigenaar kiest nog.)
+**Het beginscherm** (`schermen/titel/`): een deur met het woord van het verhaal waar het kind in is, en vijf raampjes erboven. Is verhaal 1 uit, dan staat het volgende op de deur, en hangt er onder de lamp een klein bordje met het woord van het andere. Een tik, en ze ruilen van plaats; de Arabische stem zegt wat er nu op de deur staat. Is verhaal 2 ook uit, dan staat op het bordje steeds het volgende, en is het rond als je ze allemaal had. Zit het volgende verhaal niet in deze uitgave, dan is er niets te merken. (Een voorstel: de eigenaar kiest nog.)
 ```
 await Hoofd.nu.ga("kijkje", {...}, klaarzet) -> Scherm      een ander scherm: schermen/<naam>/<naam>.tscn. klaarzet(scherm) loopt terwijl het doek nog dicht is: zo zie je nooit een half beeld
 await Hoofd.nu.vraag("ouder") -> Dictionary                 een blad eroverheen, tot het klaar is
@@ -226,17 +228,24 @@ gegevens["planten"]                 wat er in de tuin groeit: {"1": {"wie": "noe
 ### Woorden (`kern/woorden.json`, gemaakt door `gereedschap/woorden/spel.py`)
 ```
 letters.<id>:  ar, naam (uit arabisch.py), hokje (de klank in gewone letters), puntjes (0 tot 3), waar ("onder", "boven", "")
-               De Alif met het vogeltje heet hier alif_vogel; op een bord is hij gewoon alif, met klinker "vogeltje"
+               De Alif met het vogeltje heet hier alif_vogel; op een bord is hij gewoon alif, met klinker "vogeltje". Met het vogeltje eronder (alif_vogel_onder) is de klinker "istreepje"
 groeten.<id>:  ar, latijn, nl      wat een dier in het Arabisch zegt; uit de tabel "In het spel" van gereedschap/woorden/GROETEN.md, met bron
 woorden.<id>:  ar, teken (met het verbindingsstreepje ertussen; zo wordt het getekend), latijn, nl, leesbaar (mag een kind het lezen; false = alleen doffe letters)
                letters: [{wie, vorm (los begin midden eind), van, tot, zegt, tekst, klinker}]      van en tot = welke tekens van `teken` bij deze letter horen, met zijn klinkerteken en streepje
                hokjes:  [{tekst, letters: [nummers], klank (naam van de opname), dik}]
                plaatje  het plaatje van licht, in beeld/licht      letters.zegt = de opname van wat hij hier zegt, met zijn teken (stuk_ba); letters.tekst = hoe je dat leest (ba), voor in de
                         ballon; letters.klinker = welk teken het kind erbij schrijft: streepje (a), krul (oe), istreepje (i), rondje (geen klank), vogeltje (op Alif, met zijn
-                        streepje erop), of "". Knip nooit tekst uit de naam van een opname: een lange oe heet stuk_toeoe, en
-                        in de ballon staat toe
+                        streepje erop), dubbel (de letter twee keer), of "". Zit er op een dubbel-teken nog een klinker,
+                        dan staat die in letters.erbij (kkaa: streepje): die springt mee. Knip nooit tekst uit de naam van een opname: een lange oe heet stuk_toeoe, en
+                        in de ballon staat toe. Net zo de ie: in thiejaab is hij kort (stuk_thi), want Jaa
+                        zegt daar zijn eigen klank; in kathier is hij lang (stuk_thie). In het hokje staat allebei thie
                zegt, hokjes en plaatje alleen bij een leesbaar woord; het hele woord klinkt met woord_<id>
 woorden.man_anta:  twee woorden op een bord: hetzelfde, met een spatie in teken en latijn, en erbij: id, en woorden: [{woord: "man", letters: [0, 1], hokjes: [0, 1]}, {woord: "anta", ...}]
+paren.<id>:  [ids]      wie er achter deze letter mag als het kind zelf twee letters naast elkaar zet, op de knikkerbaan: Woorden.mag_naast("zaaj", "alif"). Mag het niet, maak de plank dan weer leeg
+deeg.<vorm>: letters, naast      een letter van deeg zonder lichtjes, voor het strooien van verhaal 5: Woorden.deeg("kop"). letters = wie het wordt: {"boven1": "chaa", "onder1": "djiem"}, met "0" voor zonder lichtjes;
+             staat het er niet, dan slaapt hij nog (0) of wordt het een grappig broodje. naast = welke vormen er LINKS van mogen liggen: dan staat er met geen enkel lichtje iets naars. De zeven
+             vormen: kop, sprong, glijbaan, boot, hobbels, rondje en slurf. De eerste plaat ligt van rechts naar links dus zo: glijbaan, sprong, kop
+                        en laat het kind de tweede opnieuw kiezen, zonder iets te zeggen. Vraag het voor de tweede letter blijft staan. Uit grof.txt, dat zelf nooit in het spel komt
 ```
 Een woord-id is zijn latijn (`baab`); van twee woorden met een `_` ertussen (`man_anta`, uit de tabel `SAMEN` in `spel.py`). Alles komt uit `arabisch.py` en de woordenbank; het script stopt bij een letter, teken of woord dat er nog niet mag zijn.
 
@@ -257,7 +266,7 @@ Een plek zet haar eigen laag aan (`geluid` in `plek.json`): `zee` kade, `plein`,
 - **In verhaal 2:** `veeg` (drie, om de beurt) en `druppel` (twee) bij het natte raam, `groeit` (een plant, ruim twee tellen), `glijdt` en `kruipt` (het kleintje van Waaw: naar beneden, en elk stapje; `ui/kleintje.gd` doet het zelf), `gieten`, `splasj` (een hele gieter in een keer), `klimop_valt`, `plop_los` (los uit een te klein deurtje: eerst driekwart tel trekken, dan de plop), `jojo`, `klep` (van de brievenbus), `glazen` (ting, ting), `kikker`, `koe` (ver weg), `eend_kwak` (Yasmin; twee, om de beurt), `nies` (Stip: ha, tsjie; de tsjie komt na een derde tel), en `vuur_uit` (tsss). Het vuurtje zelf is een lus: `Geluid.lus("vuurtje")`, en `Geluid.lus("")` samen met `r.hoor("vuur_uit")`.
 
 Breekt een stem een andere af, dan komt `stem_klaar` ook van die eerste: vergelijk het id. Een geluid dat er niet is blijft stil; `gereedschap/spel/namen.py` vindt ze, en ook een geluid dat gemaakt is en nergens klinkt.
-Namen van Arabische opnames: `naam_<letter>` (met een hikje aan het eind), `klank_<letter>` (b, aa), `stuk_<latijn>` (open en lang: baa), `woord_<latijn>`, `groet_<id>` (of `groet_<id>_<wie>`). De dikke Taa, Haa en Zaa hebben `_dik` achter hun naam (`naam_taa_dik`), en zo heten ze overal (`letters.<id>`, `letters.json`, `oor/kaartjes.json`); Saad, Daad en Ajn niet. Knip zo'n naam dus nooit zelf in stukken: `Woorden.wie("naam_taa_dik")` geeft de letter, en `Woorden.zo_zeg_je("naam_taa_dik")` wat er in de ballon staat.
+Namen van Arabische opnames: `naam_<letter>` (met een hikje aan het eind), `klank_<letter>` (b, aa), `stuk_<latijn>` (open en lang: baa), `woord_<latijn>`, `groet_<id>` (of `groet_<id>_<wie>`). De dikke Taa, de diepe Haa en Zaa hebben `_dik` achter hun naam (`naam_taa_dik`, `naam_haa_dik`, `naam_dhaa_dik`), en zo heten ze overal (`letters.<id>`, `letters.json`, `oor/kaartjes.json`); Saad, Daad en Ajn niet. Knip zo'n naam dus nooit zelf in stukken: `Woorden.wie("naam_taa_dik")` geeft de letter, en `Woorden.zo_zeg_je("naam_taa_dik")` wat er in de ballon staat.
 
 ### Zinnen (`verhaal/zinnen.json`)
 ```
@@ -291,6 +300,7 @@ zet_teken(i)                           zijn klinkerteken zakte op zijn plek en l
                                        Staat van een lang stukje ("baa") de eerste letter er al met zijn teken, dan hangt er een klein hokje ("ba"). Komt de tweede, dan rekt het uit. houd_kort(k) = nog even niet, of weer terug; houd_kort(k, false) = nu
 licht_deel(i, "romp")                  alleen dat deel van de letter licht op: "romp" (zonder zijn teken), "teken" (alleen dat) of "alles"   alleen([0]) = de rest gaat naar de achtergrond; alleen([]) = weer gewoon
 toon_hokjes = false                    er wordt nog iets uitgelegd: de hokjes komen straks pas
+zonder_hokjes()                        het kind leest zelf, zonder hokjes (de torendeur van verhaal 7). Zodra het bord iets voorleest, bij een tik of bij hulp, hangen ze er weer
 ondertitel = "hokjes" | "regel" | "geen"      tikbaar = true      toon_plaatje("deur")
 signal wijst(x)                        hier hoort Stip onder te staan (x op het scherm)
 signal zegt(latijn)                    wat er nu klinkt: een naam, een stukje of het hele woord. Het staat zolang in de ballon van Stip. "" = het is uit
@@ -300,7 +310,7 @@ signal getikt(soort, nr)
 Een tik op het woord of een letter handelt het bord zelf af, zoals `ONTWERP.md` hoofdstuk 7 het zegt. Letters worden minstens 72 groot getekend.
 
 ### Letterfiguur (`ui/letterfiguur.gd`, Node2D)
-De gouden letter met ogen. `LetterFiguur.maak("baa", hoog)`, of smal: `LetterFiguur.maak("taa", hoog, "begin")`; het midden van de letter ligt op (0, 0). `doe("stuiter" | "rek" | "wiebel" | "zwaai")`, `kijk_naar(p)`, `praat`, `lichtjes` (heeft hij zijn lichtje al), `goud` (of nog bleek), `vlak()`, `ruimte(zwaait)` (hoeveel plaats hij nodig heeft met zijn ogen en als hij beweegt: zo blijft hij helemaal in beeld), `bedekt(p)` (zit er op dit punt iets van hem), `await vlieg(naar, s)`.
+De gouden letter met ogen. `LetterFiguur.maak("baa", hoog)`, of smal: `LetterFiguur.maak("taa", hoog, "begin")`; het midden van de letter ligt op (0, 0). `doe("stuiter" | "rek" | "wiebel" | "zwaai")`, `kijk_naar(p)`, `praat`, `lichtjes` (heeft hij zijn lichtje al), `toont` (zoveel van zijn lichtjes zijn er al: 0, 1, 2 ... en dan is er ook geen leeg rondje te zien; -1 = gewoon), `lichtje_plek(i)` (waar dat hoort, in de maat van zijn ouder), `goud` (of nog bleek), `slaapt` (ogen dicht, en hij ligt stil; `gluurt` = een oog even open), `vlak()`, `ruimte(zwaait)` (hoeveel plaats hij nodig heeft met zijn ogen en als hij beweegt: zo blijft hij helemaal in beeld), `bedekt(p)` (zit er op dit punt iets van hem), `await vlieg(naar, s)`.
 
 ### Schrijven in het verhaal (`kern/regie/bordwerk.gd`)
 Een losse letter is `r.schrijf()` van de regie. Al het andere wat een kind schrijft gaat zo:
@@ -339,7 +349,7 @@ r.eigen_bord("nabil", "kruk")                        en klein op het lege hout v
 ```
 De deur van Baba helemaal, met wat iedereen zegt: `_deur` in `verhaal/hoofdstuk2.gd`. Het tandje schrijft het kind maar een keer. Na de tweede keer Noen springt Baa uit de tas en gaat naast het bord staan, na de derde gloeit er een zacht plekje.
 
-**Drie klinkertekens, en in verhaal 3 het rondje en het vogeltje**, en zo heten ze overal (in `Staat.schreef`, in `klaar()` van het tekenvlak, in `klinker` van `woorden.json`): `streepje` (a, met Alif lang), `krul` (oe, met Waaw), `istreepje` (i, met Jaa), `rondje` (de letter zegt alleen zichzelf) en `vogeltje` (op Alif als hij vooraan staat; zijn streepje springt mee). In `letters.json` heten hun streken `streepje_boven`, `krul_boven`, `istreepje_onder`, `rondje_boven` en `vogeltje_boven`: `Schrijver.KLINKERS`. `Schrift.klinker(woord, i)` zegt welk er bij letter i hoort, en `Schrift.zegt_hier(woord, i)` wat er dan in de ballon staat.
+**Drie klinkertekens, in verhaal 3 het rondje en het vogeltje, en in verhaal 4 het dubbel-teken**, en zo heten ze overal (in `Staat.schreef`, in `klaar()` van het tekenvlak, in `klinker` van `woorden.json`): `streepje` (a, met Alif lang), `krul` (oe, met Waaw), `istreepje` (i, met Jaa), `rondje` (de letter zegt alleen zichzelf) en `vogeltje` (op Alif als hij vooraan staat; zijn streepje springt mee). In verhaal 5 komt het `alifje` erbij, boven Haa in *haadhaa*: dat schrijft het kind nooit, het springt mee. In `letters.json` heten hun streken `streepje_boven`, `krul_boven`, `istreepje_onder`, `rondje_boven`, `vogeltje_boven` en `dubbel_boven`: `Schrijver.KLINKERS`. `Schrift.klinker(woord, i)` zegt welk er bij letter i hoort, en `Schrift.zegt_hier(woord, i)` wat er dan in de ballon staat.
 - **Zo komt een teken erbij** (`kern/regie/tekenkomst.gd`), elke keer hetzelfde, en steeds een ding tegelijk: `await r.teken_landt(i)` op het grote bord, of `await r.teken_landt(i, r.vlak)` ook op dat onder de hand. De letter staat er `kaal`, licht op en zegt "b"; het teken zakt op zijn plek, licht op en zegt "a"; en dan samen "ba", of "ba ... baa" als de letter die lang maakt er al staat. Dat duurt drie tot vijf tellen. Kende het kind het teken al voor dit hoofdstukje (`Staat.BEGIN`, "tekens"), dan valt het er gewoon op en klinkt alleen "ba". `schrijf_bord` en `kies_puntje` doen het zelf.
 - **De allereerste keer** (hoofdstukje 1): `await r.teken_stelt_zich_voor(0)`, en als Alif er staat `await r.alif_maakt_lang(1)`. Stip zegt het dan rechtstreeks, en een tik op het bord doet zolang niets. `r.spring_uit_de_tas` laat de letter daarvoor kaal staan, en `r.spring_in_het_bord(1, false)` laat het zeggen aan het hoofdstukje over.
 - **Twee letters geven elkaar een hand** (`kern/regie/handen.gd`), altijd nadat de letter landde en voor zijn klinkerteken: `await r.geeft_hand(i)` op het grote bord, of `await r.geeft_hand(i, r.vlak)` op dat onder de hand. Letter `i` en de letter erna gaan uit elkaar (`Bord.open_gat`), zijn arm wiebelt, en er lichten drie witte puntjes op. Een veeg over de helft van het gat, welke kant ook op, en ze pakken elkaar vast (`Bord.pak_vast`, `hand_klik`). Een tik telt niet: dan zwaait de arm nog eens. Na vier tellen gaat het vanzelf. Het verhaal wacht zolang op soort `hand`. Geeft letter `i` links geen hand, dan komen er geen puntjes en gaat het meteen door; veegt het kind daar toch, dan schudt die letter zijn kop, op elk groot bord en altijd.
@@ -352,10 +362,18 @@ De deur van Baba helemaal, met wat iedereen zegt: `_deur` in `verhaal/hoofdstuk2
 - Kent het kind al meer dan een teken, dan zegt het bord bij de letter die lang maakt het hele stukje ("toe"), en niet alleen zijn klank.
 - **Het rondje en het vogeltje** komen net zo dichterbij als de krul. Is er een rondje gevraagd, dan is elke lus er een, ook met een staartje of nog een stukje open. Mag het kind zelf kiezen, dan is het pas een krul als de staart langer is dan de lus breed is; en kent het het rondje nog niet, dan is elke lus een krul, zoals in verhaal 2. Een vogeltje mag ook een 2, een z of een s zijn.
 - **Op de toeter** stoot een letter met een rondje niet: `r.toeter("laam", false, "rondje")` en dan `await r.toeter_streepje("gleuf")` geeft een pufje, en "l". `r.toeter("alif")` is Alif vooraan, met zijn vogeltje: "a!", en met een i-streepje zit het onder zijn voet: "i!" Achter een rondje en achter een Alif vooraan komt nooit een letter die lang maakt. Bij vrij spelen mag Alif vooraan zodra het kind het vogeltje kent.
+- **Met het dubbel-teken stoot de toeter twee keer:** `r.toeter("baa", false, "dubbel")` en dan `await r.toeter_streepje("gleuf")` geeft "b", en vlak erna nog eens; in de ballon staat eerst `b` en dan `bb`.
+- **Een ding dat een kind steeds opnieuw mag aantikken** zet zichzelf terug met `r._zei_bij.erase("knikkerbaan")`. Anders doet het na een tik 25 tellen niets meer, ook als het kind te vroeg was.
 
 **Kaaf heeft twee streken:** zijn kar, en dan zijn krul (vooraan: een arm). In de gleuf wijst de pijl ze na elkaar aan. Staat de kar er en zijn krul niet, dan komt `romp_af`, vraagt Stip `en_zijn_krul`, en wacht het vlak tot hij er is, hoe lang dat ook duurt. Mag er ook een Laam komen (in de lucht), dan is een kar zonder krul alleen een Laam als hij daar beter op lijkt.
 
 **Laam en Alif samen:** staat Alif achter een Laam vooraan, dan hebben ze allebei de vorm `knuffel` (`Woorden` zet dat zelf, ook voor de toeter): `laam_knuffel` en `alif_knuffel` zijn de twee streken van `laamalif_los`. In het lettertype is het een teken; `Schrift` geeft ze elk hun eigen helft. Zo schrijf je `laa` als elk ander bord: `{"hulp": ["pijlen", "gleuf"]}`, eerst Laam, en dan Alif van boven, schuin omlaag. Hun hokje hebben ze samen.
+
+**Zo ruim is de gleuf** (gemeten op een telefoon, waar een vingertop 40 tot 50 eenheden breed is). Beginnen mag tot 44 eenheden naast de pijl (`BEGIN_RUIM`), en onderweg mag de vinger 30 ernaast (`RUIM`). Snijdt het kind een tandje af, dan loopt het licht door, en blijft dat tandje leeg met de pijl erbij; komt de vinger daar terug, dan loopt het vol, welke kant hij ook op gaat. Tegen de streek in schrijven geeft geen licht.
+
+**Een letter van later** kijkt om de hoek, en Stip zegt «Die komt later.» Keek hij net al, dan kiest het hoofdstukje een andere zin: `r.later = "jij_hebt_haast"`, en daarna weer `r.later = ""` (de zomer, hoofdstukje 31).
+
+**Wat Stip nog eens zegt** (`r.herhaal`) is altijd haar vraag. Een opmerking over iets dat net gebeurde (`Regie.OPMERKING`, en elke `hoi_..._kijken`) hoort daar niet bij: maak je er een bij, zet hem dan in die lijst.
 
 **Twee lichtjes** (Taa, Jaa): na het eerste wacht het vlak vijf tellen op het tweede, en gloeit waar dat hoort. Twee in een veeg telt ook. Daarna zegt Stip `stip_stip`.
 
@@ -384,6 +402,7 @@ await r.ruil_lichtjes("nabaat", "banaat", {...}) -> int   eerst wat het moet wor
       "vrij": true                                   het kind speelt: het kiest een keer, en het bord gaat weer weg. 1 = het andere woord, 0 = het eerste, -1 = het koos niets
 await r.vul_het_gat("noer", 1, {...}) -> String      een bord met een gat waar meer letters passen. Geeft wie het werd; zijn klinkerteken staat er dan bij, en het bord hangt er groot (het zegt nog niets)
       "ook": {"alif": "naar"}   "hulp": "hoofd"   "zinnen": [...]   "plaatjes": {"waaw": "lantaarn", "alif": "vlam"} (het eerste rechts; een tik, en het fluistert dat woord)
+      zonder plaatjes springen na zes tellen de letters die erin passen van de tas: de eerste rechts van het bordje, de tweede links
       "rand": "alif"   "anders": "bord_wacht_op_..."      die was er al: hij zit links op de rand en telt niet meer; en wat Stip zegt als er een heel andere letter kwam kijken
 await r.wissel_letter("naar", 1)                     op het grote bord springt de letter van dat woord op plek 1, en het bord zegt wat er nu staat. Terug met r.wissel_letter("noer", 1)
 await r.stap_in_het_woord("jad", {...}) -> bool      de letters staan los op het bord en stappen dan een voor een in het woord. Daarna klaar voor r.lees()
@@ -396,6 +415,188 @@ r.nat_scherm(4.0)   r.druipt("zusjes", 8.0)          druppels op het glas van he
 - **Plaats voor een plant:** hij hangt links aan zijn stokje, van `voet.x - 35` tot `voet.x + 2` en van `voet.y - 42` tot `voet.y - 3` (met `hoog` 24). `test_planten.gd` meet dat met vijfentwintig kinderhanden per letter. Wat het kind schreef staat in `Staat.gegevens["planten"]`: `{"1": {"wie": "noen", "lijnen": [...]}}`, de streken zoals in `ui/eigenbord.gd`.
 - **Wat er achter het raam staat** zie je alleen waar het open is. Is het spoor af, dan wordt de damp dunner; zijn de rondjes er ook, dan is het raam helder tot aan de randen. De twee glazen horen niet in de plaat: die komen waar het kind zijn rondjes veegt.
 - Voor `vooruit()`: `load("res://kern/regie/tuinwerk.gd").vooruit(["veeg:taa", "planten:noen,baa,taa,waaw", "ruil:nabaat:banaat", "gat:noer:naar", "stap:jad"])`, alleen wat er in dat hoofdstukje zit. Doe dat echt: zonder blijft een trage telefoon bij het ruilen en het gat een vijfde tel stilstaan. Bij `gat` horen alle woorden die er kunnen komen te staan. Komt er iets nieuws op zo'n bord, kijk dan of `test_wat_klaarstaat_is_genoeg` (`test_vegen.gd`) nog goed is.
+
+### De spelstukken van verhaal 4 (`kern/regie/knikkerbaan.gd`, `puntwerk.gd` en `snuit.gd`, met `ui/knikkervlak.gd` en `ui/knikkerbeeld.gd`)
+```
+await r.knikkerbaan_toon("raa") -> bool              de plank van zacht hout komt groot, met een goot die er al ligt; de knikker rolt met de klank ("r"), en valt in de pan. De plank blijft liggen
+await r.knikkerbaan("zaaj", {...}) -> bool           het kind schrijft, en de knikker rolt langs zijn streek, in het gaatje: ting. false = gestopt. Ligt er al een plank, dan komt deze ervoor in de plaats
+      "hulp": "gleuf"   "zinnen": ["maak_een_baan"]   "lichtje": ["lichtje_een_boven"]      wat Stip zegt terwijl het kind al mag beginnen, en als de romp er staat
+await r.knikker_rolt() -> bool                       nog een keer, door wat er ligt
+await r.knikker_nog_eens()                           bij elke tik op de plank rolt hij nog eens, zo vaak als het kind wil; vijf tellen niets, en het verhaal gaat verder
+r.knikkerbaan_weg()   await r.thuis("zaaj")          de plank gaat weg; bij thuis() vliegt de letter van de plank naar de tas
+await r.knikker_vrij()                               elke letter die het kind kent, ook twee naast elkaar: r.grapjes["knikkerbaan"] = r.knikker_vrij
+r.vul_het_gat("hoewa", 1, {"ook": {"jaa": "hieja"}, "meteen": true, "plaatjes": {...}, ...})      meteen = de letters die erin passen gaan meteen onder hun plaatje zitten, en niet pas na zes tellen stilte
+await r.kies_puntjes("nawm", 0, {...}) -> String     een kaal tandje op een bord, ook midden in een woord, en het kind kiest de lichtjes. Geeft wie het werd ("noen"); dan hangt het bord er groot, klaar voor
+                                                     r.lees(). "" = gestopt
+      "anders": {"baa": "boem", "jaa": "jawm", "thaa": "thoem"}      wie het ook mag worden, en welk woord er dan staat, met zijn eigen klinkertekens
+      "zinnen": [...]   "zeg": func(wie, keer)      het bord las het andere woord al voor; hier gebeurt er iets (het bord mag dicht). Daarna hupt het lichtje er weer af, en kiest het kind nog eens
+      "zweven": 3   "helpt": "noen"                  zoveel lichtjes hangen er klaar (van de drie van kathier); en wie er na twee keer naast het bord komt staan (anders de letter van het woord)
+      "vrij": true                                   het kind speelt: het kiest een keer, `zeg`, en het bord gaat weer weg
+      "vast": 1   "elders": {2: {"zaaj": "choebz"}}      (verhaal 5, het vlaggetje) er zit al een lichtje onder het tandje, en dat blijft; het andere mag eronder, of boven letter 2: dan wordt die
+                                                     Zaaj, en staat er dat woord. Het bord fluistert dan het hele woord, want aan het eind hoort het kind het verschil
+await r.vul_het_gat("mawz", 0, {"ook": {"laam": "lawz"}, "hulp": "pijlen", "straks": [2], "kaal": [1], ...})      een gat, en daarna schrijft het kind zelf verder. straks = deze plek blijft leeg; kaal =
+                                                     hier landt het klinkerteken pas als het gat vol is. Dan: r.schrijf_bord(r.bord.woord, {"wie": ["er", "er", "kind"], "hulp": "pijlen"})
+await r.snuit("th", {"tong": [...], "blaast": [...], "klank": "klank_thaa"})      Stips snuit groot in beeld. Hij wacht op een tik (na vier tellen gaat het vanzelf), en dan doet ze het voor: de zinnen
+                                                     van `tong`, die van `blaast`, en de klank. Zolang hij er staat doet ze het bij elke tik nog eens.   r.snuit_weg()
+```
+- **De goot is van het kind.** Met de pijlen of uit het hoofd snijdt zijn vinger zelf in het hout, en de knikker rolt van waar het begon naar waar het ophield, ook als dat omhoog is. In de gleuf ligt de goot er al, en giet het kind licht, zoals altijd: dat loopt weg als de letter af is. Een lichtje wordt hier een gaatje. Zoveel gaatjes, zoveel knikkers; geen gaatje, dan valt hij in de pan. Heeft een letter twee streken (Kaaf), dan hupt hij naar de tweede.
+- **Twee naast elkaar.** Twee tellen na het rollen schuift de letter opzij (of meteen, als het kind begint te schrijven), en is er links plaats voor een tweede. Houdt de eerste de tweede vast, dan worden ze allebei smal, uit `letters.json`, en is het een goot: de knikker rolt in een keer door. Houdt hij hem niet vast, dan blijven het de streken van het kind, en begint er een nieuwe knikker. Mag het paar niet (`Woorden.mag_naast`), dan ligt de tweede er alleen, en zegt niemand er iets van. Liggen er twee, dan is de plank weer leeg zodra het kind schrijft. Een tik en geen streek: hij rolt nog eens.
+- **Twintig tellen niets**, het vinkje, weglopen, of een verhaal dat verdergaat: dan is de plank weg, zoals bij elk stuk dat vrij is.
+- **Het vlak zelf** (`KnikkerVlak`) is een tekenvlak: `leg_klaar("raa")`, `await rol()`, `vraag_vrij(letters)`, `maak_leeg()`, `delen` en `banen` (wat er ligt), en de signalen `komt_op(letter)` (dan klinkt de klank) en `getikt()`.
+- **Bij `kies_puntjes`** gloeit om de zes tellen even waar een lichtje heen kan, boven en onder, zolang het kind er nog geen zette. Een tik op het tandje doet dat meteen, en dan zegt Stip `lichtje_zoekt`. Mag het lichtje ook boven een andere letter, dan niet.
+- **Bij `kies_puntjes`** fluistert het bord eerst het begin van het woord (`na`, of `ka, bie`), en nog eens als het stil blijft. Een aantal dat hier geen woord maakt (Taa op het bed) komt alleen kijken, en niemand zegt op wie het bord wacht. Mag het lichtje ook boven een andere letter (`elders`), dan hangt het klaar in de hoek boven het begin van het woord: boven een van de twee zou het al zeggen waar het hoort. Boven passen er drie, eronder twee; na elk lichtje is er twee tellen tijd voor het volgende, en een dakje telt voor drie. Na drie keer gloeit er een zacht plekje.
+- **Na een hallo** ("Hoi Raa! Kom je kijken?") zegt Stip bij `r.schrijf()` meteen weer wie ze zocht. Voor Sjien, Thaa, Zaaj en Haa is dat de zin met zijn plaatje (`Regie.NU`: "Nu Zaaj. De baan met de bij."), en hangt er een bord, dan "Dit bord wacht nog op Zaaj."
+- **Een andere mond** (verhaal 5 en 6): vier beelden in `beeld/spul`, `snuit/<naam>_rust`, `_0` (de mond staat goed) en `_1` en `_2` (er waait lucht langs). Dan is het `r.snuit("<naam>", ...)`.
+- **Alles een keer in een echte browser:** `gereedschap/spel/nepbouw.sh tmp/uit-nep18 18`, en dan `speel.mjs tmp/uit-nep18 --hoofdstuk 18`. Het script is `tests/nep/hoofdstuk18.gd`: daar staat elke aanroep.
+- Voor `vooruit()`: `load("res://kern/regie/knikkerbaan.gd").klaar(["zaaj"])` en `load("res://kern/regie/puntwerk.gd").klaar(["nawm", "0", "boem", "jawm", "thoem"])` (het woord, de plek van het tandje, en de andere woorden); voor het gat `tuinwerk.gd` met `"gat:mawz:lawz"`.
+
+### De spelstukken van verhaal 5 (`kern/regie/luiden.gd`, `echo.gd`, `strooien.gd` en `bordjes5.gd`, met `ui/luidspel.gd`, `ui/luidbeeld.gd`, `ui/strooivlak.gd` en `ui/deegbrood.gd`)
+```
+r.zet_bel({"wakker": true})                          in de functie van de plek, elke keer: de bel hangt er, en het kind luidt zo vaak en zo lang het wil. wakker = alle luiken in de stad zijn al open. Zet hem
+                                                     pas neer als het verhaal zover is: hij klinkt meteen. Wacht het verhaal met r.tik("touw", ...), dan is de eerste trek die tik
+r.zet_bel({"bij": func(lang, nr, wie): ...})         iets van de plek beweegt mee met elke klank: een lantaarntje dat wipt, of een golf door de hele lijn. nr = de hoeveelste, wie = "kind", "stip" of "berg"
+await r.luiden({"zinnen": ["trek_kort_en_dan_lang"]}) -> bool      in het verhaal: tot het kind drie keer luidde ("keer": 3), en de berg uit is. Trekt het tien tellen niet, dan trekt Stip een keer, en begint
+                                                     de berg. Daarna is de stad wakker, en blijft het touw hangen. false = gestopt
+await r.echo("naam_sien", {"bij": "berg"})           de berg zegt een opname nog twee keer, steeds later en zachter; kringen bij dat ding, of bij "luiden"."berg" in <plek>.json
+r.grapjes["berg"] = r.berg_zegt_na                   een tik: het laatste Arabisch dat het spel zei. Nooit de stem van het kind
+await r.bakplaat({...}) -> bool                      strooien, in het verhaal: drie stukken deeg, een potje lichtjes, en de oven. Tot er een plaat gebakken is en het kind klaar is (het vinkje, of zes tellen niets)
+      "zinnen": [...]   "bij": func(nr, wie)         na elk brood: de hoeveelste, en wie het werd ("chaa", "krab", "vis", "schildpad", "gans", "slaapt" of "later"); klap hier met de vleugels van de bakker
+      "bakker_strooit": func()   "lokt": func()      strooit het kind niets, dan komt dit, en strooit de bakker er twee op de kop (een krab); en dit om de acht tellen als het kind maar doorgaat (de kist: fff)
+r.grapjes["bakplaat"] = r.bakplaat_vrij              zo lang het kind wil
+await r.bak("dhaal", "pijlen", {"zinnen": [...], "voor": f}) -> String      schrijven in het deeg, en bakken: het brood heeft de vorm die het kind schreef, en staat daarna voor het raam. "" = gestopt
+      "weer": [...]                                  bakte het eerst een andere letter, dan wordt dit gezegd, en mag het de gevraagde nog eens
+r.grapjes["deeglap"] = r.bak_vrij                    elke letter die het kind kent
+r.zet_broden()                                       in de functie van de plek, elke keer: de letterbroden die er staan. Een tik, en het zegt zijn naam en zijn klank
+await r.veeg_streepje_weg("dhahaba", "dhahab", {"zinnen": [...], "hints": [...]}) -> bool      het streepje waarin de twee verschillen is een sliertje stof: een tik of een veeg. De andere zeggen hun stukje
+await r.woord_groeit("fie", "fiel") -> bool          er komt achteraan een slapende letter bij; daarna r.schrijf_bord("fiel", {"al": 2, ...})
+await r.woord_groeit("chajr", "chajra", {"rolt": true})      de letter rolt zelf aan, en wie een streepje mist krijgt dat
+await r.halve_borden("maadhaa", {"na": 2, "zinnen": [...]}) -> bool      twee helften met dezelfde scheur, na de tweede letter: schuiven of tikken, en het is een bord
+r.schrijf_bord("manaara", {"al": 4, "hulp": "pijlen", "verf": "goud"})      schrijven met gouden verf
+await r.voor_wie({"toren": "tik:toren5", "rana": "tik:wielamp5_rana", "nabil": "tik:wielamp5_nabil"}, {"hints": [...], "vraag": "..."}) -> String      wie het kind koos; kiest het niet, dan de eerste.
+                                                     Bewaard als Staat.heeft("belletje_toren"), en alleen die ene
+```
+- **Wat een plek met een bel heeft** staat bij `luiden` in `<plek>.json`: `{"bellen": [{"top": [x, y], "hoog": 62, "touw": [x, boven, onder], "letter": "djiem"}], "duiven": [x, y, breed, hoog], "berg": [x, y], "luiken": [[x, y], ...], "straten": [[0, 1, 2], ...]}`. De bel, het touw, de duiven en de lichtjes in de luiken tekent `LuidSpel`; de balk en de stad zijn van de plek. Een bel lager dan 40 is een gouden belletje, met zijn letter op een plankje aan het touw. Hangt hij achter iets, zet er dan `"laag"` bij (z_index).
+- **Kort en lang.** Bij loslaten voor een halve tel klinkt `stuk_dja`. Houdt het kind langer vast, dan klikt het touw, springt Alif erbij, en begint `stuk_djaa`: een lange is nooit een opgerekte korte. Twee tellen stil, en de berg doet de laatste vier na, met de tijden ertussen. Vier tellen later begint hij zelf een deuntje. Doet het kind precies dat, dan vliegen alle duiven door de bel; doet het iets anders, dan doet de berg dat na.
+- **Praat er iemand,** dan luidt de bel wel, maar zegt hij niets, en de berg wacht. Hangt er een bord of een tekenvlak, dan is het touw niet te pakken.
+- **Een andere letter op de bel:** slepen, van de tas of uit het open boekje. Het kan met elke letter waarvan de korte en de lange a er allebei zijn, en de lange minstens een vijfde langer duurt (`Luiden.kan`): anders hoort een kind het verschil niet. Taa, Kaaf, Waaw en Daal hebben daarvoor een eigen paar (`bel_ta` en `bel_taa`): in hun stukjes uit verhaal 1 tot en met 3 hoor je het verschil niet. Is er zo'n paar, dan neemt `Luiden.opname` het vanzelf. En de bel onthoudt hem tot het volgende hoofdstukje.
+- **Wie het wordt** zegt `StrooiVlak.wie_wordt(vorm, punten, schaal)`: het puntjesoordeel van `Schrijver`, en de tabel `Woorden.deeg()`. Wat naast wat ligt kiest `Strooien.kies()`; de slurf en het rondje liggen er pas na hun eigen les. De hele plaat gaat in een keer de oven in, ook wat nog kaal is: zo ziet het kind Daal en Dhaal naast elkaar.
+- **Voor het raam:** `"broden": [[x, y, hoog], ...]` in `<plek>.json`, van rechts naar links, met x en y midden onder. `"broden_laag"` is hun z_index, als de gewone niet klopt. Met `"strooien_erbij": true` (de kade) gaan ook de letters van de bakplaat erbij staan. Bewaard in `Staat.gegevens["broden"]`.
+- **De opgerolde Taa** zegt bij het voorlezen zijn naam zacht, en snurkt dan even (`marboeta_snurkt`).
+- **Alles een keer in een echte browser:** `gereedschap/spel/nepbouw.sh tmp/uit-nep22 22`, en dan `speel.mjs tmp/uit-nep22 --hoofdstuk 22` (luiden op de berg), `23` (het streepje, de halve borden en de belletjes bij de goudsmid), `24` (het deeg, strooien en een woord dat groeit in de bakkerij) of `25` (de kade in de nacht). In `tests/nep/hoofdstuk22.gd` tot en met `hoofdstuk25.gd` staat elke aanroep.
+- Voor `vooruit()`: `load("res://kern/regie/luiden.gd").klaar(["djiem"])` en `load("res://kern/regie/strooien.gd").klaar()`.
+
+### Letterbroden bakken (`kern/regie/bakken.gd`, met `ui/bakvlak.gd` en `ui/bakbeeld.gd`)
+```
+r.grapjes["oven"] = r.bakken_vrij                    zomaar spelen, ronde na ronde. In de bakkerij kan dat zodra hoofdstukje 24 een keer uit is
+Ovenwenk.zet(r, true)                                het ruitje van de oven gloeit zacht (plekken/bakkerij/ovenwenk.gd): hier kan het. false = weg
+await r.bakken({...}) -> bool                        in een verhaal: een ronde, en daarna zo vaak het kind wil. false = gestopt
+      "bestellingen": [["beer", "baa"], ["yara", "choebz", true]]      deze klanten in de eerste ronde; true = een woord. Laat je het weg, dan kiest Bakken.bestellingen()
+      "vakken": 2     "opening": false               meteen twee ovens; en zonder dat de bakker eerst gaat slapen
+      "baktijd": 12.0                                s in de oven, in plaats van BAKTIJD
+      "rondes": 1     "avond": true                  na een ronde is het uit, zonder te vragen of het nog eens wil; en buiten is het avond
+Bakken.kort(3, ["chaa", "faa"])                      zoveel klanten, die alleen deze letters willen: voor "bestellingen"
+Bakken.letters(6)   Bakken.woord()                   wat klanten willen: letters die thuis zijn, met wat het kind het minst schreef vooraan; en een woord dat het al las
+BakBeeld.brood(BakBeeld.letter("baa", lijnen), "bruin")      een broodje met die letter erop: "rauw", "bruin" of "donker"
+```
+- **In het verhaal** (`_winkel` in `hoofdstuk24.gd`, stap 7) is het een korte ronde: `await r.bakken({"bestellingen": Bakken.kort(3, VAN_NU), "vakken": 1, "rondes": 1, "avond": true, "baktijd": BAKT_S})`. Voor de tweede oven telt alleen een hele ronde (`RONDE` klanten). Proeven: `test_h24_winkel.gd`; de testkinderen in `zwerfproef.gd`, `echtproef.gd` en `speel.mjs` tikken op de oven als de bel gaat.
+- **Alle tijden staan bovenaan `ui/bakvlak.gd`:** `BAKTIJD` (15 s in de oven), `KLAARTIJD` (5 s om te tikken) en `SIS_S` (de laatste 2 daarvan sist het). `RONDE`, `NIETS_S` en de rest staan bovenaan `bakken.gd`.
+- **Twee dingen tegelijk.** De winkel (`BakVlak`, in `r.groot`) loopt door terwijl er een gewoon tekenvlak (`r.vlak`, stijl `deeg`, `vlak = false`) op `lap_vlak()` ligt. Een tik op de oven komt dus nooit bij de letter. De regie luistert naar de seinen van de winkel: `ting`, `oven_getikt("op_tijd" | "vroeg" | "leeg")`, `donker`, `bezorgd`, `klant_getikt`.
+- **De maat van het tekenvlak** wordt alleen gezet als die echt anders is (`_leg_deeg`): bij elke nieuwe maat begint een letter opnieuw.
+- **Is de oven vol,** dan wacht het volgende broodje op de toonbank ernaast, hoogstens een (`plaats()`). Er staan nooit meer dan twee klanten; wie zijn brood heeft loopt weg, en de volgende schuift aan.
+- **Wat niet donker wordt** zegt `wacht_op_kind`: elk brood tot het kind de bel kent (`Staat.heeft("bakken_bel")`), en alles als `Staat.instelling("haast", true)` uit staat ("Voor grote mensen").
+- **Niemand blijft steken.** Doet het kind 20 tellen niets, dan haalt Stip het brood eruit. Komt een letter 20 tellen niet verder, dan komt er meer hulp, en 12 tellen later schrijft Stip hem zelf (`_zij_schrijft`), langs dezelfde weg als de proefspeler. Werd het brood van een klant twee keer donker, dan haalt ze het de derde keer op tijd uit de oven.
+- **Bewaard** worden twee vlaggen: `bakken_bel`, en `bakken_ronde` (een ronde uitgespeeld: voortaan twee ovens). Er wordt niets geteld.
+- **In een echte browser:** `gereedschap/spel/nepbouw.sh tmp/uit-bakken bakken`, en dan `speel.mjs tmp/uit-bakken --hoofdstuk 24 --adres "rondes=1"`: het begint er meteen in (`tests/nep/bakken.gd`). Een brood dat klaar is heet voor de proefspeler `ding:bakoven`. Met `--mis` laat hij er een donker worden, en tikt hij een keer te vroeg. De proeven: `test_bakken.gd` en `test_bakken_echt.gd`.
+- Geluid: `gereedschap/geluid/bakken.py`. Voor `vooruit()`: `load("res://kern/regie/bakken.gd").klaar()`.
+
+### De spelletjes van verhaal 6 (`kern/regie/sleep.gd`, `schelpen.gd` en `straal.gd`, met `ui/sleepzee.gd`, `ui/schelpvlak.gd` en `ui/straalbeeld.gd`)
+```
+await r.sleep({...}) -> bool                         de sleep: het kind stuurt de walvis met zijn vinger, en letters haken achter de boot aan. Verder als ze er allemaal aan hangen en de golf ze
+                                                     een keer liet roepen. false = gestopt
+      "zinnen": ["jij_mag_sturen"]                   wat Stip zegt terwijl het kind al mag sturen
+      "hand": ["ze_geven_elkaar_een_hand"]           en dit als de tweede vasthoudt
+      "letters": ["miem", "ajn", "alif"]             de bellen (dit is wat er staat als je niets zegt). Alleen uit Sleep.LETTERS; de eerste ligt recht voor de walvis, en die haakt vanzelf aan
+      "mist": true, "lantaarns": ["faa", "qaaf"]     in de wolken (29): bootjes met een lantaarn. Waar het kind vaart wordt het even helder
+      "door": true                                   na de golf vaart een kind dat stuurde meteen verder, met meer bellen, tot het op het vinkje tikt of twintig tellen niet stuurt (na zeven zegt Stip de `zinnen` nog een keer)
+      "blijft": true                                 het beeld blijft staan, tot r.sleep_weg()
+r.grapjes["water"] = r.sleep_vrij                    vrij spelen, na de les: acht bellen, en bij vijf op een rij gooit de staart ze weer op
+await r.schelpen({...}) -> bool                      de schelpen: vier, twee aan twee dezelfde klank. Na twee keer slepen gaat het verhaal verder, wat het kind ook bij elkaar legde
+      "zinnen": ["twee_dezelfde_schelpen"]   "paar": ["haa", "haa_dik"]   "pot": "glas" (het theeglas van Baba; anders een glazen pot)   "blijft": true, tot r.schelpen_weg()
+      "hints": ["hint_een_bij_je_oor"]               bij de schelpen, de sleep en lichtje_los: doet het kind vijf tellen niets, dan zegt Stip deze, een voor een (hoogstens twee). Pas daarna helpt het
+                                                     spelletje zelf: een golf, de walvis die zelf zwemt, het lichtje dat wegwaait
+r.grapjes["schelpenmand"] = r.schelpen_vrij          vrij spelen: zes schelpen, twee paren die bijna gelijk klinken en twee grapjes, en steeds weer nieuwe
+r.zet_straal({"bij": func(p)})                       in de functie van de plek, als de fontein het doet: hij spuit, en buigt mee met een vinger, zo vaak als het kind wil. p = waar het water dan
+                                                     neerkomt (kunstpixels van de plek): iemand wordt nat, er komt een poot uit een raam
+await r.straal({"zinnen": [], "bij": func(p)})       de eerste keer, in het verhaal: hij schiet omhoog, en het verhaal wacht tot het kind losliet (of vier tellen niets deed). Hij blijft spuiten
+r.straal_weg()
+await r.lichtje_los("nahl", 1, {...}) -> bool        er staat nachl, en het lichtje op letter 1 zit los: het kind pakt het, en laat het los. Ernaast (waar dan ook) is het eraf: true, en het
+                                                     bord hangt er groot met nahl, klaar voor r.lees(). false = gestopt. (kern/regie/lichtjelos.gd) Na een tik wipt het even van de letter af,
+                                                     en komt het terug: zo ziet het kind dat het eraf kan
+      "boven": "nachl"                               het woord met het lichtje erop; laat het kind het daar weer los, dan leest het bord dat voor, en zit het lichtje weer los
+      "buik": "djiem"                                die komt kijken als het in zijn buik valt, en het lichtje hupt terug
+      "zinnen": [...]   "zeg": func(keer)            Stip, en wat er gebeurt als het weer erboven lag (een tweede palmboom op de kar)
+      "weg": func(p)   "blaas": func(p)              het lichtje viel hier (scherm): Zayn vangt het; en na lang niets doen blaast hij het weg. "helpt": wie er na twee keer naast het bord komt
+await r.snuit("keel_haa_dik", {"klank": "klank_haa_dik", "naast": "keel_haa", ...})      het plaatje van de keel met een kaartje ernaast: een tik daarop, en ze doet de andere klank voor
+                                                     "wacht": 0.6 = zo lang wacht hij op de eerste tik. En zelf om en om: r.groot.ruil(), en dan await r.groot.doe() (_om_en_om in verhaal/hoofdstuk26.gd)
+      "meteen": true                                 ze wacht eerst niet op een tik (voor de eerste van twee na elkaar)
+await r.groot.heen_en_weer()                         daarna: het kaartje wipt, en het kind tikt heen en weer tussen de twee, zo vaak als het wil. Tikt het niet, dan doet ze ze een keer om en om voor. Eindigt
+                                                     altijd bij de letter waar het om gaat. Kijk eerst of r.groot er nog is (r.groot is Snuit)
+await r.vul_het_gat("qalb", 0, {"ook": {"kaaf": "kalb"}, "kiest": ["schrijf_wie_je_wilt"], ...})      kiezen op het gehoor: Kaaf en Qaaf komen uit het boekje, en gaan naast het bordje zitten. Een tik, en
+                                                     het bord fluistert dat woord, en de pijlen van die letter liggen klaar. Tikt het kind niet, dan laten ze zich vanzelf horen. Daarna zegt Stip wat er bij kiest staat
+r.naambord.dier("steiger/ooievaar", "qamar", "")     een naambordje bij wie los op de plek staat; bij een tik (r.grapjes) r.naambord.tik_op("steiger/ooievaar"): true = het is de tweede tik, en het bordje komt
+```
+- **Niets is fout, en het verhaal wacht nergens op.** Doet het kind niets, dan zwemt de walvis zelf langs de bellen; vaart het rondjes, dan drijven de bellen na een poosje naar hem toe. Bij de schelpen legt na tien tellen een golf er twee tegen elkaar die hetzelfde klinken. De spelletjes tellen niets en onthouden niets.
+- **De rij loopt van rechts naar links,** en spiegelt nooit. Wijst het kind achter de boeg, dan zwemt de walvis om en duwt hij de boot terug met zijn neus; hij komt dus nooit links van de boeg. De letters hangen aan elkaar en niet aan een spoor: ze golven mee, maar nooit zo ver dat je ze niet meer kunt lezen (`_trek` in `sleepzee.gd`). Hun vorm komt uit hun plek (`SleepZee.vormen`): achter Alif blijft een gat, en begint de volgende opnieuw.
+- **De acht letters** (`Sleep.LETTERS`) staan vast: `arabisch_proef.py` rekent na dat er in geen enkele volgorde iets naars komt te staan. `r.sleep` laat een andere letter weg. Vrij varen neemt daarvan alleen wie thuis is: in hoofdstukje 28 is Ghajn er nog niet, en vaart Ajn er twee keer rond.
+- **De letters op een bord dat zolang weg is** (`weg` in `<plek>.json`: het zeil, het touw, het bord van licht) zijn dan ook weg, en komen met het bord terug.
+- **Wat de plek geeft** staat in `<plek>.json` onder `sleep`: `water` (de rij waar het water begint; daaronder tekent het spelletje alles zelf), `weg` (de dingen die er zolang niet zijn: de grote boot) en `kleuren`. In de mist komt daar `sleep_wolken` overheen, en staat het ding `rots` er, dan `sleep_rots`. De dieren van de plek zitten zolang in het kleine bootje (Qamar als ze op de plek staat); daarna staat alles er weer. De straal wil `straal`: `{"van": [x, y], "hoog": rijen, "bak": [x, y, half breed]}`.
+- **De walvis van ver** komt uit `beeld/figuren18` (`walvis/ver`, `ver_blij`, `ver_duik`). Is dat vel er niet, dan tekent `SleepBeeld` er een.
+- **Speelt het kind vrij op zee,** dan zijn de grote boot, het zeil en de vlag er zolang niet, ook als het verhaal daar op een tik wacht. Het vinkje, of twintig tellen niets, brengt alles terug, en het verhaal wacht gewoon.
+- **Een letter op zee** (`SleepLetter`) tekent zijn lijf alleen als hij van vorm verandert, en verder alleen zijn ogen en lichtjes: met dertien letters tegelijk scheelt dat een trage telefoon duizenden stempels per beeld.
+- **Zo zie je een klank.** Uit elke schelp komt de lucht anders (`SchelpVlak.LUCHT`): bij de lichte Haa een wijde wolk, bij de diepe een smalle warme straal en een beslagen schelp, bij Kaaf een tikje vooraan en bij Qaaf een heel achterin. Zo gaat het spelletje ook met het geluid uit. De paren staan in `Schelpen.PAREN`; een paar doet mee zodra het kind allebei de letters kent en de opnames er zijn.
+- **Een duim op de rand** stuurt de walvis niet, en een hand die op het zand rust pakt geen schelp: de vinger die erbij komt gaat voor.
+- **Een nieuw spelletje** dat geen tekenvlak is bouwt op `ZeeSpel` (`zeespel.gd`), en zegt met `leeft()` dat het bezig is. Anders denkt `wachten.gd` na 25 stille tellen dat het verhaal bleef steken, en breekt het af terwijl het kind vaart.
+- Voor `vooruit()`: `load("res://kern/regie/sleep.gd").klaar()` en `load("res://kern/regie/schelpen.gd").klaar()`.
+- **Een lus die naloopt** (`_lokt()` in elk hoofdstukje) mag: het script van een hoofdstukje blijft er tot de regie zelf weg is, vier tellen na het stoppen.
+- **Alles een keer in een echte browser:** `gereedschap/spel/nepbouw.sh tmp/uit-nep28 28`, en dan `speel.mjs tmp/uit-nep28 --hoofdstuk 28`. Het script is `tests/nep/hoofdstuk28.gd`. De proeven: `test_sleep.gd`, `test_sleep_echt.gd`, `test_schelpen.gd` (ook de straal), `test_schelpen_echt.gd` `test_lichtje_los.gd` (ook het kaartje bij de snuit), en `test_verhaal_6_stukken.gd`: alles na elkaar, met elk soort kind.
+
+### De spelletjes van verhaal 7 (`kern/regie/lampje.gd`, `druppels.gd`, `trapgat.gd`, `tweesnuiten.gd`, `eigennaam.gd` en `torenwerk.gd`, met `ui/lampvlak.gd`, `lampbeeld.gd`, `lampzee.gd`, `druppelvang.gd`, `druppelbeeld.gd`, `gatvlak.gd`, `tweesnuit.gd` en `eigennaam.gd`)
+```
+await r.lampje({...}) -> bool                        het lampje: het kind draait aan het wiel, laat los, en het liedje loopt uit tot waar het ophoudt. false = gestopt
+      "zinnen": ["hint_een_rondje_met_je_vinger"]    terwijl het kind al mag draaien      "blijft": true = het blijft staan tot r.lampje_weg(): dan kan Stip er iets van zeggen
+      "groot": true                                  de lamp van de toren, over de hele zee. Daarna klinkt het liedje altijd een keer helemaal, van de eerste tot de achtentwintigste toon, en straalt alles
+      "bij": func(letter, nr)                        bij elke letter die schijnt doet iets van de plek mee
+een tik op `lampje` in de tas                        zomaar spelen, in elk hoofdstukje: dat gaat vanzelf. Ook r.lampje_vrij(); de grote lamp: r.grapjes["wiel"] = r.lampje_vrij.bind(true)
+await r.ruitje_aan("saad")                           na r.thuis("saad"): het lampje hupt even uit de tas, zijn ruitje gaat branden, en het eind van het liedje klinkt, met een toon erbij
+await r.druppels({...}) -> bool                      druppels vangen: acht druppels, en dan speelt de toren ze als wijsje. Pas na r.thuis("taa_dik"), want alleen paren die allebei thuis zijn doen mee
+      "zinnen": ["op_het_glas_wordt_alles_dun", "op_de_trommel_wordt_alles_dik"]   "waar": "kamer" = op een dienblad, bij de wachter   "blijft": true, tot r.druppels_weg()
+      "hints": ["hint_rijd_met_de_plank"]            doet het kind niets, dan zegt Stip dit eerst, en pas daarna duwt ze      "bij": func(dik, nr)      na elke druppel
+r.grapjes["trommel"] = r.druppels_vrij               zomaar spelen, steeds acht nieuwe. Bij de wachter: r.druppels_vrij.bind("kamer")
+await r.trapgat("sien") -> bool                      na r.roepen("sien", null, ["saad"]): Sien vliegt het gat in, en Saad komt terug, lager en met een galm. "blijft": true, tot r.trapgat_weg()
+await r.trapgat_zegt("hallo_in_de_toren") -> bool    een zin die het spel al heeft komt terug uit de toren; kringen bij het ding `trapgat`
+r.grapjes["trapgat"] = r.trapgat_vrij                zomaar roepen: het boekje gaat open, en elke letter waar het kind op tikt vliegt het gat in
+await r.snuiten("saad", {"zinnen": [...]}) -> bool   twee snuiten van Stip: dun, dik. Ze doet het een keer voor, en dan tikt het kind. "doet_voor": false = het wacht eerst op een tik. "blijft": true, tot r.snuiten_weg()
+await r.schrijf_donker("daad", "gleuf", [...], er_komt_niets, ["lichtje_een_boven"]) -> Dictionary      als r.schrijf, maar het puntje blijft donker, en ligt altijd precies goed. Stip hupt op de rand van
+                                                     het tekenvlak, en er_komt_niets(stip) loopt (het verhaal: iedereen kijkt omhoog). Daarna steekt zij het aan met het puntje van haar staart, en klinkt vanzelf «Stip!»
+                                                     Zolang het donker is vraagt niemand nog om een lichtje, en verandert er niets aan de letter. De laatste lijst: wat ze zegt als de romp er staat
+await r.donker_getikt(4.0) -> String                 in er_komt_niets: het kind mag tikken. "stip" = op haar, en dan meteen; "puntje" = alleen op het puntje (een zacht tikje); "" = nergens op
+await r.over_zee("saad", [x, y])                     na r.schrijf_een_van([...], "hoofd", "lucht"): wat er op het glas staat gaat als een baan licht over de zee, en landt daar
+r.grapjes["glas"] = r.glas_vrij                      elke letter op het glas van de lamp, zo vaak als het kind wil
+await r.mand_voorbij("raam", {"zinnen": [...]})      de mand komt achter het ding `raam` (of [x, y, breed, hoog]) langs omhoog, hangt stil zolang er gepraat wordt, en gaat verder. "beeld": "wachter@mand"
+await r.roetsj(["baba", "speler", "maatje"], {"baan": [[x, y], ...]})      achter elkaar van de leuning. Zonder "baan" die uit "roetsj" in <plek>.json. "blijft": true = ze blijven onderaan zitten
+await r.eigen_naam({"kleur": "blauw", "zinnen": ["schrijf_hem_zoals_jij_wilt"]}) -> bool      een leeg bord, tot het vinkje, of na twee keer tien tellen niets. true = er staat iets op
+r.zet_eigen_naam("naam")                             in de functie van de plek: hij hangt op "borden"."naam" in <plek>.json.   r.grapjes["naambord"] = r.eigen_naam_vrij = verder schrijven
+```
+- **Niets is fout, en het verhaal wacht nergens op.** Doet het kind niets, dan speelt het lampje zichzelf een keer, duwt Stip de plank, en doen de snuiten het voor. Een hand die stil op het glas ligt telt na vier tellen als losgelaten. Er wordt niets geteld en niets bewaard, behalve welke ruitjes het kind dichtdeed (tot het hoofdstukje uit is, in het geheugen) en zijn eigen naam.
+- **Ze tekenen hun eigen beeld,** over de hele breedte en tot aan de balk. Van een plek hebben ze dus alleen een ding nodig om op te tikken. Het lampje maakt de plek erachter donker, en schijnt op wat daar staat: op elke muur. De grote lamp tekent zelf de nacht, de zee en de stad (`LampZee`), de druppels hun eigen muur, en het trapgat de trap van onderen.
+- **De volgorde van de ruitjes** (`LampVlak.RIJ`) is die van het liedje van de stad: per verhaal vier tonen, zoals ze in `gereedschap/geluid/LEESMIJ.md` staan. Dat is net iets anders dan de volgorde waarin het kind ze leerde (in verhaal 1 Alif voor Baa). Een letter schijnt zodra hij thuis is; wat het nog niet kent is donker, en dan houdt het liedje daar op.
+- **Draaien** kan op drie manieren: het wiel vastpakken, een veeg waar dan ook, en rondjes. Bij rondjes telt hoe de vinger draait en niet waar: zo werkt ook een klein rondje op de muur. Een tik op een ruitje doet het dicht of open, en na twee tellen speelt het lampje je wijsje. In een donker ruitje knipperen twee oogjes. Een tik op de vlam speelt alles.
+- **Dun en dik zie je ook:** bij de druppels en in het trapgat staat een dunne letter dun en blauw, en een dikke dik en goud. Zo gaat het ook met het geluid uit. De toon is die van de dunne broer, en op de trommel een octaaf lager. Er staat steeds maar een letter in beeld; het wijsje onderaan zijn stippen.
+- **De galm** zit niet in opnames. `Geluid.galmt = "ar/naam_saad"`, en dan die stem: drie halve tonen lager, met vier echo's. Verandert een opname, dan verandert de echo mee. De stem van het kind klinkt er nooit uit.
+- **De eigen naam** staat in `Staat.gegevens["eigen_naam"]`, als streken. Niets leest of telt hem. Bij "Voor grote mensen" kan hij weg.
+- **De plaatjes van de snuiten** komen uit `beeld/spul` (`snuit/dun_rust`, `dun_0`, `dun_1`, `dun_2`, en zo ook `dik_`, `dun_tik_`, `dik_tik_`, `dun_th_`, `dik_th_`); zijn die er niet, dan tekent `ui/tweesnuit.gd` haar mond zelf.
+- Voor `vooruit()`: `load("res://kern/regie/lampje.gd").klaar()`, `druppels.gd").klaar("trap")` (of `"kamer"`) en `trapgat.gd").klaar()`.
+- **Alles een keer in een echte browser:** `gereedschap/spel/nepbouw.sh tmp/uit-nep33 33`, en dan `speel.mjs tmp/uit-nep33 --hoofdstuk 33`. Het script is `tests/nep/hoofdstuk33.gd`. De proeven: `test_lampje.gd`, `test_lampje_echt.gd`, `test_druppels_vangen.gd`, `test_druppels_vangen_echt.gd`, `test_trapgat.gd` (ook de kleine stukken), en `test_verhaal_7_stukken_*.gd`: alles na elkaar, met elk soort kind.
 
 ### Het boek (`kern/regie/boek.gd`, met `ui/grootboek.gd` en `ui/boekblad.gd`; en je boekje, `ui/boekje.gd`)
 ```
@@ -437,15 +638,23 @@ await r.schrijf_in_boekje("kaaf", "pijlen", [...])   het gaat open bij een lege 
 vraag("baa", "los", "gleuf")           letter, vorm (los begin midden eind), hulp (gleuf pijlen hoofd)
 vandaan = <punt op het scherm>         hier komen de lichtjes vandaan: de top van de toren
 kent = ["alif"]                        letters die het kind al kent
-signal romp_af()                       de romp staat er en er hoort nog een lichtje bij (Stip: "En zijn lichtje?"), of bij Kaaf zijn krul ("En zijn krul?")
+signal romp_af()                       de romp staat er en er hoort nog een lichtje bij (Stip: "En zijn lichtje?"), of bij Kaaf zijn krul ("En zijn krul?"), of bij de dikke Taa en Zaa zijn stok (zonder_stok() is dan waar: "En zijn stok?")
 signal lichtje_geland(nr)              er landde een lichtje; ook op een verkeerde plek, en nog eens als het zelf naar de goede hupt
 klopt() -> bool                        ligt wat er ligt aan de goede kant, en is het niet te veel? Pas dan zegt Stip haar naam, een keer
-signal niets()                         in de gleuf liep er geen licht mee: het kind tikte, of begon niet bij de pijl. Het vuurvliegje doet het dan voor
+signal niets()                         (de tweede keer achter elkaar, als er al licht staat: nog("stukje", 1), en dan gloeit alles wat nog leeg is. Begon het kind wel bij de pijl, en ging het de verkeerde kant op, dan meteen de eerste keer) in de gleuf liep er geen licht mee: het kind tikte, of begon niet bij de pijl. Het vuurvliegje doet het dan voor, en Stip zegt waar je begint (r.begin_bij_de_pijl)
+romp_staat() -> bool                   de romp is af (of bij Kaaf de kar): dan gaat het om wat erbij hoort
 doe_voor()                             er is op Stip getikt: de hulp die anders vanzelf komt, komt nu
 signal andere(soort, letter)           soort: bekend (een letter die het kind kent) · later (taa, thaa ...) · zoekt (zo'n letter bestaat niet)
 signal ander_teken(klinker)            er staat een ander klinkerteken dan er hoort. Wie het laat horen vraagt het daarna weer met vraag_streepje_weer(i); anders waait het weg
 licht_bij(p) -> bool                   staat er op dit punt al licht van de letter?      hoeveel_lichtjes()      zoveel horen erbij
+signal nog(wat, hoeveel)               het kind houdt op, en er mist nog iets: ("stukje", 1) na vier tellen, als de letter bijna af is (het lege stukje gloeit, en het vuurvliegje vliegt erheen) ·
+                                       ("sien", 3) ("taa", 1) ("raa", 1) er staat een oude letter waar een nieuwe gevraagd is · ("lichtje", n) er missen er nog n · ("kuiltje", 1) van het dubbel-teken ·
+                                       ("slapen", n) het kind zette lichtjes onder Jaa zonder lichtjes, en ze huppen er weer af.
+                                       Wat Stip dan zegt: Schrijver.wat_nog(wat, hoeveel). r.schrijf() en de borden doen dat zelf (r.zeg_nog); wie zelf een vlak neerzet verbindt v.nog met r.zeg_nog.bind(v)
+signal tikt_op_lichtje()               het kind tikte op het lichtje van laat_zweven(), en bracht het nergens heen. Op de borden zegt Stip dan `lichtje_zoekt`
 signal te_klein()                      alleen in de lucht: wat er stond is van ver niet te zien. Er kwam een lichtje kijken, dat halverwege niets zag; het gaat terug, en het kind mag opnieuw
+begon_goed() -> bool                   de laatste haal zonder licht begon wel bij de pijl: dan zegt Stip «Kijk naar het lichtje.» en niet «Begin bij de groene pijl.»
+RESTJE, RESTJE_S, RESTJE_KEER          mist er in de gleuf hoogstens een kwart, dan is een tik erop genoeg; en na tien tellen gloeien of drie keer niets maakt het vuurvliegje het af (niet bij `rustig`)
 signal raak()                          hij is het; nu wordt hij goud
 signal klaar(uit)                      {letter, vorm, hulp (waar het mee lukte), keer (hoeveel pogingen), lijnen (wat het kind tekende)}
 await spring(vak)                      de letter springt met een boog naar een vak op het scherm
@@ -455,7 +664,7 @@ regel = 0.57                           in de lucht: op dit deel van de hoogte lo
 kwast = EigenBord.KLEUR["blauw"]       met verf in plaats van licht, en wat het kind tekende blijft staan zoals het het zette
 ook = ["noen_los"]                     wat er ook goed is, als sleutels uit letters.json; na elke vraag opnieuw. klaar() zegt in `teken` wat het werd
 gaatje = false   wenk = true           in de gleuf: er is niet te zien waar het lichtje hoort; en dan toch een zacht plekje
-laat_zweven(p)                         hier hangt al een lichtje (de deur van Baba): dat vliegt straks naar waar het kind tikt. Of het kind pakt het op en brengt het erheen
+laat_zweven(p)                         hier hangt al een lichtje (de deur van Baba): dat vliegt straks naar waar het kind tikt. Of het kind pakt het op en brengt het erheen. Tikt het alleen op het lichtje, dan gloeit het even boven en onder de letter: daar kan het heen
 licht_op()                             de letter laat zich even groot zien
 dekking                                1 tot 0: zo verdwijnt zijn licht rustig. Zet modulate.a er even hoog bij
 TekenVlak.plaat("baa_los", hoog, lichtjes) -> ImageTexture     de gouden letter als plaatje
@@ -474,7 +683,42 @@ In de gleuf loopt het licht alleen van de pijl af: tikken is geen schrijven, en 
 
 `letters.json` heeft als sleutel `<letter>_<vorm>`; `gereedschap/streken/streken.py` maakt hem uit het lettertype van de borden (`letters/Bordletter-Bold.ttf`), dus de gleuf en het bord zijn dezelfde letter. `Streken` (`kern/streken.gd`) is een `Schrift` van diezelfde streken in plaats van het lettertype: zo ziet een bord er van dichtbij uit, en zo zijn de letters die het kind zelf zette (`zet(i, lijnen, puntjes)`).
 
-Het oordeel is `Schrijver.oordeel(teken, lijnen, plek, ook)`: `soort` (goed, ander, stuk, anders, leeg), en `teken` = welke van de goede het is. Een letter die vastzit mag een arm van elke lengte hebben. Mist bij Kaaf alleen zijn krul, dan is `soort` stuk en `krul` waar. `Schrijver.klinker(lijnen, vak, schaal, gevraagd, ken)` zegt welk klinkerteken er bij de letter in `vak` staat: `streepje krul istreepje rondje vogeltje anders leeg`. Raa en Daal zijn met de hand bijna hetzelfde: daar telt waar begin, midden en eind liggen. Kent het kind Waaw, Daal, Jaa of een letter van verhaal 3 nog niet (`kent`), dan ziet het oordeel ze ook niet: een Raa met een hoekje is dan gewoon een Raa. Voor verhaal 1 en 2 is elk oordeel daardoor precies gelijk gebleven toen die letters erbij kwamen (`test_schrijver_3.gd`). Schreef het kind iets dat ook goed is, maar dat nog een halve van de gevraagde letter kan zijn (een halve Baa lijkt op Raa), dan gloeit eerst de rest en wacht het tekenvlak vijf tellen.
+Het oordeel is `Schrijver.oordeel(teken, lijnen, plek, ook)`: `soort` (goed, ander, stuk, anders, leeg), en `teken` = welke van de goede het is. Een letter die vastzit mag een arm van elke lengte hebben. Mist bij Kaaf alleen zijn krul, dan is `soort` stuk en `krul` waar. `Schrijver.klinker(lijnen, vak, schaal, gevraagd, ken)` zegt welk klinkerteken er bij de letter in `vak` staat: `streepje krul istreepje rondje vogeltje dubbel anders leeg`; en is er om het dubbel-teken gevraagd en staat er een kuiltje, dan `kuiltje`. Raa en Daal zijn met de hand bijna hetzelfde: daar telt waar begin, midden en eind liggen. Kent het kind Waaw, Daal, Jaa of een letter van verhaal 3 nog niet (`kent`), dan ziet het oordeel ze ook niet: een Raa met een hoekje is dan gewoon een Raa. Voor verhaal 1 en 2 is elk oordeel daardoor precies gelijk gebleven toen die letters erbij kwamen (`test_schrijver_3.gd`). Schreef het kind iets dat ook goed is, maar dat nog een halve van de gevraagde letter kan zijn (een halve Baa lijkt op Raa), dan gloeit eerst de rest en wacht het tekenvlak vijf tellen.
+
+**Een oude letter met nieuwe lichtjes** (`Schrijver.OUD`; verhaal 4: Sien en Sjien, Taa en Thaa, Raa en Zaaj; verhaal 5: Daal en Dhaal, en Haa en de opgerolde Taa; verhaal 6: Ajn en Ghajn; verhaal 7: Saad en Daad, en de dikke Taa en Zaa). Schrijft het kind alleen de oude, dan blijft die staan tot de lichtjes er zijn, hoe lang het ook duurt. Mag het kind zelf kiezen hoeveel lichtjes er komen (`gaatje = false`, of de oude staat in `ook`), dan wacht het vlak niet: dan is de oude ook goed. Horen er drie, dan telt een klein dakje ook voor drie.
+
+**De kop met de buik** (`Schrijver.BUIK`: Chaa en Djiem) is een romp voor twee letters, en alleen het lichtje zegt wie het is: boven zijn kop, of in zijn buik (of eronder, als de buik thuis bleef). Vraag dat met `Schrijver.staat_boven("chaa_los", punt, romp, ook)`, en niet met `is_boven()`: die telt "binnenin" als boven, zoals bij Noen. Is er een van de twee gevraagd, dan mag het lichtje een beetje aan de verkeerde kant van de streep liggen (`BUIK_RUIM`); staat de ander in `ook` (in de lucht), dan telt wat er staat. `Schrijver.letter_van("chaa_los", boven, onder)` zegt dan wie het is.
+
+**De letters van verhaal 6** staan er al (streken en oordeel): `haa_dik` (de diepe Haa: de kop met de buik zonder lichtje), `qaaf`, `ajn`, `ghajn`, en `hamza_los` (het vogeltje alleen). De diepe Haa is af zodra zijn romp er staat, maar het vlak wacht nog twee tellen (`NOG_EVEN`), voor wie er toch een lichtje bij zet: dan komt Djiem of Chaa kijken. Bij Ajn doet het dat alleen als er ook een Ghajn mag komen. Zolang het kind `haa_dik` niet kent wacht die romp zonder lichtje, zoals in verhaal 5.
+
+**De letters van verhaal 7:** `saad`, `daad`, `taa_dik`, `dhaa_dik` (Zaa), en `jaa_kaal` (Jaa zonder lichtjes; alleen `los` en `eind`). `r.schrijf("saad", "los", ...)` en de borden werken zoals bij elke letter.
+- **Een trommel met een stok** (`Schrijver.STOK`). De stok is een tweede streek, zoals de krul van Kaaf. Staat de trommel er en de stok niet, dan komt `romp_af` met `v.zonder_stok()`, vraagt Stip `en_zijn_stok`, gloeit de stok, en wacht het vlak zo lang als het duurt; pas daarna gaat het om het lichtje van Zaa. Eerst de stok en dan de trommel mag ook, ook in de gleuf: landt de vinger boven op de stok, dan is die het eerst aan de beurt. Wie alles in een streek schrijft heeft het ook goed.
+- **Een lichtje dat er niet hoort** (`Schrijver.BLIJFT`: Saad, de dikke Taa en Jaa zonder lichtjes). Ze zijn af zonder lichtje, maar met de pijlen en uit het hoofd wacht het vlak nog twee tellen (`NOG_EVEN`). Zet het kind er toch een op Saad, dan meldt het vlak `andere("later" of "bekend", "daad")`, het lichtje zweeft weer op, en Saad blijft staan; na 4,5 tel (`BLIJFT_S`) is hij gewoon af. Bij de dikke Taa net zo, met Zaa. Bij Jaa komt er niemand kijken: het vlak meldt `nog("slapen", n)`, en Stip zegt `die_slapen_laat_ze_maar`.
+- **In de lucht** (hoofdstukje 35): vraagt Stip Zaa of Daad, laat dan `taa_dik_los` en `saad_los` uit `ook`. Het vlak wacht dan op het lichtje, en Stip zegt "Hoi Saad! Nu nog een lichtje." Staan ze er wel in, dan wacht het vlak ook, maar groet ze niet.
+- **Jaa zonder lichtjes** kent het kind als hij in `Staat.tekens()` staat. Voor die tijd wacht Jaa zonder lichtjes gewoon op zijn lichtjes.
+- **Hun ogen** (`LetterFiguur.KOP`): Saad en Daad zijn een slak, met hun kop aan het eind van hun lijf. In een woord blijft dat lijf thuis, en kijken ze uit hun huisje. De dikke Taa en Zaa hebben hun ogen op de trommel.
+
+**De twee an-streepjes** (`anstreepjes`, verhaal 6) zijn een klinkerteken van twee streken. Staat er een, dan gloeit het andere, en meldt het vlak `nog("streepje", 1)`. `Schrift.klank("raa", false, "anstreepjes")` is "ran", met de opname `stuk_ran`. In `woorden.json` staat `"klinker": "anstreepjes"` bij de letter waar ze op zitten (Raa in *sjoekran*, Baa in *marhaban*). De Alif erachter zegt niets: hij heeft geen eigen hokje, en wie erop tikt hoort alleen zijn naam. Laat het kind op *sjoekran* alleen de streepjes schrijven met `r.schrijf_bord("sjoekran", {"wie": ["er", "er", "teken", "er"], "streepje": ["", "", "gleuf", ""]})`. De eerste keer klinkt "r", "an", "ran" (`stuk_an`).
+
+**Het vogeltje alleen** (`hamza`, verhaal 6) is op een bord een letter als elke andere: `{"wie": "hamza", "vorm": "los"}`, dus in `schrijf_bord` heeft het een plek in `wie`. Het heeft een klank (`klank_hamza`, het hikje) en een eigen hokje met een dun haakje, maar geen naam: vraagt iets om `naam_hamza`, dan maakt `Woorden.naam_van()` daar het hikje van. Roepen of nazeggen vraag je het dus nooit. Op de toeter komt het niet.
+
+**Namen zonder haakje.** Ajn en het hikje schrijf je met een haakje, en dat kan niet in een bestandsnaam. Een woord heet dus `ma_a`, `oessj`, `samaa`, `djaa_a`, `daw`; *maa'* heet `maa_hamza` (`maa` is al *wat*), en *'ajn* heet `ajn_oog` (`ajn` is de letter, en `Opschrift` kent letters en woorden allebei). Is de naam anders dan het latijn, dan staat er `id` bij; `Woorden.id(w)` geeft hem altijd, dus gebruik nooit `w["latijn"]` als naam. Een stukje van Ajn eindigt op `_ajn` (`stuk_a_ajn`), dat van het hikje op `_hamza`, en dat van een dikke letter op `_dik`; `Schrift.stuk_van("ajn", "'a")` maakt die naam.
+
+**De dikke letters van verhaal 7** heten `saad`, `taa_dik`, `dhaa_dik` en `daad`. ظ is klassiek de dikke broer van Dhaal en staat dus in het hokje als `dh`; in een Nederlandse zin heet hij *Zaa* (`{Zaa|naam_dhaa_dik}`). In een hokje staat een dikke letter met dezelfde letters als zijn dunne broer, alleen dik, en zijn opname is een andere: `stuk_sa` en `stuk_sa_dik`. Of iets in de ballon dik staat zegt `Woorden.dik("naam_saad")`; `r.klank()` doet dat zelf. Het oor legt de dunne broer altijd bij "lijkt erop": vraag dun en dik dus nooit vlak na elkaar, en laat het oor er nooit tussen kiezen.
+
+**Jaa zonder lichtjes** (`jaa_kaal`, ى) is op een bord een letter als elke andere, achteraan (`eind`, of `los` na een letter die geen hand geeft, in *halwaa*). In `Staat` staat hij bij de tekens en niet bij `thuis`, net als de opgerolde Taa. Hij heeft geen eigen opnames: hij heet Jaa en zegt aa. `Woorden.naam_van()` maakt van `naam_jaa_kaal` en `klank_jaa_kaal` vanzelf `naam_jaa` en `klank_alif`. Op de toeter komt hij niet. **إ** in *ilaa* is gewoon Alif, met `"klinker": "istreepje"`; het kind leest hem alleen.
+
+**Een leeswoord uit een groet** (*toesbihoena*) staat niet in de woordenbank: `UIT_EEN_GROET` in `spel.py` zegt uit welke groet van `GROETEN.md` het komt. ***'Alaa chajr*** is een woord van twee (`r.lees("alaa_chajr")`): op 360 breed komt het op lettermaat 58. In de haven hangt het op twee plankjes, en van dichtbij is het een bord.
+
+**In welke volgorde iets goud wordt** (`grof.txt`, nagerekend in `gereedschap/woorden/arabisch_proef.py`, `ProefKiezen6`; op de borden van verhaal 7 maakt het nergens uit, `ProefKiezen7`): op *bahr* is Baa wakker voor de diepe Haa er staat; op *qaarib* zijn Raa en Baa niet allebei goud zolang Qaaf nog slaapt; op *sjoekran* is Sjien er voor Kaaf en Raa. Op de andere borden van verhaal 6 maakt het niet uit.
+
+**De opgerolde Taa** heet `marboeta`, en wordt geschreven zoals elke letter: `r.schrijf("marboeta", "los", "pijlen")`. Het kind kent hem pas als hij in `Staat.tekens()` staat. Tot dan zegt niemand iets van twee lichtjes op Haa (`Schrijver.STIL`). Een Faa met twee lichtjes is Qaaf, een letter van later; los heeft die een andere romp, daarom staat dat apart (`TWEELINGEN`).
+
+**Het kleine Alifje** (`alifje`, boven de Haa van *haadhaa*) is een teken zoals het a-streepje, maar het kind schrijft het nooit: zet geen `streepje` bij die letter in `schrijf_bord`, dan springt het mee.
+
+**Het dubbel-teken** (`dubbel`) werkt zoals het vogeltje (`Schrift.EROP`): zit er een a-streepje op, dan schrijft het kind alleen het dubbel-teken en springt het streepje vanzelf mee. Op de toeter is `Schrift.klank("baa", false, "dubbel")` "bb", met de losse klank als opname: die laat je twee keer kort na elkaar horen.
+
+**Hoe Haa gaat, en het rondje van Faa,** staat op een plek: `HAA_LOS`, `HAA_BEGIN` en `FAA_RONDJE` in `gereedschap/streken/streken.py`. Zet het om en draai het bestand.
 
 ### Plekjes (`ui/plekjes.gd`)
 De tweede tik op hetzelfde speldje binnen vier tellen opent `r.plekjes("baa")`: een plank met drie plekjes en twee grijze tandjes, op de plaats van het tekenvlak, en de letter los op de grond eronder. Slepen of een plekje aantikken; hij krijgt de vorm van die plek (`Plekjes.vorm`), en de tandjes strekken hun arm uit naar wie ze kan vasthouden. Na de eerste tik steekt het speldje een armpje uit (`Paneel.armpje`). Het mag alleen als het verhaal wacht tot het kind iets doet en er niets anders in beeld is (`Plekjes.mag`), en vanaf dat *baab* af is. Dicht: acht tellen niets, een tik ernaast, nog een tik op dat speldje, of het verhaal gaat verder. In `vlakken()` heten ze `plekjes:begin`, `plekjes:midden` en `plekjes:eind`. Een letter waarvan een vorm mist in `letters.json` gaat niet open (`Plekjes.kan`). In verhaal 3 kan het ook vanuit je boekje.
@@ -511,10 +755,11 @@ Een kanaal per richting, met een JSON-tekst per bericht: `{"soort": "...", "gege
 - `Brug.uit_adres("oor")` leest `?oor=` uit het adres. `?oor=geen` = er is geen oor. `?oor=nep` = een nagedaan oor: `window.BaabNepOor.zeg("goed" | "stem" | "stil")` beantwoordt de beurt die nu loopt. Verder kent het adres `?film=nee`, `?rust=1` en `?proef=1` (dan mag de proefspeler ook bij een gewone bouw meekijken).
 - De opslag heeft eigen namen (`baab-...`), want op een GitHub-adres delen spellen hun opslag.
 
-**Een uitgave heeft vier pakketten, en nu nog drie.** `index.pck` heeft wat het beginscherm en hoofdstukje 1 nodig hebben, en alle scripts die een ander script kan noemen. `straks.pck` heeft de rest van verhaal 1: de scripts, zinnen, plekken, dieren en geluiden van hoofdstukje 2 tot en met 5. `verhaal2.pck` heeft wat pas vanaf hoofdstukje 6 nodig is, en `verhaal3.pck` wat pas vanaf 11 nodig is. `gereedschap/spel/splits.py` verdeelt ze (bovenaan staat hoe hij kiest); bij een nieuw hoofdstukje hoef je niets te doen. Komt er een plek, een dier, een vel of een script bij dat alleen een later verhaal gebruikt, zet dat dan in `VERHALEN` in `splits.py`. Is er nog geen hoofdstukje 11, dan zit er niets van verhaal 3 in het spel, ook niet in een ander pakket: `splits.py` zegt wat hij wegliet.
+**Een uitgave heeft een pakket voor het begin, een voor de rest van verhaal 1, en dan een per verhaal.** `index.pck` heeft wat het beginscherm en hoofdstukje 1 nodig hebben, en alle scripts die een ander script kan noemen. `straks.pck` heeft de rest van verhaal 1: de scripts, zinnen, plekken, dieren en geluiden van hoofdstukje 2 tot en met 5. `verhaal2.pck` heeft wat pas vanaf hoofdstukje 6 nodig is, `verhaal3.pck` wat pas vanaf 11 nodig is, `verhaal4.pck` wat pas vanaf 16 nodig is, `verhaal5.pck` wat pas vanaf 21 nodig is, `verhaal6.pck` wat pas vanaf 26 nodig is, en `verhaal7.pck` wat pas vanaf 31 nodig is. `gereedschap/spel/splits.py` verdeelt ze (bovenaan staat hoe hij kiest); bij een nieuw hoofdstukje hoef je niets te doen. Komt er een plek, een dier, een vel of een script bij dat alleen een later verhaal gebruikt, zet dat dan in `VERHALEN` in `splits.py`. Is er nog geen hoofdstukje 21, dan zit er niets van verhaal 5 in het spel, ook niet in een ander pakket: `splits.py` zegt wat hij wegliet.
 - `web/straks.js` haalt de andere pakketten op zodra het beginscherm er staat, na elkaar, kijkt of de inhoud klopt, en bewaart ze voor spelen zonder internet. Lukt het niet, dan probeert het dat steeds opnieuw. Bij een nieuwe uitgave haalt `sw.js` alles op voor die ingaat, dus dan zijn ze er allemaal.
 - `Hoofd.is_er(2)` is ook waar als hoofdstukje 2 nog onderweg is. `Hoofd.speel(2)` wacht er dan op: het doek gaat dicht, en de pagina hangt haar wachtvel met het spelletje ervoor. Komt er twintig tellen niets bij, of lukt het drie keer niet, dan staat het kind weer voor de deur en zegt Stip "Die komt later."
-- In de editor en in de proeven is er maar een pakket. Of hoofdstukje 1 echt zonder de andere kan zie je met `speel.mjs --adres "straks=nee" --verder`, of verhaal 1 zonder verhaal 2 kan met `--adres "verhaal2=nee"`, en verhaal 2 zonder verhaal 3 met `--adres "verhaal3=nee"`.
+- In de editor en in de proeven is er maar een pakket. Of hoofdstukje 1 echt zonder de andere kan zie je met `speel.mjs --adres "straks=nee" --verder`, of verhaal 1 zonder verhaal 2 kan met `--adres "verhaal2=nee"`, verhaal 2 zonder verhaal 3 met `--adres "verhaal3=nee"`, verhaal 3 zonder verhaal 4 met `--adres "verhaal4=nee"`, verhaal 4 zonder verhaal 5 met `--adres "verhaal5=nee"`, verhaal 5 zonder verhaal 6 met `--adres "verhaal6=nee"`, en verhaal 6 zonder verhaal 7 met `--adres "verhaal7=nee"`.
+- Een nagemaakt hoofdstukje 16 (`tests/nep/hoofdstuk16.gd`) speelde de strandpoort al van begin tot eind voor het echte er was, en laat zien hoe elke aanroep eruitziet. Nu het echte er staat bouwt dit het echte: `gereedschap/spel/nepbouw.sh tmp/uit-nep16 16`, en dan `speel.mjs tmp/uit-nep16 --hoofdstuk 16`.
 - Iets wat pas met het tweede pakket komt mag je niet eerder noemen dan in `vooruit()` of `speel()` van hoofdstukje 2 en verder. Heeft hoofdstukje 1 iets nieuws nodig (een dier, een letter), zet het dan in `EERST` in `splits.py`. Alleen de laag geluid van een plek mag altijd (`Geluid.sfeer`): die blijft stil tot hij er is. `bezoek.mjs` speelt hoofdstukje 1 helemaal zonder het tweede pakket, en vindt zo'n fout.
 
 **Is de pagina weg, ligt het toestel, of pakt iets anders het geluid af** (een telefoontje, een wekker), dan slaapt alles: het geluid en het beeld, tot allebei weer lopen (`baabSchil.slaap` in `shell.html`). Komt het geluid niet vanzelf terug, dan bij de eerste tik; komt het daarna nog niet, dan gaat het verhaal zonder verder.
@@ -542,6 +787,66 @@ r.grapjes["krukbord"] = f                        het bord dat het kind schilderd
 noera_kade   yara_kade                           waar de zusjes van hun bootje aan wal springen. stip_heuvel = stip_plein: ze wijst dezelfde poort aan
 ```
 Lading erbij, uit `beeld/bootjes2`: `zusjes` (Noera en Yara kijken over het boord en zwaaien, met hun koffer onder een doek), `koffer` en `bankje`. Zet de zusjes neer zonder doek: `r.zet_bootje("noen", "zusjes", 3, false)`. Zijn ze eraf gesprongen, maak er dan `b.lading = "koffer"` van. Moet het kind het doek er zelf af trekken, neem dan de lading `doek`, ook zonder doek (`r.zet_bootje("raa", "doek", 2, false)`): dan blijft hij erop liggen als het bootje aanlegt, tot je er `b.lading = "bankje"` van maakt. Wacht het verhaal op `bootje:raa`, dan is een tik voor dat bootje, ook waar het zeil van een ander ervoor hangt.
+
+**De nacht van verhaal 5** (hoofdstukje 25), in het vel `dingen5`. Verhaal 1 tot en met 4 merken er niets van: de punten staan in `kade.json` onder `nacht5`, en `Kadenacht5.zet` legt ze in een kopie van `r.kade`.
+```
+const Kadenacht5 := preload("res://plekken/kade/kadenacht5.gd")
+await r.begin("kade", {"avond": true, "staplek": "speler5"})
+Kadenacht5.zet(r, thuis)                  in de functie van de plek, elke keer: de tafel, de lijn met vijf lantaarntjes, de muur die het water in loopt, zestien lantaarns in de haven, vier die nog zoeken
+                                          (chaa djiem dhaal faa), acht puntjes, een slapende meeuw, en een lichtje laag in de toren. De sloep is er deze nacht niet
+r.opschrift("vlag", "chajr", "alles")     het vlaggetje in het grootste brood (vlag5, #licht)      r.opschrift("stad", "manaara", [0, 1, 2, 3])      het grote bord, zoals altijd
+Kadenacht5.blad(r, "kopjes")              Baba zet het blad neer; "bord" = omgedraaid, letters op borden.blad; "licht"; "" = weg
+Kadenacht5.pakje(r)   potten(r)           het pakje met zijn lege bordje (letters op borden.pakje; pakje(r, "open") laat het belletje zien) en drie potten verf: verfpot5_rood, _geel, _blauw. potten(r, false) = weg
+Kadenacht5.lantaarns(r)                   een lantaarn bij Rana en een bij Nabil; de derde brandt al in de toren. Waar ze hangen: r.kade["voor_wie"]
+Kadenacht5.luidt(r)                       in de functie van de plek, na zet(r): het belletje aan de stok. Kort = een lantaarntje wipt, lang = een golf. Staat het pakje er, dan hangt het er niet; daarna opnieuw
+Kadenacht5.wip(r, 2)   golf(r)            een lantaarntje, of de hele lijn      await Kadenacht5.lampjes(r, false)      ze gaan uit, en de tafel is leeg
+await Kadenacht5.naam_van_de_stad(r)      het goud loopt van het bord over alle daken tot op de berg (stadgoud.gd). Moet er iets gezegd worden terwijl het er ligt: var s = await Stadgoud.open(r), await s.goud(), await s.dicht()
+await Kadenacht5.draait_bij(r, "chaa")   await Kadenacht5.vaart_binnen(r, "chaa")   await Kadenacht5.gaat_aan(r, "chaa")      zoals op het dak; de letter gaat aan op de muur en boven de poort
+await Torenpoot.speel(r)                  het pakje komt aan bij de toren: het raam van dichtbij, en een poot die het naar binnen trekt (torenpoot.gd; de muur is die van dak/torenraam.gd)
+dana5#bal0 tot #bal5, #pak0.. en #ver0..      platen, geen ding: Dana springt van rechts naar links met de gouden bal of het pakje op haar neus; ver = verder weg. _dana() in hoofdstuk25.gd speelt ze af
+r.beeld("zakken5", "zakken5")             drie zakken meel; zakken5#slaapt0 en #slaapt1: jij en Stip ertussen (zet jullie dieren dan op visible = false)
+await Kadenacht5.ramen(r)                 na r.zoom("toren"): een voor een gloeien de vijf ramen op      Kadenacht5.slot(r)      het laatste beeld: een tree lager, en de zesde deur glimt (zeemuur5#glim)
+```
+- **Wie waar staat:** `speler5 maatje5 baba5` bij de tafel, `speler5_bord maatje5_bord nabil5_bord` (met `nabil@lantaarn`) bij het grote bord, `bakker5` en `baba5_tafel` erachter, `bakker5_pakje`, met Baba op `baba5`, zolang het pakje er staat (erachter zie je ze niet), `speler5_pot maatje5_pot` als de potten er staan, en `rana5 nabil5` bij hun lantaarn, met jullie ertussen op `speler5_wie maatje5_wie`. `poort5` = in de poort: daar komen Baba en Nabil vandaan. Liggen de zakken meel er, dan `speler5_zak maatje5_zak baba5_zak`. Niemand staat lager dan rij 262: op een tablet ligt daar de balk.
+- **De haven, van rechts naar links: Dhaal, Chaa, Djiem, Faa** (`PLAATS`), en zo ook op de muur. In de volgorde van het verhaal zou Chaa vlak voor Dhaal liggen zolang Djiem nog zoekt.
+- **Het goud** zijn twee platen van 270 bij 360 die precies op elkaar passen; de shader laat de gouden zien waar het licht al was. Op een kleine telefoon en op een tablet klimt het beeld mee, want daar passen het bord en de berg niet samen in beeld.
+- **Alles in `dingen5` is al nachtkleurig getekend** (`_nacht` in `gereedschap/kunst/plekken/kade/nacht5.gd`), met het warme licht van de lampen erin. Het hoort dus alleen bij `"avond": true`.
+
+**De nacht van verhaal 6** (hoofdstukje 30), in het vel `dingen6`, op dezelfde manier: `nacht6` in `kade.json`, en `Kadenacht6.zet6`. Het script erft van `kadenacht5.gd`; de muur in het water en het lichtje in de toren zijn die van verhaal 5.
+```
+const Kadenacht6 := preload("res://plekken/kade/kadenacht6.gd")
+await r.begin("kade", {"avond": true, "staplek": "speler6"})
+Kadenacht6.zet6(r, thuis)                 in de functie van de plek, elke keer: twee masten met de lege plank eraan, de lijst van Nabil met zijn lantaarntje en pen, de mand schelpen, twintig lantaarns in de haven, vier
+                                          bootjes die nog zoeken (qaaf ajn ghajn haa_dik), vier puntjes tegen de einder, en een lichtje in het onderste raam van de toren
+r.zet("nabil", "kade/nabil_kruk", {"houding": "zit"})      r.opschrift("lijst", "djaa_a")      Kadenacht6.lijst(r, "licht")      "" = weg
+await Kadenacht6.draait_bij6(r, "ajn")   await Kadenacht6.vaart_binnen6(r, "ajn")   await Kadenacht6.gaat_aan(r, "ajn")      de diepe Haa komt in een wolkje adem, Ghajn spuit een straaltje, Ajn knipoogt met zijn lantaarn
+Kadenacht6.potten6(r)                     drie potten verf (verfpot6_rood, _geel, _blauw), en de lijst gaat weg; potten6(r, false) haalt ze weer weg
+await Kadenacht6.zakt(r)   await Kadenacht6.hijst(r)      de plank komt aan zijn kettingen omlaag, en gaat weer omhoog. Het bord van het kind komt daarna op borden.plank
+await Kadenacht6.plank_aan(r, "geel")     hij geeft licht, in de kleur van het kind, en de laatste vier puntjes komen een stukje dichterbij      Kadenacht6.slot6(r)      de haven, en het bord erboven
+```
+- **Kijk naar de haven als het kind op de plank moet tikken:** `r.zoom("haven")`. Op een lage tablet (480 bij 640) schuift het toneel zo ver omhoog voor wie er op de kade staat, dat de plank anders half buiten beeld valt. `plank_aan` en `slot6` doen het zelf.
+- **De mand** heet `schelpenmand`: een tik is `r.grapjes["schelpenmand"] = r.schelpen_vrij`. Wacht het verhaal op een pot verf, dan is `tik:verfpot6_rood` dat.
+- **Wie waar staat:** `speler6 maatje6`, `baba6`, en als de potten er staan (en als de plank omhooggaat: dan staan ze ook op een tablet in beeld) `speler6_pot maatje6_pot baba6_potten`. Baba komt binnen op `poort6`, en het hondje slaapt op `hond6`: `r.zet("hond", "kade/hond6", {"plaat": "hondje", "houding": "slaapt"})`. Het laatste beeld, met de toren van dichtbij, speelt op de plek `zee` (`Zee.zakt`).
+
+**De laatste nacht, die van verhaal 7** (hoofdstukje 35, stap 5 en 8), in het vel `dingen7`, op dezelfde manier: `nacht7` in `kade.json`, en `Kadenacht7.zet7`. Het script erft van `kadenacht6.gd`.
+```
+const Kadenacht7 := preload("res://plekken/kade/kadenacht7.gd")
+await r.begin("kade", {"avond": true, "staplek": "speler7"})
+Kadenacht7.zet7(r)                        in de functie van de plek, elke keer: slingers, vlaggetjes en zes lampionnen, achtentwintig bootjes met elk hun letter, de trommel op zijn krukje, een kist vol slingers,
+                                          licht op de lege muur met de schaduwen van jou en Stip, de lamp die over het water draait, en in de toren de wachter (boven) en twee aan de thee (het zomerraam)
+await Kadenacht7.tok(r)                   de trommel: de lampionnen wippen, en de kleine schaduwen op de muur gaan dansen      Kadenacht7.muur(r, "stil")   "danst"   "" = donker
+var d := await Kadenacht7.Schaduwdans.open(r)      de muur van dichtbij; iedereen staat nog stil. open(r, true) = ook Baba staat er, op de rug gezien
+await r.tik("trommel7")                   een tik waar dan ook is een tok, en voor het verhaal een tik op `trommel7`. Zonder kind: d.tok()
+await d.dans(14.0)                        zoveel tellen dansen, op het liedje van de stad; trommelt het kind, dan duurt het wat langer      await d.dicht()
+await Kadenacht7.zwaait(r)                na r.zoom("toren"): de wachter zwaait, heel langzaam      r.zoom("zomerraam")   r.zoom("haven")   r.zoom("muur")
+Kadenacht7.slot7(r)                       het laatste beeld: niemand meer op de kade, de bootjes liggen stil, en de lamp draait
+```
+- **Zomaar spelen zit er al aan:** een tik op `trommel7` is een tok, op `muurlicht7` begint de dans (`Schaduwdans.vrij`: tot het vinkje, of tien tellen niets), op `vloot7` zingen de bootjes het hele liedje, en op `toren7` zwaait de wachter.
+- **Iedereen is erbij, en het blijft rustig:** op de muur trekken twee rijen van samen veertien schaduwen langs jou en Stip (`GROOT` en `KLEIN`). Van dichtbij zie je alleen jou en Stip, en hoogstens Baba. De wachter danst niet mee: die draait aan het wiel.
+- **De muur moet leeg zijn:** het bord van de stad hangt er deze nacht niet, en de sloep, de kruk en de pet zijn weg. Zet er geen `r.opschrift("stad", ...)` op.
+- **De bootjes liggen in de volgorde van het alfabet,** van rechts naar links en van ver weg naar dichtbij. Hun lantaarn hangt laag: boven een letter zou hij een lichtje zijn. Verschuif je er een, dan leest `test_nacht_7_kade.gd` ze na.
+- **De maat:** `Schaduwdans.TEL` en `TEL` in `gereedschap/geluid/kadenacht7.py` zijn hetzelfde getal. `feest` is een laag (`Geluid.lus("feest")`), en houdt vanzelf op als de dans weggaat.
+- **Wie waar staat:** `speler7 maatje7 baba7` bij de trommel; `speler7_thuis maatje7_thuis baba7_thuis` waar jullie van de walvis stappen.
 
 De letters op een bord in de plek: `Opschrift.maak(woord, {...})`, ook een losse letter (`"raa"`), met `brom()`, `wakker()`, `dof()`, `wek(i)` (alleen letter i), `waar("baa")` (welke dat zijn), `midden(i)` en `lichtjes(i)` (waar zijn puntjes horen: daar vliegen ze in de film weg, en daar komen ze terug). Een leeg stuk hout van 40 bij 17 kunstpixels is genoeg voor elk woord. Op een bord om letters op te wekken staan geen klinkertekens als de letters er kleiner van worden. Dat is elk bord met een woord dat het kind niet leest, en elk bord met `"wek": true` in zijn gegevens: het boek en het bed op de wand van Baba leest het pas in verhaal 3, ergens anders. Zo klein valt een woord uit het lettertype soms uit elkaar; de leeswoorden zijn daarom met de hand getekend, uit de stukken in `STUK` en `KLEIN`, en van een ander woord schuift een letter die in stukken ligt of een tand kwijt is een achtste kunstpixel op (`_heel`): een los stipje lijkt hier een lichtje, en zonder zijn tandje is een Taa die slaapt er niet. De krul en de streepjes van de andere leeswoorden zijn op een klein bord ook met de hand getekend (`TEKENTJES`): anders is een krul een veegje. Daarvoor is lettermaat 20 nodig; *toet*, *noeraa* en *noer* komen met de maten uit `VERHAAL-2.md` op 22. `standen[i]` is `dof`, `goud`, of `kaal`: goud, maar zijn klinkerteken mist nog.
 
@@ -578,6 +883,33 @@ await b.dicht()                           terug naar de kamer, met het deurtje o
 ```
 Loopt Rana met houding `sip`, dan sjokt ze, met haar ogen dicht.
 
+**De warme nacht van verhaal 4** (hoofdstukje 20), in het vel `dingen4`:
+```
+const Werknacht4 := preload("res://plekken/werkplaats/werknacht4.gd")
+Werknacht4.zet(r)                         zoals Bed.nacht, met het raam wijd open, jouw bord boven je bed, en twee borden die bijna licht geven. Daarna pas:
+r.opschrift("rivier", "nahr", [...])      r.opschrift("winkel", "doekkaan", [...], [1])      op rivierbord en winkelbord. Een tik telt op het hele bord, met zijn lijst
+Werknacht4.wakker(r, "rivier")            het geeft licht      dichtbij: r.zoom("rivier"), r.zoom("winkel")      Baba staat op baba_wand, met "plaat": "baba@kussens" (zo loopt en praat hij ook)
+```
+Het bord van de rivier staat die nacht op de ezel: jouw bord hangt sinds verhaal 3 op haar plek. Daar is ze groter, en dat moet ook: het kind ziet er een rondje boven en een onder. Hang op `wand_7` en `wand_8` dan geen andere letters. De twee borden staan in `borden_4` en niet in `borden`, want verhaal 1 en 3 lopen alle borden af.
+
+**De laatste nacht, die van verhaal 7** (hoofdstukje 35, stap 6 tot en met 8), in het vel `dingen7`:
+```
+const Werknacht7 := preload("res://plekken/werkplaats/werknacht7.gd")
+Werknacht7.zet7(r)                        zoals Bed.nacht, met het raam zonder luiken en de haven erachter, het lege bord (`naambord`) onder jouw arnab, en het achtste bord (`misbaahbord`) dat bijna licht geeft.
+                                          De letters boven je bed, zoals altijd: r.eigen_bord("deur", "bed"). De ezel is opgeruimd: daar hangt nu jouw bord
+await Werknacht7.leeuw(r)                 zijn kop komt van onderen in het raam, en past er precies in; hij praat als `leeuw`      await Werknacht7.leeuw_weg(r)      hij knikt, en zakt weg
+Werknacht7.potten7(r)                     verfpot_1 (rood), _2 (geel), _3 (blauw)      jullie: `bed` en `bed_maatje`      Baba: `baba7`
+await r.eigen_naam({"kleur": Werknacht7.kleur(pot), "zinnen": [...]})      en dan Werknacht7.hangt(r): het bord geeft licht, met de naam erop. Ook als er niets op staat. Een tik erop = verder schrijven
+Werknacht7.misbaah(r)                     het achtste bord is wakker, met zijn klinkertekens (borden.misbaah)
+var h := await Werknacht7.Havenraam.open(r)      het raam van dichtbij, zoals je het uit je bed ziet: de toren, de bootjes, en drie plankjes aan een touw, nog donker
+await h.lamp_langs()                      de lamp glijdt langs, en ze lichten een voor een op: toesbihoena, 'alaa, chajr
+await r.tik("raam")                       elke tik in het raam telt      h.wijs(0)      dit plankje wipt even op, voor r.lees("toesbihoena", true) en r.lees("alaa_chajr")
+await h.zegt_na()                         er gaat een golfje door de bootjes: de haven zegt het na      await h.dicht()      in de kamer blijven de drie plankjes aan
+```
+- **Je eigen naam** hangt op 62 bij 26 kunstpixels (op een telefoon ruim 80 breed), en het spel zegt er niets over. `r.zoom("naam")`, `r.zoom("misbaah")` en `r.zoom("raam")` kijken van dichtbij.
+- **De leeuw** hangt in een `Kijkgat` zo groot als het glas (`raam7` in `werkplaats.json`): zonder dat gat is zijn kop groter dan het raam.
+- **In de kamer zijn de plankjes te klein om te lezen;** daarom gaat het lezen in het raam van dichtbij. De bootjes daar komen uit het vel van de kade.
+
 ### Dak (`plekken/dak/`)
 Een plek met twee lichten: gewoon = laat in de middag, `"avond": true` = de nacht. Het dak is recht van voren getekend. De bovenste helft is lucht; daar schrijft het kind in (`lucht` in `dak.json`: snij hem af op wat er in beeld is, want op een tablet schuift het toneel een stukje omhoog). Alles wat vaste letters heeft staat eronder: `borden.hut`, `borden.roepbord`, `borden.leitje`, alle drie recht (helling 0).
 
@@ -612,6 +944,26 @@ Daknacht.slot(r)                          het laatste beeld: een raam lager bran
 r.beeld("krab", "krab#rust")              de krab van de trap liep mee, met zijn lantaarntje. "niets" = weg
 r.zet("baba", "dak/baba", {"houding": "dut"})      Baba zit naast het luik met zijn ogen dicht, en praat zo ook      r.houding("baba", "dut_oog")      een oog open
 ```
+- **De warme nacht van verhaal 4** (hoofdstukje 20), in het vel `dingen4`:
+```
+const Daknacht4 := preload("res://plekken/dak/daknacht4.gd")
+var stad := Daknacht4.zet4(r, thuis)      twaalf lantaarns in de haven, twaalf puntjes, vier bootjes die zoeken (sjien zaaj thaa haa), de matrasjes (`bedden`), en licht halverwege de toren
+await Daknacht4.draait_bij4(r, "sjien")   await Daknacht4.vaart_binnen4(r, "sjien")   await stad.gaat_aan("sjien")
+Daknacht4.zoekt(r)                        het lichtje gaat heen en weer (toren#half_zoekt); met false staat het stil
+await Daknacht4.hang_op(r)                het grote bord (`hierbord`) aan de hut van Rana. De letters: op borden.hier, dat zet4 erbij zet
+Daknacht4.gaat_aan(r, "geel")             het geeft licht in de kleur van het kind (rood geel blauw), tot ver over de daken (`hierglans`)
+const Torenzwaai := preload("res://plekken/dak/torenzwaai.gd")
+var t := await Torenzwaai.ga(r)           van dichtbij      await t.raam_open()      await t.leest()      await t.zwaait() (hij gaat door tot t.stil())      await t.raam_dicht()      await t.dicht()
+const Dakrand := preload("res://plekken/dak/dakrand.gd")
+var rand := await Dakrand.op(r, t, ["speler", "maatje"], 4020)      onderaan komt de rand van jullie dak voor de toren, met jou en Stip op de rug gezien: zo zwaai je naar hem terwijl hij zwaait
+await rand.weg()                          en daarna staan jullie weer gewoon op het dak. Wie er verder op het dak is zie je zolang niet
+var last := Dakrand.Last.maak(r, baba, "hier", r.kade["borden"]["hier"], Vector2(0, -62))      Baba draagt het bord dat het kind schilderde boven zijn kop, waar hij ook loopt; await last.naar(punt, 0.5)
+Daknacht4.slot4(r)                        het lichtje een raam lager, en bij de bakker een luik op een kier met een wolkje meel (`bakkerdeur`)
+r.beeld("toeter", "ranabriefje")          op de plek van de toeter staat een briefje van Rana met twee kersen; haal ook `leitje` weg
+```
+  Op een lage tablet is de bovenkant van het dak niet te zien, en daar zit het raam in de toren van dichtbij. Het zakt daarom mee (`omlaag` in `torenraam.gd`), ook dat van hoofdstukje 15. Dichtbij: `zoom.toren_4` (Stip staat er dan helemaal op, of helemaal niet), `zoom.toren_slaap` en `zoom.bakker` (en nu slapen jullie op de matrasjes). Baba in het luik: `_in_het_luik` en `_op_de_treden` in `verhaal/hoofdstuk20.gd`; hij staat dan met een `hoogte` onder nul in een vlak dat bij rij 286 ophoudt.
+  Slapen: `w.dier("speler").zet_neer(w.staplek("speler_bed"))` met houding `slaapt`, en Stip op `maatje_bed`. Baba bij het bord: `baba_bord`, en halverwege terug `baba_half`. Achter het grote bord liggen de bootjes van Thaa en Haa: hangt het er, dan zijn hun zeilen weg. Voor wie het bord is staat nergens in de plek: is het toch voor Rana, laat dan alleen `Torenzwaai` weg.
+- **Geen staplek op het dak lager dan rij 302:** een tablet schuift het hele dak op tot wie het laagst staat er net op past, ook in verhaal 1.
 - Zet `lucht_lijn` niet zelf in `r.kade`: dat is het bestand zelf, en dan loopt die lijn er in verhaal 1 ook. `Daknacht.zet` maakt een kopie.
 - Van rechts naar links varen ze binnen op 0 Miem, 2 Laam, 3 Sien en 1 Kaaf (`Daknacht.PLAATS`). De lantaarns van wie er al ligt (`boot.thuis`) hangen naast de zeilen, nooit erboven: een lichtje boven een letter is een andere letter.
 - Geef een plaat die zelf licht geeft een eigen nachtplaat: zet hem in `zelf_nacht` in `bouw()` van de plek. Zonder komt er in de nacht een donker randje om elk lampje.
@@ -697,6 +1049,22 @@ bankje toren zwerm                      de toren staat ver weg; hij en zijn lich
 - **Baba komt naar buiten:** `r.beeld("deur", "deur#open")`, `r.zet("baba", "plein/baba_binnen")` en `await r.loopt("baba", "baba_deur")`. Terug: `await r.loopt("baba", "baba_binnen")` en `r.weg("baba")`. Zet de werkplaats daarna pas open: de pijl hangt midden in de deuropening, en zou anders over hem heen vallen.
 - Staat het raam of het luik open, zet dan zijn grapje uit: `r.geen_grapje("raam")`. Anders is het tijdens het grapje even dicht.
 - Het bankje: `await r.loop("maatje", "stip_bankje")` en Stip zit erop; loopt ze weg, dan springt ze eraf.
+
+**De avond van verhaal 6** (hoofdstukje 30). Het beeld is `avond.png`; wat er los bij komt zit in `dingen6`, en de punten staan in `plein.json` onder `avond6`. Overdag verandert er geen beeldpunt.
+```
+const Pleinavond := preload("res://plekken/plein/pleinavond.gd")
+await r.begin("plein", {"avond": true, "staplek": "speler6"})
+Pleinavond.zet(r)                         in de functie van de plek, elke keer: licht achter de ramen, een warme streep uit het luik, en de fontein droog (of zoals hij al was)
+r.zet("baba", "plein/baba6", {"houding": "zit"})      Pleinavond.ketel(r)      ketel(r, true) = vol. Hij zit op de rand van de fontein
+await Pleinavond.gorgelt(r)               de pijp trilt, en er komt een druppel uit: voor een tik op de fontein, r.grapjes["fontein"] = Pleinavond.gorgelt.bind(r)
+await Pleinavond.kurk(r)                  plop, de kurk vliegt eruit en stuitert weg      Pleinavond.stroomt(r)      het water loopt weer, haar bord gaat aan, en elke druppel geeft licht
+r.kade["straal"]                          {van, bak, hoog}: waar de hoge straal uit komt, voor r.straal(...) (kern/regie/straal.gd)
+await Pleinavond.ramen_open(r)            het raam, het luik en de deur gaan open, en overal voelt er een poot      Pleinavond.ramen_dicht(r)
+await Pleinavond.chaira(r)                een tik op het luik: ze steekt haar kop naar buiten, met meel op haar snavel, en zwaait
+```
+De letters op haar bord zet het hoofdstukje: `r.opschrift("fontein", "maa_hamza", [0, 1])`.
+
+**Hoofdstukje 30** (`verhaal/hoofdstuk30.gd`) laat twee dingen achter voor verhaal 7: het eigen bord `welkom` (`EigenBord.is_er("welkom")`, *marhaban*, in de kleur van het kind), en het briefje met twee letters wakker (`briefje_hamza` en `tas/briefje_hamza`, vel `spul19`). Vanaf hoofdstukje 31 staat dat vanzelf in de tas (`Paneel.plaat_van`). Waar het water van de straal neerkomt staat in `NAT`. In een browser: `gereedschap/spel/nepbouw.sh tmp/uit-h30 30`, en dan `speel.mjs tmp/uit-h30 --hoofdstuk 30`.
 
 ### Heuvel (`plekken/heuvel/`)
 De plek van hoofdstukje 6 (verhaal 2, hoofdstukje 1), en alleen daarvan: de ochtend, geen nacht. Recht van voren getekend, zoals het dak. Van links naar rechts: het poortje met de tuindeur, de kas tegen de muur, de tak erboven, en rechts het pad naar beneden met de stad en de toren in de diepte.
@@ -819,12 +1187,720 @@ z.slaap()                             weg is zijn kop
 - `grotetrap.json`: `borden.boekdeur|wijzer|rond`, `luikje`, `deur.gat|ogen|leeuw`, `wijzer.haan`, `kar`, `leuning`, `valt.veer` (`r.toon("veer", ...)`: hij dwarrelt naar je toe), `zoom.kiezen|boekdeur|luikje|kar|wijzer|trap_links|trap_rechts`. Van licht (vel `licht3`): `boek pijl_jamien pijl_jasaar pijlen bed`.
 - **Terwijl het kind kiest zweeft er niets boven het bord:** een bootje van licht zou zeggen dat *jamien* bootje betekent. De pijl van licht komt pas als het gelezen is.
 
+### De strandpoort (`plekken/strandpoort/`)
+De plek van hoofdstukje 16 (verhaal 4, hoofdstukje 1): een hete ochtend, recht van voren getekend. In het midden de gele poort met haar bord erop, rechts Baba achter zijn tafeltje, links een streepje schaduw waar Nabil net in past. Zoals hij in `plek.json` staat is de poort dicht. Uitgang: `strand`, door de poort.
+
+```
+r.zet("baba", "strandpoort/baba", {"houding": "zit"})      altijd zit: staand zit zijn gezicht achter de theepot
+r.zet("nabil", "strandpoort/nabil")                        in de schaduw, met zijn slurf in de zon. Voor de poort: nabil_poort; als ze open is: nabil_open
+await Strandpoort.druppels(r)        de lepel komt uit de emmer en giet, en drie druppels dansen boven de hete pan
+Strandpoort.kookt(r)                 de rest van het water erbij
+Strandpoort.til_op(r)   zet_neer(r)  Baba tilt zijn theepot op en zet hem weer neer; de letters op het bordje zijn zolang weg
+await Strandpoort.schenk(r)          Baba tilt de theepot hoog op: een glas naast de pot, en dat van jou op het krukje (glas). De letters op het bordje zijn zolang weg
+await Strandpoort.open(r, f)         de poort zwaait open, overal zon, en drie parasols klappen open. f() gebeurt als ze net open is
+await Strandpoort.zucht(r)           de parasols wiebelen van de zucht uit het hutje
+Strandpoort.is_open(r) -> bool
+r.zet("nabil", "strandpoort/nabil_open", {"plaat": "nabil@parasol"}); r.beeld("parasol", "parasol#weg")      de parasol op zijn pet. Hij praat, loopt, wuift en juicht zo
+```
+
+`druppels.gd` (`DruppelLicht`) laat druppels een voor een vallen, naar een punt in kunstpixels: `var d := DruppelLicht.hang(r.wereld.toneel())`, `d.val(punt, land)`, `d.blijf(punt)` (daar blijft hij als lichtje hangen) en `d.wip_weg()`. Zo wordt Sien Sjien (`_lichtjes_erbij` in `verhaal/hoofdstuk16.gd`), en zo gaat ook de pan bij een tik. Voor Taa en Raa in 17 en 18 gaat het net zo.
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `strandpoort` | `#dicht` (er schijnt licht door de kieren) · `#rammel0 #rammel1` · `#kier #half #open`: dan zie je het strand, met het hutje van de beer (`hutje`) |
+| `poortbord` | leeg hout, ook `#licht`. Letters op `borden.poort` |
+| `zonlicht` | eerst niets; `#0` als de poort open is: stralen over de muur en de grond, achter wie er staat |
+| `steelpan` `vuurtje` | de pan van de markt, de letter Sien: `#leeg` (gloeiend heet) · `#sis` met lus · `#dans` met lus (drie druppels dansen) · `#druppels` (ze hangen stil) · `#vol` · `#kookt` met lus |
+| `theepot` | met haar bordje en het glas ernaast, samen een ding: `#leeg` · `#wip` (het deksel) · `#op` · `#schenkt` met lus · `#vol` (het glas). Letters op `borden.theepot` |
+| `glas` | eerst niets: jouw glas, op een krukje vooraan. `#vol` met lus (het dampt) · `#leeg` |
+| `emmer` `lepel` | gewoon · `#golf` · `#zonder` (de lepel is eruit) · `#zonder_golf`. De lepel zelf is eerst niets: `valt.lepel` |
+| `parasol` | gewoon · `#draait0` tot `3` · `#weg` (alleen de paal) |
+| `moenier` | `#zit` (zo begint het: zijn staart ligt achter de rand) · `#zit_kauwt` met lus · `#0`: zijn staart hangt over de rand, en dan is hij Miem · `#kauwt` met lus · `#kijkt` |
+| `strandparasol_0` tot `2` | boven de muur: `#dicht #half #open #wiebel0 #wiebel1` |
+| `schaduw` | het streepje schaduw. Het ligt over Nabil heen: loopt hij eruit, dan staat hij vanzelf in de zon |
+| `toren` | zoals op de markt, met het schildpadje een raam lager |
+
+- **Een tik telt op wat je ziet.** De pan staat half voor de poort en de theepot half voor Baba. Hun tikvlakken liggen daarom een stukje over elkaar, en de plaat zelf beslist. `test_wat_stip_noemt` tikt op elk stukje van alles wat Stip noemt: de steel, de damp, het vuurtje, de lepel, het bordje. Een nieuw beeldje dat groter is dan zijn `vlak` valt daar door de mand.
+- **De druppels hangen waar de lichtjes van Sjien komen** (`steelpan.lichtjes`): boven de want over de steel, want daar zitten de tandjes. `pan.gd` leest ze uit `letters.json`. Verandert Sjien daar, bak dan opnieuw en zet de drie punten gelijk. Laat ze weghalen (`steelpan#leeg`) voor de letter met zijn eigen lichtjes verschijnt, anders telt een kind er zes.
+- **Het bordje op de theepot is zo hoog als het kan:** lager, en de drie lichtjes van Sjien lopen in elkaar.
+- **Sien en Miem:** `r.verschijn("sien", "steelpan")` en `r.verschijn("miem", "moenier")`; zet Moenier eerst op `#0`.
+- **Van dichtbij:** `zoom.bord|poort|moenier|steelpan|theepot|nabil`. Van licht (vel `licht6`): `thee grotezon`; de tweede is zo groot dat ze half achter het bord blijft (`HALF` in `ui/bord.gd`).
+
+### Het strand (`plekken/strand/`)
+De plek van hoofdstukje 19 (verhaal 4, hoofdstukje 4): laat in de middag, recht van voren getekend, achter de poort van de strandpoort. Links twee kleedhokjes, in het midden de hut van handdoeken, rechts de waslijn en het bord van de hut, en erachter overal zee. Uitgangen: `winkeltje`, `strandpoort` en `beerhut`, alle drie op dezelfde plaats: een hoofdstukje kent er steeds maar een.
+
+```
+r.zet_bootje("sjien", "parasol", 0, false)   r.zet_bootje("zaaj", "wasmand", 1, false)      ze wachten op zee; 0 komt links van de hut te liggen, 1 rechts. Lading in bootjes9
+Strand.klapt_open(r, b)              de parasol op dat bootje
+await Strand.was_vliegt(r, b)        de mand wipt om (wasmand_leeg), en alles vliegt aan de lijn
+Strand.puft(r)   Strand.ogen(r)      warme lucht uit de hut; twee ogen in het donker (met false erachter weer gewoon)
+r.verschijn("haa", Strand.HAA)       de ingang is de letter. Kiest de eigenaar een ander ding: alleen die naam, en een rijtje als `hut` in strand.json
+await Strand.hut_valt(r, f)          de hut valt om. f() als ze begint te zakken: laat Rana dan springen (r.zet("rana", "strand/rana_hut"))      await Strand.hut_wiebelt(r)      ze zit er weer onder
+await Strand.omkleden(r)             badpak en zwembroek van de lijn, klap, klap, en je ziet poten onder de deurtjes
+await Strand.deurtje(r, "hij")       "hij" = het blauwe (Baba), "zij" = het gele (Rana). r.zet("baba", "strand/baba_hokje", {"plaat": "baba@zwem"})
+await Strand.draai(r, func(): r.opschrift("hokjes", "hoewa_hirr", ...))      het bord draait om; de letters zijn zolang weg
+await Strand.dana(r)   Strand.spetter(r)      ze springt tussen Baba (baba_zee) en Rana (rana_zee) in; druppels bij zijn teen
+Strand.lichtje(r)                    het lichtje in de toren. De avond zelf: Avondzon.zet(r.wereld, 0.7)
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `hokje_hij` `hokje_zij` | `#dicht` · `#poten` met lus · `#rammel` · `#kier #half #open` |
+| `hokjesbord` | leeg hout, ook `#licht` · `#draai1` tot `3`. Letters op `borden.hokjes` |
+| `hut` | `#0` · `#puf` met lus · `#ogen #ogen_dicht` · `#valt0 #valt1 #om` · `#om_wiebel0 #om_wiebel1` |
+| `hutbord` `wasbord` | leeg hout, ook `#licht`. Letters op `borden.hut` en `borden.waslijn` |
+| `waslijn` | `#leeg` · `#vol` met lus · `#zonder` met lus: het badpak en de zwembroek zijn eraf |
+| `toren` | `#schildpad` (flauw licht) · `#licht` · `#0 #duikt` |
+| `krab` | `#rust` · `#op1 #op2`: hij trekt zijn handdoekje op |
+| `dana` | `#0` tot `5`, vlak voor Baba. Er is eerst niets te zien. Bij een tik op de zee (grapje `zee`) springt `dana_ver` |
+
+- **De borden van de hokjes hangen boven de deurtjes,** en niet erop: anders was het woord weg op het moment dat het deurtje openvliegt.
+- **De zee is pas vrij als de hut om ligt.** `baba_zee` en `rana_zee` liggen erachter; je loopt er tussen de hokjes en de hut heen.
+- **Een tik telt op wat je ziet.** Tussen twee vlakken zit nergens een spleet: `test_wat_stip_noemt` tikt op elk stukje van de hut, de hokjes met hun poten, de waslijn en de borden, op vier maten.
+- **Dieren:** `baba@zwem` (ook `dicht`: zijn ogen dicht, en `teen`: een teen vooruit), `baba@nat`, `rana@zwem`. Van licht (vel `licht9`): `kleren hand hij zij kater`, en `golfje` voor de nacht erna. Zayn zit op de rand van de wasmand en vaart mee: `Strand.zayn(r, bootje)`.
+- **`zoom.hut` laat ook Haa zien** die erboven zweeft: `test_h19_beeld` kijkt dat na op vier maten.
+- **Van dichtbij:** `zoom.zee|waslijn|hut|hutbord|hokjesbord|hokjes|hokje_hij|hokje_zij|toren|teen`.
+- **Hoofdstukje 19** (`verhaal/hoofdstuk19.gd`): het winkeltje is er ook open, met alles van hoofdstukje 18 wakker en de knikkerbaan om mee te spelen (`_winkeltje`). Voor een proef halverwege: `H19Stand.na("rana")` geeft wat er bewaard is als dat stuk net af is (`tests/h19_stand.gd`).
+
+### Het winkeltje (`plekken/winkeltje/`)
+De plek van hoofdstukje 18 (verhaal 4, hoofdstukje 3), recht van voren getekend, in de schaduw van een doek. Over de hele breedte de toonbank, met de wasbeer erachter. Erop: de emmer met sop, de ijskar, de toeter en de knikkerbaan. Erachter vijf potten op een plank, het bord van het winkeltje, en een raam. Uitgang: `strand`, door dat raam: een tik erop, en het kind loopt naar buiten.
+
+```
+r.zet("wasbeer", "winkeltje/wasbeer")                      achter de toonbank
+r.zet("beer", "winkeltje/beer", {"plaat": "beer@kruk"})    half op een kruk. Na tweede_kruk(): beer_twee, met plaat beer@krukken
+var bij := Winkeltje.zayn(r)                               Zayn hangt boven de goot, waar het lichtje van Zaaj komt. Op het lichtje: Winkeltje.zayn(r, true)
+await Winkeltje.rolt_eraf(r)       de knikker rolt door de goot van Raa, en in de pan: tok
+Winkeltje.gaatje(r)                nu zit er een gaatje boven de goot: Zaaj
+await Winkeltje.rolt_erin(r)       hij wipt omhoog, en blijft in het gaatje liggen. Zo vaak als het kind wil. Winkeltje.knikker_terug(r): hij ligt weer bovenaan
+await Winkeltje.twintig(r)         twintig kleine ijsjes, het laatste op jouw hoofd (sta dan op `speler`). Nog een keer: er komt er op elk een bij. Winkeltje.ruim_ijsjes_op(r)
+await Winkeltje.groot_ijs(r)       het deksel gaat open, en het grote ijs komt omhoog; dan staat het voor de toonbank, naast jou. Winkeltje.lik(r): er is een hap uit
+await Winkeltje.tweede_kruk(r)     er schuift een tweede kruk naast de eerste
+await Winkeltje.potten_naar_voren(r)      waar het kind uit kiest staat voor op de toonbank, voor de ijskar. Winkeltje.potten_terug(r)
+await Winkeltje.vrucht(r, "kers")  een kers (of "olijf") rolt over de toonbank tot voor de wasbeer. Daar blinkt hij
+await Winkeltje.zeepbel(r)         uit de emmer, met het strand erin. Plop
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `winkelbord` `ijskarbord` | leeg hout, ook `#licht`. Letters op `borden.winkel` en `borden.ijskar` |
+| `ijskar` | `#dicht` · `#kier` met lus (er komt kou uit) · `#open` met lus |
+| `pot_kersen` `pot_olijven` `pot_suiker` | met een leeg bordje, letters op `borden.kersen`, `.olijven` en `.suiker` · `#op`: het deksel wipt |
+| `pot_banaan` `pot_amandel` | met een plaatje · `#op`. Vooraan heten ze `voor_banaan` en `voor_amandel` (eerst niets); daar staan Miem en Laam erop |
+| `knikkerbaan` | met de goot van Raa · `#gat`: Zaaj · `#glad`: leeg, voor als hij van het kind is |
+| `knikker` `knikkerpan` | bovenaan de goot · `#rolt0` tot `3` · `#erin`. De pan ook `#in` |
+| `zaynbord` | eerst niets: een bordje op de plank, naast Zayn. Letters op `borden.zayn` |
+| `toeter` | als op het dak: `#0 #stoot0 #stoot1` |
+| `emmer` `zeepbel` | gewoon, `#golf` · eerst niets, `#0`, `#plop` |
+| `kruk` `kruk2` `krukken` | die met het bordje, letters op `borden.kruk` · de tweede, eerst niets · die tegen de toonbank staan: `#twee #een` |
+| `leitje` | eerst niets: `#nat` (het druipt), of gewoon. Letters op `borden.leitje` |
+| `grootijs` | eerst niets · `#komt0` tot `2` (uit de kar) · `#staat #gelikt #gelikt2 #leeg` |
+| `jouwijs` | eerst niets: `#banaan #amandel #leeg`, op een krukje naast jou |
+| `ijsje_0` tot `19` | eerst niets: `ijsje#0` tot `3`, en `ijsje#0_dubbel` |
+| `rolt` | eerst niets: `#kers0` tot `3`, `#kers_schoon`, en zo ook `olijf` |
+
+- **De smaken staan op een plaats:** `Winkeltje.SMAKEN`. Alleen bananen? Haal `"amandel"` eruit, en alleen die pot komt naar voren. De amandelpot op de plank kan dan blijven staan, of weg met `r.beeld("pot_amandel", "niets")`.
+- **De goot is Raa.** `baan.gd` leest de streek en het lichtje uit `letters.json`. Verandert Raa of Zaaj daar, bak dan opnieuw, en zet `knikkerbaan` en `valt.eraf` en `valt.erin` in `winkeltje.json` gelijk: de proef zegt welke stap ernaast ligt.
+- **`"heel": true` op elk bord:** op een bordje van deze maat viel de bovenste rij van een oe-krul eraf, en dan leek hij open. Een nieuw klein bord krijgt dit ook (`ui/opschrift.gd`). De borden van verhaal 1 tot en met 3 hebben het niet: die blijven zoals ze online staan.
+- **Letters op een bord liggen boven alles,** ook boven wat ervoor staat. `groot_ijs()` en `potten_naar_voren()` halen ze daarom zolang weg. Zet een hoofdstukje zelf iets voor een bord, doe dat dan ook.
+- **De kruk staat voor de beer,** dus zijn bordje blijft leesbaar. Stip zit op de kruk op `stip_kruk`.
+- **Op een tablet valt de bovenste rand van het winkelbord en van het raam uit beeld.** De letters zie je er wel helemaal; `zoom.bord` en `zoom.raam` laten alles zien.
+- **Van dichtbij:** `zoom.bord|ijskar|kruk|knikkerbaan|toeter|potten|voor|raam|leitje|grootijs`. Van licht (vel `licht8`): `bolletjes grootijs beer bananen amandelen kersen olijven suiker kraampje`.
+- **Wat hoofdstukje 18 er zelf bij doet** (`verhaal/hoofdstuk18.gd`): Zayn en de letters op de potten zijn geen dingen van de plek, dus een tik op hen vangt het hoofdstukje op in `r.wereld.eerst`; daarna gaat de tik gewoon door naar de regie. `zoom.zaaj` is voor een tablet, als het lichtje landt: met `zoom.knikkerbaan` vielen het lichtje en Zayn daar boven uit beeld. Zolang het verhaal op een tik wacht is er tijd om te spelen: na stap 3 met de knikkerbaan, na stap 4 met de ijskar, na stap 5 met de toeter. In een proef begint het bij elke taak met `H18Stand.bij("kruk")` (`tests/h18_stand.gd`).
+- **Geluid:** de plek heeft de laag `zee`, en leent wat er al was (`pit_rolt`, `tinkel`, `deksel_op`, `blub`). Het zoemen van Zayn staat in `gereedschap/geluid/winkeltje.py`, en de knikker in `knikker.py`.
+
+### De bakkerij (`plekken/bakkerij/`)
+De plek van hoofdstukje 24 (verhaal 5, hoofdstukje 4): binnen, recht van voren, het eind van de middag. Links de oven met de schep, in het midden de tafel met de bakker erachter, rechts vooraan de kist, en daarachter de deur. Uitgang: `bakker`. Naar de kade brengt het verhaal je zelf, in hoofdstukje 25.
+
+```
+Ovenlicht.zet(r.wereld, 0.0)                               in de functie van de plek, elke keer: 0 = middag, 1 = donker, en alleen de oven gloeit
+r.zet("bakker", "bakkerij/bakker")                         achter haar tafel, met haar vleugels op het blad
+await Bakkerij.bakt(r, f)                                  de schep erin, dik en bruin achter het ruitje, en eruit. f() als het brood eruit is
+await Bakkerij.fff(r)                                      het deksel van de kist wipt op
+Bakkerij.kist_open(r); r.zet("nabil", "bakkerij/nabil_kist", {"plaat": "nabil@broodkist"}); Bakkerij.pet_zweeft(r)
+Bakkerij.pet_zweeft(r, false); await r.verschijn("faa", "slurf")      eerst de pet weg: anders heeft Faa twee lichtjes
+Bakkerij.plop(r); r.zet("nabil", "bakkerij/nabil")         hij schiet eruit, het deksel valt dicht, en hij staat achter de kist: op de voorkant staat zijn bord. Bakkerij.kist_vol(r): er zit brood in. Bakkerij.kist_weg(r): hij draagt hem
+await Bakkerij.rolt_op(r)                                  het sliertje deeg wordt een rond broodje; de bakplaat gaat ervoor weg
+await Bakkerij.wordt_donker(r)   await Bakkerij.wordt_licht(r)      Taa gaat slapen, en daarna: het vuur weer aan, en buiten blijft het avond
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `oven` | `#dicht` `#open` `#na`, alle drie met lus · `#rauw #dik #bruin`: wat er achter het ruitje bakt |
+| `schep` `ovenbrood` | `#0 #weg` · eerst niets, `#0 #1`: het brood op de schep, in de mond van de oven |
+| `raambord` `kistbord` | leeg hout, ook `#licht`. Letters op `borden.raam` en `borden.kist`. Het kistbord is links afgebroken: `#heel` en `#heellicht` als er een letter bij kwam, `#weg` |
+| `vlagbrood` | het halve brood met het vlaggetje, letters op `borden.vlag` · `#licht` · `#kaal` (jij hebt het vlaggetje) · `#doek` (alleen het vlaggetje) |
+| `deeglap` `bakplaat` `rolbrood` | `#rolt` met lus, `#weg` · eerst niets, `#0 #leeg` · eerst niets, `#sliert #half #rond` |
+| `kist` | `#dicht` (er steekt een puntje blauw onderuit) · `#toe` (hij is eruit) · `#wip0 #wip1` · `#open #vol` (het deksel leunt erachter) · `#weg` |
+| `pet` | eerst niets, `pet` met lus: hij zweeft waar het lichtje van Faa komt |
+| `raam` `deur` | `#dag #avond` · `#dicht #open #avond #avondopen` |
+| `meelzak` | `#pof0` tot `2` |
+
+- **De bakplaat ligt van rechts naar links:** glijbaan, sprong, kop. De kop vlak voor een van die twee geeft met een lichtje iets naars. Het strooien zelf speelt van dichtbij, en tekent zijn eigen plaat (`kern/regie/strooien.gd`); hier is hij alleen om op te tikken.
+- **`broden`** zijn de vier plekken voor het raam, van rechts naar links, voor `r.zet_broden()`.
+- **Faa ligt over Nabil:** `slurf.vak` komt uit `letter` in `dieren/nabil@broodkist.json`. Verandert hij daar, zet het vak en de pet dan gelijk (`test_faa_is_de_slurf`).
+- **De rand van de open kist is recht,** op rij 266: `nabil_kist` is het midden van die rand, en Nabil hangt eroverheen.
+- **De letters op de borden liggen boven het donker,** dus ze blijven te lezen als Taa slaapt. Verberg ze als dat te druk is.
+- **Taa** staat op `taa.letter`, naast het broodje (`rolbrood`). Slaapt hij daar, dan is een tik op hem een tik op `rolbrood`.
+- **Faa** zweeft op `slurf.letter`, en `zoom.slurf` ligt zo dat hij daar op elk scherm helemaal te zien is (`test_h24_beeld.gd`). Bij `zoom.bakplaat` kijkt de bakker boven de rand van het strooien mee.
+- **Van dichtbij:** `zoom.raam|oven|tafel|bakplaat|vlag|kist|slurf|taa`. Van licht (vel `licht14`): `mond doosin olifant gansmuts`, en voor de kade erna `kopje vuurtoren pakje`.
+- **Geluid** (`bakkerij.py`): de laag `bakkerij`, en `vuur_gloeit oven_open oven_dicht schep_steen deeg_rolt kist_wipt kist_open slurf_fff kurk taa_snurkt`; de zak meel klinkt als die voor de bakker (`meel_pof` in `bakker.py`).
+
+### De zeepoort (`plekken/zeepoort/`)
+De plek van hoofdstukje 26 (verhaal 6, hoofdstukje 1): een koude, stille ochtend, recht van voren getekend. In het midden een lage, brede poort van groen hout, onder in de muur van de haven, met een grote koperen haak op allebei de deuren. Rechts Baba op zijn krukje, links de kar van Nabil. Zoals hij in `plek.json` staat is de poort dicht. Uitgang: `steiger`, door de poort.
+
+```
+Zeepoort.zet(r)                      in de functie van de plek, elke keer: uit ieders mond komt af en toe een wolkje
+r.zet("baba", "zeepoort/baba", {"houding": "zit"})         op zijn krukje. Poetst hij, dan staat hij op baba_haak, met plaat baba@haak
+await Zeepoort.poetst(r)             hij ademt en wrijft, en de haak glimt (haak#glimt)
+r.verschijn("haa_dik", "haak")       de haak is de letter
+await Zeepoort.ademt(r, 0.8)         een vlek adem op het koper, zo groot als het geluid van het kind lang was (in tellen), en hij trekt weer weg
+await Zeepoort.schelpen(r)           een golf onder de poort door, en er liggen vier schelpen. Het spelletje is r.schelpen(...). Na de les: r.beeld("theeglas", "theeglas#parel")
+Zeepoort.spat(r)                     water door de kier, op Stips neus
+await Zeepoort.open(r, f)            de haak springt los, en de poort zwaait open. f() als ze net open is      Zeepoort.is_open(r)
+Zeepoort.kar_weg(r)   await Zeepoort.kar_komt(r)      krakend, met een palmboom en de honingpot. r.zet("nabil", "zeepoort/nabil"); r.opschrift("pot", "nachl")
+await Zeepoort.dadel(r)              een tik op de boom: er valt een dadel, en Moenier zit er meteen naast
+await Zeepoort.tweede_palm(r)        het lichtje weer erboven: nog een boom, en de kar zakt door. Nog een keer: er is er weer een
+var bij := Zeepoort.zayn(r)          Zayn komt onder het deksel uit (ui/zayn.gd); await bij.vliegt(...) naar het lichtje
+await Zeepoort.bijen(r)              zeven kleine bijen, en de pot loopt vol      Zeepoort.bijen_weg(r)
+await Zeepoort.doek_eraf(r)   await Zeepoort.hijst(r)      r.zet("rana", "zeepoort/rana"), en Nabil naar nabil_opzij; daarna r.opschrift("zeil", "nahnoe_hoenaa")
+await Zeepoort.schaduw(r)            een grote vogel vliegt over: zijn schaduw glijdt over het zeil
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `zeepoort` | `#dicht` · `#rammel0 #rammel1` · `#kier #half` · `#open` (met de boot onder zijn doek erachter) · `#leeg` (open; de boot is dan het ding `boot`) |
+| `haak` | `#dof` (zo begint het) · `#glimt` · `#blinkt` · `#los0 #los1`. `adem` ligt eroverheen: eerst niets, `#klein #midden #groot` |
+| `poortbord` | leeg hout, ook `#licht`. Letters op `borden.poort` |
+| `plas` `zonlicht` | het water voor de poort, `#0` tot `3` vanzelf, `#golf0` tot `3` · eerst niets: `#0`, het licht door de open poort |
+| `kar` | `#leeg` · `#palm` · `#palm2` · `#schud #schud2`: de blaadjes trillen |
+| `honingpot` | eerst niets: `#dicht #wip0 #wip1 #open #vol`, en met een bordje dat licht geeft `#licht #openlicht #vollicht`. Letters op `borden.pot` |
+| `boot` | eerst niets: `#boot #hijs0 #hijs1 #zeil #licht`. Letters op `borden.zeil` |
+| `theeglas` | `#vol0` met lus (het dampt) · `#leeg` · `#parel` |
+| `schelpen` `dadel` `moenier` `schaduw` | eerst niets |
+| `toren` | `#schildpad` (in het onderste raam) · `#duikt #0` · `#zwaait0 #zwaait1` |
+
+- **De haak is de diepe Haa.** `poort.gd` leest de streek uit `letters.json`. Verandert die daar, bak dan opnieuw, en zet `haak.vak` in `zeepoort.json` gelijk: de proef zegt het als hij ernaast ligt.
+- **Een tik telt op wat je ziet.** De haak ligt op de poort en de pot staat op de kar: de plaat zelf beslist. `test_wat_stip_noemt` tikt op vier maten op elk stukje van alles wat Stip noemt.
+- **Het zeil** heeft dezelfde donkerblauwe baan (`#38486F`) als op de steiger en op zee: gouden letters zie je op wit niet.
+- **Van dichtbij:** `zoom.bord|haak|poort|water|kar|pot|zeil|toren`. Van licht (vel `licht15`): `golf palmboom bij`. In de tas: `tas/honingpot` (vel `spul15`).
+
+### Het hutje van de beer (`plekken/beerhut/`)
+De plek van hoofdstukje 17 (verhaal 4, hoofdstukje 2): binnen, schemerig, recht van voren. Het bed gaat van de ene kant tot bijna de andere, met op zijn hoge achterkant het bord; erboven het raampje met de knoflook ernaast, links vooraan het tafeltje met het ijsje, rechts de deur. Uitgang: `strand`.
+
+```
+r.zet("beer", "beerhut/beer", {"plaat": "beer@kussen"})            op de vloer, rug tegen het bed
+r.zet("beer", "beerhut/beer_bed", {"plaat": "beer@bed"})           hij ligt; met Beerhut.in_bed(r, "slaapt")
+r.zet("beer", "beerhut/beer_overeind", {"plaat": "beer@overeind"}) met Beerhut.in_bed(r, "overeind"). beer_op: hij staat op het kleed
+await Beerhut.uilen_komen(r) .oehoe(r)      drie uilen onder de deken vandaan, en ze roepen;  Beerhut.uilen(r, "scheef")  kijkt, scheef, snavel
+await Beerhut.knoflook_in_bed(r)            de streng van de spijker op de deken; de uilen steken hun snavel onder hun vleugel
+await Beerhut.uilen_weg(r)                  luik open, achter elkaar aan eruit (onder het bord langs), luik dicht
+await IjsBol.val(r, punt)                   de groene bol valt naar dit punt (bol.gd): zo landt het derde lichtje van Thaa
+await Beerhut.gebeurt(r, "jawm")            wat het bord zegt gebeurt: boem thoem jawm nawm.   Beerhut.weer_gewoon(r)  en alles is weer zoals het was
+await Beerhut.smelt(r)                      het ijsje smelt tot het bakje leeg is
+await r.verschijn("taa", "ijsje", true), en dan r.verschijn("thaa", "ijsje_thaa", true)      zet het bakje eerst op ijsje#bakje
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `bed` `bedbord` | `bedbord` leeg hout, ook `#licht`. Letters op `borden.bed` |
+| `deken` | `#bobbels` (zo begint het) · `#bobbel0` tot `2` (die beweegt) · `#plat` · `#slaapt` met lus (hij ademt) · `#overeind` |
+| `kussen` `knoflook_bed` | eerst niets: `#0` |
+| `uil_0` tot `2` | eerst niets: `#kijkt #knipper #oehoe #scheef #snavel #vliegt0 #vliegt1 #ver` |
+| `raampje` | `#dicht #kier #half #open` · `#ogen` met lus (drie paar ogen in de boom) · `#uilen` (drie koppen op het kozijn) |
+| `zonlicht` | eerst niets: `#kier` (een streep op de neus van de beer op de vloer) · `#open` |
+| `knoflook` `sloffen` | gewoon · `knoflook#wiebel0 #wiebel1` · `sloffen#hop1 #hop2` · allebei `#weg` |
+| `ijsje` `tafeltje` | `#vol` · `#gelikt` · `#twee` (de bovenste bol is weg) · `#bakje` (geen bol) · `#smelt0 #smelt1 #leeg` · `#weg` (alleen de lepel: de beer of de tas heeft het) |
+| `deur` | `#dicht #kier #open` |
+
+- **Het bakje is Thaa.** Zijn rand is de streek uit `letters.json`, en de bollen liggen waar de lichtjes komen. Taa en Thaa zijn niet even hoog, en hebben dus elk een eigen `vak`: `ijsje` en `ijsje_thaa`.
+- **Kiest de eigenaar drie bollen knoflook in plaats van ijs:** zet in `gereedschap/kunst/plekken/beerhut/maten.gd` `BOLLEN` op `"knoflook"` en bak opnieuw. Alle vormen en punten blijven gelijk.
+- **Het bed is een ding van drie:** Stip noemt "het bed", en dan telt `ding:bed`, `ding:deken` en `ding:bedbord`. Bij het ijsje tellen `ding:ijsje` en `ding:tafeltje`. `test_wat_stip_noemt` tikt op elk stukje.
+- **Voor het bord zweeft niets,** ook geen stofje of zonlicht: een stip is daar een lichtje.
+- **Stips snuit** (vel `spul7`, 112 bij 104): `snuit/th_rust`, `snuit/th_0` (tong tussen haar tanden), en `snuit/th_1` en `th_2` om de beurt (ze blaast). In de tas: `tas/ijsbakje`. Van licht (vel `licht7`): `uil knoflook kussen`.
+- **Geluid:** `uil_oehoe`, `ijs_lik` en `snurk_th` (`gereedschap/geluid/beerhut.py`); daarachter ligt de laag `zee`.
+- **Als het kind lichtjes telt zijn de uilen er niet** (`_uilen_duiken` in `hoofdstuk17.gd`): hun gele ogen zitten van dichtbij precies waar de lichtjes van Thaa landen.
+
+### De brug (`plekken/brug/`)
+De eerste plek van hoofdstukje 22 (verhaal 5, hoofdstukje 2): vroeg in de ochtend, met nevel, recht van voren getekend. Vooraan het eind van de stad, dan een smal en diep water, en aan de overkant een berg met een pad en een bel erop, heel klein. De brug staat rechtop: je kijkt tegen de onderkant. Uitgangen: `berg` (het pad omhoog) en `bakker`. Het script heet `brug.gd`, met de klasse `Ophaalbrug`; `Brug` is iets anders (`kern/brug.gd`).
+
+```
+await Ophaalbrug.mand_open(r)        het deksel vliegt open, en Rana zit erin (plaat rana@broodmand)      Ophaalbrug.mand_leeg(r)      en zet haar dan zelf ergens neer, met plaat rana
+await Ophaalbrug.wind(r)             het waait over de berg, en de bel wiebelt: dj, dj
+var b := await Ophaalbrug.bel(r)     de bel van dichtbij, over de hele plek heen
+await b.waait()                      de wind duwt hem schuin, en zo is hij Djiem: b.klepel_weg() (die wordt zijn lichtje), en r.verschijn("djiem", "bel", true, true): dan is hij op een tablet ook zo groot als de bel
+b.klepel_weg()   b.schommelt()       geen klepel zolang het kind zijn lichtje zet; daarna zwaait hij zacht      await b.dicht()
+await Ophaalbrug.zakt(r)             krrr, en plof. Vanaf nu kan iedereen eroverheen (het ding `kloof` is weg)      Ophaalbrug.ligt(r)      await Ophaalbrug.veert(r)
+Ophaalbrug.hoopje(r, true)           het hoopje met het scheve bordje, en Rana erop (plaat rana@hoopje); r.opschrift("hoop", "djabal")
+await Ophaalbrug.bord_bij_het_pad(r) het bordje staat recht bij het pad (de letters van `hoop` zijn dan weg): r.opschrift("pad", "djabal", "alles")
+await Ophaalbrug.hoopje_loopt_weg(r) het schuift opzij, met Rana erop      Ophaalbrug.hoopje_leeg(r)   ze is eraf      await Ophaalbrug.meer_hoopjes(r)      er komen er twee naast
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `verrebel` | `#0 #links #rechts`. De bel, zijn balk en de hele top tellen samen |
+| `berg` | `#0` · `#echo0` tot `2`: bogen geluid om de bel heen |
+| `brug` | `#op` · `#rammel0 #rammel1` (de kettingen) · `#zakt0` tot `2` · `#neer` · `#veer` |
+| `brugbord` `padbord` | leeg hout, ook `#licht`. Letters op `borden.brug` en `borden.pad` |
+| `hoopbord` | eerst niets: hetzelfde bordje, scheef in het hoopje. Letters op `borden.hoop` (helling 0.14) |
+| `hoopje_0` tot `2` | eerst niets: `#0 #schud0 #schud1 #komt0 #komt1`; de eerste ook `#opzij` |
+| `broodmand` | `#dicht #kraakt #staart #open #leeg` |
+| `vis` | `#stil` (niets te zien) · `#0` tot `#4`: hij springt, kijkt, knippert en duikt. Grapje `water` |
+| `paal` `mist` `watermist` | een lantaarn die nog brandt, ook `#uit` · nevel die langzaam drijft |
+
+- **Het bord hangt aan de balk van de poort, voor de onderkant van de brug.** Zakt de brug, dan blijft het hangen, en de letters ook.
+- **De brug ligt naar je toe.** Hij zit aan de overkant vast en valt op de rand van de stad. `over` en `over_maatje` staan aan de overkant tussen de palen; `rana_brug` is midden op de brug.
+- **De bel van dichtbij is Djiem uit `letters.json`** (`gereedschap/kunst/plekken/brug/groot.gd`): de balk is de streep, zijn rug de buik, en de klepel hangt waar het lichtje komt. Verandert Djiem daar, bak dan opnieuw, en zet `bel` in `brug.json` gelijk: de proef zegt hoeveel het scheelt.
+- **Komt er een ander ding voor Djiem** (een muizenhol met kaas), dan verander je `groot.gd`, `belplaat.gd` en het rijtje `bel` in `brug.json`. De rest blijft.
+- **In de mand en op het hoopje zitten de mand en het zand in het plaatje van Rana.** De functies hierboven halen het ding van de plek dan weg, en zetten het terug. Doe je het zelf, denk daar dan aan: anders staan er twee.
+- **Van dichtbij:** `zoom.bel|bord|brug|mand|hoopjes|pad`. Van licht (vel `licht11`): `brug berg bel`. In vel `spul11`: `snuit/dj_rust`, `dj_0`, en `dj_1` en `dj_2` om de beurt, en `tas/broodmand`.
+
+### De berg (`plekken/berg/`)
+De tweede plek van hoofdstukje 22: boven op de berg, met de hele stad eronder. Boven hangt een balk over de hele breedte: links het bord, in het midden de bel, rechts loopt het touw naar beneden. Uitgang: `brug`. Het script heet `berg.gd`, met de klasse `Bergtop`.
+
+```
+Bergtop.luidt(r)                     de bel van het luiden hangt er (r.zet_bel), en die stille van de plek is weg. In de functie van de plek, elke keer als het bord al gelezen is
+                                     de punten staan bij `luiden` in berg.json: bel, touw, duiven, en vijftien raampjes in vijf straten
+Bergtop.wakker(r)                    witte rook uit de schoorsteen van de bakker, en van alle kanten lopen er mensen heen. Dat blijft zo
+await Bergtop.hoopje_komt(r)         naast jouw voeten komt een hoopje omhoog, en daar is de mol (plaat goudsmid@hoopje, houding neus)
+await Bergtop.hij_gaat(r)            hij duikt, en het hoopje is leeg, en heel diep
+await Bergtop.spoor(r)               het spoor van hoopjes, stukje voor stukje, vanaf het winkeltje aan het water (de mensen zijn dan binnen)
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `bel` `touw` | stil, voor als er niet geluid wordt: `bel#0 #links #rechts`, `touw#0 #links #rechts` |
+| `balk` | met de palen en de katrol, die voor het begin van het touw hangt |
+| `belbord` | leeg hout, ook `#licht`. Letters op `borden.bel` |
+| `hoopje` | eerst niets: `#0 #schud0 #schud1 #komt0 #komt1 #gat` |
+| `spoor` | eerst niets: `#0` tot `#5`, steeds een stukje langer |
+| `volk` `rook` | eerst niets: met lus (`r.beeld("volk", "volk", true)`) |
+| `deurtjes` | `#dicht` · `#0` (open, met licht) · `#1` (er kijkt iemand, met een broodje). Grapje `stad` |
+| `fontein` `toren` | met lus, ook `fontein#hoog` · `toren#0 #duikt #leeg`: het schildpadje, een raam lager |
+
+- **Naast het touw is er niets anders om op te tikken,** en wie op `speler` staat heeft het eind op schouderhoogte.
+- **Het spoor is een lijn** (`SPOOR` in `maten.gd`): van het winkeltje om de fontein, over de markt, en over de onderste straat terug. Zet je een huis neer, houd die lijn dan vrij; de proef loopt hem na.
+- **De raampjes van `luiden.luiken` zijn echte raampjes** van de getekende huizen. Verschuif je een huis, zet ze dan gelijk.
+- **Van dichtbij:** `zoom.bord|bel|touw|stad|winkel|hoopje`.
+
+### De winkel van de goudsmid (`plekken/goudsmid/`)
+De plek van hoofdstukje 23 (verhaal 5, hoofdstukje 3): midden op de dag, recht van voren getekend. Rechts de winkel, open aan de voorkant, met het bord erboven, een plank en een tafel vol dingen die glimmen, en een groot kaartje voor de tafel. Links het water, met plaats voor twee bootjes en voor Dana dichtbij. Vooraan jij en Stip, rechts het gat van de goudsmid en het spoor van zijn hoopjes. Er zijn geen uitgangen.
+
+```
+r.zet_bootje("djiem", "trapje", 1, false)   r.zet_bootje("chaa", "spons", 0, false)      0 is dichtbij, 1 is heel ver weg en klein (het derde getal in boot.wacht). Lading in bootjes13
+Goudsmidwinkel.streepje(r)          het losse streepje boven Baa. Hang de letters zelf op als dhahab: het streepje is een los ding. await Goudsmidwinkel.veeg(r): het waait weg
+await Goudsmidwinkel.lepel_valt(r)   ladder(r)   bal_valt(r)      een lepel; het laddertje onder het bord; de gouden bal van de tafel, het water in
+await Goudsmidwinkel.dana_komt(r)   bal_erboven(r)                Dana hangt, en de bal geeft licht boven haar neus. Dan r.verschijn("daal", "dana"); bal_weg(r) als het echte lichtje er is
+await Goudsmidwinkel.dana_valt(r)   bal_terug(r)                  ze valt terug, en de bal landt weer op de tafel
+await Goudsmidwinkel.langs(r)   weg(r)                            de goudsmid in zijn hoopje: nu kan hij wat zeggen; en hij duikt weer
+await Goudsmidwinkel.glimt(r)                                     de hele winkel glimt
+await Goudsmidwinkel.komt_op(r)                                   het zand komt omhoog, en daar staat hij (goudsmid@zand) naast een gat
+await Goudsmidwinkel.draai(r, "kaart", func(): r.opschrift("kaart", "haadhaa", ...))      het grote kaartje draait om; de letters zijn zolang weg
+Goudsmidwinkel.schoon(r)                                          piep, piep: zijn bril is schoon
+await Goudsmidwinkel.krab_komt(r)   andere_helft(r)   klik(r)     de twee halve bordjes, en ze passen. Letters daarna op borden.wat
+await Goudsmidwinkel.dicht(r)                                     een kleedje over het gat, en hij zit op zijn krukje (goudsmid@kruk)
+await Goudsmidwinkel.voor_dana(r)   pet(r)                        Dana krijgt de bal; er vliegt een pet voorbij. Daarna: r.grapjes["dana"] = Goudsmidwinkel.dana_speelt.bind(r)
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `goudbord` | leeg hout, ook `#licht`. Letters op `borden.winkel` |
+| `losstreepje` | eerst niets: gewoon · `#wiebel0 #wiebel1` · `#los0` tot `2` |
+| `lepels` `knopen` `kroontje` | op de plank, elk met een kaartje: gewoon · `#glim` · `#half #om` (het kaartje draait) |
+| `bal` `kaart` | de bal: gewoon · `#glim` · `#weg`. Het grote kaartje hangt eraan: `#dof` (half uitgeveegd, zo begint het) · leeg · `#half` · `#licht`. Letters op `borden.kaart` (*haadhaa*, rechts) of `borden.kaart2` (*haadhaa dhahab*) |
+| `lamp` `klok` | `lamp#flakkert` · ze bewegen vanzelf |
+| `toeter` `belletjes` | `Goudsmidwinkel.luidt(r)` hangt de drie van het luiden op, met de letters aan hun touwtjes · `toeter#0 #stoot0 #stoot1 #zie` (je ziet jezelf erin) `#om` · `belletjes` gewoon, `#zwaai0 #zwaai1 #om`. Het `rekje` blijft staan als het spelletje luiden zijn eigen belletjes ophangt (`luiden` in `goudsmid.json`) |
+| `trapje` `lepel` `potje` `rolbal` | eerst niets: het laddertje · `#ligt` · het potje gouden verf, ook `#glim` · wat er rolt |
+| `hoopje` `gat` | `#0`, `#neus0 #neus1` (zijn neus, en dan zijn bril) · eerst niets: `#0` tot `2` (het zand komt op), `#open`, `#kleed` |
+| `dana` `danabal` | `#0` tot `5`, `#weg`, `#kop #half #hangt #plons`, en `#vangt0` tot `5` met de bal op haar neus · `#0`, `#licht` met lus |
+| `krab` `watbord` | eerst niets: `#rust #klik0 #klik1 #bordje` · `#maa #dhaa` (een helft), `#los #bijna #heel #licht` |
+| `pet` | eerst niets: hij vliegt over het zonnescherm |
+
+- **Noemt Stip "het kaartje", dan telt alles waar er een aan hangt:** `Goudsmidwinkel.KAARTJES`. Bij Dana telt `ding:dana`, ook op de bal. Bij de bril telt `dier:goudsmid`. `test_wat_stip_noemt` en `test_de_goudsmid` tikken op elk stukje, op vier maten.
+- **Alles wat glimt is warmer en doffer dan een lichtje,** en de bal heeft een ring: `OUDGOUD` in `rijen.gd`. Er zweeft niets, behalve de bal boven Dana. Haal die weg voor het echte lichtje van Dhaal verschijnt, anders telt een kind er twee. Hoofdstukje 23 doet het zo: `bal_erboven` komt er niet bij, de bal valt op de plek van het lichtje en is het dan (`_de_bal_erboven`).
+- **Dana is de Dana van overal** (`beeld1/dolfijn.gd`), en `dana.lichtje` ligt op `Dolfijn.BAL`. Verandert Dhaal in `letters.json`, kijk dan of de bal nog goed hangt: de proef zegt het.
+- **Wie waar staat.** De goudsmid op `goudsmid` (naast het gat, en later op zijn krukje), op `goudsmid_zand` als hij opkomt, en op `goudsmid_hoopje` als hij langskomt. Jij op `speler`; Stip wijst alles aan vanaf haar eigen plaats, want verder is overal wel iets te lezen.
+- **De bal hoort na stap 7 bij Dana,** en het grote kaartje blijft aan het lege standaardje hangen.
+- **Van dichtbij:** `zoom.zee|bord|dana|kaart|goudsmid|wat|belletjes`. `zoom.dana` is minder dichtbij dan de andere: op elk scherm moet het lichtje boven Dana te zien blijven, ook als Dhaal stuitert (`test_h23_beeld.gd`). Van licht (vel `licht13`): `voetstappen goudenbal vraaguitroep`. Stips snuit (vel `spul13`): `snuit/dh_rust`, `dh_0`, en `dh_1` en `dh_2` om de beurt (ze zoemt: boogjes uit haar keel). In de tas: `tas/spons` en `tas/goudverf`.
+- **Geluid** (`gereedschap/geluid/goudsmid.py`): de laag `goudsmid` (een klok die tikt, en de zee); zolang het kind de klank van Dhaal leert klinkt alleen `zee`, en `goud_glim kaartje_om lepel_tinkt lepel_valt bal_rolt bal_stuit klok_tik lamp_flakkert belletjes streepje_weg winkel_glimt planken_klik bril_piept pet_vliegt zand_op`.
+
+### Voor de bakker (`plekken/bakker/`)
+De plek van hoofdstukje 21 (verhaal 5, hoofdstukje 1), recht van voren getekend: links de bolle deur met een haak erboven, in het midden een breed luik met een toonbank, rechts een laag muurtje met de zee en de toren, en Nabil als eerste in de rij. Het begint in de nacht, en bij elke stap wordt het een beetje lichter. Uitgangen: `brug`, links vooraan, en `bakkerij`, door de bolle deur; in hoofdstukje 21 zijn ze allebei dicht.
+
+```
+Bakkersluik.licht(r)                       in de functie van de plek: zo licht als het hoort bij wat er al gebeurd is (Bakkersluik.uur(r), 0 = nacht, 1 = dag). Daarna gaat het vanzelf
+r.zet("nabil", "bakker/nabil")             rechts vooraan. Dichter bij het brood: nabil_brood
+await Bakkersluik.open(r)                  klop, klop, en het luik gaat omhoog. Dan pas: r.zet("bakker", "bakker/bakker")      achter het blad, van voren
+await Bakkersluik.zwart(r)   hap(r)        een zwart brood op de toonbank; Nabil nam een hap, en likte een streep.   Bakkersluik.vinger(r): jouw vingerafdruk erop
+await Bakkersluik.zet_bord(r)              het bord komt waar het zwarte brood lag. Daarna r.opschrift("bakker", "hibr", [1]), en later "choebz"
+await Bakkersluik.lichtje_zweeft(r)        van de toren komt het lichtje van Zaaj, en het blijft boven het bord hangen.   Bakkersluik.lichtje_weg(r)
+r.zet("bakker", "bakker/bakker_slaapt", {"plaat": "bakker@slaap"})      van opzij, op het blad: dan is ze Chaa
+await Bakkersluik.plop(r, func() -> void: r.wereld.dier("bakker").houding = "bol")      het bolletje deeg rolt van de plank en valt op haar kop. Dan r.verschijn("chaa", "gans")
+r.zet("bakker", "bakker/bakker", {"plaat": "bakker"})      ze schrikt wakker: weer van voren. Zonder plaat blijft ze van opzij
+await Bakkersluik.hang_op(r)               het bord naar de haak; het geeft licht, en de letters gaan mee (borden.haak)
+await Bakkersluik.deur_open(r)             de deur open, een wolk warme lucht, het zwarte brood weg, en witte rook
+await Bakkersluik.nieuw_brood(r)   prik(r)   hap_goed(r)      een rond brood dat dampt; het vlaggetje erin, dan r.opschrift("vlaggetje", "chajr", [0]); en er is een hap uit
+await Bakkersluik.dag(r)                   de zon komt op, de toonbank ligt vol, en de mand staat klaar: r.krijg("broodmand", "mand")
+r.grapjes["schoorsteen"] = Bakkersluik.ring.bind(r)      een ring die een vlinder wordt, in de kleur die de rook nu heeft
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `luik` `streep` | `#kier` (dicht, met licht eronder) · `#klop0 #klop1` · `#half #open`. De streep licht op de grond, ook `#zwak`; is het luik open, dan is hij weg |
+| `toonbank` `likstreep` | · eerst niets |
+| `bakkerbord` `haakbord` | allebei eerst niets: leeg hout, ook `#licht`. Letters op `borden.bakker` en `borden.haak` |
+| `haak` `deur` `warmte` | · `#dicht #kraak0 #kraak1 #kier #open` · eerst niets, `#0` tot `3` |
+| `zwartbrood` `brood` | eerst niets: `#heel #hap #vinger` · `#kaal` en `#vlag` met lus (het dampt), `#hap` (met de vlag). Letters op `borden.vlaggetje` |
+| `binnenplank` `toonbankbrood` `mand` | `#zwart #goud`, de broden achterin · eerst niets · eerst niets |
+| `bolletje` | eerst niets; `#rol1` tot `3`, `#plat`, `#op_haar_kop` |
+| `meelzak` | gewoon · `#pof1 #pof2`. Stip wordt er wit van: `stip@meel` |
+| `rook` `schoorsteen` | `#zwart` en `#wit` met lus · `#vlinder0` tot `5`, en `#wvlinder0` tot `5` |
+| `toren` `zwerm` | zoals bij de strandpoort |
+
+- **Nacht en dag zijn een beeld.** De plek is getekend bij dag. `dageraad.gd` (`Dageraad.zet(r.wereld, t)`, `await Dageraad.naar(r.wereld, t, s)`) legt er het donker overheen, zoals `Zaallicht` in de leeszaal, en tekent zelf de lucht boven de `daklijn` uit `bakker.json`: sterren, roze, de zon. De letters op de borden liggen erboven. Verandert de dakrand of de schoorsteen, pas dan `daklijn` aan; verandert de lucht in `achter.gd`, dan ook de laatste rij van `LUCHT`. De proef vergelijkt ze.
+- **Wat licht geeft kijkt hij af van de plek:** de streep onder het dichte luik, het open luik, de open deur. Er staan dus geen lampen in het script.
+- **De bakker slaapt precies als Chaa.** `gans.vak` is het vak van `bakker@slaap`, en het bolletje valt waar zijn lichtje komt. Haal het bolletje weg (`Bakkersluik.bolletje_weg(r)`, of de houding `slaaptA`) voor de letter met zijn eigen lichtje verschijnt, anders telt een kind er twee.
+- **Een tik op de slapende bakker** is bij haar rand (haar staart, haar poten, haar snavel) er een op het luik of de toonbank: zo werkt een tik op elk dier. Wacht dus op alle drie: `["dier:bakker", "tik:luik", "tik:toonbank"]`. Net zo voor het begin: `["tik:luik", "tik:toonbank", "tik:streep"]`.
+- **Op dit bord wordt Chaa voor Zaaj goud:** Baa en Zaaj samen, terwijl Chaa nog slaapt, is een grof woord. Het lichtje van Zaaj blijft daarom zweven (`Zweeflicht`) tot het kind hem schrijft.
+- **Geen kruis in een brood:** de sneden liggen naast elkaar, ook op het plaatje van licht.
+- **Van dichtbij:** `zoom.luik|bakkerbord|brood|gans|haak|deur`. Op een tablet valt de rook buiten beeld, en van de haak het bovenste randje; het bord dat eraan hangt zie je helemaal.
+- **Stips snuit** (vel `spul10`): `snuit/ch_rust`, `ch_0` (haar mond een stukje open), en `ch_1` en `ch_2` om de beurt (golfjes achter in haar keel; ze lopen gelijk op, anders worden het kruisjes).
+- **Van licht** (vel `licht10`): `inktpot rondbrood lachgezicht`. **Geluid** (`gereedschap/geluid/bakker.py`): de laag `bakker`, en `korst_kraakt korst_open hap_korst rook_plof meel_pof bord_hangt`; de bakker snurkt met `r.hoor("snurk_ch")`.
+
+### Op zee (`plekken/zee/`)
+De plek van hoofdstukje 28 (vanaf stap 4), 29 en het laatste beeld van 30 (verhaal 6): een boot van opzij, met jullie erin. De boot blijft liggen waar ze ligt, links, met haar boeg naar rechts; het water en de lucht erachter veranderen. Rechts liggen de rots met het bord en de toren. Er is geen uitgang. Roep in de functie van je plek altijd een van de drie waters aan: de wolken en het schuiven horen bij het beeld van nu, en staan er na terugkomen niet vanzelf.
+
+```
+await r.begin("zee", {"speler": "konijn@zwemvest", "maatje": "stip@zwemvest"})      en zet hun houding op "zit": de rand van de boot zit voor hun poten
+r.zet("ooievaar", "zee/qamar_rand")   r.zet("walvis", "zee/walvis", {"plaat": "walvis"})   r.zet("ooievaar", "zee/qamar_nest", {"plaat": "ooievaar@nest"})
+Zee.open_zee(r)   Zee.in_de_wolken(r)   Zee.in_de_wolken(r, "paal")   Zee.bij_de_rots(r)      de drie waters. "paal": je ziet de rots, en het bord is te lezen
+r.beeld("zee/haven", "haven#zwaait", true), en dan await Zee.uitvaren(r)      28, stap 4. Baba staat op de muur en zwaait; dan schuift de haven naar achteren
+Zee.vaart(r, 40.0)                   het water schuift langs, schuim bij de boeg, de vlag waait. Onder nul: achteruit. Met 0 drijft de boot uit
+Zee.touw(r, "slap")                  slap, licht, strak; kaal en kaalstrak (zonder bordje, voor 29); "" = weg
+await Zee.wolken_komen(r)            28, stap 9
+var b := Zee.mistboot(r, "faa", 0)   29, stap 1. Is hij geroepen: Zee.zwaait(r, b). Vlak voor de sleep: Zee.mistboten_weg(r), want die tekent ze zelf (paal() doet het ook)
+Zee.gat(r, punt)                     een gat in het grijs, dat weer dichtgroeit. Een vinger maakt ze vanzelf
+await Zee.paal(r)   await Zee.weer_wolken(r)   await Zee.schapen(r)   await Zee.weg_vegen(r)
+await Zee.wolken_worden_schapen(r, voor)      zo gaat het in 29: na elke haal rolt er een wolk weg, de kant op die het kind veegt, en wordt het helderder. De laatste drie dwarrelen op het gras, en
+                                     krijgen pootjes. voor() = Qamar veegt het voor als het kind nog niets deed. Veegt het niet, dan blaast de wind er steeds een weg
+await Zee.even_grijs(r)              drie tellen grijs als de wolken al weg zijn: het kind koos bij vrij spelen weer ghajm
+Zee.vlag_blauw(r)   await Zee.meeuw_vliegt(r)   await Zee.meeuw_zit(r)
+Zee.kaartje(r, false)                true = het geeft licht, null = weg        Zee.nestlicht(r)   await Zee.zeil_bol(r)   await Zee.schildpad(r)
+Zee.gorgel(r, "walvis")              of "stip"
+Zee.nacht(r)   await Zee.zakt(r)     30, na r.begin("zee", {"avond": true, "speler": "", "maatje": ""})
+```
+
+Ajn komt uit het oog: zijn kop boven (houding `rust`), `r.verschijn("ajn", "walvis", true, true)` (punt `walvis` in `zee.json`), en dan houding `letter`. Een tik op de walvis of op Qamar laat je dier zitten waar het zit (`bij` in `plek.json`). Bij het binnenkomen zet de plek jij en Stip zonder zwemvest neer: `_jullie()` in `hoofdstuk28.gd` zet ze terug zoals de reis ze kent.
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `boot` `binnen` `mast` | `boot#stil` · `#vaart` met lus. `binnen` is de andere kant van de boot, achter wie erin zit |
+| `zeil` | `#slap` · `#half #bol`. Letters op `borden.zeil`, op een donkerblauwe baan |
+| `vlag` | `#slap` · `#grijs` en `#blauw`, met lus. Letters op `borden.vlag`: alleen als ze waait |
+| `meeuw` | `#zit #knipper #kijkt #roept` · `#vliegt` met lus |
+| `touw` | eerst niets: `#slap #slap_licht` · `#strak` met lus · `#kaal` · `#kaalstrak` met lus. Letters op `borden.touw` |
+| `oogbord` | eerst niets: `#dof #licht`, een bord van licht op het water. Letters op `borden.oog` |
+| `nestkaart` | eerst niets: `#dof #licht`, het kaartje van Qamar over de rand van de boot. Letters op `borden.nest` |
+| `haven` `torenvoet` | eerst niets: `haven#zwaait` met lus · `#kleiner #ver` · `torenvoet#` met lus |
+| `rots` `rotsbord` | leeg hout, ook `#licht`. Letters op `borden.rots` |
+| `schapen` | `#graast` met lus · `#kijkt` · `#mee` met lus (ze lopen met je op) |
+| `toren` `deurbord` | `#schildpad #knipper #leeg` · `#wuift` met lus · `#wijst` · `#licht #uit` (de nacht). `bij_de_rots` hangt `boerdj` op `borden.deur`, dof |
+| `trots` | de rots van de toren, met de trap: `#droog0` tot `6` |
+| `water` `zee` | het water om de boot, en midden op zee ook ernaast: een kringetje. Voor vrij varen: `r.grapjes["water"] = r.sleep_vrij` |
+
+- **De boot is van twee plekken.** `gereedschap/kunst/plekken/zee/boot.gd` tekent haar, en de steiger neemt haar daarvandaan (korter, en met de boeg naar links). Verandert er iets, bak dan allebei.
+- **In de boot loopt niemand.** Met `"zitten": true` in `zee.json` blijven jij en Stip zitten waar jullie zitten, waar het kind ook op tikt. Precies op jezelf tikken lukt niet, want de rand van de boot hangt ervoor: wacht je op `dier:speler`, laat dan elke tik tellen (`_zwaai` in `hoofdstuk29.gd`).
+- **Achter de mist:** `r.veeg("ajn", {"beeld": "ruit/walvis"})`, en daarna `ruit/walvis_open` (`onderdelen/spul17.gd`). De boog van zijn mond ligt precies achter de letter. Een tik in de damp, en geen veeg, geeft het signaal `tikje(punt)`: zo ziet het hoofdstukje dat het kind al een lichtje boven Ajn zet.
+- **Aan de rots ligt de walvis laag** (houding `bult`): met zijn kop omhoog zit hij voor de trap, en Stip zegt juist: kijk, de trap.
+- **Letters op een bord liggen boven alles,** ook boven de wolken. Hang ze pas op als je het bord ziet. `weer_wolken()` haalt ze zelf zolang weg.
+- **Elke aanroep hier staat in een nagemaakt hoofdstukje:** `tests/nep/hoofdstuk29.gd` (op zee), `hoofdstuk27.gd` (de steiger) en `hoofdstuk30.gd` (de laatste nacht). `nepbouw.sh tmp/uit-nep28 28`, en dan `speel.mjs tmp/uit-nep28 --hoofdstuk 29`.
+- **De walvis is een dier:** het verhaal wacht op `"dier:walvis"`, en niet op `"tik:walvis"`.
+- **Een bootje uit `mistboot` kan al weg zijn** als het kind intussen heen en weer ging: bewaar het als `var b: Variant`.
+- **De wolken houden geen tik tegen.** `mist.gd` luistert mee met de vinger, en de tik gaat gewoon door. Er zijn drie lagen: achter de rots, voor de rots, en over de boot (op de oren van Stip na).
+- **De zee past aan zichzelf:** links en rechts sluiten op elkaar aan, want `stroom.gd` schuift de achtergrond rond. Teken in `achter.gd` dus niets in het water dat stil moet liggen.
+- **De sleep** neemt zijn kleuren en zijn waterlijn uit `sleep`, `sleep_wolken` en `sleep_rots` in `zee.json`.
+- **De meeuw is het hoogste dat Stip noemt.** Op een kleine tablet is er net plaats voor: zet je iets tikbaars lager dan rij 312, dan schuift ze buiten beeld. `test_zee_tikken.gd` tikt op elk stukje van alles wat Stip noemt, op vier maten.
+- **Van dichtbij:** `zoom.vlag|zeil|bord|schapen|toren|nest|raam|deur|trap|oog|oogbord|touw|nestkaart|boot`. Van licht (vel `licht17`): `wolk schaap meeuwlucht nest`.
+- **Geluid** (`gereedschap/geluid/zee.py`): de lagen `open_zee` en `zee_wolken` (die wisselen vanzelf mee), `adem_groot` (de walvis komt boven), `gorgel_walvis`, `gorgel_stip`, `druppel_plop`, `schaap`, `touw_strak`, `zeil_bol`, `wind_grijs`, `wolken_weg`, `plons_boot`, `klots`, `zee_zakt`.
+
+### De rots onder de toren (`plekken/rots/`)
+De plek van hoofdstukje 31 (verhaal 7, hoofdstukje 1), en even in de nacht van 35: een ochtend met dikke mist, recht van voren. In het midden de toren van heel dichtbij, met de hoge deur en haar bord; rechts de boot half op het zand, met Baba erin en een stuk walvis erachter; links een plas met de krab. Zoals hij in `plek.json` staat is de deur dicht. Uitgang: `trapgat`, door de deur.
+
+```
+await r.begin("rots", {"speler": "konijn@zwemvest", "maatje": "stip@zwemvest"})
+Rots.zet(r)                               in de functie van je plek, elke keer: de mist hoort bij het beeld van nu
+r.zet("baba", "rots/baba", {"plaat": "baba@zwemvest", "houding": "zit"})      in de boot, met de rand voor zijn poten
+await Rots.duw(r)                         stap 1: de walvis duwt de boot nog een keer aan, met Baba erin, tot hij vastzit
+var b := Rots.mistboot(r, "qaaf", 0)      een bootje in de mist: 0 links, 1 rechts van de toren. Is hij geroepen: Rots.zwaait(r, b). Als ze niet meer nodig zijn: Rots.mistboten_weg(r)
+r.zet("nabil", "rots/nabil", {"plaat": "nabil@touw", "houding": "rolt"})      links van de trap.   r.zet("hond", "rots/hond", {"plaat": "hondje@touw", "houding": "trekt"})
+Rots.mand_erbij(r)                        het tweede bootje brengt de mand
+await Rots.open(r, false)                 stap 2: het knarst heel lang, het zeewier valt eraf, de deur gaat open, en het lampje staat op de tree. true = met het gouden belletje van hoofdstukje 21
+r.zet("wachter", "rots/wachter", {"plaat": "wachter", "houding": "poot"})     hij zit in de deur, en daarna: zit, tree
+Rots.touw(r)                              het touw van Nabil gaat de mist in, en de mand hangt eraan. Zet zijn houding eerst op "" (met `rolt` heeft hij geen touw omhoog)
+Rots.in_de_mand(r)                        de wachter zit in de mand. Het is dezelfde "wachter", dus r.zeg werkt gewoon
+await Rots.mand_omhoog(r)                 ruk voor ruk omhoog, tot hij naast het bord hangt: daar zegt hij zijn zin over het lampje
+await r.krijg("lampje", "lampje")   Rots.lampje_weg(r)   await Rots.mand_weg(r)      en dan verder, de mist in. Daarna is er geen wachter meer op deze plek
+Rots.is_open(r) -> bool
+
+await r.begin("rots", {"avond": true})   Rots.nacht(r)      35, stap 4: helder, de deur open, een hoop zeewier voor de trap, en het bordje. Baba, jij en Stip: hoop, hoop_speler, hoop_maatje
+await r.roetsj(["baba", "speler", "maatje"], {"blijft": true})   await Rots.in_het_wier(r)      de baan (`roetsj` in rots.json) begint in de deur en houdt op in de hoop.   Rots.treebord(r): ard geeft licht
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `torendeur` | `#dicht` (er valt een streepje licht onderdoor) · `#kraakt0 #kraakt1` · `#wier_valt0` tot `2` · `#kier #half`. Is ze open, dan is dit `niets` |
+| `opendeur` | eerst niets: `#0`, met de treden en de leuning erachter. Een eigen ding zonder grapje: een tik gaat dan naar wie erin zit, of naar binnen |
+| `torenbord` | leeg hout, ook `#licht`. Letters op `borden.deur` |
+| `zeewier` `wierplukje` | een pluk naast de deur: `#hangt0 #hangt1` om en om · `#valt0` tot `2`. Na een tik ligt hij op de steen, en is het `wierplukje#0 #plets` |
+| `lampje` | eerst niets: `#0 #1` met lus · `#bel0 #bel1` |
+| `mand` `touw` | eerst niets: `mand#los` · `#vast` (aan het touw; dezelfde plaat als `wachter@mand/leeg`) · `touw#0`. Het touw boven de mand tekent `Rots.touw()` zelf |
+| `walvis` | `#0` tot `2` om en om · `#blaast1` tot `3` |
+| `plas` | `#krab #knipA #knipB #loop #leeg` |
+| `boot` `binnen` `mast` | die van op zee, 120 lang, met de boeg naar links en het zeil opgerold |
+| `raam_onder` `raam_boven` | `#0` niets te zien · `#1` tot `3`: er glijdt iets over het glas |
+| `treebord` `wierhoop` | alleen in 35, eerst niets: `#dof #licht`, letters op `borden.tree` · `#0 #plat` |
+
+- **De toren is die van op zee** (`plekken/zee/rots.gd`), 2,6 keer zo dichtbij: dezelfde banden, dezelfde boog om de deur, hetzelfde bord. De deur is daar petrolblauw; van dichtbij is er vooral grijs hout over, met resten van die verf.
+- **De mist** is `Zeemist` van op zee (een laag, `voor`): om de toren en de rots houdt `Rots.mist()` een gat open. Boven in het beeld lost de toren op in de achtergrond zelf (`achter.gd`, `dicht()`), ook boven rij 0.
+- **Naast jou en Stip staan er hoogstens twee dieren.** Komt de wachter erbij, dan is Baba er een te veel: `r.zoom("deur")`, en dan `r.weg("baba")`. Is de mand weg, dan zit hij er weer. Het hondje heet `hond`, want zo weten de proeven dat het klein leven is.
+- **Doe de uitgang op slot tot de mand weg is:** `r.sluit("trapgat", "dicht_eerst_het_bord")` meteen na `r.begin`, en `r.open("trapgat")` voor `r.naar("trapgat")`. Anders loopt een kind bij de eerste tik zo door de dichte deur, en gaat een tik op de wachter naar binnen.
+- **De wachter staat onder `precies`** (`plek.gd`): elk stukje van zijn plaat telt, ook zijn bril, en een tik op hem gaat niet naar binnen.
+- **Een tik op de deur is ook het zeewier dat eraan hangt en het bord:** wacht op `tik:torendeur` en `tik:torenbord`. De mand is `tik:mand`; zit de wachter erin, dan `dier:wachter`.
+- **Van dichtbij:** `zoom.bord|deur|mand|boot|raam|tree`, en in hoofdstukje 31 `hallo` (de wachter, de mand, en jullie ervoor, op elke maat, maar niet de boot: Baba is dan even van de plek) en `hijs` (een stukje hoger, als de mand omhooggaat). Van licht (vel `licht21`): `toren` (boerdj) en `zomerzon` (sajf, voor het trapgat).
+- **Geluid** (`gereedschap/geluid/rots.py`): de laag `rots`; `deur_kraakt torendeur_open wier_plets wier_plof walvis_pfff boot_schuurt touw_hijst`. De krab klikt met `krab_klik` van de schelpen.
+- **De proeven:** `test_rots.gd`, `test_rots_verhaal.gd`, en `test_rots_tikken.gd`, die op vier maten tikt op elk stukje van alles wat Stip noemt.
+
+### De steiger (`plekken/steiger/`)
+De plek van hoofdstukje 27 en 28 (verhaal 6, hoofdstukje 2 en 3): overdag, met nevel, recht van voren getekend. Links de hoge paal, in het midden de boot met haar boeg naar links, rechts het tafeltje van Nabil en de open deur van de zeepoort. Zoals hij in `plek.json` staat is het hoofdstukje 27: de boot op haar blok. Uitgang: `zeepoort`, door die deur. Naar zee ga je met `r.ga` (na `vaart_weg`).
+
+```
+r.zet("nabil", "steiger/nabil", {"houding": "schrijft"})      op een kistje achter zijn tafeltje, dus zijn gezicht is vrij
+await Steiger.bonk(r)                     Qamar vliegt tegen de mast. Dan r.zet("ooievaar", "steiger/qamar", {"plaat": "ooievaar@lus"}): links van de boot, en ze is Qaaf
+r.verschijn("qaaf", "qamar", true)        de letter komt precies over haar heen (punt `qamar`), met zijn lichtjes op de sterretjes, en blijft daar liggen (`"blijft": true` in de json). Zet haar dan op houding lus: anders telt een kind er vier
+await r.veeg("haa_dik", {"beeld": "ruit/honing"})      het beslagen glas van de honingpot, met de honing erachter (vel spul16). Daarna Steiger.plop(r)
+Steiger.honing(r)                         de pot op zijn krukje, met een beslagen deksel.   await Steiger.plop(r): het springt los.   Steiger.kaartje(r): sjoekran hangt eraan.   Steiger.honing_weg(r)
+r.zet("ooievaar", "steiger/qamar_paal", {"plaat": "ooievaar", "houding": "een_poot"})      op het plankje.   Dan r.beeld("nestkaart", "nestkaart"): het kaartje aan haar poot
+await Steiger.glijdt(r, f)                de boot glijdt het water in, met haar letters; de golf wipt de mand om. f() als hij omligt: laat dan het hondje rollen (hond_rolt)
+Steiger.kist_erbij(r)   await Steiger.rommelt(r)      iets groots onder een doek, achter het tafeltje. rommelt() gaat ook over de kist van 28
+r.zet("hond", "steiger/hond_mand", {"plaat": "hondje", "houding": "zit"})      het hondje in zijn mand. In 28: hond_mand28; naast Nabil: hond_nabil
+
+Steiger.dag_van_het_touw(r)               hoofdstukje 28: zet alles klaar, in de functie van de plek
+Steiger.borden28(r, "kalb")               en de letters die er al wakker zijn. Het laatste: wat het kind op de mand schreef
+r.zet("nabil", "steiger/nabil28", {"houding": "bang"})      achter de lijn van krijt. Jij en Stip staan op speler28 en maatje28
+await Steiger.open(r)                     de sleutel, krak, en de kist is open: het touw, en Moenier met een noot
+await Steiger.touw(r)   Steiger.aan_de_boeg(r)      het touw op de planken, en dan vast aan de boot.   Steiger.petkaart(r): het kaartje aan de pet van Nabil
+await Steiger.vaart_weg(r)                de boot glijdt de nevel in, en alles wordt wit. Zet jou en Stip eerst op boot_speler en boot_maatje, met konijn@zwemvest en stip@zwemvest, houding zit
+await Steiger.dana(r)                     ze springt, met haar gouden bal (ook bij een tik op het water)
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `boot` `mast` `zeil` | `#blok` · `#glijdt0 #glijdt1` · `#water`; de boot ook `#blok_licht #water_licht`: het bordje op de boeg geeft licht. Op het blok: `borden.zeil` en `borden.boeg`; in het water `zeil28` en `boeg28` |
+| `paalbord` `nestkaart` | leeg hout, ook `#licht`; letters op `borden.paal` · eerst niets; letters op `borden.nest` |
+| `honingpot` | eerst niets: `#dicht #damp #wip #open` · `#kaart`, letters op `borden.kaartje` |
+| `mand` `mand28` | `#0` en `#1` om en om: het kussen ademt · `#zucht #om` · `#leeg #licht`. Letters op `borden.mand` · bij Nabil in 28, eerst niets; letters op `borden.mand28` |
+| `lijst` | gewoon · `#krast0 #krast1` |
+| `schelpenmand` | gewoon · `#wip1 #wip2`. Een tik: `r.grapjes["schelpenmand"] = r.schelpen_vrij` |
+| `toeter` | op de ton, eerst niets: `#0 #stoot0 #stoot1` |
+| `kistdoek` | eerst niets: `#0 #rammel0 #rammel1` |
+| `kist` `krijtlijn` | eerst niets: `#dicht #licht #rammel0 #rammel1 #sleutel #kier` · `#open` (met het touw) `#muis` (en Moenier) `#leeg` · `#muis_kauwt` met lus (het touw is eruit). Letters op `borden.kist` |
+| `sleutel` | aan de haak, eerst niets: `#0 #links #rechts` · `#licht` en `#weg`: alleen het bordje. Letters op `borden.sleutel` |
+| `petkaart` | eerst niets, ook `#licht`: het hangt boven Nabil op `nabil28`. Letters op `borden.pet` |
+| `touw` `plons` `dana` | eerst niets: `#rol #boeg` · `#0` tot `3` · `#0` tot `5` |
+
+- **De boot is die van op zee** (`gereedschap/kunst/plekken/zee/boot.gd`, van daar geladen): 120 lang, met de boeg naar links. Verandert hij daar, bak dan ook de steiger opnieuw.
+- **Het zeil heeft een donkerblauwe baan:** op wit zie je gouden letters niet.
+- **Naast jou en Stip staan er nooit meer dan Qamar en Nabil.** Het hondje, Moenier en Dana zijn klein leven. Wat bij 27 hoort gaat weg in 28 (`Steiger.VAN_28`): het tafeltje, de lijst, de schelpen en de ton met de toeter.
+- **Raa en Baa van *qaarib* mogen niet goud zijn zolang Qaaf nog slaapt** (`grof.txt`): begin met Baa dof. Op *sjoekran* wordt Sjien eerder goud dan Kaaf en Raa.
+- **In een hoofdstukje heet ze `ooievaar`** (`r.zet("ooievaar", "steiger/qamar_paal", ...)`): zo heet ze ook in `zinnen.json`, en dan beweegt haar snavel als ze praat. Op de mand staat wat het kind koos: `Staat.heeft("mand_kalb")`, en anders *qalb*.
+- **Aan het slot van 27 staat Qamar op `qamar_vooraan`,** naast Stip, en niet op haar paal: boven de paal is er geen plaats voor de letters die zwaaien (`test_slot_2.gd`).
+- **Een houding `honing` heeft zijn eigen potje:** zet `honingpot` dan zolang op `niets`.
+- **De sleutel en de toeter hangen en staan voor de open deur** naar de zeepoort. Die uitgang noemt ze in `laat` (`plek.gd`): een tik erop is voor hen, en niet voor de deur. Een ding dat los in een uitgang staat hoort daar altijd bij.
+- **Een tik telt op wat je ziet.** De haak zit in de plaat van de sleutel, dus een tik op de haak is er een op de sleutel. Het onderste puntje van de knijper aan de pet is Nabil, en het touwtje van het nestkaartje begint bij de poot van Qamar: wacht daar ook op `dier:qamar`.
+- **Op een tablet** valt de top van de mast buiten beeld, tot en met de stok; het zeil zelf zie je helemaal, en Qamar op haar paal net.
+- **Van dichtbij:** `zoom.zeil|boot|paal|honing|mand|lijst|qamar|qamar_paal` en `zeil28|boot28|kist|sleutel|pet|mand28|nest`. Van licht (vel `licht16`): `buiging ooievaar bootje hart hond` en voor 28, ook op zee, `touwrol kistopen oog potenvast sleutel walvis`.
+- **Geluid** (`gereedschap/geluid/steiger.py`): de laag `steiger`; `klepper klepper_kort klepper_ver mast_bonk boot_klopt boot_glijdt mand_zucht mand_om hond_blaft kist_rommelt sleutel_rinkelt slot_krak touwkist_open touw_rolt krijt kaart_wappert`. De snavel is uitgerekend: een echte ooievaar mag er zo voor in de plaats.
+
+
+### Het trapgat (`plekken/trapgat/`)
+De plek van hoofdstukje 31 (vanaf stap 5), 32 en 33 (verhaal 7): de toren van binnen, recht van voren, schemerig. Een tekening, twee verdiepingen: `onder` met de deur van de zomer, en `half` met het raam in de regen, de trommel en het warme luikje. Wat op de andere verdieping hoort is weg uit beeld en niet aan te tikken, maar onthoudt hoe het erbij stond. De klasse heet `Torentrap`: `Trapgat` is het spelletje. Uitgangen: `wachterskamer` en `lampdeur` (links, omhoog) en `rots` (rechts, omlaag); een hoofdstukje kent er steeds maar een van elk.
+
+```
+Torentrap.zet(r, "onder")                in de functie van de plek, elke keer, en voor je letters ophangt. "onder" = 31, "half" = 32. Liep het kind daarna de trap op of af, dan blijft dat zo
+if Torentrap.waar(r) == "half": r.opschrift("raam", "matar", ...)      letters alleen op de borden van deze verdieping
+Wacht het verhaal op iets van de andere verdieping, zet dan ook de hints en de vraag van je taken om, zeg r.wachten.opnieuw(), en hang een pijl bij de trap: r.wereld.hang_pijl("trapop", vlak) (hoofdstuk32.gd, _wacht_op_de_trap)
+r.grapjes["trapaf"] = Torentrap.loop.bind(r, "onder")      32: terug naar de zomer. Daar: r.grapjes["trapop"] = Torentrap.loop.bind(r, "half"). De functie van de plek loopt dan nog een keer
+r.grapjes["trapgat"] = r.trapgat_vrij    r.grapjes["trommel"] = r.druppels_vrij    en net zo voor `glas`
+await Torentrap.zomer_open(r)            31. Dan r.zet("baba", "trapgat/baba_zomer", {"plaat": "baba@dicht", "houding": "zit"}), en r.mand_voorbij("raam", {...})
+Torentrap.sabirbord(r)                   een bordje onder Sabir; dan r.opschrift("sabir", "saabir", "alles")
+await Torentrap.golf(r)                  32: een windvlaag en een golf. Dan Baba als baba@dun
+await Torentrap.spoor_weg(r)   Torentrap.spoor(r)      de regen veegt het spoor van het glas; het kind schreef het terug
+await Torentrap.klappert(r)   tik(r)   tok(r)          het raam; een druppel op het glas (dun), en een op de trommel (dik)
+await Torentrap.raam_dicht(r)            klap, en het is stil: geen regen naar binnen, geen druppels meer, en een andere laag geluid
+await Torentrap.luik_open(r)   luik_dicht(r)   Torentrap.bord_mee(r)      Baba steekt het bordje bij zich. Haal de letters zelf weg, en hang ze niet meer op
+await Torentrap.zon(r)                   de mist trekt op: een baan zon over de vloer
+Torentrap.zonder_trommel(r)              33: Baba nam hem mee
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `trapgat` | het donkere gat boven je hoofd: gewoon · `#1 #2`: er gaat een licht rond |
+| `slak` | Sabir met het stuk richel waar hij op rust: gewoon · `#kijkA #kijkB #krult #in1 #in2 #wiegA #wiegB #letter #lichtje` · `#weg`: alleen de richel |
+| `raam` | wat je buiten ziet: `#mist` en `#regen` met lus · `#zon` |
+| `raamlijst` | de lijst met het glas: `#dicht` · `#open`, `#openspoor`, `#openspoor1` (half weg) · `#spoor` (dicht) · `#klap0 #klap1` |
+| `regent` `plas` `zonstreep` | druppels die naar binnen waaien, met lus · gewoon, `#1 #2` · eerst niets |
+| `trommel` | met zijn stok, het krukje en een druppel die valt (met lus) · `#stil` · `#tok0 #tok1` |
+| `trommelbord` `raambord` `luikbord` `zomerbord` | leeg hout, ook `#licht`; `luikbord#weg`. Letters op `borden.trommel`, `.raam`, `.luik` en `.zomer` |
+| `zomerdeur` `luikje` | `#dicht #kier #open` · `#dicht` en `#open` met lus, `#wip` |
+| `glas` `plank` `trapop` `trapaf` `sabirbord` | `sabirbord` is eerst niets |
+
+- **Sabir en de trommel zijn hier dingen,** geen dieren: `"tik:slak"`, `"tik:trommel"`, `r.verschijn("saad", "slak")` en `r.verschijn("taa_dik", "trommel")`. Zo telt een tik op de richel en op het krukje ook. Hun plaat komt bij het bakken uit `spel/beeld/dieren/slak.png` en `trommel.png`: verandert die, bak dan het trapgat en de lampdeur opnieuw. De proef vergelijkt het vak van de letter.
+- **De mand komt tussen `raam` en `raamlijst` door omhoog.** `raam` is daarom precies de opening, en `raamlijst` ligt ervoor.
+- **De treden links en rechts horen op allebei de verdiepingen.** Zet je een uitgang open, dan is een tik daarop voor de uitgang.
+- **Van dichtbij:** `zoom.gat|slak|zomer|zomerbord|raam|raambord|trommel|luik`, en `daad`: het bord van de zomer met de lucht erboven (hoofdstukje 31, daar kijkt Daad om de hoek). Van licht (vel `licht22`): `regenwolk kat`. Achter het natte raam (vel `spul22`): `r.veeg("saad", {"beeld": "ruit/toren"})`.
+- **Twee verdiepingen, een plek:** wacht het verhaal boven op iets, en is het kind beneden, dan is dat ding er niet. `hoofdstuk32.gd` laat zijn taken dan op `tik:trapop` wachten (`_wacht_op_de_trap`), en elk stuk loopt eerst de trap op.
+- **Geluid** (`trapgat.py`): de lagen `trapgat` en `trapgat_regen` (die wisselen vanzelf), `tik_glas` (dun) en `tok_groot` (dik), `raam_klappert raam_klap golf_raam plets ruit_tikt slak_kijkt warm_puf warm_zoemt`.
+
+### De deur van de lamp (`plekken/lampdeur/`)
+De plek van hoofdstukje 34 en het begin van 35 (verhaal 7): twee beelden in een plek. `trap`: de laatste treden in het donker, van rechts naar links omhoog, met een streep op de muur, een bord en een pijl. `deur`: een deur van oud koper met het oudste bord van de stad, links een muur vol krijt, rechts drie haakjes onder elkaar, en boven het bord een rond raam. Uitgang: `trapgat` (rechts, de trap af). Door de deur brengt het verhaal je zelf: `await r.naar("lamp")`, na een tik op `lampdeur`.
+
+```
+await r.begin("lampdeur", {"staplek": "speler_trap"})
+Lampdeur.zet(r, "trap")                  in de functie van de plek, elke keer, en voor je letters ophangt: "trap" = 34, "deur" = 35. Na naar_boven() blijft het de deur. Lampdeur.waar(r) zegt welke
+r.zet("baba", "lampdeur/baba_trap", {"plaat": "baba@wachter"})
+await Lampdeur.zafir(r)                  hij zoemt de trap op, en licht bij. Nu pas: r.opschrift("lijn", "chatt", ...)
+await Lampdeur.lijn_brandt(r)            de streep loopt met de trap mee omhoog
+Lampdeur.pijl_gloeit(r)                  dan r.opschrift("pijl", "ilaa", "alles")
+await Lampdeur.naar_boven(r)             het doek even dicht; de functie van de plek loopt nog een keer
+r.opschrift("lamp", "daw", [1, 2])       r.zet("wachter", "lampdeur/wachter_krijt", {"plaat": "wachter@bril", "houding": "krijt"})
+await Krijtmuur.hier(r).verschijn(1.7)   de streep komt boven, en wordt letters: een woord na het andere. Zet .tot = 0 in de functie van de plek, dan is de muur eerst leeg
+await Lampdeur.rijen(r)                  om de beurt: alle woorden met een lichtje, alle zonder.   Een tik op de muur doet vanzelf brokkelt(r)
+Lampdeur.hang_op(r, 0, "arnab")   hang_op(r, 1, "qitt")   hang_op(r, 2)      een bordje met letters, of een leeg.   haal_af(r, 2)
+await r.verschijn("saad", "slak")        en dan met zijn lichtje: r.verschijn("daad", "slak_daad", true)
+await Lampdeur.schijnt(r)   deur_open(r)   Lampdeur.lamp_aan(r)      35. Erachter: een paar treden, glas en de nacht
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `lijn` `treden` | `#0` (dof) tot `#4` (helemaal) · gewoon, `#licht` |
+| `lijnbord` `pijl` `lampbord` | leeg hout, ook `#licht`; `lampbord#schijnt` met lus. Letters op `borden.lijn`, `.pijl` en `.lamp` |
+| `haak_0` tot `haak_2` | `#leeg` · `#bord` · `#licht`. Letters op `borden.haak_0` tot `haak_2` |
+| `lampdeur` | `#dicht #bonk #kier #half #open` · `#openlicht`: de lamp brandt |
+| `rondraam` | `#avond` met lus (een meeuw) · `#haven0 #haven1` · `#nacht` |
+| `slak` | als in het trapgat, op een richeltje aan de deurpost |
+
+- **De letters liggen boven het donker** (`torenlicht.gd`, Z 2990). Hang `lijn` en `pijl` dus pas op als je dat bord ziet, anders zweven er letters in het zwart.
+- **Donker is nergens zwart:** de streep, het bord, de pijl en de onderste treden krijgen vanaf het begin een beetje licht, en wie er staat ook. Zo ziet een kind waar het kan tikken.
+- **De muur vol krijt** (`krijtmuur.gd`) tekent *daw'* met het lettertype van het spel, zestien keer, met en zonder lichtje. Zonder lichtje is het geen ander woord uit de bank. Klinkertekens staan er niet bij.
+- **Drie haakjes onder elkaar,** en niet naast elkaar: zo is elk bordje op een smalle telefoon te lezen (lettermaat 19 en hoger).
+- **Van dichtbij:** `zoom.trap|lijn|pijl|deur|lampbord|raam|muur|haken|haak_2|slak`. Van licht (vel `licht24`): `lijn pijlomhoog goudenpuntje`.
+- **Geluid** (`lampdeur.py`): de laag `lampdeur`, en `hommel_ver lijn_loopt lijn_glim krijt_brokkelt krijt_glimt koper_bonk koper_open bord_schijnt`.
+- **Allebei de plekken in een echte browser:** `tests/nep/hoofdstuk34.gd` roept alles hierboven een keer aan. `nepbouw.sh tmp/uit-nep33 33`, en dan `speel.mjs tmp/uit-nep33 --hoofdstuk 34`. De proeven: `test_trapgat_plek.gd`, `test_lampdeur_plek.gd` (samen in `torenproef.gd`) en `test_verhaal_7_toren_*.gd`.
+
+### De kamer van de wachter (`plekken/wachterskamer/`)
+De plek van hoofdstukje 33 (verhaal 7, hoofdstukje 3): een ronde kamer hoog in de toren, laat in de middag, recht van voren getekend. Links de deur naar de trap en de trommel op zijn krukje, aan de wand de plank en de brillendoos, in het midden het bed (een halve schelp), rechts het raam met het rolgordijn, en vooraan een bobbelig kussen. Zoals hij in `plek.json` staat is er alleen nog een krukje, en geen trommel. Uitgang: `trapgat`, door de deur links.
+
+```
+r.zet("baba", "wachterskamer/baba_trommel", {"plaat": "baba@trommel"})      Wachterskamer.trommel_neer(r)      hij zet hem op het krukje
+r.zet("baba", "wachterskamer/baba", {"plaat": "baba@rand", "houding": "zit"})      en gaat op het kussen zitten.   Staat hij op: baba_sta, gewoon als baba
+await Wachterskamer.mand_komt(r)   mand_trekt(r)      de mand voor het raam, met de wachter erin; hij heeft een poot op de vensterbank, en de mand wil door omhoog. Als hij dan praat hangt hij stil
+await Wachterskamer.tok(r)                  tok, tok, tok. tok(r, 1) is een keer
+await Wachterskamer.mand_zakt(r)   rolt_binnen(r)      het touw staat stil; hij springt van de vensterbank naar `wachter`, en de lege mand zakt weg
+Wachterskamer.schaduw(r)                    de reuzenschaduw op de muur; met false is hij weg. Het geluid erbij: hommel_schaduw, en van dichtbij hommel_zoemt
+var h := Wachterskamer.zafir(r)             hij zit op de vensterbank. await h.vliegt(Wachterskamer.punt(r, "zafir_trommel")): hij hangt waar het lichtje landt.   zafir_bordje(r)
+r.verschijn("taa_dik", "trommel")           en dhaa_dik: precies over de trommel en zijn stok
+r.grapjes["gordijn"] = Wachterskamer.gordijn_om.bind(r)      om de beurt omlaag (weg zon, weg schaduw) en op. Zelf: await gordijn(r, true)
+r.grapjes["trommel"] = r.druppels_vrij.bind("kamer")         druppels vangen, op een dienblad
+r.zet("wachter", "wachterskamer/wachter_baba", {"plaat": "wachter"})      vlak voor Baba
+await Wachterskamer.doos_open(r)   bril(r)      een wolk stof en een bosje dat blijft liggen; en later: plof, zijn bril zakt op zijn neus (de plaat wordt wachter@bril)
+await Wachterskamer.lichtjes(r)             de lichtjes van Jaa gapen onder het bord van de plank, huppen eraf en slapen in het stof
+await Wachterskamer.van_het_kussen(r)   op_de_plank(r)      het kleed glijdt weg: het kussen was de snoepdoos. En die vliegt naar het lege plekje
+await Wachterskamer.snoep(r)                het deksel springt open, en iedereen krijgt een snoepje. Nog een: snoep(r, ["speler"]). Daarna Stip als stip@snoep
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `trommel` | het krukje, de trommel en zijn bord samen: `#kruk` (zo begint het) `#kruk_licht` · gewoon, `#licht` · `#tok0 #tok1`, `#licht_tok0 #licht_tok1` · `#drup`. Letters op `borden.trommel` |
+| `gordijn` | leeg hout aan de rol, ook `#licht` · `#zakt #laag`. Het bord blijft hangen waar het hangt. Letters op `borden.gordijn` |
+| `brillendoos` | gewoon, ook `#licht` · `#links #rechts` (hij zwaait) · `#pof #open`. Letters op `borden.doos` |
+| `plank` | gewoon, ook `#licht` · `#stof1 #stof2`. Letters op `borden.plank` |
+| `snoepdoos` `slaaplichtjes` | eerst niets: gewoon, ook `#licht` · `#kier #kier_licht` · `#open`, letters op `borden.snoep` · eerst niets: `#gaapt`, en met lus slapen ze |
+| `kussen` | gewoon · `#plat` · `#glijdt #doos #kleed` |
+| `raam` `uitzicht` `mand` | het kozijn met de vensterbank, en de muur eromheen; `#meeuw1` tot `4` (die vliegt langs bij een tik) · de zee en de stad, `#0` tot `3` met lus · eerst niets: de lege mand |
+| `schaduw` `zonlicht` | eerst niets: `schaduw` met lus · `niets` als het gordijn dicht is |
+| `slak` `zafirbord` | Sabir, zoals hij gewoon zit · `#in` · eerst niets, ook `#licht`; letters op `borden.zafir` |
+| `bed` `dienblad` `deur` | `#links #rechts #half` · `#drup1` tot `3` · `#open #dicht` |
+
+- **Alles achter elkaar in een echte browser:** `gereedschap/spel/nepbouw.sh tmp/uit-kamer 33kamer`, en dan `speel.mjs tmp/uit-kamer --hoofdstuk 33`. Het script is `tests/nep/kamer33.gd`: elke aanroep hierboven staat erin, in de volgorde van het verhaal.
+- **Een tik op de bril telt.** Die zit helemaal boven op zijn kop, en bij een dier telt de rand van zijn plaat anders niet mee. Daarom staat er `"precies": ["wachter"]` in `plek.json`: bij hem telt elk stukje van de plaat (`wereld.gd`). Wacht op `"dier:wachter"`.
+- **Zafir is geen ding:** een tik op hem is er een op het raam, en dat is wat Stip bedoelt. Hangt hij bij de trommel, vang de tik dan op in `r.wereld.eerst`, zoals bij Zayn in hoofdstukje 18.
+- **De reuzenschaduw doet wat Zafir doet:** dat staat in `verhaal/hoofdstuk33.gd` (`_schaduw_mee`), en niet in de plek. Hoe verder hij van het raam is, hoe vager; bij de trommel is er geen schaduw. Vliegt Zafir ergens anders in deze kamer, neem die functie dan mee.
+- **De mand hangt tussen het uitzicht en het raam.** De plaat van het raam heeft de muur erboven en eronder bij zich: zo verdwijnt de mand achter de muur. Verandert de muur in `kamer.gd`, bak dan gewoon opnieuw: het is dezelfde tekening.
+- **De trommel en Sabir komen bij het bakken uit `beeld/dieren/`** (`trommel.png`, `slak.png`, `wachter@mand.png`), en de schaduw uit `onderdelen/figuren20.gd`. Veranderen ze daar, bak dan ook deze kamer.
+- **De lichtjes van Jaa slapen naast het ronde plekje,** want daar komt de doos. De doos is daarom smaller dan de plank.
+- **Het vlak van het gordijn begint hoog op de muur** (rij 32): zo schuift een kleine tablet niet te ver, en staat het raam er heel op.
+- **Letters op een bord liggen boven alles,** ook boven de reuzenschaduw en boven een snoepje. Hang die van `snoep` pas op na `op_de_plank()`, en die van `zafir` na `zafir_bordje()`.
+- **Van dichtbij:** `zoom.trommel|raam|gordijn|schaduw|doos|plank|snoep|bed|wachter|kussen|deur`. Van licht (vel `licht23`): `bril opdeplank snoepje`.
+- **Geluid** (`gereedschap/geluid/wachterskamer.py`): de laag `wachterskamer`, en `trommel_neer trommel_tok katrol mand_plof schild_rolt hommel_schaduw hommel_zoemt gordijn_rolt doos_zwaait doos_springt bril_plof schelp_wiebelt plank_stof lichtjes_gapen lichtjes_huppen kleed_glijdt kussen_pof snoepdoos_wip snoepje slak_in druppel_tik`.
+
+### De lamp (`plekken/lamp/`)
+De plek van hoofdstukje 35 (verhaal 7, hoofdstukje 5), stap 2 tot en met 4: een ronde kamer van glas boven in de toren, met de zee en de hele stad eromheen. Recht van voren. In het midden de grote lamp met haar wiel, links de kan met olie, rechts het trapgat met de koperen leuning. Het is er **altijd nacht**: `r.avond = true`. Er is geen uitgang: het verhaal brengt je er, en over de leuning weer weg.
+
+**Aan is geen tweede tekening.** De plek wordt een keer getekend, met twee soorten licht: `avond.png` is het donker, en `achter.png` is hetzelfde in het licht van de lamp. Het spel laat altijd het donker zien, en legt er een baan van het andere overheen die ronddraait (`baan.gdshader`, door `lamplicht.gd`). Wat in de baan ligt krijgt zijn kleuren.
+
+```
+r.avond = true;  r.zet("baba", "lamp/baba", {"plaat": "baba@wachter"});  await r.begin("lamp", {"avond": true, "maatje": "stip@bordje"})
+Lampkamer.zet(r, thuis)              in de functie van de plek, ELKE KEER: het licht hoort bij het beeld van nu. thuis = de letters waarvan het bootje al binnen is
+await Lampkamer.wachter_eraf(r)      de wachter klimt van de rug van Baba, en loopt naar de lamp (dier `wachter`, plaat wachter@bril)
+await Lampkamer.olie(r)              hij pakt de kan, giet, en zet hem terug
+await Lampkamer.vlam(r)              een lucifer, en een vlammetje niet groter dan de stip van Stip
+await Lampkamer.gaat_aan(r)          na de tik op `wiel`: het komt los, het glas pakt de vlam op, en er schijnt een baan over de zee. De laag geluid wordt `lamp_draait`
+await r.lampje({"groot": true, "bij": Lampkamer.straat.bind(r)})      elke letter zet een straat aan, ook achter het spelletje
+Lampkamer.stad_aan(r)                alle zeven straten, een voor een
+await Lampkamer.aan_het_glas(r)      het beeld dooft even, en jullie staan aan het glas: lamp, wiel, kan en leuning zijn weg, en de baan komt van achter jullie. Zet Baba en de wachter daarna op glas_baba en glas_wachter
+var l := await r.schrijf_een_van(nog, "hoofd", "lucht", [...])         het glas is het tekenvlak
+await r.over_zee(l, r.kade["letters"][l])                              de letter vliegt naar zijn bootje
+await Lampkamer.draait_bij(r, l)     de baan zoekt het bootje op, en het komt dichterbij, met wat er aan dek ligt. Dan r.zoom("boot_" + l), en r.zoom("")
+await Lampkamer.vaart_binnen(r, l)   het vaart naar de kade, en de baan gaat mee. In elke volgorde
+await Lampkamer.terug(r)             weer bij de lamp
+Lampkamer.leuning(r)                 een glimp over de leuning.   await r.roetsj(["baba", "speler", "maatje"])      de baan staat in lamp.json
+r.grapjes["wiel"] = r.lampje_vrij.bind(true)   r.grapjes["glas"] = r.glas_vrij      als de les geweest is, na Lampkamer.zet
+```
+
+| ding | hoe het erbij kan staan |
+|---|---|
+| `lamp` | `#uit` · `#vlam` · `#aan` met lus · `#glim` (haar grapje). Aan het glas: `niets` |
+| `wiel` | een trommel met donkere ruitjes. Hun achtentwintig kleuren, en hoe ze draaien, tekent `lampwiel.gd`, in de kleuren van `LampBeeld.kleur(nr)`. `Lampkamer.wiel(r)` = een zwieper |
+| `kan` | gewoon · `#druppel` |
+| `leuning` | met de bovenste tree · `#0` tot `#7`: een glimp die naar beneden loopt |
+| `glas` | de spijlen. Een tik op de ruit ernaast telt ook. `#aan` = jullie staan aan het glas en de lamp brandt; het ziet er hetzelfde uit |
+| `nest` | het nest van Qamar op het dak, door de koepel gezien. Alleen op een telefoon in beeld |
+
+- **De stad** (`gereedschap/kunst/plekken/lamp/stad.gd`), van links naar rechts: het strand met de hut van de beer, de strandpoort, de poort van de kade met de haven ervoor, het plein, de grote trap met de leeszaal, de markt, de heuvel met de tuin, de zeepoort, de brug, de goudsmid, en de berg met de bel. Verschuif je een huis, haal de raampjes in `lamp.json` (`straten`) dan opnieuw uit `Stad.straten()`; `test_de_straten` kijkt of er echt een raam zit.
+- **Er staan geen letters op de huizen,** want naast elkaar zouden ze een woord kunnen worden. In het spelletje staat er steeds maar een.
+- **Het spelletje met de grote lamp tekent deze stad ook** (`ui/lampzee.gd`), met dezelfde raampjes en dezelfde haven: zo verspringt er niets. Is de plek er niet, dan tekent het zijn eigen rij daken.
+- **Het licht op wie er staat** gaat niet met `lichtje()` in `plek.gd`, want dat staat vast. `LampLicht` zet het in de materialen van de wereld (`_materialen`), elke keer als het verandert.
+- **Wat buiten is ligt op laag 0,** na `lamplicht` en voor `glas`: anders ligt een bootje voor de spijlen. `Lampkamer` regelt dat; gebruik dus niet zelf `r.zet_bootje` of `r.vaart_binnen` op deze plek.
+- **Het flitst nooit:** er komt om de negen tellen een baan langs, en het wordt nooit ineens licht. Laat dat zo.
+- **Vegen telt.** Aan een wiel wil je draaien: een veeg over het wiel of langs de leuning is een tik erop, ook als hij ernaast begint (`lampwiel.gd`).
+- **De bootjes** (vel `bootjes25`): `slingers` `trommel` `lampionnen` `oma`, in het donker, met hun lantaarn; ze liggen van rechts naar links als saad, taa_dik, dhaa_dik, daad. De kade mag ze ook gebruiken: `Platen.plaat("bootjes", "boot/oma#0")`.
+- **Van dichtbij:** `zoom.lamp|wiel|kan|leuning|stad|boot_saad|boot_taa_dik|boot_dhaa_dik|boot_daad`. Van licht (vel `licht25`): `havenmaan` (*'alaa chajr*) en `handgrond` (*ard*).
+- **Geluid** (`gereedschap/geluid/lamp.py`): de lagen `lamp` en `lamp_draait`; `glas_tik wiel_kraakt wiel_ratelt olie_klotst olie_giet vlammetje lamp_gaat_aan leuning_ting bootje_trommelt bootje_zoemt`. Duurt een rondje van de lamp anders, verander dan ook `RONDJE`.
+- **Alles achter elkaar, in een echte browser:** `nepbouw.sh tmp/uit-nep35 35`, en dan `speel.mjs tmp/uit-nep35 --hoofdstuk 35` (`tests/nep/hoofdstuk35.gd`). De proeven: `test_lamp.gd` en `test_lamp_verhaal.gd`.
+
+**Hoofdstukje 35** (`verhaal/hoofdstuk35.gd`), het slot van het hele spel, gaat langs zes plekken: `lampdeur lamp trapgat rots kade werkplaats`, en dan nog een keer de kade. Het verhaal brengt het kind overal zelf heen (`r.reis.ga(...)`, met `.brengt()` op de eerste taak van elke plek), en elke uitgang is dicht.
+- **Van de leuning** gaat in vier beelden: de lamp, het trapgat halverwege en onderin (met een eigen leuning, `Leuning`, en `BAAN_HALF`, `BAAN_ONDER` en `BAAN_VERDER`), en de rots. Jij, Stip en Baba krijgen zolang hun vel `@leuning`. Een taak die pas onderweg uit is begint na het weggaan opnieuw bij de leuning.
+- **Tijd om te spelen:** na de dans en na je naam wacht het verhaal op Baba of op het bed. Hij gaapt dan af en toe (`_baba_gaapt`), en pas als het kind op hem tikt, of niets meer doet, gaat het verder.
+- **Midden in de toren wordt *sajf* *dajf*:** een lichtje zoekt boven het bord, een tik en het landt op de eerste letter.
+- **Als het uit is** brandt op het beginscherm de lamp van de toren (`lamp_brandt()` in `titel.gd`): de toren staat klein boven het dak, en zijn lamp draait.
+- **De proeven** (`test_h35_*`) beginnen na elk stuk dat je wilt: `h35proef.gd`.
+
 ### Beeld
 `beeld/titel` (`dicht`, `open`: 270 breed, 600 hoog, het belangrijkste tussen rij 120 en 480; `kier#n`, `gloed`, `raam#dicht|nu|open`) · `beeld/kijkje` (`plein`: wat je door de poort ziet, en `boven`: de muur daarboven, voor een lange telefoon) · `beeld/licht` (`deur slagtand vlam rana baba`: plaatjes van licht) · `beeld/spul` (`tas/<naam>` met pet verf thee bananen kwast ketel ketel_vol lucifers briefje, `knop/<naam>`, `mic`; `briefje` van dichtbij, 92 bij 68; `papiertje#0..3` zoals het uit de toren dwarrelt; `theeblad`) · `beeld/dieren` (`konijn stip`, en van Leesspel nog `olifant`) en `beeld/portretten` (`stip`).
 
 ### Stip (`beeld/dieren/stip`, `beeld/portretten/stip`, `kern/hup.gd`, `ui/stipje.gd`, `ui/glinster.gd`)
 ```
 Stipje.PLAAT                          haar vel, op een plek: het maatje (Reis.SPELERS), haar portret, onder een bord, op het beginscherm en in de film (noem je het anders, zet dan ook start.gd om)
+Stipje.nu()   Stipje.op_de_plank()     dezelfde twee, zoals ze er nu uitziet: met haar bordje om vanaf hoofdstukje 35 (de regie zet Stipje.bordje_om), en in 34 zodra het af is. Gebruik in een hoofdstukje altijd deze
 Stipje.OP_DE_PLANK                    zo staat ze onder een bord: zonder staart, want die tekent haar plank erachter (Plank.stip)
 dier.doe("telt", 3000)                ze telt, op haar tenen, met een pootje dat meegaat. Op je eigen maat, zoals `_tel()` in hoofdstuk5.gd: dier.houding = "teltA" bij elke tel, "teltB" ertussen, en "" als ze klaar is
 dier.doe("wip", 450)                  een wipje op haar plaats; dat doet ze ook uit zichzelf
@@ -1001,9 +2077,164 @@ Zijn portret heeft drie gevoelens erbij: `slaap`, `kraait` en `duizelig` (er dra
 
 **Voor de markt en de leeszaal** zijn er ook `rana@vol` (tussen de dadels, met bolle wangen en een masker op haar kop; een eigen portret), `nabil@kist` (`sip` = krom, en `sjouw` = helemaal krom, met zweet: zo loopt en praat hij ook) en `nabil@kaartje` (een leeg kaartje op zijn pet; een eigen portret, met bij `anker` waar er letters op passen).
 
+### De beer, de wasbeer en Zayn (verhaal 4)
+**De beer** is heel groot en heel moe: een pyjamabroek, een slaapmasker op zijn voorhoofd, en oogleden die nooit helemaal open zijn. Waar hij is zit in de naam van zijn plaat; praten, knipperen en kijken gaat overal vanzelf. Praten kan ook in elke houding die `_praatA` heeft (in de lijst: ·p).
+
+| `plaat` | wat je ziet, en waar (0, 0) ligt | erbij, naast de gewone houdingen |
+|---|---|---|
+| `beer` | staand en lopend: 57 breed, 77 hoog | `gaapt` `zucht` `knik` · `neus`·p (hij knijpt hem dicht) · `streng`·p (de knoflook in zijn poot) · `streng_neus`·p (allebei) · `zon`·p (een poot voor zijn ogen) |
+| `beer@vloer` | hij zit op de vloer; midden onder zijn billen | `gaapt` `zucht` `knik` `schrik` · `ijs`·p (het bakje in zijn poot) · `lik` · `th` (zijn tong tussen zijn tanden, met ijs op zijn neus) |
+| `beer@kussen` | zo ook, met een kussen op zijn kop, over zijn ogen; een eigen portret | `zakt` ("Mmmpf.") · `oog`·p (het gaat omhoog, en er komt een oog onderuit; zo praat hij ook) · `oog_blij` · `knik` |
+| `beer@bed` | zijn kop op het hoofdkussen, een schouder, en een poot over de deken: 49 breed, 37 hoog; het matras, onder zijn schouder | `snurk` (met zijn tong; ook als hij praat blijven zijn ogen dicht) · `wakker`·p |
+| `beer@overeind` | rechtop in bed; midden op de deken over zijn benen | `neus`·p · `gaapt` · `schrik` |
+| `beer@sloffen` | zoals `beer`, met zijn sloffen aan | `zon`·p · `gaapt` |
+| `beer@kruk` | hij hangt half op een kruk; de zitting, onder zijn billen: tien links van het midden van de kruk | `sip` |
+| `beer@krukken` | hij zit goed op twee; de zitting, midden ertussen | `ijs`·p · `lik` `th` `zucht` `slaapt` `blij` |
+
+- Het kussen, het bakje, de knoflook en de sloffen zitten in zijn plaat: haal die van de plek dan weg (`ijsje#weg`, `knoflook#weg`, `sloffen#weg`).
+- In bed en op een kruk draait hij niet om, wat `kijkt` ook zegt (`ALTIJD_ZO` in `dier.gd`): zijn hoofdkussen en zijn kruk doen dat ook niet. Zijn benen blijven naast en boven het bordje van de kruk.
+- Zijn portret heeft drie gevoelens erbij: `slaap` (met zijn tong tussen zijn tanden), `th` (hij doet het voor) en `neus`.
+
+**De wasbeer** (een zij) staat achter haar toonbank, van voren, zoals de leeuw achter zijn balie: `wasbeer`, 51 breed en 42 hoog boven het blad. (0, 0) = midden op de bovenkant van het blad; haar poten liggen 14 rijen over het blad heen. Teken haar dus óver de toonbank. In elke poot heeft ze een doek.
+
+| houding | wat je ziet |
+|---|---|
+| `poetst`·p `veegt` | het blad, met twee doeken; en opzij omhoog, over het bord van de ijskar |
+| `oren`·p `schuim`·p | ze wast haar oren; en daarna zit er nog schuim op, en hoort ze niets |
+| `schuift`·p `telt` | ze schuift iets naar je toe (het leitje; teken dat zelf); ze telt met haar vinger iets na op het blad |
+| `deelt` `geeft`·p `geeft_ijs`·p | een klein bakje ijs opzij neerzetten (bij `deeltB` staat het er); ze houdt je een leeg bakje voor, of een met ijs |
+| `schept` `schenkt` | in de ijskar (`scheptB`: de bol op haar schep); uit een kan |
+| `klapt` `wijs`·p | in haar poten; opzij |
+
+`wasbeer@heel` is dezelfde wasbeer voor de toonbank langs, 53 bij 50, van vier kanten: ze loopt, praat, en met `duwt` duwt ze een kruk of de ijskar naar de kant die ze op kijkt. Haar portret heeft `schuim` erbij.
+
+**Zayn de bij** is klein leven zonder stem, 12 breed en 12 hoog, zo groot als het lichtje van Zaaj op de knikkerbaan:
+```
+const Zayn := preload("res://ui/zayn.gd")
+var bij := Zayn.maak(r.wereld, Vector2(250, 142))      hij hangt en zoemt; het midden van zijn lijf
+await bij.vliegt(Vector2(120, 60), 1.0)                met een lus. Hij kijkt de kant op die hij op gaat
+bij.zit(Vector2(250, 138))      bij.hangt()      bij.blij()      op een lichtje, een rand of een mast (het punt waar hij op zit); weer omhoog; even blij
+bij.rijdt_mee(bootje, Vector2(9, -21))                 hij zit op een bootje en vaart mee; dat punt telt vanaf het voetpunt van het bootje. Voor een mast net zo
+```
+In het winkeltje en op het strand zetten `Winkeltje.zayn(r)` en `Strand.zayn(r, bootje)` hem goed, ook voor de plank langs.
+Komt er van de eigenaar iets anders boven de goot, dan verandert alleen `WIE` in dat bestand. `test_figuren_4_beer.gd` en `test_figuren_4_wasbeer.gd` kijken na of ze passen: voor en in het bed, op de krukken met het bordje vrij, en achter de toonbank.
+
+### De bakker, de goudsmid en de anderen (verhaal 5)
+**De bakker** (Chaira, een zij) is een witte gans met een hoge muts, een zeegroen schort vol meel, en oogleden die half hangen. ·p = praten kan ook in die houding.
+
+| `plaat` | wat je ziet, en waar (0, 0) ligt | erbij, naast de gewone houdingen |
+|---|---|---|
+| `bakker` | achter haar toonbank of haar tafel, van voren: 40 breed (54 als ze praat), 58 hoog boven het blad; (0, 0) = midden op de achterrand van het blad, haar vleugels liggen er 10 rijen overheen. Teken haar óver de toonbank | `dut` `slaapt`·p (haar kop zakt, en haar muts ook) · `gaapt` · `rolt` · `geeft`·p (een brood) `legt` · `zwartbrood`·p · `pakje`·p · `zet` (iets neerzetten dat de plek tekent: `zetA`, dan `zetB`) · `klapt` · `strooit` (met haar ogen dicht) · `veegt` (haar vleugels, aan een lap) · `trots`·p · `gooitA` `gooitB` `vangt` (een bolletje deeg omhoog, en met haar muts gevangen) |
+| `bakker@slaap` | van opzij, staand óp de toonbank: **dit is Chaa**; onder haar poten, 57 breed en 71 hoog. Ze draait nooit om (`ALTIJD_ZO`) | `slaapt` (zonder bolletje) · `bol`·p (met) · `ach`·p (een oog open: "Ach!") · `bolletje` alleen het bolletje, op zijn plek: `Kijkgat.los(r.wereld, "bakker@slaap/bolletje/0", punt, "dieren")` |
+| `bakker@heel` | helemaal, van vier kanten; de vloer: 40 breed, 74 hoog | loopt; `geeft`·p `pakje`·p `klapt` `veegt` `zet` `trots`·p `slaapt` |
+| `bakker@vlag` `bakker@vlagheel` | hetzelfde, met het vlaggetje in haar muts: ruim zes hoger. `bakker@vlag` heeft een eigen portret | zonder `gooit`, `vangt` en `zwartbrood` |
+
+**De goudsmid** is een oude mol met een groot gouden brilletje en een leren schort, zo groot als Stip.
+
+| `plaat` | wat je ziet, en waar (0, 0) ligt | erbij |
+|---|---|---|
+| `goudsmid@hoopje` | uit een hoopje zand, en dat zit in het plaatje: 45 breed; de vloer, midden onder het hoopje | `leeg` · `neus` (alleen zijn neus, en hij snuft) · `bril`·p (tot zijn kin) · gewoon: tot zijn middel · `duikt` (`A`, dan `B`: weg is hij) · `voelt` |
+| `goudsmid@zand` | heel, met zijn bril vol zand; een eigen portret | `voelt`·p · `buigt` · `plank`·p |
+| `goudsmid` | heel, met een schone bril: 34 breed, 43 hoog | `knijpt`·p · `wat` ("maadhaa?!": grote ogen; op zijn portret `schrik`) · `geeft`·p (het potje gouden verf) · `gooit` (`A` met de gouden bal, bij `B` is hij weg) · `buigt` · `plank`·p (het halve bordje aan zijn rug; het midden staat bij `anker` als `plank`) |
+| `goudsmid@kruk` | op zijn krukje, dat zit in het plaatje: 52 hoog; de vloer | `wat` `geeft`·p `gooit` |
+
+**Een dier dat van opzij een letter is** erft van `kern/dieren/_letterdier.gd`: daar bouw je in de maat van `letters.json`, en dan ligt de letter er vanzelf overheen. Waar hij ligt staat in de `.json` van het dier bij `rollen` als `letter` ([links, boven, breed, hoog] vanaf (0, 0), met zijn lichtje): neem dat over in het `vak` van je plek. `test_figuren_5_*.gd` legt de echte letter eroverheen.
+
+| wie | wat je ziet |
+|---|---|
+| `nabil@broodkist` | van opzij, boven de rand van de kist: **dit is Faa**. 81 breed, 46 hoog; (0, 0) = midden op de voorrand, en die is recht en waterpas. `blaast`·p · `broodje`·p (op het puntje van zijn slurf) · `pet_rust` `pet_knipper` `pet_praatA` `pet_praatB` met zijn pet op. Zweeft de pet, dan is dat een los ding van de plek |
+| `nabil@zwart` | na de hap: `tong`·p (zwart, en hij kijkt er scheel naar) · `likt` · `dicht`·p (zijn slurf voor zijn mond) |
+| `nabil@lantaarn` | een lantaarn aan zijn slurf; `hoog`·p. Waar het vlammetje is staat bij `anker` als `vlam`, per kant: hang daar de gloed |
+| `baba@kopjes` | een bord als dienblad, met vijf kopjes; `geeft`·p; `leeg`·p = het blad is weg, en hij heeft in elke poot een kopje |
+| `rana@broodmand` | recht van voren, de mand zit erbij: `dicht` · `staart` (hij steekt eruit) · `leeg` · en verder zij zelf, met een korst; `hap` |
+| `rana@hoopje` | boven op haar berg, het hoopje zit erbij: `trots`·p · `schuift`·p (schuif ondertussen het dier zelf opzij) |
+| `rana@roetsj` | op haar buik, naar rechts of naar links omlaag (`kijkt` 0 of 3): `roetsj`·p |
+| `stip@meel` | wit; ze springt en praat gewoon. `doe("niest")`: `niestA`, dan `niestB` · `schud`, en daarna is ze weer `stip` |
+| `konijn@spons` | jij, met de spons: `veegt` |
+
+**Klein leven,** los in `beeld/figuren11` (vraag het bij `figuren`): `krab/loopt` `krab/bordje` `krab/leeg` · `vis/op` `vis/hangt` `vis/kijkt` `vis/neer` · `meeuw/slaapt` `meeuw/wakker` · `schildpad/poot#0` tot `#2`, en terug met het pakje `#pak2` tot `#pak0` (en `poot_groot`, twee keer zo groot) · `dana/bal#0` tot `#3`. Wat waar is staat boven in `onderdelen/figuren11.gd`. Dana zelf tekent `beeld1/dolfijn.gd`: `Dolfijn.hangt({"bal": true})` = met de gouden bal waar het lichtje van Dhaal hoort; komt de bal later, zet dan `dana/bal` op `Dolfijn.BAL` vanaf haar voetpunt.
+
+### Qamar, de walvis, het hondje en de anderen (verhaal 6)
+**Qamar de ooievaar** (een zij) is lang, wit en een beetje waardig: een blauwe reissjaal, zwarte slagpennen, een lange rode snavel. ·p = praten kan ook in die houding.
+
+| `plaat` | wat je ziet, en waar (0, 0) ligt | erbij, naast de gewone houdingen |
+|---|---|---|
+| `ooievaar` | van vier kanten, 55 breed en 64 hoog; de vloer | `klepper` (haar kop in haar nek: 77 hoog) · `kriebel` ("q! q!") · `honing` (haar snavel in een potje, en dat zit in het plaatje: zet dat van de plek zolang weg) `slik` · `een_poot`·p (op een paal; `een_poot_klepper`) · `zit`·p (op de rand van de boot, 48 hoog; `zit_klepper` `zit_gooit`) · `veegt` (met haar vleugel, naar de kant die ze op kijkt) · `gooit` · `kaartje`·p (ze steekt haar poot uit; het midden van het lege kaartje staat bij `anker` als `kaart`, 20 bij 12 voor letters) · `durft_niet` · `schudt` · `vliegt` `landt` |
+| `ooievaar@lus` | op de grond, van opzij: **dit is Qaaf**; de vloer, midden onder haar, 59 breed. Ze draait nooit om (`ALTIJD_ZO`) | `rust` met de twee sterretjes op de plek van de lichtjes · `duizel` (ze draaien) · `lus`·p zonder sterretjes · `kriebel` · `sterren` alleen de sterretjes |
+| `ooievaar@kriebel` | tot de honing helpt: haar hals ingetrokken; praat ze, dan is het "q!". Een eigen portret | `honing` `slik` |
+| `ooievaar@nest` | in haar nest, en dat zit in het plaatje: 49 breed; midden onder het nest | `klepper` `slaapt` `wuif` · `leeg` = alleen het nest |
+
+Op de paal heeft ze haar kaartje niet om: daar hangt het aan een touwtje, en dat tekent de plek. Haar portret heeft `klepper` en `slaap` erbij. Heel klein, voor in de verte (vraag het bij `figuren`): `ooievaar/ver#0 #1` (vliegend, naar rechts) en `ooievaar/ver_nest#0 #klep #leeg`.
+
+**De walvis** heeft geen stem. `walvis` is van opzij, met zijn neus naar rechts; (0, 0) = de waterlijn, midden onder hem. Onder water is hij al weggesneden, met een randje schuim. Hij draait nooit om: zijn oog met de plooi en de lijn van zijn mond zijn samen **Ajn**, en met de druppel erboven **Ghajn**.
+
+| houding | wat je ziet |
+|---|---|
+| `dicht` `bult` | eerst alleen zijn bult: zijn oog dicht, en dan open (52 hoog; hij kijkt naar de boot, links van hem) |
+| `rust` `kijk` `wijd` `blij` `knipoog` | zijn hele kop: 129 breed met zijn schuim, 86 hoog. `knipoog` is het kneepje van Ajn |
+| `gorgel` `spuit` `druppel` | zijn kop achterover met belletjes; de druppel schiet omhoog; en hij blijft hangen waar het lichtje van Ghajn hoort. `drup` = alleen de druppel: `Kijkgat.los(r.wereld, "walvis/drup/0", punt, "dieren")` |
+| `letter` `letter_druppel` | zonder oog: neem deze zodra de letter met ogen op hem ligt, anders kijken er drie |
+| `touw` `trekt` | met het touw in zijn mond. Waar het naar de boot gaat staat bij `anker` als `touw` |
+
+Waar de letters liggen staat in `walvis.json` bij `rollen`: `letter` (Ajn) en `letter_ghajn`. Van ver, voor de sleep, bij `figuren`: `walvis/ver#0` tot `#3` (70 breed) `walvis/ver_blij#0` `walvis/ver_duik#0` tot `#2` `walvis/staart#0` tot `#3`.
+
+**Het plaatje van de keel** staat bij `spul`: Stips snuit van opzij, 112 bij 104, met een blauwe gloed waar de klank gemaakt wordt. `r.snuit("keel_ajn", {...})` werkt net als bij Thaa. Er zijn `keel_haa` (wijd open) `keel_haa_dik` (smal, met een vlek adem) `keel_kaaf` (om naast Qaaf te leggen) `keel_qaaf` `keel_ajn` (knijpt) en `keel_ghajn` (borrelt), elk met `_rust _0 _1 _2`. Een andere klank erbij is een regel in `KLANK` in `onderdelen/spul18.gd`.
+
+| wie | wat je ziet |
+|---|---|
+| `konijn@zwemvest` `stip@zwemvest` | jij en Stip op zee. In de boot: `houding = "zit"`, en dan vindt `dier.doe("wuif")` (ook `praat blij kijk wijs schrik`) vanzelf `zitwuifA` en `B` |
+| `baba@haak` | met zijn poetslap; zet hem rechts van de haak, met `kijkt` 3: `poetst`·p · `ademt` (`A` een teug, `B` zijn mond open; de damp maakt de plek) · `laat_zien` · `zit` op zijn krukje, met `zitpoetst` `zitademt` `zitwuif` `zitpraat` |
+| `baba@fontein` `baba@druipt` | kletsnat, met en zonder een volle ketel in zijn poten; `zit` op de rand, met `zitpraat` `zitblij` `zitkijk` |
+| `baba@rand` | droog, op de rand van de fontein: `zit`, met `zitpraat` `zitwuif` `zitkijk` `zitblij` |
+| `rana@zeil` `rana@mast` | het opgerolde zeil in haar armen; en ze trekt aan een touw: `hijst` `klaar`. Het touw zit in het plaatje, 14 rechts van haar voet en 44 hoog |
+| `nabil` (vel `nabil6`) | `schrijft`·p (een pen in zijn slurf, op iets dat voor hem ligt) `likt` `ernstig` · `bang`·p (achter zijn lijn) · `sleutel`·p (met zijn ogen dicht) `krak` · `duwt` · `trots`·p |
+| `nabil@lijst` | op zijn kruk, zoals `nabil@kruk`, met zijn lijst op schoot: `schrijft` · `laat_zien`·p (het midden van het lege blad staat bij `anker` als `lijst`) · `slaapt` |
+| `hondje` | het kleine bruine hondje, 30 breed: `dier.toon("rolt0")` tot `rolt3` · `zit` `zitkijk` `zitkwispelt` · `blaft` `kwispelt` `slaapt` |
+
+`test_figuren_6_ooievaar.gd`, `_walvis.gd` en `_anderen.gd` leggen de echte letters over Qamar en de walvis heen, en kijken of het zwemvest boven de rand van de boot uitkomt.
+
+### De wachter, Sabir, de trommel en de anderen (verhaal 7)
+**De wachter** van de lamp is de schildpad die je al zeven verhalen in de toren ziet: hetzelfde groen, hetzelfde bolle schild met ronde platen, dezelfde witte wenkbrauwen. Alles aan hem gaat twee keer zo langzaam als bij een ander (`TRAAG` in `dier.gd`). ·p = praten kan ook in die houding.
+
+| `plaat` | wat je ziet, en waar (0, 0) ligt | erbij, naast de gewone houdingen |
+|---|---|---|
+| `wachter` | zijn bril staat op zijn kop, en niemand zegt er iets van: 44 breed, 58 hoog; de vloer. Eigen portret | `poot`·p (gezeten, een poot in de lucht: zo tref je hem aan) `zit`·p (en `dier.doe("wuif")` zoekt dan vanzelf `zitwuifA`; ook praat, blij, kijk, wijs, schrik, hap) · `tree` (een poot op de volgende tree) · `krabt`·p (zijn bril schuift) · `geeft`·p (een leeg bordje; het midden staat bij `anker` als `bord`) · `krijt` `olie` `strijkt` (een lucifer) `draait` (aan het wiel) · `verlegen`·p `trots`·p `snoept` · `glim`: `doe("glim", 300)`, en er springt een lichtje over zijn bril |
+| `wachter@bril` | dezelfde, met zijn bril op zijn neus: vanaf het midden van hoofdstukje 33. Eigen portret | ook `schuift`·p (hij zet hem recht) |
+| `wachter@mand` | in de mand, van voren; de mand en 26 touw erboven zitten erbij: 52 breed, 86 hoog; midden onder de mand | `schild` (alleen zijn schild) `gluur` `nat`·p · `klem`·p (half eruit, zijn poot naar links; `kijkt` 3 is naar rechts) · `leeg` |
+| `baba@wachter` | op de rug van Baba, die zijn ogen dicht heeft: 52 breed, 69 hoog | `praat` is Baba, `wachter_praat` is de wachter; `kijk` (een oog) en `wijd` (allebei) zijn van Baba |
+
+**Sabir de slak** (`slak`), **de trommel** (`trommel`) en **Zafir de hommel** (`zafir`) zijn klein leven zonder stem. De slak en de trommel zijn van voren een letter, en draaien nooit om (`_letterdier.gd`).
+
+| `plaat` | wat je ziet | erbij |
+|---|---|---|
+| `slak` | **dit is Saad**. (0, 0) = de hoek van de richel, op de bovenkant: rechts daarvan rust zijn huisje (27 breed), links hangt hij vrij (27 opzij, 17 omlaag). De richel tekent de plek, en die houdt dus op bij (0, 0) | `kijkA` `kijkB` (eerst zijn ene oog, dan het andere) `krult` `in1` `in2` (zijn voelsprieten trekken in) `wieg` · `lichtje` **dit is Daad** · `letter` en `lichtje_letter` zonder ogen, voor als de letter met ogen op hem ligt · `zit` `zit_in2`: gewoon op iets plats, en dan is hij geen letter |
+| `trommel` | **dit is de dikke Taa**, 52 bij 50. (0, 0) = midden onder zijn blok | `tok` (het vel veert) · `drup` · `zonder` (zonder stok) en `stok` (alleen de stok) · `lichtje` **dit is de dikke Dhaa**. Bij `anker`: `vel` (daar landt een druppel), `licht` (daar hangt Zafir) en `stok` |
+| `zafir` | 17 breed. `Zayn.maak(r.wereld, punt, INF, "zafir")`: hij hangt, zit, vliegt en vaart mee zoals Zayn | `h.licht = true`: met een lichtje onder zijn buik. Zijn reuzenschaduw: `schaduw/hommel#0 #1` bij `figuren` |
+
+Waar de letters liggen staat in de `.json` bij `rollen`: `letter`, en met het lichtje `letter_daad` en `letter_dhaa`.
+
+| wie | wat je ziet |
+|---|---|
+| `oma` | grijs, op twee poten, met een sjaal, een brilletje en een tas. Geen stem en geen portret. `zit` (met `zitwuif` `zitkijk` `zitblij`) `thee`. Heel klein: `oma/bootje#0 #1` bij `figuren` |
+| `baba@dicht` `baba@zwemvest` | met zijn ogen dicht, een poot op jouw schouder; en zo in de boot (`zit`, `zitpraat`, `zitkijk`). `kijk` = een oog open, `wijd`·p = allebei |
+| `baba@dun` `baba@bol` | na de golf: `schudt`; en uit het warme luikje: `pof`, en `bord`·p (het lege bordje; `anker` `bord`) |
+| `baba@trommel` | hij draagt de trommel. Zet hij hem neer, dan is het weer `baba` |
+| `baba@leuning` `stip@leuning` `konijn@leuning` | van de leuning: `roetsj`. (0, 0) = de leuning; schuif ze zelf |
+| `baba@deur` | tegen de deurpost: `gaapt` `half`·p `slaapt`·p `lacht` |
+| `nabil@touw` `hondje@touw` | `rolt` (het touw van de boot), `hijst`, en vasthouden met praten; het hondje `trekt`. Waar het touw verdergaat staat bij `anker` als `touw` |
+| `stip@bordje` | Stip met haar eigen bordje om, vanaf hoofdstukje 34. Alles wat `stip` kan, ook `plank_...` en een portret. Het hout is leeg: `anker` `bord` (12 bij 6). `leest`; `zwaait` en dan `tikt`: haar gouden stip gaat hoog en opzij, naar het puntje van de letter (waar hij is staat bij `anker` als `stip`) |
+| `stip@snoep` | een snoepje in allebei haar wangen, ook op haar portret: `kauwt` |
+| `leeuw@raam` | alleen zijn kop; (0, 0) = de vensterbank: `knik` `zakt1` `zakt2` |
+
+**De schaduwdans:** `schaduw/<wie>#0` tot `#3` bij `figuren`, voor `jij stip baba nabil` (met het hondje op zijn kop) `rana noera yara tuinman haan leeuw beer wasbeer bakker goudsmid qamar hondje wachter oma`. Anderhalf keer zo groot als in het echt; `#0` en `#1` zijn twee passen, `#2` en `#3` dezelfde in spiegelbeeld. Een kleur zonder doorzichtigheid: zet `modulate.a` op ongeveer 0.55. Verder `raam/thee#0 #1` (het zomerraam), `wachter/ver#0` tot `#2` (heel klein in het hoogste raam) en `wachter/wiel#0 #1`.
+
+**De twee snuiten** staan bij `spul`: `snuit/dun` en `snuit/dik` (Sien, Saad), `dun_tik` en `dik_tik` (Taa en Daal, de dikke Taa en Daad), `dun_th` en `dik_th` (Dhaal, de dikke Dhaa), elk met `_rust _0 _1 _2`. Dun is plat; in dik past een ei van licht. `LETTER` in `onderdelen/spul20.gd` zegt welke bij welke letter hoort.
+
+`test_figuren_7_letters.gd`, `_wachter.gd` en `_anderen.gd` leggen de echte letters over de slak en de trommel, en kijken of je de bril ziet, of iedereen past, en of dik echt holler is dan dun.
+
 ## Proeven
-`gereedschap/spel/test.sh` draait alles in `spel/tests/`, zonder scherm: ruim zevenhonderd proeven in honderdvijftig bestanden. `test.sh h3` draait alleen wat h3 in zijn naam heeft. Bovenaan elk bestand staat wat het nakijkt. Vraagt het spel iets aan een plek of een figuur die al weg is, dan zegt de motor in een proef waar dat gebeurt, en is de proef rood. In de browser valt het spel daar om: het beeld staat stil.
-- **Per hoofdstukje** (`test_h1_*` tot en met `test_h10_*`). Van begin tot eind in de rust-stand: `_met_stem`, `_stem_onbekend`, `_stil` en `_zonder_microfoon`. Dat gaat snel, maar daar valt niet op wat er tussen twee stappen misgaat. Daarom ook in echte tijd, tien keer zo snel, met de stemmen, het wachten en een echte vinger op het glas (`echtproef.gd`): `_echt`, `_tikken`, `_weg_en_terug` en `_draai`. `_echt` kan ook meten hoe lang het kind achter elkaar alleen maar kijkt (`Kijkt` in `echtproef.gd`): in hoofdstukje 2 tot en met 5 is dat hoogstens 20 tellen, en langer dan 25 mag het daar niet worden. `_vooruit` kijkt naar wat er vast klaargezet wordt. Een nieuw hoofdstukje krijgt ze allemaal. (Soms staan er een paar samen: bij 5 zitten de laatste drie van de rust-stand in `_stil`, bij 3 zit het tikken in `_anders`, en bij 5 in `_hints` en `_spelen`.)
+`gereedschap/spel/test.sh` draait alles in `spel/tests/`, zonder scherm: ruim drieduizend proeven in bijna negenhonderd bestanden. `test.sh h3` draait alleen wat h3 in zijn naam heeft. Bovenaan elk bestand staat wat het nakijkt. Vraagt het spel iets aan een plek of een figuur die al weg is, dan zegt de motor in een proef waar dat gebeurt, en is de proef rood. In de browser valt het spel daar om: het beeld staat stil.
+- **Per hoofdstukje** (`test_h1_*` tot en met `test_h35_*`). Van begin tot eind in de rust-stand: `_met_stem`, `_stem_onbekend`, `_stil` en `_zonder_microfoon`. Dat gaat snel, maar daar valt niet op wat er tussen twee stappen misgaat. Daarom ook in echte tijd, tien keer zo snel, met de stemmen, het wachten en een echte vinger op het glas (`echtproef.gd`): `_echt`, `_tikken`, `_weg_en_terug` en `_draai`. `_echt` kan ook meten hoe lang het kind achter elkaar alleen maar kijkt (`Kijkt` in `echtproef.gd`): in hoofdstukje 2 tot en met 5 is dat hoogstens 20 tellen, en langer dan 25 mag het daar niet worden. `_vooruit` kijkt naar wat er vast klaargezet wordt. Een nieuw hoofdstukje krijgt ze allemaal. (Soms staan er een paar samen: bij 5 zitten de laatste drie van de rust-stand in `_stil`, bij 3 zit het tikken in `_anders`, en bij 5 in `_hints` en `_spelen`.)
 - **De tabellen uit `VERHAAL.md`** ("Waar je op kunt tikken", "Als het anders loopt", "Hints") staan in `test_h2_anders.gd` en `_hints`, `test_h3_anders.gd`, `test_h4_tikken.gd`, en `test_h5_hints.gd` met `_spelen`.
 - **Een kind dat alles door elkaar doet** (`zwerfproef.gd`), voor elk hoofdstukje met meer plekken of taken: `func test_door_elkaar(): for z in 20: await _zwerf(3, z)` laat twintig kinderen rondtikken, weggaan en terugkomen, en ze moeten er allemaal uitkomen; `_volgt_de_hints(3)` is een kind dat doet wat Stip aanwijst; en `_alle_standen(3)` loopt zonder toeval alles af: elke stand waar het hoofdstukje in kan komen, met alles wat het kind daar kan doen, en vanaf elke stand moet het einde te halen zijn.
 - **De plekken en de figuren** (`test_kade.gd`, `test_plein.gd`, `test_werkplaats.gd`, `test_dak.gd`, `test_tuin.gd`, `test_figuren.gd`): past de letter over zijn ding, raakt een vinger wat hij lijkt te raken, en is er overal ruimte. `test_reis_kaart.gd` en `test_reis_slot.gd` lopen langs elke plek die er is.
