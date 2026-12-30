@@ -39,7 +39,7 @@ Woorden die uitleg nodig hebben, één keer:
 5. **Elke letter heeft een eigen zeilbootje**, met de letter op het zeil. Een bootje vaart de haven in als iemand zijn letter roept, en het brengt iets mee. 's Nachts, zonder lamp, vinden de bootjes de haven niet. Na elk verhaal liggen er vier bootjes meer aan de kade: daar zie je hoe ver je bent.
 6. **Arabisch staat op een bord, Nederlands in een ballon.** Twee huizen, twee richtingen. Op een bord begin je bij de groene pijl. De twee staan nooit op één regel.
 7. **Elke deur heeft een woord.** Elk verhaal draait om één deur, en het woord erop is de naam van dat verhaal. De laatste deur is die van de lamp, boven in de toren.
-8. **Niemand zegt ooit dat iets fout was.** Schrijf je een andere letter, dan komt die letter even hallo zeggen. Er is geen klok, er zijn geen punten, en je zit nooit vast. (Eén uitzondering: in het bakspel van verhaal 5 zit haast, en alleen in de oven. Zie hoofdstuk 9.)
+8. **Niemand zegt ooit dat iets fout was.** Schrijf je een andere letter, dan komt die letter even hallo zeggen. Er is geen klok, er zijn geen punten, en je zit nooit vast. (Twee uitzonderingen: in het bakspel van verhaal 5 zit haast, en alleen in de oven; en de spelletjes op het beginscherm hebben een tijd. Zie hoofdstuk 9.)
 
 ## 3. Letters en woorden per verhaal
 
@@ -556,13 +556,29 @@ Schrijven met je vinger is het hart van het spel. In verhaal 1 zitten vijf manie
 | *het lampje* | 7 | ronddraaien | alle letters nog eens, met hun naam | het liedje van de stad, elke keer een toon langer |
 | *druppels vangen* | 7 | een plank heen en weer rijden, en loslaten | welke dunne letter bij welke dikke hoort | een wijsje van tik en tok |
 
-**Het enige stuk met haast: letterbroden bakken** (de eigenaar vroeg erom op 27 december 2026: "Dus er zit een beetje tijdsdruk achter", en het kind moet "een beetje jongleren tussen het schrijven van letters en af en toe klikken op een oven"). Regel 8 zegt dat er geen klok is, en overal anders blijft dat zo. Hier zit de haast in een ding: een brood bakt vijftien tellen (in de korte ronde van het verhaal twaalf), en is daarna vijf tellen goed. Zo blijft het zacht:
+**Het enige stuk met haast in het verhaal: letterbroden bakken** (de eigenaar vroeg erom op 27 december 2026: "Dus er zit een beetje tijdsdruk achter", en het kind moet "een beetje jongleren tussen het schrijven van letters en af en toe klikken op een oven"). Regel 8 zegt dat er geen klok is, en overal anders blijft dat zo. Hier zit de haast in een ding: een brood bakt vijftien tellen (in de korte ronde van het verhaal twaalf), en is daarna vijf tellen goed. Zo blijft het zacht:
 - Het zit in het verhaal (de eigenaar, 27 december 2026: "ergens in het echte spel te verwerken"): aan het eind van hoofdstukje 24 past het kind even op de winkel. Dat is een korte ronde: drie klanten, een oven, en alleen de letters van verhaal 5. Een hele ronde, met zes klanten en later twee ovens, kan daarna zo vaak het kind wil: dan gloeit de oven in de bakkerij.
 - Het houdt niemand vast. Er is altijd een vinkje om op te houden, en wie niets doet of alleen tikt komt er ook doorheen.
 - Er staat geen klok en geen getal in beeld. Je ziet het brood bruin worden, je hoort een bel, en in de laatste twee tellen sist het.
 - Over het schrijven zelf ligt nooit haast. Klanten worden niet boos en lopen niet weg.
 - Is het te laat, dan is het brood donker. Stip lacht, en Nabil eet het op: die vond een zwart brood al lekker. De klant wacht, en zijn letter staat nu al in het deeg. Er zijn geen punten, sterren of levens.
 - Het eerste brood wacht op het kind. Doet het niets, dan helpt Stip. En bij "Voor grote mensen" kan de haast helemaal uit.
+
+**De spelletjes op het beginscherm** (de eigenaar, 30 december 2026: "Ja, maak het broodje op het beginscherm ik wil ook graag andere spelletjes en die toevoegen in een spel selector op beginscherm kan dat? Die spelletjes wil ik tijdsgebonden hebben als uitdaging"). Linksboven op het beginscherm ligt een broodje. Een tik, en het kind kiest een spelletje aan een plaatje. Ze staan los van het verhaal, en ze doen alleen letters die het kind al kent.
+
+| spelletje | open bij | wat het kind doet | wat het ervan leert | tijd |
+|---|---|---|---|---|
+| *lampjes aan* | 3 letters | letters schrijven terwijl het donker wordt; elke letter gaat aan in een raam | vlot schrijven | 90 tellen |
+| *zoek de twee* | 4 letters | kaartjes omdraaien; elke letter zegt hoe hij heet | vorm en naam bij elkaar | 75 tellen |
+| *letters vissen* | 4 letters | een letter horen, en de vis met die letter vangen | van naam naar vorm | 60 tellen |
+| *lichtjes erop* | 6 letters | tikken boven of onder een slapende letter, tot zijn lichtjes kloppen | de lichtjes zeggen wie het is | 60 tellen |
+| *brood bakken* | na hoofdstukje 24 | het bakspel, met steeds nieuwe klanten | twee dingen tegelijk | 120 tellen |
+
+- De tijd is een zon die naar de maan schuift. Er staan geen cijfers bij die aftellen.
+- Het kind speelt tegen zijn eigen beste keer. Er is geen lijst met andere kinderen, er gaat nooit iets af, en niemand zegt dat het te weinig was.
+- Een andere letter dan gevraagd is ook iemand: die zegt hoe hij heet. Zoekt het kind lang, dan licht de goede op.
+- Hier mag een kind de goede letter aantikken. Dat is alleen in het verhaal verboden: daar kom je verder door te schrijven en te lezen.
+- Bij "Voor grote mensen" kan de haast uit. Dan is er geen tijd, en is het uit als het kind op het vinkje tikt.
 
 De schrijfspelletjes van Leesspel passen er zo bij: "De letter is weg" wordt hier "Het puntje is weg".
 

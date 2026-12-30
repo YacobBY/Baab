@@ -15,7 +15,8 @@ Deze twaalf raken het meest aan het spel, of zijn later het duurst om te verande
 | de stemmen van de beer, de wasbeer, de bakker, de goudsmid, de ooievaar en de wachter | geen mens hoorde ze. Een andere stem is al hun zinnen opnieuw, en hun Arabische groeten ook | `tmp/luister/v4/`, `v5/`, `v6/` en `v7/`: van elk dier drie stemmen, met `-1`, `-2` en `-3` erachter | verhaal 4 tot en met 7 |
 | al het Arabisch van verhaal 4 tot en met 7 met Drama 3 | de eigenaar koos de stem, maar hoorde er nog maar een paar woorden van. Een kind leert hier de letters van | `tmp/luister/v567-ar/`, `v6-ar/` en `v7-ar/` | verhaal 4 tot en met 7 |
 | ظ is een dikke *dh*, en geen dikke *z* | verandert een letternaam, drie woorden, een dier en een roep | `tmp/luister/v567-ar/8-dhaal_zaa/` | verhaal 7 |
-| het bakspel heeft haast | het is de enige plek met haast in het hele spel, en de tijden zijn gekozen zonder een kind erbij | `tmp/beeld/bakken/h24-ronde.mp4` | letterbroden bakken |
+| het bakspel heeft haast | het is de enige plek met haast in het verhaal, en de tijden zijn gekozen zonder een kind erbij | `tmp/beeld/bakken/h24-ronde.mp4` | letterbroden bakken |
+| de spelletjes op het beginscherm: welke het zijn, hoe lang ze duren, en wanneer ze open gaan | de eigenaar vroeg om spelletjes met een tijd (30 december 2026); welke, dat koos de bouwer. Geen kind speelde ze | `tmp/beeld/spelletjes/`; laten spelen | spelletjes op het beginscherm |
 | hoofdstukje 24 duurt naar schatting zes en een halve minuut | elk ander hoofdstukje is vier tot ruim vijf. Er zitten twee spelletjes in: *strooien* en het bakspel | `tmp/beeld/v5/h24-vel.png` | verhaal 5 |
 | mist er nog een klein stuk van een letter, dan is een tik erop genoeg | hier wordt "schrijven, niet aantikken" iets ruimer, in alle verhalen, ook die online staan | `tmp/beeld/v7/poets-qaaf.png` | na de proef met spelers |
 | de goudsmid, die weggaat door één streepje | twee woorden die in klassiek Arabisch aan het eind van een zin gelijk klinken, en het hele hoofdstukje draait erom | `tmp/beeld/v5/h23-vel.png`; `tmp/luister/v567-ar/9-dhahaba_dhahab/` | verhaal 5 |
@@ -223,7 +224,7 @@ Kleine taalmodellen die van het spel niets wisten speelden de hoofdstukjes, om t
 
 ## Letterbroden bakken (verhaal 5, hoofdstukje 24)
 
-De eigenaar vroeg er zelf om, op 27 december 2026, en ook om de haast. Het is de enige plek in het spel waar die zit. Hoe die zacht gemaakt is bedachten de bouwers.
+De eigenaar vroeg er zelf om, op 27 december 2026, en ook om de haast. Het is de enige plek in het verhaal waar die zit. Hoe die zacht gemaakt is bedachten de bouwers.
 
 | waar | gekozen | het andere, of de twijfel | omzetten | zien of horen |
 |---|---|---|---|---|
@@ -433,3 +434,20 @@ Toen verhaal 5, 6 en 7 naast elkaar lagen klopten een paar kleine dingen niet. D
 - Aan het begin van verhaal 6 zegt de berg de naam van de stad nog eens, en in verhaal 7 vergelijkt Stip het trapgat met de berg.
 - Baba bleef in verhaal 6 aan wal. Dat hij in verhaal 7 mee is zegt Stip nu, en hij heeft een zwemvest aan.
 - Trekt een kind niet aan het touw van de bel, dan doet Stip het één keer, en wordt de stad ook wakker.
+
+## De spelletjes op het beginscherm
+
+De eigenaar vroeg er op 30 december 2026 om: "Ja, maak het broodje op het beginscherm ik wil ook graag andere spelletjes en die toevoegen in een spel selector op beginscherm kan dat? Die spelletjes wil ik tijdsgebonden hebben als uitdaging". Welke het zijn en hoe ze gaan koos de bouwer.
+
+| waar | wat er nu is | wat het andere was | hoe je het omzet | wat je moet zien of horen |
+|---|---|---|---|---|
+| het broodje | linksboven op het beginscherm, zodra er een spelletje open is (na hoofdstukje 2) | pas na hoofdstukje 24, toen er alleen het bakspel was | `Spelletje.iets_open` | `tmp/beeld/spelletjes/titel-390x844.png` |
+| welke spelletjes | lampjes aan (schrijven), zoek de twee (memory), letters vissen (luisteren), lichtjes erop (de puntjes) en brood bakken | ook bedacht: een woord leggen voor de boot vertrekt | `Spelletje.ALLE` | `tmp/beeld/spelletjes/` |
+| hoe lang | 90, 75, 60, 60 en 120 tellen | korter is spannender, langer is rustiger | `s` in `Spelletje.ALLE` | spelen |
+| wanneer ze open gaan | bij 3, 4, 4 en 6 letters, en het bakspel na hoofdstukje 24. Een groot mens kan ze allemaal open zetten | alles meteen open. Dan verklapt het bakspel iets van verhaal 5 | `ken` en `na` in `Spelletje.ALLE`; de knop bij "Voor grote mensen" | spelen |
+| de tijd | een zon die naar de maan schuift, en de laatste tien tellen een zacht tikje | cijfers die aftellen: die leest niet elk kind | `_teken_balk` in `schermen/spel/spel.gd` | `tmp/beeld/spelletjes/vissen-bezig-390x844.png` |
+| het eind | hoeveel het er zijn, sterren erbij, en het beste van dit kind | geen getal, alleen plaatjes. Of een lijst van alle profielen: dan spelen kinderen tegen elkaar | `_teken_boven` in `schermen/spel/spel.gd` | `tmp/beeld/spelletjes/memory-eind-390x844.png` |
+| was het kind net aan het schrijven | dan mag die letter nog af, hoogstens acht tellen | meteen uit | `NOG_EVEN_S` in `spelletjes/spelletje.gd` | spelen |
+| een andere vis, of andere lichtjes | die letter zegt hoe hij zelf heet, en het kind mag weer | er gaat tijd of een ster af. Dat is straffen, en dat doet het spel nergens | `tik` in `vissen.gd`, `_kijk` in `lichtjes.gd` | spelen |
+| het bakspel hier | twee ovens, en een brood bakt negen tellen | vijftien, zoals de eigenaar voor het verhaal zei: dan staat een kind in twee minuten vooral te wachten | `BAK_S` in `spelletjes/bakkerij.gd` | spelen |
+| wat Stip zegt | negen nieuwe zinnen, en geen nieuw Arabisch: de namen van de letters zijn die van het verhaal | | `spel_...` in `zinnen.json` | `tmp/luister/spelletjes/` |
