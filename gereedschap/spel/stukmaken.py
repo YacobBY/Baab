@@ -47,6 +47,7 @@ KNIKKERVLAK, PUNTWERK = "ui/knikkervlak.gd", "kern/regie/puntwerk.gd"
 WEG = None                      # de hele regel waar dit in staat gaat weg
 MERKT = WORTEL / "tmp/gemerkt.json"      # naam van een regel -> de proeven die hem de vorige keer merkten
 EERST = {
+    "spelletjes/spelletje.gd": "spelletjes", "spelletjes/vissen.gd": "spelletjes", "spelletjes/lichtjes.gd": "spelletjes", "schermen/spel/spel.gd": "spelletjes", "schermen/spelletjes/spelletjes.gd": "spelletjes",
     "verhaal/hoofdstuk34.gd": "h34_echt\nh34_weg_en\nh34_te_zien\nh34_", "kern/regie/torenwerk.gd": "h34_echt\ntrapgat\nverhaal_7_stukken",                       # bestand -> stukjes van namen van proeven, een per regel: die merken het bijna altijd
     "plekken/trapgat/trapgat.gd": "trapgat_plek", "plekken/trapgat/trapgat.json": "trapgat_plek", "plekken/trapgat/plek.json": "trapgat_plek", "plekken/lampdeur/lampdeur.gd": "lampdeur_plek", "plekken/lampdeur/lampdeur.json": "lampdeur_plek", "plekken/lampdeur/plek.json": "lampdeur_plek", "plekken/lampdeur/krijtmuur.gd": "lampdeur_plek", "plekken/lampdeur/torenlicht.gd": "lampdeur_plek",
     "ui/lampvlak.gd": "lampje", "kern/regie/lampje.gd": "lampje", "ui/druppelvang.gd": "druppels_vangen", "kern/regie/druppels.gd": "druppels_vangen", "ui/gatvlak.gd": "trapgat", "kern/regie/trapgat.gd": "trapgat\nvangen_echt", "kern/regie/tweesnuiten.gd": "trapgat", "kern/regie/torenwerk.gd": "trapgat", "kern/regie/eigennaam.gd": "trapgat", "ui/eigennaam.gd": "trapgat",
@@ -71,7 +72,7 @@ EERST = {
     "plekken/tuinhuis/tuinhuis.json": "tuinhuis", "plekken/tuinhuis/avondzon.gd": "tuinhuis", "plekken/tuinhuis/verre_lantaarn.gd": "tuinhuis", "plekken/dak/stadslichtjes.gd": "tuinhuis\ndak",
     "beeld/figuren2.json": "figuren", "beeld/figuren5.json": "figuren_3_haan", "beeld/dieren/beer.json": "figuren_4_beer", "beeld/dieren/beer@krukken.json": "figuren_4_beer", "ui/zayn.gd": "figuren_4_wasbeer", "beeld/dieren/bakker@slaap.json": "figuren_5_bakker", "beeld/dieren/nabil@broodkist.json": "figuren_5_anderen", "beeld/dieren/goudsmid@hoopje.json": "figuren_5_goudsmid", "beeld/figuren11.json": "figuren_5_anderen", "beeld/dieren/slak.json": "figuren_7_letters", "beeld/dieren/trommel.json": "figuren_7_letters", "beeld/dieren/wachter.json": "figuren_7_wachter", "beeld/dieren/stip@bordje.json": "figuren_7_anderen", "beeld/figuren20.json": "figuren_7_anderen", "beeld/spul20.json": "figuren_7_anderen", "beeld/dieren/ooievaar@lus.json": "figuren_6_ooievaar", "beeld/dieren/walvis.json": "figuren_6_walvis", "beeld/dieren/nabil6.json": "figuren_6_anderen", "beeld/figuren18.json": "figuren_6_walvis", "beeld/spul18.json": "figuren_6_anderen", "schermen/wereld/dier.gd": "figuren\nreis", "ui/portret.gd": "figuren\npraten\nstip\nbalk",
     "plekken/leeszaal/leeszaal.json": "leeszaal", "plekken/leeszaal/plek.json": "leeszaal\nreis", "plekken/leeszaal/zaallicht.gd": "leeszaal", "plekken/leeszaal/zaaldingen.gd": "leeszaal",
-    "ui/bootje.gd": "kade\nh1_", "ui/eigenbord.gd": "toeter\nbord\nh5_", ROEPEN: "roepen\nplanten", PRATEN: "praten\nzusjes", TITEL: "titel\nverhaal_4.gd", HOOFDSTUK: "h1_", FILM: "h1_", SLOT: "h1_slot\nbalk", TUINDEUR: "h6_", PLEIN: "h2_", VUUR: "h3_", DAK: "h4_\noude_spellen_dak", NACHT: "h5_",
+    "ui/bootje.gd": "kade\nh1_", "ui/eigenbord.gd": "toeter\nbord\nh5_", ROEPEN: "roepen\nplanten", PRATEN: "praten\nzusjes", TITEL: "spelletjes\ntitel\nverhaal_4.gd", HOOFDSTUK: "h1_", FILM: "h1_", SLOT: "h1_slot\nbalk", TUINDEUR: "h6_", PLEIN: "h2_", VUUR: "h3_", DAK: "h4_\noude_spellen_dak", NACHT: "h5_",
     HUIS: "h8_", "plekken/tuinhuis/plek.json": "tuinhuis\nh8_te_zien\nreis",
     "plekken/grotetrap/grotetrap.json": "grotetrap", "plekken/grotetrap/trap.gd": "grotetrap", "plekken/grotetrap/wijzer.gd": "grotetrap", "plekken/grotetrap/plek.json": "grotetrap\nreis",
     YARA: "h9_",
@@ -1204,6 +1205,16 @@ LIJST = [                       # naam, bestand in spel/, wat er staat (precies 
     ("een gekozen dier blijft niet", "schermen/profielen/profielen.gd", "	Staat.noem(Staat.speler, null, d)\n", ""),
     ("een tik haalt een profiel al weg", "schermen/ouder/ouder.gd", "		if _zeker_weg == 0:\n			_zeker_weg = maxi(1, Time.get_ticks_msec())\n			_vul()\n			return\n", ""),
     ("een vreemd bestand wordt toch een profiel", "schermen/ouder/ouder.gd", '	if spel.is_empty(): _over_bestand = "Dat is geen spel van Baab."\n	elif Staat.speler_erbij(', "	if Staat.speler_erbij("),
+    # de spelletjes op het beginscherm
+    ("het broodje ligt niet op het beginscherm", "schermen/titel/titel.gd", "		add_child(brood)\n", ""),
+    ("een spelletje dat dicht is begint toch", "schermen/spelletjes/spelletjes.gd", "	if not Spelletje.open(k.spel):", "	if false:"),
+    ("wie een oud hoofdstukje overdoet verliest zijn spelletjes", "spelletjes/spelletje.gd", "	var tot := ver()\n", "	var tot := 0\n"),
+    ("de tijd van een spelletje loopt niet", "schermen/spel/spel.gd", "		over -= dt\n", "		over -= 0.0\n"),
+    ("het beste van een spelletje wordt niet onthouden", "spelletjes/spelletje.gd", '	Staat.gegevens["geteld"]["beste_" + naam] = float(n)\n', ""),
+    ("minder dan het beste telt ook als beste", "spelletjes/spelletje.gd", "	if n <= beste(naam): return false\n", ""),
+    ("elke vis is goed", "spelletjes/vissen.gd", '	if beste_["wie"] == doel: _vang(beste_)', "	if true: _vang(beste_)"),
+    ("elke lichtjes zijn goed", "spelletjes/lichtjes.gd", "	if wie == doel:\n", "	if true:\n"),
+    ("zonder haast is er toch een tijd", "schermen/spel/spel.gd", '	if fase == "speelt" and spel.haast:', '	if fase == "speelt":'),
     # verhaal 6: alles bij elkaar
     ("een tik op de voet van de lamp telt niet", "plekken/lamp/plek.json", '"vlak":[66,176,138,92]', '"vlak":[66,176,138,48]'),
     ("het bootje van de dikke Taa ligt achter een spijl", "plekken/lamp/lamp.json", '"bij": [[220, 222, 0.8], [154, 222, 0.8]', '"bij": [[220, 222, 0.8], [180, 222, 0.8]'),

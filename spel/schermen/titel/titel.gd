@@ -85,6 +85,13 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 		Geluid.speel("tik")
 		Hoofd.nu.leg_op("profielen"))
 	add_child(profiel)
+	if Spelletje.iets_open():                                # het broodje: hier zijn de spelletjes (schermen/spelletjes)
+		var brood := Broodje.new()
+		brood.pressed.connect(func() -> void:
+			if _bezig: return
+			Geluid.speel("tik")
+			Hoofd.nu.ga("spelletjes"))
+		add_child(brood)
 	for na: float in [0.3, 1.0, 2.5]: get_tree().create_timer(na).timeout.connect(func() -> void: if is_inside_tree(): _leg())      # de pagina zet haar knop pas neer als ze weet dat dit het beginscherm is
 	_stem.name = "stem_van"
 	_stem.text = STEM_VAN
@@ -146,6 +153,8 @@ func _leg() -> void:
 	_muisdeur.position = muis.get_center() - Vector2(26, 28)
 	var pr := get_node_or_null("profiel") as Control         # rechtsboven. Op een telefoon zit daar al de knop van het hele scherm (web/shell.html): dan ernaast
 	if pr != null: pr.position = Vector2(veilig().end.x - 8.0 - Spelerplaatje.MAAT - (NAAST_VOL if _vol_knop() else 0.0), veilig().position.y + 8.0)
+	var brood := get_node_or_null("spelletjes") as Control   # linksboven, tegenover het profiel
+	if brood != null: brood.position = veilig().position + Vector2(8, 14)
 	var h: Control = get_node_or_null("groot")
 	if h != null: h.position = Vector2(veilig().position.x + 10.0, veilig().end.y - 58.0)
 	_stem.size = Vector2(190.0, 49.0)                                        # onderaan in het midden: tussen jou en Stip door, en naast het knopje voor grote mensen
@@ -281,6 +290,30 @@ func _op_raam(nr: int) -> void:
 		await _kennismaken()
 		if is_inside_tree(): _naar_binnen(nr)
 	else: _zeg(["die_komt_later"])
+
+## Een warm broodje met een Baa erin: een tik, en je kiest een spelletje. Af en toe hupt het even, dan ziet een kind dat je erop kunt tikken.
+class Broodje extends Button:
+	var _t := 0.0
+	func _init() -> void:
+		name = "spelletjes"
+		flat = true
+		focus_mode = Control.FOCUS_NONE
+		size = Vector2(72, 60)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		for w: String in ["normal", "hover", "pressed", "focus", "disabled"]: add_theme_stylebox_override(w, StyleBoxEmpty.new())
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+	func _draw() -> void:
+		var hup := absf(sin(_t * 7.0)) * 6.0 * maxf(0.0, 1.0 - fmod(_t, 5.0)) if not Hoofd.rust else 0.0
+		var b := SpelBeeld.broodje()
+		var g := Vector2(b.get_size()) * 1.7
+		var m := size * 0.5 + Vector2(0, 2.0)
+		draw_texture_rect(TekenLicht.gloed(), Rect2(m - Vector2(46, 40), Vector2(92, 80)), false, Color(1.0, 0.86, 0.5, 0.55))
+		draw_texture_rect(b, Rect2((m - g * 0.5 - Vector2(0, hup)).round(), g), false)
+		for k in 3: for i in 5:                              # het dampt
+			var e := fmod(_t * 0.45 + k * 0.33 + i * 0.03, 1.0)
+			draw_rect(Rect2((m + Vector2(-14 + k * 14 + 3.0 * sin(e * 8.0 + k + i * 0.4), -20.0 - e * 14.0 - i * 2.0)).round(), Vector2(3, 3)), Color(1, 1, 1, 0.5 * (1.0 - e)))
 
 ## Staat de knop van het hele scherm er, rechtsboven op de pagina? Die is van de pagina zelf, niet van het spel.
 const NAAST_VOL := 56.0

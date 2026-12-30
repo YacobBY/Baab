@@ -24,8 +24,7 @@ const BORDJE_S := 5.0                  ## s: tikt het kind niet op het bordje me
 const KLAAR_S := 14.0                  ## s: na een ronde in het verhaal; zomaar spelen heeft UITGESPEELD_S
 const KLANTEN := ["beer", "noera", "goudsmid", "baba", "yara", "wasbeer", "rana", "haan"]      ## dieren die het kind al kent. Nabil niet: die is van de donkere broden
 ## Letters die op elkaar lijken, of bijna hetzelfde klinken, staan nooit samen op de toonbank.
-const LIJKT := [["baa", "taa", "thaa", "noen", "jaa"], ["chaa", "djiem", "haa_dik"], ["daal", "dhaal", "raa", "zaaj"], ["sien", "sjien", "saad", "daad"], ["taa_dik", "dhaa_dik"], ["ajn", "ghajn"], ["faa", "qaaf", "waaw"], ["kaaf", "laam", "alif"],
-	["haa", "haa_dik"], ["taa", "taa_dik"], ["sien", "thaa", "saad"], ["dhaal", "dhaa_dik", "zaaj"], ["daal", "daad"], ["kaaf", "qaaf"]]
+const LIJKT := Spelletje.LIJKT
 ## Woorden die op een brood passen: twee of drie letters, met elke uitkomst van puntjes.py bekeken. Brood gaat voor.
 const WOORDEN := ["choebz", "tamr", "mawz", "sjaaj", "baab", "samak", "doebb", "lajl"]
 

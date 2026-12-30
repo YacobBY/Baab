@@ -5,6 +5,7 @@ extends Control
 ##   await Hoofd.nu.ga("wereld", {"plek": "kade"})        ander scherm
 ##   var u: Dictionary = await Hoofd.nu.vraag("ouder")    een blad eroverheen, tot het klaar is
 ##   Hoofd.nu.scherm   Hoofd.nu.blad()                    wat er nu staat
+##   Hoofd.nu.speel_los("vissen")                         een spelletje van het beginscherm
 ##   Hoofd.nu.speel(3)   Hoofd.is_er(3)                   een hoofdstukje spelen; is het er in deze uitgave? Is het nog onderweg (kern/straks.gd), dan wacht speel() erop
 ##   await Hoofd.nu.laad_vooruit(3)                       zet alvast klaar wat daar in beeld komt, stukje voor stukje, zonder dat je er iets van ziet
 
@@ -380,7 +381,7 @@ func _doek_voor(nr: int) -> void:
 
 ## Dit hoofdstukje is nog onderweg. Het doek gaat dicht, en de pagina hangt haar wachtvel met het spelletje ervoor tot het er is, en klaarstaat. Komt het nu niet (er is geen
 ## internet), dan staat het kind weer voor de deur, en zegt Stip dat het later komt.
-func _haal(nr: int) -> bool:
+func _haal(nr: int, met_beeld := true) -> bool:
 	_haalt = true
 	Straks.weg = false
 	while _wisselt: await gewisseld
@@ -388,7 +389,7 @@ func _haal(nr: int) -> bool:
 	await _trek(0.0, 1.0)
 	await Straks.vel(true)
 	var er := await Straks.kom(nr)
-	if er: await laad_vooruit(nr)
+	if er and met_beeld: await laad_vooruit(nr)
 	await Straks.vel(false)
 	_haalt = false
 	_dicht = true
@@ -396,6 +397,14 @@ func _haal(nr: int) -> bool:
 	gewisseld.emit(naam)
 	if not er: ga("titel", {"zin": "die_komt_later"})
 	return er
+
+## Een spelletje van het beginscherm (spelletjes/spelletje.gd), los van het verhaal. Zijn letters, stemmen en plaatjes kunnen in een pakket zitten dat nog onderweg is: dan wacht het kind achter het wachtvel.
+func speel_los(spel: String) -> void:
+	if _haalt or _wisselt: return
+	stop_verhaal()
+	var nr := Spelletje.nodig(spel)
+	if not ligt_klaar(nr) and is_er(nr) and not await _haal(nr, false): return
+	ga("spel", {"spel": spel})
 
 func stop_verhaal() -> void:
 	if regie != null and is_instance_valid(regie): regie.stop()
@@ -411,7 +420,9 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			var f := get_viewport_rect().size.x / maxf(1.0, float(b.get("breed", size.x)))
 			for i in 4: randen[i] = float(b.get("vier", [0, 0, 0, 0])[i]) * f
 			randen_veranderd.emit()
-		"ga": if OS.is_debug_build(): ga(str(b.get("naam")), b.get("gegevens", {}))
+		"ga": if OS.is_debug_build():
+			stop_verhaal()                                       # anders praat het verhaal door over iets wat er niet meer is
+			ga(str(b.get("naam")), b.get("gegevens", {}))
 		"speel": if OS.is_debug_build():
 			if b.get("gegevens") is Dictionary: Staat.neem(b["gegevens"])      # de proefspeler begint waar hij eerder was (speel.mjs --vanaf)
 			Staat.gegevens["hoofdstuk"] = maxi(int(Staat.gegevens["hoofdstuk"]), int(b.get("hoofdstuk", 1)))      # wie weggaat komt daar dan ook weer uit, en niet bij hoofdstukje 1

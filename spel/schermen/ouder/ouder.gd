@@ -86,10 +86,11 @@ func _vul() -> void:
 			Staat.kies_jij(k[0])
 			_vul(), Staat.jij() == k[0])
 		_tekst("Anta zeg je ook als je niet weet wie er staat. Dat zegt het spel dus zolang er niets gekozen is.")
-	if _vijf():
-		_kopje("Haast bij het bakken")
-		_keus("haast", true, [[true, "Met haast"], [false, "Zonder haast"]])
-		_tekst("In de winkel van de bakker (verhaal 5) bakt je kind letterbroden, met een oven waar het op tijd op tikt. Is het te laat, dan wordt het brood donker, en eet Nabil het op. Dat is het enige stuk met haast in het spel, en niemand hoeft het te spelen. Wordt je kind er naar van, kies dan zonder haast: dan wacht de oven.")
+	_kopje("Spelletjes")
+	_tekst("Achter het broodje op het beginscherm zitten spelletjes met een tijd. Je kind speelt tegen zijn eigen beste keer. Kies je zonder haast, dan is er geen tijd, en wacht ook de oven van de bakker in verhaal 5.")
+	_keus("haast", true, [[true, "Met haast"], [false, "Zonder haast"]])
+	_tekst("Een spelletje gaat open als je kind er genoeg letters voor kent. Of zet ze hier allemaal open.")
+	_keus("spelletjes_open", false, [[false, "Een voor een open"], [true, "Allemaal open"]])
 	if not Staat.gegevens.get("eigen_naam", {}).get("lijnen", []).is_empty():
 		_kopje("De eigen naam van je kind")
 		_tekst("Aan het eind van verhaal 7 schreef je kind zijn eigen naam op een bord. Het spel leest die niet, en hij blijft op dit toestel. Hier kun je hem weghalen. Een tik op het lege bord, in de werkplaats, en je kind kan hem opnieuw schrijven.")
