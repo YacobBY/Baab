@@ -12,6 +12,7 @@
 //     --door-elkaar 7    het kind doet waar het zin in heeft: het tikt op wat het ziet, loopt heen en weer, en gaat midden in het verhaal weg en komt terug. Een ander getal is
 //                        een ander kind. Na een minuut of vier doet het wat het verhaal vraagt
 //     --foto <map>       een foto van elke stap, en alles bij elkaar op vel.png
+//     --film             met --geluid: bewaart ook wat er te zien is (<map>/b/*.jpg en clip.json), om er een filmpje van te maken
 //     --geluid <map>     neemt op wat er uit de luidsprekers komt, met de naam van elk geluid erbij (neemop.mjs); gereedschap/geluid/meng.py meet het na
 //     --traag 4          een toestel dat vier keer zo traag is        --net 1     er komt maar 1 MB per tel binnen
 //     --wachtspel        het kind speelt eerst het spelletje op het wachtvel, tot het spel er is
@@ -271,9 +272,9 @@ export async function begin_bij(spel, nr, oor = 'nep', gegevens = null) {
 }
 
 async function begin() {
-  const o = opties(['maat', 'oor', 'stem', 'foto', 'geluid', 'traag', 'net', 'tot', 'adres', 'hoofdstuk', 'door-elkaar', 'bewaar', 'vanaf', 'kies'], ['zwijg', 'mis', 'wachtspel', 'verder']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
+  const o = opties(['maat', 'oor', 'stem', 'foto', 'geluid', 'traag', 'net', 'tot', 'adres', 'hoofdstuk', 'door-elkaar', 'bewaar', 'vanaf', 'kies'], ['zwijg', 'mis', 'wachtspel', 'verder', 'film']), { _: [map], maat = '360x640', oor = 'nep', stem = '', zwijg, mis, tot, traag = 1, net = 0, adres = '' } = o, foto = o.foto && path.resolve(o.foto);
   if (foto) { fs.mkdirSync(foto, { recursive: true }); for (const f of fs.readdirSync(foto)) if (/^(\d{3}-.*|vel(-\d+)?)\.png$/.test(f)) fs.rmSync(path.join(foto, f)); }
-  let spel = null, uit = null, reden = '', band = null;
+  let spel = null, uit = null, reden = '', band = null, film = null;
   const bewaar = o.bewaar && {};
   try {
     let vanaf = null;
@@ -287,6 +288,11 @@ async function begin() {
     spel = await open(map, { maat, traag: +traag, net: +net, vraag: { ...(oor !== 'echt' && { oor }), ...(bewaar && { bewaar: 1 }), ...Object.fromEntries(new URLSearchParams(adres)) }, voor: async (page) => { if (oor === 'echt') roep = await mond(page, stem); if (o.geluid) band = await neemop(page); } });
     spel.roep = roep;
     band?.volg(spel);
+    if (o.film && o.geluid) {                                                  // elk tweede beeld, met zijn tijd: het geluid past er later precies onder
+      fs.mkdirSync(path.join(o.geluid, 'b'), { recursive: true }); film = { beelden: [], cdp: await spel.ctx.newCDPSession(spel.page) };
+      film.cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => { film.cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {}); const f = `b/${String(film.beelden.length).padStart(6, '0')}.jpg`; fs.writeFileSync(path.join(o.geluid, f), Buffer.from(data, 'base64')); film.beelden.push({ f, t: metadata.timestamp }); });
+      await film.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 86, everyNthFrame: 2 });
+    }
     if (o.wachtspel) {
       const w = await wachtspel(spel.page, spel.tik, { foto: foto && path.join(foto, '000-wachtspel.png') });
       console.log(`het spelletje op het wachtvel: ${w.tikken} tikken, ${w.thuis} lichtjes thuis, ${w.goud} letters goud; een tik wachtte hoogstens ${w.traagst} ms`);
@@ -311,6 +317,7 @@ async function begin() {
     const alle = fs.readdirSync(foto).filter((f) => /^\d{3}-/.test(f)).sort().map((f) => ({ bestand: path.join(foto, f), naam: f.slice(4, -4), breed: maten(maat)[0] }));
     await vel(spel, alle, path.join(foto, 'vel.png'), { schaal: Math.min(0.6, 230 / maten(maat)[0]) }).then(() => console.log('foto\'s: ' + path.join(foto, 'vel.png')), (e) => { reden ||= 'geen vel: ' + e.message; });
   }
+  if (film) { await film.cdp.send('Page.stopScreencast').catch(() => {}); fs.writeFileSync(path.join(o.geluid, 'clip.json'), JSON.stringify({ oorsprong: await spel.page.evaluate(() => performance.timeOrigin / 1000), beelden: film.beelden })); console.log(`gefilmd: ${film.beelden.length} beelden`); }
   if (band) { const b = await band.klaar(path.resolve(o.geluid)); console.log(`opgenomen: ${s1(b.s * 1000)} s, ${b.geluiden} geluiden; de band liep ${b.achter.toFixed(2)} s achter op de klok`); }
   await spel?.sluit();
   console.log(reden ? 'SPEEL FOUT: ' + reden : 'SPEEL GOED');

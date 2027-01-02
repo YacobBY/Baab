@@ -225,7 +225,8 @@ OP = {"taa_los": "baa_los", "thaa_los": "baa_los", "zaaj_los": "raa_los", "taa_b
     "daad_los": "saad_los", "daad_begin": "saad_begin", "daad_midden": "saad_midden", "daad_eind": "saad_eind", "dhaa_dik_los": "taa_dik_los", "dhaa_dik_begin": "taa_dik_begin", "dhaa_dik_midden": "taa_dik_midden", "dhaa_dik_eind": "taa_dik_eind",
     "jaa_kaal_los": "jaa_los", "jaa_kaal_eind": "jaa_eind"}
 KAAL = {"haa_dik": "ح", "jaa_kaal": "ى", "anstreepjes": "\u064b"}      # op de romp van een ander, en zonder puntjes: hoe hij dan heet in het lettertype
-STAPEL = {"anstreepjes_boven": ("streepje_boven", 30)}      # twee keer hetzelfde teken, het tweede zoveel hoger: zo staan ze ook in het lettertype. Eerst het onderste
+STAPEL = {"anstreepjes_boven": ("streepje_boven", 30)}
+NAAST = {"oenkrullen_boven": ("krul_boven", 26)}      # twee keer hetzelfde teken naast elkaar, elk zoveel uit het midden: de twee krullen van -oen. Eerst de rechter      # twee keer hetzelfde teken, het tweede zoveel hoger: zo staan ze ook in het lettertype. Eerst het onderste
 STAART = {"los": "", "begin": ".init", "midden": ".medi", "eind": ".fina", "boven": "", "onder": ""}
 
 font = TTFont(LETTERTYPE)
@@ -425,6 +426,9 @@ def maak(alleen=()):
     for sleutel, (een, hoger) in STAPEL.items():
         if een not in uit: continue
         uit[sleutel] = uit[een] + " / " + " ".join("%s,%g" % (x, float(y) + hoger) for x, y in (q.split(",") for q in uit[een].split()))
+    for sleutel, (een, opzij) in NAAST.items():
+        if een not in uit: continue
+        uit[sleutel] = " / ".join(" ".join("%g,%s" % (float(x) + d, y) for x, y in (q.split(",") for q in uit[een].split())) for d in (opzij, -opzij))
     return uit
 
 

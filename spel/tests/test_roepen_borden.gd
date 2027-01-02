@@ -15,8 +15,11 @@ func _tel(b: Image, kleur: Color) -> int:
 	for y in b.get_height(): for x in b.get_width(): n += int(b.get_pixel(x, y).to_rgba32() == kleur.to_rgba32())
 	return n
 
+## Een woord van een latere deur (docs/REEKS.md) hangt nergens in de stad: daar staan alleen de woorden van Baab.
+func _in_de_stad() -> Array: return Woorden.bron()["woorden"].keys().filter(func(w: String) -> bool: return not Woorden.bron()["woorden"][w].has("verhaal"))
+
 func test_letter_voor_letter() -> void:
-	for woord: String in Woorden.bron()["woorden"]:
+	for woord: String in _in_de_stad():
 		var o := _bord(woord, [44, 20])
 		gelijk(o.letters, Woorden.woord(woord)["letters"].map(func(l: Dictionary) -> String: return l["wie"]), woord)
 		waar(_tel(_beeld(o), Schrift.LICHT) == 0, woord + ": wie slaapt heeft geen lichtje")
@@ -34,7 +37,7 @@ func test_letter_voor_letter() -> void:
 
 ## Op elk bord past het woord, ook met zijn lichtjes, en ze staan waar `lichtjes` zegt.
 func test_het_past() -> void:
-	for woord: String in Woorden.bron()["woorden"]:
+	for woord: String in _in_de_stad():
 		for maat: Array in MATEN:
 			for helling: float in [0.0, -0.5]:
 				var o := _bord(woord, maat, helling)

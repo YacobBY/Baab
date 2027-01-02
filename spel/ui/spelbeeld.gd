@@ -184,6 +184,115 @@ static func icoon(naam: String) -> ImageTexture:
 	return _om_de_beurt("icoon " + naam, func() -> Image:
 		var p := _leeg(ICOON)
 		match naam:
+			"een_of_de":                                             # twee bordjes: op het ene de twee krullen, op het andere Alif en Laam
+				_vak(p, Color("b98a5a"), Color("efd9b4"))
+				for q: Array in [[8, "8a5a33"], [40, "7a4a3a"]]:
+					p.fill_rect(Rect2i(q[0], 14, 28, 34), Color(q[1]).darkened(0.4))
+					p.fill_rect(Rect2i(q[0] + 2, 16, 24, 30), Color(q[1]))
+				for x: int in [13, 21]: _stip(p, Vector2(x + 3, 26), 3, Color("ffd35a"))
+				p.fill_rect(Rect2i(12, 36, 20, 3), Color("ffd35a"))
+				p.fill_rect(Rect2i(60, 20, 3, 22), Color("ffd35a"))
+				p.fill_rect(Rect2i(50, 20, 3, 22), Color("ffd35a"))
+				p.fill_rect(Rect2i(45, 39, 8, 3), Color("ffd35a"))
+			"zon_maan":                                              # links de zon, rechts de maan
+				p.fill_rect(Rect2i(4, 4, 34, 52), Color("f6d79a"))
+				p.fill_rect(Rect2i(38, 4, 34, 52), Color("3b3a6e"))
+				_bol(p, Vector2(21, 30), 11.0, 11.0, Color("e0891c"))
+				_bol(p, Vector2(21, 30), 9.0, 9.0, Color("ffd35a"))
+				_bol(p, Vector2(55, 30), 10.0, 10.0, Color("f4f1dc"))
+				_bol(p, Vector2(59, 28), 9.0, 9.0, Color("3b3a6e"))
+			"groot_klein":                                           # een grote deur en een kleine
+				_vak(p, Color("2a2340"), Color("3a2f5c"))
+				for q: Array in [[12, 12, 26, 40], [48, 34, 12, 18]]:
+					p.fill_rect(Rect2i(q[0], q[1], q[2], q[3]), Color("fff0b0"))
+					p.fill_rect(Rect2i(q[0] + 2, q[1] + 2, q[2] - 4, q[3] - 2), Color("3a2f5c"))
+					p.fill_rect(Rect2i(q[0] + q[2] - 6, q[1] + q[3] / 2, 2, 2), Color("fff0b0"))
+			"waar_is_rana", "lees_waar", "spring_rana":              # een kist van licht op een donker bordje, en een kopje: erop (met een vraag: drie plekken), eronder een bord, of met een sprong
+				_vak(p, Color("2a2340"), Color("4a4468"))
+				var licht := Color("fff0b0")
+				var kist := Rect2i(24, 30, 28, 18) if naam != "lees_waar" else Rect2i(8, 12, 24, 16)
+				p.fill_rect(kist, licht)
+				p.fill_rect(kist.grow(-2), Color("2f2a4c"))
+				p.fill_rect(Rect2i(kist.position.x, kist.position.y + 4, kist.size.x, 2), licht)
+				var kop := Vector2(kist.position.x + kist.size.x * 0.5, kist.position.y - 6.0)
+				if naam == "waar_is_rana": for q: Vector2 in [Vector2(12, 40), Vector2(64, 24)]: _stip(p, q, 4, Color(licht, 0.45))
+				if naam == "spring_rana":
+					for k in 7: _stip(p, Vector2(10.0 + k * 4.6, 44.0 - 30.0 * sin(k / 6.0 * PI * 0.62)), 1, licht)
+					_stip(p, Vector2(10, 46), 4, Color(licht, 0.45))
+				_stip(p, kop, 5, Color("f08a1c"))
+				_stip(p, kop, 3, Color("ffd35a"))
+				if naam == "lees_waar":                                  # het bord dat het zegt
+					p.fill_rect(Rect2i(38, 30, 32, 20), Color("4a2f1c"))
+					p.fill_rect(Rect2i(40, 32, 28, 16), Color("8a5a33"))
+					p.fill_rect(Rect2i(44, 38, 9, 3), Color("ffd35a"))
+					p.fill_rect(Rect2i(56, 36, 8, 3), Color("ffd35a"))
+					p.fill_rect(Rect2i(58, 41, 3, 3), Color("ffd35a"))
+			"hij_of_zij", "wat_deed", "doe_bord":                    # een deur van licht die openstaat, met iemand ernaast (twee: hij of zij), of met een bord erbij
+				_vak(p, Color("2a2340"), Color("4a4468"))
+				var licht := Color("fff0b0")
+				var x0 := 10 if naam == "doe_bord" else 22
+				p.fill_rect(Rect2i(x0, 12, 22, 38), licht)
+				p.fill_rect(Rect2i(x0 + 2, 14, 18, 36), Color("c9a455"))      # erachter brandt licht
+				p.fill_rect(Rect2i(x0, 12, 8, 42), licht)                      # de deur zelf, open
+				p.fill_rect(Rect2i(x0 + 2, 14, 4, 38), Color("2f2a4c"))
+				if naam == "doe_bord":
+					p.fill_rect(Rect2i(38, 28, 32, 20), Color("4a2f1c"))
+					p.fill_rect(Rect2i(40, 30, 28, 16), Color("8a5a33"))
+					p.fill_rect(Rect2i(44, 36, 9, 3), Color("ffd35a"))
+					p.fill_rect(Rect2i(56, 34, 8, 3), Color("ffd35a"))
+				else:
+					_stip(p, Vector2(54, 40), 6, Color("f08a1c"))
+					_stip(p, Vector2(54, 40), 4, Color("ffd35a"))
+				if naam == "hij_of_zij":                                 # zij, met een strik
+					_stip(p, Vector2(12, 40), 6, Color("f08a1c"))
+					_stip(p, Vector2(12, 40), 4, Color("ffd35a"))
+					p.fill_rect(Rect2i(6, 31, 4, 4), Color("e2564a"))
+					p.fill_rect(Rect2i(14, 31, 4, 4), Color("e2564a"))
+				if naam == "wat_deed":                                   # het doe-woord erboven
+					p.fill_rect(Rect2i(44, 10, 24, 14), Color("4a2f1c"))
+					p.fill_rect(Rect2i(46, 12, 20, 10), Color("8a5a33"))
+					p.fill_rect(Rect2i(49, 16, 14, 3), Color("ffd35a"))
+			"familie", "wie_wat_waar", "welk_woord":                 # drie lichtjes op een rij: de drie letters. Eronder nog drie (dezelfde familie), of wie-wat-waar, of een bord
+				_vak(p, Color("6f4a2b"), Color("b98a5a"))
+				var goud := Color("ffd35a")
+				for k in 3:
+					_stip(p, Vector2(20 + k * 18, 18), 6, Color("4a2f1c"))
+					_stip(p, Vector2(20 + k * 18, 18), 4, goud)
+				if naam == "familie":
+					p.fill_rect(Rect2i(12, 34, 52, 16), Color("4a2f1c"))
+					p.fill_rect(Rect2i(14, 36, 48, 12), Color("8a5a33"))
+					for x: int in [20, 34, 52]: _stip(p, Vector2(x, 42), 3, goud)
+					p.fill_rect(Rect2i(42, 40, 5, 3), Color("d9b98a"))
+				elif naam == "wie_wat_waar":
+					_stip(p, Vector2(18, 44), 6, Color("f08a1c"))            # wie
+					_stip(p, Vector2(18, 44), 4, goud)
+					p.fill_rect(Rect2i(31, 38, 14, 12), goud)                # wat: een pakje
+					p.fill_rect(Rect2i(37, 38, 2, 12), Color("e2564a"))
+					p.fill_rect(Rect2i(52, 42, 14, 9), goud)                 # waar: een huis
+					for k in 8: p.fill_rect(Rect2i(51 + k, 41 - mini(k, 15 - k), 16 - 2 * k, 1), goud)
+				else:
+					p.fill_rect(Rect2i(12, 34, 52, 16), Color("4a2f1c"))
+					p.fill_rect(Rect2i(14, 36, 48, 12), Color("8a5a33"))
+					p.fill_rect(Rect2i(20, 41, 12, 3), goud)
+					p.fill_rect(Rect2i(36, 39, 8, 3), goud)
+					p.fill_rect(Rect2i(48, 41, 10, 3), goud)
+			"wie_deed", "zin_plaatje", "plaatje_zin":                # een blad met regels: drie koppen eronder (wie), een plaatje ernaast, of een regel die oplicht
+				_vak(p, Color("2a2340"), Color("4a4468"))
+				var goud := Color("ffd35a")
+				var rijen := 2 if naam == "wie_deed" else 3
+				for k in rijen:
+					var x0 := 10 if naam != "zin_plaatje" else 36
+					var aan := naam == "plaatje_zin" and k == 1
+					if aan: p.fill_rect(Rect2i(x0 - 2, 10 + k * 14, 58, 10), Color(1.0, 0.9, 0.5, 0.25))
+					for q: Array in [[0, 14], [18, 10], [32, 22]]: p.fill_rect(Rect2i(x0 + q[0], 13 + k * 14, mini(q[1], 66 - x0 - q[0]), 3), goud if aan or naam != "plaatje_zin" else Color(goud, 0.45))
+				if naam == "wie_deed":
+					for k in 3:
+						_stip(p, Vector2(18 + k * 20, 46), 6, Color("f08a1c"))
+						_stip(p, Vector2(18 + k * 20, 46), 4, goud)
+				elif naam == "zin_plaatje":
+					p.fill_rect(Rect2i(8, 14, 20, 34), Color("fff0b0"))
+					p.fill_rect(Rect2i(10, 16, 16, 32), Color("c9a455"))
+					p.fill_rect(Rect2i(8, 14, 7, 38), Color("fff0b0"))
 			"bakkerij":                                              # een brood in de gloed van de oven
 				p.fill_rect(Rect2i(4, 2, 68, 56), Color("5a2b2b"))
 				p.fill_rect(Rect2i(6, 4, 64, 52), Color("b0604f"))

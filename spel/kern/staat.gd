@@ -32,6 +32,7 @@ const LEEG := {"versie": VERSIE, "hoofdstuk": 1, "klaar": [], "tas": [], "thuis"
 ## Wat er aan het begin van elk hoofdstukje al is (docs/VERHAAL.md; 6 tot en met 10 zijn hoofdstukje 1 tot en met 5 van docs/VERHAAL-2.md, en 11 tot en met 15 die van
 ## docs/VERHAAL-3.md). `over` = wat er nog in de tas mag
 ## zitten van eerder: de pet als het kind hem vond, bananen die niemand opat. `tekens` = de klinkertekens die het kind dan al kent. `leeg` = wat het hier opnieuw maakt.
+const ALLE_LETTERS: Array[String] = ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam", "miem", "sien", "sjien", "thaa", "zaaj", "haa", "chaa", "djiem", "dhaal", "faa", "haa_dik", "qaaf", "ajn", "ghajn", "saad", "taa_dik", "dhaa_dik", "daad"]
 const BEGIN := {
 	1: {"thuis": [], "tas": [], "over": [], "tekens": []},
 	2: {"thuis": ["baa", "alif"], "tas": ["verf", "thee"], "over": ["pet"], "tekens": []},
@@ -68,6 +69,76 @@ const BEGIN := {
 	33: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam", "miem", "sien", "sjien", "thaa", "zaaj", "haa", "chaa", "djiem", "dhaal", "faa", "haa_dik", "qaaf", "ajn", "ghajn", "saad", "taa_dik"], "tas": ["boekje", "kwast", "briefje", "lampje"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza"]},
 	34: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam", "miem", "sien", "sjien", "thaa", "zaaj", "haa", "chaa", "djiem", "dhaal", "faa", "haa_dik", "qaaf", "ajn", "ghajn", "saad", "taa_dik", "dhaa_dik"], "tas": ["boekje", "kwast", "briefje", "lampje"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal"]},
 	35: {"thuis": ["baa", "alif", "noen", "raa", "taa", "waaw", "daal", "jaa", "kaaf", "laam", "miem", "sien", "sjien", "thaa", "zaaj", "haa", "chaa", "djiem", "dhaal", "faa", "haa_dik", "qaaf", "ajn", "ghajn", "saad", "taa_dik", "dhaa_dik", "daad"], "tas": ["boekje", "kwast", "briefje", "lampje"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal"]},
+	# De tweede deur (docs/REEKS.md): wie daar begint kent alle letters en alle tekens van Baab, ook als hij Baab niet uitspeelde.
+	36: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal"]},
+	37: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	38: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	39: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	40: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	# Hoofdstukje 41 tot en met 50 (verhaal 9 en 10) zijn er nog niet; 51 tot en met 55 is verhaal 11, achter de derde deur
+	41: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	42: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	43: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	44: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	45: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	46: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	47: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	48: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	49: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	50: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	51: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	52: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	53: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	54: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	55: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	# Hoofdstukje 56 tot en met 65 (verhaal 12 en 13) zijn er nog niet; 66 tot en met 70 is verhaal 14, achter de vierde deur
+	56: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	57: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	58: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	59: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	60: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	61: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	62: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	63: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	64: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	65: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	66: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	67: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	68: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	69: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	70: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	# Hoofdstukje 71 tot en met 80 (verhaal 15 en 16) zijn er nog niet; 81 tot en met 85 is verhaal 17, achter de vijfde deur
+	71: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	72: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	73: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	74: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	75: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	76: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	77: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	78: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	79: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	80: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	81: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	82: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	83: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	84: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	85: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	# Hoofdstukje 86 tot en met 95 (verhaal 18 en 19) zijn er nog niet; 96 tot en met 100 is verhaal 20, achter de zesde deur
+	86: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	87: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	88: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	89: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	90: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	91: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	92: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	93: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	94: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	95: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	96: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	97: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	98: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	99: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
+	100: {"thuis": ALLE_LETTERS, "tas": ["boekje", "kwast"], "over": [], "tekens": ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]},
 }
 ## Welk woord het kind in welk hoofdstukje voor het eerst zelf leest (`r.lees`), in die volgorde. Zo staat ook in het grote boek wat het las toen het spel nog geen woorden onthield.
 const LEEST := {1: ["baab"], 3: ["naar"], 4: ["ranaa", "baabaa"], 5: ["naab"],
@@ -76,13 +147,22 @@ const LEEST := {1: ["baab"], 3: ["naar"], 4: ["ranaa", "baabaa"], 5: ["naab"],
 	16: ["sjaaj", "sjams"], 17: ["boem", "thoem", "nawm"], 18: ["kathier", "kabier", "doebb", "mawz"], 19: ["thiejaab", "anaa_hoenaa", "man_hoewa", "hoewa", "hieja", "hoewa_hirr"], 20: ["doekkaan", "hoenaa"],
 	21: ["choebz", "chajr"], 22: ["djisr", "djabal", "djaras"], 23: ["dhahaba", "dhahab", "haadhaa_dhahab", "maadhaa"], 24: ["fie", "fiel", "chajra"], 25: ["manaara", "hadieja"],
 	26: ["bahr", "nachl", "nahl", "nahnoe_hoenaa"], 27: ["sjoekran", "laqlaq", "qaarib", "qalb"], 28: ["habl", "fataha", "ajn_oog", "ma_a"], 29: ["ghajm", "ghanam", "samaa", "oessj"], 30: ["maa_hamza", "djaa_a", "marhaban"],
-	31: ["boerdj", "sajf"], 32: ["matar", "qitt"], 33: ["naddhaara", "alaa", "halwaa"], 34: ["chatt", "ilaa", "noeqta"], 35: ["daw", "toesbihoena", "alaa_chajr"]}
+	31: ["boerdj", "sajf"], 32: ["matar", "qitt"], 33: ["naddhaara", "alaa", "halwaa"], 34: ["chatt", "ilaa", "noeqta"], 35: ["daw", "toesbihoena", "alaa_chajr"],
+	36: ["baaboen", "kitaaboen", "bajtoen"], 37: ["al_baaboe", "al_kitaaboe", "al_bajtoe", "qamaroen", "al_qamaroe"], 38: ["sjamsoen", "asj_sjamsoe", "an_noeroe", "al_lajloe"],
+	39: ["haadhaa_baaboen", "haadhaa_kitaaboen", "wal_qamaroe", "asj_sjamsoe_wal_qamaroe", "jawmoen", "al_jawmoe"], 40: ["al_baaboe_kabieroen", "al_baaboe_saghieroen", "al_bajtoe_kabieroen"],
+	51: ["ajna_ranaa", "fie_l_bajti", "fie_s_soendoeqi"], 52: ["alaa_s_sarieri", "tahta_s_sarieri"], 53: ["chalfa_l_baabi", "amaama_l_baabi"], 54: ["hoenaaka", "alaa_l_bajti", "fawqa_l_bajti"], 55: ["chalfa_l_baabi"],
+	66: ["fataha", "fataha_l_baaba"], 67: ["fataha_s_soendoeqa", "fatahat"], 68: ["dachala", "dachala_l_bajta", "charadjat"], 69: ["achadha_l_choebza", "akalat"], 70: ["man_fataha", "charadja", "fatahat"],
+	81: ["kataba", "kaatib"], 82: ["maktoeb"], 83: ["maktab"], 84: ["la_iba", "laa_ib", "mal_ab"], 85: ["maftoeh"],
+	96: ["man_fataha_l_baab"], 97: ["dachalat_ranaa_l_bajt", "thoemma_charadjat"], 98: ["dachala_nabiel", "thoemma_charadj"], 99: ["achadha_baabaa_s_samak", "thoemma_akala_s_samak"], 100: ["fataha_baabaa_l_baab"]}
+## De deuren (docs/REEKS.md): elk een eigen spel, met het eerste en het laatste hoofdstukje. De eerste is Baab zelf.
+const DEUREN := [[1, 35], [36, 50], [51, 65], [66, 80], [81, 95], [96, 110]]
 const PER_VERHAAL := 5            ## zoveel hoofdstukjes heeft een verhaal
-const TEKENS: Array[String] = ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal"]      ## a, oe, i; een letter die alleen zichzelf zegt; wat er op Alif zit als hij vooraan staat; een letter die je twee keer zegt; en de opgerolde Taa: die schrijf je als een letter, maar hij zegt niets en is geen van de 28, dus hij staat niet bij `thuis`. Sinds verhaal 6 ook de twee an-streepjes, en het vogeltje alleen: een vorm op de regel, die hikt en geen naam heeft. En sinds verhaal 7 Jaa zonder lichtjes (jaa_kaal): die schrijf je als een letter, hij zegt aa, en hij is geen van de 28
+const TEKENS: Array[String] = ["streepje", "krul", "istreepje", "rondje", "vogeltje", "dubbel", "marboeta", "anstreepjes", "hamza", "jaa_kaal", "oenkrullen"]      ## a, oe, i; een letter die alleen zichzelf zegt; wat er op Alif zit als hij vooraan staat; een letter die je twee keer zegt; en de opgerolde Taa: die schrijf je als een letter, maar hij zegt niets en is geen van de 28, dus hij staat niet bij `thuis`. Sinds verhaal 6 ook de twee an-streepjes, en het vogeltje alleen: een vorm op de regel, die hikt en geen naam heeft. En sinds verhaal 7 Jaa zonder lichtjes (jaa_kaal): die schrijf je als een letter, hij zegt aa, en hij is geen van de 28
 
 var plek := ""                    ## waar je nu bent (de wereld zet dit)
 var nu := 0                       ## het hoofdstukje dat nu speelt, of het laatst speelde
 var speler := 1                   ## wie er nu speelt: 1 tot en met MEESTE
+var deur := 1                     ## achter welke deur het kind nu speelt: 1 tot en met DEUREN.size(). Staat per profiel bij de instellingen ("deur")
 var _wie := {}                    ## per profiel wat iemand invulde: {"2": {"naam": "Sara", "dier": "leeuw"}}
 var map := "user://"              ## waar de bestanden staan. Een proef zet hier een eigen map neer
 var gegevens := LEEG.duplicate(true)
@@ -185,6 +265,7 @@ func wissel(nr: int) -> bool:
 func _word(nr: int) -> void:
 	speler = nr
 	gegevens = LEEG.duplicate(true)
+	deur = 1
 	nu = 0
 	plek = ""
 
@@ -257,11 +338,12 @@ func neem(al: Dictionary) -> void:
 	if gegevens.has("handen"): gegevens["handen"] = gegevens["handen"].map(func(nr: Variant) -> int: return int(nr))
 	var g: Dictionary = gegevens["gebleven"]             # de eerste uitgaven schreven bij hoofdstukje 1 niet op wat er in de tas zat en wie er thuis was: dat was toen wat er nu staat
 	if not g.is_empty(): for soort: String in ["tas", "thuis"]: if not g.has(soort): g[soort] = gegevens[soort].duplicate()
+	deur = clampi(int(gegevens["instellingen"].get("deur", 1)), 1, DEUREN.size())
 
 ## Zo hoort het bestand eruit te zien, als voorbeeld. Een half bestand, of een van een andere uitgave: wat niet past is er dan niet, en de rest blijft. Anders loopt het spel er
 ## straks op vast, midden in het verhaal.
 const MIDDENIN := {"hoofdstuk": 1.0, "tot": "", "s": 1.0, "af": [""], "plek": "", "tas": [""], "thuis": [""], "dieren": {"": {}}, "beelden": {"": ["", true]}, "dicht": {"": [""]}, "boten": {"": {"nr": 1.0, "lading": ""}}}
-const HOORT := {"versie": 1.0, "hoofdstuk": 1.0, "klaar": [1.0], "tas": [""], "thuis": [""], "geschreven": {"": {"": 1.0}}, "gelezen": {"": 1.0}, "woorden": [["", 1.0]], "instellingen": {"ondertitel": "", "achtergrond": true},
+const HOORT := {"versie": 1.0, "hoofdstuk": 1.0, "klaar": [1.0], "tas": [""], "thuis": [""], "geschreven": {"": {"": 1.0}}, "gelezen": {"": 1.0}, "woorden": [["", 1.0]], "instellingen": {"ondertitel": "", "achtergrond": true, "deur": 1.0},
 	"geteld": {"": 1.0}, "vlaggen": {"": true}, "gebleven": MIDDENIN, "bewaard": {"": MIDDENIN}, "jij": "", "laatst": 1.0, "wakker": {"": {"": 1.0}}, "eigen_borden": {"": {}}, "eigen_naam": {"kleur": "", "lijnen": [""]},
 	"planten": {"": {"wie": "", "lijnen": [""]}}, "handschrift": {"": [""]}, "handen": [1.0]}
 
@@ -392,14 +474,29 @@ func kies(nr: int) -> void:
 ## Naar dit hoofdstukje gaat de deur op het beginscherm: waar het kind het laatst midden in zat, en anders het eerste dat nog niet uit is.
 func waar_verder() -> int:
 	var g := int(gegevens["gebleven"].get("hoofdstuk", 0))
-	return g if g > 0 else int(gegevens["hoofdstuk"])
+	return g if g > 0 and in_deur(g) else aan_de_beurt()
+
+## Het eerste hoofdstukje achter deze deur dat nog niet uit is; is alles uit, dan een meer dan het laatste. Achter de eerste deur is dat wat het altijd was.
+func aan_de_beurt() -> int:
+	if deur <= 1: return int(gegevens["hoofdstuk"])
+	var ver: int = DEUREN[deur - 1][0]
+	for n: Variant in gegevens["klaar"]: if in_deur(int(n)): ver = maxi(ver, int(n) + 1)
+	return ver
+func in_deur(nr: int, welke := deur) -> bool: return nr >= int(DEUREN[welke - 1][0]) and nr <= int(DEUREN[welke - 1][1])
+func deur_van(nr: int) -> int:
+	for d in DEUREN.size(): if in_deur(nr, d + 1): return d + 1
+	return 1
+## Het kind kiest een andere deur. Waar het achter de oude was blijft bewaard.
+func kies_deur(welke: int) -> void:
+	deur = clampi(welke, 1, DEUREN.size())
+	stel_in("deur", deur)
 
 ## Het hoofdstukje is uit: er is niets meer om naar terug te gaan, en het volgende raampje gaat open.
 func uit(nr: int) -> void:
 	kies(nr)
 	gegevens["gebleven"] = {}
 	if not nr in gegevens["klaar"]: gegevens["klaar"].append(nr)
-	gegevens["hoofdstuk"] = maxi(int(gegevens["hoofdstuk"]), nr + 1)
+	if in_deur(nr, 1): gegevens["hoofdstuk"] = maxi(int(gegevens["hoofdstuk"]), nr + 1)      # dit is de wijzer van de eerste deur; achter de andere telt wat er uit is (aan_de_beurt)
 	bewaar()
 
 # ------------------------------------------------------------------ letters

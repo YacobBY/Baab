@@ -14,8 +14,8 @@ var _t := 0.0
 func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt als het kind hier terugkomt
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	Geluid.sfeer("")
-	var dicht := Spelletje.ALLE.keys().filter(func(n: String) -> bool: return not Spelletje.open(n))
-	for naam: String in Spelletje.ALLE.keys().filter(func(n: String) -> bool: return not n in dicht.slice(DICHT)) + ["mijnletters"]:
+	var dicht := Spelletje.lijst().filter(func(n: String) -> bool: return not Spelletje.open(n))
+	for naam: String in Spelletje.lijst().filter(func(n: String) -> bool: return not n in dicht.slice(DICHT)) + (["mijnletters"] if Staat.deur == 1 else []):
 		var k := Kaart.new()
 		k.spel = naam
 		k.name = "spel_" + naam
@@ -149,7 +149,7 @@ func _draw() -> void:                                    # een kraam: de muur, d
 	var g := Vector2(b.get_size()) * 1.9
 	draw_texture_rect(b, Rect2((Vector2(veilig().get_center().x, veilig().position.y + 34.0) - g * 0.5).round(), g), false)
 
-func stand() -> Dictionary: return {"spelletjes": Spelletje.ALLE.keys().filter(Spelletje.open)}
+func stand() -> Dictionary: return {"spelletjes": Spelletje.lijst().filter(Spelletje.open)}
 
 class Kaart extends Button:
 	var spel := ""

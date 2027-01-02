@@ -175,16 +175,18 @@ def _stukken(w, S, na_klinker=False):
         if a[0] == b[0] == "m" and (a[1][-1] + b[1][0]).lower() in DUBBELKLANK: a[1] += S["streepje"]
     return stuk
 def _woord(w, S, na_klinker): return "".join(x for _, x, _ in _stukken(w, S, na_klinker))
-def hokjes(w):
+def hokjes(w, na_klinker=False):
     """De ondertitel van een los woord, in hokjes onder de letters: [(tekst, [nummers van de letters erboven, vanaf 0], dik), ...], van de eerste letter naar de laatste.
+    na_klinker: het woord staat in een zin achter een klinker (fie l-bajti): dan zegt de Alif van het lidwoord niets, en hangt hij bij het hokje van de Laam.
     Een hokje hoort bij een letter met zijn teken. Zegt de letter erna zelf niets (hij maakt de klank lang, of het is ة), dan staat het hokje onder allebei:
     baab = baa | b, ranaa = ra | naa, kitaab = ki | taa | b. Achter elkaar is het precies latijn(w). dik = teken dit hokje met dikke letters."""
-    d = ontleed(w); stuk = _stukken(w, SPELLING); uit = []
+    d = ontleed(w); stuk = _stukken(w, SPELLING, na_klinker); uit = []
     if not all(is_letter(c) for c, _ in d): raise ValueError(f"{w}: hokjes zijn er voor een los woord")
     for i in range(len(d)):
         tekst = "".join(x for _, x, n in stuk if n == i)
         if tekst or not uit: uit.append((tekst, [i]))
         else: uit[-1][1].append(i)
+    if len(uit) > 1 and not uit[0][0]: uit[1:2] = [(uit[1][0], uit[0][1] + uit[1][1])]; uit = uit[1:]      # de stille Alif vooraan
     return [(tekst, n, any(d[i][0] in DIK for i in n)) for tekst, n in uit]
 LEESTEKEN = {"؟":"?", "،":",", "؛":";", "«":"\"", "»":"\""}
 def latijn(w, S=None):

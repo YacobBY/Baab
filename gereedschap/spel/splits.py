@@ -41,6 +41,16 @@ VERHALEN = {      # wat alleen van een later verhaal is
         "bestanden": ("plekken/kade/dingen7.", "plekken/kade/kadenacht7.", "plekken/kade/schaduwdans.", "plekken/werkplaats/dingen7.", "plekken/werkplaats/werknacht7.", "plekken/werkplaats/havenraam."), "stemmen": ("_wachter", "toesbihoena_baba", "bichajr_baba"), "geluid": ["dik", "rots", "trapgat", "wachterskamer", "lampdeur", "lamp", "torenspel", "kadenacht7"], "namen": "",      # wachter@iets gaat vanzelf mee
         "scripts": ["kern/regie/lampje.gd", "kern/regie/druppels.gd", "kern/regie/trapgat.gd", "kern/regie/torenwerk.gd", "kern/regie/tweesnuiten.gd", "kern/regie/eigennaam.gd", "ui/tweesnuit.gd*", "ui/eigennaam.gd*", "ui/lampvlak.gd*", "ui/lampbeeld.gd*", "ui/lampzee.gd*", "ui/druppelvang.gd*", "ui/torenwerk*.gd*", "ui/druppelbeeld.gd*", "ui/gatvlak.gd*", "plekken/rots/*.gd*", "plekken/trapgat/*.gd*", "plekken/wachterskamer/*.gd*", "plekken/lampdeur/*.gd*", "plekken/lamp/*.gd*", "plekken/kade/kadenacht7.gd", "plekken/kade/schaduwdans.gd", "plekken/werkplaats/werknacht7.gd", "plekken/werkplaats/havenraam.gd"]},
 }
+# De tweede deur (docs/REEKS.md): verhaal 8 en verder spelen in de stad die er al is, met de dieren die er al zijn. Nieuw is alleen het kunstje, de zinnen en het Arabisch
+VERHALEN[8] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "8", "stemmen": (), "geluid": [], "namen": "", "scripts": ["kern/regie/kopstaart.gd"]}
+for _v in (9, 10): VERHALEN[_v] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": []}      # de rest van de tweede deur: nog niet gebouwd
+VERHALEN[11] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": ["kern/regie/waar.gd"]}      # de derde deur; ui/waarbeeld.gd en ui/hangbeeld.gd zitten in het eerste pakket: de vierde deur gebruikt ze ook
+for _v in (12, 13): VERHALEN[_v] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": []}      # de rest van de derde deur: nog niet gebouwd
+VERHALEN[14] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": ["kern/regie/doe.gd", "ui/doebeeld.gd"]}      # de vierde deur
+for _v in (15, 16): VERHALEN[_v] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": []}      # de rest van de vierde deur: nog niet gebouwd
+VERHALEN[17] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": ["kern/regie/wortel.gd"]}      # de vijfde deur
+for _v in (18, 19): VERHALEN[_v] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": []}      # de rest van de vijfde deur: nog niet gebouwd
+VERHALEN[20] = {"plekken": set(), "dieren": set(), "vellen": (), "tweede": "~", "stemmen": (), "geluid": [], "namen": "", "scripts": ["kern/regie/zinlezen.gd", "kern/regie/tekst.gd", "ui/blad.gd"]}      # de zesde deur
 PER_VERHAAL = 5                                                   # zoveel hoofdstukjes heeft een verhaal (kern/staat.gd)
 PAKKETTEN = ["straks.pck"] + [f"verhaal{v}.pck" for v in VERHALEN]
 PAS_LATER = ["kern/regie/bordwerk.gd", "kern/regie/meekijkers.gd", "ui/toeter.gd", "ui/eigenbord.gd", "ui/tekenbord.gd", "plekken/dak/*.gd", "spelletjes/*.gd", "schermen/spel/*.gd", "schermen/spelletjes/*.gd", "schermen/mijnletters/*.gd", "ui/spelbeeld.gd"]      # deze scripts zitten in index.pck, maar er loopt er geen in hoofdstukje 1
@@ -107,14 +117,14 @@ def wat_later_komt(spel):
         van_script |= {gd[p]: v for p in mijn} | {p.relative_to(spel).as_posix(): v for p in hier if p.suffix == ".gdshader"}; laat |= mijn
     # de letters en woorden van elk verhaal, en wat die zeggen
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "woorden")); import spel as tabel
-    ws = {v: {tabel.id_van_woord(w) for r in tabel.TABEL if r[0][0] == str(v) for w in r[3].split()} | {tabel.id_van(tabel.latijn(r[1])) for r in tabel.SAMEN if r[0][0] == str(v)} for v in (1, *VERHALEN)}
-    zelf = {f"woord_{tabel.id_van_woord(w)}": int(r[0][0]) for r in tabel.TABEL for w in r[4].split() if w in tabel.ZEGT_ZELF} | {f"qamar_kriebel_{i}": 6 for i in (1, 2)}      # een bord dat het kind niet leest, maar dat zichzelf een keer zegt
-    letters = {v: {tabel.wie(c) for r in tabel.TABEL if r[0][0] == str(v) for c in r[1].split()} for v in VERHALEN}
+    ws = {v: {tabel.id_van_woord(w) for r in tabel.TABEL if r[0].split(".")[0] == str(v) for w in r[3].split()} | {tabel.id_van(tabel.latijn(tabel.gezegd(r[1]))) for r in tabel.SAMEN if r[0].split(".")[0] == str(v)} for v in (1, *VERHALEN)}
+    zelf = {f"woord_{tabel.id_van_woord(w)}": int(r[0].split(".")[0]) for r in tabel.TABEL for w in r[4].split() if w in tabel.ZEGT_ZELF} | {f"qamar_kriebel_{i}": 6 for i in (1, 2)}      # een bord dat het kind niet leest, maar dat zichzelf een keer zegt
+    letters = {v: {tabel.wie(c) for r in tabel.TABEL if r[0].split(".")[0] == str(v) for c in r[1].split()} for v in VERHALEN}
     namen = {tabel.wie(c): v for v in reversed(VERHALEN) for c in VERHALEN[v]["namen"]}      # letters die eerder al even langskomen: dan is alleen hun naam eerder nodig
     al = {tabel.wie(c) for q in VERHALEN.values() for c in q.get("al", "")}
     een = van_woorden(ws[1]) | {f"stuk_{l}{a}" for l in "bnr" for a in ("a", "aa")}      # de toeter van hoofdstukje 4
     hokje = {l: woord["hokje"] for l, woord in kaart("kern/woorden.json")["letters"].items()}
-    achter = {tabel.wie(c): a for v in VERHALEN for r in tabel.TABEL if r[0][0] == str(v) for c in r[1].split() if (a := tabel.ACHTER.get(c, "_dik" if c in tabel.DIK else ""))}      # stuk_ha_dik, stuk_a_ajn
+    achter = {tabel.wie(c): a for v in VERHALEN for r in tabel.TABEL if r[0].split(".")[0] == str(v) for c in r[1].split() if (a := tabel.ACHTER.get(c, "_dik" if c in tabel.DIK else ""))}      # stuk_ha_dik, stuk_a_ajn
     apart = {v: {f"stuk_{hokje[l].strip(chr(39))}{k}{achter[l]}" for l in letters[v] if l in achter for k in ("a", "aa", "i", "ie", "oe", "oeoe", "an")} for v in VERHALEN}
     toetert = {v: "|".join([*("bnr" if v == 2 else ""), *(hokje[l] for l in letters[v] if hokje[l] and l not in achter)]) for v in VERHALEN}      # de toeter van elk verhaal: elke letter die het kind er leert, met alle drie de tekens. Sinds verhaal 3 ook Alif vooraan: a, i, oe
     def arabisch(n):
@@ -179,15 +189,21 @@ def splits(uit, spel):
         d = json.loads(alles[z][0]); d["zinnen"] = {k: q for k, q in d["zinnen"].items() if pakket_van(int(q.get("vanaf", 1))) <= len(nummers)}
         alles[z] = (json.dumps(d, ensure_ascii=False, indent=0).encode(), alles[z][1])
     if not nummers[0]: return print("niets voor straks: alles zit in index.pck")
-    if not all(nummers): raise SystemExit(f"SPLITS FOUT: er is een verhaal overgeslagen: {nummers}")
-    delen = [{n: v for n, v in alles.items() if waar[n] == nr} for nr in range(len(nummers) + 1)]
+    if not all(nummers[:7]): raise SystemExit(f"SPLITS FOUT: er is een verhaal overgeslagen: {nummers}")
+    # Achter een latere deur (docs/REEKS.md) mag een verhaal nog ontbreken: verhaal 11 is er voor 9 en 10. Dan komt er van die twee geen pakket, en wat daar toch van was gaat mee met het eerste pakket erna.
+    # Het spel en de pagina tellen alleen de pakketten die er zijn, op volgorde (kern/straks.gd, web/straks.js).
+    er = [nr for nr in range(1, len(nummers) + 1) if nummers[nr - 1]]
+    naar = {nr: next(q for q in er if q >= nr) for nr in range(1, len(nummers) + 1)}
+    waar = {n: naar.get(w, w) for n, w in waar.items()}
+    delen = [{n: v for n, v in alles.items() if waar[n] == nr} for nr in [0, *er]]
+    namen_ = [PAKKETTEN[nr - 1] for nr in er]; nummers = [nummers[nr - 1] for nr in er]
     delen[0]["straks.json"] = (json.dumps({"pakketten": nummers}).encode(), 0)
-    for pad, deel in zip([eerst, *(uit / n for n in PAKKETTEN)], delen): schrijf(pad, kop, deel)
+    for pad, deel in zip([eerst, *(uit / n for n in namen_)], delen): schrijf(pad, kop, deel)
     samen = {}
-    for pad, _ in zip([eerst, *(uit / n for n in PAKKETTEN)], delen): samen |= lees(pad)[1]
+    for pad, _ in zip([eerst, *(uit / n for n in namen_)], delen): samen |= lees(pad)[1]
     if samen != {**alles, "straks.json": delen[0]["straks.json"]}: raise SystemExit("SPLITS FOUT: er raakte iets kwijt")
     maat = lambda pad: f"{pad.stat().st_size / 1e6:.2f} MB"
-    print(f"index.pck {maat(eerst)} in {len(delen[0])} bestanden" + "".join(f", {n} {maat(uit / n)} in {len(d)} (hoofdstukje {', '.join(map(str, h))})" for n, d, h in zip(PAKKETTEN, delen[1:], nummers)))
+    print(f"index.pck {maat(eerst)} in {len(delen[0])} bestanden" + "".join(f", {n} {maat(uit / n)} in {len(d)} (hoofdstukje {', '.join(map(str, h))})" for n, d, h in zip(namen_, delen[1:], nummers)))
     if weg: print(f"  nog niet erin, want het verhaal is er nog niet: {len(weg)} bestanden, {sum(len(v[0]) for v in weg.values()) / 1e6:.2f} MB: " + ", ".join(sorted({"/".join(kaal(n).split("/")[:2 if not kaal(n).startswith("beeld") else 3]) for n in weg})))
 
 if __name__ == "__main__":

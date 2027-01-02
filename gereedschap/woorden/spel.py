@@ -8,7 +8,8 @@ import json, re, sys, unicodedata
 from itertools import product
 from pathlib import Path
 from puntjes import grof
-from arabisch import A, AN, DIK, DOLK, I, IN, NAAM, SJ, SPELLING, SU, TEKENS, U, UN, hokjes, lamalif, latijn, letters, mist, ontleed, vormen
+from arabisch import A, AN, DIK, DOLK, I, IN, NAAM, SJ, SPELLING, SU, TEKENS, U, UN, ZON, _lidwoord, hokjes, lamalif, latijn, letters, mist, ontleed, vormen
+import vormen as vormenbank
 HIER = Path(__file__).resolve().parent
 UIT = HIER / "../../spel/kern/woorden.json"
 
@@ -52,6 +53,31 @@ TABEL = [
     ("7.3", "ظ ى", [], "نَظَّارَة عَلَى حَلْوَى ظِلّ", ""),                                                          # de brillendoos, de plank, de snoepdoos; bij een tik het rolgordijn
     ("7.4", "ض إ", [], "خَطّ إِلَى نُقْطَة", ""),                                                                   # de gele streep, de pijl, het bordje van Stip
     ("7.5", "", [], "ضَوْء ضَيْف أَرْض تُصْبِحُونَ مِصْبَاح", ""),                                                    # de deur van de lamp (dof sinds 3.4), de zomerkamer, de onderste tree, het eerste plankje; bij een tik de wand van Baba (dof sinds 1.3)
+    # De tweede deur (docs/REEKS.md): verhaal 8 tot en met 10. Een woord met iets ervoor of erachter komt uit vormen.tsv
+    ("8.1", "", ["oen"], "بَابٌ كِتَابٌ بَيْتٌ", ""),                                                              # de kisten op de kade: een deur, een boek, een huis
+    ("8.2", "", [], "اَلْبَابُ اَلْكِتَابُ اَلْبَيْتُ قَمَرٌ اَلْقَمَرُ", ""),                                            # de deur van Baba, het grote boek, het huis; een maan, en de maan
+    ("8.3", "", [], "شَمْسٌ اَلشَّمْسُ نُورٌ اَلنُّورُ لَيْلٌ اَللَّيْلُ", ""),                                          # de zonletters: de Laam smelt
+    ("8.4", "", [], "وَالْقَمَرُ يَوْمٌ اَلْيَوْمُ", ""),                                                            # en de maan; een dag, en vandaag
+    # De derde deur: verhaal 11. Kleine woorden, en wat erachter staat krijgt een i
+    ("11.1", "", [], "أَيْنَ الْبَيْتِ الصُّنْدُوقِ", ""),                                                          # waar is Rana? In het huis, in de kist
+    ("11.2", "", [], "تَحْتَ السَّرِيرِ", ""),                                                                    # op het bed, onder het bed
+    ("11.3", "", [], "خَلْفَ أَمَامَ الْبَابِ", ""),                                                               # achter de deur, voor de deur
+    ("11.4", "", [], "فَوْقَ هُنَاكَ", ""),
+    ("14.1", "", [], "فَتَحَ الْبَابَ", ""),                                                                       # hij deed open; de deur, met een a aan het eind
+    ("14.2", "", [], "فَتَحَتْ الصُّنْدُوقَ", ""),                                                                  # zij deed open; de kist
+    ("14.3", "", [], "دَخَلَ دَخَلَتْ خَرَجَ خَرَجَتْ الْبَيْتَ", ""),                                                # naar binnen en naar buiten
+    ("14.4", "", [], "أَخَذَ أَخَذَتْ أَكَلَ أَكَلَتْ الْخُبْزَ", ""),                                                # pakken en eten
+    ("20.1", "", [], "", ""),                                                                                     # de eerste zin van drie woorden: wie deed de deur open?
+    ("20.2", "", [], "ثُمَّ", ""),                                                                                 # en toen
+    ("20.3", "", [], "نَبِيلٌ", ""),                                                                               # een naam midden in een zin heeft zijn uitgang; aan het eind stop je zonder
+    ("20.4", "", [], "السَّمَكَ", ""),                                                                              # de vis, met een a: aan het eind van een zin stop je zonder (s-samak)
+    ("20.5", "", [], "", ""),
+    ("17.1", "", [], "كَتَبَ كَاتِب", ""),                                                                         # de familie van schrijven: hij schreef, wie schrijft
+    ("17.2", "", [], "مَكْتُوب", ""),                                                                              # wat geschreven is
+    ("17.3", "", [], "مَكْتَب", ""),                                                                               # waar je schrijft
+    ("17.4", "", [], "لَعِبَ لَاعِب مَلْعَب", ""),                                                                   # de familie van spelen
+    ("17.5", "", [], "مَفْتُوح دَاخِل مَدْخَل خَارِج مَخْرَج سَكَنَ سَاكِن مَسْكَن مَطْبُوخ مَطْبَخ صَنَعَ صَانِع مَصْنُوع مَصْنَع رَسَمَ مَرْسُوم مَرْسَم عَلِمَ عَالِم مَعْلُوم", ""),      # open; en de families van de spelletjes                                                                       # boven het huis; daar
+    ("8.5", "", [], "كَبِيرٌ صَغِيرٌ اَلنَّارُ اَلدَّارُ اَلسَّمَاءُ اَلنَّجْمُ اَلطَّرِيقُ اَلرَّجُلُ اَلْمَاءُ اَلْجَبَلُ اَلْبَحْرُ اَلْقَلْبُ اَلْوَلَدُ", ""),                                                                       # groot en klein: de eerste zin
 ]
 # Twee woorden op een bord: waar het kind het voor het eerst leest, wat er staat (elk woord ervan staat ook los in de tabel), wat dat is, en het plaatje van licht erboven.
 SAMEN = [
@@ -65,6 +91,51 @@ SAMEN = [
     ("5.3", "هٰذَا ذَهَب", "dit is goud", "goudenbal"),                                                                # het kaartje, als het woord van de winkel erachter springt
     ("6.1", "نَحْنُ هُنَا", "wij zijn hier", "dieren"),                                                           # het zeil
     ("7.5", "عَلَى خَيْر", "welterusten: het eind ervan", "havenmaan"),                                          # de twee onderste plankjes boven de haven
+    ("8.4", "هٰذَا بَابٌ", "dit is een deur", "deur"),
+    ("8.4", "هٰذَا كِتَابٌ", "dit is een boek", "boek"),
+    ("8.4", "اَلشَّمْسُ وَالْقَمَرُ", "de zon en de maan", "zonmaan"),
+    ("8.5", "اَلْبَابُ كَبِيرٌ", "de deur is groot", "deur"),
+    ("8.5", "اَلْبَابُ صَغِيرٌ", "de deur is klein", "deur"),
+    ("8.5", "اَلْبَيْتُ كَبِيرٌ", "het huis is groot", "huis"),
+    ("8.5", "اَلْبَيْتُ صَغِيرٌ", "het huis is klein", "huis"),
+    ("8.5", "اَلْكِتَابُ كَبِيرٌ", "het boek is groot", "boek"),
+    ("8.5", "اَلْكِتَابُ صَغِيرٌ", "het boek is klein", "boek"),
+    ("11.1", "أَيْنَ رَنَا", "waar is Rana?", "vraagteken"),
+    ("14.4", "فَتَحَ الْبَابَ", "hij deed de deur open", ""),
+    ("14.4", "فَتَحَ الصُّنْدُوقَ", "hij deed de kist open", ""),
+    ("14.4", "دَخَلَ الْبَيْتَ", "hij ging het huis in", ""),
+    ("14.4", "أَخَذَ الْخُبْزَ", "hij pakte het brood", ""),
+    ("14.4", "أَكَلَ الْخُبْزَ", "hij at het brood", ""),
+    ("14.4", "مَنْ فَتَحَ", "wie deed er open?", "vraagteken"),
+    ("20.1", "مَنْ فَتَحَ الْبَابَ؟", "wie deed de deur open?", ""),
+    ("20.2", "دَخَلَتْ رَنَا الْبَيْتَ.", "Rana ging het huis in.", ""),
+    ("20.2", "ثُمَّ خَرَجَتْ.", "En toen ging ze naar buiten.", ""),
+    ("20.3", "دَخَلَ نَبِيلٌ.", "Nabil ging naar binnen.", ""),
+    ("20.3", "ثُمَّ خَرَجَ.", "En toen ging hij naar buiten.", ""),
+    ("20.4", "أَخَذَ بَابَا السَّمَكَ.", "Baba pakte de vis.", ""),
+    ("20.4", "ثُمَّ أَكَلَ السَّمَكَ.", "En toen at hij de vis.", ""),
+    ("20.5", "فَتَحَ بَابَا الْبَابَ.", "Baba deed de deur open.", ""),
+    ("20.5", "فَتَحَتْ رَنَا الْبَابَ.", "Rana deed de deur open.", ""),
+    ("20.5", "دَخَلَ بَابَا الْبَيْتَ.", "Baba ging het huis in.", ""),
+    ("20.5", "أَخَذَتْ رَنَا السَّمَكَ.", "Rana pakte de vis.", ""),
+    ("20.5", "أَكَلَ بَابَا السَّمَكَ.", "Baba at de vis.", ""),
+    ("20.5", "أَكَلَتْ رَنَا السَّمَكَ.", "Rana at de vis.", ""),
+    ("20.5", "خَرَجَ نَبِيلٌ.", "Nabil ging naar buiten.", ""),
+    ("11.4", "فِي الْبَيْتِ", "in het huis", ""),
+    ("11.4", "عَلَى الْبَيْتِ", "op het huis", ""),
+    ("11.4", "خَلْفَ الْبَيْتِ", "achter het huis", ""),
+    ("11.4", "أَمَامَ الْبَيْتِ", "voor het huis", ""),
+    ("11.4", "فَوْقَ الْبَيْتِ", "boven het huis", ""),
+    ("11.4", "فِي الصُّنْدُوقِ", "in de kist", ""),
+    ("11.4", "عَلَى الصُّنْدُوقِ", "op de kist", ""),
+    ("11.4", "خَلْفَ الصُّنْدُوقِ", "achter de kist", ""),
+    ("11.4", "أَمَامَ الصُّنْدُوقِ", "voor de kist", ""),
+    ("11.4", "عَلَى السَّرِيرِ", "op het bed", ""),
+    ("11.4", "تَحْتَ السَّرِيرِ", "onder het bed", ""),
+    ("11.4", "خَلْفَ السَّرِيرِ", "achter het bed", ""),
+    ("11.4", "أَمَامَ السَّرِيرِ", "voor het bed", ""),
+    ("11.4", "خَلْفَ الْبَابِ", "achter de deur", ""),
+    ("11.4", "أَمَامَ الْبَابِ", "voor de deur", ""),
 ]
 # De naam van een dier dat een letter is, op een bordje van licht naast dat dier (r.naambordje): vanaf welk hoofdstukje, en hoe hij heet. Het verhaal wacht er nooit op.
 NAMEN = [
@@ -88,7 +159,7 @@ PLAATJE = {"نَار": "vlam", "رَنَا": "rana", "بَابَا": "baba", "ت
            "شَمْس": "grotezon", "بُوم": "uil", "نَوْم": "kussen", "كَثِير": "bolletjes", "كَبِير": "grootijs", "دُكَّان": "kraampje", "هُنَا": "hand", "هِرّ": "kater", "نَهْر": "golfje",
            "خُبْز": "rondbrood", "خَيْر": "lachgezicht", "ذَهَبَ": "voetstappen", "ذَهَب": "goudenbal", "هٰذَا": "", "مَاذَا": "vraaguitroep", "لَذِيذ": "mond", "فِي": "doosin", "خَيْرَة": "gansmuts", "هَدِيَّة": "pakje",
            "بَحْر": "golf", "نَخْل": "palmboom", "نَحْل": "bij", "نَحْنُ": "dieren", "شُكْرًا": "buiging", "قَارِب": "bootje", "حَبْل": "touwrol", "فَتَحَ": "kistopen", "مَعَ": "potenvast", "غَيْم": "wolk", "غَنَم": "schaap",
-           "سَمَاء": "meeuwlucht", "مَاء": "druppel", "جَاءَ": "bootjekade", "مَرْحَبًا": "opendeur",
+           "سَمَاء": "meeuwlucht", "مَاء": "druppel", "جَاءَ": "bootjekade", "مَرْحَبًا": "opendeur", "قَمَر": "maan", "ثُمَّ": "", "نَبِيلٌ": "nabil", "كَتَبَ": "inktpot", "كَاتِب": "leeuw", "مَكْتُوب": "post", "مَكْتَب": "", "لَعِبَ": "", "لَاعِب": "rana", "مَلْعَب": "", "مَفْتُوح": "opendeur", "دَخَلَ": "", "دَخَلَتْ": "", "خَرَجَ": "", "خَرَجَتْ": "", "أَخَذَ": "", "أَخَذَتْ": "", "أَكَلَ": "", "أَكَلَتْ": "", "فَتَحَتْ": "",
            "بُرْج": "toren", "صَيْف": "zomerzon", "مَطَر": "regenwolk", "قِطّ": "kat", "نَظَّارَة": "bril", "عَلَى": "opdeplank", "حَلْوَى": "snoepje", "خَطّ": "lijn", "إِلَى": "pijlomhoog", "نُقْطَة": "goudenpuntje", "أَرْض": "handgrond",
            "طَبْل": "", "ظِلّ": "", "ضَيْف": "", "مِصْبَاح": "", "ضَوْء": "", "تُصْبِحُونَ": ""}      # "" = daar komt niets boven: het ding staat er zelf, of het bord zelf gaat schijnen
 # =================================================
@@ -104,7 +175,7 @@ PUNTJES = {c: (n, waar) for waar, n, cs in (("onder", 1, "بج"), ("onder", 2, "
 HEET = {A: "a", I: "i", U: "oe", AN: "an", IN: "in", UN: "oen", SU: "stil", SJ: "dubbel", DOLK: "klein alifje"}
 LANG = {"a": "aa", "i": "ie", "oe": "lange oe"}
 HEEFT_NAAM = {SLAAPT: "taa marboeta", VOGEL: NAAM["ا"], VOGEL_ONDER: NAAM["ا"], KAAL: NAAM["ي"], HIKJE: "'"}     # zo heet een teken dat geen van de 28 is
-KLINKER = {A: "streepje", U: "krul", I: "istreepje", SU: "rondje", DOLK: "alifje", AN: "anstreepjes"}      # zo heten de tekens die het kind schrijft (docs/BOUW.md); en het vogeltje, van VOGEL, en het dubbel-teken (SJ)
+KLINKER = {A: "streepje", U: "krul", I: "istreepje", SU: "rondje", DOLK: "alifje", AN: "anstreepjes", UN: "oenkrullen", IN: "instreepjes"}      # zo heten de tekens die het kind schrijft (docs/BOUW.md); en het vogeltje, van VOGEL, en het dubbel-teken (SJ)
 MAAKT_LANG = {"ا": ("klank_alif", "aa"), "ى": ("klank_alif", "aa"), "ي": ("stuk_ie", "ie"), "و": ("stuk_oeoe", "oe")}      # wat hij dan zelf zegt: de opname, en hoe je het leest
 
 def wie(c):
@@ -136,26 +207,61 @@ def _teken(c, t):
     """welk teken het kind bij deze letter schrijft. Staat er een dubbel-teken, dan springt het streepje, de krul of het i-streepje mee: dat heet dan `erbij`"""
     k = next((KLINKER[x] for x in KLINKER if x in t), "")
     return {"klinker": "vogeltje"} if c == VOGEL else {"klinker": "dubbel"} | ({"erbij": k} if k else {}) if SJ in t else {"klinker": k}
-def bord(w, nl, leesbaar):
-    """alles wat het spel van een woord moet weten"""
+def bord(w, nl, leesbaar, na=False):
+    """alles wat het spel van een woord moet weten. na: het staat in een zin achter een klinker (fie l-bajti): dan is de Alif van het lidwoord stil"""
     w = unicodedata.normalize("NFC", w); d = ontleed(w); vs = vormen(w); la = lamalif(w); groep = []
     for c in w:
         if c in TEKENS: groep[-1] += c
         else: groep.append(c)
     groep = [g + "ـ" * (v in ("begin", "midden") and i not in la) for i, (g, (_, v)) in enumerate(zip(groep, vs))]      # de لا blijft een teken
-    ls = []
+    ls = []; lid = _lidwoord(d) if leesbaar else None; hk = hokjes(w, na) if leesbaar else []
+    smelt = lid is not None and lid[0] != lid[1] and SU not in d[lid[1]][1] and d[lid[1] + 1][0] in ZON and SJ in d[lid[1] + 1][1]      # het lidwoord voor een zonletter: je ziet de Laam, je hoort hem niet
     for i, (g, (c, v)) in enumerate(zip(groep, vs)):
         van = sum(map(len, groep[:i])); ls.append({"wie": "alif" if c in (VOGEL, VOGEL_ONDER) else wie(c), "vorm": v, "van": van, "tot": van + len(g) - 1})
         if leesbaar:                                         # wat hij hier zelf zegt, met zijn teken: de opname, en hoe je het leest. En welk teken het kind erbij schrijft
             lees = "'" * (c == HIKJE) + latijn(g)
-            zegt, lees = MAAKT_LANG[c] if _lang(d, i) else (f"naam_{wie(c)}", "") if c == SLAAPT or _stil(d, i) else (klank(c, d[i][1], lees), lees)
+            if lid and i == lid[0] and (i > 0 or na) and lid[0] != lid[1]: zegt, lees = "naam_alif", ""        # وَالْقَمَرُ, فِي الْبَيْتِ: na een letter of een klinker ervoor is de Alif van het lidwoord stil
+            elif lid and i == lid[0] == 0 and not d[i][1] and lid[0] != lid[1]: zegt, lees = "stuk_a", "a"            # الْبَيْتِ los gezegd: dan klinkt hij, ook zonder streepje
+            elif smelt and i == lid[1]: zegt, lees = "naam_laam", ""
+            elif smelt and i == lid[1] + 1: lees = next(t for t, n, _ in hk if n[0] == i); zegt = klank(c, d[i][1] - {SJ}, lees)      # de helft van zijn dubbele klank staat al in het hokje van de Laam
+            else: zegt, lees = MAAKT_LANG[c] if _lang(d, i) else (f"naam_{wie(c)}", "") if c == SLAAPT or _stil(d, i) else (klank(c, d[i][1], lees), lees)
             ls[-1] |= {"zegt": zegt, "tekst": lees} | _teken(c, d[i][1])
     return ({"id": id_van_woord(w)} if id_van_woord(w) != latijn(w) else {}) | {"ar": w, "teken": "".join(groep), "latijn": latijn(w), "nl": nl, "leesbaar": leesbaar, "letters": ls,
-            "hokjes": [{"tekst": t, "letters": n, "klank": klank(*d[n[0]], t[:-1] if _kort(d, n[0], n) else t, any(d[i][0] == "و" and _lang(d, i) for i in n)), "dik": dik} for t, n, dik in hokjes(w)] if leesbaar else []} | ({"plaatje": q} if (q := PLAATJE.get(w, nl) if leesbaar else ZEGT_ZELF.get(w)) else {})
+            "hokjes": [{"tekst": t, "letters": n, "klank": f"klank_{wie(d[lid[1] + 1][0])}" if smelt and lid[1] in n[:2] and n[0] in lid else "klank_laam" if lid and n[0] == lid[0] != lid[1] and len(n) > 1 and n[1] == lid[1] else "stuk_a" if lid and n == [lid[0]] and lid[0] == 0 != lid[1] and not d[0][1] and t == "a" else klank(*d[n[0]], t.rstrip("-")[:-1] if _kort(d, n[0], n) else t.rstrip("-"), any(d[i][0] == "و" and _lang(d, i) for i in n)), "dik": dik} for t, n, dik in hk] if leesbaar else []} | ({"plaatje": q} if (q := _plaatje(w, nl) if leesbaar else ZEGT_ZELF.get(w)) else {}) | ({"grond": id_van_woord(VORM[w][0]), "regel": VORM[w][1]} if w in VORM else {})
+VORM = {v: (g, r) for v, g, r, _ in vormenbank.lees()}         # een woord met iets ervoor of erachter -> (grondwoord, regel); zie vormen.py
+def licht():
+    """de plaatjes van licht die er zijn (spel/beeld/licht*.json)"""
+    global _LICHT
+    if _LICHT is None: _LICHT = {n for f in (HIER.parents[1] / "spel" / "beeld").glob("licht*.json") for n in json.loads(f.read_text()).get("platen", json.loads(f.read_text()))}
+    return _LICHT
+_LICHT = None
+def _plaatje(w, nl):
+    """het plaatje van licht bij dit woord; een vorm (بَابٌ, اَلْبَابُ) heeft dat van zijn grondwoord, en het spel maakt er zelf "zomaar een" of "die ene" van"""
+    if w in PLAATJE or w not in VORM: return PLAATJE.get(w, nl)
+    g = VORM[w][0]; return PLAATJE.get(g, bank().get(g, ""))
+EINDE = ".؟"                                                # staat dit achter een bord met meer woorden, dan is het een zin (de zesde deur): aan het eind stop je
+def zonder_einde(w): return unicodedata.normalize("NFC", w).rstrip(EINDE).strip()
+def _stop(x):
+    """zo zeg je een woord aan het eind van een zin: zonder zijn laatste korte klinker of zijn uitgang. Geschreven staat die er wel"""
+    x = unicodedata.normalize("NFC", x)
+    while x and x[-1] in (A, I, U, UN, IN): x = x[:-1]
+    return x
+def gezegd(w):
+    """de zin zoals je hem zegt: met een punt of een vraagteken erachter stopt het laatste woord zonder uitgang"""
+    w = unicodedata.normalize("NFC", w); delen = zonder_einde(w).split()
+    return " ".join(delen[:-1] + [_stop(delen[-1])]) if w[-1] in EINDE else " ".join(delen)
 def naast(w, nl, plaatje):
-    """twee woorden op een bord: alles van allebei achter elkaar, met een spatie ertussen. `woorden` zegt welke letters en welke hokjes van welk woord zijn"""
-    uit = {"id": id_van(latijn(w)), "ar": unicodedata.normalize("NFC", w), "teken": "", "latijn": latijn(w), "nl": nl, "leesbaar": True, "letters": [], "hokjes": [], "plaatje": plaatje, "woorden": []}
-    for x in (bord(x, "", True) for x in w.split()):
+    """twee of drie woorden op een bord: alles achter elkaar, met een spatie ertussen. `woorden` zegt welke letters en welke hokjes van welk woord zijn.
+    Een zin (met . of ؟ erachter): het laatste woord staat er met zijn uitgang, maar je zegt hem niet. Zijn hokjes en wat zijn letters zeggen zijn die van het woord zonder"""
+    stop = unicodedata.normalize("NFC", w)[-1] in EINDE; zeg = gezegd(w); w = zonder_einde(w)
+    uit = {"id": id_van(latijn(zeg)), "ar": w, "teken": "", "latijn": latijn(zeg), "nl": nl, "leesbaar": True, "letters": [], "hokjes": [], "plaatje": plaatje, "woorden": []} | ({"stop": True} if stop else {})
+    delen = w.split(); klinkt = lambda x: bool(ontleed(x)[-1][1] & {A, I, U}) or _lang(ontleed(x), len(ontleed(x)) - 1)      # eindigt het woord ervoor op een klinker?
+    borden = [bord(x, "", True, k > 0 and klinkt(delen[k - 1])) for k, x in enumerate(delen)]
+    if stop:
+        kaal = bord(_stop(delen[-1]), "", True, len(delen) > 1 and klinkt(delen[-2]))
+        if len(kaal["letters"]) != len(borden[-1]["letters"]): raise ValueError(f"{w}: het laatste woord heeft zonder uitgang een ander aantal letters")
+        borden[-1] = borden[-1] | {"letters": [l | {"zegt": s["zegt"], "tekst": s["tekst"]} for l, s in zip(borden[-1]["letters"], kaal["letters"])], "hokjes": kaal["hokjes"]}
+    for x in borden:
         n, t, h = len(uit["letters"]), len(uit["teken"]) + bool(uit["teken"]), len(uit["hokjes"])
         uit["teken"] += " " * bool(uit["teken"]) + x["teken"]; uit["letters"] += [l | {"van": l["van"] + t, "tot": l["tot"] + t} for l in x["letters"]]
         uit["hokjes"] += [k | {"letters": [i + n for i in k["letters"]]} for k in x["hokjes"]]
@@ -164,7 +270,7 @@ def naast(w, nl, plaatje):
 def bank():
     """woord -> wat het betekent; een naam betekent zichzelf"""
     lees = lambda f: [r.split("\t") for r in (HIER / f).read_text().splitlines()[1:] if r.strip()]
-    return {unicodedata.normalize("NFC", r[0]): r[n] for f, n in (("woorden.tsv", 4), ("namen.tsv", 2)) for r in lees(f)} | {unicodedata.normalize("NFC", w): nl for w, (groet, nl) in UIT_EEN_GROET.items() if w in groet.split() and groet in (HIER / "GROETEN.md").read_text()}
+    return {unicodedata.normalize("NFC", r[0]): r[n] for f, n in (("woorden.tsv", 4), ("namen.tsv", 2)) for r in lees(f)} | {v: nl for v, _, _, nl in vormenbank.lees()} | {unicodedata.normalize("NFC", w): nl for w, (groet, nl) in UIT_EEN_GROET.items() if w in groet.split() and groet in (HIER / "GROETEN.md").read_text()}
 EN = "و" + A                                                # en: die schrijf je altijd vast aan het woord erna, dus zo staat hij ook op een bord
 def betekent(w, b):
     """wat er op dit bord staat, in het Nederlands; None = het staat niet in de bank. وَيَارَا is "en Yara": daarvoor moeten وَ en يَارَا er allebei in staan"""
@@ -177,6 +283,7 @@ def groeten(tekst=None):
         fout += [f"groet {w} ({l}): letter {n} ({c}): {x}" for n, c, x in mist(w)] + [f"groet {w}: zo zeg je hem niet: {zeg}, maar {l}"] * (zeg != l) + [f"groet {w} ({l}): hier staat geen bron bij"] * (not bron)
         uit[id_van(l)] = {"ar": w, "latijn": l, "nl": nl}
     return uit, fout
+def _nr(waar): return tuple(map(int, waar.split(".")))          # "10.2" komt na "8.5"
 def id_van(l): return re.sub("[^a-z]+", "_", l).strip("_")      # "man hoewa?" heet man_hoewa
 def id_van_woord(w):
     """hoe een woord in het spel heet, en zijn opname (woord_<id>): zoals je het zegt, en waar een haakje staat een streepje of niets (ma_a, ajn, samaa)"""
@@ -196,15 +303,22 @@ def maak(tabel=TABEL, later=LATER, namen=NAMEN):
                 mis += [f"de letter {wie(c)} ({c}) is dan nog niet aan de beurt geweest" for c in dict.fromkeys(letters(w)) if c not in ken and (c in NAAM or c in ANDERS)]
                 mis += [f"het klinkerteken '{t}' is dan nog niet aan de beurt geweest" for t in sorted(tekens(w) - kent)]
             if mis: fout += [f"{waar} {w} ({latijn(w)}): {m}" for m in mis]; continue
+            nieuw_hier = id_van_woord(w) not in uit["woorden"]
             uit["woorden"][id_van_woord(w)] = x = bord(w, betekent(w, b), leesbaar)
+            if nieuw_hier and _nr(waar)[0] >= 8:
+                x["verhaal"] = _nr(waar)[0]      # een woord van een latere deur (docs/REEKS.md): dat hangt nergens in de stad, en mag op een bord kleiner staan
+                if x.get("plaatje") and x["plaatje"] not in licht(): del x["plaatje"]      # daar heeft niet elk woord een plaatje van licht: dan hangt er geen
             if w in naam: del x["plaatje"]; x["naam"] = True      # het dier staat er zelf naast
             for h in x["hokjes"]:                            # haa met een ه en haa met een ح zijn twee opnames
                 van = x["letters"][h["letters"][0]]["wie"]
+                if x["letters"][h["letters"][0]]["zegt"] == "naam_laam" and h["klank"].startswith("klank_"): continue      # de Laam van het lidwoord doet de zonletter na: die opname is van die letter
                 if opname.setdefault(h["klank"], van) != van: fout.append(f"{waar} {w} ({latijn(w)}): de opname {h['klank']} is al van {opname[h['klank']]}, en dit is {van}")
     for waar, w, nl, plaatje in [s for s in SAMEN if s[0] in {r[0] for r in tabel}]:      # elk van de twee moet dan zelf al gelezen kunnen worden: dat rekende de tabel na
-        al = {unicodedata.normalize("NFC", x) for r in tabel if r[0] <= waar for x in r[3].split()}; los = [x for x in unicodedata.normalize("NFC", w).split() if x not in al]
+        al = {unicodedata.normalize("NFC", x) for r in tabel if _nr(r[0]) <= _nr(waar) for x in r[3].split()}; los = [x for x in zonder_einde(w).split() if x not in al]
         if los: fout += [f"{waar} {w} ({latijn(w)}): {x} staat dan nog niet zelf in de tabel" for x in los]
-        else: uit["woorden"][id_van(latijn(w))] = naast(w, nl, plaatje)
+        else:
+            x = uit["woorden"][id_van(latijn(gezegd(w)))] = naast(w, nl, plaatje) | ({"verhaal": _nr(waar)[0]} if _nr(waar)[0] >= 8 else {})
+            if "verhaal" in x and x["plaatje"] not in licht(): del x["plaatje"]      # achter een latere deur hangt er niet boven elk bord een plaatje
     for c in [c for r in tabel for c in r[1].split()] + later.split():
         n, waar = PUNTJES.get(c, (0, "")); uit["letters"][wie(c)] = {"ar": c, "naam": (NAAM | HEEFT_NAAM).get(c, wie(c)).strip("*"), "hokje": SPELLING["hamza"] if c == HIKJE else "aa" if c == KAAL else "" if c in ANDERS else SPELLING.get(c, "aa"), "puntjes": n, "waar": waar}
     uit["paren"] = paren(tabel); uit["deeg"] = deeg()

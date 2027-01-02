@@ -8,7 +8,7 @@ extends Scherm
 
 const HOOG := 600.0                    ## kunstpixels
 const HOOFDSTUKKEN := Staat.PER_VERHAAL
-const WOORD := {1: "baab", 2: "toet", 3: "kitaab", 4: "sjams", 5: "choebz", 6: "bahr", 7: "boerdj"}      ## wat er op de deur staat, per verhaal
+const WOORD := {1: "baab", 2: "toet", 3: "kitaab", 4: "sjams", 5: "choebz", 6: "bahr", 7: "boerdj", 8: "al_baaboe", 11: "chalfa_l_baabi", 14: "fataha_l_baaba", 17: "kaatib", 20: "man_fataha_l_baab"}      ## wat er op de deur staat, per verhaal
 const BORDJE := Rect2(5, 257, 56, 46)  ## hier hangt het kleine bordje, in kunstpixels: onder de lamp
 const ANTWOORD_S := 8.0
 const STEM_VAN := "Arabische stem: elevenlabs.io\nBuilt with Fish Audio"      ## de tweede regel precies zo, in het Engels: dat vraagt de licentie van de stem van verhaal 4
@@ -72,7 +72,7 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 	_ander.hide()
 	for n: Node in [_bord, _jij, _stip, _muisdeur, _deur, _ander, _mic]: add_child(n)
 	if _open_verhalen().size() > 1: _hang_bordje()
-	if not Staat.gegevens["klaar"].is_empty(): _zet_raampjes()
+	if Staat.gegevens["klaar"].any(func(nr: Variant) -> bool: return Staat.in_deur(int(nr))): _zet_raampjes()
 	var groot := Paneel.Knopje.maak("groot", "groot")
 	groot.pressed.connect(func() -> void:
 		if _bezig: return
@@ -93,6 +93,14 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 			Hoofd.nu.ga("spelletjes"))
 		add_child(brood)
 		Hoofd.nu.lees_vast(["res://ui/spelbeeld.gd", "res://schermen/spelletjes/spelletjes.tscn", "res://schermen/spel/spel.tscn"], 0.8)
+	if Straat.meer_dan_een():                                # de straat met de andere deuren (schermen/straat)
+		var deuren := Deurtjes.new()
+		deuren.pressed.connect(func() -> void:
+			if _bezig: return
+			Geluid.speel("tik")
+			Staat.vlag("zag_deuren")
+			Hoofd.nu.ga("straat"))
+		add_child(deuren)
 	for na: float in [0.3, 1.0, 2.5]: get_tree().create_timer(na).timeout.connect(func() -> void: if is_inside_tree(): _leg())      # de pagina zet haar knop pas neer als ze weet dat dit het beginscherm is
 	_stem.name = "stem_van"
 	_stem.text = STEM_VAN
@@ -111,6 +119,7 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 	_leg()
 	if g.has("zin"): _zeg([g["zin"]])
 	elif Spelletje.iets_open() and Staat.nu > 0 and not Staat.heeft("zag_broodje"): _wijs_het_broodje()
+	elif Straat.meer_dan_een() and Staat.nu > 0 and not Staat.heeft("zag_deuren") and Staat.gegevens["klaar"].size() >= Staat.PER_VERHAAL: _wijs_de_deuren()
 
 ## De eerste keer dat het broodje er ligt, en het kind net gespeeld heeft (dan mag er geluid zijn): Stip zegt dat je erop kunt tikken, en het broodje springt.
 func _wijs_het_broodje() -> void:
@@ -119,6 +128,14 @@ func _wijs_het_broodje() -> void:
 	Staat.vlag("zag_broodje")
 	(get_node("spelletjes") as Broodje).springt = 6.0
 	_zeg(["kijk_een_broodje"])
+
+## De eerste keer dat er meer deuren zijn, en het kind al een verhaal uit heeft: Stip zegt het, en de deurtjes springen.
+func _wijs_de_deuren() -> void:
+	await _even(1.0)
+	if _bezig: return
+	Staat.vlag("zag_deuren")
+	(get_node("deuren") as Deurtjes).springt = 6.0
+	_zeg(["kijk_nog_meer_deuren"])
 
 ## Een vlak uit titel.json, op het scherm.
 func _vlak(naam: String, nr := -1) -> Rect2:
@@ -166,6 +183,8 @@ func _leg() -> void:
 	if pr != null: pr.position = Vector2(veilig().end.x - 8.0 - Spelerplaatje.MAAT - (NAAST_VOL if _vol_knop() else 0.0), veilig().position.y + 8.0)
 	var brood := get_node_or_null("spelletjes") as Control   # linksboven, tegenover het profiel
 	if brood != null: brood.position = veilig().position + Vector2(8, 14)
+	var deuren := get_node_or_null("deuren") as Control        # onder het broodje
+	if deuren != null: deuren.position = veilig().position + Vector2(8, 14 + (66 if brood != null else 0))
 	var h: Control = get_node_or_null("groot")
 	if h != null: h.position = Vector2(veilig().position.x + 10.0, veilig().end.y - 58.0)
 	_stem.size = Vector2(190.0, 49.0)                                        # onderaan in het midden: tussen jou en Stip door, en naast het knopje voor grote mensen
@@ -185,8 +204,10 @@ func _process(delta: float) -> void:
 	_beeld.emit()
 	queue_redraw()
 
+## Achter een andere deur is alles een tint anders: zo zie je dat je ergens anders bent. Het woord op de deur zegt waar.
+const TINT := {2: Color(1.0, 0.9, 0.86), 3: Color(0.93, 0.89, 1.0), 4: Color(1.0, 0.96, 0.82), 5: Color(0.9, 1.0, 0.9), 6: Color(0.88, 0.92, 1.0)}
 func _draw() -> void:
-	_plaat("open" if _open else "dicht")
+	_plaat("open" if _open else "dicht", 1.0, TINT.get(Staat.deur, Color.WHITE))
 	if _open: return
 	if lamp_brandt(): _lamp_van_de_toren()
 	if _kier >= 0: _plaat("kier#%d" % _kier)
@@ -212,9 +233,9 @@ func _lamp_van_de_toren() -> void:
 	for g: float in [9.0, 6.0]: vak.call(LAMP.x - g, LAMP.y - g * 0.7, g * 2.0, g * 1.4, Color(1.0, 0.94, 0.6, 0.22 + 0.2 * absf(sin(_t * 0.7))))
 	for g: float in [22.0, 13.0]: vak.call(LANTAARN.x - g, LANTAARN.y - g * 0.8, g * 2.0, g * 1.6, Color(1.0, 0.93, 0.6, 0.12 + 0.05 * sin(_t * 1.7)))
 
-func _plaat(naam: String, a := 1.0) -> void:
+func _plaat(naam: String, a := 1.0, tint := Color.WHITE) -> void:
 	var q := Platen.plaat("titel", naam)
-	draw_texture_rect(q.tex, Rect2(Vector2(_x, _y) + q.schuif * _f, q.maat() * _f), false, Color(1, 1, 1, a))
+	draw_texture_rect(q.tex, Rect2(Vector2(_x, _y) + q.schuif * _f, q.maat() * _f), false, Color(tint, a))
 
 # ------------------------------------------------------------------ de raampjes
 
@@ -234,7 +255,7 @@ class Raam extends Button:
 		flat = true
 		for w: String in ["normal", "hover", "pressed", "focus"]: add_theme_stylebox_override(w, StyleBoxEmpty.new())
 	## open = uitgespeeld · nu = dit is aan de beurt · dicht = komt nog
-	func hoe() -> String: return "open" if nr in Staat.gegevens["klaar"] else "nu" if nr == int(Staat.gegevens["hoofdstuk"]) and Hoofd.is_er(nr) else "dicht"
+	func hoe() -> String: return "open" if nr in Staat.gegevens["klaar"] else "nu" if nr == Staat.aan_de_beurt() and Hoofd.is_er(nr) else "dicht"
 	func _draw() -> void:
 		var f: float = get_parent()._f
 		var q := Platen.plaat("titel", "raam#" + hoe())
@@ -244,7 +265,8 @@ class Raam extends Button:
 
 ## De verhalen waar het kind in mag: het eerste, en elk volgend als dat ervoor uit is, en het er in deze uitgave ook is.
 static func _open_verhalen() -> Array:
-	return WOORD.keys().filter(func(v: int) -> bool: return v == 1 or int(Staat.gegevens["hoofdstuk"]) >= Hoofd.eerste_van(v) and Hoofd.is_er(Hoofd.eerste_van(v)))
+	var eerste := Staat.verhaal(int(Staat.DEUREN[Staat.deur - 1][0]))      # alleen de verhalen achter deze deur (docs/REEKS.md)
+	return WOORD.keys().filter(func(v: int) -> bool: return Staat.in_deur(Hoofd.eerste_van(v)) and (v == eerste or Staat.aan_de_beurt() >= Hoofd.eerste_van(v) and Hoofd.is_er(Hoofd.eerste_van(v))))
 func _ander_verhaal() -> int:
 	var l := _open_verhalen()
 	return l[(l.find(_verhaal) + 1) % l.size()]
@@ -312,6 +334,34 @@ func _op_raam(nr: int) -> void:
 	else: _zeg(["die_komt_later"])
 
 ## Een warm broodje met een Baa erin: een tik, en je kiest een spelletje. Af en toe hupt het even, dan ziet een kind dat je erop kunt tikken.
+## Twee kleine deuren naast elkaar: daar is de straat met de andere deuren.
+class Deurtjes extends Button:
+	var springt := 0.0
+	var _t := 0.0
+	func _init() -> void:
+		name = "deuren"
+		flat = true
+		focus_mode = Control.FOCUS_NONE
+		size = Vector2(72, 60)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		for w: String in ["normal", "hover", "pressed", "focus", "disabled"]: add_theme_stylebox_override(w, StyleBoxEmpty.new())
+	func _process(delta: float) -> void:
+		_t += delta
+		springt = maxf(0.0, springt - delta)
+		queue_redraw()
+	func _draw() -> void:
+		var hup := absf(sin(_t * 7.0)) * 8.0 * minf(1.0, springt) if springt > 0.0 and not Hoofd.rust else 0.0
+		draw_texture_rect(TekenLicht.gloed(), Rect2(size * 0.5 - Vector2(44, 38), Vector2(88, 76)), false, Color(1.0, 0.86, 0.5, 0.4))
+		for i in 2:
+			var v := Rect2(12.0 + i * 26.0, 10.0 - hup * (1.0 if i == 0 else 0.6), 22.0, 40.0)
+			var hout := Color(str(Straat.DEUR[Staat.deur % Straat.DEUR.size() if i == 1 else Staat.deur - 1]["kleur"]))
+			for laag: Array in [[2.0, Color("5a3a22")], [0.0, hout]]:
+				var r: float = laag[0]
+				draw_rect(Rect2(v.position.x + 4.0 - r, v.position.y - r, v.size.x - 8.0 + 2.0 * r, 4.0 + r), laag[1])
+				draw_rect(Rect2(v.position.x + 2.0 - r, v.position.y + 2.0 - r, v.size.x - 4.0 + 2.0 * r, 4.0 + r), laag[1])
+				draw_rect(Rect2(v.position.x - r, v.position.y + 5.0 - r, v.size.x + 2.0 * r, v.size.y - 5.0 + 2.0 * r), laag[1])
+			draw_rect(Rect2(v.position.x + 3.0, v.position.y + 22.0, 3, 3), Color("ffd35a"))
+
 class Broodje extends Button:
 	var springt := 0.0                 ## s: zo lang springt het achter elkaar, want Stip heeft het erover
 	var _t := 0.0

@@ -119,6 +119,7 @@ func _ready() -> void:
 	rust = rust or Brug.uit_adres("rust") == "1"
 	proef = proef or Brug.uit_adres("proef") == "1"
 	_met_gegevens = OS.is_debug_build() and Brug.uit_adres("bewaar") == "1"
+	if Brug.uit_adres("deur").is_valid_int() and Straat.is_er(int(Brug.uit_adres("deur"))): Staat.kies_deur(int(Brug.uit_adres("deur")))      # ?deur=2: meteen voor die deur (docs/REEKS.md)
 	await ga("titel")
 	var nr := achter_de_deur()
 	var eerst := eerst_klaar(nr)
@@ -141,15 +142,16 @@ static func is_er(nr: int) -> bool: return ligt_klaar(nr) or Straks.heeft(nr)
 ## In welk verhaal het kind is: dat staat op de deur van het beginscherm. Is dat verhaal er nog niet, dan het laatste dat er wel is.
 static func verhaal_nu() -> int:
 	var v := Staat.verhaal(Staat.waar_verder())
-	while v > 1 and not is_er(eerste_van(v)): v -= 1
-	return v
+	var eerste := Staat.verhaal(int(Staat.DEUREN[Staat.deur - 1][0]))      # alleen de verhalen achter de deur waar het kind nu voor staat (docs/REEKS.md)
+	while v > eerste and not (is_er(eerste_van(v)) and Staat.in_deur(eerste_van(v))): v -= 1
+	return maxi(v, eerste)
 static func eerste_van(v: int) -> int: return (v - 1) * Staat.PER_VERHAAL + 1
 
 ## Naar dit hoofdstukje gaat de deur op het beginscherm: waar het kind was. Is dat er nog niet, of is alles uit, dan weer het eerste. Met `v` de deur van dat verhaal: is het kind
 ## daar nu niet in, dan het eerste hoofdstukje dat nog niet uit is.
 static func achter_de_deur(v := verhaal_nu()) -> int:
 	var nr := Staat.waar_verder()
-	if is_er(nr) and Staat.verhaal(nr) == v: return nr
+	if is_er(nr) and Staat.verhaal(nr) == v and Staat.in_deur(nr): return nr
 	for n in Staat.PER_VERHAAL: if is_er(eerste_van(v) + n) and not eerste_van(v) + n in Staat.gegevens["klaar"]: return eerste_van(v) + n
 	return eerste_van(v)
 
@@ -437,8 +439,12 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			ga(str(b.get("naam")), b.get("gegevens", {}))
 		"speel": if OS.is_debug_build():
 			if b.get("gegevens") is Dictionary: Staat.neem(b["gegevens"])      # de proefspeler begint waar hij eerder was (speel.mjs --vanaf)
-			Staat.gegevens["hoofdstuk"] = maxi(int(Staat.gegevens["hoofdstuk"]), int(b.get("hoofdstuk", 1)))      # wie weggaat komt daar dan ook weer uit, en niet bij hoofdstukje 1
-			speel(int(b.get("hoofdstuk", 1)))
+			var nr := int(b.get("hoofdstuk", 1))
+			if Staat.deur_van(nr) > 1:                           # achter een latere deur (docs/REEKS.md): dan staat het kind voor die deur, en is wat daar eerder kwam uit. De wijzer van Baab blijft waar hij is
+				Staat.kies_deur(Staat.deur_van(nr))
+				for k in range(int(Staat.DEUREN[Staat.deur - 1][0]), nr): if not k in Staat.gegevens["klaar"]: Staat.gegevens["klaar"].append(k)
+			else: Staat.gegevens["hoofdstuk"] = maxi(int(Staat.gegevens["hoofdstuk"]), nr)      # wie weggaat komt daar dan ook weer uit, en niet bij hoofdstukje 1
+			speel(nr)
 		"straks": Straks.op_bericht(b)
 		"wacht": Straks.op_vel(b)
 		"ping": Brug.stuur("pong", {"nr": b.get("nr", 0)})

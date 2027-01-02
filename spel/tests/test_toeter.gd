@@ -11,6 +11,7 @@ func test_klanken_zijn_die_van_de_woorden() -> void:
 	var gezien := {}
 	for id: String in Woorden.bron()["woorden"]:
 		var w := Woorden.woord(id)
+		if w.has("verhaal"): continue                            # de toeter is van Baab: achter een latere deur (docs/REEKS.md) staat er meer om een woord dan hij kan zeggen (اَلْ, وَالْ)
 		for h: Dictionary in w["hokjes"]:
 			var l: Dictionary = w["letters"][h["letters"][0]]
 			var lang: bool = h["letters"].size() == 2 and w["letters"][h["letters"][1]]["wie"] != "marboeta" and l["klinker"] != "anstreepjes"      # de opgerolde Taa staat in het hokje van zijn buur, maar maakt niets lang; en de Alif achter de an-streepjes ook niet

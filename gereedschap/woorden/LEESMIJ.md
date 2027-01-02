@@ -1,6 +1,6 @@
 # Woordenbank
 
-414 Standaardarabische woorden van 2 tot 5 letters (en وَ, *en*, dat er een heeft), met klinkertekens, en het rekenwerk erbij. Alles draait met gewone Python 3; alleen `zoekop.py` heeft `requests` nodig.
+470 Standaardarabische woorden van 2 tot 5 letters (en وَ, *en*, dat er een heeft), met klinkertekens, en het rekenwerk erbij. Alles draait met gewone Python 3; alleen `zoekop.py` heeft `requests` nodig.
 
 | bestand | wat |
 |---|---|

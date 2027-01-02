@@ -30,7 +30,7 @@ func _hoort(hoe: String, wie := "") -> bool:
 	if Oor._nr == 0: return false
 	Oor._op_bericht("oor.uitslag", {"nr": Oor._nr, "hoe": hoe, "wie": wie})
 	return true
-func _open() -> Array: return Spelletje.ALLE.keys().filter(Spelletje.open)
+func _open() -> Array: return Spelletje.lijst().filter(Spelletje.open)
 func _klaar() -> void: Staat.gegevens = Staat.LEEG.duplicate(true)
 
 func test_wanneer_gaat_wat_open() -> void:
@@ -51,17 +51,17 @@ func test_wanneer_gaat_wat_open() -> void:
 	_ver(23)
 	waar(not "bakkerij" in _open(), "het bakspel leert het kind in hoofdstukje 24: eerder is het er niet")
 	_ver(24)
-	gelijk(_open().size(), Spelletje.ALLE.size() - 1, "en daarna zijn ze er allemaal, op de race na")
+	gelijk(_open().size(), Spelletje.lijst().size() - 1, "en daarna zijn ze er allemaal, op de race na")
 	for n: String in ["vissen", "memory"]: Staat.gegevens["geteld"]["spel_" + n] = 1.0
 	waar(not "race" in _open(), "twee spelletjes gespeeld is te weinig voor een race")
 	Staat.gegevens["geteld"]["spel_boot"] = 1.0
-	gelijk(_open().size(), Spelletje.ALLE.size(), "met drie wel")
+	gelijk(_open().size(), Spelletje.lijst().size(), "met drie wel")
 	Staat.gegevens["thuis"] = ["baa", "alif"]                  # het kind doet hoofdstukje 2 over
 	for n: String in ["vissen", "memory", "boot"]: Staat.gegevens["geteld"]["spel_" + n] = 1.0
-	gelijk(_open().size(), Spelletje.ALLE.size(), "wie een oud hoofdstukje overdoet houdt zijn spelletjes")
+	gelijk(_open().size(), Spelletje.lijst().size(), "wie een oud hoofdstukje overdoet houdt zijn spelletjes")
 	_ver(1)
 	Staat.stel_in("spelletjes_open", true)
-	gelijk(_open().size(), Spelletje.ALLE.size() - 1, "een groot mens kan ze allemaal open zetten")
+	gelijk(_open().size(), Spelletje.lijst().size() - 1, "een groot mens kan ze allemaal open zetten")
 	waar(Spelletje.ken().size() >= 6, "en dan zijn er genoeg letters")
 	_klaar()
 
@@ -107,7 +107,7 @@ func test_het_broodje_en_het_kiesscherm() -> void:
 		gelijk(h.naam, "spelletjes", "een tik, en het kiesscherm staat er")
 		past(h, "het kiesscherm op %s" % maat)
 		var kaarten := h.scherm.get_children().filter(func(k: Node) -> bool: return k.name.begins_with("spel_"))
-		gelijk(kaarten.size(), Spelletje.ALLE.size() + 1, "voor elk spelletje een kaart, en een voor Mijn letters")
+		gelijk(kaarten.size(), Spelletje.lijst().size() + 1, "voor elk spelletje een kaart, en een voor Mijn letters")
 		for i in kaarten.size():
 			waar(Rect2(Vector2.ZERO, h.scherm.size).encloses(kaarten[i].get_rect()), "%s: kaart %d staat in beeld" % [maat, i])
 			for j in i: waar(not kaarten[i].get_rect().intersects(kaarten[j].get_rect()), "kaart %d en %d liggen niet over elkaar" % [i, j])
@@ -191,6 +191,7 @@ func _zet(sch: Scherm) -> void:
 		"borden": if not g._af_al: g._af({"letter": g.stand()["doel"], "hulp": "pijlen", "lijnen": []})
 		"post": if g._vlucht < 0.0: g.tik(g._huis(g._goed).get_center())
 		"deurtjes": if g._over <= 0.0: g.tik(g._vak(g.doel).get_center())
+		"een_of_de", "zon_maan", "groot_klein", "waar_is_rana", "lees_waar", "spring_rana", "hij_of_zij", "wat_deed", "doe_bord", "familie", "wie_wat_waar", "welk_woord", "wie_deed", "zin_plaatje", "plaatje_zin": if g._over <= 0.0 and g.doel >= 0: g.tik(g._vak(g.doel).get_center())
 		"lampjes": g._af({"letter": g.doel, "hulp": "pijlen", "lijnen": []})
 		"bakkerij":
 			if not g._nu.is_empty() and is_instance_valid(g.deeg): g._af({"letter": g._nu["wat"], "hulp": "pijlen", "lijnen": Schrijver.romp(g._nu["wat"] + "_los")})
@@ -198,7 +199,7 @@ func _zet(sch: Scherm) -> void:
 
 func test_elk_spelletje_is_te_spelen() -> void:
 	_oor()
-	for spel: String in Spelletje.ALLE:
+	for spel: String in Spelletje.lijst():
 		var h: Hoofd = await hoofd()
 		_ver(24)
 		Staat.gegevens["gebleven"] = {"hoofdstuk": 25, "tot": "kade", "tas": ["kwast"], "thuis": ["baa"]}
@@ -227,10 +228,266 @@ func test_elk_spelletje_is_te_spelen() -> void:
 	_oor_weg()
 	_klaar()
 
+## De spelletjes van de tweede deur (docs/REEKS.md): elk is te spelen, telt, en laat het verhaal met rust. Een andere kaart dan de goede schudt alleen.
+func test_de_spelletjes_van_de_tweede_deur() -> void:
+	_oor()
+	for spel: String in ["een_of_de", "zon_maan", "groot_klein"]:
+		var h: Hoofd = await hoofd()
+		_ver(35)
+		Staat.gegevens["klaar"] = range(1, 41)
+		Staat.deur = 2
+		waar(spel in Spelletje.lijst() and Spelletje.open(spel), spel + ": staat open voor wie verhaal 8 uit heeft")
+		var voor := [Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"].duplicate()]
+		await beelden(4)
+		var sch: Scherm = await _start(h, spel)
+		var g: Kiesspel = sch.spel
+		waar(g.doel >= 0 and g._kaarten.size() >= 2, "%s: er ligt een opgave (%d kaarten)" % [spel, g._kaarten.size()])
+		var mis := (g.doel + 1) % g._kaarten.size()
+		g.tik(g._vak(mis).get_center())
+		await beelden(3)
+		gelijk([sch.aantal, g._kaarten[mis]["schud"] > 0.0], [0, true], spel + ": een andere kaart schudt, en er komt niets bij")
+		for i in 900:
+			_zet(sch)
+			await beelden(2)
+			if sch.aantal >= 3: break
+		waar(sch.aantal >= 3, "%s: er zijn er drie bij (%d)" % [spel, sch.aantal])
+		gelijk([Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"]], voor, "%s: het verhaal merkt er niets van" % spel)
+		h.terug()
+		await beelden(8)
+		await ruim_op()
+	Staat.deur = 1
+	_oor_weg()
+	_klaar()
+
+## De spelletjes van de derde deur: elk is te spelen, telt, en laat het verhaal met rust. Wat het kind nog niet las komt er niet in.
+func test_de_spelletjes_van_de_derde_deur() -> void:
+	_oor()
+	for spel: String in ["waar_is_rana", "lees_waar", "spring_rana"]:
+		var h: Hoofd = await hoofd()
+		_ver(35)
+		Staat.gegevens["klaar"] = range(1, 56)
+		Staat.deur = 3
+		waar(spel in Spelletje.lijst() and Spelletje.open(spel), spel + ": staat open voor wie verhaal 11 uit heeft")
+		var voor := [Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"].duplicate()]
+		await beelden(4)
+		var sch: Scherm = await _start(h, spel)
+		var g: Kiesspel = sch.spel
+		waar(g.doel >= 0 and g._kaarten.size() >= 2, "%s: er ligt een opgave (%d kaarten)" % [spel, g._kaarten.size()])
+		for i in g._kaarten.size(): for j in i: waar(not g._vak(i).intersects(g._vak(j).grow(-6.0)), "%s: kaart %d en %d liggen niet op elkaar" % [spel, i, j])
+		for i in g._kaarten.size(): waar(Rect2(Vector2.ZERO, g.size).encloses(g._vak(i)), "%s: kaart %d past in beeld" % [spel, i])
+		var mis := (g.doel + 1) % g._kaarten.size()
+		g.tik(g._vak(mis).get_center())
+		await beelden(3)
+		gelijk([sch.aantal, g._kaarten[mis]["schud"] > 0.0], [0, true], spel + ": een andere kaart schudt, en er komt niets bij")
+		for i in 900:
+			_zet(sch)
+			await beelden(2)
+			if sch.aantal >= 4: break
+		waar(sch.aantal >= 4, "%s: er zijn er vier bij (%d)" % [spel, sch.aantal])
+		gelijk([Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"]], voor, "%s: het verhaal merkt er niets van" % spel)
+		h.terug()
+		await beelden(8)
+		await ruim_op()
+	Staat.deur = 1
+	_oor_weg()
+	_klaar()
+
+## De spelletjes van de vierde deur: elk is te spelen, telt, en laat het verhaal met rust.
+func test_de_spelletjes_van_de_vierde_deur() -> void:
+	_oor()
+	for spel: String in ["hij_of_zij", "wat_deed", "doe_bord"]:
+		var h: Hoofd = await hoofd()
+		_ver(35)
+		Staat.gegevens["klaar"] = range(1, 71)
+		Staat.deur = 4
+		waar(spel in Spelletje.lijst() and Spelletje.open(spel), spel + ": staat open voor wie verhaal 14 uit heeft")
+		var voor := [Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"].duplicate()]
+		await beelden(4)
+		var sch: Scherm = await _start(h, spel)
+		var g: Kiesspel = sch.spel
+		waar(g.doel >= 0 and g._kaarten.size() >= 2, "%s: er ligt een opgave (%d kaarten)" % [spel, g._kaarten.size()])
+		for i in g._kaarten.size(): for j in i: waar(not g._vak(i).intersects(g._vak(j).grow(-6.0)), "%s: kaart %d en %d liggen niet op elkaar" % [spel, i, j])
+		for i in g._kaarten.size(): waar(Rect2(Vector2.ZERO, g.size).encloses(g._vak(i)), "%s: kaart %d past in beeld" % [spel, i])
+		var mis := (g.doel + 1) % g._kaarten.size()
+		g.tik(g._vak(mis).get_center())
+		await beelden(3)
+		gelijk([sch.aantal, g._kaarten[mis]["schud"] > 0.0], [0, true], spel + ": een andere kaart schudt, en er komt niets bij")
+		for i in 900:
+			_zet(sch)
+			await beelden(2)
+			if sch.aantal >= 4: break
+		waar(sch.aantal >= 4, "%s: er zijn er vier bij (%d)" % [spel, sch.aantal])
+		gelijk([Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"]], voor, "%s: het verhaal merkt er niets van" % spel)
+		h.terug()
+		await beelden(8)
+		await ruim_op()
+	Staat.deur = 1
+	_oor_weg()
+	_klaar()
+
+## Welke doe-woorden er in een spelletje van de vierde deur komen: alleen wat een opname heeft, en wat het kind al las. Elk heeft een plaatje.
+func test_de_doe_woorden_van_de_vierde_deur() -> void:
+	_ver(35)
+	Staat.gegevens["klaar"] = range(1, 69)
+	var er := DoeSpel.woorden()
+	waar(er.size() >= 4, "na hoofdstukje 68 zijn er genoeg doe-woorden (%d)" % er.size())
+	for b: Dictionary in er: waar(b["doet"] in ["opent", "in", "uit"], "%s: dat las het kind al" % b["woord"])
+	Staat.gegevens["klaar"] = range(1, 71)
+	er = DoeSpel.woorden()
+	gelijk(er.size(), 10, "na verhaal 14: vijf doe-woorden, elk met hij en met zij")
+	for b: Dictionary in er:
+		waar(DoeSpel.DINGEN.has(b["doet"]) and DoeSpel.DINGEN[b["doet"]].all(func(d: String) -> bool: return b["doet"] in DoeBeeld.KAN[d]), "%s: het plaatje weet wat er dan gebeurt" % b["woord"])
+		gelijk(Doe.van(b["woord"])[0], b["wie"], "%s: het verhaal en het spelletje zijn het eens over wie het deed" % b["woord"])
+		var naast := DoeSpel.anders(er, b, 3)
+		gelijk(naast.size(), 3, "%s: drie andere ernaast" % b["woord"])
+		waar(naast[0]["doet"] == b["doet"] and naast[0]["wie"] != b["wie"], "%s: hetzelfde doe-woord met de andere staart ligt ernaast" % b["woord"])
+	_ver(1)
+
+## De spelletjes van de vijfde deur: elk is te spelen, telt, en laat het verhaal met rust.
+func test_de_spelletjes_van_de_vijfde_deur() -> void:
+	_oor()
+	for spel: String in ["familie", "wie_wat_waar", "welk_woord"]:
+		var h: Hoofd = await hoofd()
+		_ver(35)
+		Staat.gegevens["klaar"] = range(1, 86)
+		Staat.deur = 5
+		waar(spel in Spelletje.lijst() and Spelletje.open(spel), spel + ": staat open voor wie verhaal 17 uit heeft")
+		var voor := [Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"].duplicate()]
+		await beelden(4)
+		var sch: Scherm = await _start(h, spel)
+		var g: Kiesspel = sch.spel
+		waar(g.doel >= 0 and g._kaarten.size() >= 3, "%s: er ligt een opgave (%d kaarten)" % [spel, g._kaarten.size()])
+		for i in g._kaarten.size(): for j in i: waar(not g._vak(i).intersects(g._vak(j).grow(-6.0)), "%s: kaart %d en %d liggen niet op elkaar" % [spel, i, j])
+		for i in g._kaarten.size(): waar(Rect2(Vector2.ZERO, g.size).encloses(g._vak(i)), "%s: kaart %d past in beeld" % [spel, i])
+		var mis := (g.doel + 1) % g._kaarten.size()
+		g.tik(g._vak(mis).get_center())
+		await beelden(3)
+		gelijk([sch.aantal, g._kaarten[mis]["schud"] > 0.0], [0, true], spel + ": een andere kaart schudt, en er komt niets bij")
+		for i in 900:
+			_zet(sch)
+			await beelden(2)
+			if sch.aantal >= 4: break
+		waar(sch.aantal >= 4, "%s: er zijn er vier bij (%d)" % [spel, sch.aantal])
+		gelijk([Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"]], voor, "%s: het verhaal merkt er niets van" % spel)
+		h.terug()
+		await beelden(8)
+		await ruim_op()
+	Staat.deur = 1
+	_oor_weg()
+	_klaar()
+
+## De families van de vijfde deur: elk woord staat in de woordenlijst, de drie letters staan waar de vorm zegt, en het zijn in elk woord van een familie dezelfde drie.
+func test_de_families_van_de_vijfde_deur() -> void:
+	var vast := {"wie": {1: "alif"}, "wat": {0: "miem", 3: "waaw"}, "waar": {0: "miem"}}
+	for f: String in Wortel.FAMILIES:
+		var drie := Wortel.drie(f)
+		gelijk(drie.size(), 3, f + ": het doe-woord heeft drie letters")
+		var fam: Dictionary = Wortel.FAMILIES[f]
+		for vorm: String in fam: for id: String in ([] if vorm == "drie" else fam[vorm] if vorm == "ook" else [fam[vorm]]):
+			waar(Woorden.bron()["woorden"].has(id), "%s: %s staat in de woordenlijst" % [f, id])
+			if not Woorden.bron()["woorden"].has(id): continue
+			var ls: Array = Woorden.woord(id)["letters"].map(func(l: Dictionary) -> String: return str(l["wie"]))
+			var plek := Wortel.letters(id)
+			gelijk(plek.map(func(i: int) -> String: return ls[i] if i < ls.size() else "?"), drie, "%s: in %s staan de drie letters van de familie" % [f, id])
+			gelijk(Wortel.van(id), [f, vorm], "%s: %s weet bij welke familie het hoort" % [f, id])
+			if vast.has(vorm):
+				gelijk(ls.size(), 3 + vast[vorm].size(), "%s: %s is zo lang als de vorm %s" % [f, id, vorm])
+				for i: int in vast[vorm]: gelijk(ls[i] if i < ls.size() else "?", vast[vorm][i], "%s: %s heeft de letter van de vorm %s" % [f, id, vorm])
+	_ver(35)
+	Staat.gegevens["klaar"] = range(1, 86)
+	waar(WortelSpel.woorden().size() >= 20, "na verhaal 17: alle woorden met een opname (%d)" % WortelSpel.woorden().size())
+	_ver(1)
+
+## De spelletjes van de zesde deur: elk is te spelen, telt, en laat het verhaal met rust.
+func test_de_spelletjes_van_de_zesde_deur() -> void:
+	_oor()
+	for spel: String in ["wie_deed", "zin_plaatje", "plaatje_zin"]:
+		var h: Hoofd = await hoofd()
+		_ver(35)
+		Staat.gegevens["klaar"] = range(1, 101)
+		Staat.deur = 6
+		waar(spel in Spelletje.lijst() and Spelletje.open(spel), spel + ": staat open voor wie verhaal 20 uit heeft")
+		var voor := [Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"].duplicate()]
+		await beelden(4)
+		var sch: Scherm = await _start(h, spel)
+		var g: Kiesspel = sch.spel
+		waar(g.doel >= 0 and g._kaarten.size() >= 3, "%s: er ligt een opgave (%d kaarten)" % [spel, g._kaarten.size()])
+		if g.doel < 0 or g._kaarten.is_empty():
+			h.terug()
+			await beelden(8)
+			await ruim_op()
+			continue
+		for i in g._kaarten.size(): for j in i: waar(not g._vak(i).intersects(g._vak(j).grow(-6.0)), "%s: kaart %d en %d liggen niet op elkaar" % [spel, i, j])
+		for i in g._kaarten.size(): waar(Rect2(Vector2.ZERO, g.size).encloses(g._vak(i)), "%s: kaart %d past in beeld" % [spel, i])
+		var mis := (g.doel + 1) % g._kaarten.size()
+		g.tik(g._vak(mis).get_center())
+		await beelden(3)
+		gelijk([sch.aantal, g._kaarten[mis]["schud"] > 0.0], [0, true], spel + ": een andere kaart schudt, en er komt niets bij")
+		for i in 900:
+			_zet(sch)
+			await beelden(2)
+			if sch.aantal >= 4: break
+		waar(sch.aantal >= 4, "%s: er zijn er vier bij (%d)" % [spel, sch.aantal])
+		gelijk([Staat.gegevens["hoofdstuk"], Staat.gegevens["klaar"]], voor, "%s: het verhaal merkt er niets van" % spel)
+		h.terug()
+		await beelden(8)
+		await ruim_op()
+	Staat.deur = 1
+	_oor_weg()
+	_klaar()
+
+## De zinnen van de zesde deur: aan het eind van een zin stop je zonder uitgang, in elke zin van een spelletje staat wie het deed, en het plaatje weet wat er gebeurt.
+func test_de_zinnen_van_de_zesde_deur() -> void:
+	var zinnen: Array = Woorden.bron()["woorden"].keys().filter(func(id: String) -> bool: return Woorden.bron()["woorden"][id].get("stop", false))
+	waar(zinnen.size() >= 12, "er zijn zinnen (%d)" % zinnen.size())
+	for id: String in zinnen:
+		var w: Dictionary = Woorden.woord(id)
+		waar(w["woorden"].size() >= 2, id + ": een zin heeft twee woorden of meer")
+		var laatste: Dictionary = w["hokjes"][w["woorden"][-1]["hokjes"][-1]]
+		waar(not str(laatste["tekst"])[-1] in "aeiou" or str(laatste["tekst"]).ends_with("aa") or str(laatste["tekst"]).ends_with("ie") or str(laatste["tekst"]).ends_with("oe") and str(laatste["klank"]).ends_with("oeoe"), "%s: het laatste hokje (%s) stopt zonder korte klinker" % [id, laatste["tekst"]])
+		waar(str(w["latijn"]).split(" ").size() == w["woorden"].size(), id + ": onder elk woord staat hoe je het zegt")
+	for b: Dictionary in ZinSpel.zinnen():
+		waar(b["wie"] in ["baba", "rana", "nabil"], "%s: er staat in wie het deed" % b["zin"])
+		waar(b["doet"] in DoeBeeld.KAN[b["ding"]], "%s: het plaatje weet wat er gebeurt" % b["zin"])
+		waar(Platen.heeft("licht", str(b["wie"])), "%s: er is een plaatje van %s" % [b["zin"], b["wie"]])
+	gelijk(Doe.van("thoemma_charadjat")[1], "uit", "het doe-woord hoeft niet vooraan te staan")
+	gelijk(Doe.van("fataha_l_baaba"), ["hij", "opent", "deur"], "een zin van de vierde deur is nog wat hij was")
+	gelijk(Doe.van("fatahat"), ["zij", "opent", "deur"], "en een los doe-woord ook")
+
+## Welke borden er in een spelletje van de derde deur komen: alleen wat een opname heeft, en wat het kind al las.
+func test_de_borden_van_de_derde_deur() -> void:
+	_ver(35)
+	Staat.gegevens["klaar"] = range(1, 53)
+	var er := WaarSpel.borden()
+	waar(er.size() >= 4, "na hoofdstukje 52 zijn er genoeg borden (%d)" % er.size())
+	for b: Dictionary in er: waar(b["rel"] in ["in", "op", "onder"] and b["ding"] != "deur", "%s: dat las het kind al" % b["zin"])
+	Staat.gegevens["klaar"] = range(1, 56)
+	er = WaarSpel.borden()
+	gelijk(er.size(), 15, "na verhaal 11: alle vijftien")
+	for b: Dictionary in er:
+		waar(WaarBeeld.DING[b["ding"]].has(b["rel"]), "%s: het plaatje weet waar ze dan zit" % b["zin"])
+		var naast := WaarSpel.anders(er, b, 3)
+		gelijk(naast.size(), 3, "%s: drie andere ernaast" % b["zin"])
+		waar(naast.all(func(x: Dictionary) -> bool: return x["zin"] != b["zin"]), "%s: zelf ligt het er maar een keer" % b["zin"])
+	# Twee plekken bij hetzelfde ding liggen ver genoeg uit elkaar om te zien welke het is
+	for d: String in WaarBeeld.DING:
+		var rels: Array = er.filter(func(b: Dictionary) -> bool: return b["ding"] == d).map(func(b: Dictionary) -> String: return b["rel"])
+		for i in rels.size(): for j in i:
+			var a: Array = WaarBeeld.DING[d][rels[i]]
+			var b: Array = WaarBeeld.DING[d][rels[j]]
+			waar(Vector2(a[0], a[1]).distance_to(Vector2(b[0], b[1])) >= 20.0, "%s: %s en %s liggen uit elkaar" % [d, rels[i], rels[j]])
+	_ver(1)
+
+## Zon en maan: de zonletters smelten, de maanletters niet. Dat staat in de woordenlijst zelf.
+func test_zon_en_maan() -> void:
+	var Z: GDScript = load("res://spelletjes/zon_maan.gd")
+	for w: String in ["asj_sjamsoe", "an_noeroe", "al_lajloe", "an_naaroe", "ad_daaroe", "as_samaa_oe", "an_nadjmoe", "at_tarieqoe", "ar_radjoeloe"]: waar(Z.smelt(w), w + ": de Laam smelt")
+	for w: String in ["al_baaboe", "al_kitaaboe", "al_bajtoe", "al_qamaroe", "al_jawmoe", "al_maa_oe", "al_djabaloe", "al_bahroe", "al_qalboe", "al_waladoe"]: waar(not Z.smelt(w), w + ": de Laam klinkt")
+
 ## Wie niets doet, of steeds iets anders kiest: er gaat niets af, er komt niets vast te zitten, en het is gewoon uit als de tijd om is.
 func test_niets_doen_en_steeds_iets_anders() -> void:
 	_oor()
-	for spel: String in Spelletje.ALLE:
+	for spel: String in Spelletje.lijst():
 		var h: Hoofd = await hoofd()
 		_ver(24)
 		Staat.gegevens["geteld"]["beste_" + spel] = 7.0

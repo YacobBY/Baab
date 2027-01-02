@@ -871,8 +871,13 @@ func thuis(letter: String) -> void:
 
 # ------------------------------------------------------------------ een bord van dichtbij
 
+const ZIN_HOGER := 64.0                ## zoveel hoger is het bord voor een zin van drie woorden: die staat op twee regels (de zesde deur, docs/REEKS.md)
+const ZIN_ONDER := 150.0               ## en zoveel blijft er onder dat bord vrij, voor Stip op haar plank en het bordje met het plaatje
+var _zin := false
+
 func _leg_bord() -> void:
 	bord.size = maat_bord(wereld.veilig(), paneel)
+	if _zin: bord.size.y += clampf(paneel.position.y - _bord_plek(false).y - bord.size.y - ZIN_ONDER, 0.0, ZIN_HOGER)
 	bord.pivot_offset = Vector2(bord.size.x * 0.5, 0.0)
 	var d := _bord_plek()
 	bord.position = Vector2(d.x, d.y)
@@ -895,6 +900,7 @@ func toon_bord(woord: String, standen: Array, ook := Callable()) -> void:
 	if gestopt: return
 	if _boek != null and _boek.is_open(): _boek.weg()        # er kan er maar een van dichtbij zijn
 	_klein = false
+	_zin = Woorden.woord(woord).get("woorden", []).size() >= 3
 	plank = Plank.new()
 	bord = Bord.new()
 	stip = Stipje.maak(Stipje.op_de_plank(), 3)

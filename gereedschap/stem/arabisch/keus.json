@@ -3921,5 +3921,1420 @@
   "kamer": 21,
   "galm": 0.5,
   "uit": "doed, met een dikke letter vooraan, het begin"
+ },
+ "stuk_boen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "بُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_boen__0-07",
+  "zaad": 7000,
+  "oren": "2 van 3"
+ },
+ "stuk_roen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "رُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_roen__0-01",
+  "zaad": 1000,
+  "oren": "2 van 3"
+ },
+ "stuk_soen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "سُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_soen__0-06",
+  "zaad": 6000,
+  "oren": "2 van 3"
+ },
+ "stuk_moen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_moen__0-09",
+  "zaad": 9000,
+  "oren": "3 van 3"
+ },
+ "stuk_loen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "لُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_loen__0-12",
+  "zaad": 12000,
+  "oren": "2 van 3"
+ },
+ "stuk_oen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_oen__0-08",
+  "zaad": 8000,
+  "oren": "3 van 3"
+ },
+ "stuk_al": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_al__0-04",
+  "zaad": 4000,
+  "oren": "3 van 3"
+ },
+ "woord_baaboen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "بَابُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_baaboen__0-12",
+  "zaad": 12000,
+  "oren": "2 van 3"
+ },
+ "woord_kitaaboen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "كِتَابُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_kitaaboen__0-06",
+  "zaad": 6000,
+  "oren": "2 van 3"
+ },
+ "woord_bajtoen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "بَيْتُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_bajtoen__0-08",
+  "zaad": 8000,
+  "oren": "2 van 3"
+ },
+ "woord_qamaroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "قَمَرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_qamaroen__0-03",
+  "zaad": 3000,
+  "oren": "2 van 3"
+ },
+ "woord_sjamsoen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "شَمْسُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_sjamsoen__0-09",
+  "zaad": 9000,
+  "oren": "2 van 3"
+ },
+ "woord_noeroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "نُورُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_noeroen__0-10",
+  "zaad": 10000,
+  "oren": "2 van 3"
+ },
+ "woord_lajloen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "لَيْلُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_lajloen__0-01",
+  "zaad": 1000,
+  "oren": "2 van 3"
+ },
+ "woord_jawmoen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "يَوْمُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_jawmoen__0-01",
+  "zaad": 1000,
+  "oren": "2 van 3"
+ },
+ "woord_kabieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "كَبِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_kabieroen__0-09",
+  "zaad": 9000,
+  "oren": "2 van 3"
+ },
+ "woord_saghieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "صَغِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_saghieroen__0-10",
+  "zaad": 10000,
+  "oren": "2 van 3"
+ },
+ "woord_al_baaboe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَابُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_baaboe__1-11",
+  "zaad": 11001,
+  "oren": "2 van 3"
+ },
+ "woord_al_kitaaboe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْكِتَابُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_kitaaboe__1-06",
+  "zaad": 6001,
+  "oren": "2 van 3"
+ },
+ "woord_al_bajtoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَيْتُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_bajtoe__0-09",
+  "zaad": 9000,
+  "oren": "3 van 3"
+ },
+ "woord_al_qamaroe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْقَمَرُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_qamaroe__1-08",
+  "zaad": 8001,
+  "oren": "2 van 3"
+ },
+ "woord_asj_sjamsoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَشَّمْسُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_asj_sjamsoe__0-10",
+  "zaad": 10000,
+  "oren": "2 van 3"
+ },
+ "woord_an_noeroe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَنُّورُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_an_noeroe__1-03",
+  "zaad": 3001,
+  "oren": "2 van 3"
+ },
+ "woord_al_lajloe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلَّيْلُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8c/woord_al_lajloe__0-07",
+  "zaad": 7000,
+  "oren": "2 van 3"
+ },
+ "woord_al_jawmoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْيَوْمُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_jawmoe__1-12",
+  "zaad": 12001,
+  "oren": "3 van 3"
+ },
+ "woord_wal_qamaroe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "وَلْقَمَرُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_wal_qamaroe__1-04",
+  "zaad": 4001,
+  "oren": "2 van 3"
+ },
+ "woord_asj_sjamsoe_wal_qamaroe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَشَّمْسُ وَلْقَمَرُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_asj_sjamsoe_wal_qamaroe__1-02",
+  "zaad": 2001,
+  "oren": "2 van 3"
+ },
+ "woord_haadhaa_baaboen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "هَاذَا، بَابُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8c/woord_haadhaa_baaboen__1-12",
+  "zaad": 12001,
+  "oren": "2 van 3"
+ },
+ "woord_haadhaa_kitaaboen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "هَاذَا، كِتَابُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8c/woord_haadhaa_kitaaboen__1-01",
+  "zaad": 1001,
+  "oren": "2 van 3"
+ },
+ "woord_al_baaboe_kabieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَابُ كَبِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_baaboe_kabieroen__0-03",
+  "zaad": 3000,
+  "oren": "2 van 3"
+ },
+ "woord_al_baaboe_saghieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَابُ صَغِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_baaboe_saghieroen__0-06",
+  "zaad": 6000,
+  "oren": "2 van 3"
+ },
+ "woord_al_bajtoe_kabieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَيْتُ كَبِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_bajtoe_kabieroen__0-03",
+  "zaad": 3000,
+  "oren": "2 van 3"
+ },
+ "woord_al_bajtoe_saghieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَيْتُ صَغِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_bajtoe_saghieroen__0-10",
+  "zaad": 10000,
+  "oren": "2 van 3"
+ },
+ "stuk_djoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "جُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_djoe__0-10",
+  "zaad": 10000,
+  "oren": "1 van 3"
+ },
+ "stuk_qoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "قُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/stuk_qoe__0-03",
+  "zaad": 3000,
+  "oren": "1 van 3"
+ },
+ "woord_an_naaroe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَنَّارُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_an_naaroe__0-05",
+  "zaad": 5000,
+  "oren": "2 van 3"
+ },
+ "woord_ad_daaroe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَدَّارُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_ad_daaroe__0-06",
+  "zaad": 6000,
+  "oren": "2 van 3"
+ },
+ "woord_as_samaa_oe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَسَّمَاءُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_as_samaa_oe__1-04",
+  "zaad": 4001,
+  "oren": "2 van 3"
+ },
+ "woord_an_nadjmoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَنَّجْمُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_an_nadjmoe__0-07",
+  "zaad": 7000,
+  "oren": "2 van 3"
+ },
+ "woord_at_tarieqoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَطَّرِيقُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_at_tarieqoe__1-09",
+  "zaad": 9001,
+  "oren": "2 van 3"
+ },
+ "woord_ar_radjoeloe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَرَّجُلُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_ar_radjoeloe__1-09",
+  "zaad": 9001,
+  "oren": "2 van 3"
+ },
+ "woord_al_maa_oe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْمَاءُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_maa_oe__0-05",
+  "zaad": 5000,
+  "oren": "3 van 3"
+ },
+ "woord_al_djabaloe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْجَبَلُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_djabaloe__0-05",
+  "zaad": 5000,
+  "oren": "3 van 3"
+ },
+ "woord_al_bahroe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَحْرُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_bahroe__1-05",
+  "zaad": 5001,
+  "oren": "2 van 3"
+ },
+ "woord_al_qalboe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْقَلْبُ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_qalboe__0-05",
+  "zaad": 5000,
+  "oren": "2 van 3"
+ },
+ "woord_al_waladoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْوَلَدُو.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_waladoe__1-06",
+  "zaad": 6001,
+  "oren": "2 van 3"
+ },
+ "woord_al_kitaaboe_kabieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْكِتَابُ كَبِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_kitaaboe_kabieroen__0-03",
+  "zaad": 3000,
+  "oren": "2 van 3"
+ },
+ "woord_al_kitaaboe_saghieroen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْكِتَابُ صَغِيرُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_al_kitaaboe_saghieroen__0-01",
+  "zaad": 1000,
+  "oren": "2 van 3"
+ },
+ "stuk_toen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "بَيْتُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit8/woord_bajtoen__0-08",
+  "zaad": 8000,
+  "oren": "2 van 3",
+  "van": 0.308,
+  "uit": "woord_bajtoen, het eind"
+ },
+ "stuk_oe_hamza": {
+  "einde": "kort",
+  "na": 0.1,
+  "lang": 0.09,
+  "weg": 0.09,
+  "kamer": 21,
+  "galm": 0.5,
+  "zin": "أُووو. ... ... نَعَمْ.",
+  "zaad": 15002,
+  "uit": "stuk_oe: dezelfde opname"
+ },
+ "woord_ajna": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَيْنَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_ajna__1-03",
+  "zaad": 3001,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_tahta": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "تَحْتَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_tahta__1-10",
+  "zaad": 10001,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_chalfa": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَلْفَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_chalfa__0-05",
+  "zaad": 5000,
+  "oren": "2 van 3"
+ },
+ "woord_amaama": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَمَامَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_amaama__1-01",
+  "zaad": 1001,
+  "oren": "eind gehoord door 3 van 3, wel wat lang"
+ },
+ "woord_fawqa": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فَوْقَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_fawqa__1-06",
+  "zaad": 6001,
+  "oren": "2 van 3"
+ },
+ "woord_hoenaaka": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "هُنَاكَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_hoenaaka__0-01",
+  "zaad": 1000,
+  "oren": "3 van 3"
+ },
+ "woord_ajna_ranaa": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَيْنَ رَنَا؟",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_ajna_ranaa__0-05",
+  "zaad": 5000,
+  "oren": "3 van 3"
+ },
+ "woord_al_bajti": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَيْتِ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_al_bajti__0-11",
+  "zaad": 11000,
+  "oren": "2 van 3"
+ },
+ "woord_al_baabi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَابِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_al_baabi__1-12",
+  "zaad": 12001,
+  "oren": "2 van 3"
+ },
+ "woord_as_sarieri": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَسَّرِيرِ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_as_sarieri__0-01",
+  "zaad": 1000,
+  "oren": "2 van 3"
+ },
+ "woord_as_soendoeqi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَصُّنْدُوقِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_as_soendoeqi__1-09",
+  "zaad": 9001,
+  "oren": "1 van 3"
+ },
+ "woord_fie_l_bajti": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فِي الْبَيْتِ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_fie_l_bajti__1-03",
+  "zaad": 3001,
+  "oren": "2 van 3"
+ },
+ "woord_alaa_l_bajti": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "عَلَى الْبَيْتِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_alaa_l_bajti__2-02",
+  "zaad": 2002,
+  "oren": "2 van 3"
+ },
+ "woord_chalfa_l_bajti": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَلْفَ الْبَيْتِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_chalfa_l_bajti__2-09",
+  "zaad": 9002,
+  "oren": "2 van 3"
+ },
+ "woord_amaama_l_bajti": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَمَامَ الْبَيْتِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_amaama_l_bajti__2-07",
+  "zaad": 7002,
+  "oren": "2 van 3"
+ },
+ "woord_fawqa_l_bajti": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فَوْقَ الْبَيْتِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_fawqa_l_bajti__2-06",
+  "zaad": 6002,
+  "oren": "2 van 3"
+ },
+ "woord_fie_s_soendoeqi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فِي الصُّنْدُوقِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_fie_s_soendoeqi__2-12",
+  "zaad": 12002,
+  "oren": "2 van 3"
+ },
+ "woord_alaa_s_soendoeqi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "عَلَى الصُّنْدُوقِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_alaa_s_soendoeqi__2-02",
+  "zaad": 2002,
+  "oren": "2 van 3"
+ },
+ "woord_chalfa_s_soendoeqi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَلْفَ الصُّنْدُوقِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_chalfa_s_soendoeqi__2-07",
+  "zaad": 7002,
+  "oren": "2 van 3"
+ },
+ "woord_amaama_s_soendoeqi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَمَامَ الصُّنْدُوقِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_amaama_s_soendoeqi__2-05",
+  "zaad": 5002,
+  "oren": "2 van 3"
+ },
+ "woord_alaa_s_sarieri": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "عَلَى السَّرِيرِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_alaa_s_sarieri__2-11",
+  "zaad": 11002,
+  "oren": "2 van 3"
+ },
+ "woord_tahta_s_sarieri": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "تَحْتَ السَّرِيرِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_tahta_s_sarieri__2-06",
+  "zaad": 6002,
+  "oren": "2 van 3"
+ },
+ "woord_chalfa_s_sarieri": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَلْفَ السَّرِيرِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_chalfa_s_sarieri__2-04",
+  "zaad": 4002,
+  "oren": "2 van 3"
+ },
+ "woord_amaama_s_sarieri": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَمَامَ السَّرِيرِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_amaama_s_sarieri__2-01",
+  "zaad": 1002,
+  "oren": "2 van 3"
+ },
+ "woord_chalfa_l_baabi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَلْفَ الْبَابِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_chalfa_l_baabi__2-06",
+  "zaad": 6002,
+  "oren": "1 van 3"
+ },
+ "woord_amaama_l_baabi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَمَامَ الْبَابِي.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit11/woord_amaama_l_baabi__2-07",
+  "zaad": 7002,
+  "oren": "1 van 3"
+ },
+ "woord_dachala": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "دَخَلَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_dachala__0-04",
+  "zaad": 4000,
+  "oren": "2 van 3"
+ },
+ "woord_charadja": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَرَجَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_charadja__1-01",
+  "zaad": 1001,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_achadha": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَخَذَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_achadha__0-02",
+  "zaad": 2000,
+  "oren": "2 van 3"
+ },
+ "woord_akala": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَكَلَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_akala__1-02",
+  "zaad": 2001,
+  "oren": "eind gehoord door 2 van 3, wel wat lang"
+ },
+ "woord_fatahat": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فَتَحَتْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_fatahat__0-09",
+  "zaad": 9000,
+  "oren": "2 van 3"
+ },
+ "woord_dachalat": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "دَخَلَتْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_dachalat__0-01",
+  "zaad": 1000,
+  "oren": "2 van 3"
+ },
+ "woord_charadjat": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَرَجَتْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_charadjat__0-02",
+  "zaad": 2000,
+  "oren": "2 van 3"
+ },
+ "woord_achadhat": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَخَذَتْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_achadhat__0-03",
+  "zaad": 3000,
+  "oren": "2 van 3"
+ },
+ "woord_akalat": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَكَلَتْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_akalat__0-11",
+  "zaad": 11000,
+  "oren": "2 van 3"
+ },
+ "woord_al_baaba": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَابَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_al_baaba__1-07",
+  "zaad": 7001,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_al_bajta": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْبَيْتَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_al_bajta__0-04",
+  "zaad": 4000,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_al_choebza": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَلْخُبْزَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_al_choebza__0-08",
+  "zaad": 8000,
+  "oren": "2 van 3"
+ },
+ "woord_as_soendoeqa": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَصُّنْدُوقَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_as_soendoeqa__1-03",
+  "zaad": 3001,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_fataha_l_baaba": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فَتَحَ الْبَابَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_fataha_l_baaba__2-06",
+  "zaad": 6002,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_fataha_s_soendoeqa": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فَتَحَ الصُّنْدُوقَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_fataha_s_soendoeqa__2-04",
+  "zaad": 4002,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_dachala_l_bajta": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "دَخَلَ الْبَيْتَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_dachala_l_bajta__2-11",
+  "zaad": 11002,
+  "oren": "2 van 3"
+ },
+ "woord_achadha_l_choebza": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَخَذَ الْخُبْزَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_achadha_l_choebza__2-04",
+  "zaad": 4002,
+  "oren": "eind gehoord door 2 van 3; zonder klinker tussen b en z"
+ },
+ "woord_akala_l_choebza": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَكَلَ الْخُبْزَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_akala_l_choebza__2-03",
+  "zaad": 3002,
+  "oren": "2 van 3"
+ },
+ "woord_man_fataha": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَنْ فَتَحَا؟",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit14/woord_man_fataha__1-06",
+  "zaad": 6001,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_kataba": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "كَتَبَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_kataba__1-06",
+  "zaad": 6001,
+  "oren": "2 van 3"
+ },
+ "woord_kaatib": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "كَاتِب.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_kaatib__0-04",
+  "zaad": 4000,
+  "oren": "3 van 3"
+ },
+ "woord_maktoeb": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَكْتُوب.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_maktoeb__0-09",
+  "zaad": 9000,
+  "oren": "3 van 3"
+ },
+ "woord_maktab": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَكْتَب.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_maktab__0-10",
+  "zaad": 10000,
+  "oren": "3 van 3"
+ },
+ "woord_la_iba": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "لَعِبَ،",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit_beter/woord_la_iba__1-06",
+  "zaad": 6001,
+  "oren": "2 van 3; eind gehoord, en kort"
+ },
+ "woord_laa_ib": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "لَاعِب.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_laa_ib__0-07",
+  "zaad": 7000,
+  "oren": "3 van 3"
+ },
+ "woord_mal_ab": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَلْعَب.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_mal_ab__0-03",
+  "zaad": 3000,
+  "oren": "3 van 3"
+ },
+ "woord_maftoeh": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَفْتُوح.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_maftoeh__0-01",
+  "zaad": 1000,
+  "oren": "3 van 3"
+ },
+ "woord_daachil": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "دَاخِل.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_daachil__0-10",
+  "zaad": 10000,
+  "oren": "2 van 3"
+ },
+ "woord_madchal": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَدْخَل.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_madchal__0-12",
+  "zaad": 12000,
+  "oren": "2 van 3"
+ },
+ "woord_chaaridj": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَارِج.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_chaaridj__0-07",
+  "zaad": 7000,
+  "oren": "3 van 3"
+ },
+ "woord_machradj": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَخْرَج.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_machradj__0-05",
+  "zaad": 5000,
+  "oren": "2 van 3"
+ },
+ "woord_sakana": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "سَكَنَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_sakana__0-07",
+  "zaad": 7000,
+  "oren": "2 van 3"
+ },
+ "woord_saakin": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "سَاكِن.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_saakin__0-11",
+  "zaad": 11000,
+  "oren": "3 van 3"
+ },
+ "woord_maskan": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَسْكَن.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_maskan__0-12",
+  "zaad": 12000,
+  "oren": "3 van 3"
+ },
+ "woord_matboech": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَطْبُوخ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_matboech__0-10",
+  "zaad": 10000,
+  "oren": "3 van 3"
+ },
+ "woord_matbach": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَطْبَخ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_matbach__0-04",
+  "zaad": 4000,
+  "oren": "3 van 3"
+ },
+ "woord_sana_a": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "صَنَعَا.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_sana_a__1-09",
+  "zaad": 9001,
+  "oren": "eind gehoord door 2 van 3"
+ },
+ "woord_saani": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "صَانِع.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_saani__0-08",
+  "zaad": 8000,
+  "oren": "3 van 3"
+ },
+ "woord_masnoe": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَصْنُوع.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_masnoe__0-10",
+  "zaad": 10000,
+  "oren": "3 van 3"
+ },
+ "woord_masna": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَصْنَع.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_masna__0-10",
+  "zaad": 10000,
+  "oren": "3 van 3"
+ },
+ "woord_rasama": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "رَسَمَ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit_beter/woord_rasama__2-06",
+  "zaad": 6002,
+  "oren": "2 van 3; eind gehoord, en kort"
+ },
+ "woord_marsoem": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَرْسُوم.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_marsoem__0-02",
+  "zaad": 2000,
+  "oren": "3 van 3"
+ },
+ "woord_marsam": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَرْسَم.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_marsam__0-08",
+  "zaad": 8000,
+  "oren": "2 van 3"
+ },
+ "woord_alima": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "عَلِمَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_alima__0-07",
+  "zaad": 7000,
+  "oren": "2 van 3"
+ },
+ "woord_aalim": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "عَالِم.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_aalim__0-02",
+  "zaad": 2000,
+  "oren": "2 van 3"
+ },
+ "woord_ma_loem": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَعْلُوم.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/woord_ma_loem__0-01",
+  "zaad": 1000,
+  "oren": "3 van 3"
+ },
+ "stuk_chi": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خِ!",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit17/stuk_chi__1-12",
+  "zaad": 12001,
+  "oren": "1 van 3"
+ },
+ "woord_thoemma": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "ثُمَّ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_thoemma__0-07",
+  "zaad": 7000,
+  "oren": "2 van 3"
+ },
+ "woord_nabieloen": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "نَبِيلُنْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_nabieloen__0-03",
+  "zaad": 3000,
+  "oren": "2 van 3"
+ },
+ "woord_man_fataha_l_baab": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "مَنْ فَتَحَ الْبَابْ؟",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_man_fataha_l_baab__1-09",
+  "zaad": 9001,
+  "oren": "2 van 3"
+ },
+ "woord_dachalat_ranaa_l_bajt": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "دَخَلَتْ رَنَا الْبَيْتْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_dachalat_ranaa_l_bajt__1-08",
+  "zaad": 8001,
+  "oren": "2 van 3"
+ },
+ "woord_thoemma_charadjat": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "ثُمَّ خَرَجَتْْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_thoemma_charadjat__1-01",
+  "zaad": 1001,
+  "oren": "2 van 3"
+ },
+ "woord_dachala_nabiel": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "دَخَلَ نَبِيلٌ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_dachala_nabiel__2-06",
+  "zaad": 6002,
+  "oren": "2 van 3"
+ },
+ "woord_thoemma_charadj": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "ثُمَّ خَرَجْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_thoemma_charadj__1-01",
+  "zaad": 1001,
+  "oren": "2 van 3"
+ },
+ "woord_fataha_baabaa_l_baab": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فَتَحَ بَابَا الْبَابْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_fataha_baabaa_l_baab__1-06",
+  "zaad": 6001,
+  "oren": "2 van 3"
+ },
+ "woord_fatahat_ranaa_l_baab": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "فَتَحَتْ رَنَا الْبَابَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_fatahat_ranaa_l_baab__2-07",
+  "zaad": 7002,
+  "oren": "2 van 3"
+ },
+ "woord_dachala_baabaa_l_bajt": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "دَخَلَ بَابَا الْبَيْتْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_dachala_baabaa_l_bajt__1-04",
+  "zaad": 4001,
+  "oren": "2 van 3"
+ },
+ "woord_charadja_nabiel": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "خَرَجَ نَبِيلٌ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_charadja_nabiel__2-04",
+  "zaad": 4002,
+  "oren": "2 van 3"
+ },
+ "stuk_mma": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "ثُمَّ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20/woord_thoemma__0-07",
+  "zaad": 7000,
+  "oren": "2 van 3",
+  "van": 0.286,
+  "uit": "woord_thoemma, vanaf de m"
+ },
+ "woord_as_samaka": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَسَّمَكَ،",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit_beter/woord_as_samaka__1-03",
+  "zaad": 3001,
+  "oren": "2 van 3; eind gehoord door alle drie"
+ },
+ "woord_achadha_baabaa_s_samak": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَخَذَ بَابَا السَّمَكْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20c/woord_achadha_baabaa_s_samak__1-02",
+  "zaad": 2001,
+  "oren": "2 van 3"
+ },
+ "woord_thoemma_akala_s_samak": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "ثُمَّ أَكَلَ السَّمَكَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20c/woord_thoemma_akala_s_samak__2-06",
+  "zaad": 6002,
+  "oren": "2 van 3"
+ },
+ "woord_achadhat_ranaa_s_samak": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَخَذَتْ رَنَا السَّمَكَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20c/woord_achadhat_ranaa_s_samak__2-10",
+  "zaad": 10002,
+  "oren": "2 van 3"
+ },
+ "woord_akala_baabaa_s_samak": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَكَلَ بَابَا السَّمَكَ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20c/woord_akala_baabaa_s_samak__2-07",
+  "zaad": 7002,
+  "oren": "2 van 3"
+ },
+ "woord_akalat_ranaa_s_samak": {
+  "einde": "eigen",
+  "maker": "s2pro",
+  "zin": "أَكَلَتْ رَنَا السَّمَكْ.",
+  "regie": "[excited]",
+  "voorbeeld": "stip",
+  "poging": "uit20c/woord_akalat_ranaa_s_samak__1-12",
+  "zaad": 12001,
+  "oren": "2 van 3"
  }
 }

@@ -26,7 +26,29 @@ const ALLE := {
 	"lichtjes": {"s": 60.0, "zin": "spel_lichtjes", "ken": 6},
 	"deurtjes": {"s": 60.0, "zin": "spel_deurtjes", "ken": 6, "na": 9},
 	"race": {"s": 75.0, "zin": "spel_race", "ken": 4, "race": true},
-	"bakkerij": {"s": 120.0, "zin": "spel_bakkerij", "ken": 4, "na": 24}}
+	"bakkerij": {"s": 120.0, "zin": "spel_bakkerij", "ken": 4, "na": 24},
+	# De tweede deur (docs/REEKS.md): `deur` = alleen daar te kiezen. Wie daar speelt kent alle letters
+	"een_of_de": {"s": 75.0, "zin": "spel_een_of_de", "ken": 0, "na": 37, "deur": 2},
+	"zon_maan": {"s": 60.0, "zin": "spel_zon_maan", "ken": 0, "na": 38, "deur": 2},
+	"groot_klein": {"s": 75.0, "zin": "spel_groot_klein", "ken": 0, "na": 40, "deur": 2},
+	# De derde deur: het kleine woord zegt waar
+	"waar_is_rana": {"s": 75.0, "zin": "spel_waar_is_rana", "ken": 0, "na": 52, "deur": 3},
+	"lees_waar": {"s": 90.0, "zin": "spel_lees_waar", "ken": 0, "na": 53, "deur": 3},
+	"spring_rana": {"s": 75.0, "zin": "spel_spring_rana", "ken": 0, "na": 54, "deur": 3},
+	# De vierde deur: een doe-woord zegt wat iemand deed, en zijn staart zegt wie
+	"hij_of_zij": {"s": 60.0, "zin": "spel_hij_of_zij", "ken": 0, "na": 67, "deur": 4},
+	"wat_deed": {"s": 75.0, "zin": "spel_wat_deed", "ken": 0, "na": 68, "deur": 4},
+	"doe_bord": {"s": 75.0, "zin": "spel_doe_bord", "ken": 0, "na": 69, "deur": 4},
+	# De vijfde deur: drie letters zijn een familie
+	"familie": {"s": 75.0, "zin": "spel_familie", "ken": 0, "na": 83, "deur": 5},
+	"wie_wat_waar": {"s": 60.0, "zin": "spel_wie_wat_waar", "ken": 0, "na": 84, "deur": 5},
+	"welk_woord": {"s": 75.0, "zin": "spel_welk_woord", "ken": 0, "na": 85, "deur": 5},
+	# De zesde deur: een zin zegt wat er gebeurde en wie het deed
+	"wie_deed": {"s": 75.0, "zin": "spel_wie_deed", "ken": 0, "na": 98, "deur": 6},
+	"zin_plaatje": {"s": 75.0, "zin": "spel_zin_plaatje", "ken": 0, "na": 99, "deur": 6},
+	"plaatje_zin": {"s": 90.0, "zin": "spel_plaatje_zin", "ken": 0, "na": 100, "deur": 6}}
+## De spelletjes van de deur waar het kind nu voor staat, in de volgorde van het kiesscherm.
+static func lijst() -> Array: return ALLE.keys().filter(func(n: String) -> bool: return int(ALLE[n].get("deur", 1)) == Staat.deur)
 ## Letters die op elkaar lijken, of bijna hetzelfde klinken. In het begin staan ze niet naast elkaar.
 const LIJKT := [["baa", "taa", "thaa", "noen", "jaa"], ["chaa", "djiem", "haa_dik"], ["daal", "dhaal", "raa", "zaaj"], ["sien", "sjien", "saad", "daad"], ["taa_dik", "dhaa_dik"], ["ajn", "ghajn"], ["faa", "qaaf", "waaw"], ["kaaf", "laam", "alif"],
 	["haa", "haa_dik"], ["taa", "taa_dik"], ["sien", "thaa", "saad"], ["dhaal", "dhaa_dik", "zaaj"], ["daal", "daad"], ["kaaf", "qaaf"]]
@@ -92,7 +114,7 @@ static func open(naam: String) -> bool:
 ## ronde, en roepen kan alleen als de microfoon al mag.
 const RONDE_S := 15.0
 const NIET_IN_DE_RACE := ["race", "bakkerij"]
-static func voor_de_race() -> Array: return ALLE.keys().filter(func(n: String) -> bool: return not n in NIET_IN_DE_RACE and int(Staat.gegevens["geteld"].get("spel_" + n, 0)) > 0 and open(n) and (not ALLE[n].get("mic", false) or Oor.kan()))
+static func voor_de_race() -> Array: return lijst().filter(func(n: String) -> bool: return not n in NIET_IN_DE_RACE and int(Staat.gegevens["geteld"].get("spel_" + n, 0)) > 0 and open(n) and (not ALLE[n].get("mic", false) or Oor.kan()))
 static func rondes() -> Array:
 	var mag := voor_de_race()
 	var uit: Array = []
@@ -102,7 +124,7 @@ static func rondes() -> Array:
 		uit.append(nog.pick_random())
 	return uit
 
-static func iets_open() -> bool: return ALLE.keys().any(open)
+static func iets_open() -> bool: return lijst().any(open)
 
 ## Dit hoofdstukje moet er zijn voor het spelletje kan: zijn letters, hun namen en zijn plaatjes zitten in dat pakket (kern/straks.gd).
 static func nodig(naam: String) -> int:
@@ -180,7 +202,7 @@ func zeg(wie: String) -> void: Geluid.stem("ar/" + Woorden.naam_van("naam_" + wi
 ## Het houten bordje met de naam van de letter, zoals je die zegt, en een golfje geluid ernaast: tik erop, en je hoort hem weer. `m` = het midden onderaan het bordje, in eenheden.
 ## `tekst` = iets anders dan zijn naam: "boe". De f en de i staan altijd los: dit lettertype plakt ze aan elkaar, en dan ziet een kind een letter die het niet kent.
 static func bordje_maat(wie: String, tekst := "") -> Vector2: return Vector2(maxf(96.0, Stijl.KNOP.get_string_size(tekst if tekst != "" else naam_van(wie), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 62.0), 48.0)
-static func teken_bordje(op: CanvasItem, vak: Rect2, wie: String, t: float, praat := false, tekst := "") -> void:
+static func teken_bordje(op: CanvasItem, vak: Rect2, wie: String, t: float, praat := false, tekst := "", maat := 30) -> void:
 	for q: Array in [[0.0, "4a2f1c"], [2.0, "dba568"], [4.0, "b67c48"]]: op.draw_rect(vak.grow(-q[0]), Color(q[1]))
 	for y: float in [0.36, 0.7]: op.draw_rect(Rect2(vak.position + Vector2(6, roundf(vak.size.y * y)), Vector2(vak.size.x - 12.0, 2)), Color("a06a3a"))
 	var m := vak.position + Vector2(26, vak.size.y * 0.5)
@@ -189,7 +211,7 @@ static func teken_bordje(op: CanvasItem, vak: Rect2, wie: String, t: float, praa
 	for i in 2:
 		var a := 0.95 if praat and fmod(t * 5.0, 2.0) > i * 0.7 else 0.45
 		op.draw_arc(m + Vector2(3, 0), 5.0 + i * 5.0, -0.9, 0.9, 8, Color(Color("4a2f1c"), a), 2.0)
-	op.draw_string(Stijl.KNOP, vak.position + Vector2(44, vak.size.y * 0.5 + 11.0), (tekst if tekst != "" else naam_van(wie)).replace("fi", "f\u200ci"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color("fff6e0"))
+	op.draw_string(Stijl.KNOP, vak.position + Vector2(44, vak.size.y * 0.5 + roundf(maat * 0.37)), (tekst if tekst != "" else naam_van(wie)).replace("fi", "f\u200ci"), HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("fff6e0"))
 
 ## Sterretjes die uit elkaar spatten. Een lijst van {p, v, t}: `spat` legt ze neer, `loop_spat` beweegt ze, `teken_spat` tekent ze.
 var _spat: Array = []

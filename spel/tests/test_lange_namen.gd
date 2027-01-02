@@ -17,7 +17,8 @@ func test_zo_zeg_je_het() -> void:
 		var ls: Array = w["letters"]
 		var na: int = h["letters"][-1] + 1
 		var kort: bool = na < ls.size() and ls[na]["wie"] == "jaa" and str(h["tekst"]).ends_with("ie") and ls[na]["vorm"] in ["midden", "eind", "begin"]      # thie-jaab, ha-dij-ja: Jaa zegt zelf iets, dus de i ervoor is kort. Zo klinkt hij ook, en onder het bord staat ie: "ij" lees je anders
-		gelijk(Woorden.zo_zeg_je(h["klank"]), str(h["tekst"]).trim_suffix("e") if kort else h["tekst"], "%s: wat er klinkt staat ook in het hokje" % w["latijn"])
+		var tekst := str(h["tekst"]).trim_suffix("-")          # het streepje van het lidwoord (al-baaboe: "l-") hoor je niet
+		gelijk(Woorden.zo_zeg_je(h["klank"]), tekst.trim_suffix("e") if kort else tekst, "%s: wat er klinkt staat ook in het hokje" % w["latijn"])
 
 func test_letter_en_vorm() -> void:
 	for l in LANG: for v: String in ["los", "begin", "midden", "eind"]:

@@ -113,6 +113,11 @@ var _los_ver := 0.0                    ## ... en is zo ver, 0 tot 1
 var _aan := 0.0                        ## het hele woord is goud: dan geeft het bord licht
 var _plaatje: Platen.Plaat
 var _plaatje_half := false
+var plaatje_keer := 1.0                ## zo groot staat het plaatje van licht er: "zomaar een" is elke keer een andere (de tweede deur, kern/regie/kopstaart.gd)
+var plaatje_n := 1                     ## en zo vaak, naast elkaar
+var plaatje_tint := Color.WHITE
+var geen_plaatje := false             ## dit bord hangt er zelf geen plaatje boven: wat er gebeurt staat op het bordje eronder (de vierde deur, kern/regie/doe.gd)
+var eigen_plaatje := Callable()        ## f(op: Node2D, hoog: float, t: float): tekent zelf wat er boven het bord hangt, in kunstpixels, met het midden van de onderkant op (0, 0) (de derde deur, ui/waarbeeld.gd)
 var _plaatje_aan := 0.0
 var _plaatje_over := 0.0               ## s: zo lang blijft het nog
 var _straks := {}                      ## letter -> s: die gaat zo ook aan
@@ -340,9 +345,9 @@ func _tekst_nu(k: int) -> String: return _zegt_hier(_w["hokjes"][k]["letters"][0
 ## Een plaatje van licht boven het bord, uit beeld/licht; "" = weg. Bij het hele woord komt zijn eigen plaatje vanzelf even.
 func toon_plaatje(naam: String, hoe_lang := INF) -> void:
 	_plaatje_over = 0.0
-	if naam == "" or not Platen.heeft("licht", naam): return
+	if naam == "" or geen_plaatje or not Platen.heeft("licht", naam): return
 	_plaatje = Platen.plaat("licht", naam)
-	_plaatje_half = naam in HALF
+	_plaatje_half = naam in HALF or plaatje_keer > 1.5          # een heel grote steekt achter het bord uit, zoals de zon
 	_plaatje_over = hoe_lang
 
 func stand() -> Dictionary: return {"woord": woord, "standen": _letters.map(func(q: Stuk) -> String: return q.stand), "praat": _bezig}
@@ -361,6 +366,7 @@ func _leg() -> void:
 	var pijl := _pijl_breed(b)
 	var binnen := Rect2(Vector2.ZERO, b).grow(-LIJST - 5.0)
 	var vak_ := Rect2(binnen.position, binnen.size - Vector2(pijl + PIJL_LOS, hoog + 3.0))
+	if _w.has("woorden") and _w["woorden"].size() >= 3: _s = Schrift.grootst(_w, vak_.size * 0.9)      # een zin van drie woorden: op twee regels als de letters dan groter kunnen
 	var k := _s.kader()
 	_maat = _s.past(vak_.size * 0.9)      # wie oplicht groeit omhoog, en blijft dan nog binnen de lijst
 	var rechts := roundf(binnen.get_center().x + (k.size.x * _maat + PIJL_LOS + pijl) * 0.5)
@@ -370,8 +376,12 @@ func _leg() -> void:
 	var y := binnen.end.y - hoog
 	var grens := binnen.end.x
 	if ondertitel == "regel" and hoog > 0.0:
-		var b_ := ceilf(_breed(_w["latijn"], hoog, false) + hoog)
-		_vakken.append(Rect2(clampf(roundf(_nul.x + k.get_center().x * _maat - b_ * 0.5), binnen.position.x, grens - b_), y, b_, hoog))
+		var laag := hoog                                     # een hele zin (de zesde deur) is op een smal bord te breed: dan staat de regel er kleiner
+		var b_ := ceilf(_breed(_w["latijn"], laag, false) + laag)
+		while b_ > binnen.size.x and laag > 16.0:
+			laag -= 1.0
+			b_ = ceilf(_breed(_w["latijn"], laag, false) + laag)
+		_vakken.append(Rect2(clampf(roundf(_nul.x + k.get_center().x * _maat - b_ * 0.5), binnen.position.x, grens - b_), y + hoog - laag, b_, laag))
 	elif ondertitel == "hokjes": for q: Dictionary in woorden():
 		var rij: Array[Rect2] = []
 		var hokjes_: Array = q["hokjes"].map(func(k: int) -> Dictionary: return _w["hokjes"][k])
@@ -385,7 +395,7 @@ func _leg() -> void:
 			var x := minf(roundf((van + tot - breed) * 0.5), grens - breed)
 			rij.append(Rect2(x, y, breed, hoog))
 			grens = x - LOS
-		if _w.has("woorden") or not rij.is_empty() and rij[-1].position.x < 0.0: rij = _krap(hokjes_, y, hoog, binnen)
+		if _w.has("woorden") or not rij.is_empty() and rij[-1].position.x < binnen.position.x: rij = _krap(hokjes_, y, hoog, binnen)      # een lang woord (al-bajtoe) op een smal bord: dan hangen ze dichter op elkaar
 		_vakken.append_array(rij)
 	for n: Node2D in _lagen.values(): n.queue_redraw()
 
@@ -776,7 +786,7 @@ func _process(delta: float) -> void:
 		_wuif = maxf(0.0, _wuif - delta)
 		_gat = move_toward(_gat, _gat_doel, delta * _gat_vol / GAT_S)
 		if _gat <= 0.0 and _gat_doel <= 0.0: _houdt_vast()
-	var beweegt := _open >= 0 or _stapt or _los_ver > 0.0 or _plaatje_aan > 0.0 or _aan != licht
+	var beweegt := _open >= 0 or _stapt or _los_ver > 0.0 or _plaatje_aan > 0.0 or _aan != licht or eigen_plaatje.is_valid()
 	for q: Stuk in _letters + _hokjes + [_pijl_stuk]:
 		beweegt = beweegt or absf(q.aan - q.doel) > 0.01 or q.over > 0.0 or q.streep > 0.0 or q.brom > 0.0 or q.schud > 0.0 or absf(q.te_zien - q.sterkte) > 0.01
 		q.aan = lerpf(q.aan, q.doel, snel)
@@ -1028,6 +1038,11 @@ func _teken_hokje(n: Node2D, k: int, tekst: String, dik: bool, sterkte: float, a
 		n.draw_set_transform(Vector2.ZERO)
 
 func _teken_plaatje() -> void:
+	if eigen_plaatje.is_valid():
+		var op: Node2D = _lagen["plaatje"]
+		op.draw_set_transform(Vector2(size.x * 0.5, -4.0), 0.0, Vector2(PX, PX))
+		eigen_plaatje.call(op, (get_global_transform().origin.y - Hoofd.randen[1]) / maxf(get_global_transform().get_scale().y, 0.01) / PX - 2.0, _t)
+		return op.draw_set_transform(Vector2.ZERO)
 	if _plaatje_aan <= 0.0 or _plaatje == null: return
 	var n: Node2D = _lagen["plaatje"]
 	var maat := _plaatje.maat()
@@ -1040,5 +1055,8 @@ func _teken_plaatje() -> void:
 		return n.draw_texture_rect_region(_plaatje.tex, Rect2(-roundf(maat.x * 0.5), -op, maat.x, op), Rect2(0.0, 0.0, maat.x, op), Color(1, 1, 1, minf(1.0, _plaatje_aan * 2.0)))
 	var s := (1.0 if maat.y * PX <= plaats else 0.75 if maat.y * PX * 0.75 <= plaats else 0.5) * lerpf(0.6, 1.0, smoothstep(0.0, 1.0, _plaatje_aan))
 	var zweef := 0.0 if Hoofd.rust else roundf(sin(_t * 1.6) * 2.0)
-	n.draw_set_transform(Vector2(size.x * 0.5, -4.0 + zweef * PX), 0.0, Vector2(s, s) * PX)
-	n.draw_texture(_plaatje.tex, Vector2(-roundf(maat.x * 0.5), -maat.y), Color(1, 1, 1, _plaatje_aan))
+	s *= plaatje_keer
+	if maat.y * s * PX > plaats: s = plaats / (maat.y * PX)       # ook een heel grote blijft in beeld
+	for k in plaatje_n:
+		n.draw_set_transform(Vector2(size.x * 0.5 + (k - (plaatje_n - 1) * 0.5) * maat.x * s * PX * 0.9, -4.0 + zweef * PX * (1.0 if k % 2 == 0 else -1.0)), 0.0, Vector2(s, s) * PX)
+		n.draw_texture(_plaatje.tex, Vector2(-roundf(maat.x * 0.5), -maat.y), Color(plaatje_tint, _plaatje_aan))

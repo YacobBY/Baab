@@ -11,20 +11,22 @@ puntjes	صَقْر صِفْر	saqr sifr	valk / nul	2	ja	nee	1	ق of ف	een valk 
 puntjes	فِضَّة قِصَّة	fidda qissa	zilver / verhaal	2	ja	ja	1	ف of ق, ض of ص	verhaal of zilver
 puntjes	كَبِير كَثِير	kabier kathier	groot / veel	2	ja	ja	0	ب of ث	groot of veel: een puntje onder of drie erboven
 puntjes	بَيْت بِنْت نَبْت	bajt bint nabt	huis / meisje / jonge plantjes, gewas	3	ja	nee	3	ب of ن, ي of ن of ب	
+puntjes	جَمَل حَمَل حَمَلَ	djamal hamal hamala	kameel / lam / hij droeg	3	ja	op de laatste na	2	ج of ح	
 puntjes	بَلَح ثَلْج	balah thaldj	dadels aan de boom / sneeuw	2	ja	nee	2	ب of ث, ح of ج	
 puntjes	تُوت ثَوْب	toet thawb	moerbeien, bessen / kledingstuk, gewaad	2	ja	nee	2	ت of ث, ت of ب	
 puntjes	ثَوْر نُور	thawr noer	stier / licht	2	ja	nee	2	ث of ن	
 puntjes	جَرَس حَرَس	djaras haras	bel / bewakers	2	ja	ja	2	ج of ح	
-puntjes	جَمَل حَمَل	djamal hamal	kameel / lam	2	ja	ja	2	ج of ح	
 puntjes	خَبَّاز خِيَار	chabbaaz chiejaar	bakker / komkommers	2	ja	nee	2	ب of ي, ز of ر	
 puntjes	رُزّ زِرّ	roezz zirr	rijst / knoop, knopje	2	ja	nee	2	ر of ز, ز of ر	
 puntjes	غَنَم غَيْم	ghanam ghajm	schapen / wolken	2	ja	nee	2	ن of ي	
 puntjes	نَحْل نَخْل	nahl nachl	bijen / palmbomen	2	ja	ja	2	ح of خ	
+puntjes	بَيْنَ تِبْن	bajna tibn	tussen / stro	2	ja	nee	1	ب of ت, ي of ب	
 puntjes	تَحْتَ يَخْت	tahta jacht	onder / jacht (boot)	2	ja	op de laatste na	1	ت of ي, ح of خ	
 puntjes	حَظّ خَطّ	haddh chatt	geluk / lijn, handschrift	2	ja	ja	1	ح of خ, ظ of ط	
 puntjes	صَيْف ضَيْف	sajf dajf	zomer / gast	2	ja	ja	1	ص of ض	
 puntjes	عَسَل غَسَلَ	'asal ghasala	honing / hij waste	2	ja	op de laatste na	1	ع of غ	
 puntjes	فِلْم قَلَم	film qalam	film / pen, potlood	2	ja	nee	1	ف of ق	
+puntjes	فِيل قَبْلَ	fiel qabla	olifant / voor, eerder dan	2	ja	nee	1	ف of ق, ي of ب	
 klank	قَلْب كَلْب	qalb kalb	hart / hond	2	nee	ja	2	ق of ك	hart of hond: de ق komt van achter in je keel
 klank	ظَهْر زَهْر	dhahr zahr	rug / bloemen	2	nee	ja	2	ظ of ز	niet in woorden.tsv: زَهْر
 klank	أَيْنَ عَيْن	ajna 'ajn	waar? / oog	2	nee	op de laatste na	1	أ of ع	
@@ -33,8 +35,12 @@ klinkers	جَزَر جُزُر	djazar djoezoer	wortels / eilanden	2	ja	nee	2	all
 klinkers	دَرَج دُرْج	daradj doerdj	trap / la	2	ja	nee	2	alleen de klinkertekens	
 klinkers	رَجُل رِجْل	radjoel ridjl	man / been, voet	2	ja	nee	2	alleen de klinkertekens	
 klinkers	بَرَد بَرْد	barad bard	hagel / kou	2	ja	nee	1	alleen de klinkertekens	
+klinkers	حَمَل حَمَلَ	hamal hamala	lam / hij droeg	2	ja	op de laatste na	1	alleen de klinkertekens	
 klinkers	ذَهَب ذَهَبَ	dhahab dhahaba	goud / hij ging	2	ja	op de laatste na	1	alleen de klinkertekens	
 klinkers	رَسَمَ رَسْم	rasama rasm	hij tekende / tekening	2	ja	nee	1	alleen de klinkertekens	
+klinkers	عَلَم عَلِمَ	'alam 'alima	vlag / hij wist	2	ja	nee	1	alleen de klinkertekens	
+klinkers	كَتَبَ كُتُب	kataba koetoeb	hij schreef / boeken	2	ja	nee	1	alleen de klinkertekens	
 klinkers	أَنْتَ أَنْتِ	anta anti	jij (jongen) / jij (meisje)	2	ja	op de laatste na	0	alleen de klinkertekens	
+klinkers	دَرَسَ دَرْس	darasa dars	hij leerde / les	2	ja	nee	0	alleen de klinkertekens	
 klinkers	ضَحِك ضَحِكَ	dahik dahika	gelach / hij lachte	2	ja	op de laatste na	0	alleen de klinkertekens	
 klinkers	مَنْ مِنْ	man min	wie? / uit, van	2	ja	nee	0	alleen de klinkertekens	

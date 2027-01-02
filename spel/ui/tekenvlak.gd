@@ -931,6 +931,7 @@ func _oordeel(lijnen: Array, ook_goed := ook) -> Dictionary:
 		var u := Schrijver.oordeel(ook_goed[0], lijnen, Transform2D(), ook_goed.slice(1), negeer)
 		if u["romp"]: return u
 	if s == "kuiltje": return {"soort": "stuk", "teken": teken, "letter": "", "romp": false, "horen": PackedVector2Array(), "mist": [Schrijver.nog_een_kuiltje(lijnen, Rect2(Vector2.ZERO, size).grow(-_dik))], "klinker": "", "nog": "kuiltje"}
+	if s == "een_krul": return {"soort": "stuk", "teken": teken, "letter": "", "romp": false, "horen": PackedVector2Array(), "mist": [Schrijver.nog_een_krul(lijnen, Rect2(Vector2.ZERO, size).grow(-_dik))], "klinker": "", "nog": "krul"}
 	if s == "een_streepje": return {"soort": "stuk", "teken": teken, "letter": "", "romp": false, "horen": PackedVector2Array(), "mist": [Schrijver.nog_een_streepje(lijnen, Rect2(Vector2.ZERO, size).grow(-_dik))], "klinker": "", "nog": "streepje"}
 	var goed := s == Schrijver.letter(teken) or s in tekens
 	return {"soort": "goed" if goed else "leeg" if s == "leeg" else "anders", "teken": teken, "letter": "", "romp": goed, "horen": PackedVector2Array(), "mist": [], "klinker": s if s in Schrijver.KLINKERS else ""}
@@ -1112,7 +1113,7 @@ func _gat_van_een_ander(p: Vector2) -> Vector2:
 ## Het vogeltje heeft geen puntjes: zet het kind het haakje en het streepje los van elkaar neer, dan horen ze er allebei bij. Bij het dubbel-teken de twee kuiltjes ook. Alleen een tikje telt niet mee.
 func _romp_lijnen() -> Array:
 	if hulp == "gleuf": return _lijnen.slice(0, _romp_tot)
-	if teken in [Schrijver.KLINKERS["vogeltje"], Schrijver.KLINKERS["dubbel"], Schrijver.KLINKERS["anstreepjes"]]: return _lijnen.filter(func(l: PackedVector2Array) -> bool: return Schrijver.lengte(l) > VOGEL_TIK * _schaal)
+	if teken in [Schrijver.KLINKERS["vogeltje"], Schrijver.KLINKERS["dubbel"], Schrijver.KLINKERS["anstreepjes"], Schrijver.KLINKERS["oenkrullen"]]: return _lijnen.filter(func(l: PackedVector2Array) -> bool: return Schrijver.lengte(l) > VOGEL_TIK * _schaal)
 	return Schrijver.splits(teken, _lijnen, _schaal)["romp"]
 
 ## Er kwam iets bij: is het een puntje? Dan komt er een lichtje. In de gleuf is de goede kant van de letter al goed genoeg. Een a-streepje heeft er nooit een: zette het kind er

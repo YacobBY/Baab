@@ -222,7 +222,7 @@ static func over_letter(l: String) -> String:
 	if keer == 0: return uit + "."
 	return "%s: %d keer geschreven%s." % [uit, keer, ", waarvan %d uit het hoofd" % hoofd_ if hoofd_ > 0 else ""]
 
-const TEKEN := {"streepje": "Het streepje", "krul": "Het krulletje", "istreepje": "Het streepje eronder", "rondje": "Het rondje", "vogeltje": "Het vogeltje", "dubbel": "Het dubbel-teken", "marboeta": "De opgerolde Taa", "anstreepjes": "De twee streepjes", "hamza": "Het vogeltje alleen", "haa_dik": "De diepe Haa", "taa_dik": "De dikke Taa", "dhaa_dik": "Zaa", "jaa_kaal": "Jaa zonder lichtjes"}
+const TEKEN := {"streepje": "Het streepje", "krul": "Het krulletje", "istreepje": "Het streepje eronder", "rondje": "Het rondje", "vogeltje": "Het vogeltje", "dubbel": "Het dubbel-teken", "marboeta": "De opgerolde Taa", "anstreepjes": "De twee streepjes", "oenkrullen": "De twee krullen", "hamza": "Het vogeltje alleen", "haa_dik": "De diepe Haa", "taa_dik": "De dikke Taa", "dhaa_dik": "Zaa", "jaa_kaal": "Jaa zonder lichtjes"}
 static func _hoofdstukje(nr: int) -> String: return "Hoofdstukje %d" % nr if nr <= Staat.PER_VERHAAL else "Verhaal %d, hoofdstukje %d" % [Staat.verhaal(nr), (nr - 1) % Staat.PER_VERHAAL + 1]
 func _duur(s: int) -> String: return "%d %s en %d tellen" % [s / 60, "minuut" if s / 60 == 1 else "minuten", s % 60] if s > 0 else "nog geen keer helemaal"
 

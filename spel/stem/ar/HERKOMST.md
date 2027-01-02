@@ -100,6 +100,206 @@ De GPL laat zulke extra regels niet toe. Daarom staan deze opnames, net als die 
 | `groet_wa_anti_wasbeer.ogg` | وَأَنْتِ | De wasbeer, met haar eigen stem | 28 |  | 0 van 3 |  | 3 van 3 | 6 van 6 |
 <!-- einde drama3 -->
 
+## Fish Audio S2-Pro, 2 januari 2027 (verhaal 8, de tweede deur)
+
+**Voorlopig, en door niemand beluisterd.** De computer waar Drama 3 op draait stond uit. De eigenaar kreeg zeven stemmakers naast elkaar te horen die wel konden draaien, en koos daar niet uit (`docs/KEUZES.md`). Later die dag hoorde hij negen van deze opnames, uit alle vijf de nieuwe deuren, en zei: "Goed genoeg voor nu". Tot hij kiest zijn de nieuwe woorden van verhaal 8 gezegd door Fish Audio S2-Pro (`fishaudio/s2-pro`), de voorganger van Drama 3, op een eigen computer: er gaat niets naar buiten.
+
+- **De licentie** is de Fish Audio Research License: alleen voor onderzoek en niet-commercieel gebruik, met "Built with Fish Audio" erbij (dat staat al op het beginscherm en in de titel van de pagina), en niets ervan mag gebruikt worden om een groot AI-model te maken of te verbeteren. **Deze opnames vallen dus ook NIET onder de GPL.** In `keus.json` staat er `"maker": "s2pro"` bij.
+- **De stem** doet de stem van Stip uit het spel na (`gereedschap/stem/arabisch/voorbeeld/stip.flac`): een ontworpen computerstem, van niemand nagemaakt.
+- **Gekozen** uit twaalf tot achtentwintig pogingen per woord, door de drie strenge luisteraars (`gereedschap/stem/oren.py`). Er is niets aan gedaan: de stilte eraf, en even hard.
+- **De uitgang is hardop gezegd**: voor de stem stond er بَابُنْ, het kind leest بَابٌ. Een korte oe aan het eind (*al-baaboe*) slikte ze soms in; dan is de poging genomen waar een و achter stond, als de luisteraars daar toch een korte oe hoorden.
+- ***-toen*** is het eind van *bajtoen*: los gezegd hoorden twee luisteraars *sjoen*. ***'oe*** is dezelfde opname als de losse *oe*. Van ***djoe***, ***qoe*** en ***toen*** hoort maar een van de drie het goede: die zijn het zwakst.
+- **Gemeten** (`tmp/arstem2` op de computer van de bouwer): de klinker naast een dikke letter is bij deze stem 13 dB donkerder dan naast een dunne (bij mensen 15 tot 20), bij OmniVoice 11, bij VoxCPM2 9.
+
+| bestand | wat de stem las | in het spel | de strenge drie |
+|---|---|---|---|
+| `stuk_boen.ogg` | بُنْ. | een stukje | 2 van 3 |
+| `stuk_toen.ogg` | تُنْ! | een stukje | 2 van 3 |
+| `stuk_roen.ogg` | رُنْ. | een stukje | 2 van 3 |
+| `stuk_soen.ogg` | سُنْ. | een stukje | 2 van 3 |
+| `stuk_moen.ogg` | مُنْ. | een stukje | 3 van 3 |
+| `stuk_loen.ogg` | لُنْ. | een stukje | 2 van 3 |
+| `stuk_oen.ogg` | أُنْ. | een stukje | 3 van 3 |
+| `stuk_al.ogg` | أَلْ. | een stukje | 3 van 3 |
+| `woord_baaboen.ogg` | بَابُنْ. | بَابٌ (baaboen) | 2 van 3 |
+| `woord_kitaaboen.ogg` | كِتَابُنْ. | كِتَابٌ (kitaaboen) | 2 van 3 |
+| `woord_bajtoen.ogg` | بَيْتُنْ. | بَيْتٌ (bajtoen) | 2 van 3 |
+| `woord_qamaroen.ogg` | قَمَرُنْ. | قَمَرٌ (qamaroen) | 2 van 3 |
+| `woord_sjamsoen.ogg` | شَمْسُنْ. | شَمْسٌ (sjamsoen) | 2 van 3 |
+| `woord_noeroen.ogg` | نُورُنْ. | نُورٌ (noeroen) | 2 van 3 |
+| `woord_lajloen.ogg` | لَيْلُنْ. | لَيْلٌ (lajloen) | 2 van 3 |
+| `woord_jawmoen.ogg` | يَوْمُنْ. | يَوْمٌ (jawmoen) | 2 van 3 |
+| `woord_kabieroen.ogg` | كَبِيرُنْ. | كَبِيرٌ (kabieroen) | 2 van 3 |
+| `woord_saghieroen.ogg` | صَغِيرُنْ. | صَغِيرٌ (saghieroen) | 2 van 3 |
+| `woord_al_baaboe.ogg` | أَلْبَابُو. | اَلْبَابُ (al-baaboe) | 2 van 3 |
+| `woord_al_kitaaboe.ogg` | أَلْكِتَابُو. | اَلْكِتَابُ (al-kitaaboe) | 2 van 3 |
+| `woord_al_bajtoe.ogg` | أَلْبَيْتُ. | اَلْبَيْتُ (al-bajtoe) | 3 van 3 |
+| `woord_al_qamaroe.ogg` | أَلْقَمَرُو. | اَلْقَمَرُ (al-qamaroe) | 2 van 3 |
+| `woord_asj_sjamsoe.ogg` | أَشَّمْسُ. | اَلشَّمْسُ (asj-sjamsoe) | 2 van 3 |
+| `woord_an_noeroe.ogg` | أَنُّورُو. | اَلنُّورُ (an-noeroe) | 2 van 3 |
+| `woord_al_lajloe.ogg` | أَلَّيْلُ. | اَللَّيْلُ (al-lajloe) | 2 van 3 |
+| `woord_al_jawmoe.ogg` | أَلْيَوْمُو. | اَلْيَوْمُ (al-jawmoe) | 3 van 3 |
+| `woord_wal_qamaroe.ogg` | وَلْقَمَرُو. | وَالْقَمَرُ (wal-qamaroe) | 2 van 3 |
+| `woord_asj_sjamsoe_wal_qamaroe.ogg` | أَشَّمْسُ وَلْقَمَرُو. | اَلشَّمْسُ وَالْقَمَرُ (asj-sjamsoe wal-qamaroe) | 2 van 3 |
+| `woord_haadhaa_baaboen.ogg` | هَاذَا، بَابُنْ. | هٰذَا بَابٌ (haadhaa baaboen) | 2 van 3 |
+| `woord_haadhaa_kitaaboen.ogg` | هَاذَا، كِتَابُنْ. | هٰذَا كِتَابٌ (haadhaa kitaaboen) | 2 van 3 |
+| `woord_al_baaboe_kabieroen.ogg` | أَلْبَابُ كَبِيرُنْ. | اَلْبَابُ كَبِيرٌ (al-baaboe kabieroen) | 2 van 3 |
+| `woord_al_baaboe_saghieroen.ogg` | أَلْبَابُ صَغِيرُنْ. | اَلْبَابُ صَغِيرٌ (al-baaboe saghieroen) | 2 van 3 |
+| `woord_al_bajtoe_kabieroen.ogg` | أَلْبَيْتُ كَبِيرُنْ. | اَلْبَيْتُ كَبِيرٌ (al-bajtoe kabieroen) | 2 van 3 |
+| `woord_al_bajtoe_saghieroen.ogg` | أَلْبَيْتُ صَغِيرُنْ. | اَلْبَيْتُ صَغِيرٌ (al-bajtoe saghieroen) | 2 van 3 |
+| `stuk_djoe.ogg` | جُ. | een stukje | 1 van 3 |
+| `stuk_qoe.ogg` | قُ. | een stukje | 1 van 3 |
+| `stuk_oe_hamza.ogg` | أُ. | een stukje | 1 van 3 |
+| `woord_an_naaroe.ogg` | أَنَّارُ. | اَلنَّارُ (an-naaroe) | 2 van 3 |
+| `woord_ad_daaroe.ogg` | أَدَّارُ. | اَلدَّارُ (ad-daaroe) | 2 van 3 |
+| `woord_as_samaa_oe.ogg` | أَسَّمَاءُو. | اَلسَّمَاءُ (as-samaa'oe) | 2 van 3 |
+| `woord_an_nadjmoe.ogg` | أَنَّجْمُ. | اَلنَّجْمُ (an-nadjmoe) | 2 van 3 |
+| `woord_at_tarieqoe.ogg` | أَطَّرِيقُو. | اَلطَّرِيقُ (at-tarieqoe) | 2 van 3 |
+| `woord_ar_radjoeloe.ogg` | أَرَّجُلُو. | اَلرَّجُلُ (ar-radjoeloe) | 2 van 3 |
+| `woord_al_maa_oe.ogg` | أَلْمَاءُ. | اَلْمَاءُ (al-maa'oe) | 3 van 3 |
+| `woord_al_djabaloe.ogg` | أَلْجَبَلُ. | اَلْجَبَلُ (al-djabaloe) | 3 van 3 |
+| `woord_al_bahroe.ogg` | أَلْبَحْرُو. | اَلْبَحْرُ (al-bahroe) | 2 van 3 |
+| `woord_al_qalboe.ogg` | أَلْقَلْبُ. | اَلْقَلْبُ (al-qalboe) | 2 van 3 |
+| `woord_al_waladoe.ogg` | أَلْوَلَدُو. | اَلْوَلَدُ (al-waladoe) | 2 van 3 |
+| `woord_al_kitaaboe_kabieroen.ogg` | أَلْكِتَابُ كَبِيرُنْ. | اَلْكِتَابُ كَبِيرٌ (al-kitaaboe kabieroen) | 2 van 3 |
+| `woord_al_kitaaboe_saghieroen.ogg` | أَلْكِتَابُ صَغِيرُنْ. | اَلْكِتَابُ صَغِيرٌ (al-kitaaboe saghieroen) | 2 van 3 |
+<!-- einde s2pro -->
+
+## Fish Audio S2-Pro, 2 januari 2027 (verhaal 11, de derde deur)
+
+**Voorlopig, en door niemand beluisterd**, net als hierboven: dezelfde stemmaker, dezelfde stem, dezelfde licentie (**NIET onder de GPL**, `"maker": "s2pro"`), en gekozen uit vierentwintig pogingen per woord door de drie strenge luisteraars.
+
+- **Na een klein woord valt de a van *al* weg**: het kind leest فِي الْبَيْتِ, en voor de luisteraars stond er فِلْبَيْتِ (*fi l-bajti*). De stem las het gewone schrift.
+- **De korte klinker aan het eind** (*ajna*, *tahta*, *amaama*) slikte ze los gezegd in. Daar is de poging genomen waar een ا achter stond en twee luisteraars toch een korte a hoorden. Bij ***amaama*** blijft hij wat lang: dat is de zwakste.
+- Een van de drie luisteraars schrijft nooit een korte klinker aan het eind op. "2 van 3" is hier dus het hoogste dat een woord op *-a* of *-i* haalt; bij "1 van 3" vond nog een tweede het niet goed.
+
+| bestand | wat de stem las | in het spel | de strenge drie |
+|---|---|---|---|
+| `woord_ajna.ogg` | أَيْنَا. | أَيْنَ (ajna) | eind gehoord door 2 van 3 |
+| `woord_tahta.ogg` | تَحْتَا. | تَحْتَ (tahta) | eind gehoord door 2 van 3 |
+| `woord_chalfa.ogg` | خَلْفَ. | خَلْفَ (chalfa) | 2 van 3 |
+| `woord_amaama.ogg` | أَمَامَا. | أَمَامَ (amaama) | eind gehoord door 3 van 3, wel wat lang |
+| `woord_fawqa.ogg` | فَوْقَا. | فَوْقَ (fawqa) | 2 van 3 |
+| `woord_hoenaaka.ogg` | هُنَاكَ. | هُنَاكَ (hoenaaka) | 3 van 3 |
+| `woord_ajna_ranaa.ogg` | أَيْنَ رَنَا؟ | أَيْنَ رَنَا (ajna ranaa) | 3 van 3 |
+| `woord_al_bajti.ogg` | أَلْبَيْتِ. | الْبَيْتِ (al-bajti) | 2 van 3 |
+| `woord_al_baabi.ogg` | أَلْبَابِي. | الْبَابِ (al-baabi) | 2 van 3 |
+| `woord_as_sarieri.ogg` | أَسَّرِيرِ. | السَّرِيرِ (as-sarieri) | 2 van 3 |
+| `woord_as_soendoeqi.ogg` | أَصُّنْدُوقِي. | الصُّنْدُوقِ (as-soendoeqi) | 1 van 3 |
+| `woord_fie_l_bajti.ogg` | فِي الْبَيْتِ. | فِي الْبَيْتِ (fie l-bajti) | 2 van 3 |
+| `woord_alaa_l_bajti.ogg` | عَلَى الْبَيْتِي. | عَلَى الْبَيْتِ ('alaa l-bajti) | 2 van 3 |
+| `woord_chalfa_l_bajti.ogg` | خَلْفَ الْبَيْتِي. | خَلْفَ الْبَيْتِ (chalfa l-bajti) | 2 van 3 |
+| `woord_amaama_l_bajti.ogg` | أَمَامَ الْبَيْتِي. | أَمَامَ الْبَيْتِ (amaama l-bajti) | 2 van 3 |
+| `woord_fawqa_l_bajti.ogg` | فَوْقَ الْبَيْتِي. | فَوْقَ الْبَيْتِ (fawqa l-bajti) | 2 van 3 |
+| `woord_fie_s_soendoeqi.ogg` | فِي الصُّنْدُوقِي. | فِي الصُّنْدُوقِ (fie s-soendoeqi) | 2 van 3 |
+| `woord_alaa_s_soendoeqi.ogg` | عَلَى الصُّنْدُوقِي. | عَلَى الصُّنْدُوقِ ('alaa s-soendoeqi) | 2 van 3 |
+| `woord_chalfa_s_soendoeqi.ogg` | خَلْفَ الصُّنْدُوقِي. | خَلْفَ الصُّنْدُوقِ (chalfa s-soendoeqi) | 2 van 3 |
+| `woord_amaama_s_soendoeqi.ogg` | أَمَامَ الصُّنْدُوقِي. | أَمَامَ الصُّنْدُوقِ (amaama s-soendoeqi) | 2 van 3 |
+| `woord_alaa_s_sarieri.ogg` | عَلَى السَّرِيرِي. | عَلَى السَّرِيرِ ('alaa s-sarieri) | 2 van 3 |
+| `woord_tahta_s_sarieri.ogg` | تَحْتَ السَّرِيرِي. | تَحْتَ السَّرِيرِ (tahta s-sarieri) | 2 van 3 |
+| `woord_chalfa_s_sarieri.ogg` | خَلْفَ السَّرِيرِي. | خَلْفَ السَّرِيرِ (chalfa s-sarieri) | 2 van 3 |
+| `woord_amaama_s_sarieri.ogg` | أَمَامَ السَّرِيرِي. | أَمَامَ السَّرِيرِ (amaama s-sarieri) | 2 van 3 |
+| `woord_chalfa_l_baabi.ogg` | خَلْفَ الْبَابِي. | خَلْفَ الْبَابِ (chalfa l-baabi) | 1 van 3 |
+| `woord_amaama_l_baabi.ogg` | أَمَامَ الْبَابِي. | أَمَامَ الْبَابِ (amaama l-baabi) | 1 van 3 |
+
+## Fish Audio S2-Pro, 2 januari 2027 (verhaal 14, de vierde deur)
+
+**Voorlopig, en door niemand beluisterd**, net als hierboven: dezelfde stemmaker, dezelfde stem, dezelfde licentie (**NIET onder de GPL**, `"maker": "s2pro"`), en gekozen uit twaalf tot vierentwintig pogingen per woord door de drie strenge luisteraars.
+
+- **De korte a aan het eind** is in dit verhaal waar het om gaat (*fataha l-baaba*: waar het mee gebeurt krijgt een a). Los gezegd slikt de stem hem vaak in. Waar dat zo was is een poging genomen waar een ا achter stond en twee luisteraars toch een korte a hoorden. Bij ***akala*** blijft hij wat lang.
+- *Fataha* zelf (hij deed open) is de opname die er al was, uit verhaal 6.
+
+| bestand | wat de stem las | in het spel | de strenge drie |
+|---|---|---|---|
+| `woord_dachala.ogg` | دَخَلَ. | دَخَلَ (dachala) | 2 van 3 |
+| `woord_charadja.ogg` | خَرَجَا. | خَرَجَ (charadja) | eind gehoord door 2 van 3 |
+| `woord_achadha.ogg` | أَخَذَ. | أَخَذَ (achadha) | 2 van 3 |
+| `woord_akala.ogg` | أَكَلَا. | أَكَلَ (akala) | eind gehoord door 2 van 3, wel wat lang |
+| `woord_fatahat.ogg` | فَتَحَتْ. | فَتَحَتْ (fatahat) | 2 van 3 |
+| `woord_dachalat.ogg` | دَخَلَتْ. | دَخَلَتْ (dachalat) | 2 van 3 |
+| `woord_charadjat.ogg` | خَرَجَتْ. | خَرَجَتْ (charadjat) | 2 van 3 |
+| `woord_achadhat.ogg` | أَخَذَتْ. | أَخَذَتْ (achadhat) | 2 van 3 |
+| `woord_akalat.ogg` | أَكَلَتْ. | أَكَلَتْ (akalat) | 2 van 3 |
+| `woord_al_baaba.ogg` | أَلْبَابَا. | الْبَابَ (al-baaba) | eind gehoord door 2 van 3 |
+| `woord_al_bajta.ogg` | أَلْبَيْتَ. | الْبَيْتَ (al-bajta) | eind gehoord door 2 van 3 |
+| `woord_al_choebza.ogg` | أَلْخُبْزَ. | الْخُبْزَ (al-choebza) | 2 van 3 |
+| `woord_as_soendoeqa.ogg` | أَصُّنْدُوقَا. | الصُّنْدُوقَ (as-soendoeqa) | eind gehoord door 2 van 3 |
+| `woord_fataha_l_baaba.ogg` | فَتَحَ الْبَابَا. | فَتَحَ الْبَابَ (fataha l-baaba) | eind gehoord door 2 van 3 |
+| `woord_fataha_s_soendoeqa.ogg` | فَتَحَ الصُّنْدُوقَا. | فَتَحَ الصُّنْدُوقَ (fataha s-soendoeqa) | eind gehoord door 2 van 3 |
+| `woord_dachala_l_bajta.ogg` | دَخَلَ الْبَيْتَا. | دَخَلَ الْبَيْتَ (dachala l-bajta) | 2 van 3 |
+| `woord_achadha_l_choebza.ogg` | أَخَذَ الْخُبْزَا. | أَخَذَ الْخُبْزَ (achadha l-choebza) | eind gehoord door 2 van 3; zonder klinker tussen b en z |
+| `woord_akala_l_choebza.ogg` | أَكَلَ الْخُبْزَا. | أَكَلَ الْخُبْزَ (akala l-choebza) | 2 van 3 |
+| `woord_man_fataha.ogg` | مَنْ فَتَحَا؟ | مَنْ فَتَحَ (man fataha) | eind gehoord door 2 van 3 |
+
+## Fish Audio S2-Pro, 2 januari 2027 (verhaal 17, de vijfde deur)
+
+**Voorlopig, en door niemand beluisterd**, net als hierboven: dezelfde stemmaker, dezelfde stem, dezelfde licentie (**NIET onder de GPL**, `"maker": "s2pro"`), en gekozen uit twaalf tot vierentwintig pogingen per woord door de drie strenge luisteraars.
+
+- **Een los woord is gezegd zonder uitgang** (*kaatib*, *maktoeb*), zoals het in dit verhaal op het bord staat.
+- **Een doe-woord eindigt op een korte a.** *La'iba* en *rasama* zijn daarom een tweede keer gezegd, met een komma of een uitroepteken erachter in plaats van een punt: dan blijft de a kort en hoor je hem. *Sakana* klinkt als *sakan*.
+- ***Tabacha*** (hij kookte) **is er niet**: in geen enkele poging hoorden de luisteraars de dikke t en de ch. Het woord doet daarom niet mee (`Wortel.FAMILIES`, "koken").
+- Bij ***'aalim*** hoort een van de drie de lange aa niet; het stukje ***chi*** verstaat maar een van de drie. Die twee zijn het zwakst.
+
+| bestand | wat de stem las | in het spel | de strenge drie |
+|---|---|---|---|
+| `woord_kataba.ogg` | كَتَبَا. | كَتَبَ (kataba) | 2 van 3 |
+| `woord_kaatib.ogg` | كَاتِب. | كَاتِب (kaatib) | 3 van 3 |
+| `woord_maktoeb.ogg` | مَكْتُوب. | مَكْتُوب (maktoeb) | 3 van 3 |
+| `woord_maktab.ogg` | مَكْتَب. | مَكْتَب (maktab) | 3 van 3 |
+| `woord_la_iba.ogg` | لَعِبَ، | لَعِبَ (la'iba) | 2 van 3; eind gehoord, en kort |
+| `woord_laa_ib.ogg` | لَاعِب. | لَاعِب (laa'ib) | 3 van 3 |
+| `woord_mal_ab.ogg` | مَلْعَب. | مَلْعَب (mal'ab) | 3 van 3 |
+| `woord_maftoeh.ogg` | مَفْتُوح. | مَفْتُوح (maftoeh) | 3 van 3 |
+| `woord_daachil.ogg` | دَاخِل. | دَاخِل (daachil) | 2 van 3 |
+| `woord_madchal.ogg` | مَدْخَل. | مَدْخَل (madchal) | 2 van 3 |
+| `woord_chaaridj.ogg` | خَارِج. | خَارِج (chaaridj) | 3 van 3 |
+| `woord_machradj.ogg` | مَخْرَج. | مَخْرَج (machradj) | 2 van 3 |
+| `woord_sakana.ogg` | سَكَنَ. | سَكَنَ (sakana) | 2 van 3 |
+| `woord_saakin.ogg` | سَاكِن. | سَاكِن (saakin) | 3 van 3 |
+| `woord_maskan.ogg` | مَسْكَن. | مَسْكَن (maskan) | 3 van 3 |
+| `woord_matboech.ogg` | مَطْبُوخ. | مَطْبُوخ (matboech) | 3 van 3 |
+| `woord_matbach.ogg` | مَطْبَخ. | مَطْبَخ (matbach) | 3 van 3 |
+| `woord_sana_a.ogg` | صَنَعَا. | صَنَعَ (sana'a) | eind gehoord door 2 van 3 |
+| `woord_saani.ogg` | صَانِع. | صَانِع (saani') | 3 van 3 |
+| `woord_masnoe.ogg` | مَصْنُوع. | مَصْنُوع (masnoe') | 3 van 3 |
+| `woord_masna.ogg` | مَصْنَع. | مَصْنَع (masna') | 3 van 3 |
+| `woord_rasama.ogg` | رَسَمَ! | رَسَمَ (rasama) | 2 van 3; eind gehoord, en kort |
+| `woord_marsoem.ogg` | مَرْسُوم. | مَرْسُوم (marsoem) | 3 van 3 |
+| `woord_marsam.ogg` | مَرْسَم. | مَرْسَم (marsam) | 2 van 3 |
+| `woord_alima.ogg` | عَلِمَ. | عَلِمَ ('alima) | 2 van 3 |
+| `woord_aalim.ogg` | عَالِم. | عَالِم ('aalim) | 2 van 3 |
+| `woord_ma_loem.ogg` | مَعْلُوم. | مَعْلُوم (ma'loem) | 3 van 3 |
+| `stuk_chi.ogg` | خِ! | een stukje | 1 van 3 |
+
+## Fish Audio S2-Pro, 2 januari 2027 (verhaal 20, de zesde deur)
+
+**Voorlopig, en door niemand beluisterd**, net als hierboven: dezelfde stemmaker, dezelfde stem, dezelfde licentie (**NIET onder de GPL**, `"maker": "s2pro"`), en gekozen uit vierentwintig pogingen per zin door de drie strenge luisteraars.
+
+- **Een zin stopt zonder uitgang.** Het kind leest فَتَحَ بَابَا الْبَابَ; voor de stem stond er الْبَابْ aan het eind, en voor de luisteraars de zin zoals hij klinkt (فَتَحَ بَابَلْبَابْ: de woorden aan elkaar, en de lange aa van de naam kort voor het lidwoord).
+- **De zinnen met brood zijn vervangen door zinnen met vis.** Aan het eind van een zin zei de stem *choebs* in plaats van *choebz*, in alle 240 pogingen op een paar na. *S-samak* verstaan de luisteraars precies.
+- ***Mma*** is het eind van *thoemma*, geknipt waar de m het zachtst is. ***As-samaka*** los gezegd is een tweede keer gedaan, met een komma erachter: nu hoor je de a.
+
+| bestand | wat de stem las | in het spel | de strenge drie |
+|---|---|---|---|
+| `woord_thoemma.ogg` | ثُمَّ. | ثُمَّ (thoemma) | 2 van 3 |
+| `woord_nabieloen.ogg` | نَبِيلُنْ. | نَبِيلٌ (nabieloen) | 2 van 3 |
+| `woord_man_fataha_l_baab.ogg` | مَنْ فَتَحَ الْبَابْ؟ | مَنْ فَتَحَ الْبَابَ (man fataha l-baab) | 2 van 3 |
+| `woord_dachalat_ranaa_l_bajt.ogg` | دَخَلَتْ رَنَا الْبَيْتْ. | دَخَلَتْ رَنَا الْبَيْتَ (dachalat ranaa l-bajt) | 2 van 3 |
+| `woord_thoemma_charadjat.ogg` | ثُمَّ خَرَجَتْْ. | ثُمَّ خَرَجَتْ (thoemma charadjat) | 2 van 3 |
+| `woord_dachala_nabiel.ogg` | دَخَلَ نَبِيلٌ. | دَخَلَ نَبِيلٌ (dachala nabiel) | 2 van 3 |
+| `woord_thoemma_charadj.ogg` | ثُمَّ خَرَجْ. | ثُمَّ خَرَجَ (thoemma charadj) | 2 van 3 |
+| `woord_fataha_baabaa_l_baab.ogg` | فَتَحَ بَابَا الْبَابْ. | فَتَحَ بَابَا الْبَابَ (fataha baabaa l-baab) | 2 van 3 |
+| `woord_fatahat_ranaa_l_baab.ogg` | فَتَحَتْ رَنَا الْبَابَ. | فَتَحَتْ رَنَا الْبَابَ (fatahat ranaa l-baab) | 2 van 3 |
+| `woord_dachala_baabaa_l_bajt.ogg` | دَخَلَ بَابَا الْبَيْتْ. | دَخَلَ بَابَا الْبَيْتَ (dachala baabaa l-bajt) | 2 van 3 |
+| `woord_charadja_nabiel.ogg` | خَرَجَ نَبِيلٌ. | خَرَجَ نَبِيلٌ (charadja nabiel) | 2 van 3 |
+| `stuk_mma.ogg` | ثُمَّ. | een stukje (woord_thoemma, vanaf de m) | 2 van 3 |
+| `woord_as_samaka.ogg` | أَسَّمَكَ، | السَّمَكَ (as-samaka) | 2 van 3; eind gehoord door alle drie |
+| `woord_achadha_baabaa_s_samak.ogg` | أَخَذَ بَابَا السَّمَكْ. | أَخَذَ بَابَا السَّمَكَ (achadha baabaa s-samak) | 2 van 3 |
+| `woord_thoemma_akala_s_samak.ogg` | ثُمَّ أَكَلَ السَّمَكَ. | ثُمَّ أَكَلَ السَّمَكَ (thoemma akala s-samak) | 2 van 3 |
+| `woord_achadhat_ranaa_s_samak.ogg` | أَخَذَتْ رَنَا السَّمَكَ. | أَخَذَتْ رَنَا السَّمَكَ (achadhat ranaa s-samak) | 2 van 3 |
+| `woord_akala_baabaa_s_samak.ogg` | أَكَلَ بَابَا السَّمَكَ. | أَكَلَ بَابَا السَّمَكَ (akala baabaa s-samak) | 2 van 3 |
+| `woord_akalat_ranaa_s_samak.ogg` | أَكَلَتْ رَنَا السَّمَكْ. | أَكَلَتْ رَنَا السَّمَكَ (akalat ranaa s-samak) | 2 van 3 |
+
 ## Fish Audio Drama 3: de twaalf letters van verhaal 5, 6 en 7 (27 december 2026)
 
 Dezelfde stem, dezelfde licentie en dezelfde manier als hierboven. **Nog door geen mens gehoord.** Voor er iets gebouwd wordt moest eerst duidelijk zijn of een kind het verschil kan horen. Daarom zei dezelfde stem steeds ook de letter die erop lijkt.

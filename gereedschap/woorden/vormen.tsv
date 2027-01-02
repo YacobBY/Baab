@@ -1,0 +1,52 @@
+vorm	grondwoord	regel	nl
+# Verhaal 8 (de tweede deur): een en de, de maan- en de zonletters
+بَابٌ	بَاب	een	een deur
+كِتَابٌ	كِتَاب	een	een boek
+بَيْتٌ	بَيْت	een	een huis
+قَمَرٌ	قَمَر	een	een maan
+اَلْبَابُ	بَاب	de	de deur
+اَلْكِتَابُ	كِتَاب	de	het boek
+اَلْبَيْتُ	بَيْت	de	het huis
+اَلْقَمَرُ	قَمَر	de	de maan
+شَمْسٌ	شَمْس	een	een zon
+نُورٌ	نُور	een	een licht
+لَيْلٌ	لَيْل	een	een nacht
+اَلشَّمْسُ	شَمْس	de	de zon
+اَلنُّورُ	نُور	de	het licht
+اَللَّيْلُ	لَيْل	de	de nacht
+وَالْقَمَرُ	قَمَر	en_de	en de maan
+يَوْمٌ	يَوْم	een	een dag
+اَلْيَوْمُ	يَوْم	de	de dag, en ook: vandaag
+كَبِيرٌ	كَبِير	een	groot
+صَغِيرٌ	صَغِير	een	klein
+# Voor de spelletjes van de tweede deur (zon en maan): nog zes met een zonletter en zes met een maanletter
+اَلنَّارُ	نَار	de	het vuur
+اَلدَّارُ	دَار	de	het huis
+اَلسَّمَاءُ	سَمَاء	de	de lucht
+اَلنَّجْمُ	نَجْم	de	de ster
+اَلطَّرِيقُ	طَرِيق	de	de weg
+اَلرَّجُلُ	رَجُل	de	de man
+اَلْمَاءُ	مَاء	de	het water
+اَلْأَرْضُ	أَرْض	de	de grond
+اَلْجَبَلُ	جَبَل	de	de berg
+اَلْبَحْرُ	بَحْر	de	de zee
+اَلْقَلْبُ	قَلْب	de	het hart
+اَلْوَلَدُ	وَلَد	de	de jongen
+# De derde deur, verhaal 11: na een klein woord (fie, 'alaa, tahta, chalfa, amaama, fawqa) krijgt het woord een i aan het eind. In een zin is de Alif van het lidwoord stil
+الْبَيْتِ	بَيْت	dan_de_i	het huis (na een klein woord)
+الصُّنْدُوقِ	صُنْدُوق	dan_de_i	de kist (na een klein woord)
+السَّرِيرِ	سَرِير	dan_de_i	het bed (na een klein woord)
+الْبَابِ	بَاب	dan_de_i	de deur (na een klein woord)
+# De vierde deur, verhaal 14: een doe-woord. Hij deed het (فَتَحَ), zij deed het (met Taa en een rondje erachter), en waar het mee gebeurt krijgt een a aan het eind. In een zin is de Alif van het lidwoord stil
+فَتَحَتْ	فَتَحَ	zij_deed	zij deed open
+دَخَلَتْ	دَخَلَ	zij_deed	zij ging naar binnen
+خَرَجَتْ	خَرَجَ	zij_deed	zij ging naar buiten
+أَخَذَتْ	أَخَذَ	zij_deed	zij pakte
+أَكَلَتْ	أَكَلَ	zij_deed	zij at
+الْبَابَ	بَاب	dan_de_a	de deur (er gebeurt iets mee)
+الصُّنْدُوقَ	صُنْدُوق	dan_de_a	de kist (er gebeurt iets mee)
+الْبَيْتَ	بَيْت	dan_de_a	het huis (er gebeurt iets mee)
+الْخُبْزَ	خُبْز	dan_de_a	het brood (er gebeurt iets mee)
+# De zesde deur, verhaal 20: een naam midden in een zin heeft zijn uitgang (nabieloen); aan het eind van de zin stop je zonder (nabiel)
+نَبِيلٌ	نَبِيل	een	Nabil (wie het doet)
+السَّمَكَ	سَمَك	dan_de_a	de vis (er gebeurt iets mee)

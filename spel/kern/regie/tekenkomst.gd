@@ -20,7 +20,7 @@ const ADEM_S := 0.45                   ## s rust tussen twee stappen: eerst dit,
 const RUSTIG_S := 0.35                  ## s: en zoveel na elke klank midden in een zin, de eerste keer
 const MAG_S := 3.0                     ## s: zo lang luistert het oor of het kind het nazegt. Het hoeft niet
 ## Wat een klinkerteken in zijn eentje zegt.
-const KLINKT := {"streepje": "stuk_a", "krul": "stuk_oe", "istreepje": "stuk_i", "anstreepjes": "stuk_an"}
+const KLINKT := {"streepje": "stuk_a", "krul": "stuk_oe", "istreepje": "stuk_i", "anstreepjes": "stuk_an", "oenkrullen": "stuk_oen"}
 
 var r: Regie
 

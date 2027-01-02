@@ -292,7 +292,7 @@ class ProefSpel(unittest.TestCase):
     def test_een_naam_heeft_geen_haakje(self):
         """Ajn en het hikje schrijf je met een haakje, maar in een naam van een woord of een opname staat dat nooit: daar kan ander gereedschap niet tegen"""
         uit = spel.maak()[0]; self.assertEqual([k for k in [*uit["woorden"], *spel.opnames(uit)] if not re.fullmatch("[a-z_]+", k)], [])
-        self.assertEqual({k: w["latijn"] for k, w in uit["woorden"].items() if "id" in w and "woorden" not in w}, {"maa_hamza": "maa'", "daw": "daw'", "ajn_oog": "'ajn", "ma_a": "ma'a", "samaa": "samaa'", "oessj": "'oessj", "djaa_a": "djaa'a", "alaa": "'alaa"})
+        self.assertEqual({k: w["latijn"] for k, w in uit["woorden"].items() if "id" in w and "woorden" not in w and "'" in w["latijn"]}, {"maa_hamza": "maa'", "daw": "daw'", "ajn_oog": "'ajn", "ma_a": "ma'a", "samaa": "samaa'", "oessj": "'oessj", "djaa_a": "djaa'a", "alaa": "'alaa", "as_samaa_oe": "as-samaa'oe", "al_maa_oe": "al-maa'oe", "la_iba": "la'iba", "laa_ib": "laa'ib", "mal_ab": "mal'ab", "sana_a": "sana'a", "saani": "saani'", "masnoe": "masnoe'", "masna": "masna'", "alima": "'alima", "aalim": "'aalim", "ma_loem": "ma'loem"})
         self.assertEqual({*uit["woorden"]} & {*uit["letters"]}, set(), "een woord heet nooit zoals een letter: Opschrift kent ze allebei")
         self.assertEqual((uit["woorden"]["maa"]["ar"], uit["woorden"]["maa_hamza"]["nl"]), ("مَا", "water"))
     def test_ajn_en_het_hikje(self):

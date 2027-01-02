@@ -168,7 +168,7 @@ class Vorm:
 	var breed := 0.0                       ## hoe breed tegen hoe hoog, als macht van e
 
 ## De klinkertekens, en het rondje, het vogeltje, het dubbel-teken en het kleine Alifje (dat het kind nooit schrijft: het springt mee met Haa): zo heten ze overal in het spel, en zo in letters.json. (Met opzet geen _ in hun naam: letter() knipt daarop.)
-const KLINKERS := {"streepje": "streepje_boven", "krul": "krul_boven", "istreepje": "istreepje_onder", "rondje": "rondje_boven", "vogeltje": "vogeltje_boven", "dubbel": "dubbel_boven", "alifje": "alifje_boven", "anstreepjes": "anstreepjes_boven"}
+const KLINKERS := {"streepje": "streepje_boven", "krul": "krul_boven", "istreepje": "istreepje_onder", "rondje": "rondje_boven", "vogeltje": "vogeltje_boven", "dubbel": "dubbel_boven", "alifje": "alifje_boven", "anstreepjes": "anstreepjes_boven", "oenkrullen": "oenkrullen_boven"}
 
 static var _bron := {}
 static var _boek := {}                     ## sleutel -> wat we van deze letter weten
@@ -448,6 +448,13 @@ static func klinker(lijnen: Array, vak: Rect2, schaal := 1.0, gevraagd := "", ke
 		var n := lijnen.filter(func(l: PackedVector2Array) -> bool: return streepje([l], vak, schaal) == "goed").size()
 		if n > 1: return "anstreepjes"
 		if n == 1 and gevraagd != "": return "een_streepje"
+	if gevraagd == "oenkrullen":                              # de twee krullen van -oen (de tweede deur): twee keer een krul, naast elkaar. Met een is het "een_krul": nog niet af
+		var krullen := lijnen.filter(func(l: PackedVector2Array) -> bool:
+			var g := kader([l]).size.length() / schaal
+			return g > KRUL_KLEIN and g < KRUL_GROOT and _is_een_lus([l])).size()
+		var streken := lijnen.filter(func(l: PackedVector2Array) -> bool: return lengte(l) / schaal > STREEP_KORT).size()
+		if krullen > 1 or krullen == 1 and streken > 1: return "oenkrullen"
+		if krullen == 1: return "een_krul"
 	if gevraagd == "dubbel":
 		var n := kuiltjes(lijnen, KUIL_VAAG) if groot > KRUL_KLEIN and groot < KRUL_GROOT * 1.3 else 0
 		if n > 0: return "dubbel" if n > 1 else "kuiltje"
@@ -520,6 +527,14 @@ static func nog_een_streepje(lijnen: Array, op: Rect2) -> PackedVector2Array:
 	var uit := Transform2D(0.0, hoger) * l
 	return uit if op.encloses(kader([uit])) else Transform2D(0.0, -hoger) * l
 
+## Er staat een van de twee krullen van -oen. Waar hoort de andere? Links ernaast (je schrijft van rechts naar links), en is daar geen plaats, dan rechts.
+static func nog_een_krul(lijnen: Array, op: Rect2) -> PackedVector2Array:
+	var l := PackedVector2Array()
+	for x: PackedVector2Array in lijnen: if lengte(x) > lengte(l): l = x
+	var opzij := Vector2(-1.15 * maxf(kader([l]).size.x, 0.6 * kader([l]).size.y), 0.0)
+	var uit := Transform2D(0.0, opzij) * l
+	return uit if op.encloses(kader([uit])) else Transform2D(0.0, -opzij) * l
+
 ## Alle lijnen achter elkaar, als een.
 static func _aan_elkaar(lijnen: Array) -> PackedVector2Array:
 	var l := PackedVector2Array()
@@ -576,7 +591,7 @@ static func _draait(l: PackedVector2Array) -> float:
 static func vraag_om_lichtjes(teken: String, zonder_stok := false) -> Array: return ["en_zijn_stok"] if zonder_stok and letter(teken) in STOK else [] if KRUL_VAN.has(teken) and vorm(teken) in ["begin", "midden"] else ["en_zijn_krul" if KRUL_VAN.has(teken) else "en_zijn_lichtjes" if puntjes(teken).size() > 1 else "en_zijn_lichtje"]
 
 ## Wat Stip zegt als het tekenvlak meldt dat er nog iets mist (TekenVlak.nog): een stukje van de letter, een kuiltje, de lichtjes op een oude letter, of zoveel lichtjes.
-const NOG := {"stukje": ["nog_een_stukje_kijk_daar"], "kuiltje": ["nog_een_kuiltje"], "sien": ["hoi_sien_nog_drie_lichtjes"], "taa": ["hoi_taa_nog_een_lichtje"], "raa": ["hoi_raa_nog_een_lichtje"], "daal": ["hoi_daal_nog_een_lichtje"], "haa": ["nog_twee_lichtjes_erboven"], "ajn": ["hoi_ajn_nog_een_lichtje"], "saad": ["hoi_saad_nog_een_lichtje"], "taa_dik": ["hoi_taa_dik_nog_een_lichtje"], "slapen": ["die_slapen_laat_ze_maar"], "streepje": ["nog_een_streepje_erbij"]}
+const NOG := {"stukje": ["nog_een_stukje_kijk_daar"], "kuiltje": ["nog_een_kuiltje"], "sien": ["hoi_sien_nog_drie_lichtjes"], "taa": ["hoi_taa_nog_een_lichtje"], "raa": ["hoi_raa_nog_een_lichtje"], "daal": ["hoi_daal_nog_een_lichtje"], "haa": ["nog_twee_lichtjes_erboven"], "ajn": ["hoi_ajn_nog_een_lichtje"], "saad": ["hoi_saad_nog_een_lichtje"], "taa_dik": ["hoi_taa_dik_nog_een_lichtje"], "slapen": ["die_slapen_laat_ze_maar"], "streepje": ["nog_een_streepje_erbij"], "krul": ["nog_een_krul_erbij"]}
 static func wat_nog(wat: String, hoeveel: int) -> Array: return NOG.get(wat, [["nog_een_lichtje"], ["nog_twee_lichtjes"]][clampi(hoeveel, 1, 2) - 1])
 
 ## Welke romp staat er? Goed is goed, tenzij een andere duidelijk beter past. "" = geen.

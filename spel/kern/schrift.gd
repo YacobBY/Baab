@@ -44,10 +44,33 @@ static func van(w: Dictionary) -> Schrift:
 	if not _bekend.has(w["teken"]): _bekend[w["teken"]] = Schrift.new(w["teken"], w["letters"])
 	return _bekend[w["teken"]]
 
+## Een zin van drie woorden of meer over twee regels (de zesde deur): dan kunnen de letters groter. De tweede regel begint waar de twee regels het meest even lang zijn.
+## null als het woord er geen is.
+static func van_twee_regels(w: Dictionary) -> Schrift:
+	if not w.has("woorden") or w["woorden"].size() < 3: return null
+	var sleutel := str(w["teken"]) + "|2"
+	if not _bekend.has(sleutel):
+		var beste := -1
+		var langst := 999
+		for k in range(1, w["woorden"].size()):               # de tweede regel begint bij woord k
+			var eerste: int = w["woorden"][k]["letters"][0]
+			var lang := maxi(eerste, w["letters"].size() - eerste)
+			if lang < langst:
+				langst = lang
+				beste = int(w["letters"][eerste]["van"]) - 1       # de spatie ervoor
+		_bekend[sleutel] = Schrift.new(w["teken"], w["letters"], beste)
+	return _bekend[sleutel]
+
+## De vorm waarin het woord het grootst in deze ruimte past (kunstpixels): op een regel, of een zin op twee.
+static func grootst(w: Dictionary, ruimte: Vector2) -> Schrift:
+	var een := van(w)
+	var twee := van_twee_regels(w)
+	return twee if twee != null and twee.past(ruimte) > een.past(ruimte) else een
+
 ## De klinkertekens: hoe ze eruitzien, wat ze kort zeggen, en wie ze lang maakt: [die letter, wat je dan leest, de opname van het stukje, zijn eigen opname]. Een lange oe schrijf je
 ## in onze letters net als een korte; de opname heet anders.
-const KLINKER := {"streepje": "\u064e", "krul": "\u064f", "istreepje": "\u0650", "rondje": "\u0652", "dubbel": "\u0651", "alifje": "\u0670", "anstreepjes": "\u064b"}
-const KORT := {"streepje": "a", "krul": "oe", "istreepje": "i", "rondje": "", "vogeltje": "a", "dubbel": "", "alifje": "aa", "anstreepjes": "an"}      # met een rondje zegt een letter alleen zichzelf, en met een dubbel-teken twee keer
+const KLINKER := {"streepje": "\u064e", "krul": "\u064f", "istreepje": "\u0650", "rondje": "\u0652", "dubbel": "\u0651", "alifje": "\u0670", "anstreepjes": "\u064b", "oenkrullen": "\u064c", "instreepjes": "\u064d"}
+const KORT := {"streepje": "a", "krul": "oe", "istreepje": "i", "rondje": "", "vogeltje": "a", "dubbel": "", "alifje": "aa", "anstreepjes": "an", "oenkrullen": "oen", "instreepjes": "in"}      # met een rondje zegt een letter alleen zichzelf, en met een dubbel-teken twee keer
 const TWEE_KEER := {"sj": "ssj", "th": "tth"}      # zo schrijf je een klank van twee letters dubbel (gereedschap/woorden/arabisch.py)
 const LANG := {"streepje": ["alif", "aa", "aa", "klank_alif"], "krul": ["waaw", "oe", "oeoe", "stuk_oeoe"], "istreepje": ["jaa", "ie", "ie", "stuk_ie"]}
 
@@ -94,25 +117,47 @@ static func letter(id: String) -> Schrift:
 	if not _bekend.has("*" + id): _bekend["*" + id] = Schrift.new(Woorden.letter(id)["ar"], [{"van": 0, "tot": 0}])
 	return _bekend["*" + id]
 
-## `delen` = per letter welke tekens van de tekst bij hem horen: {van, tot}.
-func _init(tekst: String, delen: Array) -> void:
+const TUSSEN := 0.14                   ## zoveel lucht zit er tussen twee regels, in delen van de lettermaat
+var regels := 1
+
+## `delen` = per letter welke tekens van de tekst bij hem horen: {van, tot}. `breek` = de spatie waar de tweede regel begint (-1: alles op een regel).
+func _init(tekst: String, delen: Array, breek := -1) -> void:
 	if _romp.is_empty():
 		var tabel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://letters/lichtjes.json"))
 		for vormen: Dictionary in tabel.values(): for v: Dictionary in vormen.values(): _romp[int(v["van"])] = v
+	_vorm(tekst, delen, breek, 0.0)
+	if breek < 0: return
+	# Twee regels: eerst zoals het valt, dan de tweede zo ver omlaag dat hij net onder de eerste past, met zijn tekens erbij
+	regels = 2
+	var onder := -INF
+	var boven := INF
+	for i in letters.size():
+		var om: Rect2 = letters[i]["vlak"] if letters[i]["tekens"].is_empty() else letters[i]["vlak"].merge(_om(letters[i]["tekens"]))
+		if int(delen[i]["van"]) < breek: onder = maxf(onder, om.end.y)
+		else: boven = minf(boven, om.position.y)
+	letters.clear()
+	_vorm(tekst, delen, breek, onder - boven + TUSSEN)
+
+## Vormt de tekst, aan elkaar en van rechts naar links, en legt elke letter op zijn plek. De tweede regel begint weer rechts, `zakt` lager.
+func _vorm(tekst: String, delen: Array, breek: int, zakt: float) -> void:
 	for _d: Dictionary in delen: letters.append({"romp": [], "tekens": [], "lichtjes": PackedVector2Array(), "vlak": Rect2(), "links": INF, "rechts": -INF})
 	var ts := TextServerManager.get_primary_interface()
 	var f := Hoofd.ARABISCH.get_rids()
 	var r := ts.create_shaped_text(TextServer.DIRECTION_RTL)
 	ts.shaped_text_add_string(r, tekst, f, VORMMAAT, {}, "ar")
 	ts.shaped_text_shape(r)
-	var x := -ts.shaped_text_get_size(r).x
+	var heel: float = ts.shaped_text_get_size(r).x
+	var tweede := 0.0                                        # zo breed is de tweede regel
+	if breek >= 0: for g: Dictionary in ts.shaped_text_get_glyphs(r): if int(g["start"]) > breek: tweede += g["advance"]
+	var x := -heel
 	for g: Dictionary in ts.shaped_text_get_glyphs(r):
 		if tekst[int(g["start"])] == " ":                      # het gat tussen twee woorden is van geen van beide
 			x += g["advance"]
 			continue
 		var i := 0
 		while int(delen[i]["tot"]) < int(g["start"]): i += 1
-		_leg(letters[i], int(g["index"]), (Vector2(x, 0) + g["offset"]) / VORMMAAT, g["advance"] / VORMMAAT)
+		var lager := breek >= 0 and int(g["start"]) > breek
+		_leg(letters[i], int(g["index"]), (Vector2(x + (heel - tweede if lager else 0.0), 0) + g["offset"]) / VORMMAAT + Vector2(0, zakt if lager else 0.0), g["advance"] / VORMMAAT)
 		x += g["advance"]
 	ts.free_rid(r)
 	ts.font_remove_size_cache(f[0], Vector2i(VORMMAAT, 0))

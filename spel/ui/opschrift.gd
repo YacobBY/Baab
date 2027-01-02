@@ -246,7 +246,7 @@ static func _toppen(l: Array[Rect2i], diep: int) -> int:
 	for r in l: for x in range(r.position.x, r.end.x): hoog[x] = maxi(hoog.get(x, -r.position.y), -r.position.y)
 	var kolommen := hoog.keys()
 	kolommen.sort()
-	if hoog.values().max() - hoog.values().min() < diep: return 0
+	if hoog.is_empty() or hoog.values().max() - hoog.values().min() < diep: return 0      # zo klein dat er van de letter niets over is
 	var n := 0
 	var op := true                                       # omhoog, naar een top; anders omlaag, naar een dal
 	var tot: int = hoog[kolommen[0]]

@@ -73,7 +73,8 @@ func test_van_rechts_naar_links_en_hand_in_hand() -> void:
 			var kier := 99
 			for a in s.strepen(i - 1, 60): for b in s.strepen(i, 60): if a.position.y == b.position.y: kier = mini(kier, a.position.x - b.end.x)
 			waar(s.vlak(i).get_center().x < s.vlak(i - 1).get_center().x, "%s: letter %d staat links van zijn buur" % [id, i])
-			gelijk(kier <= 0, ls[i - 1]["vorm"] in ["begin", "midden", "knuffel"], "%s: letter %d houdt zijn buur vast (kier %d)" % [id, i, kier])
+			var vast: bool = ls[i - 1]["vorm"] in ["begin", "midden"] or ls[i - 1]["vorm"] == "knuffel" and ls[i - 1]["wie"] == "laam"      # de Alif van لا geeft wie na hem komt geen hand: laa'ib
+			gelijk(kier <= 0, vast, "%s: letter %d houdt zijn buur vast (kier %d)" % [id, i, kier])
 
 func test_baa_en_noen_zijn_vooraan_dezelfde_romp() -> void:
 	gelijk(Schrift.woord("baab").strepen(0, 80), Schrift.woord("naab").strepen(0, 80), "het tandje")
@@ -85,6 +86,34 @@ func test_lam_alif() -> void:
 
 # ------------------------------------------------------------------ het bord
 
+## Achter een latere deur (docs/REEKS.md) staan er langere woorden en hele zinnen op een bord, en het kind leest dan al kleiner: een woord minstens 62, twee woorden 36, een zin
+## van drie woorden 30. Dat is op het smalste bord (een telefoon van 360 breed); op een gewone telefoon is het een tiende meer. docs/KEUZES.md, "De zes deuren".
+func _minst(id: String) -> float:
+	var w: Dictionary = Woorden.woord(id)
+	if w.has("verhaal"): return 62.0 if not w.has("woorden") else 36.0 if w["woorden"].size() == 2 else 30.0
+	return 72.0 if not w.has("woorden") and id != "toesbihoena" else 58.0 if id == "alaa_chajr" else 60.0
+
+## Een zin van drie woorden staat op twee regels als de letters dan groter kunnen (Schrift.grootst), en krijgt op een gewone telefoon een hoger bord (Regie.ZIN_HOGER): dan zijn de
+## letters bijna zo groot als in Baab. De tweede regel staat onder de eerste, en niet erdoorheen.
+func test_een_zin_op_twee_regels() -> void:
+	var zinnen: Array = Woorden.bron()["woorden"].keys().filter(func(id: String) -> bool: return Woorden.woord(id).get("woorden", []).size() >= 3)
+	waar(zinnen.size() >= 8, "er zijn zinnen van drie woorden (%d)" % zinnen.size())
+	for id: String in zinnen:
+		var w := Woorden.woord(id)
+		var twee := Schrift.van_twee_regels(w)
+		gelijk([twee.regels, Schrift.van(w).regels, twee.letters.size()], [2, 1, w["letters"].size()], id + ": twee regels, met dezelfde letters")
+		var hoog := Vector2(202, 154)                          # zoveel kunstpixels is er op een telefoon van 390 breed, op het hogere bord
+		waar(Schrift.grootst(w, hoog).regels == 2 and Schrift.grootst(w, hoog).past(hoog) * Bord.PX >= 60.0, "%s: op het hogere bord letters van %d" % [id, Schrift.grootst(w, hoog).past(hoog) * Bord.PX])
+		waar(Schrift.grootst(w, Vector2(200, 60)).regels == 1, id + ": op een laag bord blijft het een regel")
+		var eerste: Array = range(w["letters"].size()).filter(func(i: int) -> bool: return twee.vlak(i).get_center().y < twee.kader().get_center().y)
+		var tweede: Array = range(w["letters"].size()).filter(func(i: int) -> bool: return not i in eerste)
+		waar(not eerste.is_empty() and not tweede.is_empty() and eerste.max() < tweede.min(), id + ": eerst de ene regel, dan de andere")
+		var onder := -INF
+		for i: int in eerste: onder = maxf(onder, twee.vlak(i).merge(twee.vlak_streepje(i)).end.y if twee.nul_streepje(i) != Vector2.INF else twee.vlak(i).end.y)
+		for i: int in tweede: waar((twee.vlak(i).merge(twee.vlak_streepje(i)) if twee.nul_streepje(i) != Vector2.INF else twee.vlak(i)).position.y >= onder, "%s: letter %d staat onder de eerste regel" % [id, i])
+		waar(tweede.all(func(i: int) -> bool: return twee.vlak(i).end.x <= 0.05) and eerste.any(func(i: int) -> bool: return twee.vlak(i).end.x > -0.6), id + ": allebei de regels beginnen rechts")
+	gelijk(Schrift.van_twee_regels(Woorden.woord("fataha_l_baaba")), null, "twee woorden blijven op een regel")
+
 ## Letters van 72, en 60 bij twee woorden. *Toesbihoena* is met zes letters het langste van het hele spel, en krijgt er ook 60: het bord doet het voor. En *'alaa chajr* 58: daar hangt het in de haven ook op twee plankjes (docs/VERHAAL-7.md, "Hoe groot").
 func test_alles_past() -> void:
 	for id: String in Woorden.bron()["woorden"]: for maat: Vector2 in MATEN: for hoe: String in ["hokjes", "regel", "geen"]:
@@ -93,7 +122,7 @@ func test_alles_past() -> void:
 		_b.ondertitel = hoe
 		var wat := "%s op %s, %s" % [id, maat, hoe]
 		var ls: Array = range(Woorden.woord(id)["letters"].size())
-		waar(_b._maat * Bord.PX >= (72.0 if not Woorden.woord(id).has("woorden") and id != "toesbihoena" else 58.0 if id == "alaa_chajr" else 60.0), "%s: letters van %d" % [wat, _b._maat * Bord.PX])
+		waar(_b._maat * Bord.PX >= _minst(id), "%s: letters van %d" % [wat, _b._maat * Bord.PX])
 		for i: int in ls: waar(_b.get_global_rect().grow(-8.0).encloses(_b.vak(i)), wat + ": letter %d op het bord" % i)
 		for i: int in ls: for p in _b.lichtje_plek(i): waar(_b.vak(i).has_point(p), wat + ": lichtje bij zijn letter")
 		var hok := Woorden.woord(id)["hokjes"].size() as int
