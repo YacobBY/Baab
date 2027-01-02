@@ -2,6 +2,8 @@
 
 Alle zeven verhalen staan helemaal uitgeschreven: verhaal 1 in `VERHAAL.md`, en de andere in `VERHAAL-2.md` tot en met `VERHAAL-7.md`. Ze zijn ook alle zeven gebouwd (27 december 2026). Ze staan alle zeven online; verhaal 4 tot en met 7 sinds 27 december 2026. Verhaal 5, 6 en 7 werden tegelijk geschreven en daarna als één geheel nagelezen (27 december 2026). Wat er zonder de eigenaar gekozen is staat in `KEUZES.md`. Hier staan de zes die op het eerste volgen, elk in het kort, en het grote raadsel dat ze samen oplossen. Welke letters en woorden bij welk verhaal horen staat in `ONTWERP.md`, hoofdstuk 3. Elk Arabisch woord hieronder staat in de woordenbank, de namen in de namenlijst (`gereedschap/woorden/namen.tsv`), en wat een dier alleen zegt in `GROETEN.md` ernaast.
 
+**Na verhaal 7 gaat het verder achter andere deuren** (2 januari 2027): een spel per leesniveau, met verhaal 8 en verder. Dat plan staat in `REEKS.md`.
+
 **Elk verhaal gaat zo:**
 - Het draait om één **deur** met één woord erop. Dat woord is de naam van het verhaal. Het kind leest het aan het eind van het eerste hoofdstukje, met de eerste nieuwe letters, en dan gaat de deur open. Alleen in verhaal 7 is het de laatste deur.
 - Het heeft **vijf hoofdstukjes** van ongeveer vijf minuten (hoofdstukje 24, met twee spelletjes erin, is naar schatting zes en een half). De vier nieuwe letters komen verspreid, nooit meer dan twee in één hoofdstukje; het vijfde is de nacht.

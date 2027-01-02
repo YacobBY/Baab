@@ -2,6 +2,8 @@
 
 **Baab** (بَاب, je zegt "baab", het betekent *deur*) is een avonturenspel waarin een kind van zes of zeven de Arabische letters leert herkennen, zeggen en schrijven, en ze daarna achter elkaar leest tot korte woorden. Het is het zusje van Leesspel en leent daar veel van (zie `LENEN.md`). Het eerste verhaal staat helemaal uitgeschreven in `VERHAAL.md`, het tweede in `VERHAAL-2.md`, het derde in `VERHAAL-3.md`, en zo verder tot en met `VERHAAL-7.md`; de zes die op het eerste volgen staan in het kort in `SEIZOEN.md`. Wat er zonder de eigenaar gekozen is staat in `KEUZES.md`. Wat er gemeten is staat in `TECHNIEK.md`, en hoe het gebouwd is in `BOUW.md`.
 
+Dit document gaat over Baab zelf: de letters, verhaal 1 tot en met 7. Wat een kind daarna leert (een en de, kleine woorden, doewoorden, families van drie letters, zinnen) staat in `REEKS.md`: zes deuren, een spel per leesniveau (2 januari 2027). De regels hier gelden ook daar.
+
 **Alle zeven verhalen zijn er, elk met vijf hoofdstukjes** (27 december 2026; hoofdstuk 12). Ze staan alle zeven online: 1 tot en met 3 al eerder, 4 tot en met 7 sinds 27 december 2026. Het Arabisch erin moet nog door iemand nagekeken worden. Waar een regel ook voor verhaal 1 geldt en er toch nog niet in zit, staat dat erbij.
 
 Woorden die uitleg nodig hebben, één keer:
