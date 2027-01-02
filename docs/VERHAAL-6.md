@@ -500,7 +500,7 @@ Het is ochtend, stil en koud. Uit ieders mond komt een wolkje.
 
 ### Stap voor stap
 
-1. **De fontein.** **Stip:** «We zijn weer thuis. Wat een dag!» Baba zit op de rand van de fontein, met een lege ketel. **Baba:** «Hoor je dat? Ze doet zo raar.» "Ghhhh", doet de pijp. **Eerst: wat er al is.** **Stip:** «Dat geluid ken je! Schrijf hem maar.» **[schrijven]** Ghajn, los, *pijlen*. **[roepen na schrijven]** "ghajn". Hij springt in de pijp, en gorgelt alles los: plop, daar vliegt een kurk uit. Yasmin duikt eronderuit, en neemt hem mee. Er komt nog steeds geen water.
+1. **De fontein.** **Stip:** «We zijn weer thuis. Wat een dag!» Baba zit op de rand van de fontein, met een lege ketel. "Ghhhh", doet de pijp. **Baba:** «Hoor je dat? Ze doet zo raar.» "Ghhhh", doet ze weer. **Eerst: wat er al is.** **Stip:** «Dat geluid ken je! Schrijf hem maar.» **[schrijven]** Ghajn, los, *pijlen*. **[roepen na schrijven]** "ghajn". Hij springt in de pijp, en gorgelt alles los: plop, daar vliegt een kurk uit. Yasmin duikt eronderuit, en neemt hem mee. Er komt nog steeds geen water.
 2. **Stip:** «Dit bord slaapt al sinds de eerste dag.» «Wat mist er nog? Tik maar.» **[tik]** de fontein. *Arabisch,* de fontein, zacht: "maa…", en een hikje. Het bord vult het tekenvlak.
     - **[schrijven]** het vogeltje, los, *hoofd*.
 

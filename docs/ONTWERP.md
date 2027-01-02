@@ -569,16 +569,27 @@ Schrijven met je vinger is het hart van het spel. In verhaal 1 zitten vijf manie
 | spelletje | open bij | wat het kind doet | wat het ervan leert | tijd |
 |---|---|---|---|---|
 | *lampjes aan* | 3 letters | letters schrijven terwijl het donker wordt; elke letter gaat aan in een raam | vlot schrijven | 90 tellen |
-| *zoek de twee* | 4 letters | kaartjes omdraaien; elke letter zegt hoe hij heet | vorm en naam bij elkaar | 75 tellen |
-| *letters vissen* | 4 letters | een letter horen, en de vis met die letter vangen | van naam naar vorm | 60 tellen |
+| *zoek de twee* | 4 letters | kaartjes omdraaien; elke letter zegt hoe hij heet. Vanaf het tweede tafeltje is er bij een deel van de paren een smal, zoals vooraan in een woord | vorm en naam bij elkaar | 75 tellen |
+| *letters vissen* | 4 letters | een letter horen, en de vis met die letter vangen. Na twaalf vissen staat hij er soms smal op | van naam naar vorm | 60 tellen |
+| *roep de bootjes* | 3 letters, en een microfoon | hardop roepen hoe de letter op het zeil heet, en na zes bootjes ook korte woorden lezen; de vuurtoren haalt ze binnen | van vorm naar naam, en hardop zeggen | 75 tellen |
+| *de boot vertrekt* | na hoofdstukje 5 | een woord dat het al las letter voor letter op een bord leggen, van rechts naar links | een woord is een rij letters, en ze veranderen van vorm als ze elkaar vasthouden | 90 tellen |
+| *bordjes schrijven* | na hoofdstukje 5 | een heel woord schrijven, letter voor letter, in de vorm van dat woord; de klinkertekens springen er vanzelf op | vlot schrijven in een woord | 120 tellen |
+| *de post* | na hoofdstukje 5 | Nabil heeft een pakje met een plaatje; het kind leest de bordjes op de huizen en brengt het naar het goede | lezen wat er staat, ook als woorden op elkaar lijken | 75 tellen |
 | *lichtjes erop* | 6 letters | tikken boven of onder een slapende letter, tot zijn lichtjes kloppen | de lichtjes zeggen wie het is | 60 tellen |
+| *deurtjes open* | na hoofdstukje 9 | *boe* horen, en het deurtje kiezen met die letter en dat klinkerteken | op de letter én op het teken letten | 60 tellen |
+| *de race* | als het kind er drie gespeeld heeft | vijf rondes van vijftien tellen, elk een ander spelletje dat het al kent | vlug omschakelen, en alles door elkaar terugzien | 75 tellen |
 | *brood bakken* | na hoofdstukje 24 | het bakspel, met steeds nieuwe klanten | twee dingen tegelijk | 120 tellen |
 
+- Op het kiesscherm staan alleen de spelletjes die open zijn, en hoogstens drie met een slotje: wat er straks bij komt.
 - De tijd is een zon die naar de maan schuift. Er staan geen cijfers bij die aftellen.
 - Het kind speelt tegen zijn eigen beste keer. Er is geen lijst met andere kinderen, er gaat nooit iets af, en niemand zegt dat het te weinig was.
 - Een andere letter dan gevraagd is ook iemand: die zegt hoe hij heet. Zoekt het kind lang, dan licht de goede op.
+- Wat vaak misgaat komt vaker terug, en wat lang niet langskwam ook. Het kind merkt er niets van, en er staat nergens een cijfer; bij "Voor grote mensen" zie je de letters op een rij, in goud, oranje of gewoon.
+- De allereerste keer wijst een handje twee keer aan wat je doet. Daarna licht het goede pas op als het zoeken lang duurt.
 - Hier mag een kind de goede letter aantikken. Dat is alleen in het verhaal verboden: daar kom je verder door te schrijven en te lezen.
 - Bij "Voor grote mensen" kan de haast uit. Dan is er geen tijd, en is het uit als het kind op het vinkje tikt.
+
+**Mijn letters.** Naast de spelletjes ligt er een kaart zonder tijd. Daar staan alle letters die het kind kent, op wolkjes in de nacht. Een letter die lang niet geschreven of geoefend is, is in slaap gevallen. Schrijft het kind hem, dan wordt hij wakker, en wordt het een stukje lichter; is iedereen wakker, dan is het dag. Wie de letters goed kent houdt ze langer wakker. Zo komt elke letter na een week of twee vanzelf weer langs, zonder dat iemand zegt dat er geoefend moet worden.
 
 De schrijfspelletjes van Leesspel passen er zo bij: "De letter is weg" wordt hier "Het puntje is weg".
 
@@ -607,6 +618,7 @@ In verhaal 1 vier dieren met een stem, en de letters. In elk verhaal komen er ho
 In een raam van de toren, zonder stem: **de lampwachter**, een oude schildpad. Elk verhaal zit hij een verdieping lager. Waarom, blijkt aan het eind (`SEIZOEN.md`). In verhaal 7 krijgt hij een stem: zacht, een beetje schor en heel rustig. Arabisch: مَرْحَبًا, أَنَا حَارِس, مَنْ أَنْتِ؟, شُكْرًا, ضَوْء. Een eigen naam heeft hij niet: hij is de wachter.
 
 - **Hoe begrijpt het kind alles?** Elke uitleg is een gesproken Nederlandse zin van hoogstens negen woorden. Elk Arabisch woord komt met het ding zelf of met een plaatje van licht, en met één Nederlandse zin erna. Zegt een dier iets in het Arabisch, dan blijkt uit wat er gebeurt wat het betekent, en Stip antwoordt in het Nederlands ("Hallo Baba!").
+- **Alles vanuit het kind gezien** (de eigenaar, 31 december 2026). Kiest een kind iets, dan zegt Stip of de knop wat het kínd dan doet of zegt, niet wat het spel doet: "Mag ik naar je luisteren?", en niet "Ik luister mee". Zet het toestel er zelf een vraag neer die een kind niet kan lezen, dan zegt Stip eerst wat het is, en vraagt ze om een groot mens. En wijst iemand ergens naar ("Hoor je dat?", "Wie staat daar?"), dan ziet of hoort het kind dat ook echt, net daarvoor.
 - **Een dier leest nooit een bord voor.** Een leeswoord klinkt voor het eerst uit de letters en het bord zelf. Pas als het kind het gelezen heeft mag een dier het ook roepen (Rana roept "jaa baabaa!" nadat het kind بَابَا las). Alleen een groet of een klein woord (*wie*, *hij*, *goed*) hoort het kind juist eerst van een dier, en leest het een verhaal of wat later.
 - **In een ballon met Arabisch** staat de klankregel uit het script (marhaban), in de kleur van de hokjes. Zo weet een kind: deze kleur is hoe je Arabisch zegt.
 - **Baba is de meester, jij de leerling.** Hij doet voor hoe je een kwast vasthoudt; jij brengt zijn lichtjes terug.
@@ -623,7 +635,7 @@ Een verhaal is vijf hoofdstukjes van vier tot vijf minuten. Dat is geschat (zie 
 
 **Wie halverwege weggaat** gaat verder waar hij was: het spel bewaart ook midden in een hoofdstukje, elke keer als er een stukje af is (een letter met zijn bootje, een ding dat je haalde, een bord). Je staat dan op dezelfde plek, met dezelfde spullen in je tas, en iedereen staat waar hij stond. Stip zegt waar je mee bezig was. Speelt een kind er een ander hoofdstukje tussendoor, dan blijft het eerste ook bewaard.
 
-**Wie later terugkomt.** Is het langer dan een dag geleden, dan staat de schrijfhulp bij elke letter de eerste keer één trede terug en is zijn hokje weer vol. Is het langer dan een week, dan zegt elke letter bij zijn eerste bootje ook zijn plaatje. (Nog niet gebouwd. Het spel onthoudt wel wanneer er voor het laatst gespeeld is.)
+**Wie later terugkomt.** Is het langer dan een dag geleden, dan staat de schrijfhulp bij elke letter de eerste keer één trede terug en is zijn hokje weer vol. Is het langer dan een week, dan twee treden. (Bedacht en nog niet gebouwd: dan zegt elke letter bij zijn eerste bootje ook zijn plaatje.) (Sinds 31 december 2026; `Staat.trede`. Ook vallen letters die lang niet langskwamen in slaap bij *Mijn letters*, hoofdstuk 9.)
 
 Wat maakt dat een kind morgen terug wil:
 - het wil weten wat er achter de volgende deur zit;
