@@ -26,6 +26,16 @@ function legStap() {
 }
 addEventListener('popstate', () => { if (!eigen()) { legStap(); meld('terug'); } });
 
+// --- Op het beginscherm zetten. Chrome en zijn familie zeggen wanneer dat kan, en vragen het zelf een keer (dat houden we niet tegen). Bij "Voor grote mensen" staat dan ook een knop: die
+// stelt dezelfde vraag nog eens. In Firefox en Safari komt dit bericht nooit, en is er geen knop.
+let instal = null;
+addEventListener('beforeinstallprompt', (e) => { instal = e; });
+addEventListener('appinstalled', () => { instal = null; meld('beginscherm', { ja: true }); });
+window.BaabThuis = {
+  kan: () => !!instal,
+  async vraag() { const e = instal; if (!e) return; instal = null; try { await e.prompt(); meld('beginscherm', { ja: (await e.userChoice)?.outcome === 'accepted' }); } catch { meld('beginscherm', { ja: false }); } },
+};
+
 // --- Het scherm blijft aan zolang er gespeeld wordt: tot drie minuten na de laatste tik. Luisteren naar Stip is ook spelen.
 const AAN_MS = 180000;
 let slot = null, vraagt = false, tot = 0, klok = 0;

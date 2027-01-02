@@ -61,9 +61,8 @@ func _vul() -> void:
 		_lijst.remove_child(k)
 		k.queue_free()
 	_kop("Voor grote mensen")
-	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. " + (
-		"In het eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. In het tweede komen Taa, Waaw, Daal en Jaa erbij%s. Elk verhaal heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen." % (", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, in het vijfde Chaa, Djiem, Dhaal en Faa, in het zesde de diepe Haa, Qaaf, Ajn en Ghajn, en in het zevende Saad, de dikke Taa, Zaa en Daad. Dan zijn het ze alle achtentwintig" if _zeven() else ", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, in het vijfde Chaa, Djiem, Dhaal en Faa, en in het zesde de diepe Haa, Qaaf, Ajn en Ghajn" if _zes() else ", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, en in het vijfde Chaa, Djiem, Dhaal en Faa" if _vijf() else ", in het derde Kaaf, Laam, Miem en Sien, en in het vierde Sjien, Thaa, Zaaj en Haa" if _vier() else ", en in het derde Kaaf, Laam, Miem en Sien" if _drie() else "") if _twee() else
-		"In dit eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. Het heeft vijf hoofdstukjes van ongeveer vijf minuten; na elk kun je stoppen.") + " Speel de eerste keer even samen.")
+	_tekst("Je kind leert hier de Arabische letters: schrijven met de vinger, hardop zeggen, en korte woorden lezen. Een hoofdstukje duurt ongeveer vijf minuten; na elk kun je stoppen. Speel de eerste keer even samen.")
+	if not Spelletje.ken().is_empty(): _letters()
 	_kopje("Onder het Arabisch")
 	_keus("ondertitel", "hokjes", [["hokjes", "Hokjes die meegroeien"], ["regel", "Gewone regel"]])
 	_tekst("Hokjes hangen onder de letters en lees je met het Arabisch mee, van de groene pijl af. Kent je kind een letter, dan wordt zijn hokje kleiner.")
@@ -87,7 +86,7 @@ func _vul() -> void:
 			_vul(), Staat.jij() == k[0])
 		_tekst("Anta zeg je ook als je niet weet wie er staat. Dat zegt het spel dus zolang er niets gekozen is.")
 	_kopje("Spelletjes")
-	_tekst("Achter het broodje op het beginscherm zitten spelletjes met een tijd. Je kind speelt tegen zijn eigen beste keer. Kies je zonder haast, dan is er geen tijd, en wacht ook de oven van de bakker in verhaal 5.")
+	_tekst("Achter het broodje op het beginscherm zitten spelletjes met een tijd. Je kind speelt tegen zijn eigen beste keer. Kies je zonder haast, dan is er geen tijd, en wacht ook de oven van de bakker in verhaal 5. Bij Mijn letters schrijft het letters wakker die lang niet langskwamen; daar is nooit een tijd.")
 	_keus("haast", true, [[true, "Met haast"], [false, "Zonder haast"]])
 	_tekst("Een spelletje gaat open als je kind er genoeg letters voor kent. Of zet ze hier allemaal open.")
 	_keus("spelletjes_open", false, [[false, "Een voor een open"], [true, "Allemaal open"]])
@@ -99,7 +98,9 @@ func _vul() -> void:
 			Staat.bewaar()
 			_vul())
 	_kopje("Bewaren")
-	_tekst(bewaartekst(_browser()))
+	_tekst(bewaartekst("thuis" if kan_thuis.call() or _over_thuis != "" else _browser()))      # met de knop hoeft de uitleg er niet bij
+	if _over_thuis != "": _tekst(_over_thuis)
+	elif kan_thuis.call(): _knop("thuis", "Zet het op je beginscherm", func() -> void: JavaScriptBridge.eval("BaabThuis.vraag()"))
 	_kopje("Profielen")
 	_tekst("Elk kind zijn eigen spel: tik op het beginscherm rechtsboven op het dier. Nu speelt %s." % Staat.naam_van(Staat.speler))
 	_knop("bewaar_bestand", "Bewaar dit spel als bestand", func() -> void:
@@ -135,6 +136,7 @@ func _vul() -> void:
 		klaar.emit({})
 		Hoofd.nu.ga("titel"))
 	_kopje("Goed om te weten")
+	_tekst("In het eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa. In het tweede komen Taa, Waaw, Daal en Jaa erbij%s." % (", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, in het vijfde Chaa, Djiem, Dhaal en Faa, in het zesde de diepe Haa, Qaaf, Ajn en Ghajn, en in het zevende Saad, de dikke Taa, Zaa en Daad. Dan zijn het ze alle achtentwintig" if _zeven() else ", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, in het vijfde Chaa, Djiem, Dhaal en Faa, en in het zesde de diepe Haa, Qaaf, Ajn en Ghajn" if _zes() else ", in het derde Kaaf, Laam, Miem en Sien, in het vierde Sjien, Thaa, Zaaj en Haa, en in het vijfde Chaa, Djiem, Dhaal en Faa" if _vijf() else ", in het derde Kaaf, Laam, Miem en Sien, en in het vierde Sjien, Thaa, Zaaj en Haa" if _vier() else ", en in het derde Kaaf, Laam, Miem en Sien" if _drie() else "") if _twee() else "In dit eerste verhaal zijn het er vier: Baa, Alif, Noen en Raa.")
 	_tekst("Dit is klassiek Arabisch, zoals je het op school en in boeken leert. Thuis klinkt een woord soms anders; allebei is goed.")
 	_tekst("Het streepje boven een letter heet fatha en is een korte a. Staat er een Alif achter, dan wordt hij lang: aa. Die aa klinkt in het Arabisch vaak lichter dan in het Nederlands, een beetje naar de è. Dat hoort zo.")
 	if _twee():
@@ -159,10 +161,7 @@ func _vul() -> void:
 		var regels: PackedStringArray = []
 		for n in range(1, Staat.BEGIN.size() + 1): if int(g.get("keer_%d" % n, 0)) > 0: regels.append("%s: %d keer gespeeld, de laatste keer in %s." % [_hoofdstukje(n), int(g["keer_%d" % n]), _duur(int(g.get("duur_%d" % n, 0)))])
 		for l: String in Staat.BEGIN[Staat.BEGIN.size()]["thuis"] + Staat.TEKENS:
-			var q: Dictionary = Staat.gegevens["geschreven"].get(l, {})
-			var hoofd_ := int(q.get("hoofd", 0))
-			var keer := int(q.get("gleuf", 0)) + int(q.get("pijlen", 0)) + hoofd_
-			if keer > 0: regels.append("%s: %d keer geschreven%s." % [TEKEN.get(l, l.capitalize()), keer, ", waarvan %d uit het hoofd" % hoofd_ if hoofd_ > 0 else ""])
+			if not Staat.gegevens["geschreven"].get(l, {}).values().all(func(n: float) -> bool: return n == 0): regels.append(over_letter(l))
 		if not regels.is_empty(): _tekst("\n".join(regels))
 		var anders := 0                                      # ook wie op de deur van Baba het puntje eerst boven zette
 		for soort: String in ["zoekt", "later", "bekend", "puntje"]: anders += int(g.get("andere_" + soort, 0))
@@ -173,6 +172,55 @@ func _vul() -> void:
 	_tekst("De stemmen van Stip, Baba, Rana%s: VoxCPM2 (OpenBMB, Apache-2.0). De Arabische stem: ElevenLabs (elevenlabs.io), en een deel SILMA TTS (Apache-2.0)%s%s. Allemaal uit de computer. Wat ElevenLabs maakte is alleen voor niet-commercieel gebruik. Dat, en wat Fish Audio maakte, valt niet onder de GPL, en er mag geen AI mee getraind worden. Het luisteren: tinyasr (GPL-3.0) en Silero VAD (MIT)." % [", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer, de wasbeer, de bakker, de goudsmid, de ooievaar en de wachter" if _zeven() else ", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer, de wasbeer, de bakker, de goudsmid en de ooievaar" if _zes() else ", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer, de wasbeer, de bakker en de goudsmid" if _vijf() else ", Nabil, Noera, Yara, de tuinman, de leeuw, de haan, de beer en de wasbeer" if _vier() else ", Nabil, Noera, Yara, de tuinman, de leeuw en de haan" if _drie() else ", Nabil, Noera, Yara en de tuinman" if _twee() else " en Nabil", "; de groeten zijn van SILMA, behalve die van Baba" if _drie() else "", "; vanaf verhaal 4 is het Fish Audio Drama 3 (Built with Fish Audio)" if _vier() else ""])
 	_tekst("Luisterprogramma's hebben de uitspraak van het Arabisch nagekeken, naast opnames van Rima Bitar, Omnia Ali en AlNatiq (CC0) en Nhaily Mustapha (Shtooka Project). Die opnames zelf zitten niet in het spel.")
 	_tekst("De broncode, alle licenties, en een plek om een fout te melden: github.com/YacobBY/Baab")
+
+## Alle letters, en hoe het ermee gaat. De regel eronder zegt eerst wat de kleuren zijn, en na een tik iets over die letter.
+var _over_letter: Label
+func _letters() -> void:
+	_kopje("Zo ver is je kind")
+	var rij: Control = preload("res://schermen/ouder/letters.gd").new()
+	rij.name = "letters"
+	_lijst.add_child(rij)
+	var kent := Spelletje.ken()
+	var soorten: Array = rij.ALFABET.map(func(l: String) -> String: return rij.hoe(l, kent))
+	var uitleg := "%d van de 28 letters. Tik erop, en je hoort hoe hij heet." % kent.size()
+	if "goed" in soorten: uitleg += " Goud gaat goed."
+	if "lastig" in soorten: uitleg += " Oranje komt in de spelletjes vaker terug."
+	_tekst(uitleg)
+	_over_letter = _lijst.get_child(-1)
+	rij.gekozen.connect(func(l: String) -> void: _over_letter.text = over_letter(l))
+	if Brug.aan(): _knop("oefenblad", "Print oefenbladen met deze letters", func() -> void: Brug.stuur("oefenblad", oefenblad(kent)))
+	if Brug.aan() and range(1, Staat.PER_VERHAAL + 1).all(func(n: int) -> bool: return n in Staat.gegevens["klaar"]):      # heel verhaal 1 is uit
+		_knop("diploma", "Print een diploma", func() -> void: Brug.stuur("oefenblad", oefenblad(kent).merged(diploma())))
+
+## Wat er op de oefenbladen komt: elke letter die het kind kent, met zijn streken en zijn puntjes zoals het tekenvlak ze heeft (web/oefenblad.js).
+static func oefenblad(kent: Array) -> Dictionary:
+	var uit: Array = []
+	for l: String in kent:
+		var streken: Array = []
+		for lijn: PackedVector2Array in Schrijver.romp(l + "_los"):
+			var s: Array = []
+			for p: Vector2 in lijn: s.append_array([snappedf(p.x, 0.1), snappedf(p.y, 0.1)])
+			streken.append(s)
+		uit.append({"naam": TEKEN.get(l, l.capitalize()), "streken": streken, "puntjes": Array(Schrijver.puntjes(l + "_los")).map(func(p: Vector2) -> Array: return [snappedf(p.x, 0.1), snappedf(p.y, 0.1)])})
+	return {"letters": uit, "adres": "yacobby.github.io/Baab"}
+
+## Wat er op het diploma bij komt: de naam van dit profiel, als een groot mens die invulde (anders staat er een lijn), en Stip. Het blijft op dit toestel.
+static func diploma() -> Dictionary:
+	var stip := ""
+	if Platen.heeft("portretten", "stip/blij/0"):
+		var t := Platen.plaat("portretten", "stip/blij/0").tex
+		var beeld := t.atlas.get_image()
+		if beeld.is_compressed(): beeld.decompress()
+		stip = "data:image/png;base64," + Marshalls.raw_to_base64(beeld.get_region(Rect2i(t.region)).save_png_to_buffer())
+	return {"diploma": true, "naam": Staat.eigen_naam_van(Staat.speler), "stip": stip}
+
+static func over_letter(l: String) -> String:
+	var q: Dictionary = Staat.gegevens["geschreven"].get(l, {})
+	var hoofd_ := int(q.get("hoofd", 0))
+	var keer := int(q.get("gleuf", 0)) + int(q.get("pijlen", 0)) + hoofd_
+	var uit: String = TEKEN.get(l, l.capitalize())
+	if keer == 0: return uit + "."
+	return "%s: %d keer geschreven%s." % [uit, keer, ", waarvan %d uit het hoofd" % hoofd_ if hoofd_ > 0 else ""]
 
 const TEKEN := {"streepje": "Het streepje", "krul": "Het krulletje", "istreepje": "Het streepje eronder", "rondje": "Het rondje", "vogeltje": "Het vogeltje", "dubbel": "Het dubbel-teken", "marboeta": "De opgerolde Taa", "anstreepjes": "De twee streepjes", "hamza": "Het vogeltje alleen", "haa_dik": "De diepe Haa", "taa_dik": "De dikke Taa", "dhaa_dik": "Zaa", "jaa_kaal": "Jaa zonder lichtjes"}
 static func _hoofdstukje(nr: int) -> String: return "Hoofdstukje %d" % nr if nr <= Staat.PER_VERHAAL else "Verhaal %d, hoofdstukje %d" % [Staat.verhaal(nr), (nr - 1) % Staat.PER_VERHAAL + 1]
@@ -214,6 +262,10 @@ func _keus(naam: String, anders: Variant, keuzes: Array) -> void:
 			Staat.stel_in(naam, k[0])
 			_vul(), k[0] == nu)
 
+## Kan de browser het spel nu op het beginscherm zetten (web/toestel.js)? Alleen Chrome en zijn familie. Een proef zet hier zijn eigen antwoord neer.
+var kan_thuis := func() -> bool: return OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.BaabThuis?.kan()"))
+var _over_thuis := ""                  ## wat er na die vraag gebeurde
+
 ## In welke browser draait het spel? "thuis" = het staat al op het beginscherm; "ios" "firefox" "chromium"; "" = iets anders, of geen browser.
 ## Alleen Chromium (Chrome, Edge, Samsung) vraagt zelf of het spel op het beginscherm mag. In Firefox en Safari moet een groot mens dat zelf doen: daarom zegt de tekst hoe.
 static func _browser() -> String:
@@ -245,8 +297,12 @@ func _ander_kind() -> void:
 
 ## De pagina las het bestand dat een groot mens koos (web/brug.js).
 func _op_bericht(soort: String, g: Dictionary) -> void:
-	if soort != "bestand" or not is_inside_tree(): return
-	open_bestand(str(g.get("tekst", "")))
+	if not is_inside_tree(): return
+	match soort:
+		"bestand": open_bestand(str(g.get("tekst", "")))
+		"beginscherm":
+			_over_thuis = "Het staat op je beginscherm." if g.get("ja", false) else "Het staat er nog niet. Je kunt het later in het menu van de browser alsnog kiezen."
+			_vul()
 
 ## De tekst van een bestand wordt een kind erbij. Is het geen spel van Baab, of is er geen plaats, dan verandert er niets.
 func open_bestand(tekst: String) -> void:

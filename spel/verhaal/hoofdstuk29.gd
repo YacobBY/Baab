@@ -290,7 +290,7 @@ func _oog() -> void:
 	if r.gestopt: return
 	r.af("oog")
 	_gorgelt()                                               # hij neemt een slok zee, en legt zijn kop achterover
-	await r.pauze(0.6)
+	await r.pauze(1.2)
 	r.zeg("hij_gorgelt")                                     # het kind mag al tikken
 
 ## Zet het kind nu al een lichtje boven Ajn (een tikje in de mist, boven in het beeld en naast het spoor), dan kijkt Ghajn even om de hoek. Een keer; vegen mag overal.

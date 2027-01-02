@@ -26,3 +26,6 @@ func beurt(verwacht: PackedStringArray, _seconden: float) -> Dictionary:
 	if komt is Dictionary: return komt                       # {"soort": "goed", "wie": "naam_miem"}: dit kind roept een van de andere die ook goed zijn
 	var soort: String = komt
 	return {"soort": soort, "wie": verwacht[0] if soort == "goed" and not verwacht.is_empty() else ""}
+## Het kiesscherm van de spelletjes vraagt dit ook: er staat geen vraag meer open, en de herkenner is binnen.
+func vraagt() -> bool: return false
+func herkent() -> bool: return true

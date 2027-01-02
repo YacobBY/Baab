@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Spelletje
 ## Zoek de twee: kaartjes op hun kop, en van elke letter zijn er twee. Draait er een om, dan zegt hij hoe hij heet. Zijn het dezelfde, dan blijven ze liggen, en is er een paar bij.
-## Liggen ze allemaal open, dan komt er een nieuw tafeltje.
+## Liggen ze allemaal open, dan komt er een nieuw tafeltje. Vanaf het tweede staat bij een deel van de paren de ene letter zoals hij vooraan in een woord staat: smal, met zijn arm. Het is dezelfde letter, en
+## hij heet ook zo: dat hoort het kind als het hem omdraait.
 
 const KIJK_S := 0.95                   ## s: zo lang liggen er twee open die niet hetzelfde zijn
 const KEER_S := 0.22                   ## s: een kaartje draait om
@@ -15,15 +16,17 @@ var _deel_in := 0.0                    ## s sinds er een nieuw tafeltje kwam
 func klaarzetten() -> void: _deel()
 
 func _deel() -> void:
-	var ls := ken().duplicate()
-	ls.shuffle()
+	var ls: Array = []                                       # wat lastig is ligt vaker op tafel
+	while ls.size() < ken().size(): ls.append(kies(ken(), ls))
 	var n := mini(6, ls.size())
 	var gekozen: Array = []
 	for l: String in ls: if gekozen.size() < n and (aantal >= 6 or not gekozen.any(func(q: String) -> bool: return lijken(l, q))): gekozen.append(l)
 	for l: String in ls: if gekozen.size() < n and not l in gekozen: gekozen.append(l)
 	var twee := gekozen + gekozen
-	twee.shuffle()
-	_kaarten = twee.map(func(l: String) -> Dictionary: return {"wie": l, "open": 0.0, "wil": 0.0, "gevonden": false, "t": 0.0})
+	var smal := gekozen.filter(func(l: String) -> bool: return Schrijver.bron().has(l + "_begin")).slice(0, 0 if aantal < n else 2 if aantal < n * 2 else 6)      # van deze is een van de twee smal
+	_kaarten = []
+	for i in twee.size(): _kaarten.append({"wie": twee[i], "teken": twee[i] + ("_begin" if i >= n and twee[i] in smal else "_los"), "open": 0.0, "wil": 0.0, "gevonden": false, "t": 0.0})
+	_kaarten.shuffle()
 	_open = []
 	_deel_in = 0.0
 	Geluid.speel("zwiep", -10.0)
@@ -107,7 +110,10 @@ func _draw() -> void:
 		var m := Vector2i((v.size / PX).floor())
 		if m.x < 16 or m.y < 16: continue
 		var open_: float = k["open"]
-		var tex := SpelBeeld.kaartje(k["wie"] if open_ > 0.5 else "", m, k["gevonden"] and open_ > 0.5)
+		SpelBeeld.kaartje(k["teken"], m)                         # alvast, om de beurt: dan staat het beeld niet stil als hij omgaat
+		var tex := SpelBeeld.kaartje(k["teken"] if open_ > 0.5 else "", m, k["gevonden"] and open_ > 0.5)
+		if tex == null: tex = SpelBeeld.kaartje(k["teken"], m)
+		if tex == null: continue
 		var op := clampf((_deel_in - i * 0.04) / 0.25, 0.0, 1.0) if not Hoofd.rust else 1.0      # ze vallen een voor een op tafel
 		if op <= 0.0: continue
 		var breed := maxf(0.06, absf(open_ * 2.0 - 1.0))

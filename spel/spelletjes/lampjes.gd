@@ -60,6 +60,7 @@ func stop() -> void: vlak.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _af(u: Dictionary) -> void:
 	Staat.schreef(str(u["letter"]), str(u["hulp"]))
+	if u["hulp"] != "gleuf": oefende(str(u["letter"]), true)      # overtrekken zegt nog niet of het kind hem kent
 	if not loopt: return
 	if _ramen.size() >= IN_DE_RIJ * RIJEN:                   # deze straat is vol: de volgende
 		_al += _ramen.size()
@@ -138,7 +139,7 @@ func _draw() -> void:
 		draw_rect(r.grow(3), Color("5a3f3a").lerp(Color("1c1a36"), nacht * 0.5))
 		draw_rect(r, Color("ffe6a0") if aan else Color("6d86a8").lerp(Color("20244a"), nacht))
 		if aan:
-			var tex := SpelBeeld.letter(str(_ramen[i]["wie"]) + "_los", (r.size / PX).floor(), {"rand": Color("ffe6a0"), "vol": Color("5a2f18"), "stip": Color("f08a1c"), "stip_rand": Color("5a2f18")}, 1)
+			var tex := SpelBeeld.letter(str(_ramen[i]["wie"]) + "_los", (r.size / PX).floor(), {"rand": Color("ffe6a0"), "vol": Color("5a2f18"), "stip": Color("f08a1c"), "stip_rand": Color("5a2f18"), "lijn": Color("d9a95c")}, 1)
 			draw_texture_rect(tex, Rect2(r.position, Vector2(tex.get_size()) * PX), false)
 		else:
 			draw_rect(Rect2(r.get_center().x - 1.0, r.position.y, 2, r.size.y), Color("5a3f3a").lerp(Color("1c1a36"), nacht * 0.5))

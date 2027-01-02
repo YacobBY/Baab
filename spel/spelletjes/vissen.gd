@@ -7,6 +7,7 @@ const TRAAG := 20.0                    ## kunstpixels per s, in het begin
 const VLUG := 40.0
 const HULP_S := 8.0                    ## zo lang zocht het kind, en dan licht de goede vis op
 const LIJKEN_NA := 5                   ## na zoveel vissen mogen er letters bij zitten die op elkaar lijken
+const SMAL_NA := 12                    ## en na zoveel staat de letter soms smal op de vis, zoals vooraan in een woord: hij heet hetzelfde
 const ZAKT := 74.0                     ## kunstpixels: zo hoog is het stuk met de boot
 
 var doel := ""
@@ -45,7 +46,8 @@ func _erbij_vis(meteen := false) -> void:
 	var baan: int = banen.pick_random() if not banen.is_empty() else _vissen.size()
 	var rechts := randf() < 0.5
 	var b := _maat().x
-	_vissen.append({"wie": kies(mag), "kleur": randi() % SpelBeeld.VISSEN.size(), "baan": baan, "rechts": rechts, "x": randf_range(46.0, b - 46.0) if meteen else (-46.0 if rechts else b + 46.0), "v": randf_range(0.85, 1.2), "golf": randf() * TAU, "stand": "zwemt", "t": 0.0})
+	var wie := kies(mag)
+	_vissen.append({"wie": wie, "teken": wie + ("_begin" if aantal >= SMAL_NA and randf() < 0.45 and Schrijver.bron().has(wie + "_begin") else ""), "kleur": randi() % SpelBeeld.VISSEN.size(), "baan": baan, "rechts": rechts, "x": randf_range(46.0, b - 46.0) if meteen else (-46.0 if rechts else b + 46.0), "v": randf_range(0.85, 1.2), "golf": randf() * TAU, "stand": "zwemt", "t": 0.0})
 
 func _y(q: Dictionary) -> float:
 	var top := _water() + 34.0
@@ -60,7 +62,7 @@ func _volgende() -> void:
 	var mag := _vissen.filter(func(q: Dictionary) -> bool: return q["stand"] == "zwemt" and q["wie"] != doel)
 	if mag.is_empty(): return
 	var zicht := mag.filter(func(q: Dictionary) -> bool: return q["x"] > 20.0 and q["x"] < b - 20.0)
-	doel = (zicht if not zicht.is_empty() else mag).pick_random()["wie"]
+	doel = kies((zicht if not zicht.is_empty() else mag).map(func(q: Dictionary) -> String: return q["wie"]))
 	_zoekt = 0.0
 	_mis = 0
 	roep()
@@ -108,6 +110,7 @@ func tik(p: Vector2) -> void:
 		_weer = 1.3
 
 func _vang(q: Dictionary) -> void:
+	oefende(doel, zelf(_zoekt, _mis, HULP_S))
 	q["stand"] = "vliegt"
 	q["t"] = 0.0
 	q["van"] = _plek(q)
@@ -206,7 +209,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x, y, 9, 2), Color("bfe9ea"))
 		draw_rect(Rect2(x, y + 2, 9, 4), Color("4fb3c4"))
 	for q: Dictionary in _vissen:
-		var tex := SpelBeeld.vis(q["wie"], q["kleur"], q["rechts"])
+		var tex := SpelBeeld.vis(q["teken"], q["kleur"], q["rechts"])
 		var p := _plek(q)
 		if q["stand"] == "vliegt":
 			var e := smoothstep(0.0, 0.6, q["t"])
@@ -216,7 +219,7 @@ func _draw() -> void:
 			draw_texture(tex, -tex.get_size() * 0.5)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(PX, PX))
 			continue
-		if q["wie"] == doel and loopt and (_mis >= 2 or _zoekt > HULP_S):      # hulp: hier is hij
+		if q["wie"] == doel and loopt and hulp(_zoekt, _mis, HULP_S):      # hulp: hier is hij
 			var r := 52.0 + 5.0 * sin(_t * 5.0)
 			draw_texture_rect(TekenLicht.gloed(), Rect2(p - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0), false, Color(1.0, 0.9, 0.45, 0.85))
 		draw_set_transform((p * PX).round(), 0.0, Vector2(PX * maxf(0.25, 1.0 - float(q.get("keert", 0.0))), PX))      # hij draait zich om
@@ -225,6 +228,7 @@ func _draw() -> void:
 	for q: Dictionary in _bel: draw_texture(Schrift.rondje(q["r"], Color(0.85, 0.97, 1.0, 0.75)), (q["p"] as Vector2).round())
 	draw_set_transform(Vector2.ZERO)
 	if doel != "": teken_bordje(self, _bord_vak(), doel, _t, _praat > 0.0)
+	if loopt and hulp(_zoekt, _mis, HULP_S): for q: Dictionary in _vissen: if q["wie"] == doel and q["stand"] == "zwemt": teken_hand(self, _plek(q) * PX)
 	teken_spat(self)
 
 func vlakken() -> Dictionary:

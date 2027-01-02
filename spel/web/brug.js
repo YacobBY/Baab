@@ -41,6 +41,8 @@ export const doe = {
     a.href = adres; a.download = naam; a.hidden = true; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(adres), 60000);
   },
+  /** Oefenbladen met de letters die het kind kent, om te printen (oefenblad.js). Het blad wordt hier gemaakt, en gaat nergens heen. */
+  oefenblad(g) { import('./oefenblad.js').then((m) => m.print_(g)); },
   /** Een profiel krijgt een naam: het toestel vraagt erom met zijn eigen toetsenbord. De naam blijft op dit toestel. */
   vraag_naam({ nu }) {
     const t = prompt('Naam van dit profiel', nu ?? '');

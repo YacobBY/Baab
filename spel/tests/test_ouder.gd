@@ -22,6 +22,69 @@ func test_wat_er_geteld_is() -> void:
 		for k in s._lijst.get_children(): waar((k as Control).size.x <= maat.x, "past in de breedte: %s" % k)
 		ruim_op()
 
+## De letters op een rij: goud, oranje, gewoon of grijs, en een tik zegt hoe hij heet.
+func test_zo_ver_is_je_kind() -> void:
+	for maat: Vector2i in [Vector2i(360, 640), Vector2i(540, 720)]:
+		var h := await hoofd(maat)
+		var s: Scherm = await h.ga("ouder")
+		await beelden(3)
+		waar(s._lijst.get_node_or_null("letters") == null, "wie nog geen letter kent heeft geen rij")
+		Staat.gegevens["klaar"] = range(1, 11)
+		Staat.gegevens["thuis"] = Staat.BEGIN[11]["thuis"].duplicate()
+		Staat.gegevens["geschreven"] = {"baa": {"gleuf": 1.0, "pijlen": 2.0, "hoofd": 1.0}}
+		for i in 8:
+			Spelletje.oefende("baa", true)
+			Spelletje.oefende("noen", false)
+		s = await h.ga("ouder")
+		await beelden(4)
+		var rij: Control = s._lijst.get_node("letters")
+		var kent := Spelletje.ken()
+		gelijk(["baa", "noen", "alif", "sien"].map(func(l: String) -> String: return rij.hoe(l, kent)), ["goed", "lastig", "geleerd", "later"], "elke letter zijn kleur")
+		gelijk(rij.ALFABET.size(), 28, "alle letters")
+		var t := "\n".join(_teksten(s))
+		waar("8 van de 28 letters" in t and "Goud gaat goed." in t and "Oranje komt" in t, "en wat de kleuren zijn")
+		for i in 28:
+			waar(Rect2(Vector2.ZERO, rij.size).grow(1.0).encloses(rij.vak(i)), "%s: vakje %d past" % [maat, i])
+			for j in i: waar(not rij.vak(i).intersects(rij.vak(j)), "vakje %d en %d staan los" % [i, j])
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = rij.vak(rij.ALFABET.find("baa")).get_center()
+		rij._gui_input(e)
+		waar("Baa: 4 keer geschreven, waarvan 1 uit het hoofd." == s._over_letter.text, "een tik zegt iets over die letter: %s" % s._over_letter.text)
+		ruim_op()
+
+## Wat er naar de oefenbladen gaat: elke letter die het kind kent, met zijn streken en al zijn puntjes, en niets over het kind zelf.
+func test_wat_er_op_het_oefenblad_komt() -> void:
+	var h := await hoofd()
+	Staat.gegevens["klaar"] = range(1, 36)
+	Staat.gegevens["thuis"] = Staat.BEGIN[35]["thuis"].duplicate()
+	var g: Dictionary = load("res://schermen/ouder/ouder.gd").oefenblad(Spelletje.ken())
+	gelijk([g["letters"].size(), g.keys()], [28, ["letters", "adres"]], "alle letters, en verder alleen het adres van het spel")
+	for i in 28:
+		var l: String = Spelletje.ken()[i]
+		var q: Dictionary = g["letters"][i]
+		gelijk([q["streken"].size(), q["puntjes"].size()], [Schrijver.romp(l + "_los").size(), int(Woorden.letter(l)["puntjes"])], "%s: zijn streken en zijn puntjes" % l)
+		waar(q["streken"].all(func(s: Array) -> bool: return s.size() >= 4 and s.size() % 2 == 0), "%s: elke streek is een lijn" % l)
+	var d: Dictionary = load("res://schermen/ouder/ouder.gd").diploma()
+	gelijk([d["diploma"], d["naam"]], [true, ""], "zonder naam staat er een lijn om zelf iets op te schrijven, en geen Profiel 1")
+	waar(d["stip"].begins_with("data:image/png;base64,") and d["stip"].length() > 500, "en Stip staat erop")
+	waar(h.scherm != null, "")
+	ruim_op()
+
+## Kan de browser het spel op het beginscherm zetten, dan staat er een knop; en daarna wat er gebeurde. Kan het niet, dan staat er niets.
+func test_op_het_beginscherm() -> void:
+	var h := await hoofd()
+	var s: Scherm = await h.ga("ouder")
+	await beelden(3)
+	waar(s._lijst.get_node_or_null("thuis") == null, "hier kan het niet: geen knop")
+	s.kan_thuis = func() -> bool: return true
+	s._vul()
+	waar(s._lijst.get_node_or_null("thuis") is Button, "kan het wel, dan is er een knop")
+	for q: Array in [[true, "Het staat op je beginscherm."], [false, "Het staat er nog niet."]]:
+		s._op_bericht("beginscherm", {"ja": q[0]})
+		waar(q[1] in "\n".join(_teksten(s)) and s._lijst.get_node_or_null("thuis") == null, q[1])
+	ruim_op()
+
 ## Zit het tweede verhaal erin, dan staat er ook wat dat leert, met de namen van de twee nieuwe klinkertekens. Zit het er niet in, dan noemt de bladzijde het niet.
 func test_het_tweede_verhaal() -> void:
 	for er: bool in [true, false]:

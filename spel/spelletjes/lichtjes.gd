@@ -38,8 +38,9 @@ func _volgende() -> void:
 	if alle.is_empty(): alle = opgaven()
 	if alle.is_empty(): return
 	var tand := alle.filter(func(t: String) -> bool: return t.ends_with("_begin"))
-	_teken = (tand if not tand.is_empty() and randf() < 0.6 else alle).pick_random()
-	doel = Schrijver.letter(_teken)
+	var mag := tand if not tand.is_empty() and randf() < 0.6 else alle
+	doel = kies(mag.map(func(t: String) -> String: return Schrijver.letter(t)))
+	_teken = mag.filter(func(t: String) -> bool: return Schrijver.letter(t) == doel).pick_random()
 	_mis = 0
 	_leeg()
 	_zet_figuur(_teken, false)
@@ -117,6 +118,7 @@ func _kijk() -> void:
 	_bezig = true
 	var wie := _is_nu()
 	if wie == doel:
+		oefende(doel, zelf(_zoekt, _mis, HULP_S))
 		_lichtjes = []
 		_zet_figuur(_teken, true)
 		_figuur.praat = true
@@ -176,23 +178,28 @@ func _draw() -> void:
 		var a := 0.35 + 0.3 * sin(_t * 1.7 + i * 1.3)
 		draw_rect(Rect2(fmod(i * 131.0, size.x), fmod(i * 83.0, size.y), 3, 3), Color(1, 0.96, 0.78, a))
 	if doel == "" or not is_instance_valid(_figuur): return
+	_hand = Vector2.INF
 	if not _bezig:                                           # boven en onder kan er een lichtje komen: daar gloeit het zacht. Lukt het een paar keer niet, dan gloeit het alleen waar het hoort
-		var hulp := _mis >= 2
+		var helpt := _mis >= 2 or voordoen()
 		var goed_boven := Schrijver.staat_boven(_teken, Schrijver.puntjes(_teken)[0], Schrijver.romp(_teken))
 		for boven: bool in [true, false]:
-			if hulp and boven != goed_boven: continue
+			if helpt and boven != goed_boven: continue
 			var m := _midden() + Vector2(0, (_romp.size.y * 0.5 + 40.0) * (-1.0 if boven else 1.0))
 			var r := Vector2(maxf(_romp.size.x * 0.62, 90.0), 50.0) * (1.0 + 0.05 * sin(_t * 3.0 + int(boven)))
-			draw_texture_rect(TekenLicht.gloed(), Rect2(m - r, r * 2.0), false, Color(0.75, 0.8, 1.0, 0.5) if not hulp else Color(1.0, 0.85, 0.4, 0.8))
-			if _lichtjes.is_empty():                             # een leeg rondje: hier kan er een. Bij hulp zijn het er zoveel als er horen
-				var g := Schrijver.puntjes(_teken).size() if hulp else 1
+			draw_texture_rect(TekenLicht.gloed(), Rect2(m - r, r * 2.0), false, Color(0.75, 0.8, 1.0, 0.5) if not helpt else Color(1.0, 0.85, 0.4, 0.8))
+			if helpt and _lichtjes.size() < Schrijver.puntjes(_teken).size(): _hand = m
+			if _lichtjes.is_empty():                             # een leeg rondje: hier kan er een. Bij helpt zijn het er zoveel als er horen
+				var g := Schrijver.puntjes(_teken).size() if helpt else 1
 				for i in g: draw_texture_rect(Schrift.lichtje(6)["leeg"], Rect2(m + Vector2((i - (g - 1) * 0.5) * 40.0 - 13.0, -13.0), Vector2(26, 26)), false, Color(1, 1, 1, 0.65 + 0.35 * sin(_t * 3.0)))
 	for q: Dictionary in _lichtjes:
 		draw_set_transform((q["p"] as Vector2).round(), 0.0, Vector2(PX, PX))
 		Schrift.teken_lichtje(self, Vector2.ZERO, 7, _t)
 	draw_set_transform(Vector2.ZERO)
 	teken_bordje(self, _bord_vak(), doel, _t, _praat > 0.0)
+	if _hand != Vector2.INF: teken_hand(self, _hand)
 	teken_spat(self)
+
+var _hand := Vector2.INF
 
 func vlakken() -> Dictionary:
 	if doel == "": return {}

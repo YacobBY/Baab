@@ -36,6 +36,23 @@ func test_het_begin_van_een_hoofdstukje() -> void:
 	Staat.gegevens["tas"].clear()
 	gelijk(Staat.BEGIN[3]["tas"], ["thee", "kwast"], "de lijst zelf verandert niet mee")
 
+## Wie een dag weg was krijgt bij elke letter de eerste keer een trede meer hulp, na een week twee. Daarna is het weer zoals het was. Een spel zonder datum, of van vandaag: niets.
+func test_wie_later_terugkomt() -> void:
+	Staat.bewaart = false
+	var nu := int(Time.get_unix_time_from_system())
+	var spel := {"hoofdstuk": 3.0, "klaar": [1.0, 2.0], "geschreven": {"baa": {"gleuf": 1.0, "hoofd": 1.0}, "noen": {"pijlen": 1.0}, "raa": {"gleuf": 1.0}}}
+	for q: Array in [[0, [2, 1, 0]], [3600, [2, 1, 0]], [30 * 3600, [1, 0, 0]], [9 * 86400, [0, 0, 0]], [-1, [2, 1, 0]]]:
+		var hier: Dictionary = spel.duplicate(true)
+		if q[0] >= 0: hier["laatst"] = float(nu - q[0])
+		Staat.neem(hier)
+		gelijk(["baa", "noen", "raa"].map(Staat.trede), q[1], "%d uur weg" % (q[0] / 3600))
+	Staat.neem(spel.merged({"laatst": float(nu - 9 * 86400)}))
+	Staat.schreef("baa", "gleuf")
+	gelijk(["baa", "noen"].map(Staat.trede), [2, 0], "wat het nu schreef is weer zoals het was, de rest nog niet")
+	Staat.begin_opnieuw()
+	Staat.gegevens["geschreven"] = {"baa": {"hoofd": 1.0}}
+	gelijk(Staat.trede("baa"), 2, "wie opnieuw begint was niet weg")
+
 func test_ruilen() -> void:
 	Staat.begin_opnieuw()
 	for d: String in ["thee", "ketel", "kwast"]: Staat.pak(d)

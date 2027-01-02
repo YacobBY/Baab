@@ -91,6 +91,12 @@ func stop() -> void:
 ## Een geluidje bij het verhaal. Is het gestopt, dan niet meer: het script loopt dan nog even leeg.
 func hoor(naam: String, db := 0.0) -> void: if not gestopt: Geluid.speel(naam, db)
 
+## Een geluid waar meteen daarna iemand naar vraagt: "Hoor je dat?" Het kind moet het dan ook echt gehoord hebben. Het klinkt boven de zee en de markt uit, en wie erna praat wacht `s`: zodra er iemand praat
+## zakt al het andere weg. (test_hoor_je_dat.gd let erop.)
+func laat_horen(naam: String, s := 1.0, db := 3.0) -> void:
+	hoor(naam, db)
+	await pauze(s)
+
 ## Het eigen geluid van een letter die nu meteen zijn naam zegt. Het begint op de klinker, net als bij de toeter: onder het gebrom van Raa was de r van "raa" niet te horen.
 func eigen_geluid(letter: String) -> void:
 	await tot(func() -> bool: return Geluid._id == "ar/naam_" + letter, 0.4)      # praat er nog iemand, dan maar zonder zijn naam

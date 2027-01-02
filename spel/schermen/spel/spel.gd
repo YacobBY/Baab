@@ -41,10 +41,9 @@ func begin(g: Dictionary) -> void:
 	duur = float(g.get("s", Spelletje.ALLE[naam]["s"]))
 	over = duur
 	was_beste = Spelletje.beste(naam)
-	spel = load("res://spelletjes/%s.gd" % naam).new()
-	spel.haast = bool(Staat.instelling("haast", true))
-	add_child(spel)
-	spel.erbij.connect(_erbij)
+	if Spelletje.ALLE[naam].get("race", false): _rondes = Spelletje.rondes()
+	if _rondes.is_empty() and Spelletje.ALLE[naam].get("race", false): _rondes = ["vissen", "memory"]
+	_maak(naam if _rondes.is_empty() else str(_rondes[0]))
 	for c: Control in [_balk, _boven]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
@@ -65,11 +64,54 @@ func begin(g: Dictionary) -> void:
 		_boven.add_child(k)
 		k.hide()
 	_vinkje.hide()
-	Geluid.sfeer("zee" if naam == "vissen" else "")
+	Geluid.sfeer("zee" if speelt_nu == "vissen" else "")
 	resized.connect(_leg)
 	_leg()
 	spel.klaarzetten()
 	_speel()
+
+## Dit spelletje komt er nu te staan. In een race is dat elke ronde een ander, en telt het gewoon door: hoe verder, hoe lastiger.
+var speelt_nu := ""
+var _rondes: Array = []                ## alleen in een race
+var _ronde := 0
+func _maak(wie: String) -> void:
+	if is_instance_valid(spel):
+		remove_child(spel)
+		spel.queue_free()
+	speelt_nu = wie
+	spel = load("res://spelletjes/%s.gd" % wie).new()
+	spel.haast = bool(Staat.instelling("haast", true))
+	spel.eerste_keer = _rondes.is_empty() and int(Staat.gegevens["geteld"].get("spel_" + naam, 0)) == 0
+	spel.aantal = aantal
+	add_child(spel)
+	move_child(spel, 0)
+	spel.erbij.connect(_erbij)
+
+## De volgende ronde: zijn plaatje springt groot in beeld, en dan gaat het meteen verder. Zolang staat de zon stil.
+const WISSEL_S := 1.1
+const ZONDER_TIJD := 4                 ## zonder haast is er geen zon: dan is een ronde uit na zoveel sterren
+var _in_ronde := 0
+var _straks := -1.0                    ## s tot de volgende ronde, zonder haast
+func _wissel() -> void:
+	fase = "wissel"
+	spel.loopt = false
+	spel.stop()
+	Geluid.zwijg()
+	Geluid.speel("vondst", -6.0)
+	_ronde += 1
+	_in_ronde = 0
+	_maak(_rondes[_ronde])
+	_leg()
+	spel.klaarzetten()
+	Geluid.sfeer("zee" if speelt_nu == "vissen" else "")
+	_sinds = 0.0
+	await _wacht(WISSEL_S)
+	if fase != "wissel": return
+	fase = "speelt"
+	_boven.queue_redraw()
+	spel.loopt = true
+	spel.start()
+var _sinds := 0.0                      ## s sinds deze ronde in beeld sprong
 
 func _leg() -> void:
 	spel.position = Vector2.ZERO
@@ -130,6 +172,8 @@ func _erbij(waar: Vector2) -> void:
 	if fase != "speelt": return
 	aantal += 1
 	spel.aantal = aantal
+	_in_ronde += 1
+	if not _rondes.is_empty() and not spel.haast and _in_ronde == ZONDER_TIJD: _straks = 1.2
 	_hup = 1.0
 	_vliegt.append({"p": waar, "t": 0.0})
 	_balk.queue_redraw()
@@ -191,9 +235,16 @@ func _process(delta: float) -> void:
 		if s <= LAATSTE_S and s > 0 and s != _laatste_tik:
 			_laatste_tik = s
 			Geluid.toon("klik", 0 if s > 3 else 4, -10.0 if s > 3 else -5.0)
-		if over <= 0.0 and (not spel.nog_even() or over < -Spelletje.NOG_EVEN_S): _tijd_om()
+		if not _rondes.is_empty() and _ronde + 1 < _rondes.size() and duur - over >= duur / _rondes.size() * (_ronde + 1): _wissel()
+		elif over <= 0.0 and (not spel.nog_even() or over < -Spelletje.NOG_EVEN_S): _tijd_om()
 	_balk.queue_redraw()
-	if fase == "klaar": _boven.queue_redraw()
+	_sinds += dt
+	if _straks > 0.0 and fase == "speelt":
+		_straks -= dt
+		if _straks <= 0.0:
+			if _ronde + 1 < _rondes.size(): _wissel()
+			else: _tijd_om()
+	if fase in ["klaar", "wissel"]: _boven.queue_redraw()
 
 # ------------------------------------------------------------------ Stip
 
@@ -272,6 +323,16 @@ func _teken_boven() -> void:
 	if fase == "aftel":
 		_midden_in(str(_tel), veilig().get_center(), 150, Color("ffe9a8"), Color("4b3f52"))
 		return
+	if fase == "wissel" or fase == "uitleg" and not _rondes.is_empty():      # het plaatje van deze ronde, en zoveel rondes zijn er: de lampjes eronder
+		var m := veilig().get_center() - Vector2(0, 40.0) if fase == "wissel" else Vector2(veilig().get_center().x, veilig().position.y + BALK + 76.0)
+		var tex := SpelBeeld.icoon(speelt_nu if fase == "wissel" else naam)
+		if tex != null:
+			var groei := 1.0 if Hoofd.rust or fase == "uitleg" else 1.0 + 0.35 * maxf(0.0, 1.0 - _sinds / 0.25)
+			var g := Vector2(tex.get_size()) * (2.6 if fase == "wissel" else 1.8) * groei
+			_boven.draw_rect(Rect2((m - g * 0.5).round(), g).grow(8), Color("6b5876"))
+			_boven.draw_rect(Rect2((m - g * 0.5).round(), g).grow(5), Stijl.PAPIER)
+			_boven.draw_texture_rect(tex, Rect2((m - g * 0.5).round(), g), false)
+		if fase == "wissel": for i in _rondes.size(): _plak(_boven, SpelBeeld.ster(7, i <= _ronde), Vector2(m.x + (i - (_rondes.size() - 1) * 0.5) * 34.0, m.y + 116.0), 1.5)
 	if fase != "klaar": return
 	var q := _paneel()
 	_boven.draw_rect(q.grow(4), Color("6b5876"))
@@ -290,5 +351,5 @@ func _teken_boven() -> void:
 			_boven.draw_rect(Rect2(m - Vector2(70, 15), Vector2(140, 28)), Color("ffe9a8").lerp(Color("ffd35a"), e))
 		_midden_in("Beste: %d" % Spelletje.beste(naam), m, 20, Stijl.INKT)
 
-func stand() -> Dictionary: return {"spel": {"naam": naam, "fase": fase, "over": over, "aantal": aantal, "beste": Spelletje.beste(naam)}.merged(spel.stand())}
+func stand() -> Dictionary: return {"spel": {"naam": naam, "fase": fase, "over": over, "aantal": aantal, "beste": Spelletje.beste(naam), "nu": speelt_nu}.merged(spel.stand())}
 func vlakken() -> Dictionary: return spel.vlakken() if fase == "speelt" else {}

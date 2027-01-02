@@ -266,6 +266,7 @@ func _begin() -> void:
 	if r.gestopt: return
 	r.grapje("steelpan")                                     # "sssss"
 	r.kijk_naar("steelpan")
+	await r.pauze(0.9)                                       # praat Stip er meteen overheen, dan hoor je hem niet
 	r.zeg("hoor_je_die_pan")                                 # het kind mag al tikken
 
 # ------------------------------------------------------------------ 2: wat er al is

@@ -69,6 +69,12 @@ func vraag_microfoon() -> bool:
 	while _antwoord == "" and Time.get_ticks_msec() < tot: await get_tree().process_frame
 	return kan()
 
+## Is de herkenner binnen? Zo niet, dan is elke stem goed, en zegt dat niets over wat het kind kan.
+func herkent() -> bool: return _model == "klaar"
+
+## Staat die vraag nog open?
+func vraagt() -> bool: return _antwoord == "" and met_pagina.call()
+
 ## Het kind wil verder: niet langer wachten op antwoord. Komt er later toch een ja, dan wordt kan() alsnog waar.
 func laat_maar() -> void: if _antwoord == "": _antwoord = "later"
 

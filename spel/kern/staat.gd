@@ -98,6 +98,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = true
 
 func laad() -> void:
+	_hoe_lang_weg(0)                                         # is er geen bestand, dan was niemand weg
 	var b := bestand_van(speler)
 	if not FileAccess.file_exists(b): return
 	var json := JSON.new()
@@ -141,8 +142,9 @@ func _schrijf_speler() -> void:
 	f.close()
 
 ## Hoe een profiel heet. Vulde niemand iets in, dan "Profiel 1": zo heet ook het spel dat er al was voor er profielen waren.
+func eigen_naam_van(nr: int) -> String: return str(_wie.get(str(nr), {}).get("naam", ""))      # "" = niemand vulde iets in
 func naam_van(nr: int) -> String:
-	var n: String = _wie.get(str(nr), {}).get("naam", "")
+	var n := eigen_naam_van(nr)
 	return n if n != "" else "Profiel %d" % nr
 
 ## Het dier van een profiel: wat iemand koos, en anders het dier dat bij zijn nummer hoort.
@@ -245,6 +247,7 @@ func neem(al: Dictionary) -> void:
 		push_warning("Staat: '%s' in %s ziet er vreemd uit; dat stuk begint opnieuw" % [k, bestand_van(speler)])
 		al.erase(k)
 	gegevens = LEEG.duplicate(true).merged(al, true)
+	_hoe_lang_weg(int(al.get("laatst", 0)))
 	gegevens["hoofdstuk"] = int(gegevens["hoofdstuk"])
 	var klaar := {}                                      # uit een bestand komt 1 terug als 1.0, en dan is `1 in klaar` niet waar
 	for nr: Variant in gegevens["klaar"]: klaar[int(nr)] = true
@@ -305,6 +308,7 @@ func begin_opnieuw() -> void:
 	var was: Dictionary = gegevens["instellingen"]
 	gegevens = LEEG.duplicate(true)
 	gegevens["instellingen"] = was
+	_hoe_lang_weg(0)
 	_merk()
 
 # ------------------------------------------------------------------ tas, vlaggen, instellingen
@@ -411,6 +415,7 @@ func is_thuis(letter: String) -> bool: return letter in gegevens["thuis"]
 func schreef(wat: String, hulp: String) -> void:
 	var g: Dictionary = gegevens["geschreven"].get_or_add(wat, {"gleuf": 0, "pijlen": 0, "hoofd": 0})
 	g[hulp] = int(g.get(hulp, 0)) + 1
+	_al_weer[wat] = true
 	_merk()
 
 ## Het kind las deze letter hardop in een woord.
@@ -442,9 +447,19 @@ func keer_zonder_gleuf(wat: String) -> int:
 	return int(g.get("pijlen", 0)) + int(g.get("hoofd", 0))
 
 ## 0 = nieuw of alleen overgetrokken, 1 = met alleen de pijlen geschreven, 2 = uit het hoofd.
+## Was het kind een dag of langer weg, dan staat de hulp de eerste keer bij elke letter een trede terug, en na een week twee; schreef het hem eenmaal, dan is het weer zoals het was.
 func trede(wat: String) -> int:
 	var g: Dictionary = gegevens["geschreven"].get(wat, {})
-	return 2 if int(g.get("hoofd", 0)) > 0 else 1 if int(g.get("pijlen", 0)) > 0 else 0
+	return maxi(0, (2 if int(g.get("hoofd", 0)) > 0 else 1 if int(g.get("pijlen", 0)) > 0 else 0) - (0 if _al_weer.has(wat) else _terug))
+
+const DAG_S := 72000                   ## s: twintig uur. Wie elke dag op dezelfde tijd speelt was een dag weg, ook als hij eens wat vroeger is
+const WEEK_S := 604800
+var _terug := 0                        ## zoveel treden, sinds het laatste bezoek ...
+var _al_weer := {}                     ## ... behalve bij wat het kind dit bezoek al schreef
+func _hoe_lang_weg(laatst: int) -> void:
+	var s := int(Time.get_unix_time_from_system()) - laatst
+	_terug = 0 if laatst <= 0 else 2 if s > WEEK_S else 1 if s > DAG_S else 0
+	_al_weer = {}
 
 ## Welke klinkertekens het kind nu kent: die het voor dit hoofdstukje leerde, en die het zelf al schreef. Van een later verhaal tellen ze nog niet mee: wie hoofdstukje 4 nog
 ## eens speelt vindt daar alleen het streepje van de a.

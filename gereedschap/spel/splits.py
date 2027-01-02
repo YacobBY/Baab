@@ -43,7 +43,7 @@ VERHALEN = {      # wat alleen van een later verhaal is
 }
 PER_VERHAAL = 5                                                   # zoveel hoofdstukjes heeft een verhaal (kern/staat.gd)
 PAKKETTEN = ["straks.pck"] + [f"verhaal{v}.pck" for v in VERHALEN]
-PAS_LATER = ["kern/regie/bordwerk.gd", "kern/regie/meekijkers.gd", "ui/toeter.gd", "ui/eigenbord.gd", "ui/tekenbord.gd", "plekken/dak/*.gd", "spelletjes/*.gd", "schermen/spel/*.gd", "schermen/spelletjes/*.gd", "ui/spelbeeld.gd"]      # deze scripts zitten in index.pck, maar er loopt er geen in hoofdstukje 1
+PAS_LATER = ["kern/regie/bordwerk.gd", "kern/regie/meekijkers.gd", "ui/toeter.gd", "ui/eigenbord.gd", "ui/tekenbord.gd", "plekken/dak/*.gd", "spelletjes/*.gd", "schermen/spel/*.gd", "schermen/spelletjes/*.gd", "schermen/mijnletters/*.gd", "ui/spelbeeld.gd"]      # deze scripts zitten in index.pck, maar er loopt er geen in hoofdstukje 1
 GELUID_LATER = {"papier"}                                         # de balk noemt dit geluidje, maar pas als je je boekje hebt
 KOP, RIJ = 40 + 64, 32                                            # de kop van een pck (versie 3 en later) is 104 bytes; elk bestand begint op een veelvoud van 32
 

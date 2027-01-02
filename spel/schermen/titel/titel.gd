@@ -92,6 +92,7 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 			Geluid.speel("tik")
 			Hoofd.nu.ga("spelletjes"))
 		add_child(brood)
+		Hoofd.nu.lees_vast(["res://ui/spelbeeld.gd", "res://schermen/spelletjes/spelletjes.tscn", "res://schermen/spel/spel.tscn"], 0.8)
 	for na: float in [0.3, 1.0, 2.5]: get_tree().create_timer(na).timeout.connect(func() -> void: if is_inside_tree(): _leg())      # de pagina zet haar knop pas neer als ze weet dat dit het beginscherm is
 	_stem.name = "stem_van"
 	_stem.text = STEM_VAN
@@ -105,9 +106,19 @@ func begin(g: Dictionary) -> void:                       # "zin": wat Stip zegt 
 	_stem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stem)
 	add_child(_ballon)                                      # boven alles
+	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE         # een tik op de ballon is voor wat eronder staat
 	resized.connect(_leg)
 	_leg()
 	if g.has("zin"): _zeg([g["zin"]])
+	elif Spelletje.iets_open() and Staat.nu > 0 and not Staat.heeft("zag_broodje"): _wijs_het_broodje()
+
+## De eerste keer dat het broodje er ligt, en het kind net gespeeld heeft (dan mag er geluid zijn): Stip zegt dat je erop kunt tikken, en het broodje springt.
+func _wijs_het_broodje() -> void:
+	await _even(1.0)
+	if _bezig: return
+	Staat.vlag("zag_broodje")
+	(get_node("spelletjes") as Broodje).springt = 6.0
+	_zeg(["kijk_een_broodje"])
 
 ## Een vlak uit titel.json, op het scherm.
 func _vlak(naam: String, nr := -1) -> Rect2:
@@ -161,8 +172,17 @@ func _leg() -> void:
 	_stem.position = Vector2(veilig().get_center().x - _stem.size.x * 0.5, veilig().end.y - 51.0).round()
 	queue_redraw()
 
+## Elk beeld. Wie hierop wacht houdt vanzelf op als het kind al ergens anders is; op een beeld of een timer van de boom wachten geeft dan een fout.
+signal _beeld()
+func _even(s: float) -> void:
+	var t := 0.0
+	while t < s:
+		await _beeld
+		t += get_process_delta_time()
+
 func _process(delta: float) -> void:
 	_t += delta
+	_beeld.emit()
 	queue_redraw()
 
 func _draw() -> void:
@@ -293,6 +313,7 @@ func _op_raam(nr: int) -> void:
 
 ## Een warm broodje met een Baa erin: een tik, en je kiest een spelletje. Af en toe hupt het even, dan ziet een kind dat je erop kunt tikken.
 class Broodje extends Button:
+	var springt := 0.0                 ## s: zo lang springt het achter elkaar, want Stip heeft het erover
 	var _t := 0.0
 	func _init() -> void:
 		name = "spelletjes"
@@ -303,9 +324,10 @@ class Broodje extends Button:
 		for w: String in ["normal", "hover", "pressed", "focus", "disabled"]: add_theme_stylebox_override(w, StyleBoxEmpty.new())
 	func _process(delta: float) -> void:
 		_t += delta
+		springt = maxf(0.0, springt - delta)
 		queue_redraw()
 	func _draw() -> void:
-		var hup := absf(sin(_t * 7.0)) * 6.0 * maxf(0.0, 1.0 - fmod(_t, 5.0)) if not Hoofd.rust else 0.0
+		var hup := absf(sin(_t * 7.0)) * (9.0 * minf(1.0, springt) if springt > 0.0 else 6.0 * maxf(0.0, 1.0 - fmod(_t, 5.0))) if not Hoofd.rust else 0.0
 		var b := SpelBeeld.broodje()
 		var g := Vector2(b.get_size()) * 1.7
 		var m := size * 0.5 + Vector2(0, 2.0)
@@ -366,7 +388,7 @@ func _vraag_de_microfoon() -> bool:
 	_zeg(["haal_een_groot_mens", "die_leest_de_vraag", "tik_op_het_plaatje"])
 	var stil := 0.0
 	while _keus == "":
-		await get_tree().process_frame
+		await _beeld
 		if not is_inside_tree(): return false
 		stil = 0.0 if Geluid.praat() else stil + get_process_delta_time()
 		_mic.scale = Vector2.ONE * (1.0 + 0.012 * sin(_t * 4.0) * minf(1.0, stil))      # het ademt: tik hier
@@ -402,15 +424,15 @@ func _naar_binnen(nr: int) -> void:
 	if not Hoofd.rust:
 		for k in 3:
 			_kier = k
-			await get_tree().create_timer(0.13).timeout
+			await _even(0.13)
 			if not is_inside_tree(): return
 	_open = true
 	if not Hoofd.rust:
 		var m := _vlak("deur").get_center().x
 		_stip.hup_naar(m + 20.0)
-		await get_tree().create_timer(0.4).timeout
+		await _even(0.4)
 		_jij.hup_naar(m - 24.0)
-		await get_tree().create_timer(0.75).timeout
+		await _even(0.75)
 	if is_inside_tree(): Hoofd.nu.speel(nr)
 
 ## Stip zegt iets; de ballon staat boven haar.
@@ -429,13 +451,13 @@ func _zeg(ids: Array) -> void:
 		Geluid.stem("nl/" + id)
 		var t := 0.0
 		while not klaar[0] and t < 9.0:
-			await get_tree().process_frame
+			await _beeld
 			if not is_inside_tree() or b != _beurt: break
 			t += get_process_delta_time()
 		Geluid.stem_klaar.disconnect(af)
 		if not is_inside_tree() or b != _beurt: return
 		_stip.houding = "rust"
-		if not Hoofd.rust: await get_tree().create_timer(0.2).timeout
+		if not Hoofd.rust: await _even(0.2)
 		if not is_inside_tree() or b != _beurt: return
 	if not _bezig: _ballon.hide()
 

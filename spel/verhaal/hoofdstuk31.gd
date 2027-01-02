@@ -600,7 +600,7 @@ func _kamer() -> void:
 
 ## Dun, dun, dik: op de trap boven je hoofd.
 func _tik_tik_tok() -> void:
-	for q: Array in [["tik_glas", -9.0], ["tik_glas", -9.0], ["tok_groot", -7.0]]:
+	for q: Array in [["tik_glas", 0.0], ["tik_glas", 0.0], ["tok_groot", 0.0]]:
 		if r.gestopt: return
 		r.hoor(q[0], q[1])
 		await r.pauze(0.55)

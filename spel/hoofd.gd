@@ -204,6 +204,17 @@ func laad_vooruit(nr: int, rustig := 0.0, van := 0, tot := ALLES) -> void:
 	await _beeld                                             # nu gaat de wereld weg die daar hing, en die doet het licht en het geluid uit
 	if not _wisselt and scherm == hier[1] and Geluid._plek_laag != klinkt: Geluid.sfeer(klinkt)
 
+## Leest deze scripts en schermen alvast in, een voor een, zolang het kind op dit scherm blijft en er niemand praat. Op een trage telefoon staat het beeld anders stil na de tik.
+func lees_vast(paden: Array, rustig := 0.35) -> void:
+	if rust: return
+	var hier := scherm
+	for pad: String in paden:
+		if _vast.has(pad) or not ResourceLoader.exists(pad): continue
+		await _adem(rustig)
+		while scherm == hier and Geluid.praat(): await _adem(rustig)
+		if scherm != hier or _wisselt: return
+		_vast[pad] = load(pad)
+
 ## Leest het script van dit hoofdstukje in, en geeft wat het klaar wil hebben staan.
 func _stukken(nr: int) -> Array:
 	var script: GDScript = load(hoofdstuk(nr))
@@ -404,7 +415,8 @@ func speel_los(spel: String) -> void:
 	stop_verhaal()
 	var nr := Spelletje.nodig(spel)
 	if not ligt_klaar(nr) and is_er(nr) and not await _haal(nr, false): return
-	ga("spel", {"spel": spel})
+	if spel == "mijnletters": ga(spel)
+	else: ga("spel", {"spel": spel})
 
 func stop_verhaal() -> void:
 	if regie != null and is_instance_valid(regie): regie.stop()

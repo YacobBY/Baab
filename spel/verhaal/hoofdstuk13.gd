@@ -380,8 +380,9 @@ func _dag() -> void:
 	await Marktdag.open(r)
 	_doe("maatje", "juich", 900)
 	_doe("speler", "blij", 900)
-	r.hoor("gaap", -10.0)                                    # heel ver weg, en het gesnurk is uit
-	await r.pauze(0.7)
+	await r.pauze(0.4)                                       # eerst zijn de luiken stil
+	await r.laat_horen("gaap", 1.5, 0.0)                     # van ver, maar je hoort hem boven de markt uit; en het gesnurk is uit
+	if r.gestopt: return
 	await r.zeg("de_leeuw_is_uitgeslapen")
 	if r.gestopt: return
 	r.af("dag")
@@ -521,13 +522,21 @@ func _dadels() -> void:
 	if r.gestopt: return
 	r.af("dadels")
 	_leg_grapjes()
-	if r.is_af("samak"): _klopt_alles()
-	else: r.zeg("hoor_je_die_pan")
+	if r.is_af("samak"): return _klopt_alles()
+	await _pan_sist()
+	r.zeg("hoor_je_die_pan")
 
 # ------------------------------------------------------------------ 7: Sien
 
+## Hij sist, en pas dan vraagt Stip of je het hoort.
+func _pan_sist() -> void:
+	r.kijk_naar("pan")
+	await r.laat_horen("pan_sist", 0.9)
+
 func _pan() -> void:
-	if not r.is_af("dadels"): await r.zeg("hoor_je_die_pan")      # het kind begon hier: dan zei Stip dat nog niet
+	if not r.is_af("dadels"):                                # het kind begon hier: dan zei Stip dat nog niet
+		await _pan_sist()
+		await r.zeg("hoor_je_die_pan")
 	r.zoom("pan")
 	for id: String in BIJ_DE_PAN: if _dier(id) != null: r.wereld.loop(id, BIJ_DE_PAN[id])
 	await r.pauze(0.4)

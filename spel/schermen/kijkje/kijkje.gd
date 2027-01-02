@@ -46,8 +46,14 @@ func _draw() -> void:
 		draw_texture_rect(q.tex, Rect2(Vector2(0.0, _y) + q.schuif * _f, q.maat() * _f), false)
 	if _donker > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.12, 0.28, 0.62 * _donker))
 
+## Elk beeld. Wie hierop wacht houdt vanzelf op als dit weg is; op een timer van de boom wachten geeft dan een fout.
+signal _beeld()
+func _process(_delta: float) -> void: _beeld.emit()
 func _wacht(s: float) -> bool:
-	if not Hoofd.rust: await get_tree().create_timer(s).timeout
+	var t := 0.0
+	while t < s and not Hoofd.rust:
+		await _beeld
+		t += get_process_delta_time()
 	return is_inside_tree()
 
 func _speel(zin: String) -> void:

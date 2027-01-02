@@ -357,6 +357,9 @@ func beeld(maat: int, standen: Variant) -> ImageTexture:
 	if not _platen.has(sleutel): _platen[sleutel] = ImageTexture.create_from_image(teken(maat, standen))
 	return _platen[sleutel]
 
+## Zo ver onder de bovenrand van beeld(maat) ligt de schrijflijn: daar staan de letters op.
+func lijn(maat: int) -> float: return float(-Rect2i(Rect2(kader().position * maat, kader().size * maat).grow(2.0)).position.y)
+
 ## Hetzelfde, als beeld in het geheugen: om er nog iets mee te doen.
 func teken(maat: int, standen: Array) -> Image:
 	var k := kader()

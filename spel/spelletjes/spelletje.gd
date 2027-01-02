@@ -14,12 +14,18 @@ signal erbij(waar: Vector2)
 
 const PX := PixelVak.PX
 const NOG_EVEN_S := 8.0
-## Alle spelletjes, in de volgorde van het kiesscherm. s = zo lang duurt het. zin = wat Stip vooraf zegt. ken = zoveel letters moet het kind kennen. na = dit hoofdstukje moet uit zijn: daar leerde het kind dit spel.
+## Alle spelletjes, in de volgorde van het kiesscherm. s = zo lang duurt het. zin = wat Stip vooraf zegt. ken = zoveel letters moet het kind kennen. na = dit hoofdstukje moet uit zijn: daar leerde het kind dit spel. mic = het kan alleen met de microfoon. race = van elk ander spelletje een stukje (rondes()).
 const ALLE := {
 	"lampjes": {"s": 90.0, "zin": "spel_lampjes", "ken": 3},
 	"memory": {"s": 75.0, "zin": "spel_memory", "ken": 4},
 	"vissen": {"s": 60.0, "zin": "spel_vissen", "ken": 4},
+	"roepen": {"s": 75.0, "zin": "spel_roepen", "ken": 3, "mic": true},
+	"boot": {"s": 90.0, "zin": "spel_boot", "ken": 4, "na": 5},
+	"borden": {"s": 120.0, "zin": "spel_borden", "ken": 4, "na": 5},
+	"post": {"s": 75.0, "zin": "spel_post", "ken": 4, "na": 5},
 	"lichtjes": {"s": 60.0, "zin": "spel_lichtjes", "ken": 6},
+	"deurtjes": {"s": 60.0, "zin": "spel_deurtjes", "ken": 6, "na": 9},
+	"race": {"s": 75.0, "zin": "spel_race", "ken": 4, "race": true},
 	"bakkerij": {"s": 120.0, "zin": "spel_bakkerij", "ken": 4, "na": 24}}
 ## Letters die op elkaar lijken, of bijna hetzelfde klinken. In het begin staan ze niet naast elkaar.
 const LIJKT := [["baa", "taa", "thaa", "noen", "jaa"], ["chaa", "djiem", "haa_dik"], ["daal", "dhaal", "raa", "zaaj"], ["sien", "sjien", "saad", "daad"], ["taa_dik", "dhaa_dik"], ["ajn", "ghajn"], ["faa", "qaaf", "waaw"], ["kaaf", "laam", "alif"],
@@ -30,6 +36,7 @@ var loopt := false
 var deel := 0.0                        ## zoveel van de tijd is er om, 0 tot 1
 var haast := true                      ## false: er is geen tijd, en niets hoeft vlug ("Voor grote mensen")
 var aantal := 0
+var eerste_keer := false               ## dit kind speelde dit spelletje nog nooit: dan wijst een handje de eerste twee keer wat je doet
 var _t := 0.0
 
 func _init() -> void:
@@ -43,6 +50,23 @@ func nog_even() -> bool: return false
 func roep() -> void: pass
 func vlakken() -> Dictionary: return {}
 func stand() -> Dictionary: return {}
+
+# ------------------------------------------------------------------ hulp
+
+const VOORDOEN := 2                    ## zo vaak wijst het handje ...
+const VOORDOEN_S := 1.4                ## ... als het kind zo lang nog niets deed
+func voordoen() -> bool: return eerste_keer and aantal < VOORDOEN
+## Mag het goede oplichten? Na twee keer iets anders, of als het zoeken lang duurt. En de allereerste keren al vlug.
+func hulp(zoekt: float, mis: int, gewoon: float) -> bool: return mis >= 2 or zoekt > (VOORDOEN_S if voordoen() else gewoon)
+## Vond het kind het zelf, in een keer?
+func zelf(zoekt: float, mis: int, gewoon: float) -> bool: return mis == 0 and zoekt < (VOORDOEN_S if voordoen() else gewoon)
+## Een handje dat op `p` tikt.
+func teken_hand(op: CanvasItem, p: Vector2) -> void:
+	if not loopt or not voordoen(): return
+	var tex := SpelBeeld.hand()
+	var g := Vector2(tex.get_size()) * PX * 1.25
+	var tikt := absf(sin(_t * 4.0)) if not Hoofd.rust else 0.0
+	op.draw_texture_rect(tex, Rect2((p + Vector2(-g.x * 0.3, 4.0 + 12.0 * tikt)).round(), g), false)
 
 # ------------------------------------------------------------------ wat het kind kan
 
@@ -62,12 +86,27 @@ static func ken() -> Array:
 
 static func open(naam: String) -> bool:
 	if not Hoofd.is_er(int(ALLE[naam].get("na", 1))): return false
+	if ALLE[naam].get("race", false): return voor_de_race().size() >= 3
 	return alles_open() or ken().size() >= ALLE[naam]["ken"] and (not ALLE[naam].has("na") or ALLE[naam]["na"] in Staat.gegevens["klaar"])
+## De race: vijf rondes, elk een ander spelletje, uit wat het kind al eens speelde. Daar hoeft dan niets meer uitgelegd te worden. Met minder dan drie is er nog geen race. Brood bakken duurt te lang voor een
+## ronde, en roepen kan alleen als de microfoon al mag.
+const RONDE_S := 15.0
+const NIET_IN_DE_RACE := ["race", "bakkerij"]
+static func voor_de_race() -> Array: return ALLE.keys().filter(func(n: String) -> bool: return not n in NIET_IN_DE_RACE and int(Staat.gegevens["geteld"].get("spel_" + n, 0)) > 0 and open(n) and (not ALLE[n].get("mic", false) or Oor.kan()))
+static func rondes() -> Array:
+	var mag := voor_de_race()
+	var uit: Array = []
+	while uit.size() < int(ALLE["race"]["s"] / RONDE_S) and not mag.is_empty():
+		var nog := mag.filter(func(n: String) -> bool: return not n in uit)
+		if nog.is_empty(): nog = mag.filter(func(n: String) -> bool: return n != uit[-1])      # zijn het er minder dan vijf, dan komt er een nog eens, nooit twee keer achter elkaar
+		uit.append(nog.pick_random())
+	return uit
+
 static func iets_open() -> bool: return ALLE.keys().any(open)
 
 ## Dit hoofdstukje moet er zijn voor het spelletje kan: zijn letters, hun namen en zijn plaatjes zitten in dat pakket (kern/straks.gd).
 static func nodig(naam: String) -> int:
-	var nr := maxi(int(ALLE[naam].get("na", 2)), mini(ver(), 35))
+	var nr := maxi(int(ALLE.get(naam, {}).get("na", 2)), mini(ver(), 35))
 	if alles_open(): nr = maxi(nr, 10)
 	for l: String in ken(): for n: int in Staat.BEGIN: if l in Staat.BEGIN[n]["thuis"]:
 		nr = maxi(nr, n - 1)
@@ -85,14 +124,53 @@ static func onthoud(naam: String, n: int) -> bool:
 
 static func lijken(a: String, b: String) -> bool: return a == b or LIJKT.any(func(g: Array) -> bool: return a in g and b in g)
 
-## Een letter uit `van` die niet in `niet` zit. Wat het kind nog weinig schreef komt wat vaker.
+# --- wat het kind al goed kan, en wat nog niet ---
+# Elk spelletje zegt na een letter of die in een keer goed ging. Wat vaak misgaat, en wat lang niet langskwam, komt vaker. Niemand zegt er iets van: het kind merkt alleen dat die letter er
+# weer is. Bij "Voor grote mensen" staat het op een rij. Het staat in Staat.gegevens["geteld"]: "kan_<letter>" (0 tot 1) en "dag_<letter>" (de laatste dag dat hij langskwam).
+
+const LEERT := 0.3                     ## zo ver gaat het omhoog als het in een keer goed ging ...
+const VERGEET := 0.4                   ## ... en omlaag als het zoeken was
+const HALF_NA := 14.0                  ## dagen: zo lang niet gezien, dan telt het nog maar half
+
+static func _vandaag() -> float: return floorf(Time.get_unix_time_from_system() / 86400.0)
+
+static func oefende(wie: String, goed: bool) -> void:
+	var g: Dictionary = Staat.gegevens["geteld"]
+	var kan := float(g.get("kan_" + wie, 0.3))
+	g["kan_" + wie] = snappedf(lerpf(kan, 1.0 if goed else 0.0, LEERT if goed else VERGEET), 0.001)
+	g["dag_" + wie] = _vandaag()
+
+## Kwam deze letter al eens langs in een spelletje?
+static func geoefend(wie: String) -> bool: return Staat.gegevens["geteld"].has("kan_" + wie)
+
+## Hoe goed het kind deze letter kent, 0 tot 1. Kwam hij in de spelletjes nog niet langs, dan zegt alleen het schrijven iets.
+static func kan(wie: String) -> float:
+	var g: Dictionary = Staat.gegevens["geteld"]
+	if not geoefend(wie): return 0.2 + 0.15 * Staat.trede(wie)
+	return float(g["kan_" + wie]) * pow(0.5, maxf(0.0, _vandaag() - float(g.get("dag_" + wie, 0.0))) / HALF_NA)
+
+## Is deze letter wakker (schermen/mijnletters)? Wie in de spelletjes vaak misging, of lang niet langskwam, valt in slaap: na een week of twee, hoe beter het kind hem kent hoe later. En een letter
+## die nog nooit in een spelletje zat slaapt ook: die maakt het kind een keer wakker.
+const WAKKER := 0.5
+const WEKT := {"gleuf": 0.68, "pijlen": 0.78, "hoofd": 0.9}      ## zo goed kent het kind hem als het hem met die hulp schreef
+static func wakker(wie: String) -> bool: return geoefend(wie) and kan(wie) >= WAKKER
+static func maak_wakker(wie: String, hulp: String) -> void:
+	var g: Dictionary = Staat.gegevens["geteld"]
+	g["kan_" + wie] = maxf(float(g.get("kan_" + wie, 0.0)), float(WEKT.get(hulp, 0.68)))
+	g["dag_" + wie] = _vandaag()
+
+## Een letter uit `van` die niet in `niet` zit. Hoe minder goed het kind hem kent, hoe vaker hij komt: tot zes keer zo vaak als een die het goed kent.
 static func kies(van: Array, niet: Array = []) -> String:
 	var mag := van.filter(func(l: String) -> bool: return not l in niet)
 	if mag.is_empty(): mag = van
 	if mag.is_empty(): return "baa"
-	var a: String = mag.pick_random()
-	var b: String = mag.pick_random()
-	return a if Staat.trede(a) <= Staat.trede(b) else b
+	var tot := 0.0
+	for l: String in mag: tot += 1.2 - kan(l)
+	var r := randf() * tot
+	for l: String in mag:
+		r -= 1.2 - kan(l)
+		if r <= 0.0: return l
+	return mag[-1]
 
 static func naam_van(wie: String) -> String: return Woorden.zo_zeg_je("naam_" + wie)
 func zeg(wie: String) -> void: Geluid.stem("ar/" + Woorden.naam_van("naam_" + wie))
@@ -100,8 +178,9 @@ func zeg(wie: String) -> void: Geluid.stem("ar/" + Woorden.naam_van("naam_" + wi
 # ------------------------------------------------------------------ tekenen
 
 ## Het houten bordje met de naam van de letter, zoals je die zegt, en een golfje geluid ernaast: tik erop, en je hoort hem weer. `m` = het midden onderaan het bordje, in eenheden.
-static func bordje_maat(wie: String) -> Vector2: return Vector2(maxf(96.0, Stijl.KNOP.get_string_size(naam_van(wie), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 62.0), 48.0)
-static func teken_bordje(op: CanvasItem, vak: Rect2, wie: String, t: float, praat := false) -> void:
+## `tekst` = iets anders dan zijn naam: "boe". De f en de i staan altijd los: dit lettertype plakt ze aan elkaar, en dan ziet een kind een letter die het niet kent.
+static func bordje_maat(wie: String, tekst := "") -> Vector2: return Vector2(maxf(96.0, Stijl.KNOP.get_string_size(tekst if tekst != "" else naam_van(wie), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 62.0), 48.0)
+static func teken_bordje(op: CanvasItem, vak: Rect2, wie: String, t: float, praat := false, tekst := "") -> void:
 	for q: Array in [[0.0, "4a2f1c"], [2.0, "dba568"], [4.0, "b67c48"]]: op.draw_rect(vak.grow(-q[0]), Color(q[1]))
 	for y: float in [0.36, 0.7]: op.draw_rect(Rect2(vak.position + Vector2(6, roundf(vak.size.y * y)), Vector2(vak.size.x - 12.0, 2)), Color("a06a3a"))
 	var m := vak.position + Vector2(26, vak.size.y * 0.5)
@@ -110,7 +189,7 @@ static func teken_bordje(op: CanvasItem, vak: Rect2, wie: String, t: float, praa
 	for i in 2:
 		var a := 0.95 if praat and fmod(t * 5.0, 2.0) > i * 0.7 else 0.45
 		op.draw_arc(m + Vector2(3, 0), 5.0 + i * 5.0, -0.9, 0.9, 8, Color(Color("4a2f1c"), a), 2.0)
-	op.draw_string(Stijl.KNOP, vak.position + Vector2(44, vak.size.y * 0.5 + 11.0), naam_van(wie), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color("fff6e0"))
+	op.draw_string(Stijl.KNOP, vak.position + Vector2(44, vak.size.y * 0.5 + 11.0), (tekst if tekst != "" else naam_van(wie)).replace("fi", "f\u200ci"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color("fff6e0"))
 
 ## Sterretjes die uit elkaar spatten. Een lijst van {p, v, t}: `spat` legt ze neer, `loop_spat` beweegt ze, `teken_spat` tekent ze.
 var _spat: Array = []

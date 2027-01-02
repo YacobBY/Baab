@@ -359,10 +359,10 @@ func _doek() -> void:
 func _hut() -> void:
 	await _zeg(["yara_voor_onze_hut", "nabil_waar_is_die_hut", "noera_die_zoeken_we_nog"])
 	if r.gestopt: return
-	r.hoor("toeter_pfff", -3.0)
 	r.kijk_naar("poort")
 	_kijk(r.wereld.vlak_van("poort").get_center())
-	await r.pauze(0.7)
+	await r.laat_horen("toeter_pfff")
+	if r.gestopt: return
 	await r.zeg("hoor_je_dat_rana")
 	r.open("heuvel")
 	await r.samen([r.groet.bind("zusjes", "hajjaa"), func() -> void:      # ze roepen het nog als ze al rennen

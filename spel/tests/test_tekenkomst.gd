@@ -234,6 +234,7 @@ func test_weg_op_elk_moment() -> void:
 		var doe: Callable = r.toeter_doet_voor.bind(false) if wat == "toeter" else r.teken_stelt_zich_voor.bind(0) if wat == "stip" else r.teken_landt.bind(0)
 		doe.call()
 		if await _wacht(func() -> bool: return {"b": r._spreekt == "klank_baa", "vliegt": _vlucht() != null, "ba": r._spreekt == "stuk_ba", "stip": r._spreekt == "b_en_a_samen_ba", "toeter": _vlucht() != null}[wat], wat):
+			Staat.vlag("zag_broodje")                            # anders zegt Stip op het beginscherm terecht iets over het broodje
 			h.stop_verhaal()
 			await h.ga("titel")
 			await _s(2.0)
@@ -261,6 +262,7 @@ func test_weg_op_twintig_momenten() -> void:
 		await _wacht(func() -> bool:
 			if k % 4 == 2 and r.vlak != null and is_instance_valid(r.vlak) and r._wacht["soort"] == "schrijf": _schrijf(r.vlak)
 			return tijd > tot, "een moment")
+		Staat.vlag("zag_broodje")                            # anders zegt Stip op het beginscherm terecht iets over het broodje
 		h.stop_verhaal()
 		await h.ga("titel")
 		await _s(1.5)

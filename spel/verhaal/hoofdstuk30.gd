@@ -242,7 +242,7 @@ func _de_pijp() -> void:
 	if r.gestopt: return
 	_doe("baba", "kijk", 1600)
 	r.samen([Pleinavond.gorgelt.bind(r)])
-	await r.pauze(0.5)
+	await r.pauze(1.0)                                       # eerst hoor je haar, dan vraagt hij het
 	await _zeg("baba_ze_doet_zo_raar")
 	if r.gestopt: return
 	await Pleinavond.gorgelt(r)
